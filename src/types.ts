@@ -33,9 +33,11 @@ export type ArtMotif =
   | 'wisp' | 'paladin' | 'cleric' | 'griffin' | 'seraph'
   | 'bat' | 'skeleton' | 'assassin' | 'vampire' | 'reaper' | 'demon'
   | 'token' | 'mercenary'
+  | 'lancer' | 'beast' | 'valkyrie' | 'captain'
   | 'fireball' | 'meteor' | 'icebolt' | 'blizzard' | 'vines' | 'bloom'
   | 'holyray' | 'blessing' | 'shadowbolt' | 'soulharvest' | 'scroll' | 'elixir'
   | 'trap_mirror' | 'trap_ice' | 'trap_flame' | 'trap_abyss' | 'trap_counter' | 'trap_revive' | 'trap_thorn' | 'trap_curse'
+  | 'nova' | 'trap_ember' | 'trap_bark'
   | 'land_volcano' | 'land_glacier' | 'land_worldtree' | 'land_sanctuary' | 'land_graveyard'
   | 'master_kain' | 'master_sera' | 'master_nox';
 
@@ -242,6 +244,10 @@ export interface StageDef {
   difficulty: 'easy' | 'normal' | 'hard';
   manaBonus: number;
   quote: string;
+  /** Visual only: the Candle Stag King stands behind this rival. */
+  guardian?: 'stag';
+  /** Visual only: sprite of this rival on the board and in portraits. */
+  sprite?: string;
   archetype: string;
   rewardGold: number;
   firstClearGold: number;

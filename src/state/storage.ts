@@ -1,4 +1,5 @@
 import { COLLECTIBLE_CARDS, getCard } from '../data/cards';
+import { baseId, gradeOf, GRADES, PACK_ODDS, rollGrade, withGrade } from '../data/grades';
 import { DECK_SIZE, MAX_COPIES, PackDef, STARTER_COLLECTION, STARTER_DECK, STARTER_DECK_SPIRIT, STARTER_DECK_UNDEAD } from '../data/stages';
 import type { ElementType, MasterDef, Rarity, SaveData, Tribe } from '../types';
 
@@ -59,11 +60,14 @@ export function validateDeck(cards: string[], collection: Record<string, number>
     return { ok: false, reason: `덱은 정확히 ${DECK_SIZE}장이어야 합니다. (현재 ${cards.length}장)` };
   }
   const counts: Record<string, number> = {};
+  const perCard: Record<string, number> = {};
   let lv1Count = 0;
   for (const id of cards) {
     counts[id] = (counts[id] ?? 0) + 1;
     const owned = collection[id] ?? 0;
-    if (counts[id] > MAX_COPIES) return { ok: false, reason: `같은 카드는 최대 ${MAX_COPIES}장까지 넣을 수 있습니다.` };
+    const base = baseId(id);
+    perCard[base] = (perCard[base] ?? 0) + 1;
+    if (perCard[base] > MAX_COPIES) return { ok: false, reason: `같은 카드는 등급을 합쳐 최대 ${MAX_COPIES}장까지 넣을 수 있습니다.` };
     if (counts[id] > owned) return { ok: false, reason: `보유 수량을 초과한 카드가 있습니다.` };
     const def = getCard(id);
     if (def.type === 'creature' && (def.tier ?? 1) === 1) lv1Count++;
@@ -77,8 +81,12 @@ export function validateDeck(cards: string[], collection: Record<string, number>
 export function buildAutoDeck(collection: Record<string, number>, preferEl?: ElementType, preferTribe?: Tribe): string[] {
   const pool: string[] = [];
   for (const c of COLLECTIBLE_CARDS) {
-    const owned = Math.min(MAX_COPIES, collection[c.id] ?? 0);
-    for (let i = 0; i < owned; i++) pool.push(c.id);
+    // Best grades first, three copies of a card in total
+    let room = MAX_COPIES;
+    for (const g of [...GRADES].reverse()) {
+      const id = withGrade(c.id, g);
+      for (let i = Math.min(room, collection[id] ?? 0); i > 0; i--, room--) pool.push(id);
+    }
   }
 
   const scoreCard = (id: string) => {
@@ -90,7 +98,7 @@ export function buildAutoDeck(collection: Record<string, number>, preferEl?: Ele
     if (c.rarity === 'UR') s += 4;
     if (c.rarity === 'SR') s += 3;
     if (c.rarity === 'R') s += 2;
-    return s;
+    return s + (gradeOf(id) - 1) * 3;
   };
 
   pool.sort((a, b) => scoreCard(b) - scoreCard(a));
@@ -156,7 +164,8 @@ export function openCardPack(pack: PackDef, rng: () => number = Math.random): st
       else results.push(pickOne(byRarity('N')));
     }
   }
-  return results;
+  const odds = isRoyal ? PACK_ODDS.royal : PACK_ODDS.basic;
+  return results.map((id, i) => withGrade(id, rollGrade(odds, rng, i === results.length - 1 ? (isRoyal ? 3 : 2) : 1)));
 }
 
 export function grantCardsToSave(save: SaveData, cardIds: string[]): { newCards: string[]; refundGold: number } {
@@ -169,7 +178,7 @@ export function grantCardsToSave(save: SaveData, cardIds: string[]): { newCards:
       save.collection[id] = cur + 1;
     } else {
       const r = getCard(id).rarity;
-      refundGold += r === 'UR' ? 80 : r === 'SR' ? 40 : r === 'R' ? 20 : 10;
+      refundGold += (r === 'UR' ? 80 : r === 'SR' ? 40 : r === 'R' ? 20 : 10) + (gradeOf(id) - 1) * 20;
     }
   }
   save.gold += refundGold;

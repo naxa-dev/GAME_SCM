@@ -1,7 +1,12 @@
+import './styles/tokens.css';
 import './styles/main.css';
+import './styles/battle.css';
 import { AppShell } from './ui/screens';
 
 const root = document.getElementById('app');
-if (root) {
+const boss = import.meta.env.DEV ? new URLSearchParams(location.search).get('boss') : null;
+if (root && boss) {
+  void import('./dev/showcase').then(m => m.openShowcase(root, boss));
+} else if (root) {
   new AppShell(root);
 }

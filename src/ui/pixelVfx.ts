@@ -1,3 +1,4 @@
+import { baseId } from '../data/grades';
 import type { ArtMotif, ElementType } from '../types';
 
 export type WeaponStyle = 'sword' | 'claw' | 'lance' | 'scythe' | 'slam';
@@ -81,23 +82,24 @@ interface QuakeSpire {
 }
 
 const EL_COLORS: Record<ElementType, { main: string; hi: string; dark: string }> = {
-  fire:    { main: '#ff6a33', hi: '#fff08a', dark: '#c92614' },
-  water:   { main: '#4ec4ff', hi: '#e6fbff', dark: '#1a68b8' },
-  forest:  { main: '#65d96f', hi: '#e4ff9c', dark: '#217835' },
-  light:   { main: '#ffd966', hi: '#fffbe0', dark: '#c98b18' },
-  dark:    { main: '#b86eff', hi: '#f2d9ff', dark: '#5e1e99' },
-  neutral: { main: '#d5cff0', hi: '#ffffff', dark: '#756e94' },
+  fire:    { main: '#f0903a', hi: '#ffe7a8', dark: '#b5451c' },
+  water:   { main: '#4f9fd6', hi: '#dff3fb', dark: '#25507e' },
+  forest:  { main: '#94b650', hi: '#e6f0b0', dark: '#4c6a28' },
+  light:   { main: '#e8c25a', hi: '#fff6d8', dark: '#9a6c24' },
+  dark:    { main: '#9460c4', hi: '#e6d0f7', dark: '#4a2474' },
+  neutral: { main: '#c8bca8', hi: '#fff8ea', dark: '#6e6258' },
 };
 
 export function weaponStyleForMotif(motif: ArtMotif): WeaponStyle {
-  if (['wolf', 'dragon', 'demon', 'imp', 'leviathan', 'bat', 'vampire'].includes(motif)) return 'claw';
-  if (['seraph', 'griffin'].includes(motif)) return 'lance';
+  if (['wolf', 'beast', 'dragon', 'demon', 'imp', 'leviathan', 'bat', 'vampire'].includes(motif)) return 'claw';
+  if (['seraph', 'griffin', 'lancer', 'valkyrie'].includes(motif)) return 'lance';
   if (['reaper', 'master_nox'].includes(motif)) return 'scythe';
   if (['treant', 'golem', 'glacier', 'slime', 'sprout', 'mushroom'].includes(motif)) return 'slam';
   return 'sword';
 }
 
-export function projectileStyleForSpell(cardId: string, el: ElementType): ProjectileStyle {
+export function projectileStyleForSpell(id: string, el: ElementType): ProjectileStyle {
+  const cardId = baseId(id);
   if (cardId === 'f_fireball') return 'fireball';
   if (cardId === 'f_meteor' || cardId === 'n_nova') return 'meteorRain';
   if (cardId === 'w_icebolt') return 'iceSpear';
@@ -127,14 +129,18 @@ export class PixelVfxLayer {
   private spires: QuakeSpire[] = [];
   private landEl: ElementType | null = null;
   private rafId = 0;
+  private timerId = 0;
   private lastTs = 0;
   private ambientTimer = 0;
   private destroyed = false;
+  private effects: { draw: (ctx: CanvasRenderingContext2D, t: number, w: number, h: number) => void; start: number; dur: number }[] = [];
+  /** Effect-canvas pixels per art pixel, so boss effects match sprite size. */
+  public artScale = 1;
 
   private vw = 240;
   private vh = 320;
 
-  constructor(host: HTMLElement) {
+  constructor(public readonly host: HTMLElement) {
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'pixel-vfx-canvas';
     host.appendChild(this.canvas);
@@ -166,7 +172,22 @@ export class PixelVfxLayer {
   public destroy() {
     this.destroyed = true;
     cancelAnimationFrame(this.rafId);
+    clearTimeout(this.timerId);
     this.canvas.remove();
+  }
+
+  public toCanvas(pctX: number, pctY: number): { x: number; y: number } {
+    return this.toVirtual(pctX, pctY);
+  }
+
+  /** Runs a custom drawing for dur ms. Resolves at the given fraction (the moment of impact). */
+  public addEffect(
+    dur: number,
+    impactAt: number,
+    draw: (ctx: CanvasRenderingContext2D, t: number, w: number, h: number) => void
+  ): Promise<void> {
+    this.effects.push({ draw, start: performance.now(), dur });
+    return new Promise(resolve => setTimeout(resolve, dur * impactAt));
   }
 
   private toVirtual(pctX: number, pctY: number): { x: number; y: number } {
@@ -684,7 +705,7 @@ export class PixelVfxLayer {
 
   private loop = (ts: number) => {
     if (this.destroyed) return;
-    const dt = Math.min(0.05, (ts - this.lastTs) / 1000);
+    const dt = Math.max(0, Math.min(0.25, (ts - this.lastTs) / 1000));
     this.lastTs = ts;
 
     this.ambientTimer += dt;
@@ -696,6 +717,15 @@ export class PixelVfxLayer {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.vw, this.vh);
 
+    // Boss signature attacks
+    for (let i = this.effects.length - 1; i >= 0; i--) {
+      const fx = this.effects[i];
+      const t = (performance.now() - fx.start) / fx.dur;
+      if (t >= 1) { this.effects.splice(i, 1); continue; }
+      ctx.globalAlpha = 1;
+      fx.draw(ctx, Math.max(0, t), this.vw, this.vh);
+    }
+
     // 1. Beams
     for (let i = this.beams.length - 1; i >= 0; i--) {
       const b = this.beams[i];
@@ -703,12 +733,24 @@ export class PixelVfxLayer {
       if (b.t >= b.dur) { this.beams.splice(i, 1); continue; }
       const p = b.t / b.dur;
       const w = Math.max(2, Math.round(b.width * (1 - p * 0.68)));
-      ctx.globalAlpha = Math.max(0, 1 - p);
-      ctx.fillStyle = b.color;
-      ctx.fillRect(Math.round(b.x - w / 2), 0, w, Math.round(b.y));
-      const innerW = Math.max(2, Math.round(w * 0.45));
-      ctx.fillStyle = b.hi;
-      ctx.fillRect(Math.round(b.x - innerW / 2), 0, innerW, Math.round(b.y));
+      // A column of soul light: solid at the feet, breaking into rising shards towards the top
+      ctx.globalAlpha = 1;
+      const tall = Math.min(b.y, 96 * this.artScale);
+      const gone = p * tall;
+      for (let y = 0; y < tall; y += 3) {
+        const up = y / tall;
+        if (y < gone * 0.8) continue;
+        const keep = 1 - up * up;
+        const row = Math.floor((y + p * 90) / 6);
+        const jag = Math.abs(Math.sin(row * 12.9898) * 43758.5) % 1;
+        if (jag > keep + 0.12) continue;
+        const half = Math.max(1, (w / 2) * (0.55 + jag * 0.6) * (1 - up * 0.35));
+        const Y = Math.round(b.y - y);
+        ctx.fillStyle = b.color;
+        ctx.fillRect(Math.round(b.x - half), Y, Math.round(half * 2), 3);
+        ctx.fillStyle = b.hi;
+        ctx.fillRect(Math.round(b.x - half * 0.45), Y, Math.max(1, Math.round(half * 0.9)), 3);
+      }
     }
 
     // 2. Quake Rock Spires
@@ -789,6 +831,14 @@ export class PixelVfxLayer {
     }
 
     ctx.globalAlpha = 1;
-    this.rafId = requestAnimationFrame(this.loop);
+    this.next();
   };
+
+  /** A covered window gets no animation frames; the timer keeps awaited effects (and the turn) moving. */
+  private next() {
+    cancelAnimationFrame(this.rafId);
+    clearTimeout(this.timerId);
+    this.rafId = requestAnimationFrame(this.loop);
+    this.timerId = window.setTimeout(() => this.loop(performance.now()), 150);
+  }
 }

@@ -1,4 +1,5 @@
 import type { CardDef, ElementType, MasterDef, SkillId, Tribe } from '../types';
+import { baseId, GRADES, gradeCard, gradeOf } from './grades';
 
 export const TRIBES: Record<Tribe, { name: string; color: string; synergyDesc: string }> = {
   dragon: { name: '용족',   color: '#ff7a45', synergyDesc: '용족 2체+: 모든 용족 ATK +1, 용족 추가 소환 시 적 마스터에게 브레스 2 피해' },
@@ -146,7 +147,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'f_trap_ember', name: '복수의 불꽃', el: 'fire', type: 'trap', cost: 2, rarity: 'R',
-    motif: 'trap_abyss', trapFx: { trigger: 'onAllyDeath', kind: 'vengeanceNova', value: 2 },
+    motif: 'trap_ember', trapFx: { trigger: 'onAllyDeath', kind: 'vengeanceNova', value: 2 },
     desc: '함정(아군 파괴 시): 모든 적 생물과 적 마스터에게 2 피해.',
     flavor: '쓰러진 아군의 마지막 불꽃이 적진을 덮친다.',
   },
@@ -186,7 +187,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'w_knight', name: '해일 창기사', el: 'water', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'knight',
-    atk: 5, hp: 5, skills: ['chivalry', 'regen'], motif: 'knight',
+    atk: 5, hp: 5, skills: ['chivalry', 'regen'], motif: 'lancer',
     onSummon: { kind: 'draw', value: 1 },
     desc: '제물1(Lv.2) · 강림: 카드 1장 드로우. 기사도·재생.',
     flavor: '파도처럼 밀려와 진형을 수호하고 빈틈을 찌른다.',
@@ -257,7 +258,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'g_beast', name: '야수의 군주', el: 'forest', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'beast',
-    atk: 5, hp: 5, skills: ['rally', 'pierce'], motif: 'wolf',
+    atk: 5, hp: 5, skills: ['rally', 'pierce'], motif: 'beast',
     onSummon: { kind: 'buffAllies', value: 1, value2: 1 },
     desc: '제물1(Lv.2) · 강림: 아군 생물 전원 +1/+1. 지휘·관통.',
     flavor: '포효 한 번에 숲의 모든 짐승이 용맹해진다.',
@@ -289,7 +290,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'g_trap_bark', name: '수호의 껍질', el: 'forest', type: 'trap', cost: 1, rarity: 'R',
-    motif: 'trap_mirror', trapFx: { trigger: 'onEnemyAttack', kind: 'grantShield', value: 2 },
+    motif: 'trap_bark', trapFx: { trigger: 'onEnemyAttack', kind: 'grantShield', value: 2 },
     desc: '함정(적 공격 시): 공격 대상 아군에게 보호막과 HP +2 부여.',
     flavor: '위기의 순간 단단한 나무껍질이 몸을 감싼다.',
   },
@@ -329,7 +330,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'l_valkyrie', name: '전장의 발키리', el: 'light', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'knight',
-    atk: 4, hp: 5, skills: ['double', 'chivalry'], motif: 'knight',
+    atk: 4, hp: 5, skills: ['double', 'chivalry'], motif: 'valkyrie',
     desc: '제물1(Lv.2) · 연타·기사도: 두 번 베고 굳건히 버팁니다.',
     flavor: '성스러운 쌍검이 어둠을 두 번 가른다.',
   },
@@ -452,7 +453,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'n_captain', name: '백전노장 대장', el: 'neutral', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'knight',
-    atk: 4, hp: 5, skills: ['rally', 'chivalry'], motif: 'knight',
+    atk: 4, hp: 5, skills: ['rally', 'chivalry'], motif: 'captain',
     desc: '제물1(Lv.2) · 지휘·기사도: 모든 속성 덱의 든든한 허리.',
     flavor: '수백 번의 진형 싸움에서 살아남은 노장.',
   },
@@ -470,7 +471,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'n_nova', name: '종말의 파동', el: 'neutral', type: 'spell', cost: 5, rarity: 'SR',
-    motif: 'meteor', spellFx: { kind: 'allEnemyDmg', tgt: 'none', value: 3 },
+    motif: 'nova', spellFx: { kind: 'allEnemyDmg', tgt: 'none', value: 3 },
     desc: '모든 적 생물에게 3 피해를 줍니다.',
     flavor: '전장을 휩쓰는 순수한 마력의 폭풍.',
   },
@@ -488,8 +489,15 @@ export const CARD_MAP: Record<string, CardDef> = Object.fromEntries(CARD_LIST.ma
 
 export const COLLECTIBLE_CARDS: CardDef[] = CARD_LIST.filter(c => !c.tokenOnly);
 
+const GRADED = new Map<string, CardDef>();
+
+/** Looks up a card; "id~3" returns its grade 3 version. */
 export function getCard(id: string): CardDef {
-  const c = CARD_MAP[id];
-  if (!c) throw new Error(`Unknown card id: ${id}`);
-  return c;
+  const c = CARD_MAP[baseId(id)];
+  const grade = gradeOf(id);
+  if (!c || !GRADES.includes(grade)) throw new Error(`Unknown card id: ${id}`);
+  if (grade === 1) return c;
+  let graded = GRADED.get(id);
+  if (!graded) GRADED.set(id, (graded = gradeCard(c, grade)));
+  return graded;
 }
