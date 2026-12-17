@@ -1,0 +1,134 @@
+type SfxKind =
+  | 'click'
+  | 'summon'
+  | 'sacrifice'
+  | 'hit'
+  | 'superHit'
+  | 'shield'
+  | 'heal'
+  | 'trap'
+  | 'land'
+  | 'move'
+  | 'revive'
+  | 'spell'
+  | 'pack'
+  | 'victory'
+  | 'defeat';
+
+class RetroSound {
+  private ctx: AudioContext | null = null;
+  public enabled = true;
+
+  private ensure(): AudioContext | null {
+    if (!this.enabled) return null;
+    if (typeof window === 'undefined') return null;
+    const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AC) return null;
+    if (!this.ctx) this.ctx = new AC();
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  private tone(
+    ctx: AudioContext,
+    freq: number,
+    duration: number,
+    type: OscillatorType = 'triangle',
+    vol = 0.14,
+    delay = 0,
+    endFreq?: number
+  ) {
+    const t0 = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (endFreq !== undefined) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t0 + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.linearRampToValueAtTime(vol, t0 + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + duration + 0.02);
+  }
+
+  play(kind: SfxKind) {
+    const ctx = this.ensure();
+    if (!ctx) return;
+
+    switch (kind) {
+      case 'click':
+        this.tone(ctx, 560, 0.06, 'square', 0.06, 0, 740);
+        break;
+      case 'move':
+        this.tone(ctx, 320, 0.11, 'triangle', 0.12, 0, 580);
+        break;
+      case 'summon':
+        this.tone(ctx, 262, 0.12, 'triangle', 0.14, 0);
+        this.tone(ctx, 392, 0.15, 'triangle', 0.14, 0.06);
+        break;
+      case 'sacrifice':
+        this.tone(ctx, 196, 0.16, 'sawtooth', 0.12, 0);
+        this.tone(ctx, 294, 0.18, 'sawtooth', 0.12, 0.08);
+        this.tone(ctx, 440, 0.22, 'square', 0.12, 0.16);
+        this.tone(ctx, 587, 0.34, 'triangle', 0.16, 0.24);
+        break;
+      case 'hit':
+        this.tone(ctx, 180, 0.12, 'sawtooth', 0.16, 0, 65);
+        this.tone(ctx, 110, 0.1, 'square', 0.1, 0.02, 50);
+        break;
+      case 'superHit':
+        this.tone(ctx, 240, 0.16, 'sawtooth', 0.18, 0, 70);
+        this.tone(ctx, 640, 0.14, 'square', 0.12, 0.03, 280);
+        break;
+      case 'shield':
+        this.tone(ctx, 660, 0.12, 'sine', 0.14, 0, 990);
+        this.tone(ctx, 880, 0.16, 'triangle', 0.1, 0.05, 1120);
+        break;
+      case 'heal':
+        this.tone(ctx, 440, 0.12, 'sine', 0.12, 0);
+        this.tone(ctx, 554, 0.14, 'sine', 0.12, 0.07);
+        this.tone(ctx, 659, 0.2, 'sine', 0.12, 0.14);
+        break;
+      case 'spell':
+        this.tone(ctx, 420, 0.18, 'sine', 0.13, 0, 880);
+        this.tone(ctx, 310, 0.2, 'triangle', 0.1, 0.06, 620);
+        break;
+      case 'trap':
+        this.tone(ctx, 523, 0.09, 'square', 0.14, 0);
+        this.tone(ctx, 392, 0.09, 'square', 0.14, 0.08);
+        this.tone(ctx, 784, 0.26, 'sawtooth', 0.14, 0.16);
+        break;
+      case 'land':
+        this.tone(ctx, 146, 0.3, 'triangle', 0.16, 0);
+        this.tone(ctx, 220, 0.32, 'triangle', 0.14, 0.08);
+        this.tone(ctx, 293, 0.36, 'sine', 0.14, 0.16);
+        break;
+      case 'revive':
+        this.tone(ctx, 330, 0.14, 'triangle', 0.14, 0);
+        this.tone(ctx, 440, 0.14, 'triangle', 0.14, 0.08);
+        this.tone(ctx, 659, 0.26, 'sine', 0.16, 0.16);
+        break;
+      case 'pack':
+        [392, 494, 587, 784].forEach((f, i) => this.tone(ctx, f, 0.22, 'triangle', 0.14, i * 0.08));
+        break;
+      case 'victory':
+        [392, 523, 659, 784, 659, 1046].forEach((f, i) =>
+          this.tone(ctx, f, i === 5 ? 0.45 : 0.14, 'square', 0.11, i * 0.11)
+        );
+        break;
+      case 'defeat':
+        [349, 311, 277, 233].forEach((f, i) =>
+          this.tone(ctx, f, 0.26, 'sawtooth', 0.1, i * 0.16)
+        );
+        break;
+    }
+  }
+}
+
+export const sfx = new RetroSound();

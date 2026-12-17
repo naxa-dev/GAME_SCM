@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest';
+import { chooseAiAction } from '../src/ai/aiPlayer';
+import { COLLECTIBLE_CARDS, getCard } from '../src/data/cards';
+import { DECK_SIZE, STAGES, STARTER_DECK } from '../src/data/stages';
+import {
+  applyAction,
+  canSlotAttack,
+  getAttackTargets,
+  getCreaturePlayOptions,
+  getEffectiveAtk,
+  newGame,
+} from '../src/engine/gameEngine';
+
+describe('Soul Card Chronicle Engine', () => {
+  it('has 60 collectible cards and valid 24-card decks for all stages', () => {
+    expect(COLLECTIBLE_CARDS.length).toBe(60);
+    expect(STARTER_DECK.length).toBe(DECK_SIZE);
+    for (const st of STAGES) {
+      expect(st.deck.length).toBe(DECK_SIZE);
+      for (const id of st.deck) expect(getCard(id)).toBeDefined();
+    }
+  });
+
+  it('supports Lv.2 (1 sacrifice) and Lv.3 (2 sacrifices or 1 Lv.2 sacrifice) summons', () => {
+    const deck0 = ['f_imp', 'f_imp', 'f_knight', 'f_dragon', 'f_wolf', ...STARTER_DECK.slice(0, 19)];
+    const { state } = newGame({
+      players: [
+        { name: 'P1', masterId: 'kain', deck: deck0, noShuffle: true },
+        { name: 'P2', masterId: 'sera', deck: STARTER_DECK, noShuffle: true },
+      ],
+      seed: 42,
+      first: 0,
+    });
+    state.p[0].mana = 10;
+
+    // Cannot play Lv.2 knight without creature on board
+    expect(getCreaturePlayOptions(state, 0, 'f_knight').length).toBe(0);
+
+    // Summon two Lv.1 imps at slot 0 and 1
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0 });
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 1 });
+    expect(state.p[0].board[0]?.cardId).toBe('f_imp');
+    expect(state.p[0].board[1]?.cardId).toBe('f_imp');
+
+    // Now Lv.2 knight can sacrifice slot 0 or slot 1
+    const lv2Opts = getCreaturePlayOptions(state, 0, 'f_knight');
+    expect(lv2Opts.length).toBe(2);
+
+    // Sacrifice slot 0 to summon f_knight
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0, sacrifices: [0] });
+    expect(state.p[0].board[0]?.cardId).toBe('f_knight');
+    expect(state.p[0].grave).toContain('f_imp');
+
+    // Lv.3 dragon can now sacrifice ONLY the Lv.2 knight (1 high-tier sacrifice)!
+    const lv3Opts = getCreaturePlayOptions(state, 0, 'f_dragon');
+    const singleLv2Sac = lv3Opts.find(o => o.sacrifices.length === 1 && o.sacrifices[0] === 0);
+    expect(singleLv2Sac).toBeDefined();
+
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0, sacrifices: [0] });
+    expect(state.p[0].board[0]?.cardId).toBe('f_dragon');
+  });
+
+  it('supports position swap (including swapping Master) and front-row protection', () => {
+    const deck0 = ['f_imp', 'f_wolf', ...STARTER_DECK.slice(0, 22)];
+    const { state } = newGame({
+      players: [
+        { name: 'P1', masterId: 'kain', deck: deck0, noShuffle: true },
+        { name: 'P2', masterId: 'sera', deck: deck0, noShuffle: true },
+      ],
+      seed: 10,
+      first: 0,
+    });
+    state.p[0].mana = 10;
+    // Summon imp directly in front of Master (masterSlot = 4 -> front = 1)
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 1 });
+    // Master cannot attack while front slot 1 is blocked
+    expect(canSlotAttack(state, 0, 4)).toBe(false);
+
+    // Swap Master (4) with front slot (1)
+    applyAction(state, { type: 'move', from: 4, to: 1 });
+    expect(state.p[0].masterSlot).toBe(1);
+    expect(state.p[0].board[4]?.cardId).toBe('f_imp');
+    expect(state.p[0].board[1]).toBeNull();
+    // Now Master is in front row and CAN attack!
+    expect(canSlotAttack(state, 0, 1)).toBe(true);
+    expect(getAttackTargets(state, 0, 1)).toContain(4); // enemy master at slot 4
+  });
+
+  it('triggers Traps (Mirror Reflect & Counter Spell) and Land overwrite correctly', () => {
+    const deck0 = ['f_wolf', 'f_fireball', 'f_land', ...STARTER_DECK.slice(0, 21)];
+    const deck1 = ['l_trap_mirror', 'w_trap_counter', 'w_land', ...STARTER_DECK.slice(0, 21)];
+    const { state } = newGame({
+      players: [
+        { name: 'P1', masterId: 'kain', deck: deck0, noShuffle: true },
+        { name: 'P2', masterId: 'sera', deck: deck1, noShuffle: true },
+      ],
+      seed: 7,
+      first: 1,
+    });
+    state.p[1].mana = 10;
+    // P2 sets Mirror Trap & Counter Spell Trap, and plays Water Land
+    applyAction(state, { type: 'setTrap', handIdx: 0 });
+    applyAction(state, { type: 'setTrap', handIdx: 0 });
+    applyAction(state, { type: 'playLand', handIdx: 0 });
+    expect(state.p[1].traps.length).toBe(2);
+    expect(state.land?.cardId).toBe('w_land');
+
+    // End P2 turn -> P1 turn
+    applyAction(state, { type: 'endTurn' });
+    state.p[0].mana = 10;
+
+    // P1 summons Swift Wolf (3/2) and attacks P2 Master -> Mirror Trap triggers & reflects 3 dmg!
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0 });
+    const evAtk = applyAction(state, { type: 'attack', from: 0, to: 4 });
+    expect(evAtk.some(e => e.kind === 'triggerTrap' && e.cardId === 'l_trap_mirror')).toBe(true);
+    expect(state.p[0].board[0]).toBeNull(); // Wolf died from reflected damage!
+    expect(state.p[1].hp).toBe(32); // P2 Master untouched
+
+    // P1 casts Fireball -> Counter Spell triggers!
+    const p1HpBefore = state.p[0].hp;
+    const evSpell = applyAction(state, { type: 'playSpell', handIdx: 0, target: { side: 1, slot: 4 } });
+    expect(evSpell.some(e => e.kind === 'triggerTrap' && e.cardId === 'w_trap_counter')).toBe(true);
+    expect(state.p[1].hp).toBe(32); // Fireball countered
+    expect(state.p[0].hp).toBe(p1HpBefore - 2); // P1 took 2 counter damage
+
+    // P1 overwrites Water Land with Fire Land -> Fire creatures get +2 ATK
+    applyAction(state, { type: 'playLand', handIdx: 0 });
+    expect(state.land?.cardId).toBe('f_land');
+    state.p[0].hand.push('f_imp');
+    applyAction(state, { type: 'playCreature', handIdx: state.p[0].hand.length - 1, slot: 0 });
+    expect(getEffectiveAtk(state, 0, 0)).toBe(4); // base 2 + fire land 2
+  });
+
+  it('completes full AI vs AI matches cleanly without hangs or errors', () => {
+    for (let seed = 1; seed <= 4; seed++) {
+      const stageA = STAGES[seed];
+      const stageB = STAGES[seed + 2];
+      const { state } = newGame({
+        players: [
+          { name: stageA.name, masterId: stageA.masterId, deck: stageA.deck },
+          { name: stageB.name, masterId: stageB.masterId, deck: stageB.deck },
+        ],
+        seed: seed * 101,
+        first: (seed % 2) as 0 | 1,
+      });
+
+      let steps = 0;
+      while (state.winner === null && steps < 400) {
+        const diff = state.cur === 0 ? 'normal' : 'hard';
+        const action = chooseAiAction(state, diff, () => 0.5);
+        applyAction(state, action, true);
+        steps++;
+      }
+      expect(state.winner).not.toBeNull();
+      expect(steps).toBeLessThan(400);
+    }
+  });
+});
