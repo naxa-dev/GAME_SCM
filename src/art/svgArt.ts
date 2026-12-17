@@ -20,7 +20,7 @@ const SPRITE_MAP: Partial<Record<ArtMotif, SpriteSpec>> = {
   dragon:     { file: 'dragon', scale: 1.22 },
 
   slime:      { file: 'slime', scale: 0.88 },
-  crab:       { file: 'slime', filter: 'hue-rotate(15deg) contrast(1.12)', scale: 0.96 },
+  crab:       { file: 'knight', filter: 'hue-rotate(195deg) saturate(1.25) brightness(1.05)', scale: 0.96 },
   siren:      { file: 'mage', filter: 'hue-rotate(190deg) saturate(1.15) brightness(1.05)', scale: 1.0 },
   glacier:    { file: 'treant', filter: 'hue-rotate(105deg) saturate(1.3) brightness(1.18)', scale: 1.12 },
   leviathan:  { file: 'leviathan', scale: 1.22 },
@@ -32,7 +32,7 @@ const SPRITE_MAP: Partial<Record<ArtMotif, SpriteSpec>> = {
   treant:     { file: 'treant', scale: 1.22 },
 
   wisp:       { file: 'wisp', scale: 0.9 },
-  cleric:     { file: 'sera', filter: 'brightness(1.04)', scale: 0.98 },
+  cleric:     { file: 'sera', filter: 'hue-rotate(155deg) saturate(0.85) brightness(1.06)', scale: 0.96 },
   griffin:    { file: 'seraph', filter: 'hue-rotate(10deg) saturate(1.15)', scale: 1.06 },
   paladin:    { file: 'knight', filter: 'hue-rotate(28deg) brightness(1.12) saturate(1.08)', scale: 1.08 },
   seraph:     { file: 'seraph', scale: 1.22 },

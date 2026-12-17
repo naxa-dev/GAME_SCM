@@ -68,6 +68,9 @@ export class AppShell {
       return;
     }
 
+    const stageIdx = opts.stage ? STAGES.findIndex(s => s.id === opts.stage!.id) : -1;
+    const nextStage = stageIdx >= 0 && stageIdx + 1 < STAGES.length ? STAGES[stageIdx + 1] : undefined;
+
     this.screen = 'battle';
     this.root.classList.add('in-battle');
     this.battle = new BattleController(this.root, {
@@ -81,24 +84,44 @@ export class AppShell {
       enemyManaBonus: opts.enemyManaBonus,
       difficulty: opts.difficulty,
       stage: opts.stage,
+      hasNextStage: Boolean(nextStage),
       onFinish: ({ won, draw, stage }) => {
+        let rewardGold = 0;
+        let firstClearBonus = 0;
         if (won) {
           this.save.wins++;
           if (stage) {
             const firstClear = !this.save.clearedStages.includes(stage.id);
-            const reward = stage.rewardGold + (firstClear ? stage.firstClearGold : 0);
-            this.save.gold += reward;
+            firstClearBonus = firstClear ? stage.firstClearGold : 0;
+            rewardGold = stage.rewardGold + firstClearBonus;
+            this.save.gold += rewardGold;
             if (firstClear) this.save.clearedStages.push(stage.id);
           } else {
-            const reward = opts.difficulty === 'hard' ? 140 : opts.difficulty === 'normal' ? 95 : 65;
-            this.save.gold += reward;
+            rewardGold = opts.difficulty === 'hard' ? 140 : opts.difficulty === 'normal' ? 95 : 65;
+            this.save.gold += rewardGold;
           }
         } else if (!draw) {
           this.save.losses++;
-          this.save.gold += 25; // 참가 보상
+          rewardGold = 25;
+          this.save.gold += rewardGold;
         }
         persistSave(this.save);
+        return { rewardGold, firstClearBonus };
       },
+      onNextStage: nextStage
+        ? () => {
+            this.startBattle({
+              enemyName: nextStage.name,
+              enemyMaster: nextStage.masterId,
+              enemyDeck: nextStage.deck,
+              enemyHp: nextStage.hp,
+              enemyManaBonus: nextStage.manaBonus,
+              difficulty: nextStage.difficulty,
+              stage: nextStage,
+            });
+          }
+        : undefined,
+      onGoShop: () => this.navigate('shop'),
       onExit: () => {
         this.navigate(opts.stage ? 'stages' : 'home');
       },

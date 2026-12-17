@@ -62,12 +62,12 @@ export function renderCardDetailModalHtml(cardId: string, ownedCount?: number): 
         </div>
         <div class="dc-art-wrap">
           <div class="dc-art">${renderCardArtSvg(c.motif, c.el)}</div>
-          ${
-            c.type === 'creature'
-              ? `<div class="dc-stat-bar"><span class="pill-atk">⚔️ 공격력 ${c.atk}</span><span class="pill-hp">❤️ 체력 ${c.hp}</span></div>`
-              : ''
-          }
         </div>
+        ${
+          c.type === 'creature'
+            ? `<div class="dc-stat-bar-below"><span class="pill-atk">⚔️ 공격력 ${c.atk}</span><span class="pill-hp">❤️ 체력 ${c.hp}</span></div>`
+            : ''
+        }
         <div class="dc-body">
           <div class="dc-desc">${c.desc}</div>
           ${skillsHtml}

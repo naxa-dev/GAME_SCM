@@ -16,7 +16,7 @@ export const RULES = {
   maxTraps: 2,
   maxTurns: 80,
   collapseTurn: 12,
-  secondFirstMana: 2,
+  secondFirstMana: 3,
 };
 
 // ---------------- Deterministic RNG ----------------
@@ -69,6 +69,7 @@ function createPlayer(init: PlayerInit): PlayerState {
     manaBonus: init.manaBonus ?? 0,
     moveUsed: false,
     skillUsed: false,
+    redrawUsed: false,
     landShieldUsed: false,
     handSize: RULES.handSize,
   };
@@ -525,7 +526,7 @@ function dealDamage(
 
   if (slot === P.masterSlot) {
     P.hp -= amount;
-    pushEv(ev, { kind: 'dmg', side, slot, amount, superEff: opts?.superEff });
+    pushEv(ev, { kind: 'dmg', side, slot, amount, superEff: opts?.superEff, targetName: P.name });
     return { dealt: amount, over: 0 };
   }
 
@@ -545,7 +546,7 @@ function dealDamage(
 
   const before = Math.max(0, c.hp);
   c.hp -= amount;
-  pushEv(ev, { kind: 'dmg', side, slot, amount, superEff: opts?.superEff });
+  pushEv(ev, { kind: 'dmg', side, slot, amount, superEff: opts?.superEff, targetName: getCard(c.cardId).name });
   return { dealt: Math.min(amount, before), over: Math.max(0, amount - before) };
 }
 
@@ -693,6 +694,7 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
   }
   P.moveUsed = false;
   P.skillUsed = false;
+  P.redrawUsed = false;
   P.landShieldUsed = false;
   P.masterAtkLeft = 1;
 
@@ -1091,7 +1093,8 @@ function doAttack(st: GameState, side: 0 | 1, from: number, to: number, ev: Game
   const A = isMaster ? null : P.board[from];
   if (!isMaster && !A) return;
 
-  pushEv(ev, { kind: 'attack', side, from, to, isMaster });
+  const ranged = A !== null && hasSkill(A, 'ranged');
+  pushEv(ev, { kind: 'attack', side, from, to, isMaster, ranged });
   if (isMaster) P.masterAtkLeft--;
   else A!.atkLeft--;
 
@@ -1145,7 +1148,6 @@ function doAttack(st: GameState, side: 0 | 1, from: number, to: number, ev: Game
 
   const atk = getEffectiveAtk(st, side, from);
   const aEl = isMaster ? P.el : A!.el;
-  const ranged = A !== null && hasSkill(A, 'ranged');
 
   // Target is Enemy Master
   if (to === OP.masterSlot) {
@@ -1288,6 +1290,22 @@ export function applyAction(st: GameState, action: Action, wantEvents = true): G
     case 'move':
       doMove(st, side, action.from, action.to, ev);
       break;
+    case 'redraw': {
+      if (!P.redrawUsed && action.handIdx >= 0 && action.handIdx < P.hand.length) {
+        P.redrawUsed = true;
+        const [oldId] = P.hand.splice(action.handIdx, 1);
+        P.deck.push(oldId);
+        if (P.deck.length === 1 && P.grave.length > 0) {
+          P.deck = P.deck.concat(P.grave);
+          P.grave = [];
+          shuffle(st, P.deck);
+        }
+        const drawn = P.deck.shift();
+        if (drawn) P.hand.splice(action.handIdx, 0, drawn);
+        pushEv(ev, { kind: 'redraw', side, oldCardId: oldId });
+      }
+      break;
+    }
     case 'masterSkill':
       doMasterSkill(st, side, action.target, ev);
       break;

@@ -62,9 +62,14 @@ button {
   transition: max-width 0.2s ease;
 }
 
-/* Widescreen Isometric Soul Card Master 4 Frame during Battle! */
+/* Mobile-first portrait default; expands cleanly ONLY on true landscape viewports! */
 #app.in-battle {
-  max-width: 960px;
+  max-width: 520px;
+}
+@media (min-aspect-ratio: 11/10) {
+  #app.in-battle {
+    max-width: 960px;
+  }
 }
 
 .retro-font {
@@ -227,6 +232,21 @@ button {
   background-repeat: no-repeat;
   image-rendering: pixelated;
 }
+.scm-dom-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.pixel-vfx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 45;
+  pointer-events: none;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
 .arena-overlay {
   position: absolute;
   inset: 0;
@@ -241,12 +261,57 @@ button {
 .scm-battle.land-light  .arena-overlay { background: linear-gradient(180deg, rgba(58, 42, 10, 0.58), rgba(255, 220, 96, 0.18), rgba(14, 10, 6, 0.84)); }
 .scm-battle.land-dark   .arena-overlay { background: linear-gradient(180deg, rgba(34, 10, 56, 0.66), rgba(154, 66, 255, 0.22), rgba(8, 4, 16, 0.88)); }
 
-.scm-battle.shake { animation: screenShake 0.26s ease-in-out; }
+.scm-battle.shake       { animation: screenShake 0.22s steps(4) forwards; }
+.scm-battle.shake-heavy { animation: screenShakeHeavy 0.34s steps(6) forwards; }
 @keyframes screenShake {
   0%, 100% { transform: translate(0, 0); }
-  25% { transform: translate(-5px, 3px); }
-  50% { transform: translate(5px, -3px); }
-  75% { transform: translate(-3px, -2px); }
+  25% { transform: translate(-4px, 3px); }
+  50% { transform: translate(4px, -3px); }
+  75% { transform: translate(-2px, -2px); }
+}
+@keyframes screenShakeHeavy {
+  0%, 100% { transform: translate(0, 0); }
+  16% { transform: translate(-9px, 5px); }
+  33% { transform: translate(8px, -6px); }
+  50% { transform: translate(-7px, -4px); }
+  66% { transform: translate(6px, 4px); }
+  83% { transform: translate(-3px, 2px); }
+}
+
+/* Turn Start Retro Pixel Sweep Banner */
+.turn-banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 42%;
+  transform: translateY(-50%);
+  z-index: 55;
+  text-align: center;
+  padding: 10px 0;
+  font-family: var(--font-retro);
+  font-size: 26px;
+  letter-spacing: 3px;
+  text-shadow: 3px 3px 0 #000;
+  pointer-events: none;
+  animation: turnBannerAnim 0.88s steps(12) forwards;
+}
+.turn-banner.me {
+  background: linear-gradient(90deg, transparent, rgba(24, 128, 212, 0.92) 25%, rgba(24, 128, 212, 0.92) 75%, transparent);
+  border-top: 2px solid #9be8ff;
+  border-bottom: 2px solid #9be8ff;
+  color: #fff6b8;
+}
+.turn-banner.opp {
+  background: linear-gradient(90deg, transparent, rgba(168, 24, 52, 0.92) 25%, rgba(168, 24, 52, 0.92) 75%, transparent);
+  border-top: 2px solid #ff9aa8;
+  border-bottom: 2px solid #ff9aa8;
+  color: #ffdce0;
+}
+@keyframes turnBannerAnim {
+  0%   { opacity: 0; transform: translateY(-50%) scaleY(0.2); }
+  18%  { opacity: 1; transform: translateY(-50%) scaleY(1.08); }
+  75%  { opacity: 1; transform: translateY(-50%) scaleY(1); }
+  100% { opacity: 0; transform: translateY(-50%) scaleY(0.4); }
 }
 
 /* ---------- Top Versus Master HUD (Left Enemy / Center Turn / Right Player) ---------- */
@@ -432,9 +497,8 @@ button {
   bottom: 0;
   height: 58%;
   clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-  background: rgba(16, 12, 32, 0.36);
-  border: none;
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.22);
+  background: rgba(16, 12, 32, 0.42);
+  pointer-events: none;
   transition: background 0.14s, filter 0.14s;
 }
 /* Crisp subtle diamond outline via pseudo-border */
@@ -476,18 +540,9 @@ button {
 }
 @keyframes padPulse { 50% { filter: brightness(1.3); } }
 
-/* Selected unit vertical cyan hologram pillar (like the knight in screenshot!) */
-.iso-cell.sel::before {
-  content: '';
-  position: absolute;
-  left: 12%;
-  right: 12%;
-  bottom: 14%;
-  height: 118%;
-  background: linear-gradient(180deg, transparent 0%, rgba(92, 232, 255, 0.35) 55%, rgba(92, 232, 255, 0.65) 100%);
-  clip-path: polygon(10% 0%, 90% 0%, 100% 78%, 50% 100%, 0% 78%);
-  pointer-events: none;
-  z-index: 1;
+/* Selected unit soft cyan diamond halo (no clunky rectangle!) */
+.iso-cell.sel .sd-body {
+  filter: drop-shadow(0 0 8px #5ceeff) brightness(1.12);
 }
 
 /* ---------- SD Chibi Character Standing on Isometric Diamond ---------- */
@@ -544,7 +599,12 @@ button {
 .sd-unit.is-frozen .px-sprite {
   filter: saturate(0.35) hue-rotate(155deg) brightness(1.25) drop-shadow(0 0 8px #7fe6ff);
 }
-.sd-unit.is-sick .sd-body { opacity: 0.78; }
+.sd-unit.is-sick .sd-body  { opacity: 0.78; }
+.sd-unit.is-acted .sd-body { opacity: 0.86; filter: saturate(0.8); }
+.rival-alt-tint .px-sprite {
+  filter: hue-rotate(235deg) saturate(1.15) brightness(0.95) drop-shadow(0 2px 0 rgba(0, 0, 0, 0.92));
+}
+.oh-crown { font-size: 11px; margin-right: 1px; }
 .shield-dome {
   position: absolute; left: 14%; right: 14%; bottom: 6%; top: 14%; border-radius: 50%;
   border: 2px solid rgba(135, 232, 255, 0.9);
@@ -556,15 +616,16 @@ button {
 .scm-overhead {
   position: absolute;
   left: 50%;
-  bottom: 126%;
+  bottom: 112%;
   transform: translateX(-50%);
   z-index: 12;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 3px;
   white-space: nowrap;
   font-size: 13px;
   color: #fff;
+  pointer-events: none;
   text-shadow: 2px 2px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
 }
 .scm-overhead.master-oh {
@@ -637,7 +698,7 @@ button {
 .iso-tag {
   position: absolute;
   left: 50%;
-  bottom: 10%;
+  bottom: 18%;
   transform: translateX(-50%);
   z-index: 20;
   padding: 2px 6px;
@@ -688,24 +749,37 @@ button {
   100% { opacity: 1; transform: translateY(0) scale(1); filter: brightness(1); }
 }
 
-.sd-body.anim-lunge-tl { animation: lungeTL 0.34s ease-out !important; }
-.sd-body.anim-lunge-br { animation: lungeBR 0.34s ease-out !important; }
+.sd-body.anim-lunge-tl   { animation: lungeTL 0.28s steps(5) !important; }
+.sd-body.anim-lunge-br   { animation: lungeBR 0.28s steps(5) !important; }
+.sd-body.anim-lunge-up   { animation: lungeUp 0.28s steps(5) !important; }
+.sd-body.anim-lunge-down { animation: lungeDown 0.28s steps(5) !important; }
 @keyframes lungeTL {
   0% { transform: translate(0, 0); }
-  40% { transform: translate(-30px, -22px) scale(1.14); }
+  45% { transform: translate(-32px, -22px) scale(1.15); }
   100% { transform: translate(0, 0); }
 }
 @keyframes lungeBR {
   0% { transform: translate(0, 0); }
-  40% { transform: translate(30px, 22px) scale(1.14); }
+  45% { transform: translate(32px, 22px) scale(1.15); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes lungeUp {
+  0% { transform: translate(0, 0); }
+  45% { transform: translate(-10px, -38px) scale(1.16); }
+  100% { transform: translate(0, 0); }
+}
+@keyframes lungeDown {
+  0% { transform: translate(0, 0); }
+  45% { transform: translate(10px, 38px) scale(1.16); }
   100% { transform: translate(0, 0); }
 }
 
-.sd-body.anim-hit { animation: hitRecoil 0.34s ease-out !important; }
+.sd-body.anim-hit { animation: hitRecoil 0.32s steps(6) !important; }
 @keyframes hitRecoil {
-  0% { transform: translateX(0); filter: brightness(2.8); }
-  30% { transform: translateX(-8px); filter: brightness(2) sepia(1) hue-rotate(-50deg) saturate(4); }
-  65% { transform: translateX(6px); }
+  0% { transform: translateX(0); filter: brightness(3.2) contrast(1.4); }
+  25% { transform: translateX(-9px); filter: brightness(2.2) sepia(1) hue-rotate(-50deg) saturate(5); }
+  55% { transform: translateX(8px); filter: brightness(1.8); }
+  80% { transform: translateX(-4px); }
   100% { transform: translateX(0); filter: none; }
 }
 .sd-body.anim-warp { animation: warpFlash 0.32s ease-out !important; }
@@ -826,26 +900,25 @@ button {
   display: flex;
   justify-content: center;
   align-items: flex-end;
-  gap: 8px;
-  padding: 0 10px calc(2px + env(safe-area-inset-bottom));
+  gap: 6px;
+  padding: 0 6px calc(4px + env(safe-area-inset-bottom));
   pointer-events: none;
 }
 .peek-card {
   pointer-events: auto;
   position: relative;
-  width: clamp(78px, 16vw, 114px);
-  height: 94px;
-  border-radius: 5px 5px 0 0;
+  width: clamp(72px, 18.2vw, 110px);
+  height: 100px;
+  border-radius: 5px;
   background: linear-gradient(180deg, #1d1530, #0c0817);
   border: 2px solid var(--el-main, #d8d4e8);
-  border-bottom: 0;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   cursor: pointer;
-  transform: translateY(4px);
+  transform: translateY(0);
   transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.75);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
 }
 .peek-card:not(.playable) { opacity: 0.62; }
 .peek-card.playable {
@@ -899,17 +972,132 @@ button {
   z-index: 4;
 }
 
-/* ---------- Portrait Narrow Phone Adjustments ---------- */
+/* Floating Selected Hand Card Tooltip + Quick Actions — leaves MY TURN END & lifted card 100% clear! */
+.hand-tooltip-dock {
+  position: absolute;
+  left: 8px;
+  right: 98px;
+  bottom: 126px;
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: rgba(12, 8, 24, 0.96);
+  border: 2px solid var(--el-main, var(--gold));
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.85);
+}
+.htd-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 1.3;
+}
+.htd-meta {
+  font-size: 11px;
+  color: var(--gold-bright);
+}
+.htd-desc {
+  font-size: 11px;
+  color: #e4dcff;
+  font-family: 'Pretendard', sans-serif;
+  margin-top: 2px;
+}
+.htd-btns {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.reward-pill {
+  display: inline-block;
+  margin-top: 4px;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: #231608;
+  border: 2px solid var(--gold);
+  color: var(--gold-bright);
+  font-size: 13px;
+}
+
+.battle-log-drawer {
+  position: absolute;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(320px, 88vw);
+  max-height: 220px;
+  z-index: 65;
+  background: rgba(14, 9, 28, 0.96);
+  border: 2px solid var(--gold);
+  border-radius: 4px;
+  padding: 8px 10px;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bld-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  color: var(--gold-bright);
+  border-bottom: 1px solid var(--border-soft);
+  padding-bottom: 4px;
+}
+.bld-list {
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.5;
+  font-family: 'Pretendard', sans-serif;
+  color: #e9e2ff;
+}
+
+.dc-stat-bar-below {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 14px 2px;
+  background: #140d24;
+}
+
+/* ---------- Portrait Smartphone Default Sizing ---------- */
+.scm-battle.mode-portrait .iso-cell {
+  width: clamp(84px, 23vw, 114px);
+  height: clamp(72px, 19.5vw, 98px);
+}
+.scm-battle.mode-portrait .scm-right-controls {
+  right: 6px;
+  bottom: 114px;
+}
+.scm-battle.mode-portrait .scm-left-traps {
+  bottom: 112px;
+}
+.scm-battle.mode-portrait .hand-tooltip-dock {
+  left: 6px;
+  right: 96px;
+  bottom: 124px;
+}
+.scm-battle.mode-portrait .peek-card.selected {
+  transform: translateY(-12px) scale(1.04);
+}
+
 @media (max-width: 560px) {
-  .vs-portrait { width: 38px; height: 38px; }
-  .vs-side { width: 41%; gap: 4px; }
-  .vs-turn { font-size: 16px; padding: 1px 7px; }
-  .scm-yellow-msg { font-size: 12px; }
-  .iso-cell { width: 78px; height: 68px; }
-  .scm-overhead { font-size: 11.5px; }
-  .scm-hand { gap: 4px; padding: 0 4px; }
-  .peek-card { width: 72px; height: 76px; }
+  .vs-portrait { width: 42px; height: 42px; }
+  .vs-side { width: 40%; gap: 5px; }
+  .vs-meta { font-size: 11.5px; }
+  .vs-hpbar { height: 15px; }
+  .vs-hpbar span { font-size: 11px; }
+  .vs-name { font-size: 12px; }
+  .vs-turn { font-size: 17px; padding: 1px 8px; }
+  .scm-prompt-bar { top: 64px; }
+  .scm-yellow-msg { font-size: 12.5px; }
+  .scm-overhead { font-size: 12px; }
+  .scm-hand { gap: 4px; padding: 0 4px calc(4px + env(safe-area-inset-bottom)); }
+  .peek-card { width: calc((100vw - 26px) / 5); max-width: 82px; height: 96px; }
   .ph-name { font-size: 10px; }
+  .ph-stats { font-size: 9.5px; padding: 2px 3px; }
 }
 
 /* ---------- Hand Mini Cards (Used in Deck / Shop / Collection) ---------- */

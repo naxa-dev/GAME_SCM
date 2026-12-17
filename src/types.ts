@@ -175,6 +175,7 @@ export interface PlayerState {
   manaBonus: number;
   moveUsed: boolean;
   skillUsed: boolean;
+  redrawUsed: boolean;
   landShieldUsed: boolean;
   handSize: number;
 }
@@ -198,6 +199,7 @@ export type Action =
   | { type: 'playLand'; handIdx: number }
   | { type: 'attack'; from: number; to: number } // from can be creature slot OR masterSlot
   | { type: 'move'; from: number; to: number }   // swap any two slots on own board (including masterSlot!)
+  | { type: 'redraw'; handIdx: number }          // once per turn: cycle 1 hand card to bottom of deck & draw 1
   | { type: 'masterSkill'; target?: { side: 0 | 1; slot: number } | null }
   | { type: 'endTurn' };
 
@@ -211,9 +213,10 @@ export type GameEvent =
   | { kind: 'triggerTrap'; side: 0 | 1; cardId: string; text: string }
   | { kind: 'landChange'; side: 0 | 1; cardId: string }
   | { kind: 'move'; side: 0 | 1; from: number; to: number }
-  | { kind: 'attack'; side: 0 | 1; from: number; to: number; isMaster: boolean }
+  | { kind: 'redraw'; side: 0 | 1; oldCardId: string }
+  | { kind: 'attack'; side: 0 | 1; from: number; to: number; isMaster: boolean; ranged?: boolean }
   | { kind: 'masterSkill'; side: 0 | 1; masterId: MasterDef['id']; target?: { side: 0 | 1; slot: number } | null }
-  | { kind: 'dmg'; side: 0 | 1; slot: number; amount: number; superEff?: boolean }
+  | { kind: 'dmg'; side: 0 | 1; slot: number; amount: number; superEff?: boolean; targetName?: string }
   | { kind: 'heal'; side: 0 | 1; slot: number; amount: number }
   | { kind: 'shieldBlock'; side: 0 | 1; slot: number }
   | { kind: 'freeze'; side: 0 | 1; slot: number }
