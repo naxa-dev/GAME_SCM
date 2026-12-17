@@ -1,10 +1,12 @@
 import { chooseAiAction } from '../ai/aiPlayer';
+import { pxElementIcon, pxIcon, pxSkillIcon } from '../art/pixelIcons';
 import { renderCardArtSvg, renderCharacterSpriteHtml } from '../art/svgArt';
 import { sfx } from '../audio/sfx';
-import { ELEMENTS, getCard, MASTERS, SKILLS } from '../data/cards';
+import { getCard, MASTERS, SKILLS, TRIBES } from '../data/cards';
 import {
   applyAction,
   canSlotAttack,
+  getActiveTribes,
   getAttackTargets,
   getCreaturePlayOptions,
   getEffectiveAtk,
@@ -17,7 +19,7 @@ import {
   predictAttack,
 } from '../engine/gameEngine';
 import type { Action, ElementType, GameEvent, GameState, MasterDef, StageDef } from '../types';
-import { cardTypeLabel, renderCardDetailModalHtml } from './cardHtml';
+import { cardTypeLabel, rarityClass, renderCardDetailModalHtml } from './cardHtml';
 import { PixelVfxLayer, projectileStyleForSpell, weaponStyleForMotif } from './pixelVfx';
 
 export interface BattleResultPayload {
@@ -52,6 +54,16 @@ type UiSelection =
   | { kind: 'move'; from: number | null }
   | { kind: 'skill' };
 
+type LayoutMode = 'portrait' | 'mobile-landscape' | 'desktop';
+
+function detectLayoutMode(): LayoutMode {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  if (h > w * 1.02) return 'portrait';
+  if (h <= 540) return 'mobile-landscape';
+  return 'desktop';
+}
+
 export class BattleController {
   private root: HTMLElement;
   private domLayer: HTMLElement;
@@ -67,7 +79,7 @@ export class BattleController {
   private message = '';
   private finishReported = false;
   private rewardSummary: { rewardGold: number; firstClearBonus: number } | null = null;
-  private isPortrait = true;
+  private layoutMode: LayoutMode = 'portrait';
   private onResizeBound: () => void;
   private battleLog: string[] = [];
   private showLog = false;
@@ -75,7 +87,7 @@ export class BattleController {
   constructor(root: HTMLElement, cfg: BattleConfig) {
     this.root = root;
     this.cfg = cfg;
-    this.isPortrait = window.innerHeight > window.innerWidth * 1.05;
+    this.layoutMode = detectLayoutMode();
 
     const { state } = newGame({
       players: [
@@ -92,7 +104,6 @@ export class BattleController {
     });
     this.state = state;
 
-    // Persistent shell: DOM layer + Pixel VFX Canvas sibling (so animations never reset on render!)
     this.root.innerHTML = `<div class="scm-battle"><div class="scm-dom-layer"></div></div>`;
     this.battleShell = this.root.querySelector('.scm-battle') as HTMLElement;
     this.domLayer = this.root.querySelector('.scm-dom-layer') as HTMLElement;
@@ -100,20 +111,21 @@ export class BattleController {
 
     this.onResizeBound = () => {
       if (this.destroyed) return;
-      const nextP = window.innerHeight > window.innerWidth * 1.05;
+      const nextMode = detectLayoutMode();
       this.vfx.syncSize(this.battleShell);
-      if (nextP !== this.isPortrait) {
-        this.isPortrait = nextP;
+      if (nextMode !== this.layoutMode) {
+        this.layoutMode = nextMode;
         this.render();
       }
     };
     window.addEventListener('resize', this.onResizeBound);
+    window.addEventListener('orientationchange', this.onResizeBound);
 
     this.message = state.cur === 0 ? '카드를 터치해 소환하거나 캐릭터를 터치하세요' : `${cfg.enemyName}의 선공입니다...`;
     this.render();
 
     if (cfg.stage) {
-      this.showCutin(`⚔️ ${cfg.stage.name}: "${cfg.stage.quote}"`, 'normal', 1650);
+      this.showCutin(`${cfg.stage.name}: "${cfg.stage.quote}"`, 'normal', 1550);
     } else {
       this.showTurnBanner(state.cur === 0);
     }
@@ -126,6 +138,7 @@ export class BattleController {
   public destroy() {
     this.destroyed = true;
     window.removeEventListener('resize', this.onResizeBound);
+    window.removeEventListener('orientationchange', this.onResizeBound);
     this.vfx.destroy();
   }
 
@@ -136,13 +149,18 @@ export class BattleController {
     if (side === 1) depth = isFront ? 1.0 : 0.0;
     else depth = isFront ? 2.4 : 3.4;
 
-    if (this.isPortrait) {
-      // Mobile-first portrait isometric layout: generous row spacing so Master overhead clears front-center 소환 tag
+    if (this.layoutMode === 'portrait') {
       const x = 18.5 + col * 24.5 + depth * 3.5;
       const y = 25.5 - col * 3.4 + depth * 11.4;
       return { x, y };
     }
-    // Classic Soul Card Master 4 widescreen diagonal corridor
+    if (this.layoutMode === 'mobile-landscape') {
+      // Wide ultra-clean smartphone landscape diagonal arena (844x390)!
+      const x = 16.5 + depth * 12.6 + col * 11.2;
+      const y = 44.0 + depth * 7.8 - col * 8.6;
+      return { x, y };
+    }
+    // Desktop / Tablet widescreen
     const x = 15.5 + depth * 12.2 + col * 11.4;
     const y = 46.5 + depth * 8.4 - col * 8.2;
     return { x, y };
@@ -156,12 +174,41 @@ export class BattleController {
     return this.domLayer.querySelector(`.iso-cell[data-side="${side}"][data-slot="${slot}"]`);
   }
 
-  private showCutin(text: string, variant: 'normal' | 'trap' | 'sac' = 'normal', duration = 1250) {
+  private showCutin(text: string, variant: 'normal' | 'trap' | 'sac' = 'normal', duration = 1200) {
     const el = document.createElement('div');
     el.className = `cutin-banner ${variant}`;
     el.textContent = text;
     document.body.appendChild(el);
     setTimeout(() => el.remove(), this.fastMode ? Math.round(duration * 0.55) : duration);
+  }
+
+  /**
+   * Epic Rarity-Scaled Summon Cut-in!
+   * SR: Dramatic Heroic Slash Ribbon with Dungeon Squad Sprite
+   * UR: Full-Screen Legendary Boss Descent Overlay with Lightning + Zoomed Boss Sprite!
+   */
+  private async showRarityDescent(cardId: string): Promise<void> {
+    const def = getCard(cardId);
+    if (def.rarity !== 'SR' && def.rarity !== 'UR') return;
+
+    const isUR = def.rarity === 'UR';
+    const overlay = document.createElement('div');
+    overlay.className = `descent-overlay ${isUR ? 'descent-ur' : 'descent-sr'} el-${def.el}`;
+    overlay.innerHTML = `
+      <div class="descent-flash"></div>
+      <div class="descent-ribbon">
+        <div class="descent-sprite">${renderCharacterSpriteHtml(def.motif, def.el, { tier: 3 })}</div>
+        <div class="descent-info">
+          <div class="descent-kicker">${isUR ? '★ LEGENDARY · 전설 강림 ★' : '✦ HEROIC · 영웅 소환 ✦'}</div>
+          <div class="descent-name">${def.name}</div>
+          <div class="descent-sub">${def.tribe ? `[${TRIBES[def.tribe].name}] · ` : ''}ATK ${def.atk} / HP ${def.hp}</div>
+        </div>
+      </div>
+    `;
+    this.battleShell.appendChild(overlay);
+    const ms = isUR ? 1050 : 720;
+    await this.delay(ms);
+    overlay.remove();
   }
 
   private showTurnBanner(isPlayer: boolean) {
@@ -195,7 +242,7 @@ export class BattleController {
     const cell = this.getCellEl(side, slot);
     const fig = cell?.querySelector('.sd-body');
     if (!fig) return;
-    fig.classList.remove('anim-summon', 'anim-sac-summon', 'anim-lunge-tl', 'anim-lunge-br', 'anim-lunge-up', 'anim-lunge-down', 'anim-hit', 'anim-warp');
+    fig.classList.remove('anim-summon', 'anim-sac-summon', 'anim-lunge-tl', 'anim-lunge-br', 'anim-lunge-up', 'anim-lunge-down', 'anim-hit', 'anim-warp', 'anim-cast');
     void (fig as HTMLElement).offsetWidth;
     fig.classList.add(cls);
   }
@@ -205,10 +252,6 @@ export class BattleController {
     if (this.battleLog.length > 16) this.battleLog.pop();
   }
 
-  /**
-   * True Choreographed Combat Motion BEFORE state mutation removes dead targets!
-   * Plays: dash -> weapon swing (sword/claw/lance/scythe/slam) OR cast circle -> flying pixel magic/arrow -> impact!
-   */
   private async playPreActionChoreography(action: Action) {
     const side = this.state.cur;
     const opp: 0 | 1 = side === 0 ? 1 : 0;
@@ -237,7 +280,6 @@ export class BattleController {
         return;
       }
 
-      // Melee: physically dash across the isometric floor up to the target, swing weapon, hitstop, return!
       const atkCell = this.getCellEl(side, action.from);
       const defCell = this.getCellEl(opp, action.to);
       const bodyEl = atkCell?.querySelector('.sd-body') as HTMLElement | null;
@@ -249,19 +291,16 @@ export class BattleController {
         const dy = (r2.top - r1.top) * 0.72;
         const swingRot = dx < 0 ? -24 : 24;
 
-        // 1. Windup
         bodyEl.style.transition = 'transform 70ms steps(2)';
         bodyEl.style.transform = `translate(${-dx * 0.08}px, ${-dy * 0.08}px) scale(0.95, 1.06)`;
-        await this.delay(75);
+        await this.delay(70);
 
-        // 2. Dash up to enemy!
         this.vfx.spawnDashDust(fromPos.x, fromPos.y, toPos.x, toPos.y, atkEl);
         sfx.play('move');
-        bodyEl.style.transition = `transform ${this.fastMode ? 75 : 135}ms cubic-bezier(0.2, 0.9, 0.3, 1)`;
+        bodyEl.style.transition = `transform ${this.fastMode ? 75 : 130}ms cubic-bezier(0.2, 0.9, 0.3, 1)`;
         bodyEl.style.transform = `translate(${dx}px, ${dy}px) scale(1.12) rotate(${swingRot * 0.4}deg)`;
-        await this.delay(130);
+        await this.delay(125);
 
-        // 3. Weapon Swing right across target!
         const wStyle = weaponStyleForMotif(atkMotif);
         const flipDir = dx < 0 ? -1 : 1;
         bodyEl.style.transition = 'transform 90ms steps(3)';
@@ -269,12 +308,11 @@ export class BattleController {
         this.vfx.spawnWeaponSwing(toPos.x, toPos.y, wStyle, atkEl, (attacker?.tier ?? 1) >= 2, flipDir);
         this.playBodyAnim(opp, action.to, 'anim-hit');
         sfx.play('hit');
-        await this.delay(145);
+        await this.delay(140);
 
-        // 4. Leap back to own tile
-        bodyEl.style.transition = `transform ${this.fastMode ? 70 : 120}ms ease-out`;
+        bodyEl.style.transition = `transform ${this.fastMode ? 70 : 115}ms ease-out`;
         bodyEl.style.transform = '';
-        await this.delay(110);
+        await this.delay(105);
       }
       return;
     }
@@ -287,7 +325,7 @@ export class BattleController {
       this.vfx.spawnCastCircle(fromPos.x, fromPos.y, def.el);
       this.playBodyAnim(side, P.masterSlot, 'anim-cast');
       sfx.play('spell');
-      await this.delay(150);
+      await this.delay(140);
 
       const fx = def.spellFx;
       if (!fx) return;
@@ -298,7 +336,7 @@ export class BattleController {
         } else {
           this.vfx.spawnHeal(fromPos.x, fromPos.y);
         }
-        await this.delay(140);
+        await this.delay(130);
         return;
       }
 
@@ -317,7 +355,6 @@ export class BattleController {
         const toPos = this.isoPos(action.target.side, action.target.slot);
         await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, style, def.el, this.fastMode);
         this.playBodyAnim(action.target.side, action.target.slot, 'anim-hit');
-        // Soul Drain: crimson soul orb flies BACK to caster!
         if (fx.kind === 'stealLife') {
           void this.vfx.spawnDetailedProjectile(toPos.x, toPos.y, fromPos.x, fromPos.y, 'drainOrb', 'dark', this.fastMode);
         }
@@ -331,7 +368,7 @@ export class BattleController {
       this.vfx.spawnCastCircle(fromPos.x, fromPos.y, m.el);
       this.playBodyAnim(side, P.masterSlot, 'anim-cast');
       sfx.play('spell');
-      await this.delay(140);
+      await this.delay(130);
       if (action.target) {
         const toPos = this.isoPos(action.target.side, action.target.slot);
         if (P.masterId === 'kain') {
@@ -365,19 +402,47 @@ export class BattleController {
           const def = getCard(ev.cardId);
           const isSac = ev.sacrificed.length > 0;
           const pos = this.isoPos(ev.side, ev.slot);
-          this.vfx.spawnSummon(pos.x, pos.y, def.el, isSac);
-          this.playBodyAnim(ev.side, ev.slot, isSac ? 'anim-sac-summon' : 'anim-summon');
 
-          if (isSac) {
+          // Rarity-scaled entrance impact!
+          if (def.rarity === 'UR') {
+            sfx.play('summonUR');
             this.triggerShake(true);
-            this.message = `${def.name} 제물 강림!`;
-            this.pushLog(`${ev.side === 0 ? '아군' : '적'} ${def.name} 제물 강림(Lv.${def.tier})`);
-            this.showCutin(`✦ 제물 강림! ${def.name} (Lv.${def.tier})`, 'sac');
+            await this.showRarityDescent(ev.cardId);
+            this.vfx.spawnSummon(pos.x, pos.y, def.el, true);
+            this.playBodyAnim(ev.side, ev.slot, 'anim-sac-summon');
+          } else if (def.rarity === 'SR') {
+            sfx.play('summonSR');
+            this.triggerShake(true);
+            await this.showRarityDescent(ev.cardId);
+            this.vfx.spawnSummon(pos.x, pos.y, def.el, true);
+            this.playBodyAnim(ev.side, ev.slot, 'anim-sac-summon');
+          } else if (def.rarity === 'R' || isSac) {
+            sfx.play(isSac ? 'sacrifice' : 'summonRare');
+            this.vfx.spawnSummon(pos.x, pos.y, def.el, isSac);
+            this.playBodyAnim(ev.side, ev.slot, isSac ? 'anim-sac-summon' : 'anim-summon');
+            if (isSac) {
+              this.triggerShake(true);
+              this.showCutin(`✦ 제물 강림! ${def.name} (Lv.${def.tier})`, 'sac', 950);
+            }
           } else {
             sfx.play('summon');
-            this.message = ev.side === 0 ? `${def.name} 소환 완료!` : `상대가 ${def.name}을(를) 소환했습니다`;
-            this.pushLog(`${ev.side === 0 ? '아군' : '적'} ${def.name} 소환`);
+            this.vfx.spawnSummon(pos.x, pos.y, def.el, false);
+            this.playBodyAnim(ev.side, ev.slot, 'anim-summon');
           }
+
+          this.message = isSac
+            ? `${def.name} 제물 강림!`
+            : ev.side === 0
+            ? `${def.name} 소환 완료!`
+            : `상대가 ${def.name}을(를) 소환했습니다`;
+          this.pushLog(`${ev.side === 0 ? '아군' : '적'} ${def.name}${isSac ? ` 제물 강림(Lv.${def.tier})` : ' 소환'}`);
+          break;
+        }
+
+        case 'tribeSynergy': {
+          const tr = TRIBES[ev.tribe];
+          this.pushLog(`[${tr.name}] ${ev.text}`);
+          this.showCutin(`✦ [${tr.name}] ${ev.text}`, 'normal', 900);
           break;
         }
 
@@ -386,7 +451,7 @@ export class BattleController {
           if (!ev.countered) {
             this.message = `${def.name} 마법 발동!`;
             this.pushLog(`${ev.side === 0 ? '아군' : '적'} 마법 ${def.name} 발동`);
-            this.showCutin(`✨ 마법 발동! ${def.name}`, 'normal', 850);
+            this.showCutin(`${def.name} 발동!`, 'normal', 800);
           }
           break;
         }
@@ -402,11 +467,11 @@ export class BattleController {
           const trapPos = this.isoPos(ev.side, this.state.p[ev.side].masterSlot);
           this.vfx.spawnTrapBurst(trapPos.x, trapPos.y);
           this.triggerShake(true);
-          this.message = `⚡ ${ev.text}`;
-          this.pushLog(`⚡ 함정: ${ev.text}`);
-          this.showCutin(`⚡ 함정 발동! ${ev.text}`, 'trap', 1300);
+          this.message = `함정 발동! ${ev.text}`;
+          this.pushLog(`함정: ${ev.text}`);
+          this.showCutin(`TRAP! ${ev.text}`, 'trap', 1250);
           this.render();
-          await this.delay(680);
+          await this.delay(650);
           break;
         }
 
@@ -415,9 +480,9 @@ export class BattleController {
           sfx.play('land');
           this.vfx.setLand(def.el);
           this.vfx.spawnSummon(50, 48, def.el, true);
-          this.message = `🌍 랜드 지배: ${def.name}`;
-          this.pushLog(`🌍 랜드 변경 → ${def.name}`);
-          this.showCutin(`🌍 랜드 지배! ${def.name}`, 'normal', 1100);
+          this.message = `랜드 지배: ${def.name}`;
+          this.pushLog(`랜드 변경 → ${def.name}`);
+          this.showCutin(`LAND · ${def.name}`, 'normal', 1050);
           break;
         }
 
@@ -445,9 +510,9 @@ export class BattleController {
 
         case 'masterSkill': {
           const m = MASTERS[ev.masterId];
-          this.message = `★ ${m.skillName} 발동!`;
+          this.message = `${m.skillName} 발동!`;
           this.pushLog(`${ev.side === 0 ? '아군' : '적'} 마스터 스킬 ${m.skillName}`);
-          this.showCutin(`★ 마스터 스킬! ${m.skillName}`, 'sac', 900);
+          this.showCutin(`SKILL · ${m.skillName}`, 'sac', 850);
           break;
         }
 
@@ -478,18 +543,18 @@ export class BattleController {
 
         case 'shieldBlock':
           sfx.play('shield');
-          this.showFloat(ev.side, ev.slot, '보호막!', 'info');
+          this.showFloat(ev.side, ev.slot, 'GUARD!', 'info');
           break;
 
         case 'freeze':
-          this.showFloat(ev.side, ev.slot, '❄️빙결', 'info');
+          this.showFloat(ev.side, ev.slot, 'FREEZE', 'info');
           break;
 
         case 'buff': {
           sfx.play('heal');
           const pos = this.isoPos(ev.side, ev.slot);
           this.vfx.spawnHeal(pos.x, pos.y);
-          this.showFloat(ev.side, ev.slot, ev.text ?? '강화!', 'info');
+          this.showFloat(ev.side, ev.slot, ev.text ?? 'UP!', 'info');
           break;
         }
 
@@ -497,7 +562,7 @@ export class BattleController {
           const def = getCard(ev.cardId);
           const pos = this.isoPos(ev.side, ev.slot);
           this.vfx.spawnDeathDissolve(pos.x, pos.y, def.el);
-          this.pushLog(`💀 ${def.name} 파괴`);
+          this.pushLog(`${def.name} 파괴`);
           break;
         }
 
@@ -506,15 +571,15 @@ export class BattleController {
           const def = getCard(ev.cardId);
           const pos = this.isoPos(ev.side, ev.slot);
           this.vfx.spawnSummon(pos.x, pos.y, def.el, false);
-          this.pushLog(`✨ ${def.name} 부활!`);
-          this.showCutin(`✨ 부활! ${def.name} 복귀!`, 'normal', 1000);
+          this.pushLog(`${def.name} 부활!`);
+          this.showCutin(`REVIVE · ${def.name}`, 'normal', 950);
           this.showFloat(ev.side, ev.slot, '부활!', 'heal');
           break;
         }
 
         case 'win':
           sfx.play(ev.winner === 0 ? 'victory' : 'defeat');
-          this.message = ev.winner === 0 ? '🏆 전투 승리!' : ev.winner === -1 ? '무승부!' : '💀 전투 패배...';
+          this.message = ev.winner === 0 ? '전투 승리!' : ev.winner === -1 ? '무승부!' : '전투 패배...';
           if (!this.finishReported) {
             this.finishReported = true;
             this.rewardSummary = this.cfg.onFinish({
@@ -556,7 +621,7 @@ export class BattleController {
     this.sel = { kind: 'none' };
     this.message = `${this.cfg.enemyName}의 턴 진행 중...`;
     this.render();
-    await this.delay(420);
+    await this.delay(400);
 
     let guard = 0;
     while (!this.destroyed && this.state.winner === null && this.state.cur === 1 && guard++ < 25) {
@@ -569,7 +634,7 @@ export class BattleController {
       this.render();
       await this.handleEvents(events);
       if (action.type === 'endTurn') break;
-      await this.delay(460);
+      await this.delay(440);
     }
 
     this.busy = false;
@@ -632,13 +697,13 @@ export class BattleController {
       else if (def.tier === 3) this.message = `[${def.name}] Lv.2 1체 또는 아군 2체를 제물로 터치하세요`;
       else this.message = `[${def.name}] 소환할 초록 마름모 칸을 터치하세요`;
     } else if (def.type === 'trap') {
-      this.message = `[${def.name}] 아래 '함정 세트' 버튼이나 카드를 다시 터치하세요`;
+      this.message = `[${def.name}] '함정 세트' 버튼이나 카드를 다시 터치하세요`;
     } else if (def.type === 'land') {
-      this.message = `[${def.name}] 아래 '랜드 발동' 버튼이나 카드를 다시 터치하세요`;
+      this.message = `[${def.name}] '랜드 발동' 버튼이나 카드를 다시 터치하세요`;
     } else {
       const tgts = getSpellTargets(this.state, 0, id);
       this.message = tgts[0] === null
-        ? `[${def.name}] 아래 '마법 시전' 버튼이나 카드를 다시 터치하세요`
+        ? `[${def.name}] '마법 시전' 버튼이나 카드를 다시 터치하세요`
         : `[${def.name}] 마법 대상을 터치하세요`;
     }
     this.render();
@@ -650,7 +715,6 @@ export class BattleController {
     const unit = P.board[slot];
     const isMaster = slot === P.masterSlot;
 
-    // 1. Hand card targeting
     if (this.sel.kind === 'hand' && this.state.cur === 0) {
       const handIdx = this.sel.handIdx;
       const id = this.state.p[0].hand[handIdx];
@@ -699,7 +763,6 @@ export class BattleController {
       }
     }
 
-    // 2. Unit selected -> Attack enemy OR direct Move to empty own tile
     if (this.sel.kind === 'unit' && this.state.cur === 0) {
       const selSlot = this.sel.slot;
       if (side === 1 && canSlotAttack(this.state, 0, selSlot)) {
@@ -723,7 +786,6 @@ export class BattleController {
       }
     }
 
-    // 3. Explicit Move (Position Swap)
     if (this.sel.kind === 'move' && this.state.cur === 0 && side === 0) {
       const validMoves = getValidMoves(this.state, 0);
       if (this.sel.from === null) {
@@ -750,7 +812,6 @@ export class BattleController {
       }
     }
 
-    // 4. Master Skill targeting
     if (this.sel.kind === 'skill' && this.state.cur === 0) {
       const tgts = getMasterSkillTargets(this.state, 0);
       if (tgts.some(t => t && t.side === side && t.slot === slot)) {
@@ -759,7 +820,6 @@ export class BattleController {
       }
     }
 
-    // 5. Select own unit or Master
     if (side === 0 && this.state.cur === 0 && (unit || isMaster)) {
       sfx.play('click');
       this.sel = { kind: 'unit', slot };
@@ -767,16 +827,15 @@ export class BattleController {
       const canMv = !this.state.p[0].moveUsed && (!unit || !unit.stunned);
       if (canAtk && canMv) this.message = '공격할 생물(주황) 또는 이동할 칸(파랑)을 터치하세요';
       else if (canAtk) this.message = '공격할 적 캐릭터(주황 타일)를 터치하세요';
-      else if (unit && unit.sick) this.message = '소환 후유증: 다음 턴부터 공격 가능 (✥ 이동·교체는 가능!)';
+      else if (unit && unit.sick) this.message = '소환 후유증: 다음 턴부터 공격 가능 (이동·교체는 가능!)';
       else if (unit && slot >= 3 && !hasSkill(unit, 'ranged') && !hasSkill(unit, 'flying'))
-        this.message = '뒷열 근접 캐릭터: 앞열로 이동(✥)하면 공격할 수 있습니다';
-      else if (canMv) this.message = '빈 칸 이동 또는 ✥ 버튼으로 아군과 위치를 교체하세요';
+        this.message = '뒷열 근접 캐릭터: 앞열로 이동하면 공격할 수 있습니다';
+      else if (canMv) this.message = '빈 칸 이동 또는 교체 버튼으로 위치를 바꾸세요';
       else this.message = '이번 턴 행동을 마친 캐릭터입니다 (? 버튼으로 상세 확인)';
       this.render();
       return;
     }
 
-    // Inspect enemy unit
     if (side === 1 && unit) {
       sfx.play('click');
       this.modalCardId = unit.cardId;
@@ -822,7 +881,7 @@ export class BattleController {
           contextBubbles = `
             <div class="scm-ctx-group">
               ${unit ? `<button class="scm-bubble info-b" data-inspect-card="${unit.cardId}" title="카드 상세">?</button>` : ''}
-              ${canMv ? `<button class="scm-bubble move-b" data-start-move="${slot}" title="위치 교체">✥</button>` : ''}
+              ${canMv ? `<button class="scm-bubble move-b" data-start-move="${slot}" title="위치 교체">${pxIcon('move', 13)}</button>` : ''}
               ${firstSkill ? `<div class="scm-skill-pill"><span>${firstSkill}</span><em class="p-dot">P</em></div>` : ''}
             </div>
           `;
@@ -830,8 +889,8 @@ export class BattleController {
           classes.push('tgt-hit');
           diamondCls += ' dia-orange';
           const pred = predictAttack(this.state, 0, selSlot, slot);
-          const superTxt = pred.superEff ? '🔥' : '';
-          overlayHtml = `<div class="iso-tag hit-tag">${superTxt}⚔️${pred.dmg}${pred.counter > 0 ? `/반격${pred.counter}` : ''}</div>`;
+          const superTag = pred.superEff ? `약점 ` : '';
+          overlayHtml = `<div class="iso-tag hit-tag">${superTag}${pxIcon('sword', 11)}${pred.dmg}${pred.counter > 0 ? `/반${pred.counter}` : ''}</div>`;
         } else if (side === 0 && !isOccupied(this.state.p[0], slot) && !this.state.p[0].moveUsed) {
           const valid = getValidMoves(this.state, 0);
           if (valid.some(m => (m.from === selSlot && m.to === slot) || (m.to === selSlot && m.from === slot))) {
@@ -853,7 +912,7 @@ export class BattleController {
             } else if (tier === 3 && unit) {
               if (this.sel.sacPicked.includes(slot)) {
                 diamondCls += ' dia-sac-picked';
-                overlayHtml = `<div class="iso-tag sac-tag-iso">제물1/2✓</div>`;
+                overlayHtml = `<div class="iso-tag sac-tag-iso">제물1/2</div>`;
               } else {
                 diamondCls += ' dia-sac';
                 overlayHtml = `<div class="iso-tag sac-tag-iso">${this.sel.sacPicked.length === 0 && unit.tier >= 2 ? '대제물' : '제물'}</div>`;
@@ -888,7 +947,6 @@ export class BattleController {
       }
     }
 
-    // Distinct rival armor tint when Enemy uses same Master archetype as Player!
     const rivalTintCls = side === 1 && P.masterId === this.state.p[0].masterId ? 'rival-alt-tint' : '';
 
     let charHtml = '';
@@ -902,9 +960,9 @@ export class BattleController {
             ${renderCharacterSpriteHtml(m.motif, m.el, { facingDown: side === 1, tier: 2 })}
           </div>
           <div class="scm-overhead master-oh">
-            <span class="oh-crown">${side === 0 ? '👑' : '💀'}</span>
-            <span class="oh-atk">🗡️${P.masterAtk}</span>
-            <span class="oh-hp ${clampedHp < P.maxHp ? 'hurt' : ''}">❤️${clampedHp}</span>
+            ${pxIcon(side === 0 ? 'crown' : 'skull', 12)}
+            <span class="oh-atk">${pxIcon('sword', 11)}${P.masterAtk}</span>
+            <span class="oh-hp ${clampedHp < P.maxHp ? 'hurt' : ''}">${pxIcon('heart', 11)}${clampedHp}</span>
           </div>
         </div>
       `;
@@ -917,6 +975,7 @@ export class BattleController {
         'sd-unit',
         `el-${unit.el}`,
         `tier-${unit.tier}`,
+        rarityClass(def.rarity),
         unit.shield ? 'has-shield' : '',
         unit.frozen || unit.stunned ? 'is-frozen' : '',
         unit.poison > 0 ? 'is-poisoned' : '',
@@ -925,18 +984,16 @@ export class BattleController {
       ].filter(Boolean).join(' ');
 
       const fxIcons: string[] = [];
-      if (isReadyUnit) fxIcons.push('⚔️');
-      if (unit.sick) fxIcons.push('💤');
-      if (unit.tier >= 2) fxIcons.push(`★${unit.tier}`);
-      if (hasSkill(unit, 'taunt')) fxIcons.push('🛡️');
-      if (hasSkill(unit, 'thorns')) fxIcons.push('🌵');
-      if (hasSkill(unit, 'chivalry')) fxIcons.push('⚜️');
-      if (hasSkill(unit, 'revive') && !unit.revivedUsed) fxIcons.push('✨');
-      if (hasSkill(unit, 'ranged')) fxIcons.push('🏹');
-      if (hasSkill(unit, 'double')) fxIcons.push('⚡');
-      if (unit.shield) fxIcons.push('🔰');
-      if (unit.poison > 0) fxIcons.push('☠️');
-      if (unit.frozen || unit.stunned) fxIcons.push('❄️');
+      if (unit.sick) fxIcons.push(pxIcon('sleep', 11));
+      if (hasSkill(unit, 'taunt')) fxIcons.push(pxSkillIcon('taunt', 11));
+      if (hasSkill(unit, 'thorns')) fxIcons.push(pxSkillIcon('thorns', 11));
+      if (hasSkill(unit, 'chivalry')) fxIcons.push(pxSkillIcon('chivalry', 11));
+      if (hasSkill(unit, 'revive') && !unit.revivedUsed) fxIcons.push(pxSkillIcon('revive', 11));
+      if (hasSkill(unit, 'ranged')) fxIcons.push(pxSkillIcon('ranged', 11));
+      if (hasSkill(unit, 'double')) fxIcons.push(pxSkillIcon('double', 11));
+      if (unit.shield) fxIcons.push(pxIcon('shield', 11));
+      if (unit.poison > 0) fxIcons.push(pxIcon('poison', 11));
+      if (unit.frozen || unit.stunned) fxIcons.push(pxIcon('freeze', 11));
 
       charHtml = `
         <div class="${uCls}">
@@ -946,8 +1003,8 @@ export class BattleController {
             ${unit.shield ? `<div class="shield-dome"></div>` : ''}
           </div>
           <div class="scm-overhead">
-            <span class="oh-atk ${effAtk > def.atk! ? 'boost' : ''}">🗡️${effAtk}</span>
-            <span class="oh-hp ${unit.hp < unit.maxHp ? 'hurt' : ''}">❤️${Math.max(0, unit.hp)}</span>
+            <span class="oh-atk ${effAtk > def.atk! ? 'boost' : ''}">${pxIcon('sword', 11)}${effAtk}</span>
+            <span class="oh-hp ${unit.hp < unit.maxHp ? 'hurt' : ''}">${pxIcon('heart', 11)}${Math.max(0, unit.hp)}</span>
             ${fxIcons.length ? `<span class="oh-fx">${fxIcons.slice(0, 3).join('')}</span>` : ''}
           </div>
         </div>
@@ -968,17 +1025,20 @@ export class BattleController {
     const c = getCard(cardId);
     const playable = this.isCardPlayableNow(idx);
     const selected = this.sel.kind === 'hand' && this.sel.handIdx === idx;
+    const holo = c.rarity === 'SR' || c.rarity === 'UR' ? `<div class="card-holo-sheen"></div>` : '';
     const headerStats =
       c.type === 'creature'
-        ? `<span class="ph-atk">🗡️${c.atk}</span><span class="ph-hp">❤️${c.hp}</span><span class="ph-cost">💎${c.cost}</span>`
-        : `<span class="ph-type">${cardTypeLabel(c)}</span><span class="ph-cost">💎${c.cost}</span>`;
+        ? `<span class="ph-atk">${pxIcon('sword', 9)}${c.atk}</span><span class="ph-hp">${pxIcon('heart', 9)}${c.hp}</span><span class="ph-cost">${pxIcon('mana', 9)}${c.cost}</span>`
+        : `<span class="ph-type">${pxElementIcon(c.el, 9)}${cardTypeLabel(c)}</span><span class="ph-cost">${pxIcon('mana', 9)}${c.cost}</span>`;
 
     return `
-      <div class="peek-card el-${c.el} ${playable ? 'playable' : ''} ${selected ? 'selected' : ''}" data-hand-idx="${idx}">
+      <div class="peek-card el-${c.el} ${rarityClass(c.rarity)} ${playable ? 'playable' : ''} ${selected ? 'selected' : ''}" data-hand-idx="${idx}">
+        ${holo}
         <div class="ph-stats">${headerStats}</div>
         <div class="ph-name">${c.name}</div>
         <div class="ph-art">${renderCardArtSvg(c.motif, c.el)}</div>
         ${c.tier && c.tier >= 2 ? `<div class="ph-tier">제물${c.tier === 3 ? '2' : '1'}</div>` : ''}
+        <div class="rar-gem-dot ${rarityClass(c.rarity)}"></div>
       </div>
     `;
   }
@@ -997,14 +1057,14 @@ export class BattleController {
     const instantLabel = c.type === 'trap' ? '함정 세트' : c.type === 'land' ? '랜드 발동' : '마법 시전';
 
     return `
-      <div class="hand-tooltip-dock el-${c.el}">
+      <div class="hand-tooltip-dock el-${c.el} ${rarityClass(c.rarity)}">
         <div class="htd-text">
-          <strong>${c.name}</strong> <span class="htd-meta">(${cardTypeLabel(c)} · 💎${c.cost})</span>
+          <strong>${c.name}</strong> <span class="htd-meta">${c.tribe ? `[${TRIBES[c.tribe].name}] ` : ''}${cardTypeLabel(c)} · ${pxIcon('mana', 10)}${c.cost}</span>
           <div class="htd-desc">${c.desc}</div>
         </div>
         <div class="htd-btns">
           ${isInstant ? `<button class="btn small gold" data-act="confirmHand">${instantLabel}</button>` : ''}
-          ${!P0.redrawUsed && !this.busy && this.state.cur === 0 ? `<button class="btn small ghost" data-act="redrawHand" title="턴당 1회 무료 패 교체">🔄 교체</button>` : ''}
+          ${!P0.redrawUsed && !this.busy && this.state.cur === 0 ? `<button class="btn small ghost" data-act="redrawHand" title="턴당 1회 무료 패 교체">${pxIcon('redraw', 12)} 교체</button>` : ''}
           <button class="btn small ghost" data-inspect-card="${c.id}">?</button>
         </div>
       </div>
@@ -1015,16 +1075,16 @@ export class BattleController {
     if (this.state.winner === null) return '';
     const won = this.state.winner === 0;
     const draw = this.state.winner === -1;
-    const title = draw ? '무승부!' : won ? '🏆 승 리!' : '💀 패 배...';
+    const title = draw ? '무승부!' : won ? 'VICTORY!' : 'DEFEAT...';
     const sub = draw
       ? '치열한 공방 끝에 승부가 나지 않았습니다.'
       : won
       ? `${this.cfg.enemyName}을(를) 제압했습니다! (총 ${this.state.turnNo}턴)`
-      : '진형과 제물·함정·패 교체를 활용해 다시 도전해 보세요!';
+      : '진형과 제물·함정·종족 시너지를 조합해 다시 도전해 보세요!';
 
     const rewardLine = this.rewardSummary
-      ? `<div class="reward-pill">✦ 획득 골드: <strong>+${this.rewardSummary.rewardGold} G</strong>${
-          this.rewardSummary.firstClearBonus > 0 ? ` (첫 클리어 +${this.rewardSummary.firstClearBonus} G 포함!)` : ''
+      ? `<div class="reward-pill">${pxIcon('gold', 13)} 획득 골드: <strong>+${this.rewardSummary.rewardGold} G</strong>${
+          this.rewardSummary.firstClearBonus > 0 ? ` (첫 클리어 +${this.rewardSummary.firstClearBonus} G)` : ''
         }</div>`
       : '';
 
@@ -1034,8 +1094,8 @@ export class BattleController {
           <h2 class="retro-font" style="margin:6px 0;font-size:28px;color:${won ? 'var(--gold-bright)' : 'var(--crimson)'};">${title}</h2>
           <p style="font-size:13px;color:var(--muted);margin:6px 0 10px;font-family:'Pretendard',sans-serif;">${sub}</p>
           ${rewardLine}
-          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
-            ${won && this.cfg.hasNextStage && this.cfg.onNextStage ? `<button class="btn gold" data-act="nextStage">다음 관문 ⚔️</button>` : ''}
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:14px;">
+            ${won && this.cfg.hasNextStage && this.cfg.onNextStage ? `<button class="btn gold" data-act="nextStage">다음 관문</button>` : ''}
             <button class="btn ${won ? 'ghost' : 'gold'}" data-act="rematch">다시 대전</button>
             ${this.cfg.onGoShop ? `<button class="btn ghost" data-act="goShop">카드 상점</button>` : ''}
             <button class="btn ghost" data-act="exit">나가기</button>
@@ -1052,11 +1112,10 @@ export class BattleController {
     const m0 = MASTERS[P0.masterId];
     const m1 = MASTERS[P1.masterId];
     const landCard = this.state.land ? getCard(this.state.land.cardId) : null;
-
     const stageThemeEl = !landCard && this.cfg.stage ? this.cfg.stage.el : null;
     const activeThemeEl = landCard ? landCard.el : stageThemeEl;
 
-    this.battleShell.className = `scm-battle ${this.isPortrait ? 'mode-portrait' : 'mode-landscape'} ${activeThemeEl ? `land-${activeThemeEl}` : ''}`;
+    this.battleShell.className = `scm-battle mode-${this.layoutMode} ${activeThemeEl ? `land-${activeThemeEl}` : ''}`;
     this.battleShell.style.backgroundImage = `url('./assets/iso_arena_bg.jpg')`;
     this.vfx.setLand(activeThemeEl);
 
@@ -1064,9 +1123,15 @@ export class BattleController {
     const p1Hp = Math.max(0, P1.hp);
     const p0HpPct = Math.max(0, Math.min(100, (p0Hp / P0.maxHp) * 100));
     const p1HpPct = Math.max(0, Math.min(100, (p1Hp / P1.maxHp) * 100));
-    const p0ManaLabel = P0.mana > P0.maxMana ? `💎${P0.mana}(+${P0.mana - P0.maxMana})` : `💎${P0.mana}/${P0.maxMana}`;
-    const p1ManaLabel = P1.mana > P1.maxMana ? `💎${P1.mana}` : `💎${P1.mana}/${P1.maxMana}`;
+    const p0ManaLabel = P0.mana > P0.maxMana ? `${P0.mana}(+${P0.mana - P0.maxMana})` : `${P0.mana}/${P0.maxMana}`;
+    const p1ManaLabel = P1.mana > P1.maxMana ? `${P1.mana}` : `${P1.mana}/${P1.maxMana}`;
     const rivalTintCls = P1.masterId === P0.masterId ? 'rival-alt-tint' : '';
+
+    // Active Tribe Synergies on Player Board!
+    const myTribes = getActiveTribes(this.state, 0);
+    const tribePillsHtml = myTribes
+      .map(t => `<span class="scm-tribe-chip" style="border-color:${TRIBES[t].color};color:${TRIBES[t].color};">${TRIBES[t].name} 결속</span>`)
+      .join('');
 
     const canSkill = !this.busy && this.state.cur === 0 && getMasterSkillTargets(this.state, 0).length > 0;
     const canEnd = !this.busy && this.state.cur === 0 && this.state.winner === null;
@@ -1084,9 +1149,9 @@ export class BattleController {
           <div class="vs-portrait el-${m1.el} ${rivalTintCls}">${renderCharacterSpriteHtml(m1.motif, m1.el, { facingDown: true })}</div>
           <div class="vs-info">
             <div class="vs-meta">
-              <span class="vs-mana">${p1ManaLabel}</span>
-              <span class="vs-cards">🃏${P1.hand.length}</span>
-              ${P1.traps.length ? `<span class="vs-trap-cnt">🔒${P1.traps.length}</span>` : ''}
+              <span class="vs-mana">${pxIcon('mana', 11)}${p1ManaLabel}</span>
+              <span class="vs-cards">${pxIcon('card', 11)}${P1.hand.length}</span>
+              ${P1.traps.length ? `<span class="vs-trap-cnt">${pxIcon('lock', 11)}${P1.traps.length}</span>` : ''}
             </div>
             <div class="vs-hpbar"><div class="vs-hpfill opp" style="width:${p1HpPct}%"></div><span>${p1Hp}/${P1.maxHp}</span></div>
             <div class="vs-name">${P1.name}</div>
@@ -1096,7 +1161,7 @@ export class BattleController {
         <div class="vs-center">
           <div class="vs-turn">T${this.state.turnNo}</div>
           <div class="vs-sys-btns">
-            <button class="sys-mini" data-act="toggleLog" title="전투 로그">📜</button>
+            <button class="sys-mini" data-act="toggleLog" title="전투 로그">${pxIcon('scroll', 12)}</button>
             <button class="sys-mini" data-act="speed" title="배속">${this.fastMode ? '2x' : '1x'}</button>
             <button class="sys-mini" data-act="exit" title="나가기">✕</button>
           </div>
@@ -1105,8 +1170,8 @@ export class BattleController {
         <div class="vs-side vs-right">
           <div class="vs-info right">
             <div class="vs-meta right">
-              <span class="vs-cards">🃏${P0.hand.length}</span>
-              <span class="vs-mana">${p0ManaLabel}</span>
+              <span class="vs-cards">${pxIcon('card', 11)}${P0.hand.length}</span>
+              <span class="vs-mana">${pxIcon('mana', 11)}${p0ManaLabel}</span>
             </div>
             <div class="vs-hpbar"><div class="vs-hpfill me" style="width:${p0HpPct}%"></div><span>${p0Hp}/${P0.maxHp}</span></div>
             <div class="vs-name">${P0.name}</div>
@@ -1115,16 +1180,23 @@ export class BattleController {
         </div>
       </div>
 
-      <!-- Yellow Retro Instruction Text + Land Chip -->
+      <!-- Yellow Retro Instruction Text + Land / Tribe Chips -->
       <div class="scm-prompt-bar">
         <div class="scm-yellow-msg">${this.message}</div>
-        ${landCard ? `<div class="scm-prompt-extras"><button class="scm-land-chip el-${landCard.el}" data-inspect-card="${landCard.id}">${ELEMENTS[landCard.el].icon} 랜드: ${landCard.name}</button></div>` : ''}
+        ${
+          landCard || tribePillsHtml
+            ? `<div class="scm-prompt-extras">
+                ${landCard ? `<button class="scm-land-chip el-${landCard.el}" data-inspect-card="${landCard.id}">${pxElementIcon(landCard.el, 11)} ${landCard.name}</button>` : ''}
+                ${tribePillsHtml}
+              </div>`
+            : ''
+        }
       </div>
 
       ${
         this.showLog
           ? `<div class="battle-log-drawer">
-              <div class="bld-head"><span>📜 최근 전투 기록</span><button class="sys-mini" data-act="toggleLog">✕</button></div>
+              <div class="bld-head"><span>${pxIcon('scroll', 13)} 최근 전투 기록</span><button class="sys-mini" data-act="toggleLog">✕</button></div>
               <div class="bld-list">${this.battleLog.length ? this.battleLog.map(l => `<div>${l}</div>`).join('') : '<div>아직 기록이 없습니다.</div>'}</div>
             </div>`
           : ''
@@ -1140,21 +1212,22 @@ export class BattleController {
         ${P0.traps
           .map(
             (t, i) => `
-            <button class="peek-trap-card" style="top:${i * 22}px;" data-inspect-card="${t.cardId}" title="${getCard(t.cardId).name}">
-              <span>✦</span>
+            <button class="peek-trap-card" style="top:${24 + i * 22}px;" data-inspect-card="${t.cardId}" title="${getCard(t.cardId).name}">
+              ${pxIcon('lock', 14)}
             </button>`
           )
           .join('')}
-        <div class="trap-empty-hint">덱 ${P0.deck.length} · 함정 ${P0.traps.length}/2</div>
+        <div class="trap-empty-hint">${pxIcon('card', 10)} ${P0.deck.length} · ${pxIcon('lock', 10)} ${P0.traps.length}/2</div>
       </div>
 
       <!-- Right Edge: Master Skill + MY TURN END -->
       <div class="scm-right-controls">
         <button class="scm-skill-btn ${this.sel.kind === 'skill' ? 'on' : ''}" data-act="toggleSkill" ${canSkill ? '' : 'disabled'} title="${m0.skillName}: ${m0.skillDesc}">
-          ★ ${m0.skillName}<small>💎${m0.skillCost}</small>
+          <span>${pxIcon('star', 11)} ${m0.skillName}</span>
+          <small>${pxIcon('mana', 10)}${m0.skillCost}</small>
         </button>
         <button class="scm-turn-end" data-act="endTurn" ${canEnd ? '' : 'disabled'}>
-          <span class="turn-arrows">⟲</span>
+          <span class="turn-arrows">${pxIcon('turnEnd', 26)}</span>
           <span class="turn-txt">MY TURN<br/>END</span>
         </button>
       </div>

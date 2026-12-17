@@ -1,6 +1,9 @@
 type SfxKind =
   | 'click'
   | 'summon'
+  | 'summonRare'
+  | 'summonSR'
+  | 'summonUR'
   | 'sacrifice'
   | 'hit'
   | 'superHit'
@@ -49,7 +52,7 @@ class RetroSound {
       osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t0 + duration);
     }
     gain.gain.setValueAtTime(0.0001, t0);
-    gain.gain.linearRampToValueAtTime(vol, t0 + 0.015);
+    gain.gain.linearRampToValueAtTime(vol, t0 + 0.014);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
     osc.connect(gain);
     gain.connect(ctx.destination);
@@ -63,7 +66,7 @@ class RetroSound {
 
     switch (kind) {
       case 'click':
-        this.tone(ctx, 560, 0.06, 'square', 0.06, 0, 740);
+        this.tone(ctx, 560, 0.055, 'square', 0.055, 0, 740);
         break;
       case 'move':
         this.tone(ctx, 320, 0.11, 'triangle', 0.12, 0, 580);
@@ -71,6 +74,26 @@ class RetroSound {
       case 'summon':
         this.tone(ctx, 262, 0.12, 'triangle', 0.14, 0);
         this.tone(ctx, 392, 0.15, 'triangle', 0.14, 0.06);
+        break;
+      case 'summonRare':
+        this.tone(ctx, 294, 0.13, 'triangle', 0.14, 0);
+        this.tone(ctx, 440, 0.15, 'triangle', 0.14, 0.06);
+        this.tone(ctx, 587, 0.2, 'sine', 0.14, 0.12);
+        break;
+      case 'summonSR':
+        this.tone(ctx, 196, 0.18, 'sawtooth', 0.13, 0);
+        this.tone(ctx, 330, 0.18, 'square', 0.11, 0.07);
+        this.tone(ctx, 494, 0.22, 'triangle', 0.15, 0.14);
+        this.tone(ctx, 659, 0.32, 'sine', 0.15, 0.22);
+        break;
+      case 'summonUR':
+        // Epic heavy boss descent chord + sub drop!
+        this.tone(ctx, 110, 0.45, 'sawtooth', 0.18, 0, 55);
+        this.tone(ctx, 220, 0.24, 'square', 0.12, 0.06);
+        this.tone(ctx, 330, 0.26, 'sawtooth', 0.12, 0.14);
+        this.tone(ctx, 440, 0.32, 'square', 0.13, 0.22);
+        this.tone(ctx, 659, 0.42, 'triangle', 0.16, 0.30);
+        this.tone(ctx, 880, 0.48, 'sine', 0.14, 0.38);
         break;
       case 'sacrifice':
         this.tone(ctx, 196, 0.16, 'sawtooth', 0.12, 0);
@@ -115,7 +138,7 @@ class RetroSound {
         this.tone(ctx, 659, 0.26, 'sine', 0.16, 0.16);
         break;
       case 'pack':
-        [392, 494, 587, 784].forEach((f, i) => this.tone(ctx, f, 0.22, 'triangle', 0.14, i * 0.08));
+        [392, 494, 587, 784, 988].forEach((f, i) => this.tone(ctx, f, 0.22, 'triangle', 0.14, i * 0.07));
         break;
       case 'victory':
         [392, 523, 659, 784, 659, 1046].forEach((f, i) =>

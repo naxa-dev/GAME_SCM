@@ -8,6 +8,7 @@ import type {
   MasterDef,
   PlayerState,
   SkillId,
+  Tribe,
 } from '../types';
 
 export const RULES = {
@@ -91,6 +92,7 @@ export function createCreature(st: GameState, cardId: string): CreatureInstance 
     cardId,
     el: def.el,
     tier: def.tier ?? 1,
+    tribe: def.tribe,
     atk: def.atk ?? 1,
     hp: maxHp,
     maxHp,
@@ -208,6 +210,22 @@ export function isProtected(st: GameState, side: 0 | 1, slot: number): boolean {
   return P.board[frontSlot] !== null || P.masterSlot === frontSlot;
 }
 
+export function getActiveTribes(st: GameState, side: 0 | 1): Tribe[] {
+  const counts: Partial<Record<Tribe, number>> = {};
+  for (const c of st.p[side].board) {
+    if (c?.tribe) counts[c.tribe] = (counts[c.tribe] ?? 0) + 1;
+  }
+  return (Object.keys(counts) as Tribe[]).filter(t => (counts[t] ?? 0) >= 2);
+}
+
+export function hasTribeSynergy(st: GameState, side: 0 | 1, tribe: Tribe): boolean {
+  let n = 0;
+  for (const c of st.p[side].board) {
+    if (c?.tribe === tribe) n++;
+  }
+  return n >= 2;
+}
+
 export function getEffectiveAtk(st: GameState, side: 0 | 1, slot: number): number {
   const P = st.p[side];
   if (slot === P.masterSlot) return Math.max(0, P.masterAtk);
@@ -217,6 +235,10 @@ export function getEffectiveAtk(st: GameState, side: 0 | 1, slot: number): numbe
   for (const n of neighbors(slot)) {
     const ally = P.board[n];
     if (ally && hasSkill(ally, 'rally')) atk += 1;
+  }
+  // Tribe Synergy ATK bonuses: dragon, knight, beast!
+  if (c.tribe && (c.tribe === 'dragon' || c.tribe === 'knight' || c.tribe === 'beast') && hasTribeSynergy(st, side, c.tribe)) {
+    atk += 1;
   }
   if (st.land) {
     const fx = getCard(st.land.cardId).landFx;
@@ -543,6 +565,11 @@ function dealDamage(
     amount = Math.max(0, amount - 1);
     if (amount === 0) return { dealt: 0, over: 0 };
   }
+  // Knight Tribe Synergy: front-row Knights take -1 combat damage!
+  if (opts?.isCombat && slot < 3 && c.tribe === 'knight' && hasTribeSynergy(st, side, 'knight')) {
+    amount = Math.max(0, amount - 1);
+    if (amount === 0) return { dealt: 0, over: 0 };
+  }
 
   const before = Math.max(0, c.hp);
   c.hp -= amount;
@@ -640,7 +667,14 @@ function resolveDeaths(st: GameState, ev: GameEvent[] | null) {
           changed = true;
         }
 
-        // 3. Dark Land: Graveyard mana & burn trigger on any creature death
+        // 3. Undead Tribe Synergy: on ally death while 2+ undead existed/remain
+        if (c.tribe === 'undead' && st.p[side].board.some(u => u?.tribe === 'undead')) {
+          healSlot(st, side, P.masterSlot, 1, ev);
+          dealDamage(st, opp, st.p[opp].masterSlot, 1, ev, { isSpellOrPierce: true });
+          pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'undead', text: '언데드 군단: 영혼 흡수!' });
+        }
+
+        // 4. Dark Land: Graveyard mana & burn trigger on any creature death
         if (st.land) {
           const lfx = getCard(st.land.cardId).landFx;
           if (lfx?.onDeathManaAndBurn) {
@@ -718,6 +752,14 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
         const c = P.board[s];
         if (c && c.el === lfx.element) healSlot(st, side, s, lfx.startTurnElemHeal, ev);
       }
+    }
+  }
+
+  // Spirit Tribe Synergy: heal all Spirits +1 HP at start of turn
+  if (hasTribeSynergy(st, side, 'spirit')) {
+    for (let s = 0; s < 6; s++) {
+      const c = P.board[s];
+      if (c && c.tribe === 'spirit') healSlot(st, side, s, 1, ev);
     }
   }
 
@@ -852,6 +894,16 @@ function doPlayCreature(
 
   P.board[slot] = cr;
   pushEv(ev, { kind: 'summon', side, slot, cardId, sacrificed: sacrifices.slice() });
+
+  // Tribe on-summon synergies!
+  if (cr.tribe === 'beast' && hasTribeSynergy(st, side, 'beast')) {
+    cr.sick = false;
+    pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'beast', text: '야수 무리: 야성 속공!' });
+  }
+  if (cr.tribe === 'dragon' && hasTribeSynergy(st, side, 'dragon')) {
+    dealDamage(st, opp, st.p[opp].masterSlot, 2, ev, { isSpellOrPierce: true });
+    pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'dragon', text: '용족 공명: 용의 브레스 2 피해!' });
+  }
 
   // Enemy onEnemySummon traps
   const trap = popMatchingTrap(st, opp, 'onEnemySummon');
@@ -1080,6 +1132,14 @@ function doPlaySpell(
       }
       break;
     }
+  }
+
+  // Arcane Tribe Synergy: when casting a spell with 2+ Arcane allies, zap random enemy for 2!
+  if (hasTribeSynergy(st, side, 'arcane')) {
+    const enemyUnits = [0, 1, 2, 3, 4, 5].filter(s => OP.board[s] !== null);
+    const zapSlot = enemyUnits.length > 0 ? enemyUnits[Math.floor(nextRand(st) * enemyUnits.length)] : OP.masterSlot;
+    dealDamage(st, opp, zapSlot, 2, ev, { isSpellOrPierce: true });
+    pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'arcane', text: '마도 공명: 비전 화살 2 피해!' });
   }
 
   resolveDeaths(st, ev);

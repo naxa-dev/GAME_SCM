@@ -4,13 +4,13 @@ export const DECK_SIZE = 24;
 export const MAX_COPIES = 3;
 
 export const STARTER_DECK: string[] = [
-  // 화염 + 성광 + 중립 밸런스 입문 덱 (24장)
+  // 화염 + 성광 용기사단 밸런스 입문 덱 (24장)
   'f_imp', 'f_imp', 'f_wolf', 'f_wolf', 'f_mage', 'f_mage',
   'l_wisp', 'l_wisp', 'l_cleric', 'l_griffin',
   'n_merc', 'n_merc',
-  // Lv.2 제물 생물 (5장)
-  'f_knight', 'f_knight', 'l_paladin', 'l_paladin', 'n_captain',
-  // Lv.3 에이스 (1장)
+  // Lv.2 제물 생물 (5장: SR 불사조 포함)
+  'f_knight', 'f_knight', 'l_paladin', 'l_paladin', 'f_phoenix',
+  // Lv.3 에이스 (1장: UR 염제 바하무트)
   'f_dragon',
   // 마법 / 함정 / 랜드 (6장)
   'f_fireball', 'f_fireball', 'n_scroll',
@@ -18,13 +18,36 @@ export const STARTER_DECK: string[] = [
   'f_land',
 ];
 
+export const STARTER_DECK_SPIRIT: string[] = [
+  // 세라 · 성광/냉기 정령·기사 수호 덱 (24장)
+  'l_wisp', 'l_wisp', 'l_wisp', 'l_cleric', 'l_cleric', 'l_griffin',
+  'w_slime', 'w_slime', 'w_crab', 'w_crab', 'g_sprout', 'g_sprout',
+  // Lv.2 제물 생물 (4장)
+  'l_paladin', 'l_paladin', 'l_valkyrie', 'n_captain',
+  // 마법 / 함정 / 랜드 (8장)
+  'l_ray', 'l_ray', 'w_icebolt', 'w_icebolt', 'g_bloom',
+  'l_trap_mirror', 'w_trap_ice', 'l_land',
+];
+
+export const STARTER_DECK_UNDEAD: string[] = [
+  // 녹스 · 심연 언데드·야수 제물 덱 (24장)
+  'd_bat', 'd_bat', 'd_skeleton', 'd_skeleton', 'f_imp', 'f_imp',
+  'f_wolf', 'f_wolf', 'f_mage', 'n_merc', 'n_merc', 'g_shroom',
+  // Lv.2 제물 생물 (5장)
+  'd_vampire', 'd_vampire', 'd_reaper', 'f_knight', 'n_captain',
+  // Lv.3 에이스 (1장)
+  'f_dragon',
+  // 마법 / 함정 / 랜드 (6장)
+  'd_drain', 'd_drain', 'f_fireball', 'd_trap_curse', 'f_trap_mine', 'd_land',
+];
+
 export const STARTER_COLLECTION: Record<string, number> = {
-  // 시작 시 덱 구성 및 약간의 커스터마이징 여유분 제공
-  f_imp: 3, f_wolf: 3, f_mage: 2, f_knight: 2, f_dragon: 1, f_fireball: 3, f_trap_mine: 2, f_land: 2,
+  // 시작 시 3가지 종족 테마 덱 및 커스터마이징 여유분 제공
+  f_imp: 3, f_wolf: 3, f_mage: 2, f_knight: 2, f_phoenix: 1, f_dragon: 1, f_fireball: 3, f_trap_mine: 2, f_land: 2,
   w_slime: 2, w_crab: 2, w_icebolt: 2, w_trap_ice: 1, w_land: 1,
   g_sprout: 2, g_shroom: 2, g_bloom: 2, g_trap_thorn: 1, g_land: 1,
-  l_wisp: 3, l_cleric: 2, l_griffin: 2, l_paladin: 2, l_ray: 2, l_trap_mirror: 1, l_land: 1,
-  d_bat: 2, d_skeleton: 2, d_drain: 2, d_trap_curse: 1, d_land: 1,
+  l_wisp: 3, l_cleric: 2, l_griffin: 2, l_paladin: 2, l_valkyrie: 1, l_ray: 2, l_trap_mirror: 1, l_land: 1,
+  d_bat: 2, d_skeleton: 2, d_vampire: 2, d_reaper: 1, d_drain: 2, d_trap_curse: 1, d_land: 1,
   n_merc: 3, n_captain: 2, n_scroll: 2,
 };
 

@@ -4,6 +4,8 @@ export type CardType = 'creature' | 'spell' | 'trap' | 'land';
 
 export type Rarity = 'N' | 'R' | 'SR' | 'UR';
 
+export type Tribe = 'dragon' | 'knight' | 'undead' | 'beast' | 'spirit' | 'arcane';
+
 export type SkillId =
   | 'chivalry'
   | 'pierce'
@@ -103,6 +105,7 @@ export interface CardDef {
   desc: string;
   // Creature fields
   tier?: 1 | 2 | 3;
+  tribe?: Tribe;
   atk?: number;
   hp?: number;
   skills?: SkillId[];
@@ -132,6 +135,7 @@ export interface CreatureInstance {
   cardId: string;
   el: ElementType;
   tier: 1 | 2 | 3;
+  tribe?: Tribe;
   atk: number;
   hp: number;
   maxHp: number;
@@ -212,6 +216,7 @@ export type GameEvent =
   | { kind: 'setTrap'; side: 0 | 1 }
   | { kind: 'triggerTrap'; side: 0 | 1; cardId: string; text: string }
   | { kind: 'landChange'; side: 0 | 1; cardId: string }
+  | { kind: 'tribeSynergy'; side: 0 | 1; tribe: Tribe; text: string }
   | { kind: 'move'; side: 0 | 1; from: number; to: number }
   | { kind: 'redraw'; side: 0 | 1; oldCardId: string }
   | { kind: 'attack'; side: 0 | 1; from: number; to: number; isMaster: boolean; ranged?: boolean }

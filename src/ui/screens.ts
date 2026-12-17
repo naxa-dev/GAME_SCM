@@ -1,6 +1,7 @@
-import { renderCardArtSvg } from '../art/svgArt';
+import { pxElementIcon, pxIcon } from '../art/pixelIcons';
+import { renderCardArtSvg, renderCharacterSpriteHtml } from '../art/svgArt';
 import { sfx } from '../audio/sfx';
-import { COLLECTIBLE_CARDS, ELEMENT_ORDER, ELEMENTS, getCard, MASTERS } from '../data/cards';
+import { COLLECTIBLE_CARDS, ELEMENT_ORDER, ELEMENTS, getCard, MASTERS, TRIBES } from '../data/cards';
 import { DECK_SIZE, MAX_COPIES, SHOP_PACKS, STAGES } from '../data/stages';
 import {
   buildAutoDeck,
@@ -11,7 +12,7 @@ import {
   persistSave,
   validateDeck,
 } from '../state/storage';
-import type { CardType, ElementType, MasterDef, SaveData, StageDef } from '../types';
+import type { CardType, ElementType, MasterDef, SaveData, StageDef, Tribe } from '../types';
 import { BattleController } from './battleView';
 import { rarityClass, renderCardDetailModalHtml, renderCardMiniHtml } from './cardHtml';
 
@@ -23,9 +24,9 @@ export class AppShell {
   private screen: ScreenId = 'home';
   private battle: BattleController | null = null;
 
-  // UI filters & transient modals
   private elFilter: ElementType | 'all' = 'all';
   private typeFilter: CardType | 'all' = 'all';
+  private tribeFilter: Tribe | 'all' = 'all';
   private modalCardId: string | null = null;
   private packReveal: { cards: string[]; newCards: string[]; refundGold: number; packName: string } | null = null;
   private skirmishStageIdx = 0;
@@ -48,6 +49,9 @@ export class AppShell {
     this.screen = next;
     this.modalCardId = null;
     this.toastMsg = '';
+    this.elFilter = 'all';
+    this.typeFilter = 'all';
+    this.tribeFilter = 'all';
     this.render();
   }
 
@@ -133,65 +137,105 @@ export class AppShell {
     const m = MASTERS[deck.masterId];
     const ownedUnique = Object.values(this.save.collection).filter(n => n > 0).length;
 
-    return `
-      <div class="screen">
-        <div class="home-hero">
-          <div class="home-crest">🔥 ❄️ 🌿 ✦ ☾</div>
-          <h1 class="home-title">소울 카드 크로니클</h1>
-          <div class="home-sub">2×3 진형 · 제물 소환 · 함정과 랜드의 클래식 카드 배틀</div>
-        </div>
+    // Pick 2 showcase creatures from active deck for live Dungeon Squad diorama!
+    const showcaseUnits = Array.from(
+      new Set(
+        deck.cards
+          .map(id => getCard(id))
+          .filter(c => c.type === 'creature')
+          .sort((a, b) => (b.tier ?? 1) - (a.tier ?? 1))
+          .map(c => c.id)
+      )
+    ).slice(0, 2);
+    const leftCard = showcaseUnits[0] ? getCard(showcaseUnits[0]) : getCard('f_dragon');
+    const rightCard = showcaseUnits[1] ? getCard(showcaseUnits[1]) : getCard('f_knight');
 
-        <div class="rpg-panel home-status">
-          <div class="home-master-mini">
-            <div class="home-master-art">${renderCardArtSvg(m.motif, m.el)}</div>
-            <div>
-              <div style="font-size:11px;color:var(--gold);">출전 덱 · ${deck.name}</div>
-              <div class="retro-font" style="font-size:15px;">${m.name}</div>
-              <div style="font-size:11px;color:var(--muted);">전적 ${this.save.wins}승 ${this.save.losses}패 · 도감 ${ownedUnique}/${COLLECTIBLE_CARDS.length}</div>
+    return `
+      <div class="screen home-screen">
+        <div class="home-layout">
+          <div class="home-left-col">
+            <!-- Live Dungeon Squad Pixel Diorama Stage -->
+            <div class="home-diorama" style="background-image:url('./assets/iso_arena_bg.jpg');">
+              <div class="diorama-vignette"></div>
+              <div class="diorama-top">
+                <div class="home-crest">
+                  ${pxElementIcon('fire', 13)} ${pxElementIcon('water', 13)} ${pxElementIcon('forest', 13)} ${pxElementIcon('light', 13)} ${pxElementIcon('dark', 13)}
+                </div>
+                <h1 class="home-title">SOUL CARD</h1>
+                <div class="home-title-sub">소울 카드 크로니클</div>
+              </div>
+
+              <div class="diorama-actors">
+                <div class="dio-actor side-l el-${leftCard.el}">
+                  <div class="dio-pad"></div>
+                  ${renderCharacterSpriteHtml(leftCard.motif, leftCard.el, { facingDown: false, tier: leftCard.tier ?? 2 })}
+                </div>
+                <div class="dio-actor center-m el-${m.el}">
+                  <div class="dio-pad master"></div>
+                  ${renderCharacterSpriteHtml(m.motif, m.el, { facingDown: false, tier: 2 })}
+                </div>
+                <div class="dio-actor side-r el-${rightCard.el}">
+                  <div class="dio-pad"></div>
+                  ${renderCharacterSpriteHtml(rightCard.motif, rightCard.el, { facingDown: true, tier: rightCard.tier ?? 2 })}
+                </div>
+              </div>
+            </div>
+
+            <div class="rpg-panel home-status">
+              <div class="home-master-mini">
+                <div class="home-master-art">${renderCardArtSvg(m.motif, m.el)}</div>
+                <div>
+                  <div class="hm-deck-tag">${pxIcon('crown', 11)} ${deck.name}</div>
+                  <div class="retro-font hm-master-name">${m.name}</div>
+                  <div class="hm-record">${this.save.wins}승 ${this.save.losses}패 · 도감 ${ownedUnique}/${COLLECTIBLE_CARDS.length}</div>
+                </div>
+              </div>
+              <div class="hm-right">
+                <span class="gold-pill">${pxIcon('gold', 13)} ${this.save.gold} G</span>
+                <button class="btn small ghost" data-act="toggleSound">${this.save.soundOn ? 'SFX ON' : 'SFX OFF'}</button>
+              </div>
             </div>
           </div>
-          <div style="display:flex;flex-direction:column;align-items:flex-end;gap:5px;">
-            <span class="gold-pill">✦ ${this.save.gold} G</span>
-            <button class="btn small ghost" data-act="toggleSound">${this.save.soundOn ? '🔊 효과음 ON' : '🔇 효과음 OFF'}</button>
-          </div>
-        </div>
 
-        <div class="menu-list">
-          <button class="btn gold menu-btn" data-nav="stages">
-            <span class="m-ic">⚔️</span>
-            <span class="m-txt">
-              <strong>아레나 투어 (${this.save.clearedStages.length}/${STAGES.length})</strong>
-              <small>8명의 속성 라이벌을 꺾고 골드와 카드를 모으세요</small>
-            </span>
-          </button>
+          <div class="home-right-col">
+            <div class="menu-list">
+              <button class="btn gold menu-btn" data-nav="stages">
+                <span class="m-ic">${pxIcon('sword', 20)}</span>
+                <span class="m-txt">
+                  <strong>아레나 투어 (${this.save.clearedStages.length}/${STAGES.length})</strong>
+                  <small>8명의 속성 라이벌 제압 · 골드 & 카드팩 보상</small>
+                </span>
+              </button>
 
-          <button class="btn menu-btn" data-nav="skirmish">
-            <span class="m-ic">🎲</span>
-            <span class="m-txt">
-              <strong>자유 대전</strong>
-              <small>원하는 라이벌 덱과 난이도(쉬움/보통/어려움)로 1:1 대결</small>
-            </span>
-          </button>
+              <button class="btn menu-btn" data-nav="skirmish">
+                <span class="m-ic">${pxIcon('skull', 20)}</span>
+                <span class="m-txt">
+                  <strong>자유 대전</strong>
+                  <small>원하는 라이벌 덱 & 난이도 선택 1:1 대결</small>
+                </span>
+              </button>
 
-          <button class="btn menu-btn" data-nav="deck">
-            <span class="m-ic">🃏</span>
-            <span class="m-txt">
-              <strong>덱 편성 & 마스터 선택</strong>
-              <small>Lv.1~3 제물 비율, 함정·랜드 조합 및 3명의 마스터 변경</small>
-            </span>
-          </button>
+              <button class="btn menu-btn" data-nav="deck">
+                <span class="m-ic">${pxIcon('card', 20)}</span>
+                <span class="m-txt">
+                  <strong>덱 편성 & 마스터</strong>
+                  <small>Lv.1~3 제물 비율 · 함정 · 랜드 조합</small>
+                </span>
+              </button>
 
-          <button class="btn menu-btn" data-nav="shop">
-            <span class="m-ic">✨</span>
-            <span class="m-txt">
-              <strong>카드 상점 · 봉인 팩 개봉</strong>
-              <small>모험가/왕실/속성 봉인 팩에서 SR·전설 UR 카드 획득</small>
-            </span>
-          </button>
+              <button class="btn menu-btn" data-nav="shop">
+                <span class="m-ic">${pxIcon('star', 20)}</span>
+                <span class="m-txt">
+                  <strong>카드 상점 · 봉인 팩</strong>
+                  <small>SR 영웅 · UR 전설 카드 획득</small>
+                </span>
+              </button>
 
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <button class="btn ghost" data-nav="collection">📖 카드 도감</button>
-            <button class="btn ghost" data-nav="guide">📜 전투 규칙</button>
+              <div class="menu-sub-row">
+                <button class="btn ghost" data-nav="collection">${pxIcon('card', 14)} 카드 도감</button>
+                <button class="btn ghost" data-nav="guide">${pxIcon('scroll', 14)} 전투 규칙</button>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -210,13 +254,13 @@ export class AppShell {
         <div class="stage-card el-${st.el} ${isCleared ? 'cleared' : ''} ${!isUnlocked ? 'locked' : ''}">
           <div class="stage-art">${renderCardArtSvg(m.motif, st.el)}</div>
           <div class="stage-info">
-            <div class="stage-title">${st.title} ${isCleared ? '✅ 클리어' : ''}</div>
-            <div class="stage-name">${ELEMENTS[st.el].icon} ${st.name}</div>
+            <div class="stage-title">${st.title} ${isCleared ? '· CLEAR' : ''}</div>
+            <div class="stage-name">${pxElementIcon(st.el, 14)} ${st.name}</div>
             <div class="stage-meta">${st.archetype} · HP ${st.hp} · ${diffBadge}</div>
-            <div class="stage-meta" style="color:var(--gold-bright);">보상 ${st.rewardGold}G ${!isCleared ? `(+첫 클리어 ${st.firstClearGold}G)` : ''}</div>
+            <div class="stage-meta stage-reward">${pxIcon('gold', 11)} ${st.rewardGold}G ${!isCleared ? `(+첫 클리어 ${st.firstClearGold}G)` : ''}</div>
           </div>
           <button class="btn small ${isUnlocked ? 'gold' : 'ghost'}" data-stage-id="${st.id}" ${isUnlocked ? '' : 'disabled'}>
-            ${isUnlocked ? '도전' : '🔒'}
+            ${isUnlocked ? '도전' : pxIcon('lock', 13)}
           </button>
         </div>
       `;
@@ -227,10 +271,10 @@ export class AppShell {
         <div class="topbar">
           <button class="btn small ghost" data-nav="home">← 홈</button>
           <h2>아레나 투어</h2>
-          <span class="gold-pill">✦ ${this.save.gold} G</span>
+          <span class="gold-pill">${pxIcon('gold', 13)} ${this.save.gold} G</span>
         </div>
         ${this.toastMsg ? `<div class="rpg-panel" style="border-color:var(--crimson);font-size:13px;">${this.toastMsg}</div>` : ''}
-        <div style="display:flex;flex-direction:column;gap:8px;">${rows}</div>
+        <div class="landscape-2col">${rows}</div>
       </div>
     `;
   }
@@ -242,40 +286,43 @@ export class AppShell {
         <div class="topbar">
           <button class="btn small ghost" data-nav="home">← 홈</button>
           <h2>자유 대전</h2>
-          <span class="gold-pill">✦ ${this.save.gold} G</span>
+          <span class="gold-pill">${pxIcon('gold', 13)} ${this.save.gold} G</span>
         </div>
         ${this.toastMsg ? `<div class="rpg-panel" style="border-color:var(--crimson);font-size:13px;">${this.toastMsg}</div>` : ''}
 
-        <div class="rpg-panel">
-          <div style="font-size:12px;color:var(--gold);margin-bottom:8px;">1. 상대 AI 덱 아키타입 선택</div>
-          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
-            ${STAGES.map(
-              (st, idx) => `
-              <button class="btn small ${idx === this.skirmishStageIdx ? 'gold' : 'ghost'}" data-pick-rival="${idx}" style="justify-content:flex-start;">
-                ${ELEMENTS[st.el].icon} ${st.name}
-              </button>`
-            ).join('')}
-          </div>
-          <div style="margin-top:10px;font-size:12px;color:var(--muted);">
-            <strong>${chosen.archetype}</strong> — "${chosen.quote}"
-          </div>
-        </div>
-
-        <div class="rpg-panel">
-          <div style="font-size:12px;color:var(--gold);margin-bottom:8px;">2. AI 난이도 선택</div>
-          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
-            ${(['easy', 'normal', 'hard'] as const)
-              .map(
-                d => `
-                <button class="btn ${this.skirmishDiff === d ? 'gold' : 'ghost'}" data-pick-diff="${d}">
-                  ${d === 'easy' ? '쉬움' : d === 'normal' ? '보통' : '어려움'}
+        <div class="landscape-2col">
+          <div class="rpg-panel">
+            <div class="sec-label">1. 상대 라이벌 아키타입</div>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:6px;">
+              ${STAGES.map(
+                (st, idx) => `
+                <button class="btn small ${idx === this.skirmishStageIdx ? 'gold' : 'ghost'}" data-pick-rival="${idx}" style="justify-content:flex-start;">
+                  ${pxElementIcon(st.el, 12)} ${st.name}
                 </button>`
-              )
-              .join('')}
+              ).join('')}
+            </div>
+            <div style="margin-top:10px;font-size:12px;color:var(--muted);font-family:'Pretendard',sans-serif;">
+              <strong>${chosen.archetype}</strong> — "${chosen.quote}"
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div class="rpg-panel">
+              <div class="sec-label">2. AI 난이도 선택</div>
+              <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+                ${(['easy', 'normal', 'hard'] as const)
+                  .map(
+                    d => `
+                    <button class="btn ${this.skirmishDiff === d ? 'gold' : 'ghost'}" data-pick-diff="${d}">
+                      ${d === 'easy' ? '쉬움' : d === 'normal' ? '보통' : '어려움'}
+                    </button>`
+                  )
+                  .join('')}
+              </div>
+            </div>
+            <button class="btn gold" style="padding:15px;font-size:17px;" data-act="startSkirmish">${pxIcon('sword', 18)} 자유 대전 시작!</button>
           </div>
         </div>
-
-        <button class="btn gold" style="padding:15px;font-size:17px;" data-act="startSkirmish">⚔️ 자유 대전 시작!</button>
       </div>
     `;
   }
@@ -284,8 +331,8 @@ export class AppShell {
     const deck = getActiveDeck(this.save);
     const check = validateDeck(deck.cards, this.save.collection);
 
-    // Count copies in deck
     const inDeck: Record<string, number> = {};
+    const tribeCounts: Record<string, number> = {};
     let lv1 = 0, lv2 = 0, lv3 = 0, spells = 0, traps = 0, lands = 0;
     for (const id of deck.cards) {
       inDeck[id] = (inDeck[id] ?? 0) + 1;
@@ -294,15 +341,24 @@ export class AppShell {
         if (c.tier === 3) lv3++;
         else if (c.tier === 2) lv2++;
         else lv1++;
+        if (c.tribe) tribeCounts[c.tribe] = (tribeCounts[c.tribe] ?? 0) + 1;
       } else if (c.type === 'spell') spells++;
       else if (c.type === 'trap') traps++;
       else lands++;
     }
+    const tribeSummaryHtml = Object.entries(tribeCounts)
+      .sort((a, b) => b[1] - a[1])
+      .map(([t, n]) => {
+        const tr = TRIBES[t as keyof typeof TRIBES];
+        return `<span class="curve-pill" style="border:1px solid ${tr.color};color:${tr.color};">${tr.name} ${n}</span>`;
+      })
+      .join('');
 
     const filtered = COLLECTIBLE_CARDS.filter(c => {
       if ((this.save.collection[c.id] ?? 0) === 0) return false;
       if (this.elFilter !== 'all' && c.el !== this.elFilter) return false;
       if (this.typeFilter !== 'all' && c.type !== this.typeFilter) return false;
+      if (this.tribeFilter !== 'all' && c.tribe !== this.tribeFilter) return false;
       return true;
     });
 
@@ -314,21 +370,19 @@ export class AppShell {
           <button class="btn small gold" data-act="autoDeck">자동 완성</button>
         </div>
 
-        <!-- Deck Slot Tabs -->
         <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
           ${this.save.decks
             .map(
               (d, i) => `
             <button class="btn small ${i === this.save.activeDeckIdx ? 'gold' : 'ghost'}" data-deck-slot="${i}">
-              덱 ${i + 1} (${d.cards.length})
+              ${d.name} (${d.cards.length})
             </button>`
             )
             .join('')}
         </div>
 
-        <!-- Master Picker -->
         <div class="rpg-panel" style="padding:10px;">
-          <div style="font-size:11.5px;color:var(--gold);margin-bottom:6px;">출전 마스터 선택 (고유 스킬 + 직접 전투)</div>
+          <div class="sec-label">출전 마스터 선택</div>
           <div class="master-pick-grid">
             ${(Object.keys(MASTERS) as MasterDef['id'][])
               .map(mid => {
@@ -336,38 +390,37 @@ export class AppShell {
                 return `
                   <button class="master-pick ${deck.masterId === mid ? 'on' : ''}" data-pick-master="${mid}">
                     <div class="master-pick-art">${renderCardArtSvg(m.motif, m.el)}</div>
-                    <div style="font-size:11.5px;font-weight:800;">${m.name.split(' ').pop()}</div>
+                    <div style="font-size:11.5px;">${m.name.split(' ').pop()}</div>
                     <div style="font-size:10px;color:var(--muted);">HP${m.hp} · ${m.skillName}</div>
                   </button>
                 `;
               })
               .join('')}
           </div>
-          <div style="margin-top:6px;font-size:11.5px;color:var(--muted);">
-            ★ <strong>${MASTERS[deck.masterId].skillName}</strong> (마나 ${MASTERS[deck.masterId].skillCost}): ${MASTERS[deck.masterId].skillDesc}
+          <div style="margin-top:6px;font-size:11.5px;color:var(--muted);font-family:'Pretendard',sans-serif;">
+            ${pxIcon('star', 12)} <strong>${MASTERS[deck.masterId].skillName}</strong> (소울 ${MASTERS[deck.masterId].skillCost}): ${MASTERS[deck.masterId].skillDesc}
           </div>
         </div>
 
-        <!-- Curve & Validation -->
         <div class="curve-bar">
-          <span class="curve-pill">Lv.1: <strong>${lv1}</strong></span>
-          <span class="curve-pill">Lv.2: <strong>${lv2}</strong></span>
-          <span class="curve-pill">Lv.3: <strong>${lv3}</strong></span>
-          <span class="curve-pill">마법: <strong>${spells}</strong></span>
-          <span class="curve-pill">함정: <strong>${traps}</strong></span>
-          <span class="curve-pill">랜드: <strong>${lands}</strong></span>
+          <span class="curve-pill">Lv.1 <strong>${lv1}</strong></span>
+          <span class="curve-pill">Lv.2 <strong>${lv2}</strong></span>
+          <span class="curve-pill">Lv.3 <strong>${lv3}</strong></span>
+          <span class="curve-pill">마법 <strong>${spells}</strong></span>
+          <span class="curve-pill">함정 <strong>${traps}</strong></span>
+          <span class="curve-pill">랜드 <strong>${lands}</strong></span>
         </div>
+        ${tribeSummaryHtml ? `<div class="curve-bar">${tribeSummaryHtml}</div>` : ''}
         ${
           !check.ok
-            ? `<div style="font-size:12px;color:#ff8f9b;padding:0 4px;">⚠️ ${check.reason}</div>`
-            : `<div style="font-size:12px;color:var(--emerald);padding:0 4px;">✅ 출전 가능한 완성 덱입니다!</div>`
+            ? `<div style="font-size:12px;color:#ff8f9b;padding:0 4px;">${check.reason}</div>`
+            : `<div style="font-size:12px;color:var(--emerald);padding:0 4px;">출전 가능한 완성 덱입니다!</div>`
         }
 
-        <!-- Filters -->
         <div class="filter-row">
           <button class="chip ${this.elFilter === 'all' ? 'on' : ''}" data-el-filter="all">전체</button>
           ${ELEMENT_ORDER.map(
-            el => `<button class="chip ${this.elFilter === el ? 'on' : ''}" data-el-filter="${el}">${ELEMENTS[el].icon}${ELEMENTS[el].name}</button>`
+            el => `<button class="chip ${this.elFilter === el ? 'on' : ''}" data-el-filter="${el}">${pxElementIcon(el, 11)} ${ELEMENTS[el].name}</button>`
           ).join('')}
         </div>
         <div class="filter-row">
@@ -379,8 +432,15 @@ export class AppShell {
             )
             .join('')}
         </div>
+        <div class="filter-row">
+          <button class="chip ${this.tribeFilter === 'all' ? 'on' : ''}" data-tribe-filter="all">모든 종족</button>
+          ${(Object.keys(TRIBES) as Tribe[])
+            .map(
+              tr => `<button class="chip ${this.tribeFilter === tr ? 'on' : ''}" data-tribe-filter="${tr}" style="${this.tribeFilter === tr ? `border-color:${TRIBES[tr].color};` : ''}">${TRIBES[tr].name}</button>`
+            )
+            .join('')}
+        </div>
 
-        <!-- Cards Grid (tap to add, right-click or - button to remove) -->
         <div class="card-grid">
           ${filtered
             .map(c => {
@@ -411,24 +471,24 @@ export class AppShell {
         <div class="topbar">
           <button class="btn small ghost" data-nav="home">← 홈</button>
           <h2>카드 상점</h2>
-          <span class="gold-pill">✦ ${this.save.gold} G</span>
+          <span class="gold-pill">${pxIcon('gold', 13)} ${this.save.gold} G</span>
         </div>
 
-        <div style="font-size:12.5px;color:var(--muted);padding:0 4px;">
-          팩을 개봉해 60종의 생물·함정·랜드와 전설 UR 에이스를 모으세요! 3장 초과 중복 카드는 자동으로 골드로 환급됩니다.
+        <div style="font-size:12px;color:var(--muted);padding:0 4px;font-family:'Pretendard',sans-serif;">
+          봉인 팩을 개봉해 N / R / SR / 전설 UR 카드를 수집하세요! 3장 초과 중복은 자동 골드 환급됩니다.
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:9px;">
+        <div class="landscape-2col">
           ${SHOP_PACKS.map(
             pk => `
             <div class="rpg-panel pack-card ${pk.element ? `el-${pk.element}` : ''}">
-              <div class="pack-icon">${pk.element ? ELEMENTS[pk.element].icon : pk.guaranteedRarity === 'SR' ? '👑' : '✨'}</div>
-              <div style="flex:1;">
-                <div class="retro-font" style="font-size:16px;color:var(--gold-bright);">${pk.name}</div>
-                <div style="font-size:12px;color:var(--muted);margin-top:2px;">${pk.desc}</div>
+              <div class="pack-icon">${pk.element ? pxElementIcon(pk.element, 24) : pk.guaranteedRarity === 'SR' ? pxIcon('crown', 24) : pxIcon('star', 24)}</div>
+              <div style="flex:1;min-width:0;">
+                <div class="retro-font" style="font-size:15px;color:var(--gold-bright);">${pk.name}</div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:2px;font-family:'Pretendard',sans-serif;">${pk.desc}</div>
               </div>
               <button class="btn small gold" data-buy-pack="${pk.id}" ${this.save.gold < pk.price ? 'disabled' : ''}>
-                ✦ ${pk.price}G
+                ${pxIcon('gold', 11)} ${pk.price}G
               </button>
             </div>
           `
@@ -439,13 +499,13 @@ export class AppShell {
         this.packReveal
           ? `
         <div class="modal-backdrop" data-close-pack="1">
-          <div class="rpg-panel" style="width:min(420px,94vw);text-align:center;" onclick="event.stopPropagation()">
-            <h2 class="retro-font" style="margin:4px 0;color:var(--gold-bright);">✨ ${this.packReveal.packName} 개봉!</h2>
+          <div class="rpg-panel pack-modal" onclick="event.stopPropagation()">
+            <h2 class="retro-font" style="margin:4px 0;color:var(--gold-bright);">${pxIcon('star', 18)} ${this.packReveal.packName} 개봉!</h2>
             <div class="pack-reveal-grid">
               ${this.packReveal.cards
                 .map(
                   (id, i) => `
-                  <div class="reveal-card-anim" style="animation-delay:${i * 90}ms;" data-inspect-card="${id}">
+                  <div class="reveal-card-anim reveal-${getCard(id).rarity.toLowerCase()}" style="animation-delay:${i * 110}ms;" data-inspect-card="${id}">
                     ${renderCardMiniHtml(id, {
                       playable: true,
                       badge: this.packReveal!.newCards.includes(id) ? 'NEW!' : getCard(id).rarity,
@@ -458,7 +518,7 @@ export class AppShell {
             </div>
             ${
               this.packReveal.refundGold > 0
-                ? `<div style="font-size:12.5px;color:var(--gold-bright);margin-bottom:10px;">중복 초과 카드 환급: +${this.packReveal.refundGold} G</div>`
+                ? `<div style="font-size:12.5px;color:var(--gold-bright);margin-bottom:10px;">중복 초과 환급: +${this.packReveal.refundGold} G</div>`
                 : ''
             }
             <button class="btn gold" data-close-pack="1">확인</button>
@@ -475,6 +535,7 @@ export class AppShell {
     const filtered = COLLECTIBLE_CARDS.filter(c => {
       if (this.elFilter !== 'all' && c.el !== this.elFilter) return false;
       if (this.typeFilter !== 'all' && c.type !== this.typeFilter) return false;
+      if (this.tribeFilter !== 'all' && c.tribe !== this.tribeFilter) return false;
       return true;
     });
 
@@ -488,8 +549,16 @@ export class AppShell {
         <div class="filter-row">
           <button class="chip ${this.elFilter === 'all' ? 'on' : ''}" data-el-filter="all">전체</button>
           ${ELEMENT_ORDER.map(
-            el => `<button class="chip ${this.elFilter === el ? 'on' : ''}" data-el-filter="${el}">${ELEMENTS[el].icon}${ELEMENTS[el].name}</button>`
+            el => `<button class="chip ${this.elFilter === el ? 'on' : ''}" data-el-filter="${el}">${pxElementIcon(el, 11)} ${ELEMENTS[el].name}</button>`
           ).join('')}
+        </div>
+        <div class="filter-row">
+          <button class="chip ${this.tribeFilter === 'all' ? 'on' : ''}" data-tribe-filter="all">모든 종족</button>
+          ${(Object.keys(TRIBES) as Tribe[])
+            .map(
+              tr => `<button class="chip ${this.tribeFilter === tr ? 'on' : ''}" data-tribe-filter="${tr}">${TRIBES[tr].name}</button>`
+            )
+            .join('')}
         </div>
 
         <div class="card-grid">
@@ -516,39 +585,51 @@ export class AppShell {
           <h2>전투 규칙 가이드</h2>
         </div>
 
-        <div class="rpg-panel guide-block">
-          <h3>1. 2×3 진형과 마스터</h3>
-          <ul>
-            <li>필드는 <strong>앞열 3칸 + 뒷열 3칸</strong>으로 구성되며, 그중 1칸에 내 <strong>마스터</strong>가 직접 서 있습니다.</li>
-            <li><strong>앞열 보호:</strong> 앞열에 생물이 있으면 바로 뒷칸의 생물과 마스터는 근접 공격을 받지 않습니다. (단, <strong>원거리·비행</strong>은 무시!)</li>
-            <li><strong>마스터 직접 전투:</strong> 마스터가 앞열에 서거나 앞칸이 비어 있으면 마스터도 직접 공격할 수 있습니다!</li>
-          </ul>
-        </div>
+        <div class="landscape-2col">
+          <div class="rpg-panel guide-block">
+            <h3>1. 2×3 진형과 마스터</h3>
+            <ul>
+              <li>앞열 3칸 + 뒷열 3칸 중 1칸에 내 <strong>마스터</strong>가 직접 서 있습니다.</li>
+              <li><strong>앞열 보호:</strong> 앞열에 캐릭터가 있으면 바로 뒷칸은 근접 공격을 받지 않습니다. (원거리·비행 무시)</li>
+              <li><strong>마스터 직접 전투:</strong> 마스터 앞칸이 비어 있거나 앞열에 서면 직접 공격이 가능합니다.</li>
+            </ul>
+          </div>
 
-        <div class="rpg-panel guide-block">
-          <h3>2. 제물 소환 (Lv.1 → Lv.2 → Lv.3)</h3>
-          <ul>
-            <li><strong>Lv.1 생물:</strong> 마나를 내고 빈 칸에 바로 소환합니다.</li>
-            <li><strong>Lv.2 상급 생물:</strong> 필드의 아군 생물 <strong>1장을 제물</strong>로 바쳐 그 자리에 강림합니다.</li>
-            <li><strong>Lv.3 전설 에이스:</strong> 아군 생물 <strong>2장 (또는 Lv.2 생물 1장)</strong>을 제물로 바쳐 압도적인 에이스를 강림시킵니다!</li>
-          </ul>
-        </div>
+          <div class="rpg-panel guide-block">
+            <h3>2. 제물 소환 & 카드 등급</h3>
+            <ul>
+              <li><strong>Lv.1:</strong> 소울로 빈 칸에 소환 / <strong>Lv.2:</strong> 아군 1체 제물 / <strong>Lv.3:</strong> 아군 2체(또는 Lv.2 1체) 제물!</li>
+              <li><strong>등급별 프레임:</strong> 일반(철제) → 희귀(사파이어) → 영웅 SR(자수정 홀로) → 전설 UR(황금 왕관 + 보스 강림 컷인!)</li>
+            </ul>
+          </div>
 
-        <div class="rpg-panel guide-block">
-          <h3>3. 위치 교체 (바꿔치기)</h3>
-          <ul>
-            <li>매 턴 <strong>1회 무료</strong>로 내 필드의 두 칸(생물↔생물, 생물↔빈 칸, <strong>마스터 이동 포함</strong>)의 위치를 맞바꿀 수 있습니다.</li>
-            <li>체력이 적은 앞열 생물을 뒤로 빼고 탱커나 <strong>기사도</strong> 생물을 앞으로 올려 마스터를 지키세요!</li>
-          </ul>
-        </div>
+          <div class="rpg-panel guide-block">
+            <h3>3. 위치 교체 & 패 교체</h3>
+            <ul>
+              <li><strong>위치 교체(턴당 1회 무료):</strong> 캐릭터 선택 후 ✥ 버튼이나 빈 칸 터치로 이동·바꿔치기.</li>
+              <li><strong>패 교체(턴당 1회 무료):</strong> 손패 카드 선택 후 교체 버튼으로 패 말림 방지.</li>
+            </ul>
+          </div>
 
-        <div class="rpg-panel guide-block">
-          <h3>4. 함정(트랩) & 랜드(필드) & 속성 상성</h3>
-          <ul>
-            <li><strong>함정 카드:</strong> 최대 2장까지 뒷면으로 세트해 두면 적의 공격·소환·마법·아군 파괴 시 자동 발동하여 판을 뒤집습니다.</li>
-            <li><strong>랜드 마법:</strong> 전장 전체에 단 1개만 적용됩니다. 새 랜드를 쓰면 기존 랜드를 덮어씁니다!</li>
-            <li><strong>속성 상성 (1.5배 피해):</strong> 🔥화염 &gt; 🌿대지 &gt; ❄️냉기 &gt; 🔥화염 / ✦성광 ↔ ☾어둠 (상호 약점!)</li>
-          </ul>
+          <div class="rpg-panel guide-block">
+            <h3>4. 함정 · 랜드 · 상성</h3>
+            <ul>
+              <li><strong>함정(최대 2장):</strong> 공격 반사, 마법 무효화, 빙결 덫 등 조건 충족 시 자동 발동!</li>
+              <li><strong>랜드(전장 1개):</strong> 속성 강화 + 날씨 효과. 새 랜드로 덮어쓰기 가능.</li>
+              <li><strong>상성(1.5배):</strong> 화염 &gt; 대지 &gt; 냉기 &gt; 화염 / 성광 ↔ 어둠</li>
+            </ul>
+          </div>
+
+          <div class="rpg-panel guide-block">
+            <h3>5. 종족 시너지 (같은 종족 2체+)</h3>
+            <ul>
+              ${(Object.keys(TRIBES) as Tribe[])
+                .map(
+                  tr => `<li><strong style="color:${TRIBES[tr].color};">${TRIBES[tr].name}:</strong> ${TRIBES[tr].synergyDesc}</li>`
+                )
+                .join('')}
+            </ul>
+          </div>
         </div>
       </div>
     `;
@@ -651,6 +732,14 @@ export class AppShell {
       };
     });
 
+    this.root.querySelectorAll<HTMLElement>('[data-tribe-filter]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        this.tribeFilter = btn.dataset.tribeFilter as Tribe | 'all';
+        this.render();
+      };
+    });
+
     this.root.querySelectorAll<HTMLElement>('[data-deck-add]').forEach(btn => {
       btn.onclick = () => {
         const id = btn.dataset.deckAdd!;
@@ -687,7 +776,9 @@ export class AppShell {
         this.save.gold -= pk.price;
         const cards = openCardPack(pk);
         const { newCards, refundGold } = grantCardsToSave(this.save, cards);
-        sfx.play('pack');
+        const hasUR = cards.some(id => getCard(id).rarity === 'UR');
+        const hasSR = cards.some(id => getCard(id).rarity === 'SR');
+        sfx.play(hasUR ? 'summonUR' : hasSR ? 'summonSR' : 'pack');
         this.packReveal = { cards, newCards, refundGold, packName: pk.name };
         this.render();
       };
@@ -726,9 +817,13 @@ export class AppShell {
           if (sfx.enabled) sfx.play('click');
           this.render();
         } else if (act === 'autoDeck') {
-          sfx.play('summon');
+          sfx.play('summonRare');
           const deck = getActiveDeck(this.save);
-          deck.cards = buildAutoDeck(this.save.collection, this.elFilter === 'all' ? undefined : this.elFilter);
+          deck.cards = buildAutoDeck(
+            this.save.collection,
+            this.elFilter === 'all' ? undefined : this.elFilter,
+            this.tribeFilter === 'all' ? undefined : this.tribeFilter
+          );
           persistSave(this.save);
           this.render();
         } else if (act === 'startSkirmish') {

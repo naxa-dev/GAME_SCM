@@ -1,6 +1,6 @@
 import { COLLECTIBLE_CARDS, getCard } from '../data/cards';
-import { DECK_SIZE, MAX_COPIES, PackDef, STARTER_COLLECTION, STARTER_DECK } from '../data/stages';
-import type { ElementType, MasterDef, Rarity, SaveData } from '../types';
+import { DECK_SIZE, MAX_COPIES, PackDef, STARTER_COLLECTION, STARTER_DECK, STARTER_DECK_SPIRIT, STARTER_DECK_UNDEAD } from '../data/stages';
+import type { ElementType, MasterDef, Rarity, SaveData, Tribe } from '../types';
 
 const STORAGE_KEY = 'soul_card_chronicle_save_v1';
 
@@ -9,9 +9,9 @@ export function createDefaultSave(): SaveData {
     gold: 250,
     collection: { ...STARTER_COLLECTION },
     decks: [
-      { name: '적염과 성광', masterId: 'kain', cards: STARTER_DECK.slice() },
-      { name: '커스텀 덱 2', masterId: 'sera', cards: STARTER_DECK.slice() },
-      { name: '심연 제물 덱', masterId: 'nox', cards: STARTER_DECK.slice() },
+      { name: '적염 용기사단', masterId: 'kain', cards: STARTER_DECK.slice() },
+      { name: '성광 정령수호', masterId: 'sera', cards: STARTER_DECK_SPIRIT.slice() },
+      { name: '심연 언데드', masterId: 'nox', cards: STARTER_DECK_UNDEAD.slice() },
     ],
     activeDeckIdx: 0,
     clearedStages: [],
@@ -74,7 +74,7 @@ export function validateDeck(cards: string[], collection: Record<string, number>
   return { ok: true };
 }
 
-export function buildAutoDeck(collection: Record<string, number>, preferEl?: ElementType): string[] {
+export function buildAutoDeck(collection: Record<string, number>, preferEl?: ElementType, preferTribe?: Tribe): string[] {
   const pool: string[] = [];
   for (const c of COLLECTIBLE_CARDS) {
     const owned = Math.min(MAX_COPIES, collection[c.id] ?? 0);
@@ -85,6 +85,7 @@ export function buildAutoDeck(collection: Record<string, number>, preferEl?: Ele
     const c = getCard(id);
     let s = 0;
     if (preferEl && c.el === preferEl) s += 10;
+    if (preferTribe && c.tribe === preferTribe) s += 12;
     if (c.el === 'neutral') s += 4;
     if (c.rarity === 'UR') s += 4;
     if (c.rarity === 'SR') s += 3;

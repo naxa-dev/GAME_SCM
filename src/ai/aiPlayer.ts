@@ -2,6 +2,7 @@ import { getCard } from '../data/cards';
 import {
   applyAction,
   cloneState,
+  getActiveTribes,
   getEffectiveAtk,
   hasSkill,
   isProtected,
@@ -67,6 +68,10 @@ export function evaluateState(st: GameState, side: 0 | 1): number {
   // Master safety: master in back row protected is safer when low HP
   if (P.masterSlot >= 3 && isProtected(st, side, P.masterSlot)) score += 2.2;
   if (P.masterSlot < 3 && P.hp < 15) score -= 3.5;
+
+  // Active Tribe Synergies (Dragon / Knight / Undead / Beast / Spirit / Arcane)
+  score += getActiveTribes(st, side).length * 2.4;
+  score -= getActiveTribes(st, opp).length * 2.1;
 
   // Traps & Hand & Land value
   score += P.traps.length * 3.6 - OP.traps.length * 2.2;

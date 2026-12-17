@@ -1,4 +1,13 @@
-import type { CardDef, ElementType, MasterDef, SkillId } from '../types';
+import type { CardDef, ElementType, MasterDef, SkillId, Tribe } from '../types';
+
+export const TRIBES: Record<Tribe, { name: string; color: string; synergyDesc: string }> = {
+  dragon: { name: '용족',   color: '#ff7a45', synergyDesc: '용족 2체+: 모든 용족 ATK +1, 용족 추가 소환 시 적 마스터에게 브레스 2 피해' },
+  knight: { name: '기사단', color: '#ffd562', synergyDesc: '기사단 2체+: 모든 기사단 ATK +1, 앞열 기사단 받는 전투 피해 추가 -1' },
+  undead: { name: '언데드', color: '#c47dff', synergyDesc: '언데드 2체+: 아군 파괴 시 내 마스터 HP +1 & 적 마스터 1 피해' },
+  beast:  { name: '야수',   color: '#ff9654', synergyDesc: '야수 2체+: 모든 야수 ATK +1, 새로 소환되는 야수에게 속공 부여' },
+  spirit: { name: '정령',   color: '#63e6a8', synergyDesc: '정령 2체+: 내 턴 시작마다 모든 정령 HP +1 회복' },
+  arcane: { name: '마도',   color: '#66ccff', synergyDesc: '마도 2체+: 마법 시전 시 무작위 적 1체에게 비전 2 피해' },
+};
 
 export const ELEMENTS: Record<ElementType, { name: string; icon: string; color: string; dark: string }> = {
   fire:    { name: '화염', icon: '🔥', color: '#ff6a3d', dark: '#6d1b14' },
@@ -80,38 +89,38 @@ export const MASTERS: Record<MasterDef['id'], MasterDef> = {
 export const CARD_LIST: CardDef[] = [
   // ===================== 🔥 화염 (11장) =====================
   {
-    id: 'f_imp', name: '불꽃 임프', el: 'fire', type: 'creature', cost: 1, rarity: 'N', tier: 1,
+    id: 'f_imp', name: '불꽃 임프', el: 'fire', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'arcane',
     atk: 2, hp: 2, skills: [], motif: 'imp',
     desc: '가벼운 1코스트 화염 선봉대. 제물로도 유용합니다.',
     flavor: '작은 불씨라도 방심하면 전장을 태운다.',
   },
   {
-    id: 'f_wolf', name: '적염 늑대', el: 'fire', type: 'creature', cost: 2, rarity: 'N', tier: 1,
+    id: 'f_wolf', name: '적염 늑대', el: 'fire', type: 'creature', cost: 2, rarity: 'N', tier: 1, tribe: 'beast',
     atk: 3, hp: 2, skills: ['swift'], motif: 'wolf',
     desc: '속공: 소환한 턴에 즉시 돌격합니다.',
     flavor: '불길이 번지는 속도로 적진을 파고든다.',
   },
   {
-    id: 'f_mage', name: '화염 술사', el: 'fire', type: 'creature', cost: 3, rarity: 'R', tier: 1,
+    id: 'f_mage', name: '화염 술사', el: 'fire', type: 'creature', cost: 3, rarity: 'R', tier: 1, tribe: 'arcane',
     atk: 2, hp: 3, skills: ['ranged'], motif: 'mage',
     desc: '원거리: 뒷열에서 반격 없이 화염탄을 쏩니다.',
     flavor: '앞열 뒤에 숨어 적의 진형을 무너뜨린다.',
   },
   {
-    id: 'f_knight', name: '홍련의 기사', el: 'fire', type: 'creature', cost: 2, rarity: 'R', tier: 2,
+    id: 'f_knight', name: '홍련의 기사', el: 'fire', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'knight',
     atk: 5, hp: 5, skills: ['pierce', 'chivalry'], motif: 'knight',
     onSummon: { kind: 'dmgEnemyRandom', value: 2 },
     desc: '제물1(Lv.2) · 강림: 무작위 적 1체에게 2 피해. 관통·기사도.',
     flavor: '동료의 의지를 이어받아 불타는 창을 내리꽂는다.',
   },
   {
-    id: 'f_phoenix', name: '불사조 이그니스', el: 'fire', type: 'creature', cost: 3, rarity: 'SR', tier: 2,
+    id: 'f_phoenix', name: '불사조 이그니스', el: 'fire', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'dragon',
     atk: 4, hp: 4, skills: ['flying', 'revive'], motif: 'phoenix',
     desc: '제물1(Lv.2) · 비행·부활: 파괴되어도 1회 재에서 되살아납니다.',
     flavor: '잿더미는 끝이 아니라 두 번째 날갯짓이다.',
   },
   {
-    id: 'f_dragon', name: '염제 바하무트', el: 'fire', type: 'creature', cost: 4, rarity: 'UR', tier: 3,
+    id: 'f_dragon', name: '염제 바하무트', el: 'fire', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'dragon',
     atk: 8, hp: 7, skills: ['flying', 'pierce', 'swift'], motif: 'dragon',
     onSummon: { kind: 'dmgEnemyMaster', value: 3 },
     desc: '제물2(Lv.3) · 강림: 적 마스터에게 3 피해. 비행·관통·속공.',
@@ -151,39 +160,39 @@ export const CARD_LIST: CardDef[] = [
 
   // ===================== ❄️ 냉기/물 (11장) =====================
   {
-    id: 'w_slime', name: '물방울 슬라임', el: 'water', type: 'creature', cost: 1, rarity: 'N', tier: 1,
+    id: 'w_slime', name: '물방울 슬라임', el: 'water', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'spirit',
     atk: 1, hp: 3, skills: [], motif: 'slime',
     desc: '단단한 체력을 지닌 1코스트 냉기 수비수.',
     flavor: '말랑해 보이지만 쉽게 무너지지 않는다.',
   },
   {
-    id: 'w_crab', name: '빙갑 방패게', el: 'water', type: 'creature', cost: 2, rarity: 'N', tier: 1,
+    id: 'w_crab', name: '빙갑 방패게', el: 'water', type: 'creature', cost: 2, rarity: 'N', tier: 1, tribe: 'beast',
     atk: 1, hp: 4, skills: ['taunt', 'chivalry'], motif: 'crab',
     desc: '도발·기사도: 앞열에서 아군과 마스터를 든든히 지킵니다.',
     flavor: '얼음 등딱지는 어떤 창검도 튕겨낸다.',
   },
   {
-    id: 'w_siren', name: '서리 세이렌', el: 'water', type: 'creature', cost: 3, rarity: 'R', tier: 1,
+    id: 'w_siren', name: '서리 세이렌', el: 'water', type: 'creature', cost: 3, rarity: 'R', tier: 1, tribe: 'arcane',
     atk: 2, hp: 3, skills: ['ranged'], motif: 'siren',
     onSummon: { kind: 'freezeRandom', value: 1 },
     desc: '소환 시 무작위 적 생물 1체를 빙결. 원거리.',
     flavor: '얼어붙은 노랫소리가 적의 발을 묶는다.',
   },
   {
-    id: 'w_glacier', name: '빙하 골렘', el: 'water', type: 'creature', cost: 2, rarity: 'R', tier: 2,
+    id: 'w_glacier', name: '빙하 골렘', el: 'water', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'spirit',
     atk: 4, hp: 7, skills: ['taunt', 'shield'], motif: 'glacier',
     desc: '제물1(Lv.2) · 도발·보호막: 철벽의 빙결 요새.',
     flavor: '만년설이 뭉쳐 걸어 다니는 성벽이 되었다.',
   },
   {
-    id: 'w_knight', name: '해일 창기사', el: 'water', type: 'creature', cost: 3, rarity: 'SR', tier: 2,
+    id: 'w_knight', name: '해일 창기사', el: 'water', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'knight',
     atk: 5, hp: 5, skills: ['chivalry', 'regen'], motif: 'knight',
     onSummon: { kind: 'draw', value: 1 },
     desc: '제물1(Lv.2) · 강림: 카드 1장 드로우. 기사도·재생.',
     flavor: '파도처럼 밀려와 진형을 수호하고 빈틈을 찌른다.',
   },
   {
-    id: 'w_leviathan', name: '심연룡 레비아탄', el: 'water', type: 'creature', cost: 4, rarity: 'UR', tier: 3,
+    id: 'w_leviathan', name: '심연룡 레비아탄', el: 'water', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'dragon',
     atk: 6, hp: 9, skills: ['taunt', 'regen', 'shield'], motif: 'leviathan',
     onSummon: { kind: 'freezeRandom', value: 2 },
     desc: '제물2(Lv.3) · 강림: 무작위 적 2체 빙결. 도발·재생·보호막.',
@@ -223,38 +232,38 @@ export const CARD_LIST: CardDef[] = [
 
   // ===================== 🌿 대지/숲 (11장) =====================
   {
-    id: 'g_sprout', name: '새싹 정령', el: 'forest', type: 'creature', cost: 1, rarity: 'N', tier: 1,
+    id: 'g_sprout', name: '새싹 정령', el: 'forest', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'spirit',
     atk: 1, hp: 2, skills: ['regen'], motif: 'sprout',
     desc: '재생: 매 턴 체력을 회복하는 끈질긴 제물 자원.',
     flavor: '밟혀도 다음 날이면 더 튼튼하게 자란다.',
   },
   {
-    id: 'g_shroom', name: '독포자 버섯', el: 'forest', type: 'creature', cost: 2, rarity: 'N', tier: 1,
+    id: 'g_shroom', name: '독포자 버섯', el: 'forest', type: 'creature', cost: 2, rarity: 'N', tier: 1, tribe: 'beast',
     atk: 2, hp: 3, skills: ['poison'], motif: 'mushroom',
     desc: '맹독: 전투한 적을 3턴간 중독시킵니다.',
     flavor: '화려한 갓 아래 치명적인 포자가 숨어 있다.',
   },
   {
-    id: 'g_archer', name: '엘프 숲사수', el: 'forest', type: 'creature', cost: 3, rarity: 'R', tier: 1,
+    id: 'g_archer', name: '엘프 숲사수', el: 'forest', type: 'creature', cost: 3, rarity: 'R', tier: 1, tribe: 'arcane',
     atk: 2, hp: 3, skills: ['ranged', 'poison'], motif: 'archer',
     desc: '원거리·맹독: 안전하게 뒷열에서 독화살을 쏩니다.',
     flavor: '나뭇잎 사이에서 소리 없이 화살이 날아든다.',
   },
   {
-    id: 'g_golem', name: '바위 수호자', el: 'forest', type: 'creature', cost: 2, rarity: 'R', tier: 2,
+    id: 'g_golem', name: '바위 수호자', el: 'forest', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'spirit',
     atk: 4, hp: 6, skills: ['taunt', 'thorns'], motif: 'golem',
     desc: '제물1(Lv.2) · 도발·반사: 공격하는 적에게 가시 피해를 돌려줍니다.',
     flavor: '이끼 낀 거석은 천 년 동안 숲을 지켜왔다.',
   },
   {
-    id: 'g_beast', name: '야수의 군주', el: 'forest', type: 'creature', cost: 3, rarity: 'SR', tier: 2,
+    id: 'g_beast', name: '야수의 군주', el: 'forest', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'beast',
     atk: 5, hp: 5, skills: ['rally', 'pierce'], motif: 'wolf',
     onSummon: { kind: 'buffAllies', value: 1, value2: 1 },
     desc: '제물1(Lv.2) · 강림: 아군 생물 전원 +1/+1. 지휘·관통.',
     flavor: '포효 한 번에 숲의 모든 짐승이 용맹해진다.',
   },
   {
-    id: 'g_treant', name: '고대 세계수', el: 'forest', type: 'creature', cost: 4, rarity: 'UR', tier: 3,
+    id: 'g_treant', name: '고대 세계수', el: 'forest', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'spirit',
     atk: 6, hp: 10, skills: ['taunt', 'regen', 'thorns'], motif: 'treant',
     onSummon: { kind: 'healAllies', value: 3 },
     desc: '제물2(Lv.3) · 강림: 아군 전체 HP 3 회복. 도발·재생·반사.',
@@ -294,38 +303,38 @@ export const CARD_LIST: CardDef[] = [
 
   // ===================== ✦ 성광/빛 (11장) =====================
   {
-    id: 'l_wisp', name: '빛의 위습', el: 'light', type: 'creature', cost: 1, rarity: 'N', tier: 1,
+    id: 'l_wisp', name: '빛의 위습', el: 'light', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'spirit',
     atk: 1, hp: 2, skills: ['shield'], motif: 'wisp',
     desc: '보호막: 1회 피해를 막아 제물 유지력이 뛰어납니다.',
     flavor: '작은 빛방울이지만 끈질기게 자리를 지킨다.',
   },
   {
-    id: 'l_cleric', name: '신전의 수녀', el: 'light', type: 'creature', cost: 2, rarity: 'N', tier: 1,
+    id: 'l_cleric', name: '신전의 수녀', el: 'light', type: 'creature', cost: 2, rarity: 'N', tier: 1, tribe: 'arcane',
     atk: 1, hp: 3, skills: ['rally'], motif: 'cleric',
     onSummon: { kind: 'healMaster', value: 2 },
     desc: '소환 시 마스터 HP +2. 지휘(인접 아군 ATK +1).',
     flavor: '기도의 빛이 동료들의 검끝에 깃든다.',
   },
   {
-    id: 'l_griffin', name: '성광 그리핀', el: 'light', type: 'creature', cost: 3, rarity: 'R', tier: 1,
+    id: 'l_griffin', name: '성광 그리핀', el: 'light', type: 'creature', cost: 3, rarity: 'R', tier: 1, tribe: 'beast',
     atk: 3, hp: 3, skills: ['flying'], motif: 'griffin',
     desc: '비행: 적 앞열을 넘어 뒷열과 마스터를 직접 노립니다.',
     flavor: '황금 날개로 전장의 방어선을 단숨에 넘는다.',
   },
   {
-    id: 'l_paladin', name: '성기사 아서', el: 'light', type: 'creature', cost: 2, rarity: 'R', tier: 2,
+    id: 'l_paladin', name: '성기사 아서', el: 'light', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'knight',
     atk: 4, hp: 6, skills: ['chivalry', 'shield'], motif: 'paladin',
     desc: '제물1(Lv.2) · 기사도·보호막: 앞열 수호와 마스터 방어의 정석.',
     flavor: '방패가 부서져도 내 뒤의 주군은 다치지 않는다.',
   },
   {
-    id: 'l_valkyrie', name: '전장의 발키리', el: 'light', type: 'creature', cost: 3, rarity: 'SR', tier: 2,
+    id: 'l_valkyrie', name: '전장의 발키리', el: 'light', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'knight',
     atk: 4, hp: 5, skills: ['double', 'chivalry'], motif: 'knight',
     desc: '제물1(Lv.2) · 연타·기사도: 두 번 베고 굳건히 버팁니다.',
     flavor: '성스러운 쌍검이 어둠을 두 번 가른다.',
   },
   {
-    id: 'l_seraph', name: '대천사 미카엘', el: 'light', type: 'creature', cost: 4, rarity: 'UR', tier: 3,
+    id: 'l_seraph', name: '대천사 미카엘', el: 'light', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'arcane',
     atk: 7, hp: 8, skills: ['flying', 'shield', 'revive'], motif: 'seraph',
     onSummon: { kind: 'healMaster', value: 5 },
     desc: '제물2(Lv.3) · 강림: 마스터 HP 5 회복. 비행·보호막·부활.',
@@ -365,38 +374,38 @@ export const CARD_LIST: CardDef[] = [
 
   // ===================== ☾ 어둠 (11장) =====================
   {
-    id: 'd_bat', name: '흡혈 박쥐', el: 'dark', type: 'creature', cost: 1, rarity: 'N', tier: 1,
+    id: 'd_bat', name: '흡혈 박쥐', el: 'dark', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'undead',
     atk: 2, hp: 1, skills: ['flying', 'lifesteal'], motif: 'bat',
     desc: '비행·흡혈: 앞열을 넘어 적을 물어 마스터를 회복합니다.',
     flavor: '어둠 속에서 조용히 생명력을 빨아들인다.',
   },
   {
-    id: 'd_skeleton', name: '불사의 해골병', el: 'dark', type: 'creature', cost: 2, rarity: 'N', tier: 1,
+    id: 'd_skeleton', name: '불사의 해골병', el: 'dark', type: 'creature', cost: 2, rarity: 'N', tier: 1, tribe: 'undead',
     atk: 2, hp: 2, skills: ['revive'], motif: 'skeleton',
     desc: '부활: 한 번 죽어도 되살아나 제물 소환의 완벽한 발판이 됩니다.',
     flavor: '부서진 뼈가 다시 맞물리며 일어선다.',
   },
   {
-    id: 'd_assassin', name: '그림자 암살자', el: 'dark', type: 'creature', cost: 3, rarity: 'R', tier: 1,
+    id: 'd_assassin', name: '그림자 암살자', el: 'dark', type: 'creature', cost: 3, rarity: 'R', tier: 1, tribe: 'arcane',
     atk: 3, hp: 2, skills: ['swift', 'poison'], motif: 'assassin',
     desc: '속공·맹독: 기습 공격으로 적의 핵심 탱커에 독을 심습니다.',
     flavor: '비명을 지르기 전에 이미 칼날은 지나갔다.',
   },
   {
-    id: 'd_vampire', name: '진홍의 뱀파이어', el: 'dark', type: 'creature', cost: 2, rarity: 'R', tier: 2,
+    id: 'd_vampire', name: '진홍의 뱀파이어', el: 'dark', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'undead',
     atk: 5, hp: 5, skills: ['lifesteal', 'flying'], motif: 'vampire',
     desc: '제물1(Lv.2) · 비행·흡혈: 적을 유린하며 마스터 체력을 채웁니다.',
     flavor: '붉은 달 아래 영원한 밤의 귀족이 깨어난다.',
   },
   {
-    id: 'd_reaper', name: '영혼 수확자', el: 'dark', type: 'creature', cost: 3, rarity: 'SR', tier: 2,
+    id: 'd_reaper', name: '영혼 수확자', el: 'dark', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'undead',
     atk: 6, hp: 4, skills: ['pierce', 'revive'], motif: 'reaper',
     onSummon: { kind: 'dmgEnemyRandom', value: 3 },
     desc: '제물1(Lv.2) · 강림: 무작위 적 1체에게 3 피해. 관통·부활.',
     flavor: '낫이 스치는 곳마다 영혼이 거두어진다.',
   },
   {
-    id: 'd_demon', name: '마왕 루시퍼', el: 'dark', type: 'creature', cost: 4, rarity: 'UR', tier: 3,
+    id: 'd_demon', name: '마왕 루시퍼', el: 'dark', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'undead',
     atk: 8, hp: 7, skills: ['double', 'lifesteal'], motif: 'demon',
     onSummon: { kind: 'summonToken', value: 1 },
     desc: '제물2(Lv.3) · 강림: 빈 칸에 영혼 토큰 소환. 연타·흡혈.',
@@ -436,13 +445,13 @@ export const CARD_LIST: CardDef[] = [
 
   // ===================== ◈ 중립 전략 카드 (5장) =====================
   {
-    id: 'n_merc', name: '떠돌이 용병', el: 'neutral', type: 'creature', cost: 1, rarity: 'N', tier: 1,
+    id: 'n_merc', name: '떠돌이 용병', el: 'neutral', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'knight',
     atk: 2, hp: 2, skills: [], motif: 'mercenary',
     desc: '어느 덱에나 들어가는 안정적인 1코스트 제물·전투원.',
     flavor: '동전 몇 닢이면 기꺼이 앞열에 서지.',
   },
   {
-    id: 'n_captain', name: '백전노장 대장', el: 'neutral', type: 'creature', cost: 2, rarity: 'R', tier: 2,
+    id: 'n_captain', name: '백전노장 대장', el: 'neutral', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'knight',
     atk: 4, hp: 5, skills: ['rally', 'chivalry'], motif: 'knight',
     desc: '제물1(Lv.2) · 지휘·기사도: 모든 속성 덱의 든든한 허리.',
     flavor: '수백 번의 진형 싸움에서 살아남은 노장.',
@@ -468,7 +477,7 @@ export const CARD_LIST: CardDef[] = [
 
   // ===================== 토큰 (수집 불가) =====================
   {
-    id: 'tok_soul', name: '영혼 토큰', el: 'dark', type: 'creature', cost: 0, rarity: 'N', tier: 1,
+    id: 'tok_soul', name: '영혼 토큰', el: 'dark', type: 'creature', cost: 0, rarity: 'N', tier: 1, tribe: 'undead',
     atk: 1, hp: 1, skills: [], motif: 'token', tokenOnly: true,
     desc: '제물 소환에 사용할 수 있는 소환 토큰입니다.',
     flavor: '잠시 형상을 빌린 떠도는 영혼.',

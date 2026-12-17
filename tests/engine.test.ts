@@ -131,6 +131,33 @@ describe('Soul Card Chronicle Engine', () => {
     expect(getEffectiveAtk(state, 0, 0)).toBe(4); // base 2 + fire land 2
   });
 
+  it('activates Tribe synergies (Knight ATK+1, Beast Swift, Arcane spell bolt)', () => {
+    const deck0 = ['n_merc', 'n_merc', 'f_imp', 'f_mage', 'f_fireball', ...STARTER_DECK.slice(0, 19)];
+    const { state } = newGame({
+      players: [
+        { name: 'P1', masterId: 'kain', deck: deck0, noShuffle: true },
+        { name: 'P2', masterId: 'sera', deck: STARTER_DECK, noShuffle: true },
+      ],
+      seed: 99,
+      first: 0,
+    });
+    state.p[0].mana = 10;
+    // Summon two Knights (n_merc, base ATK 2) -> Knight synergy grants +1 ATK to both!
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0 });
+    expect(getEffectiveAtk(state, 0, 0)).toBe(2);
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 1 });
+    expect(getEffectiveAtk(state, 0, 0)).toBe(3);
+    expect(getEffectiveAtk(state, 0, 1)).toBe(3);
+
+    // Summon two Arcane units (f_imp + f_mage) and cast Fireball -> Arcane synergy fires extra 2 dmg!
+    const p2HpBefore = state.p[1].hp;
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 2 });
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 3 });
+    const ev = applyAction(state, { type: 'playSpell', handIdx: 0, target: { side: 1, slot: 4 } });
+    expect(ev.some(e => e.kind === 'tribeSynergy' && e.tribe === 'arcane')).toBe(true);
+    expect(state.p[1].hp).toBe(p2HpBefore - 5); // 3 fireball + 2 arcane synergy
+  });
+
   it('completes full AI vs AI matches cleanly without hangs or errors', () => {
     for (let seed = 1; seed <= 4; seed++) {
       const stageA = STAGES[seed];
