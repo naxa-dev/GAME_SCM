@@ -1,4 +1,5 @@
 import { baseId } from '../data/grades';
+import { playFx } from './fxSprites';
 import type { ArtMotif, ElementType } from '../types';
 
 export type WeaponStyle = 'sword' | 'claw' | 'lance' | 'scythe' | 'slam';
@@ -337,11 +338,26 @@ export class PixelVfxLayer {
       return new Promise(r => setTimeout(r, Math.round(320 * durScale)));
     }
 
+    // Fireballs are drawn sprites: a rolling ball with a trail of smaller flames, bursting on arrival
+    if (style === 'fireball') {
+      const from = { x: fromPctX, y: fromPctY - 4 };
+      const to = { x: toPctX, y: toPctY - 4 };
+      const r = this.host.getBoundingClientRect();
+      const ang = (Math.atan2(((to.y - from.y) / 100) * r.height, ((to.x - from.x) / 100) * r.width) * 180) / Math.PI;
+      const turn = Math.round((ang - 135) / 45) * 45;
+      const fly = Math.round(360 * durScale);
+      [1.3, 0.9, 0.75, 0.6, 0.45].forEach((k, i) =>
+        playFx(this.host, 'puff', { from, to, centred: true, turn, dur: fly, delay: i * 38 * durScale, steps: 6, keys: [{ go: 0, sx: k * 0.6, sy: k * 0.6 }, { go: 1, sx: k, sy: k }] })
+      );
+      playFx(this.host, 'blast', { from: to, dur: 460 * durScale, delay: fly, keys: [{ y: 8, sx: 0.9, sy: 0.3 }, { y: 8, sx: 0.9, sy: 1.05, at: 0.3 }, { y: 8, sx: 0.6, sy: 0.6, alpha: 0 }] });
+      return new Promise(res => setTimeout(res, fly));
+    }
+
     // Visible flying projectile (fireball / iceSpear / arrow / shadowBolt / drainOrb / magicOrb)
     const p1 = this.toVirtual(fromPctX, fromPctY - 4);
     const p2 = this.toVirtual(toPctX, toPctY - 4);
     const baseDur = style === 'arrow' ? 0.24 : style === 'iceSpear' ? 0.28 : 0.36;
-    const arcHeight = style === 'arrow' ? 16 : style === 'fireball' ? 18 : style === 'drainOrb' ? 22 : 10;
+    const arcHeight = style === 'arrow' ? 16 : style === 'drainOrb' ? 22 : 10;
 
     return new Promise(resolve => {
       this.projectiles.push({
@@ -357,8 +373,8 @@ export class PixelVfxLayer {
         dark: pal.dark,
         arcHeight,
         onArrive: () => {
-          this.spawnExplosion(p2.x, p2.y, el, style === 'fireball' || style === 'shadowBolt' ? 22 : 14);
-          this.rings.push({ x: p2.x, y: p2.y, t: 0, dur: 0.34, maxR: style === 'fireball' ? 30 : 22, color: pal.main });
+          this.spawnExplosion(p2.x, p2.y, el, style === 'shadowBolt' ? 22 : 14);
+          this.rings.push({ x: p2.x, y: p2.y, t: 0, dur: 0.34, maxR: 22, color: pal.main });
           resolve();
         },
       });

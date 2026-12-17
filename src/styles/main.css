@@ -1,6 +1,6 @@
 /* Menus, cards, modals. Battle screen rules live in battle.css. */
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body {
+html, body { word-break: keep-all; overflow-wrap: anywhere;
   margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
   background: var(--ink); color: var(--paper); font-family: var(--font); font-size: 16px; line-height: 1.35;
   user-select: none; touch-action: manipulation; -webkit-font-smoothing: none;
@@ -20,7 +20,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
 
 /* ---------- Frames: ink, gold, ink ---------- */
 .rpg-panel, .stage-card, .detail-card, .battle-log-drawer {
-  border: 12px solid transparent; border-image: url('/assets/ui/panel.png') 12 fill / 12px; background: none; image-rendering: pixelated;
+  border: 16px solid transparent; border-image: url('/assets/ui/panel.png') 16 / 16px; background: url('/assets/ui/panel_tex.png') 0 0 / 64px 64px; background-clip: padding-box; image-rendering: pixelated;
 }
 .rpg-panel { padding: 4px 6px; }
 .sec-label { font-size: 16px; color: var(--gold-hi); margin-bottom: 8px; }
@@ -83,7 +83,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
 .menu-btn.gold .m-txt small { color: #5c3a14; }
 .menu-sub-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 @media (min-aspect-ratio: 11/10) {
-  .home-layout { display: grid; grid-template-columns: 1.25fr 1fr; }
+  .home-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
   .home-left-col { min-height: 0; }
   .home-right-col { display: flex; flex-direction: column; justify-content: center; border-left: 4px solid var(--ink); box-shadow: inset 4px 0 0 var(--gold-lo); padding: 16px 18px 16px 24px; }
   .home-status { margin: 12px; }
@@ -132,7 +132,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
 .tcg-badge { display: table; margin: 3px auto 0; padding: 0 7px; font-size: 14px; line-height: 1.25; color: #2a1808; background: var(--gold); border: 2px solid var(--ink); }
 .tcg.off .tcg-pic { filter: saturate(0.12) brightness(0.55); }
 .tcg.off .tcg-badge { background: var(--stone); }
-.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 16px 4px; justify-items: center; }
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(108px, 1fr)); gap: 16px 10px; justify-items: center; }
 .deck-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .deck-btns { display: flex; gap: 3px; }
 .deck-btns .btn { min-width: 36px; }
@@ -140,7 +140,12 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
 .filter-row { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; }
 .chip { min-height: 34px; padding: 4px 10px; font-size: 14px; background: var(--ink); border: 2px solid var(--panel-hi); display: inline-flex; align-items: center; gap: 4px; }
 .chip.on { color: #2a1808; background: var(--gold); border-color: var(--gold-hi); }
-.curve-bar { display: flex; gap: 6px; flex-wrap: wrap; flex-shrink: 0; font-size: 14px; }
+.curve-bar { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; flex-shrink: 0; font-size: 14px; white-space: nowrap; }
+.chip-gap { flex: 0 0 10px; }
+.btn.red { border-image-source: none; border: 3px solid #ff9a80; background: #7a2a22; color: #fff; }
+/* Wide screens: menus are drawn a quarter larger */
+/* Wide screens: menus are drawn a fifth larger, the frame shrinks by the same amount so nothing spills */
+@media (min-width: 1100px) and (min-height: 650px) and (min-aspect-ratio: 11/10) { #app:not(.in-battle) { zoom: 1.2; max-width: calc(1120px / 1.2); height: calc(100dvh / 1.2); } }
 .curve-pill { padding: 2px 8px; background: var(--ink); border: 2px solid var(--panel-hi); }
 .curve-pill strong { font-weight: 400; color: var(--gold-hi); }
 .deck-ok { font-size: 14px; color: var(--moss); }
@@ -156,7 +161,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
 .stage-meta { font-size: 14px; color: var(--paper-dim); }
 .stage-reward { color: var(--gold-hi); }
 .rival-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.rival-grid .btn { justify-content: flex-start; text-align: left; }
+.rival-grid .btn { justify-content: flex-start; gap: 10px; text-align: left; min-height: 60px; word-break: keep-all; line-height: 1.2; }
+.rival-grid .face { width: 44px; height: 44px; }
 .diff-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 .rival-quote { margin-top: 10px; font-size: 14px; color: var(--paper-dim); }
 .start-col { display: flex; flex-direction: column; gap: 14px; }
@@ -194,18 +200,19 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
 .detail-skill strong, .detail-tribe strong { font-weight: 400; color: var(--gold-hi); }
 .dc-flavor { font-size: 14px; color: var(--paper-dim); }
 .dc-owned { font-size: 14px; color: var(--gold-hi); text-align: right; }
-@media (max-height: 500px) and (orientation: landscape) {
+@media (max-height: 820px) and (min-width: 700px), (max-height: 500px) and (orientation: landscape) {
   .detail-card { width: min(640px, 94vw); display: grid; grid-template-columns: 190px 1fr; column-gap: 12px; }
   .detail-card .dc-header { grid-column: 2; }
   .detail-card .dc-art { grid-column: 1; grid-row: 1 / span 3; width: 180px; margin: 0; }
   .detail-card .dc-art .tcg { --tw: 180px; }
   .detail-card .dc-stat, .detail-card .dc-body { grid-column: 2; }
 }
-.pack-modal { width: min(640px, 100%); max-height: 94dvh; overflow-y: auto; text-align: center; }
+.pack-modal { width: min(820px, 100%); overflow-x: hidden; max-height: 94dvh; overflow-y: auto; text-align: center; }
 .pack-modal h2 { margin: 2px 0; font-size: 24px; font-weight: 400; color: var(--gold-hi); }
 .pack-reveal-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0; }
-.reveal-slot { position: relative; width: 112px; min-height: 196px; }
-.reveal-slot.back img { width: 112px; display: block; animation: charBreathe 1.6s steps(2) infinite; --u: 2px; }
+.reveal-slot { position: relative; width: 148px; min-height: 252px; }
+.reveal-card .tcg { --tw: 148px; }
+.reveal-slot.back img { width: 148px; display: block; animation: charBreathe 1.6s steps(2) infinite; --u: 2px; }
 .reveal-slot.back:hover img { filter: brightness(1.2); }
 .reveal-card.fresh { animation: cardFlip 0.42s steps(7); }
 @keyframes cardFlip { 0% { transform: scaleX(0.04); filter: brightness(3); } 55% { transform: scaleX(1.1) translateY(-8px); filter: brightness(1.7); } 100% { transform: none; filter: none; } }
@@ -240,6 +247,15 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
 .grade-tab.on { color: var(--ink); background: var(--rar); }
 .grade-tab.on small { color: var(--ink); }
 .grade-tab.none:not(.on) { opacity: 0.5; }
+/* Grades show on the card itself: a coloured rim and, from hero up, a glow */
+.tcg.g3 .tcg-pic { filter: drop-shadow(0 0 2px #6fa8e8); }
+.tcg.g4 .tcg-pic { filter: drop-shadow(0 0 3px #b77ce8) drop-shadow(0 0 1px #e0bdf7); }
+.tcg.g5 .tcg-pic { filter: drop-shadow(0 0 4px #ffd25e) drop-shadow(0 0 1px #fff6d8); }
+.px-zz { display: inline-block; font-size: 12px; line-height: 1; color: #b4d6ff; text-shadow: 1px 1px 0 var(--ink); vertical-align: middle; }
+.home-right-col .btn:not(.menu-btn) { white-space: nowrap; }
+/* Three equal buttons per card, set apart from the neighbours */
+.deck-btns { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 6px 0; padding: 3px; background: rgba(22, 16, 30, 0.6); border: 1px solid var(--panel-hi); }
+.deck-btns .btn { min-height: 40px !important; min-width: 0 !important; padding: 0 !important; }
 .grade-gains { font-size: 15px; color: var(--gold-hi); }
 @media (max-aspect-ratio: 11/10) {
   /* Upright phones: one swipeable line per filter so cards start on the first screen */
@@ -252,3 +268,9 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 3px; }
 }
 .deck-btns .btn { min-height: 44px; min-width: 34px; padding: 0; }
 .face-stag img { height: 118%; top: auto; bottom: -2px; left: 46%; }
+
+.tcg.g2 .tcg-pic { filter: drop-shadow(0 0 1px #cfe68a); }
+.tcg.g5 { animation: legendGlow 1.6s steps(4) infinite; }
+@keyframes legendGlow { 50% { filter: drop-shadow(0 0 6px #ffd25e); } }
+/* Phones: five pack cards fit on one screen, three and two */
+@media (max-width: 520px) { .reveal-slot { width: 104px; min-height: 186px; } .reveal-card .tcg { --tw: 104px; } .reveal-slot.back img { width: 104px; } }

@@ -44,7 +44,8 @@
 /* Giants lean back from the line so they do not stand on the enemy */
 .me-cell .is-boss .sd-body { translate: calc(-12 * var(--u)) 0; }
 .opp-cell .is-boss .sd-body { translate: calc(10 * var(--u)) 0; }
-.is-boss .sd-body { width: calc(184 * var(--u)); height: calc(150 * var(--u)); margin: calc(-136 * var(--u)) 0 0 calc(-92 * var(--u)); transform-origin: 50% 94%; }
+/* Giants are drawn a fifth larger than their sheets */
+.is-boss .sd-body { width: calc(202 * var(--u)); height: calc(165 * var(--u)); margin: calc(-150 * var(--u)) 0 0 calc(-101 * var(--u)); transform-origin: 50% 94%; }
 /* The idle animation would override the dash, so it stops while striking */
 .sd-body.striking { z-index: 207; animation: none !important; }
 .sd-body.struck { z-index: 206 !important; }
@@ -56,10 +57,13 @@
 .field-unit[data-pose='strike'] { background-position-x: 100%; }
 .field-unit.flip { transform: scaleX(-1); }
 .unit-hit { position: absolute; left: 50%; bottom: calc(6 * var(--u)); width: calc(28 * var(--u)); height: calc(40 * var(--u)); margin-left: calc(-14 * var(--u)); pointer-events: auto; cursor: pointer; }
-.is-boss .unit-hit { width: calc(44 * var(--u)); height: calc(62 * var(--u)); margin-left: calc(-22 * var(--u)); }
+.is-boss .unit-hit { width: calc(86 * var(--u)); height: calc(104 * var(--u)); margin-left: calc(-43 * var(--u)); }
 /* Aiming: your own figures step out of the way, lit enemies always take the tap. */
 .iso-stage.targeting .me-cell .unit-hit { pointer-events: none; }
 .iso-stage.targeting .tgt-hit .unit-hit, .iso-stage.targeting .tgt-hit .sd-body { z-index: 205; }
+/* Aiming: your empty tiles (unless they offer a move) let the tap through to the enemy. */
+.iso-stage.targeting .me-cell:not(.occupied) .iso-diamond:not(.dia-move) { pointer-events: none; }
+.iso-stage.targeting .tgt-hit .unit-hit { width: calc(40 * var(--u)); height: calc(56 * var(--u)); margin-left: calc(-20 * var(--u)); }
 /* While placing or moving, only tiles react on your own side. */
 .iso-stage.tiles-only .me-cell .unit-hit { pointer-events: none; }
 
@@ -79,14 +83,14 @@
 .sd-body.anim-cast { animation: castBounce 0.36s steps(4) !important; }
 @keyframes castBounce { 0%, 100% { transform: none; filter: none; } 45% { transform: translateY(calc(-5 * var(--u))); filter: brightness(1.6); } }
 
-.sd-body.ghost { z-index: 195; opacity: 0.5; pointer-events: none; }
+.sd-body.ghost { z-index: 195; opacity: 0.7; pointer-events: none; }
 .sd-unit.is-sick .field-unit { filter: saturate(0.55) brightness(0.82); }
 .sd-unit.is-acted .field-unit { filter: saturate(0.5) brightness(0.72); }
 /* A giant keeps its colours while it rests; the sleep mark says the rest */
 .sd-unit.is-boss.is-sick .field-unit, .sd-unit.is-boss.is-acted .field-unit { filter: brightness(0.92); }
 .sd-unit.is-frozen .field-unit { filter: saturate(0.3) hue-rotate(155deg) brightness(1.15); }
-.sd-unit.is-frozen .sd-body::after { content: ''; position: absolute; left: 50%; bottom: calc(5 * var(--u)); width: calc(48 * var(--u)); height: calc(44 * var(--u)); margin-left: calc(-24 * var(--u)); background: url('/assets/ui/ice.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
-.sd-unit.is-boss.is-frozen .sd-body::after { width: calc(112 * var(--u)); height: calc(76 * var(--u)); margin-left: calc(-56 * var(--u)); }
+.sd-unit.is-frozen .sd-body::after { content: ''; position: absolute; left: 50%; bottom: calc(5 * var(--u)); width: calc(44 * var(--u)); height: calc(26 * var(--u)); margin-left: calc(-24 * var(--u)); background: url('/assets/ui/ice.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
+.sd-unit.is-boss.is-frozen .sd-body::after { width: calc(96 * var(--u)); height: calc(34 * var(--u)); margin-left: calc(-48 * var(--u)); }
 .iso-cell.sel .field-unit { filter: brightness(1.2); }
 .is-boss .shield-dome { opacity: 0.5; width: calc(124 * var(--u)) !important; height: calc(128 * var(--u)) !important; margin-left: calc(-62 * var(--u)) !important; }
 .shield-dome { position: absolute; left: 50%; bottom: calc(4 * var(--u)); width: calc(50 * var(--u)); height: calc(56 * var(--u)); margin-left: calc(-25 * var(--u)); background: url('/assets/ui/ward.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated; }
@@ -101,6 +105,9 @@
 .scm-overhead.master-oh { background: #3c2358; }
 /* Where a tag stands is decided by BattleController.settleTags */
 .sd-unit:has(.striking) .scm-overhead { visibility: hidden; }
+.tag-lead { position: absolute; left: 50%; top: calc(50% + 6 * var(--u)); z-index: 209; height: 2px; transform-origin: 0 50%; background: var(--gold); box-shadow: 0 0 0 1px var(--ink); pointer-events: none; }
+.opp-cell .tag-lead { background: var(--soul); }
+.sd-unit:has(.striking) ~ .tag-lead { visibility: hidden; }
 .tgt-hit .scm-overhead { pointer-events: auto; cursor: pointer; }
 .hud-bar b.drop { animation: hpDrop 0.4s steps(5); }
 .oh-hp.drop { animation: hpDrop 0.4s steps(5); }
@@ -111,7 +118,7 @@
 .oh-fx { display: inline-flex; gap: 2px; }
 .oh-name { font-size: 14px; color: var(--gold-hi); }
 .iso-tag { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 300; display: inline-flex; align-items: center; gap: 3px; padding: 3px 7px; font-size: 14px; line-height: 1; white-space: nowrap; color: #fff; pointer-events: none; border: 2px solid; outline: 2px solid var(--ink); }
-.hit-tag { top: calc(50% - 14 * var(--u)); background: #7a2a22; border-color: #ff9a80; }
+.hit-tag { top: calc(50% + 15 * var(--u)); background: #7a2a22; border-color: #ff9a80; }
 .sum-tag { display: none; } /* the lit tile already says where to summon */
 .sac-tag-iso { background: #6a3c16; border-color: var(--gold-hi); }
 .move-tag { background: #25507e; border-color: #b4d6ff; }
@@ -175,12 +182,37 @@
 .peek-card.selected .tcg-name { color: var(--gold-hi); }
 .ph-tier { position: absolute; right: 10%; top: 12%; padding: 1px 5px; font-size: 13px; line-height: 1.1; color: #fff; background: #7a2a22; border: 2px solid var(--ink); }
 
-.hand-tooltip-dock { position: absolute; right: 12px; bottom: 210px; width: min(430px, 44%); z-index: 42; display: flex; align-items: center; gap: 8px; border: 12px solid transparent; border-image: url('/assets/ui/panel.png') 12 fill / 12px; image-rendering: pixelated; }
+.hand-tooltip-dock { position: absolute; right: 12px; bottom: 210px; width: min(430px, 44%); z-index: 42; display: flex; align-items: center; gap: 8px; border: 16px solid transparent; border-image: url('/assets/ui/panel.png') 16 fill / 16px; image-rendering: pixelated; }
 .htd-text { flex: 1; min-width: 0; font-size: 18px; line-height: 1.25; color: var(--gold-hi); }
 .htd-text strong { font-weight: 400; }
 .htd-meta { font-size: 14px; color: var(--paper-dim); }
 .htd-desc { margin-top: 3px; font-size: 15px; color: var(--paper); }
 .htd-why { margin-top: 2px; font-size: 14px; line-height: 1.2; color: #ffb49a; }
+/* PC: bigger type, and the picked card's notes sit in the empty top-left corner */
+.mode-desktop .scm-overhead { font-size: 18px; }
+.mode-desktop .oh-name { font-size: 17px; }
+.mode-desktop .peek-card .tcg-name { font-size: 17px; line-height: 20px; }
+.mode-desktop .scm-yellow-msg { font-size: 18px; }
+.mode-desktop .scm-skill-btn small { font-size: 16px; }
+.mode-desktop .hit-tag { font-size: 17px; }
+.mode-desktop .hand-tooltip-dock { right: auto; left: 12px; top: 112px; bottom: auto; width: min(440px, 36%); }
+.mode-desktop .htd-text { font-size: 20px; }
+.mode-desktop .htd-desc, .mode-desktop .htd-why { font-size: 17px; }
+.mode-desktop .hud .face { width: 72px; height: 72px; }
+.mode-desktop .hud-col { width: clamp(220px, 26vw, 300px); }
+.mode-desktop .hud-name { font-size: 22px; }
+.mode-desktop .hud-bar { height: 24px; }
+.mode-desktop .hud-bar b { font-size: 19px; }
+.mode-desktop .hud-row { font-size: 18px; }
+.mode-desktop .hud-gems i { width: 17px; height: 17px; }
+.mode-desktop .vs-turn, .mode-desktop .sys-mini { font-size: 20px; }
+.peek-card.name-l .tcg-name { font-size: 14px; letter-spacing: -0.5px; }
+.peek-card.name-xl .tcg-name { font-size: 13px; letter-spacing: -1px; }
+.mode-desktop .peek-card.name-l .tcg-name { font-size: 15px; }
+.mode-desktop .peek-card.name-xl .tcg-name { font-size: 14px; }
+.mode-desktop .peek-card.selected { transform: none; }
+.mode-desktop .peek-card.selected .tcg-stats { outline: 2px solid var(--gold-hi); }
+.log-shade { position: absolute; inset: 0; z-index: 64; }
 .htd-btns { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
 
 /* ---------- Picked figure: who, where, what it can do ---------- */
@@ -193,7 +225,7 @@
 .ended .float-layer, .ended .pixel-vfx-canvas, .ended .fx-sprite, .modal-open .float-layer, .modal-open .pixel-vfx-canvas, .modal-open .fx-sprite { display: none; }
 .fx-sprite { position: absolute; z-index: 46; pointer-events: none; background-size: 100% 100%; background-repeat: no-repeat; image-rendering: pixelated; }
 .float-pop { position: absolute; font-size: 34px; line-height: 1; white-space: nowrap; text-shadow: 2px 0 0 var(--ink), -2px 0 0 var(--ink), 0 2px 0 var(--ink), 0 -2px 0 var(--ink), 2px 3px 0 var(--ink), -2px 3px 0 var(--ink); pointer-events: none; animation: floatUp 1s steps(10) forwards; }
-.float-pop.dmg { color: #fff1e0; }
+.float-pop.dmg { color: #fff1e0; min-width: 1em; }
 .float-pop.super { color: var(--gold-hi); }
 .float-pop.heal { color: #cfe68a; }
 .float-pop.info { color: #b4d6ff; font-size: 20px; }
@@ -277,18 +309,27 @@
 .mode-portrait .peek-card { --tw: var(--hand); flex-basis: 92px; height: calc(var(--tw) * 1.58); }
 .mode-portrait .peek-card .tcg-stats { position: relative; left: auto; right: auto; bottom: auto; top: auto; margin: -6px auto 0; width: 70px; font-size: 14px; gap: 6px; height: 20px; }
 .mode-portrait .peek-card .tcg-name { position: static; background: none; width: 70px; height: 30px; margin: 2px auto 0; font-size: 13px; line-height: 1.1; white-space: normal; word-break: keep-all; }
-.mode-portrait .peek-card.selected { transform: translateY(-14px); }
+.mode-portrait .peek-card.selected { transform: none; }
+.mode-portrait .peek-card.selected .tcg-name { color: var(--gold-hi); }
+.mode-portrait .peek-card.selected .tcg-stats { outline: 2px solid var(--gold-hi); }
 .mode-portrait .scm-right-controls { right: 8px; bottom: var(--strip); flex-direction: row; align-items: stretch; }
 .mode-portrait .scm-turn-end { min-height: 66px; min-width: 88px; }
 .mode-portrait .turn-bell { width: 28px; height: 30px; }
 .mode-portrait .scm-skill-btn { min-height: 66px; min-width: 92px; }
-.mode-portrait .hand-tooltip-dock { left: 4px; right: 4px; width: auto; bottom: calc(var(--strip) - 8px); padding: 0; gap: 6px; border-width: 10px; }
+.mode-portrait .hand-tooltip-dock { left: 4px; right: 4px; width: auto; bottom: calc(var(--strip) - 8px); padding: 3px 4px; gap: 6px; border-width: 14px; }
 .mode-portrait .htd-text { font-size: 16px; line-height: 1.15; }
 .mode-portrait .htd-meta { font-size: 13px; }
 .mode-portrait .htd-desc { font-size: 14px; line-height: 1.2; margin-top: 2px; }
 .mode-portrait .htd-btns { display: grid; grid-template-columns: auto auto; gap: 3px; }
 .mode-portrait .htd-btns .btn { min-height: 34px; padding: 0 2px; font-size: 14px; }
 .mode-portrait.picking .scm-right-controls, .mode-portrait.picking .scm-yellow-msg { visibility: hidden; }
+/* A picked figure leaves the turn bell in reach; its notes take the rest of the strip */
+.mode-portrait.picking-unit .scm-right-controls { visibility: visible; }
+.mode-portrait.picking-unit .scm-skill-btn { visibility: hidden; }
+.mode-portrait .unit-dock { right: 100px; }
+.mode-portrait .unit-dock .htd-btns { grid-template-columns: auto; }
+/* Giants at the left edge step inwards so their wings stay on screen */
+.mode-portrait .me-cell[data-slot='0'] .is-boss .sd-body, .mode-portrait .me-cell[data-slot='3'] .is-boss .sd-body { translate: calc(20 * var(--u)) 0; }
 .mode-portrait .boss-arrival .ba-figure { width: 100%; height: auto; bottom: 20%; }
 
 .scm-yellow-msg { padding: 3px 10px; background: rgba(22, 16, 30, 0.72); }
@@ -296,3 +337,12 @@
 .mode-portrait .scm-overhead .oh-name { font-size: 13px; }
 .hit-tag { z-index: 420; }
 .result-king { position: absolute; left: 50%; bottom: 0; height: 112%; transform: translateX(-50%); }
+.shield-dome.shatter { animation: shatter 0.45s steps(5) forwards; }
+@keyframes shatter { 0% { filter: brightness(3); } 40% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
+
+/* Mana numbers stay on one line; nine gems shrink on phones */
+.hud-row span { white-space: nowrap; }
+.mode-portrait .hud-gems i { width: 10px; height: 10px; }
+/* Boss backdrops are busy: tiles get a dark rim and more light */
+.scene-boss .iso-slab { filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000) brightness(1.35); }
+.mode-portrait .htd-meta { display: block; }

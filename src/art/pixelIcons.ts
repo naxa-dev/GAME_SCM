@@ -38,7 +38,8 @@ export type PxIconName =
   | 'freeze'
   | 'sleep';
 
-const GRIDS: Record<PxIconName, { pal: Record<string, string>; rows: string[] }> = {
+/** The original 12px grids, kept for reference. */
+export const GRIDS: Record<PxIconName, { pal: Record<string, string>; rows: string[] }> = {
   sword: {
     pal: { W: '#ffffff', S: '#cdd8e8', D: '#6b7a94', G: '#f2c14e', B: '#8c4b1e', O: '#120d1a' },
     rows: [
@@ -653,27 +654,17 @@ const GRIDS: Record<PxIconName, { pal: Record<string, string>; rows: string[] }>
   },
 };
 
-const iconCache = new Map<string, string>();
 
+/**
+ * Shaded 20px icons drawn with the same pipeline as the figures (public/assets/icons).
+ * Shown a little larger than the old 12px grids; at 20px they keep their exact pixels.
+ */
 export function pxIcon(name: PxIconName, size = 14, extraCls = ''): string {
-  const key = `${name}:${size}:${extraCls}`;
-  const hit = iconCache.get(key);
-  if (hit) return hit;
-
-  const def = GRIDS[name] ?? GRIDS.star;
-  const rects: string[] = [];
-  for (let y = 0; y < def.rows.length; y++) {
-    const row = def.rows[y];
-    for (let x = 0; x < row.length; x++) {
-      const ch = row[x];
-      if (ch === '.') continue;
-      const fill = def.pal[ch];
-      if (fill) rects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${fill}"/>`);
-    }
-  }
-  const svg = `<svg class="px-ic ${extraCls}" width="${size}" height="${size}" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">${rects.join('')}</svg>`;
-  iconCache.set(key, svg);
-  return svg;
+  // A moon reads as the dark element; sleep is spelled out
+  if (name === 'sleep') return `<span class="px-zz ${extraCls}">Zz</span>`;
+  const px = size >= 16 ? Math.round(size * 1.25) : Math.min(20, size + 5);
+  const crisp = px === 20 || px === 40 ? 'pixelated' : 'auto';
+  return `<img class="px-icon ${extraCls}" src="./assets/icons/${name}.png" width="${px}" height="${px}" alt="" draggable="false" style="image-rendering:${crisp};vertical-align:middle" />`;
 }
 
 export function pxElementIcon(el: ElementType, size = 14): string {

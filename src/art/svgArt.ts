@@ -49,7 +49,7 @@ export function renderFieldUnitHtml(motif: ArtMotif, facingLeft: boolean, opts?:
 /** Visual growth only: Bahamut's lava cracks widen as he is hurt, the World Tree fills out each turn. */
 export function bossLook(motif: ArtMotif, hpRatio: number, turnsStanding: number): string {
   if (motif === 'dragon') return hpRatio > 0.67 ? '' : hpRatio > 0.34 ? '_2' : '_3';
-  if (motif === 'treant') return turnsStanding < 2 ? '_1' : turnsStanding < 5 ? '' : '_3';
+  if (motif === 'treant') return turnsStanding < 4 ? '' : '_3';
   return '';
 }
 

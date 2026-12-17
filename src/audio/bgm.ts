@@ -1,0 +1,67 @@
+/**
+ * Background music made with ACE-Step in ComfyUI (public/assets/bgm). One track plays at a time
+ * and loops; changing track fades the old one out. Browsers start sound only after the first tap.
+ */
+export type BgmTrack = 'home' | 'battle' | 'boss' | 'stag';
+
+const VOLUME = 0.38;
+
+class Bgm {
+  private audio: HTMLAudioElement | null = null;
+  private track: BgmTrack | null = null;
+  private wanted: BgmTrack | null = null;
+  private unlocked = false;
+  private on = true;
+
+  constructor() {
+    if (typeof window === 'undefined') return;
+    const unlock = () => {
+      this.unlocked = true;
+      window.removeEventListener('pointerdown', unlock);
+      window.removeEventListener('keydown', unlock);
+      if (this.wanted) this.play(this.wanted);
+    };
+    window.addEventListener('pointerdown', unlock);
+    window.addEventListener('keydown', unlock);
+  }
+
+  public set enabled(v: boolean) {
+    this.on = v;
+    if (!v) this.stop();
+    else if (this.wanted) this.play(this.wanted);
+  }
+
+  public play(track: BgmTrack) {
+    this.wanted = track;
+    if (!this.on || !this.unlocked || (this.track === track && this.audio && !this.audio.paused)) return;
+    this.stop();
+    const a = new Audio(`./assets/bgm/${track}.mp3`);
+    a.loop = true;
+    a.volume = 0;
+    a.play().catch(() => {});
+    this.fade(a, VOLUME);
+    this.audio = a;
+    this.track = track;
+  }
+
+  private stop() {
+    const old = this.audio;
+    this.audio = null;
+    this.track = null;
+    if (old) this.fade(old, 0, () => old.pause());
+  }
+
+  private fade(a: HTMLAudioElement, to: number, done?: () => void) {
+    const from = a.volume;
+    const start = performance.now();
+    const step = () => {
+      const t = Math.min(1, (performance.now() - start) / 700);
+      a.volume = from + (to - from) * t;
+      if (t < 1) setTimeout(step, 40);
+      else done?.();
+    };
+    step();
+  }
+}
+
+export const bgm = new Bgm();

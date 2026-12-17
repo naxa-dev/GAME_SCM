@@ -1,5 +1,6 @@
 import { pxElementIcon, pxIcon } from '../art/pixelIcons';
 import { cardImage, renderCharacterSpriteHtml, renderFaceHtml } from '../art/svgArt';
+import { bgm } from '../audio/bgm';
 import { sfx } from '../audio/sfx';
 import { COLLECTIBLE_CARDS, ELEMENT_ORDER, ELEMENTS, getCard, MASTERS, TRIBES } from '../data/cards';
 import { baseId, GRADE_NAMES, gradeOf, GRADES, withGrade } from '../data/grades';
@@ -39,6 +40,8 @@ export class AppShell {
   private tribeFilter: Tribe | 'all' = 'all';
   private modalCardId: string | null = null;
   private shownScreen: ScreenId | null = null;
+  /** The pack whose price button was pressed once: the second press buys it. */
+  private confirmPack: string | null = null;
   /** Index of the card flipped last, so only that one plays its flip. */
   private lastFlip = -1;
   private packReveal: { cards: string[]; newCards: string[]; refundGold: number; packName: string; opened: Set<number> } | null = null;
@@ -50,6 +53,7 @@ export class AppShell {
     this.root = root;
     this.save = loadSave();
     sfx.enabled = this.save.soundOn;
+    bgm.enabled = this.save.soundOn;
     this.render();
   }
 
@@ -174,8 +178,8 @@ export class AppShell {
             <div class="home-diorama" style="background-image:url('./assets/scenes/${m.el === 'light' ? 'light' : m.el === 'dark' ? 'dark' : 'neutral'}_wide.png')">
               <div class="diorama-vignette"></div>
               <div class="diorama-top">
-                <h1 class="home-title">소울 카드</h1>
-                <div class="home-title-sub">크로니클</div>
+                <h1 class="home-title">카드 로드</h1>
+                <div class="home-title-sub">CARD ROAD</div>
               </div>
 
               <div class="diorama-actors">
@@ -205,7 +209,7 @@ export class AppShell {
               </div>
               <div class="hm-right">
                 <span class="gold-pill">${pxIcon('gold', 13)} ${this.save.gold} G</span>
-                <button class="btn small ghost" data-act="toggleSound">${this.save.soundOn ? 'SFX ON' : 'SFX OFF'}</button>
+                <button class="btn small ghost" data-act="toggleSound">${this.save.soundOn ? '소리 ON' : '소리 OFF'}</button>
               </div>
             </div>
           </div>
@@ -216,7 +220,7 @@ export class AppShell {
                 <span class="m-ic">${pxIcon('sword', 20)}</span>
                 <span class="m-txt">
                   <strong>아레나 투어 (${this.save.clearedStages.length}/${STAGES.length})</strong>
-                  <small>8명의 속성 라이벌 제압 · 골드 & 카드팩 보상</small>
+                  <small>8명의 라이벌 · 골드와 카드팩</small>
                 </span>
               </button>
 
@@ -310,7 +314,8 @@ export class AppShell {
               ${STAGES.map(
                 (st, idx) => `
                 <button class="btn small ${idx === this.skirmishStageIdx ? 'gold' : 'ghost'}" data-pick-rival="${idx}">
-                  ${stageMark(st, 12)} ${st.name}
+                  ${renderFaceHtml(MASTERS[st.masterId].motif, st.el, st.guardian ?? st.sprite)}
+                  <span>${stageMark(st, 12)} ${st.name}</span>
                 </button>`
               ).join('')}
             </div>
@@ -426,8 +431,8 @@ export class AppShell {
           <span class="curve-pill">마법 <strong>${spells}</strong></span>
           <span class="curve-pill">함정 <strong>${traps}</strong></span>
           <span class="curve-pill">랜드 <strong>${lands}</strong></span>
+          ${tribeSummaryHtml}
         </div>
-        ${tribeSummaryHtml ? `<div class="curve-bar">${tribeSummaryHtml}</div>` : ''}
         ${
           !check.ok
             ? `<div class="deck-bad">${check.reason}</div>`
@@ -448,8 +453,7 @@ export class AppShell {
               </button>`
             )
             .join('')}
-        </div>
-        <div class="filter-row">
+          <i class="chip-gap"></i>
           <button class="chip ${this.tribeFilter === 'all' ? 'on' : ''}" data-tribe-filter="all">모든 종족</button>
           ${(Object.keys(TRIBES) as Tribe[])
             .map(
@@ -504,8 +508,8 @@ export class AppShell {
                 <div class="pack-name">${pk.name}</div>
                 <div class="pack-desc">${pk.desc}</div>
               </div>
-              <button class="btn small gold" data-buy-pack="${pk.id}" ${this.save.gold < pk.price ? 'disabled' : ''}>
-                ${pxIcon('gold', 11)} ${pk.price}G
+              <button class="btn small ${this.confirmPack === pk.id ? 'red' : 'gold'}" data-buy-pack="${pk.id}" ${this.save.gold < pk.price ? 'disabled' : ''}>
+                ${this.confirmPack === pk.id ? `${pk.price}G 사기` : `${pxIcon('gold', 11)} ${pk.price}G`}
               </button>
             </div>
           `
@@ -676,6 +680,7 @@ export class AppShell {
     const old = this.root.querySelector<HTMLElement>('.screen');
     const kept = this.shownScreen === this.screen ? [old?.scrollTop ?? 0, old?.parentElement?.scrollTop ?? 0, window.scrollY, ...Array.from(this.root.querySelectorAll('.filter-row'), el => el.scrollLeft)] : null;
     this.shownScreen = this.screen;
+    bgm.play('home');
     this.root.innerHTML = `
       ${html}
       ${this.modalCardId ? renderCardDetailModalHtml(this.modalCardId, this.save.collection) : ''}
@@ -808,6 +813,13 @@ export class AppShell {
       btn.onclick = () => {
         const pk = SHOP_PACKS.find(p => p.id === btn.dataset.buyPack);
         if (!pk || this.save.gold < pk.price) return;
+        if (this.confirmPack !== pk.id) {
+          sfx.play('click');
+          this.confirmPack = pk.id;
+          this.render();
+          return;
+        }
+        this.confirmPack = null;
         this.save.gold -= pk.price;
         const cards = openCardPack(pk);
         const { newCards, refundGold } = grantCardsToSave(this.save, cards);
@@ -860,6 +872,7 @@ export class AppShell {
         if (act === 'toggleSound') {
           this.save.soundOn = !this.save.soundOn;
           sfx.enabled = this.save.soundOn;
+          bgm.enabled = this.save.soundOn;
           persistSave(this.save);
           if (sfx.enabled) sfx.play('click');
           this.render();
