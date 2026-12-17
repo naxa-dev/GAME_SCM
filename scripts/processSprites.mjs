@@ -197,7 +197,12 @@ const SPRITES = [
 ];
 
 for (const name of SPRITES) {
-  const sdMatches = files.filter(f => f.startsWith(`sd_${name}_`) && (f.endsWith('.jpg') || f.endsWith('.png'))).sort();
-  const src = sdMatches.length ? path.join(ART_DIR, sdMatches[sdMatches.length - 1]) : findLatest(`sprite_${name}_`);
+  const indieMatches = files.filter(f => f.startsWith(`indie_${name}_`) && f.endsWith('.jpg')).sort();
+  const sdMatches = files.filter(f => f.startsWith(`sd_${name}_`) && f.endsWith('.jpg')).sort();
+  const src = indieMatches.length
+    ? path.join(ART_DIR, indieMatches[indieMatches.length - 1])
+    : sdMatches.length
+    ? path.join(ART_DIR, sdMatches[sdMatches.length - 1])
+    : findLatest(`sprite_${name}_`);
   processSprite(src, path.join(DEST_ASSETS, 'sprites', `${name}.png`));
 }

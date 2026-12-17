@@ -783,6 +783,12 @@ button {
   100% { transform: translateX(0); filter: none; }
 }
 .sd-body.anim-warp { animation: warpFlash 0.32s ease-out !important; }
+.sd-body.anim-cast { animation: castBounce 0.34s steps(4) !important; }
+@keyframes castBounce {
+  0%   { transform: translateY(0) scale(1); filter: brightness(1); }
+  45%  { transform: translateY(-10px) scale(1.1); filter: brightness(1.8); }
+  100% { transform: translateY(0) scale(1); filter: brightness(1); }
+}
 @keyframes warpFlash {
   0% { opacity: 0.25; transform: scaleX(0.35); filter: brightness(2.4); }
   100% { opacity: 1; transform: scaleX(1); filter: none; }

@@ -18,7 +18,7 @@ import {
 } from '../engine/gameEngine';
 import type { Action, ElementType, GameEvent, GameState, MasterDef, StageDef } from '../types';
 import { cardTypeLabel, renderCardDetailModalHtml } from './cardHtml';
-import { PixelVfxLayer } from './pixelVfx';
+import { PixelVfxLayer, projectileStyleForSpell, weaponStyleForMotif } from './pixelVfx';
 
 export interface BattleResultPayload {
   won: boolean;
@@ -205,6 +205,152 @@ export class BattleController {
     if (this.battleLog.length > 16) this.battleLog.pop();
   }
 
+  /**
+   * True Choreographed Combat Motion BEFORE state mutation removes dead targets!
+   * Plays: dash -> weapon swing (sword/claw/lance/scythe/slam) OR cast circle -> flying pixel magic/arrow -> impact!
+   */
+  private async playPreActionChoreography(action: Action) {
+    const side = this.state.cur;
+    const opp: 0 | 1 = side === 0 ? 1 : 0;
+    const P = this.state.p[side];
+    const OP = this.state.p[opp];
+    this.vfx.syncSize(this.battleShell);
+
+    if (action.type === 'attack') {
+      const isMaster = action.from === P.masterSlot;
+      const attacker = isMaster ? null : P.board[action.from];
+      if (!isMaster && !attacker) return;
+      const atkEl: ElementType = isMaster ? P.el : attacker!.el;
+      const atkMotif = isMaster ? MASTERS[P.masterId].motif : getCard(attacker!.cardId).motif;
+      const isRanged = attacker !== null && hasSkill(attacker, 'ranged');
+      const fromPos = this.isoPos(side, action.from);
+      const toPos = this.isoPos(opp, action.to);
+
+      if (isRanged) {
+        this.vfx.spawnCastCircle(fromPos.x, fromPos.y, atkEl);
+        this.playBodyAnim(side, action.from, 'anim-cast');
+        sfx.play('spell');
+        await this.delay(110);
+        const projStyle = atkMotif === 'archer' ? 'arrow' : atkEl === 'fire' ? 'fireball' : atkEl === 'water' ? 'iceSpear' : 'magicOrb';
+        await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, projStyle, atkEl, this.fastMode);
+        this.playBodyAnim(opp, action.to, 'anim-hit');
+        return;
+      }
+
+      // Melee: physically dash across the isometric floor up to the target, swing weapon, hitstop, return!
+      const atkCell = this.getCellEl(side, action.from);
+      const defCell = this.getCellEl(opp, action.to);
+      const bodyEl = atkCell?.querySelector('.sd-body') as HTMLElement | null;
+
+      if (bodyEl && atkCell && defCell) {
+        const r1 = atkCell.getBoundingClientRect();
+        const r2 = defCell.getBoundingClientRect();
+        const dx = (r2.left - r1.left) * 0.72;
+        const dy = (r2.top - r1.top) * 0.72;
+        const swingRot = dx < 0 ? -24 : 24;
+
+        // 1. Windup
+        bodyEl.style.transition = 'transform 70ms steps(2)';
+        bodyEl.style.transform = `translate(${-dx * 0.08}px, ${-dy * 0.08}px) scale(0.95, 1.06)`;
+        await this.delay(75);
+
+        // 2. Dash up to enemy!
+        this.vfx.spawnDashDust(fromPos.x, fromPos.y, toPos.x, toPos.y, atkEl);
+        sfx.play('move');
+        bodyEl.style.transition = `transform ${this.fastMode ? 75 : 135}ms cubic-bezier(0.2, 0.9, 0.3, 1)`;
+        bodyEl.style.transform = `translate(${dx}px, ${dy}px) scale(1.12) rotate(${swingRot * 0.4}deg)`;
+        await this.delay(130);
+
+        // 3. Weapon Swing right across target!
+        const wStyle = weaponStyleForMotif(atkMotif);
+        const flipDir = dx < 0 ? -1 : 1;
+        bodyEl.style.transition = 'transform 90ms steps(3)';
+        bodyEl.style.transform = `translate(${dx}px, ${dy}px) scale(1.16) rotate(${-swingRot}deg)`;
+        this.vfx.spawnWeaponSwing(toPos.x, toPos.y, wStyle, atkEl, (attacker?.tier ?? 1) >= 2, flipDir);
+        this.playBodyAnim(opp, action.to, 'anim-hit');
+        sfx.play('hit');
+        await this.delay(145);
+
+        // 4. Leap back to own tile
+        bodyEl.style.transition = `transform ${this.fastMode ? 70 : 120}ms ease-out`;
+        bodyEl.style.transform = '';
+        await this.delay(110);
+      }
+      return;
+    }
+
+    if (action.type === 'playSpell') {
+      const id = P.hand[action.handIdx];
+      if (!id) return;
+      const def = getCard(id);
+      const fromPos = this.isoPos(side, P.masterSlot);
+      this.vfx.spawnCastCircle(fromPos.x, fromPos.y, def.el);
+      this.playBodyAnim(side, P.masterSlot, 'anim-cast');
+      sfx.play('spell');
+      await this.delay(150);
+
+      const fx = def.spellFx;
+      if (!fx) return;
+      if (fx.kind === 'healAll' || fx.kind === 'buff' || fx.kind === 'draw' || fx.kind === 'reviveFromGrave') {
+        if (action.target) {
+          const tp = this.isoPos(action.target.side, action.target.slot);
+          this.vfx.spawnHeal(tp.x, tp.y);
+        } else {
+          this.vfx.spawnHeal(fromPos.x, fromPos.y);
+        }
+        await this.delay(140);
+        return;
+      }
+
+      const style = projectileStyleForSpell(id, def.el);
+      if (fx.kind === 'rowDmg') {
+        const targets = [0, 1, 2].map(s => this.isoPos(opp, s));
+        await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, targets[1].x, targets[1].y, 'meteorRain', def.el, this.fastMode, targets);
+      } else if (fx.kind === 'allEnemyDmg') {
+        const targets = [0, 1, 2, 3, 4, 5].filter(s => OP.board[s]).map(s => this.isoPos(opp, s));
+        await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, 50, 40, 'meteorRain', def.el, this.fastMode, targets.length ? targets : [this.isoPos(opp, 1)]);
+      } else if (fx.kind === 'colDmg' && action.target) {
+        const col = action.target.slot % 3;
+        const targets = [col, col + 3].map(s => this.isoPos(opp, s));
+        await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, targets[0].x, targets[0].y, 'quakeCol', def.el, this.fastMode, targets);
+      } else if (action.target) {
+        const toPos = this.isoPos(action.target.side, action.target.slot);
+        await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, style, def.el, this.fastMode);
+        this.playBodyAnim(action.target.side, action.target.slot, 'anim-hit');
+        // Soul Drain: crimson soul orb flies BACK to caster!
+        if (fx.kind === 'stealLife') {
+          void this.vfx.spawnDetailedProjectile(toPos.x, toPos.y, fromPos.x, fromPos.y, 'drainOrb', 'dark', this.fastMode);
+        }
+      }
+      return;
+    }
+
+    if (action.type === 'masterSkill') {
+      const m = MASTERS[P.masterId];
+      const fromPos = this.isoPos(side, P.masterSlot);
+      this.vfx.spawnCastCircle(fromPos.x, fromPos.y, m.el);
+      this.playBodyAnim(side, P.masterSlot, 'anim-cast');
+      sfx.play('spell');
+      await this.delay(140);
+      if (action.target) {
+        const toPos = this.isoPos(action.target.side, action.target.slot);
+        if (P.masterId === 'kain') {
+          await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, 'fireball', 'fire', this.fastMode);
+        } else if (P.masterId === 'sera') {
+          await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, 'holyBeam', 'light', this.fastMode);
+        }
+      }
+      return;
+    }
+
+    if (action.type === 'playCreature' && action.sacrifices && action.sacrifices.length > 0) {
+      const origins = action.sacrifices.map(s => this.isoPos(side, s));
+      const dst = this.isoPos(side, action.slot);
+      sfx.play('sacrifice');
+      await this.vfx.spawnSacrificeOrbs(origins, dst.x, dst.y, this.fastMode);
+    }
+  }
+
   private async handleEvents(events: GameEvent[]) {
     this.vfx.syncSize(this.battleShell);
 
@@ -219,12 +365,10 @@ export class BattleController {
           const def = getCard(ev.cardId);
           const isSac = ev.sacrificed.length > 0;
           const pos = this.isoPos(ev.side, ev.slot);
-          const sacOrigins = ev.sacrificed.map(s => this.isoPos(ev.side, s));
-          this.vfx.spawnSummon(pos.x, pos.y, def.el, isSac, sacOrigins);
+          this.vfx.spawnSummon(pos.x, pos.y, def.el, isSac);
           this.playBodyAnim(ev.side, ev.slot, isSac ? 'anim-sac-summon' : 'anim-summon');
 
           if (isSac) {
-            sfx.play('sacrifice');
             this.triggerShake(true);
             this.message = `${def.name} 제물 강림!`;
             this.pushLog(`${ev.side === 0 ? '아군' : '적'} ${def.name} 제물 강림(Lv.${def.tier})`);
@@ -239,20 +383,10 @@ export class BattleController {
 
         case 'castSpell': {
           const def = getCard(ev.cardId);
-          sfx.play('spell');
           if (!ev.countered) {
             this.message = `${def.name} 마법 발동!`;
             this.pushLog(`${ev.side === 0 ? '아군' : '적'} 마법 ${def.name} 발동`);
-            const fromPos = this.isoPos(ev.side, this.state.p[ev.side].masterSlot);
-            if (ev.target) {
-              const toPos = this.isoPos(ev.target.side, ev.target.slot);
-              this.vfx.spawnProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, def.el, true);
-            } else {
-              const opp: 0 | 1 = ev.side === 0 ? 1 : 0;
-              const centerPos = this.isoPos(opp, 1);
-              this.vfx.spawnProjectile(fromPos.x, fromPos.y, centerPos.x, centerPos.y, def.el, true);
-            }
-            this.showCutin(`✨ 마법 발동! ${def.name}`, 'normal', 950);
+            this.showCutin(`✨ 마법 발동! ${def.name}`, 'normal', 850);
           }
           break;
         }
@@ -302,40 +436,18 @@ export class BattleController {
           break;
 
         case 'attack': {
-          const opp: 0 | 1 = ev.side === 0 ? 1 : 0;
-          const fromPos = this.isoPos(ev.side, ev.from);
-          const toPos = this.isoPos(opp, ev.to);
           const attacker = this.state.p[ev.side].board[ev.from];
-          const atkEl: ElementType = ev.isMaster ? this.state.p[ev.side].el : (attacker?.el ?? 'neutral');
           const atkName = ev.isMaster ? this.state.p[ev.side].name : (attacker ? getCard(attacker.cardId).name : '생물');
           this.message = `${atkName}의 공격!`;
           this.pushLog(`${ev.side === 0 ? '아군' : '적'} ${atkName} 공격`);
-
-          if (ev.ranged) {
-            this.vfx.spawnProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, atkEl, false);
-          } else {
-            const lungeCls = this.isPortrait
-              ? ev.side === 0 ? 'anim-lunge-up' : 'anim-lunge-down'
-              : ev.side === 0 ? 'anim-lunge-tl' : 'anim-lunge-br';
-            this.playBodyAnim(ev.side, ev.from, lungeCls);
-            this.vfx.spawnSlashImpact(toPos.x, toPos.y, atkEl, false);
-          }
-          this.playBodyAnim(opp, ev.to, 'anim-hit');
           break;
         }
 
         case 'masterSkill': {
           const m = MASTERS[ev.masterId];
-          sfx.play('spell');
           this.message = `★ ${m.skillName} 발동!`;
           this.pushLog(`${ev.side === 0 ? '아군' : '적'} 마스터 스킬 ${m.skillName}`);
-          const fromPos = this.isoPos(ev.side, this.state.p[ev.side].masterSlot);
-          if (ev.target) {
-            const toPos = this.isoPos(ev.target.side, ev.target.slot);
-            if (ev.masterId === 'sera') this.vfx.spawnHeal(toPos.x, toPos.y);
-            else if (ev.masterId === 'kain') this.vfx.spawnProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, 'fire', true);
-          }
-          this.showCutin(`★ 마스터 스킬! ${m.skillName}`, 'sac', 950);
+          this.showCutin(`★ 마스터 스킬! ${m.skillName}`, 'sac', 900);
           break;
         }
 
@@ -419,11 +531,17 @@ export class BattleController {
 
   private async executePlayerAction(action: Action) {
     if (this.busy || this.state.cur !== 0 || this.state.winner !== null) return;
+    this.busy = true;
     this.sel = { kind: 'none' };
     this.message = '카드를 선택하거나 공격할 캐릭터를 터치하세요';
+
+    await this.playPreActionChoreography(action);
+    if (this.destroyed) return;
+
     const events = applyAction(this.state, action, true);
     this.render();
     await this.handleEvents(events);
+    this.busy = false;
     this.render();
 
     if (this.state.winner !== null) return;
@@ -438,16 +556,20 @@ export class BattleController {
     this.sel = { kind: 'none' };
     this.message = `${this.cfg.enemyName}의 턴 진행 중...`;
     this.render();
-    await this.delay(460);
+    await this.delay(420);
 
     let guard = 0;
     while (!this.destroyed && this.state.winner === null && this.state.cur === 1 && guard++ < 25) {
       const action = chooseAiAction(this.state, this.cfg.difficulty);
+      if (action.type !== 'endTurn') {
+        await this.playPreActionChoreography(action);
+        if (this.destroyed) return;
+      }
       const events = applyAction(this.state, action, true);
       this.render();
       await this.handleEvents(events);
       if (action.type === 'endTurn') break;
-      await this.delay(520);
+      await this.delay(460);
     }
 
     this.busy = false;

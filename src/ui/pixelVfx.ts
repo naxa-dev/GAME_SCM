@@ -1,4 +1,16 @@
-import type { ElementType } from '../types';
+import type { ArtMotif, ElementType } from '../types';
+
+export type WeaponStyle = 'sword' | 'claw' | 'lance' | 'scythe' | 'slam';
+export type ProjectileStyle =
+  | 'fireball'
+  | 'iceSpear'
+  | 'arrow'
+  | 'holyBeam'
+  | 'shadowBolt'
+  | 'drainOrb'
+  | 'meteorRain'
+  | 'quakeCol'
+  | 'magicOrb';
 
 interface Particle {
   x: number;
@@ -19,18 +31,24 @@ interface Projectile {
   y2: number;
   t: number;
   dur: number;
+  style: ProjectileStyle;
   color: string;
   hi: string;
+  dark: string;
+  arcHeight: number;
   onArrive?: () => void;
 }
 
-interface SlashArc {
+interface WeaponSwingFx {
   x: number;
   y: number;
   t: number;
   dur: number;
+  style: WeaponStyle;
   color: string;
+  hi: string;
   heavy: boolean;
+  flipDir: number; // +1 or -1
 }
 
 interface RingBurst {
@@ -40,6 +58,7 @@ interface RingBurst {
   dur: number;
   maxR: number;
   color: string;
+  isCast?: boolean;
 }
 
 interface BeamEffect {
@@ -48,6 +67,15 @@ interface BeamEffect {
   t: number;
   dur: number;
   width: number;
+  color: string;
+  hi: string;
+}
+
+interface QuakeSpire {
+  x: number;
+  y: number;
+  t: number;
+  dur: number;
   color: string;
   hi: string;
 }
@@ -61,25 +89,48 @@ const EL_COLORS: Record<ElementType, { main: string; hi: string; dark: string }>
   neutral: { main: '#d5cff0', hi: '#ffffff', dark: '#756e94' },
 };
 
+export function weaponStyleForMotif(motif: ArtMotif): WeaponStyle {
+  if (['wolf', 'dragon', 'demon', 'imp', 'leviathan', 'bat', 'vampire'].includes(motif)) return 'claw';
+  if (['seraph', 'griffin'].includes(motif)) return 'lance';
+  if (['reaper', 'master_nox'].includes(motif)) return 'scythe';
+  if (['treant', 'golem', 'glacier', 'slime', 'sprout', 'mushroom'].includes(motif)) return 'slam';
+  return 'sword';
+}
+
+export function projectileStyleForSpell(cardId: string, el: ElementType): ProjectileStyle {
+  if (cardId === 'f_fireball') return 'fireball';
+  if (cardId === 'f_meteor' || cardId === 'n_nova') return 'meteorRain';
+  if (cardId === 'w_icebolt') return 'iceSpear';
+  if (cardId === 'g_quake') return 'quakeCol';
+  if (cardId === 'l_ray') return 'holyBeam';
+  if (cardId === 'd_drain' || cardId === 'd_destroy') return 'shadowBolt';
+  if (el === 'fire') return 'fireball';
+  if (el === 'water') return 'iceSpear';
+  if (el === 'light') return 'holyBeam';
+  if (el === 'dark') return 'shadowBolt';
+  return 'magicOrb';
+}
+
 /**
  * Low-resolution 16-bit Pixel Canvas VFX Engine!
- * Renders chunky nearest-neighbor pixels (2px virtual pixel blocks) for authentic retro impact feel.
+ * Draws detailed weapon swings, magic casting circles, flying multi-pixel spells/arrows,
+ * sacrifice soul orbs, impact bursts, death dissolve, and ambient Land weather.
  */
 export class PixelVfxLayer {
   private canvas: HTMLCanvasElement;
   private ctx: CanvasRenderingContext2D;
   private particles: Particle[] = [];
   private projectiles: Projectile[] = [];
-  private slashes: SlashArc[] = [];
+  private swings: WeaponSwingFx[] = [];
   private rings: RingBurst[] = [];
   private beams: BeamEffect[] = [];
+  private spires: QuakeSpire[] = [];
   private landEl: ElementType | null = null;
   private rafId = 0;
   private lastTs = 0;
   private ambientTimer = 0;
   private destroyed = false;
 
-  // Virtual pixel grid dimensions (scaled up crisply via CSS image-rendering: pixelated)
   private vw = 240;
   private vh = 320;
 
@@ -125,101 +176,253 @@ export class PixelVfxLayer {
     };
   }
 
-  public spawnSlashImpact(pctX: number, pctY: number, el: ElementType, heavy = false) {
+  public spawnCastCircle(pctX: number, pctY: number, el: ElementType) {
     const { x, y } = this.toVirtual(pctX, pctY);
     const pal = EL_COLORS[el];
-    this.slashes.push({ x, y, t: 0, dur: heavy ? 0.34 : 0.24, color: pal.hi, heavy });
-    this.rings.push({ x, y, t: 0, dur: heavy ? 0.36 : 0.26, maxR: heavy ? 32 : 21, color: pal.main });
-
-    const count = heavy ? 22 : 13;
-    for (let i = 0; i < count; i++) {
-      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-      const spd = (heavy ? 55 : 38) + Math.random() * 68;
+    this.rings.push({ x, y: y + 4, t: 0, dur: 0.42, maxR: 24, color: pal.hi, isCast: true });
+    this.rings.push({ x, y: y + 4, t: 0.05, dur: 0.42, maxR: 16, color: pal.main, isCast: true });
+    for (let i = 0; i < 10; i++) {
       this.particles.push({
-        x,
-        y,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 14,
-        size: Math.random() < 0.45 ? 3 : 2,
-        color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? pal.hi : pal.main,
+        x: x + (Math.random() - 0.5) * 20,
+        y: y + 8,
+        vx: (Math.random() - 0.5) * 8,
+        vy: -28 - Math.random() * 24,
+        size: 2,
+        color: i % 2 === 0 ? pal.hi : pal.main,
         life: 0,
-        maxLife: 0.28 + Math.random() * 0.24,
-        gravity: 115,
+        maxLife: 0.34 + Math.random() * 0.16,
       });
     }
   }
 
-  public spawnProjectile(fromPctX: number, fromPctY: number, toPctX: number, toPctY: number, el: ElementType, heavy = false) {
-    const p1 = this.toVirtual(fromPctX, fromPctY);
-    const p2 = this.toVirtual(toPctX, toPctY);
+  public spawnDashDust(fromX: number, fromY: number, toX: number, toY: number, el: ElementType) {
+    const p1 = this.toVirtual(fromX, fromY);
+    const p2 = this.toVirtual(toX, toY);
     const pal = EL_COLORS[el];
-    this.projectiles.push({
-      x1: p1.x,
-      y1: p1.y,
-      x2: p2.x,
-      y2: p2.y,
+    for (let i = 0; i < 7; i++) {
+      const f = i / 7;
+      this.particles.push({
+        x: p1.x + (p2.x - p1.x) * f + (Math.random() - 0.5) * 8,
+        y: p1.y + (p2.y - p1.y) * f + 6,
+        vx: (p1.x - p2.x) * 0.25 + (Math.random() - 0.5) * 16,
+        vy: -8 - Math.random() * 14,
+        size: i % 2 === 0 ? 3 : 2,
+        color: i % 2 === 0 ? '#ffffff' : pal.hi,
+        life: 0,
+        maxLife: 0.24 + Math.random() * 0.14,
+      });
+    }
+  }
+
+  public spawnWeaponSwing(pctX: number, pctY: number, style: WeaponStyle, el: ElementType, heavy = false, flipDir = 1) {
+    const { x, y } = this.toVirtual(pctX, pctY);
+    const pal = EL_COLORS[el];
+    this.swings.push({
+      x,
+      y: y - 4,
       t: 0,
-      dur: 0.28,
+      dur: heavy ? 0.34 : 0.26,
+      style,
       color: pal.main,
       hi: pal.hi,
-      onArrive: () => this.spawnSlashImpact(toPctX, toPctY, el, heavy),
+      heavy,
+      flipDir,
+    });
+    this.rings.push({ x, y: y - 2, t: 0, dur: heavy ? 0.36 : 0.26, maxR: heavy ? 32 : 22, color: pal.main });
+
+    const count = heavy ? 22 : 14;
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = (heavy ? 58 : 42) + Math.random() * 68;
+      this.particles.push({
+        x,
+        y: y - 4,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 16,
+        size: Math.random() < 0.5 ? 3 : 2,
+        color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? pal.hi : pal.main,
+        life: 0,
+        maxLife: 0.26 + Math.random() * 0.24,
+        gravity: 120,
+      });
+    }
+  }
+
+  public spawnSlashImpact(pctX: number, pctY: number, el: ElementType, heavy = false) {
+    this.spawnWeaponSwing(pctX, pctY, 'sword', el, heavy, 1);
+  }
+
+  /**
+   * Launches a visible detailed pixel projectile/spell and resolves when it hits!
+   */
+  public spawnDetailedProjectile(
+    fromPctX: number,
+    fromPctY: number,
+    toPctX: number,
+    toPctY: number,
+    style: ProjectileStyle,
+    el: ElementType,
+    fast = false,
+    extraTargets?: { x: number; y: number }[]
+  ): Promise<void> {
+    const pal = EL_COLORS[el];
+    const durScale = fast ? 0.55 : 1;
+
+    // Special instant-sky / ground styles
+    if (style === 'holyBeam') {
+      const dst = this.toVirtual(toPctX, toPctY);
+      this.beams.push({ x: dst.x, y: dst.y + 8, t: 0, dur: 0.44 * durScale, width: 26, color: pal.main, hi: '#ffffff' });
+      this.rings.push({ x: dst.x, y: dst.y + 6, t: 0.04, dur: 0.42 * durScale, maxR: 32, color: pal.hi });
+      this.spawnExplosion(dst.x, dst.y, el, 18);
+      return new Promise(r => setTimeout(r, Math.round(280 * durScale)));
+    }
+
+    if (style === 'meteorRain') {
+      const targets = extraTargets && extraTargets.length > 0 ? extraTargets : [{ x: toPctX, y: toPctY }];
+      return new Promise(resolve => {
+        let done = 0;
+        targets.forEach((tg, idx) => {
+          const dst = this.toVirtual(tg.x, tg.y);
+          this.projectiles.push({
+            x1: dst.x - 42,
+            y1: 0,
+            x2: dst.x,
+            y2: dst.y,
+            t: -idx * 0.07 * durScale,
+            dur: 0.34 * durScale,
+            style: 'fireball',
+            color: pal.main,
+            hi: pal.hi,
+            dark: pal.dark,
+            arcHeight: 4,
+            onArrive: () => {
+              this.spawnExplosion(dst.x, dst.y, el, 20);
+              this.rings.push({ x: dst.x, y: dst.y + 4, t: 0, dur: 0.36, maxR: 28, color: pal.main });
+              done++;
+              if (done >= targets.length) resolve();
+            },
+          });
+        });
+      });
+    }
+
+    if (style === 'quakeCol') {
+      const targets = extraTargets && extraTargets.length > 0 ? extraTargets : [{ x: toPctX, y: toPctY }];
+      targets.forEach((tg, idx) => {
+        const dst = this.toVirtual(tg.x, tg.y);
+        this.spires.push({ x: dst.x, y: dst.y + 8, t: -idx * 0.09 * durScale, dur: 0.42 * durScale, color: '#a8845a', hi: '#e8d2a8' });
+        this.spawnExplosion(dst.x, dst.y, 'forest', 14);
+      });
+      return new Promise(r => setTimeout(r, Math.round(320 * durScale)));
+    }
+
+    // Visible flying projectile (fireball / iceSpear / arrow / shadowBolt / drainOrb / magicOrb)
+    const p1 = this.toVirtual(fromPctX, fromPctY - 4);
+    const p2 = this.toVirtual(toPctX, toPctY - 4);
+    const baseDur = style === 'arrow' ? 0.24 : style === 'iceSpear' ? 0.28 : 0.36;
+    const arcHeight = style === 'arrow' ? 16 : style === 'fireball' ? 18 : style === 'drainOrb' ? 22 : 10;
+
+    return new Promise(resolve => {
+      this.projectiles.push({
+        x1: p1.x,
+        y1: p1.y,
+        x2: p2.x,
+        y2: p2.y,
+        t: 0,
+        dur: baseDur * durScale,
+        style,
+        color: pal.main,
+        hi: pal.hi,
+        dark: pal.dark,
+        arcHeight,
+        onArrive: () => {
+          this.spawnExplosion(p2.x, p2.y, el, style === 'fireball' || style === 'shadowBolt' ? 22 : 14);
+          this.rings.push({ x: p2.x, y: p2.y, t: 0, dur: 0.34, maxR: style === 'fireball' ? 30 : 22, color: pal.main });
+          resolve();
+        },
+      });
     });
   }
 
-  public spawnSummon(pctX: number, pctY: number, el: ElementType, isSacrifice: boolean, sacOrigins: { x: number; y: number }[] = []) {
-    const dst = this.toVirtual(pctX, pctY);
-    const pal = EL_COLORS[el];
-
-    if (isSacrifice && sacOrigins.length > 0) {
+  public spawnSacrificeOrbs(sacOrigins: { x: number; y: number }[], dstX: number, dstY: number, fast = false): Promise<void> {
+    if (sacOrigins.length === 0) return Promise.resolve();
+    const dst = this.toVirtual(dstX, dstY);
+    const dur = (fast ? 0.2 : 0.34);
+    return new Promise(resolve => {
+      let total = 0;
+      let done = 0;
       for (const orig of sacOrigins) {
         const src = this.toVirtual(orig.x, orig.y);
         for (let k = 0; k < 3; k++) {
+          total++;
           this.projectiles.push({
-            x1: src.x + (Math.random() - 0.5) * 10,
+            x1: src.x + (Math.random() - 0.5) * 12,
             y1: src.y + (Math.random() - 0.5) * 10,
             x2: dst.x,
             y2: dst.y,
             t: -k * 0.04,
-            dur: 0.28,
+            dur,
+            style: 'drainOrb',
             color: '#ffd966',
             hi: '#ffffff',
+            dark: '#c97a10',
+            arcHeight: 24,
+            onArrive: () => {
+              done++;
+              if (done >= total) resolve();
+            },
           });
         }
       }
-    }
+    });
+  }
 
+  public spawnProjectile(fromPctX: number, fromPctY: number, toPctX: number, toPctY: number, el: ElementType, heavy = false) {
+    const style: ProjectileStyle = el === 'fire' ? 'fireball' : el === 'water' ? 'iceSpear' : el === 'light' ? 'holyBeam' : el === 'dark' ? 'shadowBolt' : 'arrow';
+    void this.spawnDetailedProjectile(fromPctX, fromPctY, toPctX, toPctY, style, el, !heavy);
+  }
+
+  public spawnSummon(pctX: number, pctY: number, el: ElementType, isSacrifice: boolean, sacOrigins: { x: number; y: number }[] = []) {
+    if (isSacrifice && sacOrigins.length > 0) {
+      void this.spawnSacrificeOrbs(sacOrigins, pctX, pctY, false);
+    }
+    const dst = this.toVirtual(pctX, pctY);
+    const pal = EL_COLORS[el];
     this.beams.push({
       x: dst.x,
-      y: dst.y + 6,
+      y: dst.y + 8,
       t: 0,
-      dur: isSacrifice ? 0.58 : 0.38,
-      width: isSacrifice ? 30 : 18,
+      dur: isSacrifice ? 0.56 : 0.38,
+      width: isSacrifice ? 32 : 18,
       color: isSacrifice ? '#ffd966' : pal.main,
       hi: '#ffffff',
     });
-    this.rings.push({ x: dst.x, y: dst.y + 6, t: 0, dur: isSacrifice ? 0.5 : 0.34, maxR: isSacrifice ? 36 : 22, color: isSacrifice ? '#ffd966' : pal.hi });
+    this.rings.push({ x: dst.x, y: dst.y + 6, t: 0, dur: isSacrifice ? 0.5 : 0.34, maxR: isSacrifice ? 38 : 22, color: isSacrifice ? '#ffd966' : pal.hi });
+    this.spawnExplosion(dst.x, dst.y + 4, el, isSacrifice ? 26 : 12);
+  }
 
-    const count = isSacrifice ? 26 : 12;
+  private spawnExplosion(vx: number, vy: number, el: ElementType, count: number) {
+    const pal = EL_COLORS[el];
     for (let i = 0; i < count; i++) {
       const ang = Math.random() * Math.PI * 2;
-      const spd = 24 + Math.random() * (isSacrifice ? 70 : 40);
+      const spd = 22 + Math.random() * 68;
       this.particles.push({
-        x: dst.x + (Math.random() - 0.5) * 14,
-        y: dst.y + 4,
+        x: vx + (Math.random() - 0.5) * 8,
+        y: vy + (Math.random() - 0.5) * 8,
         vx: Math.cos(ang) * spd,
-        vy: -Math.abs(Math.sin(ang) * spd) - 18,
+        vy: Math.sin(ang) * spd - 12,
         size: Math.random() < 0.5 ? 3 : 2,
-        color: i % 2 === 0 ? pal.hi : isSacrifice ? '#ffd966' : pal.main,
+        color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? pal.hi : pal.main,
         life: 0,
-        maxLife: 0.35 + Math.random() * 0.3,
-        gravity: 40,
+        maxLife: 0.28 + Math.random() * 0.26,
+        gravity: 65,
       });
     }
   }
 
   public spawnHeal(pctX: number, pctY: number) {
     const { x, y } = this.toVirtual(pctX, pctY);
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 14; i++) {
       this.particles.push({
         x: x + (Math.random() - 0.5) * 24,
         y: y + 10 + (Math.random() - 0.5) * 10,
@@ -236,7 +439,7 @@ export class PixelVfxLayer {
   public spawnDeathDissolve(pctX: number, pctY: number, el: ElementType) {
     const { x, y } = this.toVirtual(pctX, pctY);
     const pal = EL_COLORS[el];
-    for (let i = 0; i < 22; i++) {
+    for (let i = 0; i < 24; i++) {
       this.particles.push({
         x: x + (Math.random() - 0.5) * 22,
         y: y + (Math.random() - 0.5) * 22,
@@ -245,7 +448,7 @@ export class PixelVfxLayer {
         size: Math.random() < 0.5 ? 3 : 2,
         color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? pal.main : pal.dark,
         life: 0,
-        maxLife: 0.42 + Math.random() * 0.32,
+        maxLife: 0.44 + Math.random() * 0.34,
       });
     }
   }
@@ -254,25 +457,12 @@ export class PixelVfxLayer {
     const { x, y } = this.toVirtual(pctX, pctY);
     this.rings.push({ x, y, t: 0, dur: 0.48, maxR: 48, color: '#ff7be8' });
     this.rings.push({ x, y, t: 0.06, dur: 0.48, maxR: 34, color: '#ffd966' });
-    for (let i = 0; i < 24; i++) {
-      const ang = (Math.PI * 2 * i) / 24;
-      const spd = 48 + Math.random() * 55;
-      this.particles.push({
-        x,
-        y,
-        vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd,
-        size: 3,
-        color: i % 2 === 0 ? '#ff8ae2' : '#ffe880',
-        life: 0,
-        maxLife: 0.42 + Math.random() * 0.22,
-      });
-    }
+    this.spawnExplosion(x, y, 'dark', 24);
   }
 
   private spawnAmbientLandParticle() {
     if (!this.landEl || this.landEl === 'neutral') return;
-    if (this.particles.length > 70) return;
+    if (this.particles.length > 75) return;
 
     if (this.landEl === 'fire') {
       this.particles.push({
@@ -332,6 +522,166 @@ export class PixelVfxLayer {
     }
   }
 
+  private drawProjectile(ctx: CanvasRenderingContext2D, pr: Projectile, cx: number, cy: number, ang: number) {
+    ctx.globalAlpha = 1;
+    if (pr.style === 'fireball') {
+      // Multi-layered blazing pixel fireball comet!
+      ctx.fillStyle = pr.dark;
+      ctx.fillRect(cx - 7, cy - 6, 14, 12);
+      ctx.fillStyle = pr.color;
+      ctx.fillRect(cx - 5, cy - 5, 10, 10);
+      ctx.fillStyle = pr.hi;
+      ctx.fillRect(cx - 3, cy - 3, 6, 6);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx - 1, cy - 1, 3, 3);
+      // Trailing flame chunks opposite velocity
+      const bx = Math.round(cx - Math.cos(ang) * 7);
+      const by = Math.round(cy - Math.sin(ang) * 7);
+      ctx.fillStyle = pr.color;
+      ctx.fillRect(bx - 3, by - 3, 6, 6);
+      // Trail ember particles
+      this.particles.push({
+        x: bx + (Math.random() - 0.5) * 4,
+        y: by + (Math.random() - 0.5) * 4,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -10 - Math.random() * 14,
+        size: Math.random() < 0.5 ? 3 : 2,
+        color: Math.random() < 0.5 ? pr.hi : pr.color,
+        life: 0,
+        maxLife: 0.22,
+      });
+    } else if (pr.style === 'iceSpear' || pr.style === 'arrow') {
+      // Oriented sharp pixel spear / arrow!
+      const len = pr.style === 'iceSpear' ? 14 : 11;
+      for (let d = -len; d <= len; d += 2) {
+        const px = Math.round(cx + Math.cos(ang) * d);
+        const py = Math.round(cy + Math.sin(ang) * d);
+        const isHead = d > len - 5;
+        ctx.fillStyle = isHead ? '#ffffff' : d > 0 ? pr.hi : pr.color;
+        const sz = isHead ? 4 : 2;
+        ctx.fillRect(px - Math.floor(sz / 2), py - Math.floor(sz / 2), sz, sz);
+      }
+      this.particles.push({
+        x: cx,
+        y: cy,
+        vx: (Math.random() - 0.5) * 12,
+        vy: (Math.random() - 0.5) * 12,
+        size: 2,
+        color: pr.hi,
+        life: 0,
+        maxLife: 0.16,
+      });
+    } else if (pr.style === 'shadowBolt') {
+      // Swirling dark-violet shadow orb
+      ctx.fillStyle = '#180828';
+      ctx.fillRect(cx - 6, cy - 6, 12, 12);
+      ctx.fillStyle = pr.color;
+      ctx.fillRect(cx - 4, cy - 4, 8, 8);
+      ctx.fillStyle = pr.hi;
+      ctx.fillRect(cx - 2, cy - 2, 4, 4);
+      const orbitA = pr.t * 28;
+      ctx.fillStyle = '#ff6be8';
+      ctx.fillRect(Math.round(cx + Math.cos(orbitA) * 7), Math.round(cy + Math.sin(orbitA) * 7), 3, 3);
+      ctx.fillRect(Math.round(cx - Math.cos(orbitA) * 7), Math.round(cy - Math.sin(orbitA) * 7), 3, 3);
+      this.particles.push({
+        x: cx,
+        y: cy,
+        vx: (Math.random() - 0.5) * 18,
+        vy: (Math.random() - 0.5) * 18,
+        size: 2,
+        color: pr.dark,
+        life: 0,
+        maxLife: 0.2,
+      });
+    } else {
+      // Glowing magic/soul orb
+      ctx.fillStyle = pr.color;
+      ctx.fillRect(cx - 4, cy - 4, 8, 8);
+      ctx.fillStyle = pr.hi;
+      ctx.fillRect(cx - 2, cy - 2, 4, 4);
+      this.particles.push({
+        x: cx,
+        y: cy,
+        vx: (Math.random() - 0.5) * 12,
+        vy: (Math.random() - 0.5) * 12,
+        size: 2,
+        color: pr.color,
+        life: 0,
+        maxLife: 0.18,
+      });
+    }
+  }
+
+  private drawWeaponSwing(ctx: CanvasRenderingContext2D, s: WeaponSwingFx) {
+    const p = s.t / s.dur;
+    const frame = Math.floor(p * 5); // 5 crisp retro frames!
+    ctx.globalAlpha = frame === 4 ? 0.35 : 1;
+
+    if (s.style === 'sword' || s.style === 'scythe') {
+      // Curved pixel sword/scythe sweep arc!
+      const rad = s.heavy ? 24 : 18;
+      const startA = (-1.9 + p * 1.1) * s.flipDir;
+      const endA = (0.9 + p * 0.7) * s.flipDir;
+      const steps = 16;
+      for (let i = 0; i <= steps; i++) {
+        const frac = i / steps;
+        const a = startA + (endA - startA) * frac;
+        const px = Math.round(s.x + Math.cos(a) * rad);
+        const py = Math.round(s.y + Math.sin(a) * rad * 0.78);
+        // Outer elemental aura
+        ctx.fillStyle = s.color;
+        ctx.fillRect(px - 2, py - 2, 5, 5);
+        // Bright silver/white blade tip along leading edge
+        if (frac > 0.35) {
+          ctx.fillStyle = frac > 0.72 ? '#ffffff' : s.hi;
+          ctx.fillRect(px - 1, py - 1, 3, 3);
+        }
+      }
+      // Star glint at blade peak
+      if (frame === 1 || frame === 2) {
+        const gx = Math.round(s.x + Math.cos(endA) * rad);
+        const gy = Math.round(s.y + Math.sin(endA) * rad * 0.78);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(gx - 5, gy, 11, 2);
+        ctx.fillRect(gx, gy - 5, 2, 11);
+      }
+    } else if (s.style === 'claw') {
+      // Triple razor claw swipe!
+      const len = s.heavy ? 20 : 15;
+      for (const offset of [-6, 0, 6]) {
+        for (let d = -len; d <= len; d += 2) {
+          const prog = (d + len) / (len * 2);
+          if (frame === 0 && prog > 0.5) continue;
+          if (frame >= 3 && prog < 0.35) continue;
+          const px = Math.round(s.x + d * s.flipDir + offset);
+          const py = Math.round(s.y + d * 0.7 - offset * 0.4);
+          ctx.fillStyle = s.color;
+          ctx.fillRect(px - 1, py - 1, 3, 3);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(px, py, 2, 2);
+        }
+      }
+    } else if (s.style === 'lance') {
+      // Piercing golden spear thrust + cross flash!
+      const thrust = Math.round((p - 0.2) * 26) * s.flipDir;
+      for (let d = -16; d <= 16; d += 2) {
+        ctx.fillStyle = d > 6 ? '#ffffff' : s.hi;
+        ctx.fillRect(Math.round(s.x + d * s.flipDir + thrust * 0.3), Math.round(s.y + d * 0.45), 3, 3);
+      }
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(s.x - 8, s.y - 1, 17, 2);
+      ctx.fillRect(s.x - 1, s.y - 8, 2, 17);
+    } else {
+      // Heavy ground slam shockwave
+      const rad = Math.round(8 + p * 22);
+      ctx.fillStyle = s.hi;
+      for (let k = 0; k < 10; k++) {
+        const a = (Math.PI * 2 * k) / 10;
+        ctx.fillRect(Math.round(s.x + Math.cos(a) * rad), Math.round(s.y + 6 + Math.sin(a) * rad * 0.5), 4, 3);
+      }
+    }
+  }
+
   private loop = (ts: number) => {
     if (this.destroyed) return;
     const dt = Math.min(0.05, (ts - this.lastTs) / 1000);
@@ -346,13 +696,13 @@ export class PixelVfxLayer {
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.vw, this.vh);
 
-    // 1. Beams (stepped pixel columns)
+    // 1. Beams
     for (let i = this.beams.length - 1; i >= 0; i--) {
       const b = this.beams[i];
       b.t += dt;
       if (b.t >= b.dur) { this.beams.splice(i, 1); continue; }
       const p = b.t / b.dur;
-      const w = Math.max(2, Math.round(b.width * (1 - p * 0.7)));
+      const w = Math.max(2, Math.round(b.width * (1 - p * 0.68)));
       ctx.globalAlpha = Math.max(0, 1 - p);
       ctx.fillStyle = b.color;
       ctx.fillRect(Math.round(b.x - w / 2), 0, w, Math.round(b.y));
@@ -361,27 +711,43 @@ export class PixelVfxLayer {
       ctx.fillRect(Math.round(b.x - innerW / 2), 0, innerW, Math.round(b.y));
     }
 
-    // 2. Stepped Pixel Rings
+    // 2. Quake Rock Spires
+    for (let i = this.spires.length - 1; i >= 0; i--) {
+      const sp = this.spires[i];
+      sp.t += dt;
+      if (sp.t < 0) continue;
+      if (sp.t >= sp.dur) { this.spires.splice(i, 1); continue; }
+      const p = sp.t / sp.dur;
+      const h = Math.round(Math.sin(p * Math.PI) * 28);
+      ctx.globalAlpha = 1;
+      for (let y = 0; y < h; y += 2) {
+        const w = Math.max(2, Math.round((1 - y / Math.max(1, h)) * 14));
+        ctx.fillStyle = y > h * 0.6 ? sp.hi : sp.color;
+        ctx.fillRect(Math.round(sp.x - w / 2), Math.round(sp.y - y), w, 2);
+      }
+    }
+
+    // 3. Stepped Pixel Rings (cast circles & shockwaves)
     for (let i = this.rings.length - 1; i >= 0; i--) {
       const r = this.rings[i];
       r.t += dt;
       if (r.t < 0) continue;
       if (r.t >= r.dur) { this.rings.splice(i, 1); continue; }
       const p = r.t / r.dur;
-      const rad = Math.round(4 + r.maxR * p);
+      const rad = r.isCast ? Math.round(r.maxR * (0.7 + 0.3 * Math.sin(p * Math.PI))) : Math.round(4 + r.maxR * p);
       ctx.globalAlpha = Math.max(0, 1 - p);
       ctx.fillStyle = r.color;
-      // Draw chunky diamond/ring pixels
       const steps = 16;
+      const spin = r.isCast ? p * 3.2 : 0;
       for (let k = 0; k < steps; k++) {
-        const a = (Math.PI * 2 * k) / steps;
+        const a = (Math.PI * 2 * k) / steps + spin;
         const px = Math.round(r.x + Math.cos(a) * rad);
-        const py = Math.round(r.y + Math.sin(a) * rad * 0.65);
+        const py = Math.round(r.y + Math.sin(a) * rad * 0.62);
         ctx.fillRect(px - 1, py - 1, 3, 3);
       }
     }
 
-    // 3. Projectiles
+    // 4. Flying Detailed Projectiles
     for (let i = this.projectiles.length - 1; i >= 0; i--) {
       const pr = this.projectiles[i];
       pr.t += dt;
@@ -393,57 +759,23 @@ export class PixelVfxLayer {
       }
       const p = pr.t / pr.dur;
       const cx = Math.round(pr.x1 + (pr.x2 - pr.x1) * p);
-      const cy = Math.round(pr.y1 + (pr.y2 - pr.y1) * p - Math.sin(p * Math.PI) * 14);
-      ctx.globalAlpha = 1;
-      ctx.fillStyle = pr.color;
-      ctx.fillRect(cx - 4, cy - 4, 8, 8);
-      ctx.fillStyle = pr.hi;
-      ctx.fillRect(cx - 2, cy - 2, 4, 4);
-      // Trail spark
-      this.particles.push({
-        x: cx,
-        y: cy,
-        vx: (Math.random() - 0.5) * 14,
-        vy: (Math.random() - 0.5) * 14,
-        size: 2,
-        color: pr.color,
-        life: 0,
-        maxLife: 0.16,
-      });
+      const cy = Math.round(pr.y1 + (pr.y2 - pr.y1) * p - Math.sin(p * Math.PI) * pr.arcHeight);
+      const prevP = Math.max(0, p - 0.05);
+      const px = pr.x1 + (pr.x2 - pr.x1) * prevP;
+      const py = pr.y1 + (pr.y2 - pr.y1) * prevP - Math.sin(prevP * Math.PI) * pr.arcHeight;
+      const ang = Math.atan2(cy - py, cx - px);
+      this.drawProjectile(ctx, pr, cx, cy, ang);
     }
 
-    // 4. Stepped Pixel Slash Arcs (4-frame classic JRPG sword cut!)
-    for (let i = this.slashes.length - 1; i >= 0; i--) {
-      const s = this.slashes[i];
+    // 5. Weapon Swings (Sword / Claw / Lance / Scythe / Slam!)
+    for (let i = this.swings.length - 1; i >= 0; i--) {
+      const s = this.swings[i];
       s.t += dt;
-      if (s.t >= s.dur) { this.slashes.splice(i, 1); continue; }
-      const frame = Math.floor((s.t / s.dur) * 4);
-      const len = s.heavy ? 24 : 16;
-      const thick = s.heavy ? 4 : 3;
-      ctx.globalAlpha = frame === 3 ? 0.45 : 1;
-      for (let d = -len; d <= len; d += 2) {
-        const progress = (d + len) / (len * 2);
-        if (frame === 0 && progress > 0.55) continue;
-        if (frame === 2 && progress < 0.3) continue;
-        const px = Math.round(s.x + d);
-        const py = Math.round(s.y - d * 0.8 + Math.sin(progress * Math.PI) * -5);
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(px, py, thick, thick);
-        ctx.fillStyle = s.color;
-        ctx.fillRect(px + 2, py + 2, thick - 1, thick - 1);
-      }
-      if (s.heavy && frame >= 1) {
-        // Cross-slash for heavy/super effective hit!
-        for (let d = -len + 4; d <= len - 4; d += 2) {
-          const px = Math.round(s.x + d);
-          const py = Math.round(s.y + d * 0.75);
-          ctx.fillStyle = '#ffe166';
-          ctx.fillRect(px, py, 3, 3);
-        }
-      }
+      if (s.t >= s.dur) { this.swings.splice(i, 1); continue; }
+      this.drawWeaponSwing(ctx, s);
     }
 
-    // 5. Pixel Particles
+    // 6. Pixel Particles
     for (let i = this.particles.length - 1; i >= 0; i--) {
       const pt = this.particles[i];
       pt.life += dt;
