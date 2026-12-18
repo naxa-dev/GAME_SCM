@@ -177,11 +177,11 @@ function scaleEnemyDeck(template: string[], band: 1 | 2 | 3 | 4): string[] {
 }
 
 const STAR3_ROTATION: Star3Rule[] = [
-  { kind: 'maxRounds', turns: 12, label: '12라운드 이내 승리' },
-  { kind: 'maxAllyDeaths', count: 3, label: '아군 생물 파괴 3체 이하 승리' },
-  { kind: 'useMasterSkill', label: '마스터 권능 스킬 1회 이상 사용 승리' },
-  { kind: 'noSpells', label: '마법 주문 1회 이하 사용 승리' },
-  { kind: 'summonHighTier', label: '제물 강림(Lv.2 이상) 소환 승리' },
+  { kind: 'maxRounds', turns: 12, label: '12턴 안에 이기기' },
+  { kind: 'maxAllyDeaths', count: 3, label: '내 생물을 3마리까지만 잃기' },
+  { kind: 'useMasterSkill', label: '주인공 기술 쓰고 이기기' },
+  { kind: 'noSpells', label: '마법은 한 번만 쓰기' },
+  { kind: 'summonHighTier', label: '제물 소환하고 이기기' },
 ];
 
 const ELEMENTAL_REWARD_GOLD = [35, 39, 43, 47, 55, 55, 59, 63, 67, 76, 76, 81, 86, 92, 130] as const;
@@ -263,7 +263,7 @@ function build15StagesForElementRegion(cfg: {
     const rewardGold = ELEMENTAL_REWARD_GOLD[no - 1];
     const firstClearGold = ELEMENTAL_FIRST_GOLD[no - 1];
     const star3Rule = isBoss
-      ? { kind: 'maxRounds', turns: 15, label: '15라운드 이내 보스 정화 승리' } as const
+      ? { kind: 'maxRounds', turns: 15, label: '15턴 안에 이기기' } as const
       : STAR3_ROTATION[(no - 1) % STAR3_ROTATION.length];
 
     const preVnId = no === 1 || no === 5 || no === 10 || no === 15 ? `${id}_pre` : undefined;
@@ -325,7 +325,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     rewardGold: 80,
     firstClearGold: 120,
     deck: BASE_ELEMENT_DECKS.neutral.map(id => (id === 'n_captain' ? 'n_merc' : id)),
-    star3Rule: { kind: 'maxRounds', turns: 10, label: '10라운드 이내 승리' },
+    star3Rule: { kind: 'maxRounds', turns: 10, label: '10턴 안에 이기기' },
     preVnId: 'border_1_pre',
   },
   {
@@ -348,7 +348,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     rewardGold: 90,
     firstClearGold: 140,
     deck: BASE_ELEMENT_DECKS.forest.map(id => (id === 'g_treant' ? 'g_archer' : id)),
-    star3Rule: { kind: 'maxAllyDeaths', count: 2, label: '아군 파괴 2체 이하 승리' },
+    star3Rule: { kind: 'maxAllyDeaths', count: 2, label: '내 생물을 2마리까지만 잃기' },
   },
   {
     id: 'border_3',
@@ -370,7 +370,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     rewardGold: 100,
     firstClearGold: 160,
     deck: BASE_ELEMENT_DECKS.light.map(id => (id === 'l_seraph' ? 'l_paladin' : id)),
-    star3Rule: { kind: 'useMasterSkill', label: '마스터 권능 스킬 1회 이상 사용 승리' },
+    star3Rule: { kind: 'useMasterSkill', label: '주인공 기술 쓰고 이기기' },
   },
   {
     id: 'border_4',
@@ -392,7 +392,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     rewardGold: 130,
     firstClearGold: 190,
     deck: BASE_ELEMENT_DECKS.fire.map(id => (id === 'f_dragon' ? 'f_knight' : id)),
-    star3Rule: { kind: 'summonHighTier', label: '제물 강림(Lv.2 이상) 소환 승리' },
+    star3Rule: { kind: 'summonHighTier', label: '제물 소환하고 이기기' },
   },
   {
     id: 'border_5',
@@ -414,7 +414,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     rewardGold: 180,
     firstClearGold: 300,
     deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.neutral, 2),
-    star3Rule: { kind: 'maxRounds', turns: 16, label: '16라운드 이내 최종 시험 돌파' },
+    star3Rule: { kind: 'maxRounds', turns: 16, label: '16턴 안에 이기기' },
     preVnId: 'border_5_pre',
     postVnId: 'border_5_post',
     bossRewardCardId: 'n_captain~3',
@@ -444,7 +444,7 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     rewardGold: 220,
     firstClearGold: 320,
     deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.light, 2),
-    star3Rule: { kind: 'maxRounds', turns: 13, label: '13라운드 이내 승리' },
+    star3Rule: { kind: 'maxRounds', turns: 13, label: '13턴 안에 이기기' },
     preVnId: 'star_1_pre',
   },
   {
@@ -467,7 +467,7 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     rewardGold: 230,
     firstClearGold: 340,
     deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.dark, 3),
-    star3Rule: { kind: 'maxAllyDeaths', count: 3, label: '아군 파괴 3체 이하 승리' },
+    star3Rule: { kind: 'maxAllyDeaths', count: 3, label: '내 생물을 3마리까지만 잃기' },
   },
   {
     id: 'star_3',
@@ -489,7 +489,7 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     rewardGold: 260,
     firstClearGold: 380,
     deck: scaleEnemyDeck(TWINS_HYBRID_DECK, 3),
-    star3Rule: { kind: 'useMasterSkill', label: '마스터 권능 스킬 사용 승리' },
+    star3Rule: { kind: 'useMasterSkill', label: '주인공 기술 쓰고 이기기' },
   },
   {
     id: 'star_4',
@@ -511,7 +511,7 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     rewardGold: 280,
     firstClearGold: 420,
     deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.fire, 3),
-    star3Rule: { kind: 'summonHighTier', label: '제물 강림(Lv.2 이상) 소환 승리' },
+    star3Rule: { kind: 'summonHighTier', label: '제물 소환하고 이기기' },
   },
   {
     id: 'star_5',
@@ -533,7 +533,7 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     rewardGold: 400,
     firstClearGold: 700,
     deck: scaleEnemyDeck(STAG_CONSTELLATION_DECK, 4),
-    star3Rule: { kind: 'maxRounds', turns: 16, label: '16라운드 이내 사슴왕 완전 봉인' },
+    star3Rule: { kind: 'maxRounds', turns: 16, label: '16턴 안에 이기기' },
     preVnId: 'star_5_pre',
     postVnId: 'star_5_post',
     bossRewardCardId: 'l_valkyrie~5',

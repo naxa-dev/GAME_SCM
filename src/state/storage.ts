@@ -821,8 +821,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_daily_battle1',
     category: 'daily',
-    title: '오늘의 실전 출격',
-    desc: '아레나 또는 자유 대전 1판 플레이',
+    title: '한 판 싸우기',
+    desc: '관문이나 자유 대전에서 한 번 싸우기',
     target: 1,
     rewardGems: 40,
     progressOf: s => {
@@ -834,8 +834,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_daily_win1',
     category: 'daily',
-    title: '승리의 촛불 점화',
-    desc: '전투에서 1승 달성하기',
+    title: '한 번 이기기',
+    desc: '어디서든 한 번 이기기',
     target: 1,
     rewardGems: 50,
     progressOf: s => {
@@ -847,8 +847,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_daily_summon1',
     category: 'daily',
-    title: '성좌의 부름',
-    desc: '보석 소환 또는 3장 랜덤 조합 1회 진행',
+    title: '소환이나 조합 한 번',
+    desc: '보석 소환이나 3장 조합 해 보기',
     target: 1,
     rewardGems: 40,
     progressOf: s => {
@@ -861,8 +861,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_weekly_win3',
     category: 'weekly',
-    title: '주간 아레나 정복자',
-    desc: '주간 누적 3승 달성하기',
+    title: '세 번 이기기',
+    desc: '이번 주에 모두 세 번 이기기',
     target: 3,
     rewardGems: 180,
     progressOf: s => {
@@ -874,8 +874,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_weekly_craft3',
     category: 'weekly',
-    title: '비전 연성가',
-    desc: '주간 카드 조합 3회 진행하기',
+    title: '세 번 조합하기',
+    desc: '이번 주에 카드 조합 세 번 하기',
     target: 3,
     rewardGems: 160,
     progressOf: s => {
@@ -888,8 +888,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_disc40',
     category: 'achievement',
-    title: '봉인 해제 탐구자',
-    desc: '카드 도감 40종 이상 발견하기',
+    title: '카드 40종 모으기',
+    desc: '도감에 카드 40종 채우기',
     target: 40,
     rewardGems: 250,
     progressOf: s => new Set((s.discoveredCards ?? extractOwnedBaseIds(s.collection)).map(baseId)).size,
@@ -897,8 +897,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_equip',
     category: 'achievement',
-    title: '소환사의 꾸미기',
-    desc: '꾸미기를 하나 사거나 각인 1회 바꾸기',
+    title: '꾸미기 해 보기',
+    desc: '꾸미기를 사거나 각인을 바꿔 보기',
     target: 1,
     rewardGems: 120,
     progressOf: s =>

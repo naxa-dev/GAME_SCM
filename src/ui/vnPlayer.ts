@@ -1,14 +1,7 @@
 import { heroFace, isHero } from '../art/heroLook';
 import { sfx } from '../audio/sfx';
-import type { VnActor, VnEmotion, VnScript } from '../data/vnScripts';
-
-const EMOTION_BADGES: Record<VnEmotion, { icon: string; cls: string }> = {
-  normal: { icon: '', cls: 'emo-normal' },
-  angry: { icon: '💢', cls: 'emo-angry' },
-  shock: { icon: '⚡', cls: 'emo-shock' },
-  smile: { icon: '✨', cls: 'emo-smile' },
-  dark: { icon: '🌑', cls: 'emo-dark' },
-};
+import { SPRITE_HEIGHT } from '../art/spriteSizes';
+import type { VnActor, VnScript } from '../data/vnScripts';
 
 function actorSpriteSrc(actor: VnActor): string {
   if (actor.isBoss) return `./assets/boss/${actor.sprite}.png`;
@@ -90,8 +83,8 @@ export class VnPlayer {
     this.typingTimer = window.setInterval(() => {
       if (this.destroyed) return;
       this.shownChars = Math.min(fullLen, this.shownChars + 2);
-      const textEl = this.overlay.querySelector<HTMLElement>('.vn-text-content');
-      const nextInd = this.overlay.querySelector<HTMLElement>('.vn-next-arrow');
+      const textEl = this.overlay.querySelector<HTMLElement>('.vn-text');
+      const nextInd = this.overlay.querySelector<HTMLElement>('.vn-next');
       if (textEl) textEl.textContent = line.text.slice(0, this.shownChars);
       if (this.shownChars >= fullLen) {
         if (this.typingTimer !== null) {
@@ -122,8 +115,8 @@ export class VnPlayer {
       this.typingTimer = null;
     }
     this.shownChars = line.text.length;
-    const textEl = this.overlay.querySelector<HTMLElement>('.vn-text-content');
-    const nextInd = this.overlay.querySelector<HTMLElement>('.vn-next-arrow');
+    const textEl = this.overlay.querySelector<HTMLElement>('.vn-text');
+    const nextInd = this.overlay.querySelector<HTMLElement>('.vn-next');
     if (textEl) textEl.textContent = line.text;
     if (nextInd) nextInd.classList.add('ready');
     this.scheduleAutoIfNeeded();
@@ -166,10 +159,8 @@ export class VnPlayer {
 
   private scrollLogToCurrent() {
     if (this.destroyed || !this.logOpen) return;
-    const logModal = this.overlay.querySelector<HTMLElement>('.vn-log-modal');
-    const logList = this.overlay.querySelector<HTMLElement>('.vn-log-list');
-    if (logModal) logModal.scrollTop = logModal.scrollHeight;
-    if (logList) logList.scrollTop = logList.scrollHeight;
+    const list = this.overlay.querySelector<HTMLElement>('.vn-log');
+    if (list) list.scrollTop = list.scrollHeight;
   }
 
   private finish() {
@@ -196,94 +187,51 @@ export class VnPlayer {
     const actorsByPos: Partial<Record<'left' | 'center' | 'right', VnActor>> = {};
     for (const a of line.actors) actorsByPos[a.pos] = a;
 
-    const renderSlot = (pos: 'left' | 'center' | 'right') => {
-      const a = actorsByPos[pos];
-      if (!a) return `<div class="vn-actor-slot slot-${pos} is-empty"></div>`;
-      const isSpeaking = line.speakerSlot === 'all' || line.speakerSlot === pos;
-      const isDimmed = line.speakerSlot !== 'narrator' && line.speakerSlot !== 'all' && !isSpeaking;
-      const emo = EMOTION_BADGES[a.emotion ?? 'normal'];
+    const present = (['left', 'center', 'right'] as const).filter(pos => actorsByPos[pos]);
+    const renderActor = (pos: 'left' | 'center' | 'right') => {
+      const a = actorsByPos[pos]!;
+      const speaking = line.speakerSlot === 'all' || line.speakerSlot === pos;
+      const dim = line.speakerSlot !== 'narrator' && !speaking;
+      const giant = a.isBoss || (SPRITE_HEIGHT[a.sprite] ?? 54) > 70;
       return `
-        <div class="vn-actor-slot slot-${pos} ${isSpeaking ? 'is-speaking' : ''} ${isDimmed ? 'is-dimmed' : ''} ${a.isBoss || a.sprite === 'stag' ? 'is-boss-actor' : ''} ${emo.cls}">
-          ${emo.icon && isSpeaking ? `<span class="vn-emo-badge" aria-hidden="true">${emo.icon}</span>` : ''}
-          <div class="vn-actor-aura" aria-hidden="true"></div>
-          <img
-            class="vn-standing-img ${a.flip ? 'is-flipped' : ''}"
-            src="${actorSpriteSrc(a)}"
-            alt="${a.name}"
-            draggable="false"
-          />
-        </div>
-      `;
+        <div class="vn-actor at-${present.length === 1 ? 'center' : pos} ${speaking ? 'is-speaking' : ''} ${dim ? 'is-dim' : ''} ${giant ? 'is-giant' : ''} emo-${a.emotion ?? 'normal'}">
+          <img class="${a.flip ? 'is-flipped' : ''}" src="${actorSpriteSrc(a)}" alt="${a.name}" draggable="false" style="--nh:${SPRITE_HEIGHT[a.sprite] ?? 64}" />
+        </div>`;
     };
 
-    const logModalHtml = this.logOpen
-      ? `
-        <div class="vn-log-backdrop" data-vn-close-log="1">
-          <div class="rpg-panel vn-log-modal" data-vn-log-body="1">
-            <div class="dc-header">
-              <div class="dc-title">
-                <div class="dc-badges"><span class="dc-pill rar-tag">DIALOGUE LOG</span></div>
-                <div class="dc-name">${this.script.title}</div>
-              </div>
-              <button class="btn-icon" data-vn-close-log="1" aria-label="로그 닫기">✕</button>
-            </div>
-            <div class="vn-log-list">
-              ${this.script.lines
-                .slice(0, this.lineIdx + 1)
-                .map(
-                  (l, idx) => `
-                  <div class="vn-log-item ${idx === this.lineIdx ? 'cur' : ''}">
-                    <strong>${l.speakerName}${l.speakerTitle ? ` <small>· ${l.speakerTitle}</small>` : ''}</strong>
-                    <p>${l.text}</p>
-                  </div>`
-                )
-                .join('')}
-            </div>
-          </div>
-        </div>
-      `
-      : '';
-
+    const total = this.script.lines.length;
+    const narrator = line.speakerSlot === 'narrator';
     this.overlay.innerHTML = `
-      <div class="vn-stage ${line.fx ? `fx-${line.fx}` : ''}" style="background-image:url('./assets/scenes/${line.bg}_wide.png')">
-        <div class="vn-backdrop-shade"></div>
-
-        <!-- Top VN Controls -->
-        <header class="vn-topbar">
-          <div class="vn-chapter-chip">
-            <small>${this.script.chapterLabel}</small>
-            <strong>${this.script.title}</strong>
-          </div>
-          <div class="vn-controls">
-            <button class="vn-ctrl-btn ${this.autoMode ? 'on' : ''}" data-vn-act="toggleAuto">
-              ${this.autoMode ? '▶ 자동 ON' : '자동'}
-            </button>
-            <button class="vn-ctrl-btn" data-vn-act="openLog">로그</button>
-            <button class="vn-ctrl-btn skip" data-vn-act="skip">스킵 ▸</button>
-          </div>
+      <div class="vn-stage ${line.fx ? `fx-${line.fx}` : ''} ${this.logOpen ? 'is-log' : ''}" style="--tall:url('./assets/scenes/${line.bg}_tall.png');--wide:url('./assets/scenes/${line.bg}_wide.png')">
+        <header class="hp-top">
+          <span>
+            <button class="hp-link" data-vn-act="openLog">지난 대사</button>
+            <button class="hp-link ${this.autoMode ? 'on' : ''}" data-vn-act="toggleAuto" aria-pressed="${this.autoMode}">${this.autoMode ? '자동 켜짐' : '자동'}</button>
+          </span>
+          <button class="hp-link" data-vn-act="skip">건너뛰기</button>
         </header>
 
-        <!-- Standing Pixel Characters (Left / Center / Right) -->
-        <div class="vn-actors-row" data-vn-tap="1">
-          ${renderSlot('left')}
-          ${renderSlot('center')}
-          ${renderSlot('right')}
-        </div>
+        <div class="vn-actors" data-vn-tap="1">${present.map(renderActor).join('')}</div>
 
-        <!-- Obsidian Glass Dialogue Box -->
-        <section class="vn-dialogue-wrap" data-vn-tap="1">
-          <div class="vn-dialogue-box ${line.speakerSlot === 'narrator' ? 'is-narrator' : ''}">
-            <div class="vn-speaker-plate">
-              <strong>${line.speakerName}</strong>
-              ${line.speakerTitle ? `<small>${line.speakerTitle}</small>` : ''}
-              <span class="vn-line-step">${this.lineIdx + 1} / ${this.script.lines.length}</span>
-            </div>
-            <p class="vn-text-content">${line.text.slice(0, this.shownChars)}</p>
-            <span class="vn-next-arrow ${this.shownChars >= line.text.length ? 'ready' : ''}">▼ 탭하여 계속</span>
-          </div>
+        <section class="vn-say" data-vn-tap="1">
+          <p class="vn-where">${this.script.chapterLabel}, ${this.script.title}</p>
+          ${narrator ? '' : `<h2>${line.speakerName}${line.speakerTitle ? `<small>${line.speakerTitle}</small>` : ''}</h2>`}
+          <p class="vn-text">${line.text.slice(0, this.shownChars)}</p>
+          <i class="vn-bar" style="--v:${((this.lineIdx + 1) / total) * 100}%"></i>
+          <span class="vn-next ${this.shownChars >= line.text.length ? 'ready' : ''}">${this.lineIdx + 1 < total ? '눌러서 계속' : '눌러서 끝내기'}</span>
         </section>
 
-        ${logModalHtml}
+        ${
+          this.logOpen
+            ? `<div class="vn-log">
+                <button class="hp-link" data-vn-close-log="1">닫기</button>
+                ${this.script.lines
+                  .slice(0, this.lineIdx + 1)
+                  .map(l => `<div>${l.speakerSlot === 'narrator' ? '' : `<b>${l.speakerName}</b>`}<p>${l.text}</p></div>`)
+                  .join('')}
+              </div>`
+            : ''
+        }
       </div>
     `;
 
@@ -324,7 +272,6 @@ export class VnPlayer {
     this.overlay.querySelectorAll<HTMLElement>('[data-vn-close-log]').forEach(el => {
       el.onclick = e => {
         e.stopPropagation();
-        if (el.classList.contains('vn-log-backdrop') && (e.target as HTMLElement).closest('[data-vn-log-body]')) return;
         sfx.play('click');
         this.closeLog();
       };

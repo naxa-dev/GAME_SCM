@@ -256,11 +256,6 @@ const TYPE_NAMES = { creature: '생물', spell: '마법', trap: '함정', land: 
 
 const CODEX_NO_MAP = new Map<string, number>(COLLECTIBLE_CARDS.map((c, i) => [c.id, i + 1]));
 
-const stageMark = (st: StageDef, size: number) =>
-  st.guardian
-    ? `<img src="./assets/ui/fac_undead.png" width="${size + 5}" height="${size + 5}" alt="" style="image-rendering:pixelated;vertical-align:-3px" />`
-    : pxElementIcon(st.el, size);
-
 function renderRivalFullSprite(st: StageDef): string {
   const file = st.guardian ? 'stag' : st.sprite ?? MASTERS[st.masterId].motif.replace('master_', '');
   const nh = SPRITE_HEIGHT[file] ?? 54;
@@ -345,6 +340,9 @@ export class AppShell {
   private missionModalOpen = false;
   private missionSubTab: 'attendance' | 'missions' = 'attendance';
   private day7BossChoice = 'd_demon';
+  /** Day looked at on the gift board; null follows today */
+  private dayPick: number | null = null;
+  private rulePage = 0;
 
   // v3.0 Phase 2: 7-Region World Map, Stage Briefing & Onboarding
   private worldViewMode: 'world' | 'region' = 'world';
@@ -413,20 +411,6 @@ export class AppShell {
     return !this.save.tutorialSeen && !isOnboardingFullyUnlocked(this.save) && this.save.clearedStages.length === 0;
   }
 
-  private renderToastBanner(msg = this.toastMsg): string {
-    if (!msg) return '';
-    const isWarn =
-      msg.startsWith('🔒') ||
-      msg.includes('부족') ||
-      msg.includes('실패') ||
-      msg.includes('오류') ||
-      msg.includes('제한') ||
-      msg.includes('먼저') ||
-      msg.includes('모두 찼습니다') ||
-      msg.includes('없습니다');
-    return `<div class="deck-toast-banner ${isWarn ? 'is-warn' : ''}">${msg}</div>`;
-  }
-
   private playVnScript(vnId: string, onDone?: () => void) {
     const script = getVnScript(vnId);
     if (!script) {
@@ -486,6 +470,7 @@ export class AppShell {
     this.sellPick = null;
     this.bulkAsk = false;
     this.saveRoomOpen = false;
+    this.rulePage = 0;
     this.toastMsg = '';
     this.elFilter = 'all';
     this.typeFilter = 'all';
@@ -688,7 +673,7 @@ export class AppShell {
               rewardGold,
               firstClearBonus,
               starsEarned: earnedNow,
-              starLabels: ['스테이지 승리', '마스터 HP 50% 이상', ws.star3Rule.label],
+              starLabels: ['이기기', '체력 절반 이상 남기기', ws.star3Rule.label],
               rewardChoices: loot.choices,
               pityTriggered: loot.pityTriggered,
               bossJoinCardId,
@@ -1192,112 +1177,46 @@ export class AppShell {
     `;
   }
 
-  /** Item 4: Skirmish — VS Matchup Duel Stage */
+  /** Free duel: pick a rival and how hard they fight, in the same room layout as the gate briefing. */
   private renderSkirmish(): string {
-    const chosen = STAGES[this.skirmishStageIdx];
-    const myDeck = getActiveDeck(this.save);
-    const myMaster = MASTERS[myDeck.masterId];
-    const myEq = resolveMasterEquipBonus(this.save, myDeck.masterId);
-    const foeHp = this.skirmishDiff === 'hard' ? 32 : this.skirmishDiff === 'normal' ? 28 : 24;
-    const foeMana = this.skirmishDiff === 'hard' ? '+1 보너스' : '기본 마나';
-    const rewardGold = this.skirmishDiff === 'hard' ? 140 : this.skirmishDiff === 'normal' ? 95 : 65;
-    const sceneKey = chosen.guardian ? 'b_stag' : chosen.el === 'fire' ? 'fire' : chosen.el;
-
+    const foe = STAGES[this.skirmishStageIdx];
+    const deck = getActiveDeck(this.save);
+    const deckOk = validateDeck(deck.cards, this.save.collection).ok;
+    const levels = { easy: ['쉬움', 24, 65], normal: ['보통', 28, 95], hard: ['어려움', 32, 140] } as const;
+    const [, hp, gold] = levels[this.skirmishDiff];
+    const giant = (SPRITE_HEIGHT[foe.guardian ? 'stag' : (foe.sprite ?? '')] ?? 54) > 70;
+    const scene = foe.guardian ? 'b_stag' : foe.el;
     return `
-      <div class="screen skirmish-screen">
-        <div class="topbar">
-          <button class="btn small ghost" data-nav="home">← 로비</button>
-          <h2>자유 대전</h2>
-          <span class="gold-pill">${pxIcon('gold', 13)} ${this.save.gold.toLocaleString()} G</span>
+      <div class="modal-backdrop hero-pick card-room brief-room duel-room el-${foe.el} ${giant ? 'is-giant' : ''}">
+        <div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-top">
+          <button class="hp-link" data-nav="home">홈</button>
+          <span class="sm-purse"><span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span></span>
         </div>
-        ${this.renderToastBanner()}
-
-        <div class="skirmish-layout">
-          <div class="vs-stage-col">
-            <div class="vs-duel-stage el-${chosen.el}" style="background-image:url('./assets/scenes/${sceneKey}_wide.png')">
-              <div class="vs-stage-shade"></div>
-
-              <div class="vs-fighters">
-                <div class="vs-side me el-${myMaster.el}">
-                  <div class="vs-pedestal"></div>
-                  <div class="vs-sprite-box">
-                    ${renderCharacterSpriteHtml(myMaster.motif)}
-                  </div>
-                  <div class="vs-fighter-tag">
-                    <small>PLAYER</small>
-                    <strong>${myMaster.name.split(' ').pop()}</strong>
-                    <span>HP ${myMaster.hp + myEq.bonusHp} · ATK ${myMaster.atk + myEq.bonusAtk}</span>
-                  </div>
-                </div>
-
-                <div class="vs-emblem-col">
-                  <div class="vs-medallion">VS</div>
-                  <div class="vs-telemetry">
-                    <span>적 HP <b>${foeHp}</b></span>
-                    <span>${foeMana}</span>
-                    <span class="vs-gold">${pxIcon('gold', 11)} <b>+${rewardGold}G</b></span>
-                  </div>
-                </div>
-
-                <div class="vs-side foe el-${chosen.el}">
-                  <div class="vs-pedestal"></div>
-                  <div class="vs-sprite-box">${renderRivalFullSprite(chosen)}</div>
-                  <div class="vs-fighter-tag foe-tag">
-                    <small>${chosen.archetype}</small>
-                    <strong>${chosen.name}</strong>
-                    <span>HP ${foeHp}</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="vs-quote-bar">"${chosen.quote}"</div>
-            </div>
-          </div>
-
-          <div class="vs-controls-col">
-            <div class="vs-block">
-              <div class="vs-block-head">
-                <span class="sec-label">상대 라이벌 선택</span>
-                <span class="vs-picked-name">${stageMark(chosen, 12)} ${chosen.name}</span>
-              </div>
-              <div class="vs-roster-grid">
-                ${STAGES.map(
-                  (st, idx) => `
-                  <button class="vs-rival-tile ${idx === this.skirmishStageIdx ? 'on' : ''}" data-pick-rival="${idx}">
-                    ${renderFaceHtml(MASTERS[st.masterId].motif, st.el, st.guardian ?? st.sprite)}
-                    <span class="vrt-name">${stageMark(st, 10)} ${st.name.split(' ').pop()}</span>
-                  </button>`
-                ).join('')}
-              </div>
-            </div>
-
-            <div class="vs-block">
-              <div class="vs-block-head">
-                <span class="sec-label">난이도 &amp; 승리 보상</span>
-              </div>
-              <div class="vs-diff-medals">
-                ${(
-                  [
-                    { id: 'easy', label: '쉬움', meta: 'HP 24 · +65G' },
-                    { id: 'normal', label: '보통', meta: 'HP 28 · +95G' },
-                    { id: 'hard', label: '어려움', meta: 'HP 32 · 마나+1 · +140G' },
-                  ] as const
-                )
-                  .map(
-                    d => `
-                    <button class="vs-diff-btn ${this.skirmishDiff === d.id ? 'on' : ''}" data-pick-diff="${d.id}">
-                      <strong>${d.label}</strong>
-                      <small>${d.meta}</small>
-                    </button>`
-                  )
-                  .join('')}
-              </div>
-            </div>
-
-            <button class="btn gold vs-start-cta" data-act="startSkirmish">
-              ${pxIcon('sword', 18)}
-              <span>듀얼 개시</span>
-            </button>
+        <div class="hp-figure">
+          <i class="hp-light"></i><i class="hp-shadow"></i>
+          ${renderRivalFullSprite(foe)}
+          <dl class="gr-stats">
+            <div><dt>체력</dt><dd>${hp}</dd></div>
+            ${this.skirmishDiff === 'hard' ? '<div><dt>추가 소울</dt><dd>1</dd></div>' : ''}
+          </dl>
+        </div>
+        <div class="hp-copy">
+          <p class="hp-role">${foe.archetype}</p>
+          <h2 class="cr-name">${foe.name}</h2>
+          <p class="cr-desc">${foe.quote}</p>
+        </div>
+        <div class="hp-dock">
+          <div class="du-foes" role="group" aria-label="상대 고르기">${STAGES.map(
+            (st, i) =>
+              `<button class="hp-face el-${st.el} ${st === foe ? 'on' : ''}" data-pick-rival="${i}" aria-pressed="${st === foe}" aria-label="${st.name}">${renderFaceHtml(MASTERS[st.masterId].motif, st.el, st.guardian ?? st.sprite)}</button>`
+          ).join('')}</div>
+          <div class="du-levels" role="group" aria-label="난이도">${(Object.keys(levels) as (keyof typeof levels)[])
+            .map(id => `<button class="${this.skirmishDiff === id ? 'on' : ''}" data-pick-diff="${id}" aria-pressed="${this.skirmishDiff === id}">${levels[id][0]}</button>`)
+            .join('')}</div>
+          <div class="hm-go">
+            <button class="hp-go" data-act="startSkirmish" ${deckOk ? '' : 'disabled'}>${deckOk ? `싸우기 <span class="du-win">이기면 ${pxIcon('gold', 15)} ${gold}</span>` : '덱을 먼저 채워 주세요'}</button>
+            <button class="hm-duel ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? '' : 'is-locked'}" data-nav="deck">덱 바꾸기<small>${deck.name}</small></button>
           </div>
         </div>
       </div>
@@ -2133,157 +2052,102 @@ export class AppShell {
     `;
   }
 
-  /** Item 6B: Tactical Codex Guide — Visual Diagrams */
+  /** Rules, one idea a page, acted out by the game's own figures. */
   private renderGuide(): string {
+    const who = (id: string, flip = false) => renderCharacterSpriteHtml(getCard(id).motif, flip);
+    /** Figure standing on a tile; x and y are percent of the picture */
+    const stand = (art: string, x: number, y: number, label = '', cls = '') =>
+      `<div class="ru-one ${cls}" style="left:${x}%;top:${y}%"><i></i>${art}${label ? `<b>${label}</b>` : ''}</div>`;
+    const arrow = (x: number, y: number, turn = 0, cls = '') => `<i class="ru-arrow ${cls}" style="left:${x}%;top:${y}%;--t:${turn}deg"></i>`;
+    const hero = renderCharacterSpriteHtml(MASTERS[getActiveDeck(this.save).masterId].motif);
+    const el = (e: ElementType, x: number, y: number) => `<div class="ru-el el-${e}" style="left:${x}%;top:${y}%">${pxElementIcon(e, 48)}<b>${ELEMENTS[e].name}</b></div>`;
+    const face = (id: string) => renderCardFace(getCard(id));
+    const tribeArt: Record<Tribe, [string, string]> = {
+      dragon: ['f_dragon', '공격력 +1. 더 부르면 상대에게 피해 2'],
+      knight: ['l_paladin', '공격력 +1. 앞줄은 피해 1 덜 받기'],
+      undead: ['d_skeleton', '내 생물이 쓰러지면 나는 체력 +1, 상대는 -1'],
+      beast: ['f_wolf', '공격력 +1. 새로 나온 야수는 바로 공격'],
+      spirit: ['l_wisp', '내 차례마다 체력 +1'],
+      arcane: ['f_mage', '마법을 쓰면 적 하나에게 피해 2'],
+    };
+
+    const pages = [
+      {
+        title: '상대 체력을 0으로',
+        text: '차례마다 소울이 늘어나요. 소울로 카드를 내고, 빛나는 캐릭터를 적에게 끌어다 놓아 공격하세요.',
+        art: `${stand(hero, 24, 72, `${pxIcon('heart', 20)} 40`)}${arrow(50, 54, -12)}${stand(renderCharacterSpriteHtml(MASTERS.nox.motif, true), 76, 60, `${pxIcon('heart', 20)} 0`, 'is-foe is-hit')}`,
+      },
+      {
+        title: '앞줄이 뒤를 지켜요',
+        text: '바로 앞에 생물이 있으면 뒤에 있는 주인공은 맞지 않아요. 활을 쏘거나 나는 생물은 뒷줄에서도 공격할 수 있어요.',
+        art: `${stand(hero, 17, 80, '뒷줄')}${stand(who('l_paladin'), 45, 66, '앞줄')}${arrow(64, 50, 168, 'is-bad')}${stand(who('d_skeleton', true), 83, 50, '', 'is-foe')}`,
+      },
+      {
+        title: '센 생물은 제물이 필요해요',
+        text: 'Lv.1은 소울만 있으면 나와요. Lv.2는 내 생물 하나, Lv.3은 둘을 바쳐야 나와요. Lv.2 하나로 Lv.3을 부를 수도 있어요.',
+        art: `${stand(who('f_imp'), 13, 82, 'Lv.1')}${arrow(26, 68, -14)}${stand(who('f_knight'), 39, 72, 'Lv.2')}${arrow(53, 56, -14)}${stand(who('f_dragon'), 77, 78, 'Lv.3', 'is-giant')}`,
+      },
+      {
+        title: '약점을 때리면 1.5배',
+        text: '화염은 대지에, 대지는 냉기에, 냉기는 화염에 강해요. 성광과 어둠은 서로에게 강해요.',
+        art: `${el('fire', 30, 20)}${el('forest', 50, 62)}${el('water', 12, 62)}${arrow(43, 41, 60)}${arrow(31, 66, 180)}${arrow(18, 41, -60)}${el('light', 80, 20)}${el('dark', 80, 66)}${arrow(80, 44, 90, 'is-both')}`,
+      },
+      {
+        title: '마법, 함정, 땅',
+        text: '마법은 바로 써요. 함정은 두 장까지 몰래 놓아 두면 저절로 터져요. 땅을 깔면 같은 속성인 내 생물이 강해져요.',
+        art: `<div class="ru-cards">${face('f_fireball')}${face('l_trap_mirror')}${face('f_land')}</div>`,
+      },
+      {
+        title: '차례마다 한 번은 무료',
+        text: '내 생물의 자리를 한 번 옮기고, 손에 든 카드를 한 장 바꿀 수 있어요. 소울은 들지 않아요.',
+        art: `${stand(who('g_golem'), 20, 78)}${arrow(38, 62, 0, 'is-both')}${stand(who('g_archer'), 56, 78)}<div class="ru-swap">${face('n_elixir')}</div>`,
+      },
+      {
+        title: '같은 종족이 둘이면 강해져요',
+        text: '',
+        art: `<ul class="ru-tribes">${(Object.keys(TRIBES) as Tribe[])
+          .map(t => `<li>${renderFaceHtml(getCard(tribeArt[t][0]).motif, getCard(tribeArt[t][0]).el)}<p><b>${TRIBES[t].name}</b>${tribeArt[t][1]}</p></li>`)
+          .join('')}</ul>`,
+      },
+      {
+        title: '등급이 높을수록 강해요',
+        text: '같은 카드라도 등급이 다섯 가지예요. 세 장을 조합하면 더 높은 등급이 나올 수 있어요.',
+        art: `<div class="ru-grades">${GRADES.map(g => `<span class="g${g}">${renderCardFace(getCard(withGrade('l_valkyrie', g)))}<b>${GRADE_NAMES[g]}</b></span>`).join('')}</div>`,
+      },
+      {
+        title: '알아 두면 좋아요',
+        text: '',
+        art: `<ul class="ru-tips">
+          <li>${pxIcon('card', 30)}<p><b>덱은 ${MIN_DECK_SIZE}장에서 ${MAX_DECK_SIZE}장</b>같은 카드는 ${MAX_COPIES}장, 보스 카드는 1장까지</p></li>
+          <li>${pxIcon('skull', 30)}<p><b>카드가 다 떨어지면</b>차례마다 체력이 1씩 줄어요</p></li>
+          <li>${pxIcon('heart', 30)}<p><b>35턴이 지나면</b>체력이 덜 깎인 쪽이 이겨요</p></li>
+          <li>${pxIcon('crown', 30)}<p><b>보스는 반쯤 다치면</b>분노해서 더 세져요</p></li>
+        </ul>`,
+      },
+    ];
+    const at = Math.min(this.rulePage, pages.length - 1);
+    const pg = pages[at];
+    const last = at === pages.length - 1;
+
     return `
-      <div class="screen guide-screen">
-        <div class="topbar">
-          <button class="btn small ghost" data-nav="home">← 로비</button>
-          <h2>전술 코덱스 · 전투 규칙</h2>
+      <div class="screen sm-screen ru-screen el-light">
+        <div class="hp-scene" style="--tall:url('./assets/scenes/drill_tall.png');--wide:url('./assets/scenes/drill_wide.png')" aria-hidden="true"></div>
+        <div class="hp-top">
+          <button class="hp-link" data-nav="home">홈</button>
+          <span class="op-count">${at + 1} / ${pages.length}</span>
         </div>
-
-        <div class="landscape-2col codex-grid">
-          <section class="rpg-panel codex-card">
-            <div class="codex-head">
-              <span class="codex-num">I</span>
-              <div>
-                <h3>2×3 전술 진형 &amp; 꾸미기</h3>
-                <small>전열이 후열과 마스터를 호위하며, 모자·등 장식·발밑 문양의 능력이 전투에 반영됩니다</small>
-              </div>
-            </div>
-            <div class="formation-diagram">
-              <div class="fd-row-lbl">전열 (방패선)</div>
-              <div class="fd-tiles">
-                <div class="fd-tile front guard">${pxIcon('shield', 14)}<span>탱커 수호</span></div>
-                <div class="fd-tile front guard">${pxIcon('sword', 14)}<span>전위 돌파</span></div>
-                <div class="fd-tile front empty"><span>빈 슬롯</span></div>
-              </div>
-              <div class="fd-arrows" aria-hidden="true"><span>▲ 근접 차단</span><span>▲ 마스터 호위</span><span>△ 노출 주의</span></div>
-              <div class="fd-row-lbl">후열 (사령선)</div>
-              <div class="fd-tiles">
-                <div class="fd-tile back">${pxIcon('ranged', 14)}<span>원거리 사수</span></div>
-                <div class="fd-tile back master">${pxIcon('crown', 14)}<span>마스터</span></div>
-                <div class="fd-tile back">${pxIcon('star', 14)}<span>지원 마도</span></div>
-              </div>
-            </div>
-            <div class="codex-chips-note">
-              <span><strong>덱 20~30장</strong> 전설·UR 각 1장 제한</span>
-              <span><strong>덱 고갈(-1)</strong> 35턴 종료 시 HP% 판정승</span>
-            </div>
-          </section>
-
-          <section class="rpg-panel codex-card">
-            <div class="codex-head">
-              <span class="codex-num">II</span>
-              <div>
-                <h3>제물 강림 &amp; 5단계 등급 체계</h3>
-                <small>강력한 상위 생물은 필드의 아군을 제물로 바쳐 강림합니다</small>
-              </div>
-            </div>
-            <div class="ascension-flow">
-              <div class="af-step lv1">
-                <span class="af-badge">Lv.1</span>
-                <strong>일반 소환</strong>
-                <small>소울만 소모해 빈 칸 배치</small>
-              </div>
-              <span class="af-arrow">▸</span>
-              <div class="af-step lv2">
-                <span class="af-badge">Lv.2</span>
-                <strong>제물 1체</strong>
-                <small>아군 1체 희생 후 정예 강림</small>
-              </div>
-              <span class="af-arrow">▸</span>
-              <div class="af-step lv3">
-                <span class="af-badge">Lv.3</span>
-                <strong>제물 2체 · 보스</strong>
-                <small>아군 2체(또는 Lv.2) 희생</small>
-              </div>
-            </div>
-            <div class="grade-showcase-strip">
-              ${GRADES.map(
-                g => `<div class="gs-chip g${g}">
-                  <span class="gs-gems">${'<i></i>'.repeat(g)}</span>
-                  <strong>${GRADE_NAMES[g]}</strong>
-                </div>`
-              ).join('')}
-            </div>
-          </section>
-
-          <section class="rpg-panel codex-card">
-            <div class="codex-head">
-              <span class="codex-num">III</span>
-              <div>
-                <h3>속성 상성 순환도 <span class="nw">(약점 1.5×)</span></h3>
-                <small>유리한 속성으로 타격하면 피해량이 <span class="nw">1.5배로 증폭됩니다</span></small>
-              </div>
-            </div>
-            <div class="element-cycle-box">
-              <div class="ec-loop">
-                <span class="ec-node el-fire">${pxElementIcon('fire', 14)} 화염</span>
-                <em class="ec-arr">1.5× ▸</em>
-                <span class="ec-node el-forest">${pxElementIcon('forest', 14)} 대지</span>
-                <em class="ec-arr">1.5× ▸</em>
-                <span class="ec-node el-water">${pxElementIcon('water', 14)} 냉기</span>
-                <em class="ec-arr">1.5× ▸</em>
-                <span class="ec-node el-fire">${pxElementIcon('fire', 14)} 화염</span>
-              </div>
-              <div class="ec-dual">
-                <span class="ec-node el-light">${pxElementIcon('light', 14)} 성광</span>
-                <em class="ec-arr dual">◂ 1.5× 상호 약점 ▸</em>
-                <span class="ec-node el-dark">${pxElementIcon('dark', 14)} 어둠</span>
-              </div>
-            </div>
-          </section>
-
-          <section class="rpg-panel codex-card">
-            <div class="codex-head">
-              <span class="codex-num">IV</span>
-              <div>
-                <h3>전술 기동 · 지형 · 보스 2페이즈</h3>
-                <small>매 턴 무료 기동과 성역별 지형 기믹·보스 각성을 파악하세요</small>
-              </div>
-            </div>
-            <div class="tactical-4grid">
-              <div class="t4-item">
-                <span class="t4-ic">${pxIcon('move', 16)}</span>
-                <div><strong>위치 교체 <span class="nw">(무료 1회)</span></strong><small>매 턴 아군 <span class="nw">이동·자리 스왑</span></small></div>
-              </div>
-              <div class="t4-item">
-                <span class="t4-ic">${pxIcon('redraw', 16)}</span>
-                <div><strong>패 교체 <span class="nw">(무료 1회)</span></strong><small>손패 1장을 <span class="nw">덱과 즉시 교환</span></small></div>
-              </div>
-              <div class="t4-item">
-                <span class="t4-ic">${pxIcon('lock', 16)}</span>
-                <div><strong>비공개 함정 <span class="nw">(최대 2)</span></strong><small>공격·소환·마법 <span class="nw">조건 자동 발동</span></small></div>
-              </div>
-              <div class="t4-item">
-                <span class="t4-ic">${pxElementIcon('neutral', 16)}</span>
-                <div><strong>성역 지형 &amp; 각성</strong><small>7지역 지형 효과 &amp; <span class="nw">보스 50% 각성</span></small></div>
-              </div>
-            </div>
-          </section>
+        <div class="hp-figure ru-figure"><div class="ru-art">${pg.art}</div></div>
+        <div class="hp-copy">
+          <h2 class="cr-name">${pg.title}</h2>
+          ${pg.text ? `<p class="cr-desc">${pg.text}</p>` : ''}
         </div>
-
-        <section class="rpg-panel codex-card">
-          <div class="codex-head">
-            <span class="codex-num">V</span>
-            <div>
-              <h3>6대 종족 결속 시너지 <span class="nw">(동일 종족 2체 이상)</span></h3>
-              <small>전장에 같은 종족 아군이 2체 이상 서 있으면 <span class="nw">결속 효과가 즉시 활성화됩니다</span></small>
-            </div>
+        <div class="hp-dock">
+          <div class="ru-dots" role="group" aria-label="쪽">${pages.map((x, i) => `<button class="${i === at ? 'on' : ''}" data-rule-page="${i}" aria-label="${x.title}" aria-pressed="${i === at}"></button>`).join('')}</div>
+          <div class="hm-go">
+            ${last ? '<button class="hp-go" data-nav="stages">싸우러 가기</button>' : `<button class="hp-go" data-rule-page="${at + 1}">다음</button>`}
+            <button class="hm-duel" ${at ? `data-rule-page="${at - 1}"` : 'disabled'}>이전</button>
           </div>
-          <div class="tribe-codex-grid">
-            ${(Object.keys(TRIBES) as Tribe[])
-              .map(
-                tr => `
-                <div class="tribe-codex-item" style="--tr-c:${TRIBES[tr].color}">
-                  <div class="tci-badge">${TRIBES[tr].name}</div>
-                  <div class="tci-desc">${TRIBES[tr].synergyDesc}</div>
-                </div>`
-              )
-              .join('')}
-          </div>
-        </section>
+        </div>
       </div>
     `;
   }
@@ -2408,155 +2272,87 @@ export class AppShell {
     `;
   }
 
-  /** v3.0 Module 6: Missions & 7-Day Attendance Modal */
+  /** Guild board: daily gifts and missions, in the same room layout as craft and the store. */
   private renderMissionModal(): string {
-    if (!this.missionModalOpen) return '';
     if (syncMissionPeriods(this.save)) persistSave(this.save);
     const att = this.save.attendance ?? { daysClaimed: 0, lastClaimDate: '' };
     const canAtt = canClaimAttendanceToday(this.save);
-    const totalCycleLen = ATTENDANCE_DAYS.length;
-    const justCompletedCycle = att.daysClaimed > 0 && att.daysClaimed % totalCycleLen === 0 && !canAtt;
-    const cycleDays = justCompletedCycle ? totalCycleLen : att.daysClaimed % totalCycleLen;
-    const cycleNo = justCompletedCycle
-      ? Math.floor((att.daysClaimed - 1) / totalCycleLen) + 1
-      : Math.floor(att.daysClaimed / totalCycleLen) + 1;
+    const len = ATTENDANCE_DAYS.length;
+    const full = att.daysClaimed > 0 && att.daysClaimed % len === 0 && !canAtt;
+    const got = full ? len : att.daysClaimed % len;
+    const claimed = new Set(this.save.missions?.claimed ?? []);
+    const isReady = (m: (typeof MISSION_DEFS)[number]) => !claimed.has(m.id) && m.progressOf(this.save) >= m.target;
+    const ready = MISSION_DEFS.filter(isReady);
 
-    const claimedMissions = new Set(this.save.missions?.claimed ?? []);
-    const readyMissions = MISSION_DEFS.filter(m => !claimedMissions.has(m.id) && m.progressOf(this.save) >= m.target);
-    const claimableMissionCount = readyMissions.length;
-    const claimableTotalGems = readyMissions.reduce((s, m) => s + m.rewardGems, 0);
+    let altar = '';
+    let status = '';
+    let box = '';
+    let foot = '';
+    const note = this.toastMsg.replace(/^[^\p{L}\p{N}[]+/u, '');
 
-    const day7Pool = ['d_demon', 'f_dragon', 'w_leviathan', 'g_treant', 'l_seraph'] as const;
-    const pickedDay7Card = getCard(this.day7BossChoice);
+    if (this.missionSubTab === 'attendance') {
+      const bossId = withGrade(this.day7BossChoice, 3);
+      const cardOf = (d: (typeof ATTENDANCE_DAYS)[number]) => (d.day === 7 ? bossId : d.bonusCardId);
+      const text = (d: (typeof ATTENDANCE_DAYS)[number]) =>
+        [cardOf(d) ? `${getCard(cardOf(d)!).name} (희귀)` : '', d.gems ? `보석 ${d.gems}개` : '', d.gold ? `${d.gold}골드` : ''].filter(Boolean).join(', ');
+      const art = (d: (typeof ATTENDANCE_DAYS)[number]) =>
+        cardOf(d)
+          ? renderCardFace(getCard(cardOf(d)!))
+          : `<span class="wr"><img src="./assets/ui/${d.gold ? 'shop_gold' : d.gems! > 150 ? 'shop_gem2' : 'shop_gem1'}.png" alt="" draggable="false" /></span>`;
+      const now = Math.min(got, len - 1);
+      const at = Math.min(this.dayPick ?? now, len - 1);
+      const d = ATTENDANCE_DAYS[at];
+      const state = at < got ? '받았어요' : at === got && canAtt ? '오늘 받을 수 있어요' : at === got ? '내일 받을 수 있어요' : `${at - got + (canAtt ? 0 : 1)}일 뒤에 받아요`;
+      altar = `${art(d)}<p class="cf-note"><b>${d.day}일째</b>${text(d)}<br />${state}</p>`;
+      status =
+        note ||
+        (d.day === 7 && at >= got
+          ? `<span class="ms-boss" role="group" aria-label="받을 보스 고르기">${(['f_dragon', 'w_leviathan', 'g_treant', 'l_seraph', 'd_demon'] as const)
+              .map(id => `<button class="${this.day7BossChoice === id ? 'on' : ''}" data-day7-boss="${id}" aria-pressed="${this.day7BossChoice === id}" aria-label="${getCard(id).name}">${pxElementIcon(getCard(id).el, 24)}</button>`)
+              .join('')}</span>`
+          : '이레째에는 원하는 보스 카드를 골라 받아요');
+      box = `<div class="dk-grid">${ATTENDANCE_DAYS.map(
+        (x, i) =>
+          `<button class="dk-cell ${i < got ? 'is-out' : ''} is-have ${i === at ? 'is-picked' : ''}" data-day-pick="${i}" aria-pressed="${i === at}" aria-label="${x.day}일째, ${text(x)}${i < got ? ', 받음' : ''}">${art(x)}<small>${i < got ? '받음' : i === got && canAtt ? '<b class="wr-free">오늘</b>' : `${x.day}일째`}</small>${i === got && canAtt ? '<i class="hm-dot"></i>' : ''}</button>`
+      ).join('')}</div>`;
+      foot = `<button class="hp-go" data-act="claimAttendance" ${canAtt ? '' : 'disabled'}>${canAtt ? `${got + 1}일째 선물 받기` : '내일 또 만나요'}</button>`;
+    } else {
+      const doneCount = MISSION_DEFS.filter(m => claimed.has(m.id)).length;
+      altar = `<dl class="rg-stats ms-stats"><div><dt>끝낸 미션</dt><dd><b>${doneCount}</b> / ${MISSION_DEFS.length}</dd><i style="--v:${(doneCount / MISSION_DEFS.length) * 100}%"></i></div><div class="is-star"><dt>받을 보석</dt><dd>${pxIcon('gem', 18)}<b>${ready.reduce((n, m) => n + m.rewardGems, 0)}</b></dd><i style="--v:${ready.length ? 100 : 0}%"></i></div></dl>`;
+      status = note || '매일 미션은 자정에, 매주 미션은 월요일에 새로 바뀌어요';
+      const group = (cat: 'daily' | 'weekly' | 'achievement', name: string) => `
+        <h3>${name}</h3>
+        <ul>${MISSION_DEFS.filter(m => m.category === cat)
+          .sort((a, b) => Number(isReady(b)) - Number(isReady(a)) || Number(claimed.has(a.id)) - Number(claimed.has(b.id)))
+          .map(m => {
+            const cur = Math.min(m.progressOf(this.save), m.target);
+            const done = claimed.has(m.id);
+            return `<li class="${isReady(m) ? 'is-ready' : done ? 'is-done' : ''}">
+              <div><b>${m.title}</b><small>${m.desc}</small><i style="--v:${done ? 100 : (cur / m.target) * 100}%"></i></div>
+              ${isReady(m) ? `<button data-claim-mission="${m.id}">${pxIcon('gem', 15)} ${m.rewardGems} 받기</button>` : `<span>${done ? '받음' : `${pxIcon('gem', 14)} ${m.rewardGems}<em>${cur} / ${m.target}</em>`}</span>`}
+            </li>`;
+          })
+          .join('')}</ul>`;
+      box = `<div class="ms-list">${group('daily', '매일')}${group('weekly', '매주')}${group('achievement', '한 번만')}</div>`;
+      foot = `<button class="hp-go" data-act="claimAllMissions" ${ready.length ? '' : 'disabled'}>${ready.length ? `모두 받기 <span>${pxIcon('gem', 15)} ${ready.reduce((n, m) => n + m.rewardGems, 0)}</span>` : '아직 받을 게 없어요'}</button>`;
+    }
 
-    const attendanceHtml = `
-      <div class="mission-head-actions">
-        <small class="plat-note">📅 ${cycleNo}주차 연속 출석 진행 중 (${cycleDays}/${totalCycleLen}일 달성 · 매주 7일차 UR 보스 확정!)</small>
-      </div>
-      <div class="att-grid">
-        ${ATTENDANCE_DAYS.map((d, idx) => {
-          const isDone = idx < cycleDays;
-          const isToday = idx === cycleDays && canAtt;
-          const bonusCard = d.day === 7 ? pickedDay7Card : d.bonusCardId ? getCard(d.bonusCardId) : null;
-          const rewardHtml =
-            d.day === 7
-              ? `<span class="adc-gems">${pxIcon('gem', 11)} +${d.gems ?? 300} 보석</span><strong class="adc-reward">+ UR 보스(희귀)</strong>`
-              : d.gems
-                ? `<strong class="adc-reward">${pxIcon('gem', 11)} +${d.gems} 보석</strong>`
-                : d.gold
-                  ? `<strong class="adc-reward">${pxIcon('gold', 11)} +${d.gold} G</strong>`
-                  : `<strong class="adc-reward">${d.label}</strong>`;
-          return `
-            <div class="att-day-card ${isDone ? 'done' : ''} ${isToday ? 'today' : ''} ${d.day === 7 ? 'grand' : ''}">
-              <span class="adc-day">DAY ${d.day}</span>
-              ${rewardHtml}
-              ${bonusCard ? `<small class="adc-sub">${bonusCard.name}</small>` : ''}
-              <span class="adc-state">${isDone ? '✓ 수령 완료' : isToday ? '오늘 보상!' : '대기'}</span>
-            </div>
-          `;
-        }).join('')}
-      </div>
-      ${
-        cycleDays < totalCycleLen
-          ? `<div class="att-day7-picker">
-              <small class="adp-lbl">👑 ${cycleNo}주차 DAY 7 희망 UR 보스 선택:</small>
-              <div class="adp-chips">
-                ${day7Pool
-                  .map(bid => {
-                    const bc = getCard(bid);
-                    return `<button class="chip ${this.day7BossChoice === bid ? 'on' : ''}" data-day7-boss="${bid}">${pxElementIcon(bc.el, 10)} ${bc.name}</button>`;
-                  })
-                  .join('')}
-              </div>
-            </div>`
-          : ''
-      }
-      <button class="btn gold att-claim-btn" data-act="claimAttendance" ${canAtt ? '' : 'disabled'}>
-        ${canAtt ? `🎁 ${cycleNo}주차 DAY ${cycleDays + 1} 출석 보상 수령하기!` : '✓ 오늘 출석 보상을 이미 수령했습니다 (내일 다음 일차 해금)'}
-      </button>
-    `;
-
-    const catLabels = { daily: '일일', weekly: '주간', achievement: '업적' } as const;
-    const sortedMissions = MISSION_DEFS.slice().sort((a, b) => {
-      const aDone = claimedMissions.has(a.id);
-      const bDone = claimedMissions.has(b.id);
-      const aReady = !aDone && a.progressOf(this.save) >= a.target;
-      const bReady = !bDone && b.progressOf(this.save) >= b.target;
-      if (aReady !== bReady) return aReady ? -1 : 1;
-      if (aDone !== bDone) return aDone ? 1 : -1;
-      return 0;
-    });
-    const missionsHtml = `
-      ${
-        claimableMissionCount > 0
-          ? `<div class="mission-head-actions">
-              <small class="plat-note">달성 완료된 미션 ${claimableMissionCount}건이 있습니다.</small>
-              <button class="btn small gold" data-act="claimAllMissions">🎁 완료 보상 일괄 수령 (+${claimableTotalGems} 💎)</button>
-            </div>`
-          : ''
-      }
-      <div class="mission-list">
-        ${sortedMissions.map(m => {
-          const cur = m.progressOf(this.save);
-          const done = claimedMissions.has(m.id);
-          const ready = !done && cur >= m.target;
-          const pct = Math.min(100, Math.round((cur / m.target) * 100));
-          return `
-            <div class="mission-row ${ready ? 'ready' : done ? 'done' : ''}">
-              <div class="mr-info">
-                <div class="mr-top">
-                  <span class="mr-cat cat-${m.category}">${catLabels[m.category]}</span>
-                  <strong>${m.title}</strong>
-                  <span class="mr-prog">${Math.min(cur, m.target)}/${m.target}</span>
-                </div>
-                <small class="mr-desc">${m.desc}</small>
-                <div class="mr-bar"><i style="width:${pct}%"></i></div>
-              </div>
-              <div class="mr-act">
-                <span class="mr-rew">${pxIcon('gem', 11)} +${m.rewardGems}</span>
-                ${
-                  ready
-                    ? `<button class="btn small gold" data-claim-mission="${m.id}">수령!</button>`
-                    : done
-                      ? `<span class="msc-done">✓ 완료</span>`
-                      : `<span class="msc-wait">진행중</span>`
-                }
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
-
+    const tab = (id: 'attendance' | 'missions', label: string, dot: boolean) =>
+      `<button role="tab" aria-selected="${this.missionSubTab === id}" class="${this.missionSubTab === id ? 'on' : ''}" data-mission-tab="${id}">${label}${dot ? '<i class="hm-dot"></i>' : ''}</button>`;
     return `
-      <div class="modal-backdrop" data-close-mission="1">
-        <div class="rpg-panel mission-modal" data-modal-body="1">
-          <div class="dc-header">
-            <div class="dc-title">
-              <div class="dc-badges">
-                <span class="dc-pill rar-tag">CHRONICLE REWARDS</span>
-                <span class="gem-pill">${pxIcon('gem', 11)} ${(this.save.gems ?? 0).toLocaleString()}</span>
-              </div>
-              <div class="dc-name">7일 출석부 &amp; 소환사 미션</div>
-            </div>
-            <button class="btn-icon" data-close-mission="1" aria-label="닫기">✕</button>
+      <div class="screen deck-screen cf-screen ms-screen is-${this.missionSubTab} el-neutral">
+        <div class="hp-scene" style="--tall:url('./assets/scenes/guild_tall.png');--wide:url('./assets/scenes/guild_wide.png')" aria-hidden="true"></div>
+        <section class="dk-mine" aria-label="미션">
+          <div class="hp-top">
+            <button class="hp-link" data-close-mission="1">홈</button>
+            <span class="sm-purse"><span class="gr-gold">${pxIcon('gem', 15)} ${(this.save.gems ?? 0).toLocaleString()}</span><span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span></span>
           </div>
-
-          ${this.renderToastBanner()}
-
-          <div class="craft-mode-tabs">
-            <button class="craft-mode-tab ${this.missionSubTab === 'attendance' ? 'on' : ''}" data-mission-tab="attendance">
-              <span>📅 7일 출석부</span>
-              <b>${canAtt ? '수령 가능!' : `${cycleNo}주 ${cycleDays}/7일`}</b>
-            </button>
-            <button class="craft-mode-tab ${this.missionSubTab === 'missions' ? 'on' : ''}" data-mission-tab="missions">
-              <span>🎯 미션 &amp; 업적</span>
-              <b>${claimableMissionCount > 0 ? `${claimableMissionCount}건 완료!` : `${MISSION_DEFS.length}종`}</b>
-            </button>
-          </div>
-
-          ${this.missionSubTab === 'attendance' ? attendanceHtml : missionsHtml}
-        </div>
+          <div class="dk-decks" role="tablist" aria-label="할 일">${tab('attendance', '출석 선물', canAtt)}${tab('missions', '미션', ready.length > 0)}</div>
+          <div class="cf-altar is-sell">${altar}</div>
+          <p class="dk-status" role="status">${status}</p>
+        </section>
+        <section class="dk-box" aria-label="${this.missionSubTab === 'attendance' ? '이레 동안의 선물' : '미션 목록'}">${box}</section>
+        <div class="dk-foot hm-go">${foot}</div>
       </div>
     `;
   }
@@ -2630,7 +2426,7 @@ export class AppShell {
 
     let html = '';
     switch (this.screen) {
-      case 'home': html = this.renderHome(); break;
+      case 'home': html = this.missionModalOpen ? this.renderMissionModal() : this.renderHome(); break;
       case 'stages': html = this.renderStages(); break;
       case 'skirmish': html = this.renderSkirmish(); break;
       case 'deck': html = this.renderDeck(); break;
@@ -2642,7 +2438,7 @@ export class AppShell {
     }
 
     const old = this.root.querySelector<HTMLElement>('.screen');
-    const stripSelectors = '.dk-tray, .dk-grid, .rg-path';
+    const stripSelectors = '.dk-tray, .dk-grid, .rg-path, .ms-list';
     const kept =
       this.shownScreen === this.screen
         ? [
@@ -2659,7 +2455,6 @@ export class AppShell {
       ${this.renderWelcomeOnboardingModal()}
       ${this.briefingStageId ? this.renderStageBriefingModal() : ''}
       ${this.equipModalOpen ? this.renderEquipModal() : ''}
-      ${this.missionModalOpen ? this.renderMissionModal() : ''}
       ${this.oddsModalOpen ? this.renderOddsModal() : ''}
       ${this.craftReveal ? this.renderCraftRevealModal() : ''}
       ${this.mysteryModalCard ? renderMysteryCardModalHtml(getCard(this.mysteryModalCard.id), this.mysteryModalCard.codexNo) : ''}
@@ -3316,9 +3111,10 @@ export class AppShell {
     });
 
     this.root.querySelectorAll<HTMLElement>('[data-close-mission]').forEach(el => {
-      el.onclick = e => {
-        if (el.classList.contains('modal-backdrop') && (e.target as HTMLElement).closest('[data-modal-body]')) return;
+      el.onclick = () => {
+        sfx.play('click');
         this.missionModalOpen = false;
+        this.toastMsg = '';
         this.render();
       };
     });
@@ -3461,6 +3257,7 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.missionSubTab = btn.dataset.missionTab as 'attendance' | 'missions';
+        this.toastMsg = '';
         this.render();
       };
     });
@@ -3470,9 +3267,38 @@ export class AppShell {
         const res = claimMissionReward(this.save, btn.dataset.claimMission!);
         if (!res.ok) return;
         sfx.play('victory');
+        this.toastMsg = '보석을 받았어요';
         this.render();
       };
     });
+
+    this.root.querySelectorAll<HTMLElement>('[data-day-pick]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        this.dayPick = Number(btn.dataset.dayPick);
+        this.toastMsg = '';
+        this.render();
+      };
+    });
+
+    const turnRule = (to: number) => {
+      sfx.play('cardFlip');
+      this.rulePage = to;
+      this.render();
+    };
+    this.root.querySelectorAll<HTMLElement>('[data-rule-page]').forEach(btn => {
+      btn.onclick = () => turnRule(Number(btn.dataset.rulePage));
+    });
+    const page = this.root.querySelector<HTMLElement>('.ru-figure');
+    if (page) {
+      let x = 0;
+      page.addEventListener('touchstart', e => (x = e.touches[0].clientX), { passive: true });
+      page.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - x;
+        const to = this.rulePage + (dx < 0 ? 1 : -1);
+        if (Math.abs(dx) > 40 && this.root.querySelector(`.ru-dots [data-rule-page="${to}"]`)) turnRule(to);
+      });
+    }
 
     this.root.querySelectorAll<HTMLElement>('[data-craft-tab]').forEach(btn => {
       btn.onclick = () => {
@@ -3731,11 +3557,15 @@ export class AppShell {
           sfx.play('click');
           this.missionSubTab = canClaimAttendanceToday(this.save) ? 'attendance' : 'missions';
           this.missionModalOpen = true;
+          this.dayPick = null;
+          this.toastMsg = '';
           this.render();
         } else if (act === 'claimAttendance') {
           const res = claimAttendanceToday(this.save, { chosenBossBaseId: this.day7BossChoice });
           if (!res.ok || !res.reward) return;
           sfx.play('victory');
+          this.dayPick = null;
+          this.toastMsg = res.reward.gems ? `보석 ${res.reward.gems}개를 받았어요` : res.reward.gold ? `${res.reward.gold}골드를 받았어요` : '';
           if (res.reward.bonusCardId) {
             const c = getCard(res.reward.bonusCardId);
             this.craftReveal = {
@@ -3818,7 +3648,7 @@ export class AppShell {
           const res = claimAllReadyMissions(this.save);
           if (res.count <= 0) return;
           sfx.play('victory');
-          this.toastMsg = `🎁 완료된 미션 ${res.count}건 일괄 수령 완료! (+${res.totalGems.toLocaleString()} 💎${res.totalGold > 0 ? ` · +${res.totalGold.toLocaleString()} G` : ''})`;
+          this.toastMsg = `보석 ${res.totalGems.toLocaleString()}개를 받았어요`;
           this.render();
         } else if (act === 'openSaveRoom' || act === 'closeSaveRoom') {
           sfx.play('click');

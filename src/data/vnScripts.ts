@@ -31,8 +31,8 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   // ===================== PROLOGUE =====================
   prologue: {
     id: 'prologue',
-    title: '심연의 서막 · 꺼지지 않는 촛불',
-    chapterLabel: 'PROLOGUE · 카드 로드의 시작',
+    title: '꺼지지 않는 촛불',
+    chapterLabel: '서막',
     lines: [
       {
         bg: 'b_stag',
@@ -94,7 +94,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   border_1_pre: {
     id: 'border_1_pre',
     title: '국경 마을 도착',
-    chapterLabel: '제1지역 · 국경 마을 1관문',
+    chapterLabel: '국경 마을 1관문',
     lines: [
       {
         bg: 'neutral',
@@ -123,7 +123,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   border_5_pre: {
     id: 'border_5_pre',
     title: '백전노장의 최종 시험',
-    chapterLabel: '제1지역 · 국경 마을 최종 보스',
+    chapterLabel: '국경 마을 마지막 관문',
     lines: [
       {
         bg: 'neutral',
@@ -153,7 +153,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   border_5_post: {
     id: 'border_5_post',
     title: '열리는 다섯 갈래의 카드 로드',
-    chapterLabel: '제1지역 정복 완료',
+    chapterLabel: '국경 마을을 지나며',
     lines: [
       {
         bg: 'neutral',
@@ -184,7 +184,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   forest_1_pre: {
     id: 'forest_1_pre',
     title: '검은 수액이 흐르는 고대 수림',
-    chapterLabel: '대지 성역 · 제1관문',
+    chapterLabel: '고대 수림 1관문',
     lines: [
       {
         bg: 'forest',
@@ -224,7 +224,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   forest_5_pre: {
     id: 'forest_5_pre',
     title: '숲지기 에린의 경계',
-    chapterLabel: '대지 성역 · 제5관문 엘리트',
+    chapterLabel: '고대 수림 5관문, 정예',
     lines: [
       {
         bg: 'forest',
@@ -252,8 +252,8 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   },
   forest_10_pre: {
     id: 'forest_10_pre',
-    title: '황혼의 추격자 · 쌍둥이 등장',
-    chapterLabel: '대지 성역 · 제10관문 엘리트',
+    title: '황혼의 추격자, 쌍둥이 등장',
+    chapterLabel: '고대 수림 10관문, 정예',
     lines: [
       {
         bg: 'forest',
@@ -282,7 +282,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   forest_15_pre: {
     id: 'forest_15_pre',
     title: '울부짖는 고대 세계수',
-    chapterLabel: '대지 성역 · 최종 보스전',
+    chapterLabel: '고대 수림 마지막 관문',
     lines: [
       {
         bg: 'b_treant',
@@ -313,7 +313,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   forest_15_post: {
     id: 'forest_15_post',
     title: '되살아난 신록의 맹약',
-    chapterLabel: '대지 성역 정화 완료',
+    chapterLabel: '고대 수림에 돌아온 평화',
     lines: [
       {
         bg: 'forest',
@@ -345,7 +345,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   fire_1_pre: {
     id: 'fire_1_pre',
     title: '끓어오르는 용암 화구',
-    chapterLabel: '화염 성역 · 제1관문',
+    chapterLabel: '용암 화구 1관문',
     lines: [
       {
         bg: 'fire',
@@ -385,7 +385,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   fire_5_pre: {
     id: 'fire_5_pre',
     title: '화염 수련사 레온의 도전',
-    chapterLabel: '화염 성역 · 제5관문 엘리트',
+    chapterLabel: '용암 화구 5관문, 정예',
     lines: [
       {
         bg: 'fire',
@@ -414,7 +414,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   fire_10_pre: {
     id: 'fire_10_pre',
     title: '패왕 드라코의 야망',
-    chapterLabel: '화염 성역 · 제10관문 엘리트',
+    chapterLabel: '용암 화구 10관문, 정예',
     lines: [
       {
         bg: 'fire',
@@ -444,7 +444,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   fire_15_pre: {
     id: 'fire_15_pre',
     title: '적염 용왕 바하무트 강림',
-    chapterLabel: '화염 성역 · 최종 보스전',
+    chapterLabel: '용암 화구 마지막 관문',
     lines: [
       {
         bg: 'b_dragon',
@@ -475,7 +475,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   fire_15_post: {
     id: 'fire_15_post',
     title: '홍련의 맹세',
-    chapterLabel: '화염 성역 정화 완료',
+    chapterLabel: '용암 화구에 돌아온 평화',
     lines: [
       {
         bg: 'fire',
@@ -507,7 +507,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   water_1_pre: {
     id: 'water_1_pre',
     title: '만년설 요새의 서리 성벽',
-    chapterLabel: '냉기 성역 · 제1관문',
+    chapterLabel: '만년설 요새 1관문',
     lines: [
       {
         bg: 'water',
@@ -540,14 +540,14 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '세라',
         speakerTitle: '성광의 사제',
-        text: '얼음 방패로 첫 공세를 받아내고 빈틈을 찌르죠. 냉기 성역의 봉쇄선을 돌파합니다!',
+        text: '얼음 방패로 첫 공세를 받아내고 빈틈을 찌르죠. 만년설 요새의 봉쇄선을 돌파합니다!',
       },
     ],
   },
   water_5_pre: {
     id: 'water_5_pre',
     title: '빙결술사 클로에의 봉쇄선',
-    chapterLabel: '냉기 성역 · 제5관문 엘리트',
+    chapterLabel: '만년설 요새 5관문, 정예',
     lines: [
       {
         bg: 'water',
@@ -576,7 +576,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   water_10_pre: {
     id: 'water_10_pre',
     title: '흔들리는 쌍둥이의 신념',
-    chapterLabel: '냉기 성역 · 제10관문 엘리트',
+    chapterLabel: '만년설 요새 10관문, 정예',
     lines: [
       {
         bg: 'water',
@@ -605,7 +605,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   water_15_pre: {
     id: 'water_15_pre',
     title: '심연 해구의 레비아탄',
-    chapterLabel: '냉기 성역 · 최종 보스전',
+    chapterLabel: '만년설 요새 마지막 관문',
     lines: [
       {
         bg: 'b_leviathan',
@@ -636,7 +636,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   water_15_post: {
     id: 'water_15_post',
     title: '고요를 되찾은 빙해',
-    chapterLabel: '냉기 성역 정화 완료',
+    chapterLabel: '만년설 요새에 돌아온 평화',
     lines: [
       {
         bg: 'water',
@@ -668,7 +668,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   light_1_pre: {
     id: 'light_1_pre',
     title: '지나치게 고요한 백은 대성당',
-    chapterLabel: '성광 성역 · 제1관문',
+    chapterLabel: '백은 대성당 1관문',
     lines: [
       {
         bg: 'light',
@@ -708,7 +708,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   light_5_pre: {
     id: 'light_5_pre',
     title: '성기사 가웨인의 고뇌',
-    chapterLabel: '성광 성역 · 제5관문 엘리트',
+    chapterLabel: '백은 대성당 5관문, 정예',
     lines: [
       {
         bg: 'light',
@@ -737,7 +737,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   light_10_pre: {
     id: 'light_10_pre',
     title: '폭로되는 백은 대성당의 진실',
-    chapterLabel: '성광 성역 · 제10관문 반전',
+    chapterLabel: '백은 대성당 10관문, 정예',
     lines: [
       {
         bg: 'light',
@@ -767,7 +767,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   light_15_pre: {
     id: 'light_15_pre',
     title: '심판자 대천사 미카엘',
-    chapterLabel: '성광 성역 · 최종 보스전',
+    chapterLabel: '백은 대성당 마지막 관문',
     lines: [
       {
         bg: 'b_seraph',
@@ -798,7 +798,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   light_15_post: {
     id: 'light_15_post',
     title: '참된 성광의 재탄생',
-    chapterLabel: '성광 성역 정화 완료',
+    chapterLabel: '백은 대성당에 돌아온 평화',
     lines: [
       {
         bg: 'light',
@@ -830,7 +830,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   dark_1_pre: {
     id: 'dark_1_pre',
     title: '침묵하는 망자의 계곡',
-    chapterLabel: '어둠 성역 · 제1관문',
+    chapterLabel: '망자의 계곡 1관문',
     lines: [
       {
         bg: 'dark',
@@ -870,7 +870,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   dark_5_pre: {
     id: 'dark_5_pre',
     title: '사령술사 모건의 절규',
-    chapterLabel: '어둠 성역 · 제5관문 엘리트',
+    chapterLabel: '망자의 계곡 5관문, 정예',
     lines: [
       {
         bg: 'dark',
@@ -899,7 +899,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   dark_10_pre: {
     id: 'dark_10_pre',
     title: '루시퍼가 숨긴 천 년의 속죄',
-    chapterLabel: '어둠 성역 · 제10관문 반전',
+    chapterLabel: '망자의 계곡 10관문, 정예',
     lines: [
       {
         bg: 'dark',
@@ -928,7 +928,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   dark_15_pre: {
     id: 'dark_15_pre',
     title: '저주를 짊어진 마왕 루시퍼',
-    chapterLabel: '어둠 성역 · 최종 보스전',
+    chapterLabel: '망자의 계곡 마지막 관문',
     lines: [
       {
         bg: 'b_demon',
@@ -959,7 +959,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   dark_15_post: {
     id: 'dark_15_post',
     title: '해방된 심연의 날개',
-    chapterLabel: '어둠 성역 정화 완료',
+    chapterLabel: '망자의 계곡에 돌아온 평화',
     lines: [
       {
         bg: 'dark',
@@ -991,7 +991,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   star_1_pre: {
     id: 'star_1_pre',
     title: '영혼의 성좌로 오르는 계단',
-    chapterLabel: '최종장 · 제1관문',
+    chapterLabel: '영혼의 성좌 1관문',
     lines: [
       {
         bg: 'b_stag',
@@ -1021,8 +1021,8 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   },
   star_5_pre: {
     id: 'star_5_pre',
-    title: '천년의 재앙 · 촛불 사슴왕',
-    chapterLabel: '최종장 · 마지막 결전',
+    title: '천년의 재앙, 촛불 사슴왕',
+    chapterLabel: '영혼의 성좌 마지막 관문',
     lines: [
       {
         bg: 'b_stag',
@@ -1054,7 +1054,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   star_5_post: {
     id: 'star_5_post',
     title: '별하늘로 돌아간 촛불들',
-    chapterLabel: 'EPILOGUE · 카드 로드 완주',
+    chapterLabel: '맺음말',
     lines: [
       {
         bg: 'light',

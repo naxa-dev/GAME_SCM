@@ -44,6 +44,19 @@ class Bgm {
     this.track = track;
   }
 
+  /** A little faster when the fight is on a knife's edge */
+  public tense(on: boolean) {
+    if (this.audio) this.audio.playbackRate = on ? 1.09 : 1;
+  }
+
+  /** Drops away for a moment, for a killing blow */
+  public duck(ms: number) {
+    const a = this.audio;
+    if (!a) return;
+    a.volume = VOLUME * 0.12;
+    window.setTimeout(() => this.audio === a && this.fade(a, VOLUME), ms);
+  }
+
   private stop() {
     const old = this.audio;
     this.audio = null;

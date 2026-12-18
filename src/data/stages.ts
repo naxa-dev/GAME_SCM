@@ -59,8 +59,8 @@ export const STAGES: StageDef[] = [
   {
     id: 'st1', chapter: 1, name: '견습 기사 레온', sprite: 'leon', title: '제1관문 · 왕국 훈련장',
     masterId: 'kain', el: 'fire', hp: 22, difficulty: 'easy', manaBonus: 0,
-    quote: '진형과 앞열 보호부터 겨뤄보지! 내 화염 덱을 뚫어봐라!',
-    archetype: '화염 입문 어그로', rewardGold: 80, firstClearGold: 150,
+    quote: '앞줄부터 단단히 세워 봐! 내 불길을 뚫을 수 있을까?',
+    archetype: '빠르게 공격하는 화염 덱', rewardGold: 80, firstClearGold: 150,
     deck: [
       'f_imp','f_imp','f_imp','f_wolf','f_wolf','f_wolf','f_mage','f_mage',
       'n_merc','n_merc','n_merc','f_knight','f_knight','n_captain',
@@ -72,7 +72,7 @@ export const STAGES: StageDef[] = [
     id: 'st2', chapter: 2, name: '숲의 파수꾼 에린', sprite: 'erin', title: '제2관문 · 고대 수림',
     masterId: 'sera', el: 'forest', hp: 25, difficulty: 'easy', manaBonus: 0,
     quote: '숲의 가시와 맹독, 그리고 세계수의 축복을 견딜 수 있을까?',
-    archetype: '대지 맹독·반사', rewardGold: 100, firstClearGold: 180,
+    archetype: '독과 가시로 버티는 대지 덱', rewardGold: 100, firstClearGold: 180,
     deck: [
       'g_sprout','g_sprout','g_sprout','g_shroom','g_shroom','g_shroom','g_archer','g_archer',
       'n_merc','n_merc','g_golem','g_golem','g_beast','g_beast','g_treant',
@@ -84,7 +84,7 @@ export const STAGES: StageDef[] = [
     id: 'st3', chapter: 3, name: '빙결술사 클로에', sprite: 'chloe', title: '제3관문 · 만년설 요새',
     masterId: 'sera', el: 'water', hp: 28, difficulty: 'normal', manaBonus: 0,
     quote: '섣불리 공격하면 얼어붙을 뿐. 마법도 함정으로 되받아쳐 주지.',
-    archetype: '냉기 빙결·카운터 컨트롤', rewardGold: 130, firstClearGold: 220,
+    archetype: '얼리고 되받아치는 냉기 덱', rewardGold: 130, firstClearGold: 220,
     deck: [
       'w_slime','w_slime','w_crab','w_crab','w_crab','w_siren','w_siren','w_siren',
       'w_glacier','w_glacier','w_knight','w_knight','w_leviathan',
@@ -97,7 +97,7 @@ export const STAGES: StageDef[] = [
     id: 'st4', chapter: 4, name: '성기사단장 가웨인', sprite: 'gawain', title: '제4관문 · 백은의 대성당',
     masterId: 'sera', el: 'light', hp: 30, difficulty: 'normal', manaBonus: 0,
     quote: '기사도와 성광의 거울 앞에 네 검을 시험해 보아라!',
-    archetype: '성광 기사도·부활 수호', rewardGold: 160, firstClearGold: 260,
+    archetype: '보호하고 되살리는 성광 덱', rewardGold: 160, firstClearGold: 260,
     deck: [
       'l_wisp','l_wisp','l_wisp','l_cleric','l_cleric','l_griffin','l_griffin',
       'l_paladin','l_paladin','l_paladin','l_valkyrie','l_valkyrie','l_seraph',
@@ -110,7 +110,7 @@ export const STAGES: StageDef[] = [
     id: 'st5', chapter: 5, name: '사령술사 모건', sprite: 'morgan', title: '제5관문 · 망자의 계곡',
     masterId: 'nox', el: 'dark', hp: 30, difficulty: 'normal', manaBonus: 0,
     quote: '영혼을 제물로 바쳐라! 묘지가 깔린 순간 죽음은 나의 힘이다.',
-    archetype: '어둠 제물·흡혈·묘지', rewardGold: 190, firstClearGold: 300,
+    archetype: '쓰러질수록 강해지는 어둠 덱', rewardGold: 190, firstClearGold: 300,
     deck: [
       'd_bat','d_bat','d_skeleton','d_skeleton','d_skeleton','d_assassin','d_assassin',
       'd_vampire','d_vampire','d_reaper','d_reaper','d_demon',
@@ -123,7 +123,7 @@ export const STAGES: StageDef[] = [
     id: 'st6', chapter: 6, name: '적염의 패왕 드라코', sprite: 'draco', title: '제6관문 · 용암 화구',
     masterId: 'kain', el: 'fire', hp: 32, difficulty: 'hard', manaBonus: 1,
     quote: '불사조와 바하무트의 불길 앞에 방어선은 의미가 없다!',
-    archetype: '화염 제물 강림·관통 폭딜', rewardGold: 230, firstClearGold: 360,
+    archetype: '제물로 큰 용을 부르는 화염 덱', rewardGold: 230, firstClearGold: 360,
     deck: [
       'f_imp','f_imp','f_wolf','f_wolf','f_wolf','f_mage','f_mage',
       'f_knight','f_knight','f_phoenix','f_phoenix','f_dragon','f_dragon',
@@ -136,7 +136,7 @@ export const STAGES: StageDef[] = [
     id: 'st7', chapter: 7, name: '성광과 심연의 쌍둥이', sprite: 'twins', title: '제7관문 · 황혼의 회랑',
     masterId: 'nox', el: 'dark', hp: 34, difficulty: 'hard', manaBonus: 1,
     quote: '빛으로 막고 어둠으로 삼킨다. 두 속성의 조화를 견뎌내라.',
-    archetype: '성광·어둠 하이브리드 함정 덱', rewardGold: 270, firstClearGold: 420,
+    archetype: '함정을 깔아 두는 성광과 어둠 덱', rewardGold: 270, firstClearGold: 420,
     deck: [
       'l_wisp','l_wisp','d_skeleton','d_skeleton','d_skeleton','l_griffin','d_assassin',
       'l_paladin','l_paladin','d_reaper','d_reaper','l_seraph','d_demon',
@@ -148,7 +148,7 @@ export const STAGES: StageDef[] = [
     id: 'st8', chapter: 8, name: '촛불 사슴왕', title: '최종관문 · 영혼의 성좌',
     masterId: 'kain', el: 'light', hp: 38, difficulty: 'hard', manaBonus: 1,
     quote: '내 뿔의 촛불은 패배한 소환사들의 영혼이다. 네 불도 여기 꽂아 주마.',
-    guardian: 'stag', archetype: '전설 올스타 · 제물·함정 마스터', rewardGold: 350, firstClearGold: 600,
+    guardian: 'stag', archetype: '전설 카드가 모인 덱', rewardGold: 350, firstClearGold: 600,
     deck: [
       'f_wolf','f_wolf','l_wisp','l_wisp','d_skeleton','d_skeleton','w_siren','w_siren',
       'f_knight','f_phoenix','l_paladin','w_knight','d_reaper',

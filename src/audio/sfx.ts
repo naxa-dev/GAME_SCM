@@ -9,6 +9,13 @@ type SfxKind =
   | 'cineClimb'
   | 'cineHush'
   | 'cineBoom'
+  | 'versus'
+  | 'turnMe'
+  | 'turnFoe'
+  | 'thump'
+  | 'chain'
+  | 'kill'
+  | 'heart'
   | 'sacrifice'
   | 'hit'
   | 'superHit'
@@ -144,6 +151,37 @@ class RetroSound {
       case 'cineBoom':
         this.noise(ctx, 0.9, 0.3, 2400, 60);
         this.tone(ctx, 120, 0.7, 'sine', 0.26, 0, 40);
+        break;
+      case 'versus':
+        this.noise(ctx, 0.34, 0.12, 400, 5000, 0, true);
+        this.noise(ctx, 0.8, 0.32, 2600, 60, 0.32);
+        this.tone(ctx, 110, 0.7, 'sawtooth', 0.16, 0.32, 45);
+        [220, 262, 330].forEach(f => this.tone(ctx, f, 0.8, 'square', 0.05, 0.36));
+        break;
+      case 'turnMe':
+        this.noise(ctx, 0.22, 0.16, 900, 120);
+        [392, 587, 784].forEach((f, i) => this.tone(ctx, f, 0.26, 'triangle', 0.12, 0.04 + i * 0.05));
+        break;
+      case 'turnFoe':
+        this.noise(ctx, 0.3, 0.2, 500, 60);
+        this.tone(ctx, 147, 0.5, 'sawtooth', 0.1, 0, 98);
+        this.tone(ctx, 156, 0.5, 'sawtooth', 0.07, 0.04, 104);
+        break;
+      case 'thump':
+        this.noise(ctx, 0.28, 0.26, 1800, 70);
+        this.tone(ctx, 150, 0.26, 'sine', 0.26, 0, 44);
+        break;
+      case 'chain':
+        this.tone(ctx, 660, 0.12, 'square', 0.08, 0, 990);
+        this.tone(ctx, 990, 0.2, 'triangle', 0.12, 0.07, 1320);
+        break;
+      case 'kill':
+        this.noise(ctx, 0.5, 0.18, 3200, 90);
+        this.tone(ctx, 330, 0.34, 'sawtooth', 0.09, 0, 60);
+        break;
+      case 'heart':
+        this.tone(ctx, 62, 0.16, 'sine', 0.34, 0, 42);
+        this.tone(ctx, 54, 0.2, 'sine', 0.26, 0.22, 38);
         break;
       case 'sacrifice':
         this.tone(ctx, 196, 0.16, 'sawtooth', 0.12, 0);
