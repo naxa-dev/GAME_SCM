@@ -7,6 +7,9 @@ export type PxIconName =
   | 'manaEmpty'
   | 'card'
   | 'gold'
+  | 'gem'
+  | 'helm'
+  | 'armor'
   | 'crown'
   | 'skull'
   | 'shield'
@@ -35,6 +38,9 @@ export type PxIconName =
   | 'regen'
   | 'lifesteal'
   | 'rally'
+  | 'burn'
+  | 'frostbite'
+  | 'growth'
   | 'freeze'
   | 'sleep';
 
@@ -138,6 +144,57 @@ export const GRIDS: Record<PxIconName, { pal: Record<string, string>; rows: stri
       '.OYYYYYDDDO.',
       '..ODDDDDDO..',
       '...OOOOOO...',
+      '............',
+      '............',
+    ],
+  },
+  gem: {
+    pal: { W: '#f2fdff', C: '#62e2ff', P: '#c084ff', B: '#3680e0', O: '#100b1a' },
+    rows: [
+      '...OOOOOO...',
+      '..OWWCCPPBO.',
+      '.OWWWCCPPBBO',
+      '.OCCWCCPPBBO',
+      '..OCCCCPPBO.',
+      '...OCCCPBO..',
+      '....OCCBO...',
+      '.....OBO....',
+      '......O.....',
+      '............',
+      '............',
+      '............',
+    ],
+  },
+  helm: {
+    pal: { W: '#fffbe0', G: '#f2c452', S: '#c2cee4', D: '#687492', O: '#100c18' },
+    rows: [
+      '...OOOOOO...',
+      '..OGWGGGGDO.',
+      '.OSSSSSSSSSO',
+      '.OSWWSSSDDSO',
+      '.OSSOOOOODSO',
+      '.OSSO..OODSO',
+      '.OSSO..OODSO',
+      '..OOO...OOO.',
+      '............',
+      '............',
+      '............',
+      '............',
+    ],
+  },
+  armor: {
+    pal: { W: '#fffbe4', G: '#f0c04e', S: '#b0bedc', D: '#5c6686', O: '#100c18' },
+    rows: [
+      '.OOO....OOO.',
+      'OGWGOOOOGGDO',
+      'OGGGSSWWGGDO',
+      '.OOSSWGGSSOO',
+      '...OSGGGSO..',
+      '...OSSGSSOO.',
+      '....OSDDSO..',
+      '....OOOOOO..',
+      '............',
+      '............',
       '............',
       '............',
     ],
@@ -614,6 +671,57 @@ export const GRIDS: Record<PxIconName, { pal: Record<string, string>; rows: stri
       '.OGGO.......',
       '.OGGO.......',
       '..OO........',
+      '............',
+      '............',
+    ],
+  },
+  burn: {
+    pal: { W: '#fff6c2', Y: '#ffb732', R: '#eb4823', D: '#8c1a11', O: '#170807' },
+    rows: [
+      '.....OO.....',
+      '....ORYO....',
+      '...ORYWRO...',
+      '..ORYWYYRO..',
+      '.OORYWWYROO.',
+      '.ORYWWWWYRO.',
+      '.ORRYYYYRDO.',
+      '.ODRRRRRRDO.',
+      '..ODDRRDDO..',
+      '...OOOOOO...',
+      '............',
+      '............',
+    ],
+  },
+  frostbite: {
+    pal: { W: '#ffffff', C: '#8af0ff', B: '#2a92de', D: '#154785', O: '#081326' },
+    rows: [
+      '....OOOO....',
+      '...OWCCWO...',
+      '..OWCCCCBO..',
+      '.OWCCWWCCBO.',
+      '.OCCWWWWBBO.',
+      '..OBCWWCBO..',
+      '..OOBCCBOO..',
+      '...OB..BO...',
+      '...OO..OO...',
+      '............',
+      '............',
+      '............',
+    ],
+  },
+  growth: {
+    pal: { W: '#f0ffd6', L: '#8cf065', G: '#3ab54a', D: '#1b662c', O: '#0a1c10' },
+    rows: [
+      '.....OO.....',
+      '....OWLO....',
+      '...OWLLGO...',
+      '.OOOWLLGOOO.',
+      'OLLGWWWGLLGO',
+      'OGGGWGWGGGDO',
+      '.OO..GG..OO.',
+      '....OGGO....',
+      '...OGDDGO...',
+      '...OOOOOO...',
       '............',
       '............',
     ],

@@ -121,7 +121,10 @@ export function gradeGains(base: CardDef, graded: CardDef): string[] {
   add('지배 체력', base.landFx?.allyHpBonus, graded.landFx?.allyHpBonus);
   add('비용', base.cost, graded.cost);
   const gained = (graded.skills ?? []).filter(s => !(base.skills ?? []).includes(s));
-  if (gained.length) out.push(`능력 추가: ${gained.map(s => ({ regen: '재생', shield: '보호막', chivalry: '기사도' })[s as string] ?? s).join(', ')}`);
+  if (gained.length) {
+    const names: Record<string, string> = { regen: '재생', shield: '보호막', chivalry: '기사도', burn: '화상', frostbite: '서리한기', growth: '성장' };
+    out.push(`능력 추가: ${gained.map(s => names[s] ?? s).join(', ')}`);
+  }
   return out;
 }
 

@@ -1,42 +1,80 @@
-/* Single source of truth for the look. See docs/STYLE_GUIDE.md */
+/* Modern HD-2D Dark-Fantasy CCG Design Tokens (Octopath Traveler / Runeterra / Hearthstone Inspired) */
 :root {
-  --ink: #16101e;
-  --night: #1d1729;
-  --panel: #2a2236;
-  --panel-hi: #3b3149;
-  --stone: #8d8478;
-  --paper: #efe3c8;
-  --paper-dim: #b9ab93;
-  --gold-hi: #ffe39a;
-  --gold: #d9a441;
-  --gold-lo: #7d5320;
-  --ember: #f0903a;
-  --soul: #4fc7b4;
-  --soul-hi: #c8f5e6;
-  --mana: #5b9be0;
-  --blood: #d2503f;
-  --moss: #94b650;
-  --violet: #9a5cc4;
+  /* Abyssal Dark Depths (#07080f ~ #0e101d) */
+  --ink: #05060b;
+  --bg-deep: #07080f;
+  --night: #0a0c16;
+  --night-hi: #0e101d;
 
-  --grade-1: #b9a883;
-  --grade-2: #94b650;
-  --grade-3: #5f96d6;
-  --grade-4: #ae72d8;
-  --grade-5: #e0a030;
+  /* Translucent Obsidian Glass Surfaces */
+  --panel: rgba(18, 21, 36, 0.75);
+  --panel-hi: rgba(26, 30, 50, 0.82);
+  --panel-glass: rgba(14, 17, 30, 0.72);
+  --panel-solid: #111423;
+  --glass-blur: blur(12px);
+  --glass-hi: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --stone: #858ca8;
 
-  --font: 'NeoDunggeunmo', 'Galmuri11', 'DungGeunMo', monospace;
-  /* 1px ink outline for text that sits on pictures */
-  --text-ink: 1px 0 0 var(--ink), -1px 0 0 var(--ink), 0 1px 0 var(--ink), 0 -1px 0 var(--ink), 1px 1px 0 var(--ink), -1px 1px 0 var(--ink), 2px 2px 0 var(--ink);
+  /* Crisp Warm Parchment Ivory & Muted Slate-Lavender Text */
+  --paper: #f3efe6;
+  --paper-dim: #a9afc7;
+  --paper-muted: #717894;
+
+  /* Champagne & Antique Gold Accents (No muddy flat yellow) */
+  --gold-hi: #f3dc99;
+  --gold: #c89d46;
+  --gold-lo: #8f681e;
+  --gold-grad: linear-gradient(135deg, #f3dc99 0%, #c89d46 55%, #8f681e 100%);
+  --gold-grad-hover: linear-gradient(135deg, #fae7ad 0%, #d6ab52 55%, #9e7525 100%);
+  --gold-text-grad: linear-gradient(180deg, #fff5d6 0%, #ead08a 48%, #a67c2d 100%);
+
+  /* Delicate Hairline Borders (Anti Box-in-Box) */
+  --border-gold: rgba(212, 175, 95, 0.35);
+  --border-subtle: rgba(212, 175, 95, 0.18);
+  --border-glass: rgba(255, 255, 255, 0.07);
+  --border-strong: rgba(243, 220, 153, 0.68);
+
+  /* Tactical Accent Colors */
+  --ember: #e8843c;
+  --soul: #43cbb8;
+  --soul-hi: #c4f9ee;
+  --mana: #4b96f3;
+  --mana-hi: #a6d3ff;
+  --blood: #e0524a;
+  --moss: #72c468;
+  --violet: #9e6ef0;
+
+  /* 5-Grade Prestige Palette (Common -> Uncommon -> Rare -> Heroic -> Mythic) */
+  --grade-1: #969cb6;
+  --grade-2: #62cf88;
+  --grade-3: #55aef8;
+  --grade-4: #c678ff;
+  --grade-5: #f3cd63;
+
+  /* HD-2D Dual Typography System: Regal Fantasy Serif + Crisp Tabular Sans */
+  --font-serif: 'Cinzel', 'Noto Serif KR', Georgia, serif;
+  --font-ui: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Cinzel', 'Noto Serif KR', serif;
+  --font-pixel: 'NeoDunggeunmo', monospace;
+  --font: var(--font-ui);
+
+  /* Refined Shadows & Ambient Glows */
+  --text-ink: 0 2px 6px rgba(0, 0, 0, 0.92), 0 1px 2px rgba(0, 0, 0, 0.95);
+  --text-pixel-ink: 1px 0 0 #07080f, -1px 0 0 #07080f, 0 1px 0 #07080f, 0 -1px 0 #07080f, 0 2px 6px rgba(0, 0, 0, 0.88);
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 14px 34px rgba(0, 0, 0, 0.60);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.78);
 }
 
-.el-fire    { --el: #e0662e; --el-dark: #5c2416; }
-.el-water   { --el: #4f9fd6; --el-dark: #1d3f5e; }
-.el-forest  { --el: #7da146; --el-dark: #32461f; }
-.el-light   { --el: #e8c25a; --el-dark: #66491c; }
-.el-dark    { --el: #9460c4; --el-dark: #3c2358; }
-.el-neutral { --el: #a89c8c; --el-dark: #453d3a; }
-.g1 { --rar: var(--grade-1); }
-.g2 { --rar: var(--grade-2); }
-.g3 { --rar: var(--grade-3); }
-.g4 { --rar: var(--grade-4); }
-.g5 { --rar: var(--grade-5); }
+.el-fire    { --el: #e86a38; --el-dark: #381613; --el-glow: rgba(232, 106, 56, 0.42); }
+.el-water   { --el: #4ca6e8; --el-dark: #122942; --el-glow: rgba(76, 166, 232, 0.42); }
+.el-forest  { --el: #76be4e; --el-dark: #1a2f18; --el-glow: rgba(118, 190, 78, 0.42); }
+.el-light   { --el: #e8c464; --el-dark: #3b2d16; --el-glow: rgba(232, 196, 100, 0.44); }
+.el-dark    { --el: #9e68e0; --el-dark: #26163d; --el-glow: rgba(158, 104, 224, 0.44); }
+.el-neutral { --el: #b5ad9e; --el-dark: #2a2833; --el-glow: rgba(181, 173, 158, 0.34); }
+
+.g1 { --rar: var(--grade-1); --rar-glow: rgba(150, 156, 182, 0.18); }
+.g2 { --rar: var(--grade-2); --rar-glow: rgba(98, 207, 136, 0.30); }
+.g3 { --rar: var(--grade-3); --rar-glow: rgba(85, 174, 248, 0.40); }
+.g4 { --rar: var(--grade-4); --rar-glow: rgba(198, 120, 255, 0.50); }
+.g5 { --rar: var(--grade-5); --rar-glow: rgba(243, 205, 99, 0.62); }

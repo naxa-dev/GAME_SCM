@@ -44,8 +44,11 @@ export const SKILLS: Record<SkillId, { name: string; badge: string; desc: string
   poison:    { name: '맹독',   badge: '독',   desc: '피해를 준 생물을 3턴간 중독시켜 턴 시작마다 1 피해를 줍니다.' },
   regen:     { name: '재생',   badge: '재생', desc: '내 턴이 시작될 때 체력을 2 회복합니다.' },
   double:    { name: '연타',   badge: '연타', desc: '한 턴에 두 번 공격할 수 있습니다.' },
-  thorns:    { name: '반사',   badge: '반사', desc: '공격받으면 공격자에게 2 피해를 돌려줍니다.' },
-  rally:     { name: '지휘',   badge: '지휘', desc: '상하좌우로 인접한 아군 생물의 공격력을 +1 올립니다.' },
+  thorns:    { name: '반사',     badge: '반사', desc: '공격받으면 공격자에게 2 피해를 돌려줍니다.' },
+  rally:     { name: '지휘',     badge: '지휘', desc: '상하좌우로 인접한 아군 생물의 공격력을 +1 올립니다.' },
+  burn:      { name: '화상',     badge: '화상', desc: '피해를 준 적 생물을 2턴간 불태워 턴 시작마다 1 피해를 주고, 화상 상태로 파괴 시 적 마스터에게 불똥 1 피해를 입힙니다.' },
+  frostbite: { name: '서리한기', badge: '한기', desc: '이 생물을 공격하거나 파괴한 적 생물을 1턴간 빙결시킵니다.' },
+  growth:    { name: '성장',     badge: '성장', desc: '내 턴이 시작될 때마다 공격력 +1, 체력 +1 성장합니다 (최대 3회).' },
 };
 
 export const MASTERS: Record<MasterDef['id'], MasterDef> = {
@@ -91,8 +94,8 @@ export const CARD_LIST: CardDef[] = [
   // ===================== 🔥 화염 (11장) =====================
   {
     id: 'f_imp', name: '불꽃 임프', el: 'fire', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'arcane',
-    atk: 2, hp: 2, skills: [], motif: 'imp',
-    desc: '가벼운 1코스트 화염 선봉대. 제물로도 유용합니다.',
+    atk: 2, hp: 2, skills: ['burn'], motif: 'imp',
+    desc: '화상: 공격한 적을 불태워 지속 피해와 파괴 시 불똥 폭발을 일으킵니다.',
     flavor: '작은 불씨라도 방심하면 전장을 태운다.',
   },
   {
@@ -103,8 +106,8 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'f_mage', name: '화염 술사', el: 'fire', type: 'creature', cost: 3, rarity: 'R', tier: 1, tribe: 'arcane',
-    atk: 2, hp: 3, skills: ['ranged'], motif: 'mage',
-    desc: '원거리: 뒷열에서 반격 없이 화염탄을 쏩니다.',
+    atk: 2, hp: 3, skills: ['ranged', 'burn'], motif: 'mage',
+    desc: '원거리·화상: 뒷열에서 반격 없이 적 생물을 불태웁니다.',
     flavor: '앞열 뒤에 숨어 적의 진형을 무너뜨린다.',
   },
   {
@@ -116,15 +119,15 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'f_phoenix', name: '불사조 이그니스', el: 'fire', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'dragon',
-    atk: 4, hp: 4, skills: ['flying', 'revive'], motif: 'phoenix',
-    desc: '제물1(Lv.2) · 비행·부활: 파괴되어도 1회 재에서 되살아납니다.',
+    atk: 4, hp: 4, skills: ['flying', 'revive', 'burn'], motif: 'phoenix',
+    desc: '제물1(Lv.2) · 비행·부활·화상: 재에서 되살아나 적진을 불태웁니다.',
     flavor: '잿더미는 끝이 아니라 두 번째 날갯짓이다.',
   },
   {
     id: 'f_dragon', name: '염제 바하무트', el: 'fire', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'dragon',
-    atk: 8, hp: 7, skills: ['flying', 'pierce', 'swift'], motif: 'dragon',
-    onSummon: { kind: 'dmgEnemyMaster', value: 3 },
-    desc: '제물2(Lv.3) · 강림: 적 마스터에게 3 피해. 비행·관통·속공.',
+    atk: 8, hp: 7, skills: ['flying', 'pierce', 'swift', 'burn'], motif: 'dragon',
+    onSummon: { kind: 'dmgEnemyMaster', value: 3, burnEnemyFront: true },
+    desc: '제물2(Lv.3) · 강림: 적 마스터에게 3 피해 & 적 전열 화상. 비행·관통·속공·화상.',
     flavor: '하늘이 붉게 갈라지며 고대의 용왕이 강림한다.',
   },
   {
@@ -162,9 +165,9 @@ export const CARD_LIST: CardDef[] = [
   // ===================== ❄️ 냉기/물 (11장) =====================
   {
     id: 'w_slime', name: '물방울 슬라임', el: 'water', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'spirit',
-    atk: 1, hp: 3, skills: [], motif: 'slime',
-    desc: '단단한 체력을 지닌 1코스트 냉기 수비수.',
-    flavor: '말랑해 보이지만 쉽게 무너지지 않는다.',
+    atk: 1, hp: 3, skills: ['frostbite'], motif: 'slime',
+    desc: '서리한기: 이 생물을 공격하거나 파괴한 적 생물을 1턴간 빙결시킵니다.',
+    flavor: '말랑해 보이지만 닿는 순간 칼날이 얼어붙는다.',
   },
   {
     id: 'w_crab', name: '빙갑 방패게', el: 'water', type: 'creature', cost: 2, rarity: 'N', tier: 1, tribe: 'beast',
@@ -181,23 +184,23 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'w_glacier', name: '빙하 골렘', el: 'water', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'spirit',
-    atk: 4, hp: 7, skills: ['taunt', 'shield'], motif: 'glacier',
-    desc: '제물1(Lv.2) · 도발·보호막: 철벽의 빙결 요새.',
+    atk: 4, hp: 7, skills: ['taunt', 'shield', 'frostbite'], motif: 'glacier',
+    desc: '제물1(Lv.2) · 도발·보호막·서리한기: 공격한 적을 얼리는 철벽 요새.',
     flavor: '만년설이 뭉쳐 걸어 다니는 성벽이 되었다.',
   },
   {
     id: 'w_knight', name: '해일 창기사', el: 'water', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'knight',
     atk: 5, hp: 5, skills: ['chivalry', 'regen'], motif: 'lancer',
-    onSummon: { kind: 'draw', value: 1 },
-    desc: '제물1(Lv.2) · 강림: 카드 1장 드로우. 기사도·재생.',
-    flavor: '파도처럼 밀려와 진형을 수호하고 빈틈을 찌른다.',
+    onSummon: { kind: 'swapEnemyCol', value: 1 },
+    desc: '제물1(Lv.2) · 강림: 같은 세로줄 적 앞·뒤 위치를 뒤집고 1장 드로우. 기사도·재생.',
+    flavor: '거센 파도가 적의 방패선과 후방을 단숨에 뒤바꾼다.',
   },
   {
     id: 'w_leviathan', name: '심연룡 레비아탄', el: 'water', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'dragon',
     atk: 6, hp: 9, skills: ['taunt', 'regen', 'shield'], motif: 'leviathan',
-    onSummon: { kind: 'freezeRandom', value: 2 },
-    desc: '제물2(Lv.3) · 강림: 무작위 적 2체 빙결. 도발·재생·보호막.',
-    flavor: '깊은 바다의 주인이 깨어나면 모든 폭풍이 멎는다.',
+    onSummon: { kind: 'swapEnemyRows', value: 2 },
+    desc: '제물2(Lv.3) · 강림: 해일로 적 전열·후열 전체를 맞바꾸고 적 2체 빙결. 도발·재생·보호막.',
+    flavor: '심해의 신이 해일을 일으키면 숨어 있던 주군마저 전열로 끌려 나온다.',
   },
   {
     id: 'w_icebolt', name: '아이스 랜스', el: 'water', type: 'spell', cost: 2, rarity: 'N',
@@ -234,9 +237,9 @@ export const CARD_LIST: CardDef[] = [
   // ===================== 🌿 대지/숲 (11장) =====================
   {
     id: 'g_sprout', name: '새싹 정령', el: 'forest', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'spirit',
-    atk: 1, hp: 2, skills: ['regen'], motif: 'sprout',
-    desc: '재생: 매 턴 체력을 회복하는 끈질긴 제물 자원.',
-    flavor: '밟혀도 다음 날이면 더 튼튼하게 자란다.',
+    atk: 1, hp: 2, skills: ['regen', 'growth'], motif: 'sprout',
+    desc: '성장·재생: 내 턴 시작마다 +1/+1 자라나며(최대 3회) 체력을 회복합니다.',
+    flavor: '지켜낼수록 거대한 숲의 수호령으로 자라난다.',
   },
   {
     id: 'g_shroom', name: '독포자 버섯', el: 'forest', type: 'creature', cost: 2, rarity: 'N', tier: 1, tribe: 'beast',
@@ -253,7 +256,8 @@ export const CARD_LIST: CardDef[] = [
   {
     id: 'g_golem', name: '바위 수호자', el: 'forest', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'spirit',
     atk: 4, hp: 6, skills: ['taunt', 'thorns'], motif: 'golem',
-    desc: '제물1(Lv.2) · 도발·반사: 공격하는 적에게 가시 피해를 돌려줍니다.',
+    onSummon: { kind: 'healMaster', value: 2 },
+    desc: '제물1(Lv.2) · 강림: 마스터 체력 2 회복. 도발·반사.',
     flavor: '이끼 낀 거석은 천 년 동안 숲을 지켜왔다.',
   },
   {
@@ -265,10 +269,10 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'g_treant', name: '고대 세계수', el: 'forest', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'spirit',
-    atk: 6, hp: 10, skills: ['taunt', 'regen', 'thorns'], motif: 'treant',
+    atk: 6, hp: 10, skills: ['taunt', 'regen', 'thorns', 'growth'], motif: 'treant',
     onSummon: { kind: 'healAllies', value: 3 },
-    desc: '제물2(Lv.3) · 강림: 아군 전체 HP 3 회복. 도발·재생·반사.',
-    flavor: '뿌리는 대지를 꿰뚫고 가지는 하늘을 떠받친다.',
+    desc: '제물2(Lv.3) · 강림: 아군 전체 HP 3 회복. 도발·재생·반사·성장.',
+    flavor: '뿌리는 대지를 꿰뚫고 가지는 매 턴 하늘을 향해 자라난다.',
   },
   {
     id: 'g_bloom', name: '대지의 축복', el: 'forest', type: 'spell', cost: 2, rarity: 'N',
@@ -319,26 +323,29 @@ export const CARD_LIST: CardDef[] = [
   {
     id: 'l_griffin', name: '성광 그리핀', el: 'light', type: 'creature', cost: 3, rarity: 'R', tier: 1, tribe: 'beast',
     atk: 3, hp: 3, skills: ['flying'], motif: 'griffin',
-    desc: '비행: 적 앞열을 넘어 뒷열과 마스터를 직접 노립니다.',
-    flavor: '황금 날개로 전장의 방어선을 단숨에 넘는다.',
+    onSummon: { kind: 'grantAllyShield', value: 1 },
+    desc: '소환 시 다른 아군 생물 1체에게 보호막 수여. 비행.',
+    flavor: '황금 날개가 아군에게 빛의 장막을 드리운다.',
   },
   {
     id: 'l_paladin', name: '성기사 아서', el: 'light', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'knight',
     atk: 4, hp: 6, skills: ['chivalry', 'shield'], motif: 'paladin',
-    desc: '제물1(Lv.2) · 기사도·보호막: 앞열 수호와 마스터 방어의 정석.',
-    flavor: '방패가 부서져도 내 뒤의 주군은 다치지 않는다.',
+    onSummon: { kind: 'grantAllyShield', value: 1 },
+    desc: '제물1(Lv.2) · 강림: 다른 아군 1체에게 보호막 수여. 기사도·보호막.',
+    flavor: '방패가 부서져도 내 뒤의 주군과 전우는 다치지 않는다.',
   },
   {
     id: 'l_valkyrie', name: '전장의 발키리', el: 'light', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'knight',
     atk: 4, hp: 5, skills: ['double', 'chivalry'], motif: 'valkyrie',
-    desc: '제물1(Lv.2) · 연타·기사도: 두 번 베고 굳건히 버팁니다.',
+    onSummon: { kind: 'healAllies', value: 2 },
+    desc: '제물1(Lv.2) · 강림: 아군 전체 HP 2 회복. 연타·기사도.',
     flavor: '성스러운 쌍검이 어둠을 두 번 가른다.',
   },
   {
     id: 'l_seraph', name: '대천사 미카엘', el: 'light', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'arcane',
     atk: 7, hp: 8, skills: ['flying', 'shield', 'revive'], motif: 'seraph',
-    onSummon: { kind: 'healMaster', value: 5 },
-    desc: '제물2(Lv.3) · 강림: 마스터 HP 5 회복. 비행·보호막·부활.',
+    onSummon: { kind: 'healMaster', value: 5, bonusGrantShield: 2 },
+    desc: '제물2(Lv.3) · 강림: 마스터 HP 5 회복 & 아군 2체 보호막 수여. 비행·보호막·부활.',
     flavor: '여섯 날개가 펼쳐지면 절망의 전장에 기적이 내린다.',
   },
   {
@@ -395,22 +402,23 @@ export const CARD_LIST: CardDef[] = [
   {
     id: 'd_vampire', name: '진홍의 뱀파이어', el: 'dark', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'undead',
     atk: 5, hp: 5, skills: ['lifesteal', 'flying'], motif: 'vampire',
-    desc: '제물1(Lv.2) · 비행·흡혈: 적을 유린하며 마스터 체력을 채웁니다.',
-    flavor: '붉은 달 아래 영원한 밤의 귀족이 깨어난다.',
+    onSummon: { kind: 'summonSkeleton', value: 1 },
+    desc: '제물1(Lv.2) · 강림: 내 빈 칸에 불사의 해골병 1체 소생. 비행·흡혈.',
+    flavor: '붉은 달 아래 밤의 귀족이 해골 시종을 일으켜 세운다.',
   },
   {
     id: 'd_reaper', name: '영혼 수확자', el: 'dark', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'undead',
     atk: 6, hp: 4, skills: ['pierce', 'revive'], motif: 'reaper',
-    onSummon: { kind: 'dmgEnemyRandom', value: 3 },
-    desc: '제물1(Lv.2) · 강림: 무작위 적 1체에게 3 피해. 관통·부활.',
-    flavor: '낫이 스치는 곳마다 영혼이 거두어진다.',
+    onSummon: { kind: 'dmgEnemyRandom', value: 3, bonusSkeletonFromGrave: true },
+    desc: '제물1(Lv.2) · 강림: 무작위 적 1체에게 3 피해 & 묘지 해골병 소생. 관통·부활.',
+    flavor: '낫이 스치는 곳마다 영혼이 거두어지고 백골이 다시 일어선다.',
   },
   {
     id: 'd_demon', name: '마왕 루시퍼', el: 'dark', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'undead',
     atk: 8, hp: 7, skills: ['double', 'lifesteal'], motif: 'demon',
-    onSummon: { kind: 'summonToken', value: 1 },
-    desc: '제물2(Lv.3) · 강림: 빈 칸에 영혼 토큰 소환. 연타·흡혈.',
-    flavor: '심연의 왕좌에서 내려온 절대 지배자.',
+    onSummon: { kind: 'summonSkeleton', value: 2 },
+    desc: '제물2(Lv.3) · 강림: 내 빈 칸에 불사의 해골병 최대 2체 소생! 연타·흡혈.',
+    flavor: '심연의 군주가 발을 딛자 불멸의 백골 군단이 일제히 깨어난다.',
   },
   {
     id: 'd_drain', name: '영혼 흡수', el: 'dark', type: 'spell', cost: 2, rarity: 'N',
@@ -448,14 +456,16 @@ export const CARD_LIST: CardDef[] = [
   {
     id: 'n_merc', name: '떠돌이 용병', el: 'neutral', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'knight',
     atk: 2, hp: 2, skills: [], motif: 'mercenary',
-    desc: '어느 덱에나 들어가는 안정적인 1코스트 제물·전투원.',
-    flavor: '동전 몇 닢이면 기꺼이 앞열에 서지.',
+    onSummon: { kind: 'tacticalRefresh', value: 1 },
+    desc: '출격: 이번 턴 무료 위치 교체를 재충전하고 마스터 HP +1 보급.',
+    flavor: '동전 몇 닢이면 빈틈없는 기동으로 전열을 재정비한다.',
   },
   {
     id: 'n_captain', name: '백전노장 대장', el: 'neutral', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'knight',
     atk: 4, hp: 5, skills: ['rally', 'chivalry'], motif: 'captain',
-    desc: '제물1(Lv.2) · 지휘·기사도: 모든 속성 덱의 든든한 허리.',
-    flavor: '수백 번의 진형 싸움에서 살아남은 노장.',
+    onSummon: { kind: 'buffAllies', value: 1, value2: 0 },
+    desc: '제물1(Lv.2) · 강림: 다른 모든 아군 ATK +1 격려. 지휘·기사도.',
+    flavor: '수백 번의 진형 싸움에서 살아남은 노장의 호령.',
   },
   {
     id: 'n_scroll', name: '고대의 두루마리', el: 'neutral', type: 'spell', cost: 2, rarity: 'N',

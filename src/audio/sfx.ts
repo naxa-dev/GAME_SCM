@@ -15,6 +15,10 @@ type SfxKind =
   | 'revive'
   | 'spell'
   | 'pack'
+  | 'packShake'
+  | 'packSlash'
+  | 'cardFlip'
+  | 'revealMythic'
   | 'victory'
   | 'defeat';
 
@@ -139,6 +143,27 @@ class RetroSound {
         break;
       case 'pack':
         [392, 494, 587, 784, 988].forEach((f, i) => this.tone(ctx, f, 0.22, 'triangle', 0.14, i * 0.07));
+        break;
+      case 'packShake':
+        this.tone(ctx, 150, 0.09, 'triangle', 0.09, 0, 210);
+        this.tone(ctx, 920, 0.045, 'sawtooth', 0.04, 0.03, 1340);
+        break;
+      case 'packSlash':
+        // Sharp blade slash + foil rip + radiant burst chord!
+        this.tone(ctx, 1320, 0.11, 'sawtooth', 0.15, 0, 260);
+        this.tone(ctx, 880, 0.14, 'square', 0.10, 0.03, 1760);
+        [523, 659, 784, 1046, 1318].forEach((f, i) => this.tone(ctx, f, 0.28, 'triangle', 0.13, 0.08 + i * 0.045));
+        break;
+      case 'cardFlip':
+        this.tone(ctx, 420, 0.07, 'triangle', 0.10, 0, 820);
+        this.tone(ctx, 740, 0.08, 'sine', 0.08, 0.03, 980);
+        break;
+      case 'revealMythic':
+        // Deep mythic sub impact + celestial rainbow shimmer arpeggio
+        this.tone(ctx, 98, 0.42, 'sawtooth', 0.19, 0, 52);
+        [523, 659, 784, 988, 1175, 1568].forEach((f, i) =>
+          this.tone(ctx, f, i === 5 ? 0.55 : 0.22, i % 2 === 0 ? 'triangle' : 'sine', 0.15, 0.08 + i * 0.065)
+        );
         break;
       case 'victory':
         [392, 523, 659, 784, 659, 1046].forEach((f, i) =>

@@ -53,7 +53,14 @@ export function bossLook(motif: ArtMotif, hpRatio: number, turnsStanding: number
   return '';
 }
 
-/** Full card picture: faction frame, tilt, scene, figure and the empty cost gem. */
+/** Full card stage backdrop picture. */
 export function cardImage(card: Pick<CardDef, 'id'>): string {
   return `./assets/cards/${baseId(card.id)}.png`;
+}
+
+/** Crisp standalone transparent pixel sprite for frame-breaking card pop-outs (uses giant boss sprite for UR bosses). */
+export function creaturePopoutImage(motif: ArtMotif): string {
+  if (BOSS_MOTIFS[motif]) return `./assets/boss/${motif}.png`;
+  const file = CHARACTER_FILES[motif] ?? 'kain';
+  return `./assets/sprites/${file}.png`;
 }

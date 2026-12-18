@@ -26,9 +26,13 @@ function creatureScore(st: GameState, side: 0 | 1, slot: number): number {
   if (hasSkill(c, 'regen')) v += 1.5;
   if (hasSkill(c, 'pierce')) v += 1.2;
   if (hasSkill(c, 'poison')) v += 1.4;
+  if (hasSkill(c, 'burn')) v += 1.6;
+  if (hasSkill(c, 'frostbite')) v += 1.7;
+  if (hasSkill(c, 'growth')) v += (3 - c.growthStacks) * 1.1;
   if (hasSkill(c, 'thorns')) v += 1.5;
   if (hasSkill(c, 'rally')) v += 1.3;
   if (c.poison > 0) v -= c.poison * 0.9;
+  if (c.burn > 0) v -= c.burn * 1.25;
   if (c.frozen || c.stunned) v -= 2.2;
 
   // Positional value: front-row melee good, wounded unit in front risky, protecting master great
@@ -54,15 +58,20 @@ export function evaluateState(st: GameState, side: 0 | 1): number {
   const opp: 0 | 1 = side === 0 ? 1 : 0;
   const P = st.p[side];
   const OP = st.p[opp];
+  const isAwakenedBoss = side === 1 && Boolean(st.isBossStage && st.bossPhase2Triggered);
 
-  let score = (P.hp - OP.hp) * 2.5;
+  let score = (P.hp - OP.hp * (isAwakenedBoss ? 1.4 : 1)) * 2.5;
   if (P.hp <= 8) score -= (9 - P.hp) * 2.0;
   if (OP.hp <= 8) score += (9 - OP.hp) * 2.2;
+  else if (isAwakenedBoss && OP.hp <= 15) score += (16 - OP.hp) * 1.4;
 
   // Board value
   for (let s = 0; s < 6; s++) {
     score += creatureScore(st, side, s);
-    score -= creatureScore(st, opp, s) * 1.05;
+    if (isAwakenedBoss && P.board[s] && P.board[s]!.tier >= 2) {
+      score += (P.board[s]!.tier - 1) * 1.4;
+    }
+    score -= creatureScore(st, opp, s) * (isAwakenedBoss ? 0.9 : 1.05);
   }
 
   // Master safety: master in back row protected is safer when low HP
@@ -98,11 +107,13 @@ export function chooseAiAction(
   rng: () => number = Math.random
 ): Action {
   const side = st.cur;
+  const opp: 0 | 1 = side === 0 ? 1 : 0;
+  const isAwakenedBoss = side === 1 && Boolean(st.isBossStage && st.bossPhase2Triggered);
   const actions = legalActions(st, difficulty !== 'easy');
   if (actions.length <= 1) return { type: 'endTurn' };
 
-  // Easy: mostly plays creatures/attacks/traps with light randomness
-  if (difficulty === 'easy') {
+  // Easy: mostly plays creatures/attacks/traps with light randomness (disabled when Boss Phase 2 awakens!)
+  if (difficulty === 'easy' && !isAwakenedBoss) {
     const nonEnd = actions.filter(a => a.type !== 'endTurn');
     if (nonEnd.length === 0) return { type: 'endTurn' };
     // Still prefer immediate lethal
@@ -134,9 +145,29 @@ export function chooseAiAction(
     let sc = evaluateState(sim, side);
 
     // Slight encouragement to use mana / advance board rather than stalling
-    if (action.type === 'playCreature') sc += 0.4;
+    if (action.type === 'playCreature') {
+      sc += 0.4;
+      if (isAwakenedBoss) {
+        const card = getCard(st.p[side].hand[action.handIdx]);
+        if ((card.tier ?? 1) >= 2) sc += card.tier === 3 ? 3.4 : 1.8;
+      }
+    }
     if (action.type === 'setTrap') sc += 0.3;
     if (action.type === 'move') sc -= 0.15; // Only swap if it genuinely improves position!
+
+    // Boss Phase 2 Awakened Aggression: prioritize Master Skill, direct Enemy Master strikes & aces
+    if (isAwakenedBoss) {
+      if (action.type === 'masterSkill') sc += 3.2;
+      if (action.type === 'attack' && action.to === st.p[opp].masterSlot) sc += 2.8;
+      if (
+        action.type === 'playSpell' &&
+        action.target &&
+        action.target.side === opp &&
+        action.target.slot === st.p[opp].masterSlot
+      ) {
+        sc += 2.2;
+      }
+    }
 
     // For Hard AI: 1-step follow-up lookahead on promising actions
     if (difficulty === 'hard' && sim.cur === side && sim.winner === null) {

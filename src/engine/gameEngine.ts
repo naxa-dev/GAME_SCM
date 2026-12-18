@@ -6,8 +6,10 @@ import type {
   GameEvent,
   GameState,
   MasterDef,
+  MasterEquipBonus,
   PlayerState,
   SkillId,
+  TerrainId,
   Tribe,
 } from '../types';
 
@@ -15,10 +17,15 @@ export const RULES = {
   handSize: 5,
   maxMana: 10,
   maxTraps: 2,
-  maxTurns: 80,
-  collapseTurn: 12,
+  maxTurns: 35,
+  overheatTurn: 28,
   secondFirstMana: 3,
 };
+
+/** Converts half-turn counter (`turnNo`, 1 per player/AI turn) into 1-based UI round number. */
+export function getRoundNo(turnNo: number): number {
+  return Math.ceil(turnNo / 2);
+}
 
 // ---------------- Deterministic RNG ----------------
 export function nextRand(st: GameState): number {
@@ -45,18 +52,21 @@ export interface PlayerInit {
   hp?: number;
   manaBonus?: number;
   noShuffle?: boolean;
+  equip?: MasterEquipBonus;
 }
 
 function createPlayer(init: PlayerInit): PlayerState {
   const m = MASTERS[init.masterId];
-  const hp = init.hp ?? m.hp;
+  const baseHp = init.hp ?? m.hp;
+  const hp = baseHp + (init.equip?.bonusHp ?? 0);
+  const masterAtk = m.atk + (init.equip?.bonusAtk ?? 0);
   return {
     name: init.name,
     masterId: init.masterId,
     el: m.el,
     hp,
     maxHp: hp,
-    masterAtk: m.atk,
+    masterAtk,
     masterSlot: 4,
     masterAtkLeft: 0,
     deck: init.deck.slice(),
@@ -73,6 +83,11 @@ function createPlayer(init: PlayerInit): PlayerState {
     redrawUsed: false,
     landShieldUsed: false,
     handSize: RULES.handSize,
+    equip: init.equip ? { ...init.equip } : undefined,
+    equipWardLeft: init.equip?.masterWard ?? 0,
+    equipRegenTicks: 0,
+    equipDeathHealUsed: false,
+    equipFirstSummonShieldUsed: false,
   };
 }
 
@@ -100,6 +115,8 @@ export function createCreature(st: GameState, cardId: string): CreatureInstance 
     shield: skills.includes('shield'),
     revivedUsed: false,
     poison: 0,
+    burn: 0,
+    growthStacks: 0,
     frozen: false,
     stunned: false,
     sick: true,
@@ -111,6 +128,8 @@ export function newGame(opts: {
   players: [PlayerInit, PlayerInit];
   seed?: number;
   first?: 0 | 1;
+  terrain?: TerrainId;
+  isBossStage?: boolean;
 }): { state: GameState; events: GameEvent[] } {
   const first: 0 | 1 = opts.first ?? 0;
   const st: GameState = {
@@ -123,6 +142,11 @@ export function newGame(opts: {
     uid: 1,
     land: null,
     secondFirstMana: RULES.secondFirstMana,
+    terrain: opts.terrain,
+    isBossStage: Boolean(opts.isBossStage),
+    bossPhase2Triggered: false,
+    terrainWaterUsed: [false, false],
+    terrainDarkTicks: 0,
   };
 
   for (let i = 0; i < 2; i++) {
@@ -173,6 +197,7 @@ function clonePlayer(P: PlayerState): PlayerState {
     grave: P.grave.slice(),
     board: P.board.map(cloneCreature),
     traps: P.traps.map(t => ({ ...t })),
+    equip: P.equip ? { ...P.equip } : undefined,
   };
 }
 
@@ -181,6 +206,7 @@ export function cloneState(st: GameState): GameState {
     ...st,
     p: [clonePlayer(st.p[0]), clonePlayer(st.p[1])],
     land: st.land ? { ...st.land } : null,
+    terrainWaterUsed: st.terrainWaterUsed ? [st.terrainWaterUsed[0], st.terrainWaterUsed[1]] : undefined,
   };
 }
 
@@ -248,6 +274,9 @@ export function getEffectiveAtk(st: GameState, side: 0 | 1, slot: number): numbe
         atk = Math.max(1, atk - fx.enemyAtkPenalty);
       }
     }
+  }
+  if (st.terrain === 'constellation') {
+    atk += 1;
   }
   return Math.max(0, atk);
 }
@@ -423,10 +452,15 @@ export function getSpellTargets(
   }
 }
 
+export function getEffectiveMasterSkillCost(P: PlayerState): number {
+  const m = MASTERS[P.masterId];
+  return Math.max(1, m.skillCost - (P.equip?.skillCostDiscount ?? 0));
+}
+
 export function getMasterSkillTargets(st: GameState, side: 0 | 1): ({ side: 0 | 1; slot: number } | null)[] {
   const P = st.p[side];
-  const m = MASTERS[P.masterId];
-  if (P.skillUsed || P.mana < m.skillCost || st.winner !== null) return [];
+  const cost = getEffectiveMasterSkillCost(P);
+  if (P.skillUsed || P.mana < cost || st.winner !== null) return [];
   const opp: 0 | 1 = side === 0 ? 1 : 0;
   const OP = st.p[opp];
 
@@ -547,8 +581,23 @@ function dealDamage(
   }
 
   if (slot === P.masterSlot) {
+    if (opts?.isCombat && (P.equip?.armorDamageReduct ?? 0) > 0 && amount > 1) {
+      amount = Math.max(1, amount - P.equip!.armorDamageReduct);
+    }
+    if (!opts?.ignoreShield && (P.equipWardLeft ?? 0) > 0) {
+      const absorbed = Math.min(amount, P.equipWardLeft!);
+      P.equipWardLeft! -= absorbed;
+      amount -= absorbed;
+      if (amount <= 0) {
+        pushEv(ev, { kind: 'shieldBlock', side, slot });
+        return { dealt: 0, over: 0 };
+      }
+    }
     P.hp -= amount;
     pushEv(ev, { kind: 'dmg', side, slot, amount, superEff: opts?.superEff, targetName: P.name });
+    if (side === 1 && st.isBossStage && !st.bossPhase2Triggered && P.hp > 0 && P.hp * 2 <= P.maxHp) {
+      triggerBossPhase2(st, ev);
+    }
     return { dealt: amount, over: 0 };
   }
 
@@ -577,11 +626,49 @@ function dealDamage(
   return { dealt: Math.min(amount, before), over: Math.max(0, amount - before) };
 }
 
+function triggerBossPhase2(st: GameState, ev: GameEvent[] | null) {
+  st.bossPhase2Triggered = true;
+  const B = st.p[1];
+  B.masterAtk += 1;
+  B.equipWardLeft = (B.equipWardLeft ?? 0) + 2;
+
+  const guardsByTerrain: Record<TerrainId, [string, string]> = {
+    border: ['n_merc', 'n_merc'],
+    forest: ['g_golem', 'g_archer'],
+    fire: ['f_knight', 'f_wolf'],
+    water: ['w_glacier', 'w_siren'],
+    light: ['l_paladin', 'l_griffin'],
+    dark: ['d_vampire', 'd_skeleton'],
+    constellation: ['l_valkyrie', 'd_reaper'],
+  };
+  const guardIds = guardsByTerrain[st.terrain ?? 'border'];
+
+  pushEv(ev, {
+    kind: 'bossPhase2',
+    bossName: B.name,
+    text: `오염된 봉인 폭주! 보스 공격력 +1 (→${B.masterAtk}) · 결계 +2 · 호위 정예 강림!`,
+  });
+
+  let spawned = 0;
+  for (const s of [0, 1, 2, 3, 5, 4]) {
+    if (spawned >= 2) break;
+    if (s === B.masterSlot || B.board[s] !== null) continue;
+    const gid = guardIds[spawned];
+    const cr = createCreature(st, gid);
+    cr.ephemeral = true;
+    B.board[s] = cr;
+    pushEv(ev, { kind: 'summon', side: 1, slot: s, cardId: gid, sacrificed: [] });
+    spawned++;
+  }
+}
+
 function healSlot(st: GameState, side: 0 | 1, slot: number, amount: number, ev: GameEvent[] | null) {
   if (amount <= 0) return;
   const P = st.p[side];
   if (slot === P.masterSlot) {
-    const gain = Math.min(amount, P.maxHp - P.hp);
+    if (P.hp <= 0) return;
+    const effAmt = st.terrain === 'light' ? amount + 1 : amount;
+    const gain = Math.min(effAmt, P.maxHp - P.hp);
     if (gain > 0) {
       P.hp += gain;
       pushEv(ev, { kind: 'heal', side, slot, amount: gain });
@@ -610,6 +697,14 @@ function popMatchingTrap(
   return trap;
 }
 
+function swapBoardPair(P: PlayerState, from: number, to: number) {
+  const tmp = P.board[from];
+  P.board[from] = P.board[to];
+  P.board[to] = tmp;
+  if (P.masterSlot === from) P.masterSlot = to;
+  else if (P.masterSlot === to) P.masterSlot = from;
+}
+
 function resolveDeaths(st: GameState, ev: GameEvent[] | null) {
   let changed = true;
   let guard = 0;
@@ -628,6 +723,7 @@ function resolveDeaths(st: GameState, ev: GameEvent[] | null) {
           c.revivedUsed = true;
           c.hp = Math.min(c.maxHp, 2);
           c.poison = 0;
+          c.burn = 0;
           pushEv(ev, { kind: 'revive', side, slot, cardId: c.cardId });
           continue;
         }
@@ -640,13 +736,14 @@ function resolveDeaths(st: GameState, ev: GameEvent[] | null) {
           if (fx.kind === 'reviveAlly') {
             c.hp = Math.min(c.maxHp, fx.value ?? 3);
             c.poison = 0;
+            c.burn = 0;
             pushEv(ev, { kind: 'triggerTrap', side, cardId: deathTrap.cardId, text: `${def.name} 발동! 아군 부활!` });
             pushEv(ev, { kind: 'revive', side, slot, cardId: c.cardId });
             continue;
           }
           // Otherwise creature dies, then vengeance nova triggers
           P.board[slot] = null;
-          if (!getCard(c.cardId).tokenOnly) P.grave.push(c.cardId);
+          if (!getCard(c.cardId).tokenOnly && !c.ephemeral) P.grave.push(c.cardId);
           pushEv(ev, { kind: 'death', side, slot, cardId: c.cardId });
           changed = true;
 
@@ -662,9 +759,27 @@ function resolveDeaths(st: GameState, ev: GameEvent[] | null) {
           }
         } else {
           P.board[slot] = null;
-          if (!getCard(c.cardId).tokenOnly) P.grave.push(c.cardId);
+          if (!getCard(c.cardId).tokenOnly && !c.ephemeral) P.grave.push(c.cardId);
           pushEv(ev, { kind: 'death', side, slot, cardId: c.cardId });
           changed = true;
+        }
+
+        // 2.5 Fire Burn Death Explosion: burning creature explodes for 1 ember damage to its own Master!
+        if (c.burn > 0) {
+          dealDamage(st, side, P.masterSlot, 1, ev, { isSpellOrPierce: true });
+        }
+
+        // 2.6 Master Equipment: First Ally Death Soul Heal
+        if ((P.equip?.firstAllyDeathHeal ?? 0) > 0 && !P.equipDeathHealUsed) {
+          P.equipDeathHealUsed = true;
+          healSlot(st, side, P.masterSlot, P.equip!.firstAllyDeathHeal, ev);
+        }
+
+        // 2.7 Dark Terrain (영혼 공명): active Master heals +1 HP on creature death (up to 2/turn)
+        if (st.terrain === 'dark' && (st.terrainDarkTicks ?? 0) < 2) {
+          st.terrainDarkTicks = (st.terrainDarkTicks ?? 0) + 1;
+          const curM = st.p[st.cur];
+          healSlot(st, st.cur, curM.masterSlot, 1, ev);
         }
 
         // 3. Undead Tribe Synergy: on ally death while 2+ undead existed/remain
@@ -704,11 +819,13 @@ function drawCards(st: GameState, side: 0 | 1, ev: GameEvent[] | null, exactCoun
   const targetCount = exactCount ?? Math.max(0, P.handSize - P.hand.length);
   while (drawn < targetCount && P.hand.length < 7) {
     if (P.deck.length === 0) {
-      if (P.grave.length === 0) break;
-      P.deck = P.grave;
-      P.grave = [];
-      shuffle(st, P.deck);
-      pushEv(ev, { kind: 'reshuffle', side });
+      // v3.0 Rule: Empty deck does NOT reshuffle grave! Attempted draw triggers Soul Exhaustion (-1 Master HP).
+      if (st.turnNo >= 1) {
+        dealDamage(st, side, P.masterSlot, 1, ev, { ignoreShield: true });
+        pushEv(ev, { kind: 'deckOut', side, amount: 1 });
+        resolveDeaths(st, ev);
+      }
+      break;
     }
     P.hand.push(P.deck.shift()!);
     drawn++;
@@ -726,6 +843,20 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
   if (side !== st.first && P.turns === 1) {
     P.mana = Math.min(RULES.maxMana, P.mana + st.secondFirstMana);
   }
+  if (P.turns === 1 && (P.equip?.firstTurnMana ?? 0) > 0) {
+    P.mana = Math.min(RULES.maxMana, P.mana + P.equip!.firstTurnMana);
+  }
+  if (st.terrain === 'border' && P.turns === 1) {
+    P.mana = Math.min(RULES.maxMana, P.mana + 1);
+    pushEv(ev, { kind: 'terrainFx', terrain: 'border', text: '국경 가도: 첫 턴 소울 +1' });
+  }
+  if (st.terrain === 'constellation') {
+    P.mana = Math.min(RULES.maxMana, P.mana + 1);
+    if (st.turnNo === 1) {
+      pushEv(ev, { kind: 'terrainFx', terrain: 'constellation', text: '성좌의 심판: 매 턴 소울 +1 · 전 생물 ATK +1' });
+    }
+  }
+  st.terrainDarkTicks = 0;
   P.moveUsed = false;
   P.skillUsed = false;
   P.redrawUsed = false;
@@ -734,11 +865,18 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
 
   pushEv(ev, { kind: 'turnStart', side, turnNo: st.turnNo });
 
-  // Fatigue collapse on very long games
-  if (P.turns > RULES.collapseTurn) {
-    const dmg = P.turns - RULES.collapseTurn;
-    dealDamage(st, side, P.masterSlot, dmg, ev);
-    pushEv(ev, { kind: 'collapse', side, amount: dmg });
+  // v3.0 Battlefield Overheat from Round 28 onward (-1 HP per turn)
+  if (getRoundNo(st.turnNo) >= RULES.overheatTurn) {
+    dealDamage(st, side, P.masterSlot, 1, ev, { ignoreShield: true });
+    pushEv(ev, { kind: 'collapse', side, amount: 1 });
+    resolveDeaths(st, ev);
+    if (st.winner !== null) return;
+  }
+
+  // Master Equipment Start-of-Turn Regen (up to 4 ticks)
+  if ((P.equip?.turnRegen ?? 0) > 0 && (P.equipRegenTicks ?? 0) < 4 && P.hp > 0) {
+    P.equipRegenTicks = (P.equipRegenTicks ?? 0) + 1;
+    healSlot(st, side, P.masterSlot, P.equip!.turnRegen, ev);
   }
 
   // Active land start-of-turn effects
@@ -753,6 +891,18 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
         if (c && c.el === lfx.element) healSlot(st, side, s, lfx.startTurnElemHeal, ev);
       }
     }
+  }
+
+  // Forest Terrain (신록의 숨결): heal front-row allies +1 HP at start of turn
+  if (st.terrain === 'forest') {
+    let healedAny = false;
+    for (const s of [0, 1, 2]) {
+      if (P.board[s] && P.board[s]!.hp < P.board[s]!.maxHp) {
+        healSlot(st, side, s, 1, ev);
+        healedAny = true;
+      }
+    }
+    if (healedAny) pushEv(ev, { kind: 'terrainFx', terrain: 'forest', text: '신록의 숨결: 전열 치유 +1' });
   }
 
   // Spirit Tribe Synergy: heal all Spirits +1 HP at start of turn
@@ -770,6 +920,17 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
     if (c.poison > 0) {
       c.poison--;
       dealDamage(st, side, s, 1, ev, { ignoreShield: true });
+    }
+    if (c.burn > 0 && c.hp > 0) {
+      dealDamage(st, side, s, 1, ev, { ignoreShield: true });
+      if (c.hp > 0) c.burn--;
+    }
+    if (hasSkill(c, 'growth') && c.hp > 0 && c.growthStacks < 3) {
+      c.growthStacks++;
+      c.atk += 1;
+      c.hp += 1;
+      c.maxHp += 1;
+      pushEv(ev, { kind: 'buff', side, slot: s, text: '성장 +1/+1' });
     }
     if (hasSkill(c, 'regen') && c.hp > 0) {
       healSlot(st, side, s, 2, ev);
@@ -791,6 +952,22 @@ function endTurn(st: GameState, ev: GameEvent[] | null) {
   const opp: 0 | 1 = side === 0 ? 1 : 0;
   const P = st.p[side];
 
+  // Fire Terrain (용암 열기): at end of turn, non-fire front-row creatures take 1 volcanic heat damage
+  if (st.terrain === 'fire') {
+    let hitAny = false;
+    for (const s of [0, 1, 2]) {
+      const u = P.board[s];
+      if (u && u.el !== 'fire') {
+        dealDamage(st, side, s, 1, ev, { isSpellOrPierce: true });
+        hitAny = true;
+      }
+    }
+    if (hitAny) {
+      pushEv(ev, { kind: 'terrainFx', terrain: 'fire', text: '용암 열기: 비화염 전열 1 피해!' });
+      resolveDeaths(st, ev);
+    }
+  }
+
   // Land end-of-turn effect (Volcano)
   if (st.land && st.land.owner === side) {
     const lfx = getCard(st.land.cardId).landFx;
@@ -811,9 +988,18 @@ function endTurn(st: GameState, ev: GameEvent[] | null) {
     if (P.board[s]) P.board[s]!.stunned = false;
   }
 
-  if (st.turnNo >= RULES.maxTurns) {
-    st.winner = -1;
-    pushEv(ev, { kind: 'win', winner: -1 });
+  // End of Round 35 (after both players have taken 35 turns = 70 half-turns): judge by remaining HP%
+  if (st.turnNo >= RULES.maxTurns * 2) {
+    const r0 = st.p[0].hp / Math.max(1, st.p[0].maxHp);
+    const r1 = st.p[1].hp / Math.max(1, st.p[1].maxHp);
+    if (Math.abs(r0 - r1) > 1e-6) {
+      st.winner = r0 > r1 ? 0 : 1;
+    } else if (st.p[0].hp !== st.p[1].hp) {
+      st.winner = st.p[0].hp > st.p[1].hp ? 0 : 1;
+    } else {
+      st.winner = st.first === 0 ? 1 : 0;
+    }
+    pushEv(ev, { kind: 'win', winner: st.winner });
     return;
   }
 
@@ -875,7 +1061,7 @@ function doPlayCreature(
     const sac = P.board[sacSlot];
     if (sac) {
       P.board[sacSlot] = null;
-      if (!getCard(sac.cardId).tokenOnly) P.grave.push(sac.cardId);
+      if (!getCard(sac.cardId).tokenOnly && !sac.ephemeral) P.grave.push(sac.cardId);
     }
   }
 
@@ -889,6 +1075,22 @@ function doPlayCreature(
     if (lfx?.onSummonShield) {
       cr.shield = true;
       P.landShieldUsed = true;
+    }
+  }
+
+  // Master Equipment: First summoned ally receives Holy Shield
+  if (P.equip?.firstSummonShield && !P.equipFirstSummonShieldUsed) {
+    cr.shield = true;
+    P.equipFirstSummonShieldUsed = true;
+  }
+
+  // Water Terrain (혹한의 빙원): first summoned creature per player gains Ice Shield
+  if (st.terrain === 'water') {
+    if (!st.terrainWaterUsed) st.terrainWaterUsed = [false, false];
+    if (!st.terrainWaterUsed[side]) {
+      st.terrainWaterUsed[side] = true;
+      cr.shield = true;
+      pushEv(ev, { kind: 'terrainFx', terrain: 'water', text: '혹한의 빙원: 첫 소환 보호막!' });
     }
   }
 
@@ -929,6 +1131,36 @@ function doPlayCreature(
   if (P.board[slot] === cr && cr.hp > 0 && def.onSummon) {
     const fx = def.onSummon;
     const OP = st.p[opp];
+
+    const grantShieldToAllies = (count: number) => {
+      const unshielded = [0, 1, 2, 3, 4, 5].filter(s => s !== slot && P.board[s] !== null && !P.board[s]!.shield);
+      for (const s of unshielded.slice(0, count)) {
+        P.board[s]!.shield = true;
+        pushEv(ev, { kind: 'buff', side, slot: s, text: '성광 보호막' });
+      }
+    };
+
+    const summonSkeletons = (count: number, preferGrave = false) => {
+      for (let i = 0; i < count; i++) {
+        const empty = [0, 1, 2, 3, 4, 5].find(s => !isOccupied(P, s));
+        if (empty === undefined) break;
+        const graveIdx = preferGrave
+          ? P.grave.findIndex(gid => gid === 'd_skeleton' || gid.startsWith('d_skeleton~'))
+          : -1;
+        if (graveIdx >= 0) {
+          const skId = P.grave.splice(graveIdx, 1)[0];
+          const sk = createCreature(st, skId);
+          P.board[empty] = sk;
+          pushEv(ev, { kind: 'revive', side, slot: empty, cardId: skId });
+        } else {
+          const sk = createCreature(st, 'd_skeleton');
+          sk.ephemeral = true;
+          P.board[empty] = sk;
+          pushEv(ev, { kind: 'summon', side, slot: empty, cardId: 'd_skeleton', sacrificed: [] });
+        }
+      }
+    };
+
     switch (fx.kind) {
       case 'dmgEnemyRandom': {
         const targets = [0, 1, 2, 3, 4, 5].filter(s => OP.board[s] !== null);
@@ -985,7 +1217,59 @@ function doPlayCreature(
         }
         break;
       }
+      case 'summonSkeleton':
+        summonSkeletons(fx.value, false);
+        break;
+      case 'swapEnemyCol': {
+        const col = slot % 3;
+        if (isOccupied(OP, col) || isOccupied(OP, col + 3)) {
+          swapBoardPair(OP, col, col + 3);
+          pushEv(ev, { kind: 'move', side: opp, from: col, to: col + 3 });
+        }
+        if (fx.value > 0) drawCards(st, side, ev, fx.value);
+        break;
+      }
+      case 'swapEnemyRows': {
+        for (const col of [0, 1, 2]) {
+          if (isOccupied(OP, col) || isOccupied(OP, col + 3)) {
+            swapBoardPair(OP, col, col + 3);
+            pushEv(ev, { kind: 'move', side: opp, from: col, to: col + 3 });
+          }
+        }
+        const targets = [0, 1, 2, 3, 4, 5].filter(s => OP.board[s] !== null);
+        shuffle(st, targets);
+        for (const t of targets.slice(0, fx.value)) {
+          OP.board[t]!.frozen = true;
+          pushEv(ev, { kind: 'freeze', side: opp, slot: t });
+        }
+        break;
+      }
+      case 'grantAllyShield':
+        grantShieldToAllies(fx.value);
+        break;
+      case 'tacticalRefresh':
+        P.moveUsed = false;
+        healSlot(st, side, P.masterSlot, fx.value, ev);
+        pushEv(ev, { kind: 'buff', side, slot, text: '기동 재충전' });
+        break;
     }
+
+    // Secondary signature arrival rider effects
+    if (fx.burnEnemyFront) {
+      for (const s of [0, 1, 2]) {
+        if (OP.board[s]) {
+          OP.board[s]!.burn = Math.max(OP.board[s]!.burn, 2);
+          pushEv(ev, { kind: 'buff', side: opp, slot: s, text: '화상!' });
+        }
+      }
+    }
+    if (fx.bonusGrantShield) {
+      grantShieldToAllies(fx.bonusGrantShield);
+    }
+    if (fx.bonusSkeletonFromGrave && P.grave.length > 0) {
+      summonSkeletons(1, true);
+    }
+
     resolveDeaths(st, ev);
   }
 }
@@ -1215,6 +1499,12 @@ function doAttack(st: GameState, side: 0 | 1, from: number, to: number, ev: Game
     if (A && hasSkill(A, 'lifesteal') && res.dealt > 0) {
       healSlot(st, side, P.masterSlot, res.dealt, ev);
     }
+    if (isMaster && res.dealt > 0 && (P.equip?.onMasterHitLifesteal ?? 0) > 0) {
+      healSlot(st, side, P.masterSlot, P.equip!.onMasterHitLifesteal, ev);
+    }
+    if (!ranged && (OP.equip?.thornsReflect ?? 0) > 0) {
+      dealDamage(st, side, from, OP.equip!.thornsReflect, ev, { isSpellOrPierce: true });
+    }
     resolveDeaths(st, ev);
     return;
   }
@@ -1225,8 +1515,34 @@ function doAttack(st: GameState, side: 0 | 1, from: number, to: number, ev: Game
 
   const strike = elemDmg(atk, aEl, D.el);
   const res = dealDamage(st, opp, to, strike.dmg, ev, { superEff: strike.superEff, isCombat: true });
+  if (isMaster && res.dealt > 0) {
+    if ((P.equip?.onMasterHitLifesteal ?? 0) > 0) {
+      healSlot(st, side, P.masterSlot, P.equip!.onMasterHitLifesteal, ev);
+    }
+    if (D.hp > 0 && (P.equip?.onMasterHitBurn ?? 0) > 0) {
+      D.burn = Math.max(D.burn, P.equip!.onMasterHitBurn);
+    }
+    if (D.hp > 0 && P.equip?.onMasterHitFreeze) {
+      D.frozen = true;
+      pushEv(ev, { kind: 'freeze', side: opp, slot: to });
+    }
+    if (D.hp > 0 && (P.equip?.onMasterHitPoison ?? 0) > 0) {
+      D.poison = Math.max(D.poison, P.equip!.onMasterHitPoison);
+    }
+  }
   if (A && res.dealt > 0 && hasSkill(A, 'poison')) {
     D.poison = Math.max(D.poison, 3);
+  }
+  if (A && res.dealt > 0 && hasSkill(A, 'burn')) {
+    D.burn = Math.max(D.burn, 2);
+  }
+  if (A && hasSkill(D, 'frostbite')) {
+    A.frozen = true;
+    pushEv(ev, { kind: 'freeze', side, slot: from });
+  }
+  if (A && res.dealt > 0 && hasSkill(A, 'frostbite')) {
+    D.frozen = true;
+    pushEv(ev, { kind: 'freeze', side: opp, slot: to });
   }
   if (A && hasSkill(A, 'lifesteal') && res.dealt > 0) {
     healSlot(st, side, P.masterSlot, res.dealt, ev);
@@ -1246,6 +1562,9 @@ function doAttack(st: GameState, side: 0 | 1, from: number, to: number, ev: Game
     if (A && cRes.dealt > 0 && hasSkill(D, 'poison')) {
       A.poison = Math.max(A.poison, 3);
     }
+    if (A && cRes.dealt > 0 && hasSkill(D, 'burn')) {
+      A.burn = Math.max(A.burn, 2);
+    }
   }
 
   if (hasSkill(D, 'thorns')) {
@@ -1259,14 +1578,7 @@ function doMove(st: GameState, side: 0 | 1, from: number, to: number, ev: GameEv
   const P = st.p[side];
   if (P.moveUsed || from === to) return;
   P.moveUsed = true;
-
-  const tmp = P.board[from];
-  P.board[from] = P.board[to];
-  P.board[to] = tmp;
-
-  if (P.masterSlot === from) P.masterSlot = to;
-  else if (P.masterSlot === to) P.masterSlot = from;
-
+  swapBoardPair(P, from, to);
   pushEv(ev, { kind: 'move', side, from, to });
 }
 
@@ -1277,31 +1589,38 @@ function doMasterSkill(
   ev: GameEvent[] | null
 ) {
   const P = st.p[side];
-  const m = MASTERS[P.masterId];
-  if (P.skillUsed || P.mana < m.skillCost) return;
+  const cost = getEffectiveMasterSkillCost(P);
+  if (P.skillUsed || P.mana < cost) return;
   P.skillUsed = true;
-  P.mana -= m.skillCost;
+  P.mana -= cost;
+  const pwrBonus = P.equip?.skillPowerBonus ?? 0;
   pushEv(ev, { kind: 'masterSkill', side, masterId: P.masterId, target });
 
   if (P.masterId === 'kain' && target) {
     const opp: 0 | 1 = side === 0 ? 1 : 0;
     const dstEl = target.slot === st.p[opp].masterSlot ? 'neutral' : (st.p[opp].board[target.slot]?.el ?? 'neutral');
-    const d = elemDmg(2, 'fire', dstEl);
+    const d = elemDmg(2 + pwrBonus, 'fire', dstEl);
     dealDamage(st, opp, target.slot, d.dmg, ev, { superEff: d.superEff, isSpellOrPierce: true });
     resolveDeaths(st, ev);
   } else if (P.masterId === 'sera' && target) {
     if (target.slot === P.masterSlot) {
-      healSlot(st, side, P.masterSlot, 3, ev);
+      healSlot(st, side, P.masterSlot, 3 + pwrBonus, ev);
     } else if (P.board[target.slot]) {
       const c = P.board[target.slot]!;
-      c.hp += 2;
-      c.maxHp += 2;
+      const boost = 2 + pwrBonus;
+      c.hp += boost;
+      c.maxHp += boost;
       c.shield = true;
-      pushEv(ev, { kind: 'buff', side, slot: target.slot, text: '+2HP/보호막' });
+      pushEv(ev, { kind: 'buff', side, slot: target.slot, text: `+${boost}HP/보호막` });
     }
   } else if (P.masterId === 'nox' && target) {
     if (!isOccupied(P, target.slot)) {
       const tok = createCreature(st, 'tok_soul');
+      if (pwrBonus > 0) {
+        tok.atk += pwrBonus;
+        tok.hp += pwrBonus;
+        tok.maxHp += pwrBonus;
+      }
       P.board[target.slot] = tok;
       pushEv(ev, { kind: 'summon', side, slot: target.slot, cardId: 'tok_soul', sacrificed: [] });
     }
@@ -1351,15 +1670,10 @@ export function applyAction(st: GameState, action: Action, wantEvents = true): G
       doMove(st, side, action.from, action.to, ev);
       break;
     case 'redraw': {
-      if (!P.redrawUsed && action.handIdx >= 0 && action.handIdx < P.hand.length) {
+      if (!P.redrawUsed && P.deck.length > 0 && action.handIdx >= 0 && action.handIdx < P.hand.length) {
         P.redrawUsed = true;
         const [oldId] = P.hand.splice(action.handIdx, 1);
         P.deck.push(oldId);
-        if (P.deck.length === 1 && P.grave.length > 0) {
-          P.deck = P.deck.concat(P.grave);
-          P.grave = [];
-          shuffle(st, P.deck);
-        }
         const drawn = P.deck.shift();
         if (drawn) P.hand.splice(action.handIdx, 0, drawn);
         pushEv(ev, { kind: 'redraw', side, oldCardId: oldId });

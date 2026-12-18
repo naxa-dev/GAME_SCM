@@ -20,7 +20,10 @@ export type SkillId =
   | 'regen'
   | 'double'
   | 'thorns'
-  | 'rally';
+  | 'rally'
+  | 'burn'
+  | 'frostbite'
+  | 'growth';
 
 export type TargetKind = 'none' | 'enemyCreature' | 'enemyAny' | 'allyCreature' | 'allyAny';
 
@@ -42,9 +45,26 @@ export type ArtMotif =
   | 'master_kain' | 'master_sera' | 'master_nox';
 
 export interface SummonEffect {
-  kind: 'dmgEnemyRandom' | 'dmgEnemyMaster' | 'healMaster' | 'healAllies' | 'draw' | 'buffAllies' | 'freezeRandom' | 'gainMana' | 'summonToken';
+  kind:
+    | 'dmgEnemyRandom'
+    | 'dmgEnemyMaster'
+    | 'healMaster'
+    | 'healAllies'
+    | 'draw'
+    | 'buffAllies'
+    | 'freezeRandom'
+    | 'gainMana'
+    | 'summonToken'
+    | 'summonSkeleton'
+    | 'swapEnemyCol'
+    | 'swapEnemyRows'
+    | 'grantAllyShield'
+    | 'tacticalRefresh';
   value: number;
   value2?: number;
+  burnEnemyFront?: boolean;
+  bonusGrantShield?: number;
+  bonusSkeletonFromGrave?: boolean;
 }
 
 export interface SpellEffect {
@@ -145,6 +165,9 @@ export interface CreatureInstance {
   shield: boolean;
   revivedUsed: boolean;
   poison: number;
+  burn: number;
+  growthStacks: number;
+  ephemeral?: boolean;
   frozen: boolean;
   stunned: boolean;
   sick: boolean;
@@ -159,6 +182,32 @@ export interface TrapInstance {
 export interface ActiveLand {
   cardId: string;
   owner: 0 | 1;
+}
+
+export type EquipSlot = 'head' | 'armor' | 'weapon';
+
+export type EquipCustomRuneId = 'rune_hp' | 'rune_atk' | 'rune_mana' | 'rune_regen' | 'rune_vamp';
+
+export interface MasterEquipBonus {
+  bonusHp: number;
+  bonusAtk: number;
+  firstTurnMana: number;
+  skillCostDiscount: number;
+  skillPowerBonus: number;
+  masterWard: number; // absorbs first N damage to Master
+  armorDamageReduct: number; // reduces combat damage taken by Master (min 1)
+  thornsReflect: number; // reflects N damage when Master is attacked in melee
+  turnRegen: number; // heals Master +N HP at start of turn (up to 4 turns)
+  firstAllyDeathHeal: number;
+  firstSummonShield: boolean;
+  onMasterHitBurn: number;
+  onMasterHitFreeze: boolean;
+  onMasterHitPoison: number;
+  onMasterHitLifesteal: number;
+  // Visual equipment IDs for rendering on field/diorama
+  headId?: string;
+  armorId?: string;
+  weaponId?: string;
 }
 
 export interface PlayerState {
@@ -184,6 +233,11 @@ export interface PlayerState {
   redrawUsed: boolean;
   landShieldUsed: boolean;
   handSize: number;
+  equip?: MasterEquipBonus;
+  equipWardLeft?: number;
+  equipRegenTicks?: number;
+  equipDeathHealUsed?: boolean;
+  equipFirstSummonShieldUsed?: boolean;
 }
 
 export interface GameState {
@@ -196,6 +250,11 @@ export interface GameState {
   uid: number;
   land: ActiveLand | null;
   secondFirstMana: number;
+  terrain?: TerrainId;
+  isBossStage?: boolean;
+  bossPhase2Triggered?: boolean;
+  terrainWaterUsed?: [boolean, boolean];
+  terrainDarkTicks?: number;
 }
 
 export type Action =
@@ -231,7 +290,29 @@ export type GameEvent =
   | { kind: 'revive'; side: 0 | 1; slot: number; cardId: string }
   | { kind: 'death'; side: 0 | 1; slot: number; cardId: string }
   | { kind: 'collapse'; side: 0 | 1; amount: number }
+  | { kind: 'deckOut'; side: 0 | 1; amount: number }
+  | { kind: 'terrainFx'; terrain: TerrainId; text: string }
+  | { kind: 'bossPhase2'; bossName: string; text: string }
   | { kind: 'win'; winner: -1 | 0 | 1 };
+
+export type TerrainId = 'border' | 'forest' | 'fire' | 'water' | 'light' | 'dark' | 'constellation';
+
+export type Star3Rule =
+  | { kind: 'maxRounds'; turns: number; label: string }
+  | { kind: 'maxAllyDeaths'; count: number; label: string }
+  | { kind: 'noSpells'; label: string }
+  | { kind: 'useMasterSkill'; label: string }
+  | { kind: 'summonHighTier'; label: string };
+
+export interface BattleTelemetry {
+  roundsElapsed: number;
+  playerHp: number;
+  playerMaxHp: number;
+  playerSpellsCast: number;
+  playerAllyDeaths: number;
+  playerMasterSkillUsed: boolean;
+  playerHighTierSummoned: boolean;
+}
 
 export interface StageDef {
   id: string;
@@ -254,14 +335,59 @@ export interface StageDef {
   deck: string[];
 }
 
+export interface StoryEpisodeDef {
+  id: string;
+  epNo: number;
+  title: string;
+  subtitle: string;
+  bossName: string;
+  el: ElementType;
+  dialoguePreview: { speaker: string; line: string }[];
+  rewardPreview: string;
+}
+
+export interface StoryChapterDef {
+  id: string;
+  chapterNo: number;
+  roman: string;
+  title: string;
+  kicker: string;
+  status: 'coming_soon' | 'unlocked' | 'locked';
+  bannerElement: ElementType;
+  featuredMotif: ArtMotif;
+  synopsis: string;
+  loreParagraphs: string[];
+  episodes: StoryEpisodeDef[];
+}
+
 export interface SaveData {
   gold: number;
+  gems?: number;
+  freeTenPullAvailable?: boolean;
+  pityUrCount?: number;
+  craftPityCount?: number;
   collection: Record<string, number>;
+  discoveredCards?: string[];
+  lockedCards?: string[];
   decks: { name: string; masterId: MasterDef['id']; cards: string[] }[];
   activeDeckIdx: number;
   clearedStages: string[];
+  claimedMilestones?: string[];
+  masterEquip?: Record<MasterDef['id'], { head: string; armor: string; weapon: string }>;
+  unlockedEquip?: string[];
+  equipRunes?: Record<string, EquipCustomRuneId>;
+  missions?: { stats: Record<string, number>; claimed: string[] };
+  attendance?: { daysClaimed: number; lastClaimDate: string };
+  dailyAds?: { date: string; gems: number; freePull: number; doubleReward: number; revive: number };
+  saveChecksum?: string;
   wins: number;
   losses: number;
   soundOn: boolean;
   tutorialSeen: boolean;
+  onboardingSkipped?: boolean;
+  chosenStarterMaster?: MasterDef['id'];
+  stageStars?: Record<string, [boolean, boolean, boolean]>;
+  regionStarClaims?: string[];
+  stageRewardPity?: number;
+  seenVnScripts?: string[];
 }

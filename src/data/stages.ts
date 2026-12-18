@@ -1,7 +1,11 @@
 import type { ElementType, StageDef } from '../types';
 
+export const MIN_DECK_SIZE = 20;
+export const MAX_DECK_SIZE = 30;
 export const DECK_SIZE = 24;
 export const MAX_COPIES = 3;
+export const MAX_MYTHIC_PER_CARD = 1;
+export const MAX_UR_PER_CARD = 1;
 
 export const STARTER_DECK: string[] = [
   // 화염 + 성광 용기사단 밸런스 입문 덱 (24장)
