@@ -71,6 +71,7 @@ export interface SpellEffect {
   kind:
     | 'dmg'
     | 'freezeDmg'
+    | 'damageAndStun'
     | 'rowDmg'
     | 'colDmg'
     | 'allEnemyDmg'
@@ -255,6 +256,7 @@ export interface GameState {
   bossPhase2Triggered?: boolean;
   terrainWaterUsed?: [boolean, boolean];
   terrainDarkTicks?: number;
+  landDeathTicks?: number;
 }
 
 export type Action =
@@ -288,7 +290,7 @@ export type GameEvent =
   | { kind: 'freeze'; side: 0 | 1; slot: number }
   | { kind: 'buff'; side: 0 | 1; slot: number; text?: string }
   | { kind: 'revive'; side: 0 | 1; slot: number; cardId: string }
-  | { kind: 'death'; side: 0 | 1; slot: number; cardId: string }
+  | { kind: 'death'; side: 0 | 1; slot: number; cardId: string; ephemeral?: boolean }
   | { kind: 'collapse'; side: 0 | 1; amount: number }
   | { kind: 'deckOut'; side: 0 | 1; amount: number }
   | { kind: 'terrainFx'; terrain: TerrainId; text: string }

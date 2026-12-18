@@ -10,7 +10,7 @@
   overflow: hidden;
   background: var(--bg-deep);
 }
-.scm-dom-layer { position: absolute; inset: 0; z-index: 2; }
+.scm-dom-layer { position: absolute; inset: 0; }
 .pixel-vfx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 45; pointer-events: none; }
 
 /* ---------- Atmospheric Battlefield Scene ---------- */
@@ -54,12 +54,13 @@
   filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.95)) drop-shadow(0 3px 6px rgba(0, 0, 0, 0.85)) brightness(1.38) contrast(1.08);
 }
 
-/* Cells never form a stacking context, so stat tags always float cleanly above figures */
+/* Cells never form a stacking context or steal clicks from clipped diamond tiles */
 .iso-cell {
   position: absolute;
   width: calc(68 * var(--u));
   height: calc(34 * var(--u));
   margin: calc(-17 * var(--u)) 0 0 calc(-34 * var(--u));
+  pointer-events: none;
 }
 .iso-diamond {
   position: absolute;
@@ -863,6 +864,7 @@
   right: 12px;
   bottom: 168px;
   width: min(410px, 44%);
+  max-width: calc(100vw - 16px);
   z-index: 42;
   display: flex;
   align-items: center;
@@ -874,8 +876,11 @@
   -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--rar, var(--border-gold));
   box-shadow: var(--glass-hi), var(--shadow-md);
+  pointer-events: none;
   animation: dockSlideIn 0.14s ease-out;
 }
+.hand-tooltip-dock .htd-btns,
+.hand-tooltip-dock button { pointer-events: auto; }
 @keyframes dockSlideIn {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: none; }
@@ -890,6 +895,9 @@
 .unit-dock .btn { min-width: 48px; }
 .dock-skill { display: inline-flex; align-items: center; gap: 3px; margin-right: 6px; color: var(--gold-hi); font-weight: 700; }
 .log-shade { position: absolute; inset: 0; z-index: 64; background: rgba(0, 0, 0, 0.25); }
+.scm-battle .battle-log-drawer { z-index: 70; }
+.scm-dom-layer:has(.battle-log-drawer) ~ .float-layer,
+.scm-dom-layer:has(.modal-backdrop) ~ .float-layer { display: none; }
 
 /* ---------- Desktop Layout Refinements ---------- */
 .mode-desktop .hud-center { max-width: calc(100% - 2 * clamp(275px, 27vw, 370px)); }
@@ -1134,29 +1142,43 @@
 .mode-mobile-landscape .hud-bar b { font-size: 11px; }
 .mode-mobile-landscape .hud-row { font-size: 11.5px; gap: 6px; }
 .mode-mobile-landscape .hud-gems i { width: 10px; height: 10px; }
-.mode-mobile-landscape .hud-center { top: 6px; gap: 4px; }
+.mode-mobile-landscape .hud-traps { margin-top: 2px; gap: 3px; }
+.mode-mobile-landscape .peek-trap-card { min-height: 18px; padding: 1px 6px; font-size: 10px; }
+.mode-mobile-landscape .hud-center { top: 6px; gap: 3px; }
 .mode-mobile-landscape .hud-sys { padding: 2px 5px; gap: 4px; }
 .mode-mobile-landscape .vs-turn { padding: 2px 8px; font-size: 12px; }
 .mode-mobile-landscape .sys-mini { height: 24px; min-width: 26px; padding: 0 6px; font-size: 11.5px; }
-.mode-mobile-landscape .scm-yellow-msg { font-size: 12px; padding: 3px 10px; }
-.mode-mobile-landscape .scm-hand { right: 98px; bottom: 9px; gap: 5px; }
-.mode-mobile-landscape .peek-card { --tw: 76px; flex-basis: 76px; }
-.mode-mobile-landscape .peek-card .tcg { --tw: 76px; }
-.mode-mobile-landscape .peek-card .tcg-stats { padding: 0; gap: 2px; font-size: 10px; }
+.mode-mobile-landscape .scm-yellow-msg { font-size: 11.5px; padding: 3px 10px; }
+.mode-mobile-landscape .scm-prompt-extras { gap: 4px; }
+.mode-mobile-landscape .scm-land-chip,
+.mode-mobile-landscape .scm-tribe-chip { font-size: 10.5px; padding: 1.5px 7px; }
+.mode-mobile-landscape .scm-hand { left: 10px; right: 94px; bottom: 8px; gap: 4px; }
+.mode-mobile-landscape .peek-card { --tw: 66px; flex-basis: 66px; }
+.mode-mobile-landscape .peek-card .tcg { --tw: 66px; }
+.mode-mobile-landscape .scm-hand[data-count='7'] .peek-card,
+.mode-mobile-landscape .scm-hand[data-count='8'] .peek-card { --tw: 60px; flex-basis: 60px; }
+.mode-mobile-landscape .scm-hand[data-count='7'] .peek-card .tcg,
+.mode-mobile-landscape .scm-hand[data-count='8'] .peek-card .tcg { --tw: 60px; }
+.mode-mobile-landscape .peek-card .tcg-stats { padding: 0; gap: 2px; font-size: 9.5px; }
 .mode-mobile-landscape .peek-card .tcg-stats .st-atk,
 .mode-mobile-landscape .peek-card .tcg-stats .st-hp { padding: 1.5px 3px; gap: 1.5px; border-radius: 4px; }
-.mode-mobile-landscape .peek-card .tcg-stats svg.px-ic { width: 8.5px; height: 8.5px; }
-.mode-mobile-landscape .peek-card.selected { transform: translateY(-12px) scale(1.08) !important; }
+.mode-mobile-landscape .peek-card .tcg-stats svg.px-ic { width: 8px; height: 8px; }
+.mode-mobile-landscape .peek-card.selected { transform: translateY(-10px) scale(1.06) !important; }
 .mode-mobile-landscape .hand-tooltip-dock {
   left: 8px;
   right: auto;
-  top: 74px;
+  top: 76px;
   bottom: auto;
-  width: 218px;
+  width: 214px;
+  max-height: calc(100dvh - 188px);
+  overflow-y: auto;
   flex-direction: column;
   align-items: stretch;
   padding: 7px 9px;
   gap: 6px;
+}
+.scm-battle.mode-mobile-landscape:has(.hud-traps) .hand-tooltip-dock {
+  top: 96px;
 }
 .mode-mobile-landscape .hand-tooltip-dock .htd-btns {
   flex-direction: row;
@@ -1180,7 +1202,7 @@
 /* ---------- Smartphone Portrait (390x844) — Zero-Overlap Symmetric Layout! ---------- */
 .scm-battle.mode-portrait {
   --hand: 72px;
-  --strip: calc(var(--hand) * 1.44 + 28px);
+  --strip: calc(var(--hand) * 1.44 + 28px + env(safe-area-inset-bottom));
 }
 .mode-portrait .hud {
   top: 8px;
@@ -1593,4 +1615,49 @@
 .rlb-card-btn.dimmed {
   opacity: 0.42;
   transform: scale(0.94);
+}
+
+/* ---------- Mobile Landscape Compact Cut-in & 3-Pick-1 Modal ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  .scm-battle .boss-phase2-cutin {
+    top: 26%;
+    padding: 8px 14px;
+    gap: 2px;
+  }
+  .scm-battle .bp2-name { font-size: 19px; }
+  .scm-battle .bp2-desc { font-size: 11.5px; }
+  .scm-battle .result-panel.has-loot {
+    width: min(640px, calc(100vw - 24px));
+    max-height: 92dvh;
+    padding: 10px 14px;
+  }
+  .scm-battle .result-panel.has-loot .result-scene {
+    height: 64px;
+  }
+  .scm-battle .result-panel.has-loot .result-scene .field-unit {
+    --u: 1.35px;
+    bottom: -10px;
+  }
+  .scm-battle .result-panel.has-loot .result-stars-row {
+    margin: 2px 0 4px;
+    gap: 5px;
+  }
+  .scm-battle .result-panel.has-loot .rs-star-item {
+    padding: 4px 6px;
+    flex-direction: row;
+    justify-content: center;
+    gap: 4px;
+  }
+  .scm-battle .result-panel.has-loot .result-loot-box {
+    padding: 6px 8px;
+    gap: 4px;
+    margin: 2px 0 6px;
+  }
+  .scm-battle .result-panel.has-loot .rlb-cards {
+    padding-top: 8px;
+    gap: 8px;
+  }
+  .scm-battle .result-panel.has-loot .rlb-card-btn .tcg {
+    --tw: 64px;
+  }
 }

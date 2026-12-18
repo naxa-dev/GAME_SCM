@@ -106,7 +106,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'f_mage', name: '화염 술사', el: 'fire', type: 'creature', cost: 3, rarity: 'R', tier: 1, tribe: 'arcane',
-    atk: 2, hp: 3, skills: ['ranged', 'burn'], motif: 'mage',
+    atk: 2, hp: 4, skills: ['ranged', 'burn'], motif: 'mage',
     desc: '원거리·화상: 뒷열에서 반격 없이 적 생물을 불태웁니다.',
     flavor: '앞열 뒤에 숨어 적의 진형을 무너뜨린다.',
   },
@@ -157,8 +157,8 @@ export const CARD_LIST: CardDef[] = [
   {
     id: 'f_land', name: '작열의 화산', el: 'fire', type: 'land', cost: 2, rarity: 'R',
     motif: 'land_volcano',
-    landFx: { element: 'fire', allyAtkBonus: 2, endTurnEnemyFrontDmg: 1 },
-    desc: '랜드: 모든 화염 생물 ATK +2. 내 턴 종료 시 적 앞열 전원 1 피해.',
+    landFx: { element: 'fire', allyAtkBonus: 2, allyHpBonus: 1, endTurnEnemyFrontDmg: 1 },
+    desc: '랜드: 내 화염 생물 +2/+1 · 턴 종료 시 적 앞열 비화염 1 피해.',
     flavor: '용암이 끓어오르는 화산 지대. 불꽃이 춤춘다.',
   },
 
@@ -177,7 +177,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'w_siren', name: '서리 세이렌', el: 'water', type: 'creature', cost: 3, rarity: 'R', tier: 1, tribe: 'arcane',
-    atk: 2, hp: 3, skills: ['ranged'], motif: 'siren',
+    atk: 2, hp: 4, skills: ['ranged'], motif: 'siren',
     onSummon: { kind: 'freezeRandom', value: 1 },
     desc: '소환 시 무작위 적 생물 1체를 빙결. 원거리.',
     flavor: '얼어붙은 노랫소리가 적의 발을 묶는다.',
@@ -249,7 +249,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'g_archer', name: '엘프 숲사수', el: 'forest', type: 'creature', cost: 3, rarity: 'R', tier: 1, tribe: 'arcane',
-    atk: 2, hp: 3, skills: ['ranged', 'poison'], motif: 'archer',
+    atk: 2, hp: 4, skills: ['ranged', 'poison'], motif: 'archer',
     desc: '원거리·맹독: 안전하게 뒷열에서 독화살을 쏩니다.',
     flavor: '나뭇잎 사이에서 소리 없이 화살이 날아든다.',
   },
@@ -281,9 +281,9 @@ export const CARD_LIST: CardDef[] = [
     flavor: '생명력이 넘쳐흐르며 근육과 껍질이 단단해진다.',
   },
   {
-    id: 'g_quake', name: '대지 균열', el: 'forest', type: 'spell', cost: 4, rarity: 'R',
-    motif: 'vines', spellFx: { kind: 'colDmg', tgt: 'enemyCreature', value: 4 },
-    desc: '적 생물 1체와 같은 세로줄 전체(마스터 포함)에 4 피해.',
+    id: 'g_quake', name: '대지 균열', el: 'forest', type: 'spell', cost: 3, rarity: 'R',
+    motif: 'vines', spellFx: { kind: 'damageAndStun', tgt: 'enemyAny', value: 3 },
+    desc: '적 하나에게 3 피해를 주고, 생물이면 기절시킵니다.',
     flavor: '앞열과 뒷열을 한꺼번에 갈라버리는 지진.',
   },
   {
@@ -336,7 +336,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'l_valkyrie', name: '전장의 발키리', el: 'light', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'knight',
-    atk: 4, hp: 5, skills: ['double', 'chivalry'], motif: 'valkyrie',
+    atk: 4, hp: 6, skills: ['double', 'chivalry'], motif: 'valkyrie',
     onSummon: { kind: 'healAllies', value: 2 },
     desc: '제물1(Lv.2) · 강림: 아군 전체 HP 2 회복. 연타·기사도.',
     flavor: '성스러운 쌍검이 어둠을 두 번 가른다.',
@@ -368,8 +368,8 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'l_trap_revive', name: '기적의 환생', el: 'light', type: 'trap', cost: 2, rarity: 'R',
-    motif: 'trap_revive', trapFx: { trigger: 'onAllyDeath', kind: 'reviveAlly', value: 3 },
-    desc: '함정(아군 파괴 시): 파괴된 아군 생물을 체력 3으로 즉시 부활!',
+    motif: 'trap_revive', trapFx: { trigger: 'onAllyDeath', kind: 'reviveAlly', value: 4 },
+    desc: '함정(아군 파괴 시): 파괴된 아군 생물을 체력 4로 즉시 부활!',
     flavor: '아직 쓰러질 때가 아니다. 빛이 너를 부른다.',
   },
   {
@@ -394,23 +394,23 @@ export const CARD_LIST: CardDef[] = [
     flavor: '부서진 뼈가 다시 맞물리며 일어선다.',
   },
   {
-    id: 'd_assassin', name: '그림자 암살자', el: 'dark', type: 'creature', cost: 3, rarity: 'R', tier: 1, tribe: 'arcane',
+    id: 'd_assassin', name: '그림자 암살자', el: 'dark', type: 'creature', cost: 2, rarity: 'R', tier: 1, tribe: 'arcane',
     atk: 3, hp: 2, skills: ['swift', 'poison'], motif: 'assassin',
     desc: '속공·맹독: 기습 공격으로 적의 핵심 탱커에 독을 심습니다.',
     flavor: '비명을 지르기 전에 이미 칼날은 지나갔다.',
   },
   {
     id: 'd_vampire', name: '진홍의 뱀파이어', el: 'dark', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'undead',
-    atk: 5, hp: 5, skills: ['lifesteal', 'flying'], motif: 'vampire',
+    atk: 4, hp: 4, skills: ['lifesteal', 'flying'], motif: 'vampire',
     onSummon: { kind: 'summonSkeleton', value: 1 },
     desc: '제물1(Lv.2) · 강림: 내 빈 칸에 불사의 해골병 1체 소생. 비행·흡혈.',
     flavor: '붉은 달 아래 밤의 귀족이 해골 시종을 일으켜 세운다.',
   },
   {
     id: 'd_reaper', name: '영혼 수확자', el: 'dark', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'undead',
-    atk: 6, hp: 4, skills: ['pierce', 'revive'], motif: 'reaper',
-    onSummon: { kind: 'dmgEnemyRandom', value: 3, bonusSkeletonFromGrave: true },
-    desc: '제물1(Lv.2) · 강림: 무작위 적 1체에게 3 피해 & 묘지 해골병 소생. 관통·부활.',
+    atk: 5, hp: 4, skills: ['pierce', 'revive'], motif: 'reaper',
+    onSummon: { kind: 'dmgEnemyRandom', value: 2, bonusSkeletonFromGrave: true },
+    desc: '제물1(Lv.2) · 강림: 무작위 적 1체에게 2 피해 & 묘지 해골병 소생. 관통·부활.',
     flavor: '낫이 스치는 곳마다 영혼이 거두어지고 백골이 다시 일어선다.',
   },
   {
@@ -422,8 +422,8 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'd_drain', name: '영혼 흡수', el: 'dark', type: 'spell', cost: 2, rarity: 'N',
-    motif: 'shadowbolt', spellFx: { kind: 'stealLife', tgt: 'enemyAny', value: 3 },
-    desc: '적에게 어둠 피해 3을 주고, 내 마스터 체력을 2 회복합니다.',
+    motif: 'shadowbolt', spellFx: { kind: 'stealLife', tgt: 'enemyAny', value: 2 },
+    desc: '적에게 어둠 피해 2를 주고, 내 마스터 체력을 2 회복합니다.',
     flavor: '적의 생명을 빼앗아 나의 힘으로 삼는다.',
   },
   {
@@ -447,8 +447,8 @@ export const CARD_LIST: CardDef[] = [
   {
     id: 'd_land', name: '망자의 묘지', el: 'dark', type: 'land', cost: 2, rarity: 'R',
     motif: 'land_graveyard',
-    landFx: { element: 'dark', allyAtkBonus: 2, onDeathManaAndBurn: true },
-    desc: '랜드: 어둠 생물 ATK +2. 생물이 파괴될 때마다 소유자 마나 +1 & 적 마스터 1 피해.',
+    landFx: { element: 'dark', allyAtkBonus: 1, onDeathManaAndBurn: true },
+    desc: '랜드: 내 어둠 생물 ATK +1 · 내 생물 사망 시 소울+1 및 적 마스터 1 피해.',
     flavor: '죽음조차 에너지가 되는 금단의 묘지.',
   },
 
@@ -468,7 +468,7 @@ export const CARD_LIST: CardDef[] = [
     flavor: '수백 번의 진형 싸움에서 살아남은 노장의 호령.',
   },
   {
-    id: 'n_scroll', name: '고대의 두루마리', el: 'neutral', type: 'spell', cost: 2, rarity: 'N',
+    id: 'n_scroll', name: '고대의 두루마리', el: 'neutral', type: 'spell', cost: 1, rarity: 'N',
     motif: 'scroll', spellFx: { kind: 'draw', tgt: 'none', value: 2 },
     desc: '덱에서 카드 2장을 뽑습니다.',
     flavor: '지식은 전장에서 가장 날카로운 무기다.',

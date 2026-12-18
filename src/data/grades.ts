@@ -35,9 +35,16 @@ const CHEAPER_FLAT = [0, 1, 1, 2, 2];
 function retell(desc: string, from: number, to: number): string {
   if (from === to) return desc;
   const after = new RegExp(`${from}( 피해| 회복)`);
-  const before = new RegExp(`(피해 |체력을 |체력 |HP |\\+|-)${from}(을|를)?`);
+  const before = new RegExp(`(피해 |체력을 |체력 |HP |\\+|-)${from}(으로|로|을|를)?`);
   if (after.test(desc)) return desc.replace(after, `${to}$1`);
-  return desc.replace(before, (_m, word: string, particle?: string) => `${word}${to}${particle ? (/[2459]$/.test(String(to)) ? '를' : '을') : ''}`);
+  return desc.replace(before, (_m, word: string, particle?: string) => {
+    if (!particle) return `${word}${to}`;
+    const numStr = String(to);
+    if (particle === '으로' || particle === '로') {
+      return `${word}${numStr}${/[036]$/.test(numStr) ? '으로' : '로'}`;
+    }
+    return `${word}${numStr}${/[2459]$/.test(numStr) ? '를' : '을'}`;
+  });
 }
 
 /** "+2/+3", "공격력 +2, 체력 +2", "ATK +2", "HP +2": rewrites an attack and health bonus. */
@@ -82,8 +89,15 @@ export function gradeCard(base: CardDef, grade: Grade): CardDef {
   const flat =
     (base.spellFx && ['destroy', 'draw', 'reviveFromGrave'].includes(base.spellFx.kind)) ||
     (base.trapFx && base.trapFx.value === undefined);
-  c.cost = Math.max(0, base.cost - (flat ? CHEAPER_FLAT : CHEAPER)[g]);
-  if (flat) return c;
+  c.cost = Math.max(1, base.cost - (flat ? CHEAPER_FLAT : CHEAPER)[g]);
+  if (flat) {
+    if (base.spellFx?.kind === 'draw' && c.cost === base.cost && grade >= 4) {
+      const nextDraw = (base.spellFx.value ?? 2) + 1;
+      c.spellFx = { ...base.spellFx, value: nextDraw };
+      c.desc = base.desc.replace(`${base.spellFx.value ?? 2}장`, `${nextDraw}장`);
+    }
+    return c;
+  }
   if (base.spellFx) {
     const fx = { ...base.spellFx };
     if (fx.kind === 'buff') {

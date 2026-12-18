@@ -1,12 +1,15 @@
 import { getCard } from '../data/cards';
 import {
   applyAction,
+  canSlotAttack,
   cloneState,
   getActiveTribes,
+  getAttackTargets,
   getEffectiveAtk,
   hasSkill,
   isProtected,
   legalActions,
+  predictAttack,
 } from '../engine/gameEngine';
 import type { Action, GameState } from '../types';
 
@@ -34,6 +37,9 @@ function creatureScore(st: GameState, side: 0 | 1, slot: number): number {
   if (c.poison > 0) v -= c.poison * 0.9;
   if (c.burn > 0) v -= c.burn * 1.25;
   if (c.frozen || c.stunned) v -= 2.2;
+  if (c.atkLeft > 0 && !c.sick && !c.frozen && !c.stunned && (slot < 3 || hasSkill(c, 'ranged') || hasSkill(c, 'flying'))) {
+    v += 1.8;
+  }
 
   // Positional value: front-row melee good, wounded unit in front risky, protecting master great
   const P = st.p[side];
@@ -82,7 +88,8 @@ export function evaluateState(st: GameState, side: 0 | 1): number {
   score += getActiveTribes(st, side).length * 2.4;
   score -= getActiveTribes(st, opp).length * 2.1;
 
-  // Traps & Hand & Land value
+  // Traps & Master Ward & Hand & Land value
+  score += (P.equipWardLeft ?? 0) * 0.85 - (OP.equipWardLeft ?? 0) * 0.85;
   score += P.traps.length * 3.6 - OP.traps.length * 2.2;
   score += (P.hand.length - OP.hand.length) * 1.1;
 
@@ -101,6 +108,24 @@ export function evaluateState(st: GameState, side: 0 | 1): number {
   return score;
 }
 
+function maskHiddenForAi(st: GameState, side: 0 | 1, rng: () => number): GameState {
+  const opp: 0 | 1 = side === 0 ? 1 : 0;
+  const masked = cloneState(st);
+  // Fair play: hide opponent face-down trap cardIds and shuffle unseen deck order
+  for (const t of masked.p[opp].traps) {
+    t.cardId = 'tok_soul';
+  }
+  for (const s of [0, 1] as const) {
+    const deck = masked.p[s].deck;
+    for (let i = deck.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      [deck[i], deck[j]] = [deck[j], deck[i]];
+    }
+  }
+  masked.rng = ((Math.floor(rng() * 0x7fffffff) + 1) >>> 0) || 1;
+  return masked;
+}
+
 export function chooseAiAction(
   st: GameState,
   difficulty: 'easy' | 'normal' | 'hard',
@@ -108,28 +133,34 @@ export function chooseAiAction(
 ): Action {
   const side = st.cur;
   const opp: 0 | 1 = side === 0 ? 1 : 0;
-  const isAwakenedBoss = side === 1 && Boolean(st.isBossStage && st.bossPhase2Triggered);
-  const actions = legalActions(st, difficulty !== 'easy');
+  const aiView = maskHiddenForAi(st, side, rng);
+  const isAwakenedBoss = side === 1 && Boolean(aiView.isBossStage && aiView.bossPhase2Triggered);
+  const actions = legalActions(aiView, difficulty !== 'easy');
   if (actions.length <= 1) return { type: 'endTurn' };
 
-  // Easy: mostly plays creatures/attacks/traps with light randomness (disabled when Boss Phase 2 awakens!)
+  // Easy: mostly plays creatures/attacks/traps with light randomness, avoiding instant suicide losses
   if (difficulty === 'easy' && !isAwakenedBoss) {
     const nonEnd = actions.filter(a => a.type !== 'endTurn');
     if (nonEnd.length === 0) return { type: 'endTurn' };
-    // Still prefer immediate lethal
     for (const a of nonEnd) {
-      const sim = cloneState(st);
+      const sim = cloneState(aiView);
       applyAction(sim, a, false);
       if (sim.winner === side) return a;
     }
     if (rng() < 0.32) {
-      return nonEnd[Math.floor(rng() * nonEnd.length)];
+      const safe = nonEnd.filter(a => {
+        const sim = cloneState(aiView);
+        applyAction(sim, a, false);
+        return sim.winner !== opp;
+      });
+      const pool = safe.length > 0 ? safe : nonEnd;
+      return pool[Math.floor(rng() * pool.length)];
     }
   }
 
-  // Score every legal action
+  // Score every legal action on hidden-masked AI view
   const scored: { action: Action; score: number }[] = [];
-  const baseEndSim = cloneState(st);
+  const baseEndSim = cloneState(aiView);
   applyAction(baseEndSim, { type: 'endTurn' }, false);
   const endScore = evaluateState(baseEndSim, side);
 
@@ -138,7 +169,7 @@ export function chooseAiAction(
       scored.push({ action, score: endScore });
       continue;
     }
-    const sim = cloneState(st);
+    const sim = cloneState(aiView);
     applyAction(sim, action, false);
     if (sim.winner === side) return action; // Immediate lethal!
 
@@ -147,42 +178,69 @@ export function chooseAiAction(
     // Slight encouragement to use mana / advance board rather than stalling
     if (action.type === 'playCreature') {
       sc += 0.4;
+      // Avoid sacrificing an ally that can favorably attack first this turn
+      if (action.sacrifices?.length) {
+        for (const sacSlot of action.sacrifices) {
+          const sac = aiView.p[side].board[sacSlot];
+          if (sac && canSlotAttack(aiView, side, sacSlot)) {
+            const hasSafeStrike = getAttackTargets(aiView, side, sacSlot).some(t => {
+              const p = predictAttack(aiView, side, sacSlot, t);
+              return t === aiView.p[opp].masterSlot ? p.counter < sac.hp : p.dmg > 0 && p.counter < sac.hp;
+            });
+            if (hasSafeStrike) sc -= getEffectiveAtk(aiView, side, sacSlot) * 4.0 + 4.0;
+          }
+        }
+      }
       if (isAwakenedBoss) {
-        const card = getCard(st.p[side].hand[action.handIdx]);
+        const card = getCard(aiView.p[side].hand[action.handIdx]);
         if ((card.tier ?? 1) >= 2) sc += card.tier === 3 ? 3.4 : 1.8;
       }
     }
     if (action.type === 'setTrap') sc += 0.3;
     if (action.type === 'move') sc -= 0.15; // Only swap if it genuinely improves position!
 
-    // Boss Phase 2 Awakened Aggression: prioritize Master Skill, direct Enemy Master strikes & aces
+    // Boss Phase 2 Awakened Aggression: prioritize Master Skill (when impactful), direct Enemy Master strikes & aces
     if (isAwakenedBoss) {
-      if (action.type === 'masterSkill') sc += 3.2;
-      if (action.type === 'attack' && action.to === st.p[opp].masterSlot) sc += 2.8;
+      if (action.type === 'masterSkill') {
+        if (aiView.p[side].masterId === 'sera') {
+          const tgt = action.target;
+          const healsMaster = Boolean(tgt && tgt.slot === aiView.p[side].masterSlot && aiView.p[side].hp < aiView.p[side].maxHp);
+          const targetUnit = tgt && tgt.slot !== aiView.p[side].masterSlot ? aiView.p[side].board[tgt.slot] : null;
+          const buffsUnit = Boolean(targetUnit && (!targetUnit.shield || targetUnit.hp < targetUnit.maxHp));
+          sc += healsMaster || buffsUnit ? 3.2 : -0.6;
+        } else {
+          sc += 3.2;
+        }
+      }
+      if (action.type === 'attack' && action.to === aiView.p[opp].masterSlot) sc += 2.8;
       if (
         action.type === 'playSpell' &&
         action.target &&
         action.target.side === opp &&
-        action.target.slot === st.p[opp].masterSlot
+        action.target.slot === aiView.p[opp].masterSlot
       ) {
         sc += 2.2;
       }
     }
 
-    // For Hard AI: 1-step follow-up lookahead on promising actions
+    // For Hard AI: prioritize combat/spell/skill follow-ups + top summons so lethal combos never get truncated
     if (difficulty === 'hard' && sim.cur === side && sim.winner === null) {
-      const follow = legalActions(sim, false);
+      const allFollow = legalActions(sim, false);
+      const combatAndSpells = allFollow.filter(
+        fa => fa.type === 'attack' || fa.type === 'masterSkill' || fa.type === 'playSpell'
+      );
+      const otherFollow = allFollow.filter(
+        fa => fa.type !== 'endTurn' && fa.type !== 'attack' && fa.type !== 'masterSkill' && fa.type !== 'playSpell'
+      );
+      const follow = [...combatAndSpells, ...otherFollow.slice(0, 12)].slice(0, 26);
       let bestFollow = sc;
-      // Check up to 14 follow-up actions for speed
-      for (let i = 0; i < follow.length && i < 14; i++) {
-        const fa = follow[i];
-        if (fa.type === 'endTurn') continue;
+      for (const fa of follow) {
         const sim2 = cloneState(sim);
         applyAction(sim2, fa, false);
         const sc2 = evaluateState(sim2, side);
         if (sc2 > bestFollow) bestFollow = sc2;
       }
-      sc = sc * 0.45 + bestFollow * 0.55;
+      sc = sc * 0.20 + bestFollow * 0.80;
     }
 
     scored.push({ action, score: sc + (difficulty === 'normal' ? (rng() - 0.5) * 0.8 : 0) });

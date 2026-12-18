@@ -180,11 +180,32 @@ export function weekDateKey(d: Date = new Date()): string {
   return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
 }
 
-/** Returns remaining daily rewarded-ad uses for a given AdMob placement on the current date. */
-export function getRemainingDailyAdCount(save: SaveData, placement: RewardedAdPlacement): number {
+/** Resets daily ad counters only when the calendar date advances forward (clock-rollback safe). */
+export function ensureFreshDailyAds(
+  save: SaveData,
+  now: Date = new Date()
+): NonNullable<SaveData['dailyAds']> {
+  const today = todayDateKey(now);
+  const cur = save.dailyAds;
+  if (!cur || !cur.date || today > cur.date) {
+    const fresh = { date: today, gems: 0, freePull: 0, doubleReward: 0, revive: 0 };
+    save.dailyAds = fresh;
+    return fresh;
+  }
+  return cur;
+}
+
+/** Returns remaining daily rewarded-ad uses for a given AdMob placement (0 on clock rollback). */
+export function getRemainingDailyAdCount(
+  save: SaveData,
+  placement: RewardedAdPlacement,
+  now: Date = new Date()
+): number {
   const max = DAILY_AD_LIMITS[placement].maxPerDay;
+  const today = todayDateKey(now);
   const ads = save.dailyAds;
-  if (!ads || ads.date !== todayDateKey()) return max;
+  if (!ads || !ads.date || today > ads.date) return max;
+  if (today < ads.date) return 0;
   const used = ads[placement] ?? 0;
   return Math.max(0, max - used);
 }

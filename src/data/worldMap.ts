@@ -142,7 +142,7 @@ const BASE_ELEMENT_DECKS: Record<ElementType, string[]> = {
     'l_wisp', 'l_wisp', 'l_wisp', 'l_cleric', 'l_cleric', 'l_griffin', 'l_griffin', 'n_merc', 'n_merc',
     'l_paladin', 'l_paladin', 'l_valkyrie', 'l_valkyrie', 'l_seraph',
     'l_ray', 'l_ray', 'l_bless', 'l_bless',
-    'l_trap_mirror', 'l_trap_mirror', 'l_trap_revive', 'l_land', 'l_land', 'n_elixir',
+    'l_trap_mirror', 'l_trap_mirror', 'l_trap_revive', 'l_land', 'n_scroll', 'n_elixir',
   ],
   dark: [
     'd_bat', 'd_bat', 'd_skeleton', 'd_skeleton', 'd_skeleton', 'd_assassin', 'd_assassin', 'n_merc',
@@ -177,12 +177,15 @@ function scaleEnemyDeck(template: string[], band: 1 | 2 | 3 | 4): string[] {
 }
 
 const STAR3_ROTATION: Star3Rule[] = [
-  { kind: 'maxRounds', turns: 12, label: '12턴 이내 승리' },
+  { kind: 'maxRounds', turns: 12, label: '12라운드 이내 승리' },
   { kind: 'maxAllyDeaths', count: 3, label: '아군 생물 파괴 3체 이하 승리' },
   { kind: 'useMasterSkill', label: '마스터 권능 스킬 1회 이상 사용 승리' },
-  { kind: 'noSpells', label: '마법 주문 카드 사용 없이 승리' },
+  { kind: 'noSpells', label: '마법 주문 1회 이하 사용 승리' },
   { kind: 'summonHighTier', label: '제물 강림(Lv.2 이상) 소환 승리' },
 ];
+
+const ELEMENTAL_REWARD_GOLD = [35, 39, 43, 47, 55, 55, 59, 63, 67, 76, 76, 81, 86, 92, 130] as const;
+const ELEMENTAL_FIRST_GOLD = [60, 68, 76, 84, 110, 110, 118, 126, 134, 160, 160, 170, 180, 190, 260] as const;
 
 function build15StagesForElementRegion(cfg: {
   regionId: string;
@@ -197,6 +200,7 @@ function build15StagesForElementRegion(cfg: {
   boss15: {
     name: string;
     sprite: string;
+    hp: number;
     archetype: string;
     quote: string;
     rewardCardId: string;
@@ -210,7 +214,7 @@ function build15StagesForElementRegion(cfg: {
     const isBoss = no === 15;
     const isElite = no === 5 || no === 10;
     const nodeKind: WorldStageDef['nodeKind'] = isBoss ? 'boss' : isElite ? 'elite' : 'normal';
-    const band: 1 | 2 | 3 | 4 = isBoss ? 4 : no >= 11 ? 3 : no >= 6 ? 2 : 1;
+    const band: 1 | 2 | 3 | 4 = no >= 11 ? 3 : no >= 6 ? 2 : 1;
     const id = `${cfg.prefix}_${no}`;
 
     let name = '';
@@ -234,7 +238,7 @@ function build15StagesForElementRegion(cfg: {
       sprite = cfg.elite10.sprite;
       archetype = cfg.elite10.archetype;
       quote = cfg.elite10.quote;
-      if (cfg.elite10.useTwinsDeck) deck = scaleEnemyDeck(TWINS_HYBRID_DECK, 3);
+      if (cfg.elite10.useTwinsDeck) deck = scaleEnemyDeck(TWINS_HYBRID_DECK, band);
     } else {
       const vg = cfg.vanguardNames[(no - 1) % cfg.vanguardNames.length];
       name = vg.name;
@@ -243,13 +247,23 @@ function build15StagesForElementRegion(cfg: {
       quote = vg.quote;
     }
 
-    const hp = isBoss ? 36 : no === 10 ? 32 : no === 5 ? 29 : 24 + Math.floor(no * 0.65);
-    const difficulty: StageDef['difficulty'] = isBoss || no >= 10 ? 'hard' : no >= 5 ? 'normal' : 'easy';
-    const manaBonus = isBoss || no === 10 ? 1 : 0;
-    const rewardGold = isBoss ? 260 : isElite ? 160 : 85 + no * 6;
-    const firstClearGold = isBoss ? 420 : isElite ? 220 : 95 + no * 8;
+    const hp = isBoss
+      ? cfg.boss15.hp
+      : no === 10
+        ? 30
+        : no === 5
+          ? 26
+          : no >= 11
+            ? 25 + Math.floor(no / 2)
+            : no >= 6
+              ? 20 + no
+              : 21 + no;
+    const difficulty: StageDef['difficulty'] = isBoss || no >= 11 ? 'hard' : no >= 5 ? 'normal' : 'easy';
+    const manaBonus = isBoss ? 1 : 0;
+    const rewardGold = ELEMENTAL_REWARD_GOLD[no - 1];
+    const firstClearGold = ELEMENTAL_FIRST_GOLD[no - 1];
     const star3Rule = isBoss
-      ? { kind: 'maxRounds', turns: 15, label: '15턴 이내 보스 정화 승리' } as const
+      ? { kind: 'maxRounds', turns: 15, label: '15라운드 이내 보스 정화 승리' } as const
       : STAR3_ROTATION[(no - 1) % STAR3_ROTATION.length];
 
     const preVnId = no === 1 || no === 5 || no === 10 || no === 15 ? `${id}_pre` : undefined;
@@ -311,7 +325,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     rewardGold: 80,
     firstClearGold: 120,
     deck: BASE_ELEMENT_DECKS.neutral.map(id => (id === 'n_captain' ? 'n_merc' : id)),
-    star3Rule: { kind: 'maxRounds', turns: 10, label: '10턴 이내 승리' },
+    star3Rule: { kind: 'maxRounds', turns: 10, label: '10라운드 이내 승리' },
     preVnId: 'border_1_pre',
   },
   {
@@ -400,7 +414,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     rewardGold: 180,
     firstClearGold: 300,
     deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.neutral, 2),
-    star3Rule: { kind: 'maxRounds', turns: 12, label: '12턴 이내 최종 시험 돌파' },
+    star3Rule: { kind: 'maxRounds', turns: 16, label: '16라운드 이내 최종 시험 돌파' },
     preVnId: 'border_5_pre',
     postVnId: 'border_5_post',
     bossRewardCardId: 'n_captain~3',
@@ -424,13 +438,13 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     el: 'light',
     hp: 34,
     difficulty: 'hard',
-    manaBonus: 1,
+    manaBonus: 0,
     quote: '다섯 수호자의 인장을 지닌 자여, 성좌의 심판을 견뎌 보아라.',
     archetype: '성광 비행 · 천상 강림',
     rewardGold: 220,
     firstClearGold: 320,
-    deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.light, 3),
-    star3Rule: { kind: 'maxRounds', turns: 13, label: '13턴 이내 승리' },
+    deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.light, 2),
+    star3Rule: { kind: 'maxRounds', turns: 13, label: '13라운드 이내 승리' },
     preVnId: 'star_1_pre',
   },
   {
@@ -447,7 +461,7 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     el: 'dark',
     hp: 35,
     difficulty: 'hard',
-    manaBonus: 1,
+    manaBonus: 0,
     quote: '꺼지지 않는 밀랍 불꽃이 너희의 기억마저 태울 것이다.',
     archetype: '심연 즉사 · 영혼 수확',
     rewardGold: 230,
@@ -467,14 +481,14 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     title: '영혼의 성좌 · 황혼의 문',
     masterId: 'nox',
     el: 'dark',
-    hp: 37,
+    hp: 35,
     difficulty: 'hard',
     manaBonus: 1,
     quote: '이제 진실을 알았으니, 우리 남매의 마지막 전력으로 너희의 각오를 확인하겠다!',
     archetype: '성광·심연 완전 조화 덱',
     rewardGold: 260,
     firstClearGold: 380,
-    deck: scaleEnemyDeck(TWINS_HYBRID_DECK, 4),
+    deck: scaleEnemyDeck(TWINS_HYBRID_DECK, 3),
     star3Rule: { kind: 'useMasterSkill', label: '마스터 권능 스킬 사용 승리' },
   },
   {
@@ -496,7 +510,7 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     archetype: '고등급 제물 올스타',
     rewardGold: 280,
     firstClearGold: 420,
-    deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.fire, 4),
+    deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.fire, 3),
     star3Rule: { kind: 'summonHighTier', label: '제물 강림(Lv.2 이상) 소환 승리' },
   },
   {
@@ -511,7 +525,7 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     title: '영혼의 성좌 · 최종 결전',
     masterId: 'kain',
     el: 'light',
-    hp: 42,
+    hp: 45,
     difficulty: 'hard',
     manaBonus: 1,
     quote: '내 뿔의 촛불은 천 년간 거둬들인 소환사들의 영혼이다. 영원한 안식에 불을 보태어라!',
@@ -519,10 +533,10 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     rewardGold: 400,
     firstClearGold: 700,
     deck: scaleEnemyDeck(STAG_CONSTELLATION_DECK, 4),
-    star3Rule: { kind: 'maxRounds', turns: 16, label: '16턴 이내 사슴왕 완전 봉인' },
+    star3Rule: { kind: 'maxRounds', turns: 16, label: '16라운드 이내 사슴왕 완전 봉인' },
     preVnId: 'star_5_pre',
     postVnId: 'star_5_post',
-    bossRewardCardId: 'f_dragon~5',
+    bossRewardCardId: 'l_valkyrie~5',
     bossRewardEquipId: 'eq_head_dark',
     bossRewardGems: 500,
   },
@@ -565,7 +579,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     starChests: [
       { id: 'rc_forest_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'g_golem~3' },
       { id: 'rc_forest_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'g_beast~4' },
-      { id: 'rc_forest_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'g_treant~5', titleBadge: '신록의 정화자' },
+      { id: 'rc_forest_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'g_treant~4', titleBadge: '신록의 정화자' },
     ],
     stages: build15StagesForElementRegion({
       regionId: 'reg_forest',
@@ -595,9 +609,10 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       boss15: {
         name: '오염된 고대 세계수',
         sprite: 'treant',
+        hp: 35,
         archetype: '대지 태고 수호자 · 재생 & 반사 보스',
         quote: '천 년의 뿌리에 스며든 촛불의 독기가… 모든 생명을 삼킨다…!',
-        rewardCardId: 'g_treant',
+        rewardCardId: 'g_treant~3',
         rewardEquipId: 'eq_armor_forest',
       },
     }),
@@ -618,7 +633,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     starChests: [
       { id: 'rc_fire_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'f_knight~3' },
       { id: 'rc_fire_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'f_phoenix~4' },
-      { id: 'rc_fire_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'f_dragon~5', titleBadge: '홍련의 용제' },
+      { id: 'rc_fire_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'f_dragon~4', titleBadge: '홍련의 용제' },
     ],
     stages: build15StagesForElementRegion({
       regionId: 'reg_fire',
@@ -647,9 +662,10 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       boss15: {
         name: '폭주한 염제 바하무트',
         sprite: 'dragon',
+        hp: 33,
         archetype: '화염 태고 수호자 · 광역 화염 숨결 보스',
         quote: '크아아아! 내 심장에 박힌 검은 촛불이 대지를 불태우라 외친다!',
-        rewardCardId: 'f_dragon',
+        rewardCardId: 'f_dragon~3',
         rewardEquipId: 'eq_weapon_fire',
       },
     }),
@@ -670,7 +686,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     starChests: [
       { id: 'rc_water_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'w_glacier~3' },
       { id: 'rc_water_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'w_knight~4' },
-      { id: 'rc_water_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'w_leviathan~5', titleBadge: '빙해의 지배자' },
+      { id: 'rc_water_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'w_leviathan~4', titleBadge: '빙해의 지배자' },
     ],
     stages: build15StagesForElementRegion({
       regionId: 'reg_water',
@@ -700,9 +716,10 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       boss15: {
         name: '격류의 심연룡 레비아탄',
         sprite: 'leviathan',
+        hp: 34,
         archetype: '냉기 태고 수호자 · 전열 붕괴 & 빙결 보스',
         quote: '심해의 정적을 깨운 대가로, 만년설의 해일이 모든 진형을 뒤집으리라!',
-        rewardCardId: 'w_leviathan',
+        rewardCardId: 'w_leviathan~3',
         rewardEquipId: 'eq_head_water',
       },
     }),
@@ -723,7 +740,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     starChests: [
       { id: 'rc_light_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'l_paladin~3' },
       { id: 'rc_light_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'l_valkyrie~4' },
-      { id: 'rc_light_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'l_seraph~5', titleBadge: '성광의 심판자' },
+      { id: 'rc_light_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'l_seraph~4', titleBadge: '성광의 심판자' },
     ],
     stages: build15StagesForElementRegion({
       regionId: 'reg_light',
@@ -753,9 +770,10 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       boss15: {
         name: '심판자 대천사 미카엘',
         sprite: 'seraph',
+        hp: 32,
         archetype: '성광 태고 수호자 · 성역 보호막 & 부활 보스',
         quote: '희생 없는 평화는 없다! 거짓된 안식을 깨뜨리려 한다면, 천상의 검으로 너희의 의지를 증명하라!',
-        rewardCardId: 'l_seraph',
+        rewardCardId: 'l_seraph~3',
         rewardEquipId: 'eq_head_light',
       },
     }),
@@ -776,7 +794,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     starChests: [
       { id: 'rc_dark_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'd_vampire~3' },
       { id: 'rc_dark_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'd_reaper~4' },
-      { id: 'rc_dark_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'd_demon~5', titleBadge: '심연의 계승자' },
+      { id: 'rc_dark_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'd_demon~4', titleBadge: '심연의 계승자' },
     ],
     stages: build15StagesForElementRegion({
       regionId: 'reg_dark',
@@ -806,9 +824,10 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       boss15: {
         name: '저주를 짊어진 마왕 루시퍼',
         sprite: 'demon',
+        hp: 33,
         archetype: '어둠 태고 수호자 · 불사 군단 & 영혼 흡수 보스',
         quote: '더 가까이 오지 마라… 내 안의 촛불 저주가 폭주하기 전에, 전력으로 나를 쓰러뜨려 정화해 다오!',
-        rewardCardId: 'd_demon',
+        rewardCardId: 'd_demon~3',
         rewardEquipId: 'eq_armor_dark',
       },
     }),
@@ -827,8 +846,8 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     mapY: 14,
     connections: [],
     starChests: [
-      { id: 'rc_star_5', reqStars: 5, rewardGems: 200, rewardGold: 250, rewardCardId: 'l_valkyrie~4' },
-      { id: 'rc_star_10', reqStars: 10, rewardGems: 350, rewardGold: 400, rewardCardId: 'd_demon~4' },
+      { id: 'rc_star_5', reqStars: 5, rewardGems: 200, rewardGold: 250, rewardCardId: 'w_leviathan~5' },
+      { id: 'rc_star_10', reqStars: 10, rewardGems: 350, rewardGold: 400, rewardCardId: 'd_demon~5' },
       { id: 'rc_star_15', reqStars: 15, rewardGems: 600, rewardGold: 800, rewardCardId: 'l_seraph~5', titleBadge: '성좌의 구원자' },
     ],
     stages: CONSTELLATION_STAGES,
@@ -932,7 +951,7 @@ export function evaluateStageStars(
   const r = stage.star3Rule;
   if (r.kind === 'maxRounds') star3 = tel.roundsElapsed <= r.turns;
   else if (r.kind === 'maxAllyDeaths') star3 = tel.playerAllyDeaths <= r.count;
-  else if (r.kind === 'noSpells') star3 = tel.playerSpellsCast === 0;
+  else if (r.kind === 'noSpells') star3 = tel.playerSpellsCast <= 1;
   else if (r.kind === 'useMasterSkill') star3 = tel.playerMasterSkillUsed;
   else if (r.kind === 'summonHighTier') star3 = tel.playerHighTierSummoned;
   return [star1, star2, star3];
@@ -985,19 +1004,16 @@ export const STAGE_REWARD_PITY_LIMIT = 10;
 /** Returns [g1%, g2%, g3%, g4%, g5%] according to GAME_DESIGN.md 4-3 stage band table. */
 export function getStageBandOdds(stage: WorldStageDef): readonly [number, number, number, number, number] {
   if (stage.nodeKind === 'boss') return [0, 40, 35, 20, 5];
-  if (stage.stageNo >= 11) return [45, 32, 17, 6, 0];
+  if (stage.stageNo >= 11 || stage.regionId === 'reg_constellation') return [45, 32, 17, 6, 0];
   if (stage.stageNo >= 6) return [55, 33, 12, 0, 0];
   return [70, 30, 0, 0, 0];
 }
 
 function rollBandGrade(
   odds: readonly [number, number, number, number, number],
-  rng: () => number,
-  isRepeatClear: boolean
+  rng: () => number
 ): Grade {
   let r = rng() * 100;
-  // Repeat clear farming dampener: mild shift toward lower grade to discourage macro-grinding stage 1
-  if (isRepeatClear) r = Math.min(99.9, r * 0.88);
   for (let i = 0; i < GRADES.length; i++) {
     r -= odds[i];
     if (r < 0) return GRADES[i];
@@ -1037,7 +1053,7 @@ export function rollStageRewardChoices(
     usedBases.add(picked.id);
     baseIds.push(picked.id);
 
-    let g = rollBandGrade(odds, rng, !firstClear);
+    let g = rollBandGrade(odds, rng);
     if (firstClear) {
       g = Math.min(5, g + 1) as Grade;
     }

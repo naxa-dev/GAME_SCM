@@ -298,11 +298,17 @@ export class VnPlayer {
         const act = btn.dataset.vnAct;
         if (act === 'toggleAuto') {
           this.autoMode = !this.autoMode;
+          if (!this.autoMode && this.autoTimer !== null) {
+            window.clearTimeout(this.autoTimer);
+            this.autoTimer = null;
+          }
           sfx.play('click');
           this.renderFrame();
-          const curLine = this.script.lines[this.lineIdx];
-          if (curLine && this.shownChars >= curLine.text.length) {
-            this.scheduleAutoIfNeeded();
+          if (this.autoMode) {
+            const curLine = this.script.lines[this.lineIdx];
+            if (curLine && this.shownChars >= curLine.text.length) {
+              this.scheduleAutoIfNeeded();
+            }
           }
         } else if (act === 'openLog') {
           this.openLog();

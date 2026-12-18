@@ -2,6 +2,7 @@ import { COLLECTIBLE_CARDS, ELEMENTS, getCard } from './cards';
 import { baseId, Grade, GRADE_NAMES, gradeOf, GRADES, withGrade } from './grades';
 import { MAX_COPIES, SHOP_PACKS } from './stages';
 import {
+  canCollectionFormValidDeck,
   grantCardsToSave,
   isCardLocked,
   persistSave,
@@ -248,21 +249,44 @@ export function getSpareCount(save: SaveData, exactCardId: string): number {
   return Math.max(0, owned - getDeckLockedCount(save, exactCardId));
 }
 
+const MIN_DECK_SOFTLOCK_MSG = '최소 출전 덱(20장·Lv.1 생물 4장) 유지를 위해 더 이상 소모하거나 판매할 수 없습니다.';
+
+function cloneCollectionWithDelta(
+  collection: Record<string, number>,
+  delta: Record<string, number>
+): Record<string, number> {
+  const next: Record<string, number> = { ...collection };
+  for (const [id, d] of Object.entries(delta)) {
+    const val = (next[id] ?? 0) + d;
+    if (val <= 0) delete next[id];
+    else next[id] = val;
+  }
+  return next;
+}
+
+function preservesPlayableDeck(save: SaveData, delta: Record<string, number>): boolean {
+  if (!canCollectionFormValidDeck(save.collection)) return true;
+  const simCollection = cloneCollectionWithDelta(save.collection, delta);
+  return canCollectionFormValidDeck(simCollection);
+}
+
 export interface IngredientCheck {
   baseCardId: string;
   needed: number;
   totalOwned: number;
   totalSpare: number;
   deckLocked: number;
+  userLocked: number;
   picks: { cardId: string; count: number }[];
   ok: boolean;
 }
 
-/** Picks lowest-grade spare copies first so players never break any of their 3 decks or burn high grades first. */
+/** Picks lowest-grade unlocked spare copies first so players never break decks or consume ★locked cards. */
 export function inspectRecipeIngredient(save: SaveData, baseCardId: string, needed: number): IngredientCheck {
   let totalOwned = 0;
   let totalSpare = 0;
   let deckLocked = 0;
+  let userLocked = 0;
   let rem = needed;
   const picks: { cardId: string; count: number }[] = [];
 
@@ -270,10 +294,13 @@ export function inspectRecipeIngredient(save: SaveData, baseCardId: string, need
     const id = withGrade(baseCardId, g);
     const owned = save.collection[id] ?? 0;
     const locked = getDeckLockedCount(save, id);
-    const spare = Math.max(0, owned - locked);
+    const unlockedCap = Math.max(0, owned - locked);
+    const isLocked = isCardLocked(save, id);
+    const spare = isLocked ? 0 : unlockedCap;
     totalOwned += owned;
     totalSpare += spare;
     deckLocked += Math.min(owned, locked);
+    if (isLocked) userLocked += unlockedCap;
     if (spare > 0 && rem > 0) {
       const take = Math.min(spare, rem);
       picks.push({ cardId: id, count: take });
@@ -287,6 +314,7 @@ export function inspectRecipeIngredient(save: SaveData, baseCardId: string, need
     totalOwned,
     totalSpare,
     deckLocked,
+    userLocked,
     picks,
     ok: rem === 0,
   };
@@ -312,11 +340,24 @@ export function getRecipeStatus(save: SaveData, recipe: ArcaneRecipe): RecipeSta
   const missingIng = ingredients.find(i => !i.ok);
   if (missingIng) {
     const cName = getCard(missingIng.baseCardId).name;
-    const reason =
-      missingIng.totalOwned >= missingIng.needed
-        ? `${cName}: 덱 편성 보호 중 (여분 필요)`
-        : `${cName} 재료 부족`;
+    let reason = `${cName} 재료 부족`;
+    if (missingIng.totalOwned >= missingIng.needed) {
+      const unblockedByDeck = missingIng.totalOwned - missingIng.deckLocked;
+      reason =
+        missingIng.userLocked > 0 && unblockedByDeck >= missingIng.needed
+          ? '잠금(★) 해제된 여유 재료 카드가 부족합니다.'
+          : `${cName}: 덱 편성 보호 중 (여분 필요)`;
+    }
     return { recipe, outputCardId, outputOwned, ingredients, canCraft: false, reason };
+  }
+  const delta: Record<string, number> = { [outputCardId]: 1 };
+  for (const ing of ingredients) {
+    for (const pick of ing.picks) {
+      delta[pick.cardId] = (delta[pick.cardId] ?? 0) - pick.count;
+    }
+  }
+  if (!preservesPlayableDeck(save, delta)) {
+    return { recipe, outputCardId, outputOwned, ingredients, canCraft: false, reason: MIN_DECK_SOFTLOCK_MSG };
   }
   if (save.gold < recipe.goldCost) {
     return { recipe, outputCardId, outputOwned, ingredients, canCraft: false, reason: `골드 부족 (${recipe.goldCost} G)` };
@@ -340,8 +381,8 @@ export function executeArcaneRecipe(
     }
   }
   save.gold -= recipe.goldCost;
-  save.collection[status.outputCardId] = (save.collection[status.outputCardId] ?? 0) + 1;
-  persistSave(save);
+  recordMissionStat(save, 'crafts', 1);
+  grantCardsToSave(save, [status.outputCardId]);
   return { ok: true, outputCardId: status.outputCardId };
 }
 
@@ -378,7 +419,7 @@ export function getAscensionStatus(save: SaveData, sourceCardId: string): Ascens
   const targetOwned = save.collection[targetCardId] ?? 0;
   const goldCost2 = ASCENSION_GOLD_COST[fromGrade];
 
-  const canSafelyConsume = (consumeCount: number): { ok: boolean; upgradesDeck: boolean } => {
+  const canSafelyConsume = (consumeCount: number): { ok: boolean; upgradesDeck: boolean; softlock?: boolean } => {
     if (owned < consumeCount || targetOwned >= MAX_COPIES) return { ok: false, upgradesDeck: false };
     const remSource = owned - consumeCount;
     const nextTargetOwned = targetOwned + 1;
@@ -393,6 +434,9 @@ export function getAscensionStatus(save: SaveData, sourceCardId: string): Ascens
         upgradesDeck = true;
       }
     }
+    if (!preservesPlayableDeck(save, { [sourceCardId]: -consumeCount, [targetCardId]: 1 })) {
+      return { ok: false, upgradesDeck: false, softlock: true };
+    }
     return { ok: true, upgradesDeck };
   };
 
@@ -404,6 +448,7 @@ export function getAscensionStatus(save: SaveData, sourceCardId: string): Ascens
   let reason: string | undefined;
   if (targetOwned >= MAX_COPIES) reason = `${GRADE_NAMES[toGrade]} 등급 최대 보유(3/3)`;
   else if (owned < 2) reason = '동일 등급 2장 이상 필요';
+  else if (check2.softlock || check3.softlock) reason = MIN_DECK_SOFTLOCK_MSG;
   else if (!check2.ok) reason = '덱에 2장 이상 편성 중 (여분 1장 더 필요)';
   else if (!canGold2 && !canFree3) reason = `골드 부족 (${goldCost2} G)`;
 
@@ -484,6 +529,7 @@ export interface CollectionMilestone {
   id: string;
   title: string;
   reqLabel: string;
+  desc?: string;
   kind: 'species' | 'rarePlus' | 'heroicPlus';
   target: number;
   rewardGold: number;
@@ -491,12 +537,12 @@ export interface CollectionMilestone {
 }
 
 export const COLLECTION_MILESTONES: CollectionMilestone[] = [
-  { id: 'ms_15', title: '입문 수집가', reqLabel: '도감 15종', kind: 'species', target: 15, rewardGold: 120, bonusCardId: 'f_mage~2' },
-  { id: 'ms_30', title: '숙련 소환사', reqLabel: '도감 30종', kind: 'species', target: 30, rewardGold: 180, bonusCardId: 'f_phoenix~3' },
-  { id: 'ms_45', title: '비전 기록관', reqLabel: '도감 45종', kind: 'species', target: 45, rewardGold: 260, bonusCardId: 'w_knight~4' },
-  { id: 'ms_60', title: '도감 완전 제패', reqLabel: '도감 60종', kind: 'species', target: 60, rewardGold: 500, bonusCardId: 'f_dragon~5' },
-  { id: 'ms_rare8', title: '희귀 보석 수집', reqLabel: '희귀+ 8장', kind: 'rarePlus', target: 8, rewardGold: 200, bonusCardId: 'l_valkyrie~4' },
-  { id: 'ms_heroic3', title: '신화의 계승자', reqLabel: '영웅+ 3장', kind: 'heroicPlus', target: 3, rewardGold: 320, bonusCardId: 'd_demon~5' },
+  { id: 'ms_15', title: '입문 수집가', reqLabel: '도감 15종', desc: '고유 카드 15종 수집', kind: 'species', target: 15, rewardGold: 150, bonusCardId: 'f_mage~2' },
+  { id: 'ms_30', title: '열정의 수집가', reqLabel: '도감 42종', desc: '고유 카드 42종 수집', kind: 'species', target: 42, rewardGold: 300, bonusCardId: 'n_captain~3' },
+  { id: 'ms_45', title: '아레나 박식가', reqLabel: '도감 52종', desc: '고유 카드 52종 수집', kind: 'species', target: 52, rewardGold: 500, bonusCardId: 'l_valkyrie~3' },
+  { id: 'ms_60', title: '소울 도감 마스터', reqLabel: '도감 60종', desc: '모든 고유 카드 60종 수집', kind: 'species', target: 60, rewardGold: 1000, bonusCardId: 'f_dragon~4' },
+  { id: 'ms_rare8', title: '희귀 보석 수집', reqLabel: '희귀+ 12장', desc: '희귀 등급 이상 카드 12종 보유', kind: 'rarePlus', target: 12, rewardGold: 200, bonusCardId: 'l_valkyrie~4' },
+  { id: 'ms_heroic3', title: '신화의 계승자', reqLabel: '영웅+ 5장', desc: '영웅 등급 이상 카드 5종 보유', kind: 'heroicPlus', target: 5, rewardGold: 320, bonusCardId: 'd_reaper~4' },
 ];
 
 /** Computes Codex discovery & grade milestones, preserving 0-copy discovered species. */
@@ -700,7 +746,7 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
   const allSameBase = !allLegend && bases[0] === bases[1] && bases[1] === bases[2];
   const els = slotCardIds.map(id => getCard(id).el);
   const allSameElement = els[0] === els[1] && els[1] === els[2];
-  const pityGuaranteed = allSameGrade && minGrade < 5 && pityCount >= CRAFT_PITY_LIMIT;
+  const pityGuaranteed = allSameGrade && minGrade < 5 && pityCount >= CRAFT_PITY_LIMIT - 1;
   const goldCost = RANDOM_CRAFT_GOLD_COST[minGrade];
 
   const odds: { grade: Grade; pct: number }[] = [];
@@ -731,6 +777,34 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
   if (allLegend) bonuses.push('👑 전설 3장 재조합 · 새로운 전설 카드 확정!');
   if (allSameBase) bonuses.push(`✦ 동일 카드 고정 (${getCard(bases[0]).name}) 활성!`);
   else if (allSameElement) bonuses.push(`✦ ${ELEMENTS[els[0]].name} 속성 출현 고정 보너스!`);
+
+  const consumeDelta: Record<string, number> = {};
+  for (const id of slotCardIds) consumeDelta[id] = (consumeDelta[id] ?? 0) - 1;
+  const safeDeck = allSameBase
+    ? odds.every(o => {
+        const outId = withGrade(bases[0], o.grade);
+        return preservesPlayableDeck(save, { ...consumeDelta, [outId]: (consumeDelta[outId] ?? 0) + 1 });
+      })
+    : preservesPlayableDeck(save, consumeDelta);
+  if (!safeDeck) {
+    return {
+      validCount: true,
+      canExecute: false,
+      reason: MIN_DECK_SOFTLOCK_MSG,
+      minGrade,
+      allSameGrade,
+      allLegend,
+      allSameBase,
+      fixedBaseId: allSameBase ? bases[0] : undefined,
+      allSameElement,
+      fixedElement: allSameElement ? els[0] : undefined,
+      pityCount,
+      pityGuaranteed,
+      goldCost,
+      odds,
+      bonuses,
+    };
+  }
 
   const canExecute = save.gold >= goldCost;
   return {
@@ -765,9 +839,26 @@ export function autoPickRandomCraft3(save: SaveData, elFilter: ElementType | 'al
   }
   sparePool.sort((a, b) => a.grade - b.grade || b.spare - a.spare);
 
+  const isPickSafe = (picks: string[]) => {
+    if (picks.length !== 3) return false;
+    const delta: Record<string, number> = {};
+    for (const id of picks) delta[id] = (delta[id] ?? 0) - 1;
+    const bases = picks.map(baseId);
+    if (bases[0] === bases[1] && bases[1] === bases[2]) {
+      const minG = Math.min(...picks.map(gradeOf)) as Grade;
+      const outId = withGrade(bases[0], minG);
+      delta[outId] = (delta[outId] ?? 0) + 1;
+    }
+    return preservesPlayableDeck(save, delta);
+  };
+
   // 1. Prefer 3 copies of the exact same card & grade (activates BOTH Same-Card & Same-Grade bonus!)
-  const exactTriple = sparePool.find(x => x.spare >= 3);
-  if (exactTriple) return [exactTriple.id, exactTriple.id, exactTriple.id];
+  for (const x of sparePool) {
+    if (x.spare >= 3) {
+      const cand = [x.id, x.id, x.id];
+      if (isPickSafe(cand)) return cand;
+    }
+  }
 
   // 2. Prefer 3 copies of the same base card across mixed grades
   const byBase = new Map<string, string[]>();
@@ -775,7 +866,7 @@ export function autoPickRandomCraft3(save: SaveData, elFilter: ElementType | 'al
     const arr = byBase.get(item.base) ?? [];
     for (let i = 0; i < item.spare && arr.length < 3; i++) arr.push(item.id);
     byBase.set(item.base, arr);
-    if (arr.length === 3) return arr;
+    if (arr.length === 3 && isPickSafe(arr)) return arr;
   }
 
   // 3. Prefer 3 spare cards of the same grade & same element
@@ -785,7 +876,7 @@ export function autoPickRandomCraft3(save: SaveData, elFilter: ElementType | 'al
       const arr = byEl.get(item.el) ?? [];
       for (let i = 0; i < item.spare && arr.length < 3; i++) arr.push(item.id);
       byEl.set(item.el, arr);
-      if (arr.length === 3) return arr;
+      if (arr.length === 3 && isPickSafe(arr)) return arr;
     }
   }
 
@@ -794,17 +885,25 @@ export function autoPickRandomCraft3(save: SaveData, elFilter: ElementType | 'al
     const picks: string[] = [];
     for (const item of sparePool.filter(x => x.grade === g)) {
       for (let i = 0; i < item.spare && picks.length < 3; i++) picks.push(item.id);
-      if (picks.length === 3) return picks;
+      if (picks.length === 3) {
+        if (isPickSafe(picks)) return picks;
+        break;
+      }
     }
   }
 
-  // 5. Fallback: any 3 lowest-grade spare cards
-  const fallback: string[] = [];
+  // 5. Fallback: any 3 lowest-grade spare cards that keep playable deck intact
+  const flatSpares: string[] = [];
   for (const item of sparePool) {
-    for (let i = 0; i < item.spare && fallback.length < 3; i++) fallback.push(item.id);
-    if (fallback.length === 3) return fallback;
+    for (let i = 0; i < item.spare; i++) flatSpares.push(item.id);
   }
-  return fallback;
+  if (flatSpares.length >= 3) {
+    for (let i = 0; i <= flatSpares.length - 3; i++) {
+      const cand = [flatSpares[i], flatSpares[i + 1], flatSpares[i + 2]];
+      if (isPickSafe(cand)) return cand;
+    }
+  }
+  return [];
 }
 
 export function executeRandomCraft3(
@@ -834,7 +933,7 @@ export function executeRandomCraft3(
 
   // Roll output grade according to preview odds
   let roll = rng() * 100;
-  let outGrade: Grade = prev.minGrade;
+  let outGrade: Grade = prev.odds[prev.odds.length - 1]?.grade ?? prev.minGrade;
   for (const o of prev.odds) {
     roll -= o.pct;
     if (roll < 0) {
@@ -899,24 +998,24 @@ export function executeRandomCraft3(
 // =========================================================================
 
 const BASE_SELL_GOLD: Record<Rarity, number> = {
-  N: 5,
-  R: 15,
-  SR: 50,
-  UR: 150,
+  N: 4,
+  R: 12,
+  SR: 30,
+  UR: 90,
 };
 
 const GRADE_SELL_MULT: Record<Grade, number> = {
   1: 1,
-  2: 2,
-  3: 4,
-  4: 8,
-  5: 16,
+  2: 1.6,
+  3: 2.5,
+  4: 4,
+  5: 6.5,
 };
 
 export function getCardSellPrice(cardId: string): number {
   const c = getCard(cardId);
   const g = gradeOf(cardId);
-  return BASE_SELL_GOLD[c.rarity] * GRADE_SELL_MULT[g];
+  return Math.max(1, Math.round(BASE_SELL_GOLD[c.rarity] * GRADE_SELL_MULT[g]));
 }
 
 export function sellSingleCardCopy(
@@ -929,6 +1028,9 @@ export function sellSingleCardCopy(
   const spare = getSpareCount(save, exactCardId);
   if (spare <= 0) {
     return { ok: false, reason: '덱에 편성 중이거나 여분 수량이 없는 카드는 판매할 수 없습니다.' };
+  }
+  if (!preservesPlayableDeck(save, { [exactCardId]: -1 })) {
+    return { ok: false, reason: MIN_DECK_SOFTLOCK_MSG };
   }
   const gainedGold = getCardSellPrice(exactCardId);
   const cur = save.collection[exactCardId] ?? 0;
@@ -948,7 +1050,8 @@ export interface BulkSellPlanItem {
 
 /**
  * Computes all copies exceeding 3 per species (keeping highest grades first!),
- * while 100% excluding deck-locked copies, g5 Mythic cards (saved for Mythic 3-card reroll!), and ★Locked cards!
+ * while 100% excluding deck-locked copies, g5 Mythic cards (saved for Mythic 3-card reroll!), ★Locked cards,
+ * and guaranteeing at least one valid 20+ card playable deck remains!
  */
 export function previewBulkSellDuplicates(save: SaveData): {
   items: BulkSellPlanItem[];
@@ -988,6 +1091,19 @@ export function previewBulkSellDuplicates(save: SaveData): {
           totalGold: sellCount * unitGold,
         });
       }
+    }
+  }
+
+  // Enforce minimum playable deck guard in case of any unusual partial collection
+  if (canCollectionFormValidDeck(save.collection) && items.length > 0) {
+    const delta: Record<string, number> = {};
+    for (const it of items) delta[it.cardId] = (delta[it.cardId] ?? 0) - it.sellCount;
+    while (items.length > 0 && !preservesPlayableDeck(save, delta)) {
+      const last = items[items.length - 1];
+      last.sellCount -= 1;
+      last.totalGold = last.sellCount * last.unitGold;
+      delta[last.cardId] = (delta[last.cardId] ?? 0) + 1;
+      if (last.sellCount <= 0) items.pop();
     }
   }
 

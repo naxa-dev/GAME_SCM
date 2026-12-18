@@ -72,16 +72,20 @@ import {
   exportVerifiedBackupCode,
   GEM_STORE_CATALOG,
   getPlatformStatus,
+  getRemainingDailyAdCount,
   importVerifiedBackupCode,
+  type RewardedAdPlacement,
   verifySaveChecksum,
 } from '../state/platformServices';
 import {
   ATTENDANCE_DAYS,
   buildAutoDeck,
   canClaimAttendanceToday,
+  claimAllReadyMissions,
   claimAttendanceToday,
   claimMissionReward,
   claimRegionStarChest,
+  claimRewardedAd,
   completePrologueMasterChoice,
   executeGemSummon,
   GEM_COST_SINGLE,
@@ -104,7 +108,9 @@ import {
   PICKUP_UR_BOSSES,
   recordMissionStat,
   recordStageStars,
+  resetSaveData,
   skipOnboardingUnlockAll,
+  syncMissionPeriods,
   toggleCardLock,
   upgradeDeckToBestGrades,
   UR_PITY_LIMIT,
@@ -278,6 +284,7 @@ export class AppShell {
   } | null = null;
   private skirmishStageIdx = 0;
   private skirmishDiff: 'easy' | 'normal' | 'hard' = 'normal';
+  private confirmResetSave = false;
   private toastMsg = '';
 
   constructor(root: HTMLElement) {
@@ -362,6 +369,8 @@ export class AppShell {
     this.mysteryModalCard = null;
     this.briefingStageId = null;
     this.confirmPack = null;
+    this.confirmResetSave = false;
+    this.packReveal = null;
     this.equipModalOpen = false;
     this.missionModalOpen = false;
     this.oddsModalOpen = false;
@@ -485,6 +494,14 @@ export class AppShell {
     const legacyNext = legacyIdx >= 0 && legacyIdx + 1 < STAGES.length ? STAGES[legacyIdx + 1] : undefined;
     const hasNext = Boolean(opts.customNextStage || legacyNext);
     const playerEquip = resolveMasterEquipBonus(this.save, deck.masterId);
+    let pendingLootChoices: string[] | null = null;
+    let pendingLootPicked = false;
+    const ensurePendingLootGranted = () => {
+      if (pendingLootChoices && pendingLootChoices.length > 0 && !pendingLootPicked) {
+        pendingLootPicked = true;
+        grantCardsToSave(this.save, [pendingLootChoices[0]]);
+      }
+    };
 
     this.screen = 'battle';
     this.root.classList.add('in-battle');
@@ -507,6 +524,7 @@ export class AppShell {
       enemySprite: opts.enemySprite ?? opts.stage?.sprite,
       hasNextStage: hasNext,
       onPickRewardCard: cardId => {
+        pendingLootPicked = true;
         grantCardsToSave(this.save, [cardId]);
       },
       onFinish: ({ won, draw, stage, telemetry }) => {
@@ -531,6 +549,8 @@ export class AppShell {
             recordStageStars(this.save, ws.id, earnedNow);
 
             const loot = rollStageRewardChoices(this.save, ws, firstClear);
+            pendingLootChoices = loot.choices;
+            pendingLootPicked = false;
             let bossJoinCardId: string | undefined;
             let unlockedEquipName: string | undefined;
             let bossBonusGems: number | undefined;
@@ -586,26 +606,36 @@ export class AppShell {
         return { rewardGold, firstClearBonus };
       },
       onNextStage:
-        opts.customNextStage ??
-        (legacyNext
+        opts.customNextStage
           ? () => {
-              this.startBattle({
-                enemyName: legacyNext.name,
-                enemyMaster: legacyNext.masterId,
-                enemyDeck: legacyNext.deck,
-                enemyHp: legacyNext.hp,
-                enemyManaBonus: legacyNext.manaBonus,
-                difficulty: legacyNext.difficulty,
-                stage: legacyNext,
-              });
+              ensurePendingLootGranted();
+              opts.customNextStage!();
             }
-          : undefined),
-      onGoShop: getFeatureUnlockStatus(this.save, 'shop').unlocked ? () => this.navigate('shop') : undefined,
-      onExit:
-        opts.customExit ??
-        (() => {
-          this.navigate(opts.stage ? 'stages' : 'home');
-        }),
+          : legacyNext
+            ? () => {
+                ensurePendingLootGranted();
+                this.startBattle({
+                  enemyName: legacyNext.name,
+                  enemyMaster: legacyNext.masterId,
+                  enemyDeck: legacyNext.deck,
+                  enemyHp: legacyNext.hp,
+                  enemyManaBonus: legacyNext.manaBonus,
+                  difficulty: legacyNext.difficulty,
+                  stage: legacyNext,
+                });
+              }
+            : undefined,
+      onGoShop: getFeatureUnlockStatus(this.save, 'shop').unlocked
+        ? () => {
+            ensurePendingLootGranted();
+            this.navigate('shop');
+          }
+        : undefined,
+      onExit: () => {
+        ensurePendingLootGranted();
+        if (opts.customExit) opts.customExit();
+        else this.navigate(opts.stage ? 'stages' : 'home');
+      },
     });
   }
 
@@ -1803,7 +1833,12 @@ export class AppShell {
     `;
 
     const plat = getPlatformStatus();
-    const ads = this.save.dailyAds ?? { date: '', gems: 0, freePull: 0, doubleReward: 0, revive: 0 };
+    const remGemsAd = getRemainingDailyAdCount(this.save, 'gems');
+    const remPullAd = getRemainingDailyAdCount(this.save, 'freePull');
+    const remDoubleAd = getRemainingDailyAdCount(this.save, 'doubleReward');
+    const remReviveAd = getRemainingDailyAdCount(this.save, 'revive');
+    const usedGemsAd = DAILY_AD_LIMITS.gems.maxPerDay - remGemsAd;
+    const usedPullAd = DAILY_AD_LIMITS.freePull.maxPerDay - remPullAd;
     const checksumOk = verifySaveChecksum(this.save).valid;
 
     const goldAndPlatformHtml = `
@@ -1868,33 +1903,43 @@ export class AppShell {
       <div class="platform-slots-grid">
         <section class="rpg-panel plat-card">
           <div class="plat-head">
-            <strong>📺 보상형 광고 슬롯 (AdMob 규격)</strong>
-            <span class="plat-tag">${plat.admobReady ? 'NATIVE READY' : '일일 15회 제한'}</span>
+            <strong>🎁 성좌 일일 무료 보급소</strong>
+            <span class="plat-tag">${plat.admobReady ? '광고 보급 활성' : '매일 자정 초기화'}</span>
           </div>
           <div class="plat-list">
             <div class="plat-row">
               <span>${DAILY_AD_LIMITS.gems.label} <small>(${DAILY_AD_LIMITS.gems.rewardDesc})</small></span>
-              <span class="plat-row-right"><b>${ads.gems}/${DAILY_AD_LIMITS.gems.maxPerDay}</b><button class="btn small ghost plat-ad-preview-btn" data-act="previewAdSlot">미리보기</button></span>
+              <span class="plat-row-right">
+                <b>${usedGemsAd}/${DAILY_AD_LIMITS.gems.maxPerDay}</b>
+                <button class="btn small ${remGemsAd > 0 ? 'gold' : 'ghost'} plat-ad-preview-btn" data-claim-ad="gems" ${remGemsAd <= 0 ? 'disabled' : ''}>
+                  ${remGemsAd > 0 ? '+20 💎 받기' : '오늘 완료'}
+                </button>
+              </span>
             </div>
             <div class="plat-row">
               <span>${DAILY_AD_LIMITS.freePull.label} <small>(${DAILY_AD_LIMITS.freePull.rewardDesc})</small></span>
-              <span class="plat-row-right"><b>${ads.freePull}/${DAILY_AD_LIMITS.freePull.maxPerDay}</b><button class="btn small ghost plat-ad-preview-btn" data-act="previewAdSlot">미리보기</button></span>
+              <span class="plat-row-right">
+                <b>${usedPullAd}/${DAILY_AD_LIMITS.freePull.maxPerDay}</b>
+                <button class="btn small ${remPullAd > 0 ? 'gold' : 'ghost'} plat-ad-preview-btn" data-claim-ad="freePull" ${remPullAd <= 0 ? 'disabled' : ''}>
+                  ${remPullAd > 0 ? '무료 1회 소환' : '오늘 완료'}
+                </button>
+              </span>
             </div>
             <div class="plat-row">
-              <span>${DAILY_AD_LIMITS.doubleReward.label}</span>
-              <span class="plat-row-right"><b>${ads.doubleReward}/${DAILY_AD_LIMITS.doubleReward.maxPerDay}</b><button class="btn small ghost plat-ad-preview-btn" data-act="previewAdSlot">미리보기</button></span>
+              <span>${DAILY_AD_LIMITS.doubleReward.label} <small>(승리 정산 시 선택)</small></span>
+              <span class="plat-row-right"><b>잔여 ${remDoubleAd}/${DAILY_AD_LIMITS.doubleReward.maxPerDay}</b></span>
             </div>
             <div class="plat-row">
-              <span>${DAILY_AD_LIMITS.revive.label}</span>
-              <span class="plat-row-right"><b>${ads.revive}/${DAILY_AD_LIMITS.revive.maxPerDay}</b><button class="btn small ghost plat-ad-preview-btn" data-act="previewAdSlot">미리보기</button></span>
+              <span>${DAILY_AD_LIMITS.revive.label} <small>(전투 패배 시 선택)</small></span>
+              <span class="plat-row-right"><b>잔여 ${remReviveAd}/${DAILY_AD_LIMITS.revive.maxPerDay}</b></span>
             </div>
           </div>
         </section>
 
         <section class="rpg-panel plat-card">
           <div class="plat-head">
-            <strong>💎 보석 스토어 (Play Billing 슬롯)</strong>
-            <span class="plat-tag">${plat.billingReady ? 'STORE READY' : 'Capacitor 연동 자리'}</span>
+            <strong>💎 성좌 보석 패키지 안내</strong>
+            <span class="plat-tag">${plat.billingReady ? '스토어 연결됨' : '정식 스토어 예정'}</span>
           </div>
           <div class="plat-list">
             ${GEM_STORE_CATALOG.map(
@@ -1908,14 +1953,25 @@ export class AppShell {
 
         <section class="rpg-panel plat-card plat-wide">
           <div class="plat-head">
-            <strong>☁ 클라우드 세이브 &amp; 무결성 백업 코드 (Play Games 슬롯)</strong>
-            <span class="plat-tag ${checksumOk ? 'ok' : ''}">${checksumOk ? '체크섬 검증 활성 ✓' : '재검증'}</span>
+            <strong>☁ 세이브 백업 &amp; 데이터 관리</strong>
+            <span class="plat-tag ${checksumOk ? 'ok' : ''}">${checksumOk ? '무결성 서명 활성 ✓' : '재검증'}</span>
           </div>
-          <small class="plat-note">로컬 세이브 위변조 방지 서명(<code>${(this.save.saveChecksum ?? '').slice(0, 16)}…</code>)이 자동 적용 중입니다. 기기 이전용 암호화 백업 코드를 발급하거나 복원할 수 있습니다.</small>
+          <small class="plat-note">로컬 세이브 위변조 방지 서명(<code>${(this.save.saveChecksum ?? '').slice(0, 16)}…</code>)이 자동 적용 중입니다. 기기 이전용 암호화 백업 코드를 발급하거나 데이터를 초기화할 수 있습니다.</small>
           <div class="backup-controls">
             <button class="btn small ghost" data-act="exportBackupCode">📋 백업 코드 발급</button>
             <input class="backup-input" id="backup-code-input" type="text" placeholder="CR3_ 백업 코드 붙여넣기" value="${this.exportedBackupCode}" />
             <button class="btn small gold" data-act="importBackupCode">📥 코드 복원</button>
+          </div>
+          <div class="reset-danger-row">
+            <small class="plat-note">${this.confirmResetSave ? '⚠ 모든 카드·재화·진행도가 초기 상태로 리셋됩니다. 초기화 전 백업 코드 발급을 권장합니다.' : '처음부터 새 여정을 시작하려면 데이터 초기화를 사용할 수 있습니다.'}</small>
+            <div class="rc3-quick-btns">
+              ${
+                this.confirmResetSave
+                  ? `<button class="btn small ghost" data-act="cancelResetSave">취소</button>
+                     <button class="btn small red" data-act="confirmResetSave">⚠ 초기화 확정</button>`
+                  : `<button class="btn small ghost" data-act="askResetSave">🔄 데이터 초기화</button>`
+              }
+            </div>
           </div>
         </section>
       </div>
@@ -1938,7 +1994,7 @@ export class AppShell {
             <b>${freeTen ? '첫10연 무료!' : `천장 ${pity}/${UR_PITY_LIMIT}`}</b>
           </button>
           <button class="craft-mode-tab ${this.shopTab === 'gold' ? 'on' : ''}" data-shop-tab="gold">
-            <span>${pxIcon('gold', 13)} 골드 팩 &amp; 플랫폼</span>
+            <span>${pxIcon('gold', 13)} 골드 팩 &amp; 보급소</span>
             <b>부스터 · 백업</b>
           </button>
         </div>
@@ -2281,7 +2337,7 @@ export class AppShell {
           <div class="bsb-copy">
             <span class="spb-kicker">SAFE DUPLICATE LIQUIDATION · 초과분 안전 정산</span>
             <strong>3장 초과 중복 카드 일괄 판매 <small>(높은 등급 우선 보존 · UR은 1장 보존)</small></strong>
-            <small>🛡 3개 저장 덱 편성 카드 · 전설(g5) 카드 · ★잠금 보호 카드는 일괄 판매에서 100% 자동 제외됩니다</small>
+            <small>🛡 3개 저장 덱 편성 카드 · 전설 등급 카드 · ★잠금 보호 카드는 일괄 판매에서 100% 자동 제외됩니다</small>
           </div>
           <button class="btn gold bsb-cta" data-act="execBulkSell" ${bulkPlan.totalCards > 0 ? '' : 'disabled'}>
             ${pxIcon('gold', 13)}
@@ -2346,7 +2402,7 @@ export class AppShell {
                     <img class="cic-thumb" src="${ic.type === 'creature' ? creaturePopoutImage(ic.motif) : cardImage(ic)}" alt="" draggable="false" />
                     <span class="cic-meta">
                       <strong>${ic.name}</strong>
-                      <small>${ing.ok ? `여분 ${ing.totalSpare}/${ing.needed}` : ing.totalOwned >= ing.needed ? `덱 보호(${ing.deckLocked}장)` : `여분 ${ing.totalSpare}/${ing.needed}`}</small>
+                      <small>${ing.ok ? `여분 ${ing.totalSpare}/${ing.needed}` : ing.totalOwned >= ing.needed ? (ing.deckLocked > 0 ? `덱 보호(${ing.deckLocked}장)` : '★잠금 보호') : `여분 ${ing.totalSpare}/${ing.needed}`}</small>
                     </span>
                   </button>
                 `;
@@ -2879,19 +2935,32 @@ export class AppShell {
   /** v3.0 Module 6: Missions & 7-Day Attendance Modal */
   private renderMissionModal(): string {
     if (!this.missionModalOpen) return '';
+    if (syncMissionPeriods(this.save)) persistSave(this.save);
     const att = this.save.attendance ?? { daysClaimed: 0, lastClaimDate: '' };
     const canAtt = canClaimAttendanceToday(this.save);
+    const totalCycleLen = ATTENDANCE_DAYS.length;
+    const justCompletedCycle = att.daysClaimed > 0 && att.daysClaimed % totalCycleLen === 0 && !canAtt;
+    const cycleDays = justCompletedCycle ? totalCycleLen : att.daysClaimed % totalCycleLen;
+    const cycleNo = justCompletedCycle
+      ? Math.floor((att.daysClaimed - 1) / totalCycleLen) + 1
+      : Math.floor(att.daysClaimed / totalCycleLen) + 1;
+
     const claimedMissions = new Set(this.save.missions?.claimed ?? []);
-    const claimableMissionCount = MISSION_DEFS.filter(m => !claimedMissions.has(m.id) && m.progressOf(this.save) >= m.target).length;
+    const readyMissions = MISSION_DEFS.filter(m => !claimedMissions.has(m.id) && m.progressOf(this.save) >= m.target);
+    const claimableMissionCount = readyMissions.length;
+    const claimableTotalGems = readyMissions.reduce((s, m) => s + m.rewardGems, 0);
 
     const day7Pool = ['d_demon', 'f_dragon', 'w_leviathan', 'g_treant', 'l_seraph'] as const;
     const pickedDay7Card = getCard(this.day7BossChoice);
 
     const attendanceHtml = `
+      <div class="mission-head-actions">
+        <small class="plat-note">📅 ${cycleNo}주차 연속 출석 진행 중 (${cycleDays}/${totalCycleLen}일 달성 · 매주 7일차 UR 보스 확정!)</small>
+      </div>
       <div class="att-grid">
         ${ATTENDANCE_DAYS.map((d, idx) => {
-          const isDone = idx < att.daysClaimed;
-          const isToday = idx === att.daysClaimed && canAtt;
+          const isDone = idx < cycleDays;
+          const isToday = idx === cycleDays && canAtt;
           const bonusCard = d.day === 7 ? pickedDay7Card : d.bonusCardId ? getCard(d.bonusCardId) : null;
           const rewardHtml =
             d.day === 7
@@ -2912,9 +2981,9 @@ export class AppShell {
         }).join('')}
       </div>
       ${
-        att.daysClaimed < 7
+        cycleDays < totalCycleLen
           ? `<div class="att-day7-picker">
-              <small class="adp-lbl">👑 DAY 7 희망 UR 보스 선택:</small>
+              <small class="adp-lbl">👑 ${cycleNo}주차 DAY 7 희망 UR 보스 선택:</small>
               <div class="adp-chips">
                 ${day7Pool
                   .map(bid => {
@@ -2927,14 +2996,31 @@ export class AppShell {
           : ''
       }
       <button class="btn gold att-claim-btn" data-act="claimAttendance" ${canAtt ? '' : 'disabled'}>
-        ${canAtt ? `🎁 DAY ${att.daysClaimed + 1} 출석 보상 수령하기!` : att.daysClaimed >= 7 ? '✓ 7일 출석 보상을 모두 수령했습니다' : '✓ 오늘 출석 보상을 이미 수령했습니다'}
+        ${canAtt ? `🎁 ${cycleNo}주차 DAY ${cycleDays + 1} 출석 보상 수령하기!` : '✓ 오늘 출석 보상을 이미 수령했습니다 (내일 다음 일차 해금)'}
       </button>
     `;
 
     const catLabels = { daily: '일일', weekly: '주간', achievement: '업적' } as const;
+    const sortedMissions = MISSION_DEFS.slice().sort((a, b) => {
+      const aDone = claimedMissions.has(a.id);
+      const bDone = claimedMissions.has(b.id);
+      const aReady = !aDone && a.progressOf(this.save) >= a.target;
+      const bReady = !bDone && b.progressOf(this.save) >= b.target;
+      if (aReady !== bReady) return aReady ? -1 : 1;
+      if (aDone !== bDone) return aDone ? 1 : -1;
+      return 0;
+    });
     const missionsHtml = `
+      ${
+        claimableMissionCount > 0
+          ? `<div class="mission-head-actions">
+              <small class="plat-note">달성 완료된 미션 ${claimableMissionCount}건이 있습니다.</small>
+              <button class="btn small gold" data-act="claimAllMissions">🎁 완료 보상 일괄 수령 (+${claimableTotalGems} 💎)</button>
+            </div>`
+          : ''
+      }
       <div class="mission-list">
-        ${MISSION_DEFS.map(m => {
+        ${sortedMissions.map(m => {
           const cur = m.progressOf(this.save);
           const done = claimedMissions.has(m.id);
           const ready = !done && cur >= m.target;
@@ -2980,10 +3066,12 @@ export class AppShell {
             <button class="btn-icon" data-close-mission="1" aria-label="닫기">✕</button>
           </div>
 
+          ${this.renderToastBanner()}
+
           <div class="craft-mode-tabs">
             <button class="craft-mode-tab ${this.missionSubTab === 'attendance' ? 'on' : ''}" data-mission-tab="attendance">
               <span>📅 7일 출석부</span>
-              <b>${canAtt ? '수령 가능!' : `${att.daysClaimed}/7일`}</b>
+              <b>${canAtt ? '수령 가능!' : `${cycleNo}주 ${cycleDays}/7일`}</b>
             </button>
             <button class="craft-mode-tab ${this.missionSubTab === 'missions' ? 'on' : ''}" data-mission-tab="missions">
               <span>🎯 미션 &amp; 업적</span>
@@ -3684,8 +3772,7 @@ export class AppShell {
         sfx.play('click');
         const mid = btn.dataset.eqMaster as MasterDef['id'];
         this.equipMasterId = mid;
-        getActiveDeck(this.save).masterId = mid;
-        persistSave(this.save);
+        this.toastMsg = '';
         this.render();
       };
     });
@@ -3844,6 +3931,8 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-craft-recipe]').forEach(btn => {
       btn.onclick = () => {
         if ((btn as HTMLButtonElement).disabled) return;
+        const rDef = ARCANE_RECIPES.find(r => r.id === btn.dataset.craftRecipe);
+        const wasDiscovered = rDef ? isCardDiscovered(this.save, rDef.outputBaseId) : true;
         const res = executeArcaneRecipe(this.save, btn.dataset.craftRecipe!);
         if (!res.ok || !res.outputCardId) {
           this.toastMsg = res.reason ?? '연성에 실패했습니다.';
@@ -3855,10 +3944,42 @@ export class AppShell {
         this.toastMsg = '';
         this.craftReveal = {
           kicker: 'ARCANE SYNTHESIS · 특별 레시피 연성',
-          title: '특별 레시피 연성 성공!',
+          title: !wasDiscovered ? '🔓 미발견 도감 봉인 해제!' : '특별 레시피 연성 성공!',
           subtitle: `${c.name} (${GRADE_NAMES[gradeOf(c.id)]} 등급) 획득`,
           cardId: res.outputCardId,
+          newlyDiscovered: !wasDiscovered,
         };
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-claim-ad]').forEach(btn => {
+      btn.onclick = () => {
+        if ((btn as HTMLButtonElement).disabled) return;
+        const placement = btn.dataset.claimAd as RewardedAdPlacement;
+        const res = claimRewardedAd(this.save, placement);
+        if (!res.ok) {
+          this.toastMsg = res.reason ?? '오늘 보급 한도를 모두 사용했습니다.';
+          sfx.play('click');
+          this.render();
+          return;
+        }
+        if (placement === 'gems') {
+          this.toastMsg = `💎 무료 보석 보급 완료! (+${res.rewardGems ?? 20} 💎 · 오늘 잔여 ${res.remaining ?? 0}회)`;
+          sfx.play('victory');
+        } else if (placement === 'freePull' && res.pulledCard) {
+          const c = getCard(res.pulledCard);
+          const g = gradeOf(c.id);
+          sfx.play(g === 5 || c.rarity === 'UR' ? 'revealMythic' : g >= 3 ? 'summonSR' : 'summonRare');
+          this.toastMsg = '';
+          this.craftReveal = {
+            kicker: 'DAILY FREE SUMMON · 무료 성좌 단차 소환',
+            title: `${c.name} [${GRADE_NAMES[g]}] 강림!`,
+            subtitle: `오늘 무료 소환 잔여 ${res.remaining ?? 0}회`,
+            cardId: res.pulledCard,
+            newlyDiscovered: Boolean(res.newCard),
+          };
+        }
         this.render();
       };
     });
@@ -4071,9 +4192,32 @@ export class AppShell {
             sfx.play('victory');
           }
           this.render();
-        } else if (act === 'previewAdSlot') {
-          this.toastMsg = '📺 출시 후 Capacitor AdMob SDK 연동 예정 슬롯입니다.';
+        } else if (act === 'claimAllMissions') {
+          const res = claimAllReadyMissions(this.save);
+          if (res.count <= 0) return;
+          sfx.play('victory');
+          this.toastMsg = `🎁 완료된 미션 ${res.count}건 일괄 수령 완료! (+${res.totalGems.toLocaleString()} 💎${res.totalGold > 0 ? ` · +${res.totalGold.toLocaleString()} G` : ''})`;
+          this.render();
+        } else if (act === 'askResetSave') {
           sfx.play('click');
+          this.confirmResetSave = true;
+          this.render();
+        } else if (act === 'cancelResetSave') {
+          sfx.play('click');
+          this.confirmResetSave = false;
+          this.render();
+        } else if (act === 'confirmResetSave') {
+          sfx.play('summonRare');
+          this.save = resetSaveData();
+          this.confirmResetSave = false;
+          this.exportedBackupCode = '';
+          this.randomCraftSlots = [];
+          this.craftFocusCard = null;
+          this.day7BossChoice = 'd_demon';
+          this.worldViewMode = 'region';
+          this.selectedRegionId = 'reg_border';
+          this.screen = 'home';
+          this.toastMsg = '🔄 세이브 데이터가 초기화되었습니다. 새로운 소환사 여정을 시작하세요!';
           this.render();
         } else if (act === 'exportBackupCode') {
           this.exportedBackupCode = exportVerifiedBackupCode(this.save);

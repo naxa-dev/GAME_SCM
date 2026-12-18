@@ -17,7 +17,7 @@ export const STARTER_DECK: string[] = [
   // Lv.3 에이스 (1장: UR 염제 바하무트)
   'f_dragon',
   // 마법 / 함정 / 랜드 (6장)
-  'f_fireball', 'f_fireball', 'n_scroll',
+  'f_fireball', 'f_fireball', 'f_phoenix',
   'f_trap_mine', 'l_trap_mirror',
   'f_land',
 ];
@@ -25,7 +25,7 @@ export const STARTER_DECK: string[] = [
 export const STARTER_DECK_SPIRIT: string[] = [
   // 세라 · 성광/냉기 정령·기사 수호 덱 (24장)
   'l_wisp', 'l_wisp', 'l_wisp', 'l_cleric', 'l_cleric', 'l_griffin',
-  'w_slime', 'w_slime', 'w_crab', 'w_crab', 'g_sprout', 'g_sprout',
+  'w_slime', 'w_slime', 'w_crab', 'l_seraph', 'g_sprout', 'g_sprout',
   // Lv.2 제물 생물 (4장)
   'l_paladin', 'l_paladin', 'l_valkyrie', 'n_captain',
   // 마법 / 함정 / 랜드 (8장)
@@ -47,10 +47,10 @@ export const STARTER_DECK_UNDEAD: string[] = [
 
 export const STARTER_COLLECTION: Record<string, number> = {
   // 시작 시 3가지 종족 테마 덱 및 커스터마이징 여유분 제공
-  f_imp: 3, f_wolf: 3, f_mage: 2, f_knight: 2, f_phoenix: 1, f_dragon: 1, f_fireball: 3, f_trap_mine: 2, f_land: 2,
+  f_imp: 3, f_wolf: 3, f_mage: 2, f_knight: 2, f_phoenix: 2, f_dragon: 1, f_fireball: 3, f_trap_mine: 2, f_land: 2,
   w_slime: 2, w_crab: 2, w_icebolt: 2, w_trap_ice: 1, w_land: 1,
   g_sprout: 2, g_shroom: 2, g_bloom: 2, g_trap_thorn: 1, g_land: 1,
-  l_wisp: 3, l_cleric: 2, l_griffin: 2, l_paladin: 2, l_valkyrie: 1, l_ray: 2, l_trap_mirror: 1, l_land: 1,
+  l_wisp: 3, l_cleric: 2, l_griffin: 2, l_paladin: 2, l_valkyrie: 1, l_seraph: 1, l_ray: 2, l_trap_mirror: 1, l_land: 1,
   d_bat: 2, d_skeleton: 2, d_vampire: 2, d_reaper: 1, d_drain: 2, d_trap_curse: 1, d_land: 1,
   n_merc: 3, n_captain: 2, n_scroll: 2,
 };
@@ -170,11 +170,11 @@ export interface PackDef {
 }
 
 export const SHOP_PACKS: PackDef[] = [
-  { id: 'pack_basic', name: '모험가의 카드팩', desc: '모든 속성 카드 5장 (고급 이상 1장 확정)', price: 100, count: 5, guaranteedRarity: 'R' },
-  { id: 'pack_royal', name: '왕실 소울 팩', desc: '희귀 이상 1장 확정! 영웅·전설 확률 상승', price: 240, count: 5, guaranteedRarity: 'SR' },
-  { id: 'pack_fire', name: '화염의 봉인 팩', desc: '화염·중립 카드 5장 (속공/관통/화산)', price: 140, count: 5, element: 'fire', guaranteedRarity: 'R' },
-  { id: 'pack_water', name: '빙결의 봉인 팩', desc: '냉기·중립 카드 5장 (빙결/카운터/빙원)', price: 140, count: 5, element: 'water', guaranteedRarity: 'R' },
-  { id: 'pack_forest', name: '세계수의 봉인 팩', desc: '대지·중립 카드 5장 (맹독/반사/세계수)', price: 140, count: 5, element: 'forest', guaranteedRarity: 'R' },
-  { id: 'pack_light', name: '성광의 봉인 팩', desc: '성광·중립 카드 5장 (기사도/거울/신전)', price: 140, count: 5, element: 'light', guaranteedRarity: 'R' },
-  { id: 'pack_dark', name: '심연의 봉인 팩', desc: '어둠·중립 카드 5장 (부활/흡혈/묘지)', price: 140, count: 5, element: 'dark', guaranteedRarity: 'R' },
+  { id: 'pack_basic', name: '모험가의 카드팩', desc: '모든 속성 카드 5장 (고급 등급 이상 1장 확정 · 일반~초희귀 수급)', price: 220, count: 5, guaranteedRarity: 'R' },
+  { id: 'pack_royal', name: '왕실 소울 팩', desc: '희귀 등급 이상 1장 확정! 고급·초희귀 획득에 유리한 왕실 팩', price: 650, count: 5, guaranteedRarity: 'SR' },
+  { id: 'pack_fire', name: '화염의 봉인 팩', desc: '화염·중립 카드 5장 (고급 이상 1장 확정 · 화염 덱 강화)', price: 300, count: 5, element: 'fire', guaranteedRarity: 'R' },
+  { id: 'pack_water', name: '빙결의 봉인 팩', desc: '냉기·중립 카드 5장 (고급 이상 1장 확정 · 냉기 덱 강화)', price: 300, count: 5, element: 'water', guaranteedRarity: 'R' },
+  { id: 'pack_forest', name: '세계수의 봉인 팩', desc: '대지·중립 카드 5장 (고급 이상 1장 확정 · 대지 덱 강화)', price: 300, count: 5, element: 'forest', guaranteedRarity: 'R' },
+  { id: 'pack_light', name: '성광의 봉인 팩', desc: '성광·중립 카드 5장 (고급 이상 1장 확정 · 성광 덱 강화)', price: 300, count: 5, element: 'light', guaranteedRarity: 'R' },
+  { id: 'pack_dark', name: '심연의 봉인 팩', desc: '어둠·중립 카드 5장 (고급 이상 1장 확정 · 어둠 덱 강화)', price: 300, count: 5, element: 'dark', guaranteedRarity: 'R' },
 ];

@@ -1,4 +1,4 @@
-import { COLLECTIBLE_CARDS, ELEMENTS, getCard } from '../data/cards';
+import { CARD_MAP, COLLECTIBLE_CARDS, ELEMENTS, getCard } from '../data/cards';
 import {
   DEFAULT_EQUIP_RUNES,
   DEFAULT_MASTER_EQUIP,
@@ -18,7 +18,16 @@ import {
   STARTER_DECK_SPIRIT,
   STARTER_DECK_UNDEAD,
 } from '../data/stages';
-import { stampSaveChecksum, todayDateKey, verifySaveChecksum, weekDateKey } from './platformServices';
+import {
+  DAILY_AD_LIMITS,
+  ensureFreshDailyAds,
+  getRemainingDailyAdCount,
+  RewardedAdPlacement,
+  stampSaveChecksum,
+  todayDateKey,
+  verifySaveChecksum,
+  weekDateKey,
+} from './platformServices';
 import type { RegionStarRewardDef } from '../data/worldMap';
 import type { ElementType, MasterDef, Rarity, SaveData, Tribe } from '../types';
 
@@ -89,36 +98,87 @@ export function createDefaultSave(): SaveData {
   return save;
 }
 
+function sanitizeCollection(rawCollection: unknown, fallback: Record<string, number>): Record<string, number> {
+  if (!rawCollection || typeof rawCollection !== 'object' || Array.isArray(rawCollection)) {
+    return { ...fallback };
+  }
+  const clean: Record<string, number> = {};
+  for (const [rawId, rawCnt] of Object.entries(rawCollection as Record<string, unknown>)) {
+    const b = baseId(rawId);
+    const g = gradeOf(rawId);
+    const cardDef = CARD_MAP[b];
+    if (!cardDef || cardDef.tokenOnly || !GRADES.includes(g)) continue;
+    const qty = typeof rawCnt === 'number' && Number.isFinite(rawCnt) ? Math.floor(rawCnt) : 0;
+    if (qty > 0) {
+      const canonId = withGrade(b, g);
+      clean[canonId] = (clean[canonId] ?? 0) + qty;
+    }
+  }
+  return clean;
+}
+
+function sanitizeDeckCards(rawCards: unknown): string[] {
+  if (!Array.isArray(rawCards)) return [];
+  const clean: string[] = [];
+  for (const id of rawCards) {
+    if (typeof id !== 'string') continue;
+    const b = baseId(id);
+    const g = gradeOf(id);
+    const cardDef = CARD_MAP[b];
+    if (!cardDef || cardDef.tokenOnly || !GRADES.includes(g)) continue;
+    clean.push(withGrade(b, g));
+  }
+  return clean;
+}
+
 export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
   const def = createDefaultSave();
-  const collection = { ...def.collection, ...(parsed.collection ?? {}) };
+  const collection = sanitizeCollection(parsed.collection, def.collection);
   const discSet = new Set<string>([
     ...extractOwnedBaseIds(collection),
-    ...(Array.isArray(parsed.discoveredCards) ? parsed.discoveredCards.map(baseId) : []),
+    ...(Array.isArray(parsed.discoveredCards)
+      ? parsed.discoveredCards.map(baseId).filter(id => Boolean(CARD_MAP[id] && !CARD_MAP[id].tokenOnly))
+      : []),
   ]);
   const today = todayDateKey();
   const rawAds = parsed.dailyAds;
   const dailyAds =
-    rawAds && rawAds.date === today
+    rawAds && rawAds.date && (rawAds.date === today || today < rawAds.date)
       ? { ...def.dailyAds!, ...rawAds }
       : { date: today, gems: 0, freePull: 0, doubleReward: 0, revive: 0 };
 
+  const wins = typeof parsed.wins === 'number' && Number.isFinite(parsed.wins) ? Math.max(0, Math.floor(parsed.wins)) : 0;
+  const losses = typeof parsed.losses === 'number' && Number.isFinite(parsed.losses) ? Math.max(0, Math.floor(parsed.losses)) : 0;
+
   const legacyExperienced =
     (Array.isArray(parsed.clearedStages) && parsed.clearedStages.length > 0) ||
-    (parsed.wins ?? 0) > 0 ||
+    wins > 0 ||
     Boolean(parsed.tutorialSeen && parsed.onboardingSkipped === undefined && parsed.chosenStarterMaster === undefined);
 
   const rawMissions = parsed.missions as MissionsRuntimeState | undefined;
+  const missionStats = { ...def.missions!.stats, ...(rawMissions?.stats ?? {}) };
+  missionStats.battles = Math.max(missionStats.battles ?? 0, wins + losses);
   const missions: MissionsRuntimeState = {
-    stats: { ...def.missions!.stats, ...(rawMissions?.stats ?? {}) },
+    stats: missionStats,
     claimed: Array.isArray(rawMissions?.claimed) ? rawMissions.claimed.slice() : [],
     ...(typeof rawMissions?.dailyDate === 'string' ? { dailyDate: rawMissions.dailyDate } : {}),
     ...(typeof rawMissions?.weekKey === 'string' ? { weekKey: rawMissions.weekKey } : {}),
   };
 
+  const sanitizedDecks =
+    Array.isArray(parsed.decks) && parsed.decks.length > 0
+      ? parsed.decks.map((d, idx) => ({
+          name: typeof d?.name === 'string' && d.name.trim() ? d.name : def.decks[idx % def.decks.length].name,
+          masterId: d?.masterId === 'kain' || d?.masterId === 'sera' || d?.masterId === 'nox' ? d.masterId : 'kain',
+          cards: sanitizeDeckCards(d?.cards),
+        }))
+      : def.decks;
+
   const merged: SaveData = {
     ...def,
     ...parsed,
+    wins,
+    losses,
     gems: typeof parsed.gems === 'number' ? parsed.gems : def.gems,
     freeTenPullAvailable:
       typeof parsed.freeTenPullAvailable === 'boolean' ? parsed.freeTenPullAvailable : def.freeTenPullAvailable,
@@ -127,7 +187,7 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     collection,
     discoveredCards: Array.from(discSet),
     lockedCards: Array.isArray(parsed.lockedCards) ? parsed.lockedCards : [],
-    decks: Array.isArray(parsed.decks) && parsed.decks.length > 0 ? parsed.decks : def.decks,
+    decks: sanitizedDecks,
     clearedStages: Array.isArray(parsed.clearedStages) ? parsed.clearedStages : [],
     claimedMilestones: Array.isArray(parsed.claimedMilestones) ? parsed.claimedMilestones : [],
     masterEquip: {
@@ -186,6 +246,10 @@ export function resetSave(): SaveData {
   const fresh = createDefaultSave();
   persistSave(fresh);
   return fresh;
+}
+
+export function resetSaveData(): SaveData {
+  return resetSave();
 }
 
 // =========================================================================
@@ -329,7 +393,13 @@ export function buildAutoDeck(collection: Record<string, number>, preferEl?: Ele
   return deck.slice(0, DECK_SIZE);
 }
 
-/** Legacy Gold Booster Pack opener (kept 100% intact for backward compatibility & tests). */
+/** Checks whether the given collection can form at least one valid 20~30 card playable deck. */
+export function canCollectionFormValidDeck(collection: Record<string, number>): boolean {
+  const auto = buildAutoDeck(collection);
+  return validateDeck(auto, collection).ok;
+}
+
+/** Gold Booster Pack opener with normalized rarity odds (N/R/SR primary, Gem Sanctum for UR). */
 export function openCardPack(pack: PackDef, rng: () => number = Math.random): string[] {
   const candidates = COLLECTIBLE_CARDS.filter(c => {
     if (!pack.element) return true;
@@ -348,26 +418,40 @@ export function openCardPack(pack: PackDef, rng: () => number = Math.random): st
   for (let i = 0; i < pack.count; i++) {
     const isLast = i === pack.count - 1;
     const roll = rng();
-    if (isLast && pack.guaranteedRarity === 'SR') {
-      results.push(roll < 0.35 ? pickOne(byRarity('UR')) : pickOne(byRarity('SR')));
+    if (isLast && isRoyal) {
+      // Royal Slot 5: UR 6% / SR 94%
+      results.push(roll < 0.06 ? pickOne(byRarity('UR')) : pickOne(byRarity('SR')));
     } else if (isLast && pack.guaranteedRarity === 'R') {
-      if (roll < 0.12) results.push(pickOne(byRarity('UR')));
-      else if (roll < 0.42) results.push(pickOne(byRarity('SR')));
+      // Basic / Element Slot 5: UR 0.5% / SR 13.5% / R 86%
+      if (roll < 0.005) results.push(pickOne(byRarity('UR')));
+      else if (roll < 0.14) results.push(pickOne(byRarity('SR')));
       else results.push(pickOne(byRarity('R')));
     } else if (isRoyal) {
-      if (roll < 0.14) results.push(pickOne(byRarity('UR')));
-      else if (roll < 0.42) results.push(pickOne(byRarity('SR')));
-      else if (roll < 0.80) results.push(pickOne(byRarity('R')));
+      // Royal Slots 1~4: UR 0.8% / SR 11.2% / R 36% / N 52%
+      if (roll < 0.008) results.push(pickOne(byRarity('UR')));
+      else if (roll < 0.12) results.push(pickOne(byRarity('SR')));
+      else if (roll < 0.48) results.push(pickOne(byRarity('R')));
       else results.push(pickOne(byRarity('N')));
     } else {
-      if (roll < 0.05) results.push(pickOne(byRarity('UR')));
-      else if (roll < 0.22) results.push(pickOne(byRarity('SR')));
-      else if (roll < 0.58) results.push(pickOne(byRarity('R')));
+      // Basic / Element Slots 1~4: UR 0% / SR 4% / R 26% / N 70%
+      if (roll < 0.04) results.push(pickOne(byRarity('SR')));
+      else if (roll < 0.30) results.push(pickOne(byRarity('R')));
       else results.push(pickOne(byRarity('N')));
     }
   }
   const odds = isRoyal ? PACK_ODDS.royal : PACK_ODDS.basic;
   return results.map((id, i) => withGrade(id, rollGrade(odds, rng, i === results.length - 1 ? (isRoyal ? 3 : 2) : 1)));
+}
+
+/** Opens a Gold Booster Pack and immediately grants & discovers all pulled cards into the save. */
+export function openAndGrantCardPack(
+  save: SaveData,
+  pack: PackDef,
+  rng: () => number = Math.random
+): { cards: string[]; newCards: string[]; newlyDiscovered: string[] } {
+  const cards = openCardPack(pack, rng);
+  const granted = grantCardsToSave(save, cards);
+  return { cards, newCards: granted.newCards, newlyDiscovered: granted.newlyDiscovered };
 }
 
 export function grantCardsToSave(
@@ -482,11 +566,13 @@ export function getGemBannerPool(spec: GemBannerSpec) {
 
 function rollFoilGrade(odds: readonly [number, number, number, number, number], rng: () => number): Grade {
   let r = rng();
+  let highestNonZero: Grade = 1;
   for (let i = 0; i < GRADES.length; i++) {
+    if (odds[i] > 0) highestNonZero = GRADES[i];
     r -= odds[i];
     if (r < 0) return GRADES[i];
   }
-  return 1;
+  return highestNonZero;
 }
 
 export function executeGemSummon(
@@ -504,6 +590,22 @@ export function executeGemSummon(
   reason?: string;
 } {
   const rng = opts?.rng ?? Math.random;
+  if (opts?.useFreeAdPull) {
+    if (count !== 1) {
+      return { ok: false, reason: '광고 무료 소환은 1회 단차만 지원합니다.' };
+    }
+    const today = todayDateKey();
+    if (save.dailyAds?.date && today < save.dailyAds.date) {
+      return { ok: false, reason: '시스템 시간이 과거로 변경되어 광고 소환을 이용할 수 없습니다.' };
+    }
+    if (getRemainingDailyAdCount(save, 'freePull') <= 0) {
+      return {
+        ok: false,
+        reason: `오늘 ${DAILY_AD_LIMITS.freePull.label} 한도(${DAILY_AD_LIMITS.freePull.maxPerDay}회)를 모두 사용했습니다.`,
+      };
+    }
+  }
+
   const gems = save.gems ?? 0;
   const useFreeTen = count === 10 && Boolean(save.freeTenPullAvailable) && !opts?.useFreeAdPull;
   const cost = opts?.useFreeAdPull || useFreeTen ? 0 : count === 10 ? GEM_COST_TEN : GEM_COST_SINGLE;
@@ -563,6 +665,10 @@ export function executeGemSummon(
 
   save.gems = gems - cost;
   if (useFreeTen) save.freeTenPullAvailable = false;
+  if (opts?.useFreeAdPull) {
+    const ads = ensureFreshDailyAds(save);
+    ads.freePull = (ads.freePull ?? 0) + 1;
+  }
   save.pityUrCount = pity;
   recordMissionStat(save, 'summons', count);
   const granted = grantCardsToSave(save, cards);
@@ -586,6 +692,23 @@ export interface CardOddsRow {
   tenSlotPct: string;
 }
 
+/** Largest Remainder allocation over 1,000,000 integer units (0.0001% steps) so rows sum to exact 100.0000%. */
+function allocatePercentUnits(weights: number[], totalUnits = 1_000_000): number[] {
+  const sumW = weights.reduce((a, b) => a + b, 0);
+  if (sumW <= 0) return weights.map(() => 0);
+  const exact = weights.map(w => (w / sumW) * totalUnits);
+  const floors = exact.map(v => Math.floor(v));
+  const rem = totalUnits - floors.reduce((a, b) => a + b, 0);
+  const order = exact
+    .map((v, idx) => ({ idx, frac: v - floors[idx], weight: weights[idx] }))
+    .filter(x => x.weight > 0)
+    .sort((a, b) => b.frac - a.frac || b.weight - a.weight || a.idx - b.idx);
+  for (let k = 0; k < rem && order.length > 0; k++) {
+    floors[order[k % order.length].idx] += 1;
+  }
+  return floors;
+}
+
 export function getGemSummonOddsDisclosure(spec: GemBannerSpec): {
   bannerTitle: string;
   rows: CardOddsRow[];
@@ -606,7 +729,7 @@ export function getGemSummonOddsDisclosure(spec: GemBannerSpec): {
   const rarityOrder: Record<Rarity, number> = { UR: 0, SR: 1, R: 2, N: 3 };
   const sorted = pool.slice().sort((a, b) => rarityOrder[a.rarity] - rarityOrder[b.rarity]);
 
-  const rows: CardOddsRow[] = sorted.map(c => {
+  const rawProbs = sorted.map(c => {
     let normalProb = 0;
     let tenProb = 0;
     if (c.rarity === 'UR') {
@@ -629,15 +752,20 @@ export function getGemSummonOddsDisclosure(spec: GemBannerSpec): {
       normalProb = GEM_RARITY_ODDS.N / Math.max(1, nList.length);
       tenProb = 0;
     }
-    return {
-      cardId: c.id,
-      name: c.name,
-      elName: ELEMENTS[c.el].name,
-      rarity: c.rarity,
-      normalPct: `${(normalProb * 100).toFixed(4)}%`,
-      tenSlotPct: tenProb > 0 ? `${(tenProb * 100).toFixed(4)}%` : '—',
-    };
+    return { c, normalProb, tenProb };
   });
+
+  const normalUnits = allocatePercentUnits(rawProbs.map(x => x.normalProb));
+  const tenUnits = allocatePercentUnits(rawProbs.map(x => x.tenProb));
+
+  const rows: CardOddsRow[] = rawProbs.map(({ c, tenProb }, idx) => ({
+    cardId: c.id,
+    name: c.name,
+    elName: ELEMENTS[c.el].name,
+    rarity: c.rarity,
+    normalPct: `${(normalUnits[idx] / 10000).toFixed(4)}%`,
+    tenSlotPct: tenProb > 0 ? `${(tenUnits[idx] / 10000).toFixed(4)}%` : '—',
+  }));
 
   return { bannerTitle, rows };
 }
@@ -652,7 +780,7 @@ type MissionsRuntimeState = NonNullable<SaveData['missions']> & {
 };
 
 function rawTotalBattles(s: SaveData): number {
-  return Math.max(s.missions?.stats.battles ?? 0, s.wins + s.losses);
+  return (s.missions?.stats.battles ?? 0) + s.wins + s.losses;
 }
 
 function rawTotalWins(s: SaveData): number {
@@ -685,7 +813,7 @@ export const MISSION_DEFS: MissionDef[] = [
     rewardGems: 40,
     progressOf: s => {
       const ms = s.missions as MissionsRuntimeState | undefined;
-      if (ms?.dailyDate && ms.dailyDate !== todayDateKey()) return 0;
+      if (ms?.dailyDate && todayDateKey() > ms.dailyDate) return 0;
       return Math.max(0, rawTotalBattles(s) - (ms?.stats.dailyBaseBattles ?? 0));
     },
   },
@@ -698,7 +826,7 @@ export const MISSION_DEFS: MissionDef[] = [
     rewardGems: 50,
     progressOf: s => {
       const ms = s.missions as MissionsRuntimeState | undefined;
-      if (ms?.dailyDate && ms.dailyDate !== todayDateKey()) return 0;
+      if (ms?.dailyDate && todayDateKey() > ms.dailyDate) return 0;
       return Math.max(0, rawTotalWins(s) - (ms?.stats.dailyBaseWins ?? 0));
     },
   },
@@ -711,7 +839,7 @@ export const MISSION_DEFS: MissionDef[] = [
     rewardGems: 40,
     progressOf: s => {
       const ms = s.missions as MissionsRuntimeState | undefined;
-      if (ms?.dailyDate && ms.dailyDate !== todayDateKey()) return 0;
+      if (ms?.dailyDate && todayDateKey() > ms.dailyDate) return 0;
       return Math.max(0, rawTotalSummonsCrafts(s) - (ms?.stats.dailyBaseSummonsCrafts ?? 0));
     },
   },
@@ -725,7 +853,7 @@ export const MISSION_DEFS: MissionDef[] = [
     rewardGems: 180,
     progressOf: s => {
       const ms = s.missions as MissionsRuntimeState | undefined;
-      if (ms?.weekKey && ms.weekKey !== weekDateKey()) return 0;
+      if (ms?.weekKey && weekDateKey() > ms.weekKey) return 0;
       return Math.max(0, rawTotalWins(s) - (ms?.stats.weeklyBaseWins ?? 0));
     },
   },
@@ -738,7 +866,7 @@ export const MISSION_DEFS: MissionDef[] = [
     rewardGems: 160,
     progressOf: s => {
       const ms = s.missions as MissionsRuntimeState | undefined;
-      if (ms?.weekKey && ms.weekKey !== weekDateKey()) return 0;
+      if (ms?.weekKey && weekDateKey() > ms.weekKey) return 0;
       return Math.max(0, (ms?.stats.crafts ?? 0) - (ms?.stats.weeklyBaseCrafts ?? 0));
     },
   },
@@ -759,20 +887,24 @@ export const MISSION_DEFS: MissionDef[] = [
     desc: '마스터 장비 해금 또는 커스텀 각인 1회 진행',
     target: 1,
     rewardGems: 120,
-    progressOf: s => s.missions?.stats.engraves ?? 0,
+    progressOf: s =>
+      Math.max(
+        s.missions?.stats.engraves ?? 0,
+        Math.max(0, (s.unlockedEquip?.length ?? 0) - STARTER_UNLOCKED_EQUIP.length)
+      ),
   },
   {
     id: 'm_ach_mythic1',
     category: 'achievement',
     title: '전설 성유물의 주인',
-    desc: '전설(g5) 홀로그램 카드 1장 이상 보유',
+    desc: '전설 등급(✦) 카드 1장 이상 보유',
     target: 1,
     rewardGems: 350,
     progressOf: s => Object.entries(s.collection).filter(([id, cnt]) => cnt > 0 && gradeOf(id) === 5).length,
   },
 ];
 
-/** Automatically resets daily (`YYYY-MM-DD`) and weekly (`YYYY-Www`) mission claims/baselines while keeping achievements intact. */
+/** Automatically resets daily (`YYYY-MM-DD`) and weekly (`YYYY-Www`) forward only (blocks clock rollback exploits). */
 export function syncMissionPeriods(save: SaveData, now: Date = new Date()): boolean {
   const today = todayDateKey(now);
   const curWeek = weekDateKey(now);
@@ -804,14 +936,14 @@ export function syncMissionPeriods(save: SaveData, now: Date = new Date()): bool
 
   if (!ms.dailyDate) {
     ms.dailyDate = today;
-    if (legacyAdsDate && legacyAdsDate !== today) {
+    if (legacyAdsDate && today > legacyAdsDate) {
       ms.claimed = ms.claimed.filter(id => !dailyIds.has(id));
       ms.stats.dailyBaseBattles = rawTotalBattles(save);
       ms.stats.dailyBaseWins = rawTotalWins(save);
       ms.stats.dailyBaseSummonsCrafts = rawTotalSummonsCrafts(save);
     }
     changed = true;
-  } else if (ms.dailyDate !== today) {
+  } else if (today > ms.dailyDate) {
     ms.dailyDate = today;
     ms.claimed = ms.claimed.filter(id => !dailyIds.has(id));
     ms.stats.dailyBaseBattles = rawTotalBattles(save);
@@ -822,13 +954,13 @@ export function syncMissionPeriods(save: SaveData, now: Date = new Date()): bool
 
   if (!ms.weekKey) {
     ms.weekKey = curWeek;
-    if (legacyAdsWeek && legacyAdsWeek !== curWeek) {
+    if (legacyAdsWeek && curWeek > legacyAdsWeek) {
       ms.claimed = ms.claimed.filter(id => !weeklyIds.has(id));
       ms.stats.weeklyBaseWins = rawTotalWins(save);
       ms.stats.weeklyBaseCrafts = ms.stats.crafts ?? 0;
     }
     changed = true;
-  } else if (ms.weekKey !== curWeek) {
+  } else if (curWeek > ms.weekKey) {
     ms.weekKey = curWeek;
     ms.claimed = ms.claimed.filter(id => !weeklyIds.has(id));
     ms.stats.weeklyBaseWins = rawTotalWins(save);
@@ -871,10 +1003,12 @@ export function recordMissionStat(save: SaveData, key: 'battles' | 'wins' | 'sum
   save.missions!.stats[key] = (save.missions!.stats[key] ?? 0) + delta;
 }
 
+/** Supports endless weekly cyclic attendance (Week 2+) while blocking clock rollback exploits. */
 export function canClaimAttendanceToday(save: SaveData): boolean {
   if (syncMissionPeriods(save)) persistSave(save);
   const att = save.attendance ?? { daysClaimed: 0, lastClaimDate: '' };
-  return att.daysClaimed < ATTENDANCE_DAYS.length && att.lastClaimDate !== todayDateKey();
+  const today = todayDateKey();
+  return att.lastClaimDate === '' || today > att.lastClaimDate;
 }
 
 export function claimAttendanceToday(
@@ -882,10 +1016,11 @@ export function claimAttendanceToday(
   opts?: { chosenBossBaseId?: string }
 ): { ok: boolean; reward?: AttendanceDayDef; reason?: string } {
   if (!canClaimAttendanceToday(save)) {
-    return { ok: false, reason: '오늘 출석 보상을 이미 수령했거나 7일 출석을 모두 완료했습니다.' };
+    return { ok: false, reason: '오늘 출석 보상을 이미 수령했습니다.' };
   }
   const att = save.attendance ?? { daysClaimed: 0, lastClaimDate: '' };
-  const baseReward = ATTENDANCE_DAYS[att.daysClaimed];
+  const slotIdx = att.daysClaimed % ATTENDANCE_DAYS.length;
+  const baseReward = ATTENDANCE_DAYS[slotIdx];
   let reward: AttendanceDayDef = baseReward;
   if (baseReward.day === 7 && opts?.chosenBossBaseId) {
     const pickedBase = baseId(opts.chosenBossBaseId);
@@ -919,6 +1054,78 @@ export function claimMissionReward(save: SaveData, missionId: string): { ok: boo
   if (def.rewardGold) save.gold += def.rewardGold;
   persistSave(save);
   return { ok: true, rewardGems: def.rewardGems };
+}
+
+/** Claims all currently completed & unclaimed missions in one atomic batch. */
+export function claimAllReadyMissions(save: SaveData): {
+  count: number;
+  totalGems: number;
+  totalGold: number;
+} {
+  syncMissionPeriods(save);
+  let count = 0;
+  let totalGems = 0;
+  let totalGold = 0;
+  for (const def of MISSION_DEFS) {
+    if (save.missions!.claimed.includes(def.id)) continue;
+    if (def.progressOf(save) < def.target) continue;
+    save.missions!.claimed.push(def.id);
+    save.gems = (save.gems ?? 0) + def.rewardGems;
+    totalGems += def.rewardGems;
+    if (def.rewardGold) {
+      save.gold += def.rewardGold;
+      totalGold += def.rewardGold;
+    }
+    count++;
+  }
+  if (count > 0) persistSave(save);
+  return { count, totalGems, totalGold };
+}
+
+/** Validates daily AdMob placement caps (clock-rollback safe) and grants the corresponding reward. */
+export function claimRewardedAd(
+  save: SaveData,
+  placement: RewardedAdPlacement,
+  rng: () => number = Math.random
+): {
+  ok: boolean;
+  reason?: string;
+  rewardGems?: number;
+  pulledCard?: string;
+  newCard?: boolean;
+  remaining?: number;
+} {
+  const today = todayDateKey();
+  if (save.dailyAds?.date && today < save.dailyAds.date) {
+    return { ok: false, reason: '시스템 시간이 과거로 변경되어 광고 보상을 이용할 수 없습니다.' };
+  }
+  const ads = ensureFreshDailyAds(save);
+  const max = DAILY_AD_LIMITS[placement].maxPerDay;
+  if ((ads[placement] ?? 0) >= max) {
+    return { ok: false, reason: `오늘 ${DAILY_AD_LIMITS[placement].label} 한도(${max}회)를 모두 사용했습니다.`, remaining: 0 };
+  }
+
+  if (placement === 'freePull') {
+    const res = executeGemSummon(save, { kind: 'standard' }, 1, { useFreeAdPull: true, rng });
+    if (!res.ok) return { ok: false, reason: res.reason };
+    return {
+      ok: true,
+      pulledCard: res.cards?.[0],
+      newCard: Boolean(res.newCards && res.newCards.length > 0),
+      remaining: Math.max(0, max - (save.dailyAds?.freePull ?? 0)),
+    };
+  }
+
+  ads[placement] = (ads[placement] ?? 0) + 1;
+  if (placement === 'gems') {
+    const rewardGems = 20;
+    save.gems = (save.gems ?? 0) + rewardGems;
+    persistSave(save);
+    return { ok: true, rewardGems, remaining: Math.max(0, max - ads.gems) };
+  }
+
+  persistSave(save);
+  return { ok: true, remaining: Math.max(0, max - ads[placement]) };
 }
 
 export function hasClaimableMissionOrAttendance(save: SaveData): boolean {

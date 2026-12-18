@@ -61,7 +61,7 @@ export const EQUIP_CUSTOM_RUNES: Record<EquipCustomRuneId, EquipCustomRuneDef> =
     id: 'rune_mana',
     name: '마도 각인',
     shortLabel: '첫턴 소울+1',
-    desc: '전투 첫 턴 보너스 마나 +1 획득',
+    desc: '전투 첫 턴 보너스 마나 +1 획득 (첫 턴 추가 소울 최대 +2)',
     color: '#55aef8',
   },
   rune_regen: {
@@ -148,10 +148,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'dark',
     rarity: 'UR',
     unlockGold: 240,
-    desc: '최대 HP +5 · 아군 첫 사망 시 마스터 HP +3 회복',
+    desc: '최대 HP +6 · 아군 첫 사망 시 마스터 HP +4 회복',
     auraColor: '#c474ff',
-    bonusHp: 5,
-    firstAllyDeathHeal: 3,
+    bonusHp: 6,
+    firstAllyDeathHeal: 4,
   },
 
   // ===================== ARMOR (갑옷 6종) =====================
@@ -173,10 +173,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'fire',
     rarity: 'SR',
     unlockGold: 160,
-    desc: '최대 HP +5 · 마스터 근접 피격 시 공격자에게 화염 1 반사',
+    desc: '최대 HP +5 · 마스터 근접 피격 시 공격자에게 화염 반사 2 피해',
     auraColor: '#ff6638',
     bonusHp: 5,
-    thornsReflect: 1,
+    thornsReflect: 2,
   },
   {
     id: 'eq_armor_water',
@@ -221,10 +221,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'dark',
     rarity: 'UR',
     unlockGold: 240,
-    desc: '최대 HP +8 · 마스터 빙벽(첫 피해 2 흡수)',
+    desc: '최대 HP +9 · 마스터 빙벽(첫 피해 3 흡수)',
     auraColor: '#b366ff',
-    bonusHp: 8,
-    masterWard: 2,
+    bonusHp: 9,
+    masterWard: 3,
   },
 
   // ===================== WEAPON (무기 6종) =====================
@@ -270,8 +270,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'forest',
     rarity: 'R',
     unlockGold: 130,
-    desc: '마스터 공격력 +1 · 마스터 공격 적중 시 적 생물 맹독(3턴)',
+    desc: '최대 HP +1 · 마스터 공격력 +1 · 마스터 공격 적중 시 적 생물 맹독(3턴)',
     auraColor: '#72e056',
+    bonusHp: 1,
     bonusAtk: 1,
     onMasterHitPoison: 3,
   },
@@ -282,8 +283,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'light',
     rarity: 'SR',
     unlockGold: 180,
-    desc: '마스터 공격력 +2 · 마스터 공격 적중 시 마스터 HP +1 회복',
+    desc: '최대 HP +2 · 마스터 공격력 +2 · 마스터 공격 적중 시 마스터 HP +1 회복',
     auraColor: '#ffe27a',
+    bonusHp: 2,
     bonusAtk: 2,
     onMasterHitLifesteal: 1,
   },
@@ -309,11 +311,8 @@ export function getEquipDef(id: string): EquipItemDef {
 
 export const STARTER_UNLOCKED_EQUIP: string[] = [
   'eq_head_iron',
-  'eq_head_fire',
   'eq_armor_leather',
-  'eq_armor_light',
   'eq_weapon_steel',
-  'eq_weapon_dark',
 ];
 
 export const DEFAULT_MASTER_EQUIP: Record<MasterDef['id'], { head: string; armor: string; weapon: string }> = {
@@ -390,6 +389,7 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
     else if (rune === 'rune_vamp') out.onMasterHitLifesteal += 1;
   }
 
+  out.firstTurnMana = Math.min(2, out.firstTurnMana);
   return out;
 }
 

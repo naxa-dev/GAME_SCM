@@ -7,7 +7,7 @@ import { bgm } from '../audio/bgm';
 import { sfx } from '../audio/sfx';
 import { getCard, MASTERS, SKILLS, TRIBES } from '../data/cards';
 import { renderMasterEquipVisualHtml } from '../data/equipment';
-import { GRADE_NAMES, gradeOf } from '../data/grades';
+import { baseId, GRADE_NAMES, gradeOf } from '../data/grades';
 import { TERRAIN_DEFS } from '../data/worldMap';
 import {
   applyAction,
@@ -275,7 +275,9 @@ export class BattleController {
     // The origin is the centre of the player's back-left tile.
     this.origin = {
       x: (vw - grid.width) / 2 + 36 + (this.layoutMode === 'mobile-landscape' ? 12 : 0),
-      y: tall ? vh * 0.5 + 45 : 124 + (vh - 240) * (boss ? 0.8 : 0.45) + (boss ? 18 : 0),
+      y:
+        (tall ? vh * 0.5 + 45 : 124 + (vh - 240) * (boss ? 0.8 : 0.45) + (boss ? 18 : 0)) -
+        (this.layoutMode === 'mobile-landscape' ? 10 : 0),
     };
     this.shellSize = { w, h };
     this.battleShell.style.setProperty('--u', `${this.px}px`);
@@ -1213,7 +1215,11 @@ export class BattleController {
         case 'tribeSynergy': {
           const tr = TRIBES[ev.tribe];
           this.pushLog(`[${tr.name}] ${ev.text}`);
-          this.showCutin(`✦ [${tr.name}] ${ev.text}`, 'normal', 900);
+          if (ev.tribe === 'knight' || ev.tribe === 'spirit') {
+            this.showTacticalCallout(ev.side, this.state.p[ev.side].masterSlot, `✦ ${tr.name} 결속`, ev.tribe === 'spirit' ? 'forest' : 'light');
+          } else {
+            this.showCutin(`✦ [${tr.name}] ${ev.text}`, 'normal', 900);
+          }
           break;
         }
 
@@ -1240,9 +1246,10 @@ export class BattleController {
           const trapPos = this.isoPos(ev.side, this.state.p[ev.side].masterSlot);
           this.vfx.spawnTrapBurst(trapPos.x, trapPos.y);
           this.triggerShake(true);
-          this.message = `함정 발동! ${ev.text}`;
+          const trapMsg = ev.text.includes('발동') ? `⚡ ${ev.text}` : `함정 발동! ${ev.text}`;
+          this.message = trapMsg;
           this.pushLog(`함정: ${ev.text}`);
-          this.showCutin(`함정 발동! ${ev.text}`, 'trap', 1100);
+          this.showCutin(trapMsg, 'trap', 1100);
           this.render();
           await this.delay(420);
           break;
@@ -1360,7 +1367,7 @@ export class BattleController {
 
         case 'death': {
           const def = getCard(ev.cardId);
-          if (ev.side === 0 && !def.tokenOnly) this.playerAllyDeaths++;
+          if (ev.side === 0 && !def.tokenOnly && !ev.ephemeral) this.playerAllyDeaths++;
           const pos = this.isoPos(ev.side, ev.slot);
           this.vfx.spawnDeathDissolve(pos.x, pos.y, def.el);
           this.pushLog(`${def.name} 파괴`);
@@ -1500,6 +1507,15 @@ export class BattleController {
       await this.delay(245);
     }
 
+    if (!this.destroyed && this.state.winner === null && this.state.cur === 1) {
+      const endEvs = applyAction(this.state, { type: 'endTurn' }, true);
+      this.holdDamage(endEvs);
+      this.hideArrivals(endEvs);
+      this.render();
+      await this.handleEvents(endEvs);
+      this.pending.clear();
+    }
+
     this.busy = false;
     if (!this.destroyed && this.state.winner === null) {
       this.message = '소환할 카드를 선택하거나 공격할 캐릭터를 터치하세요';
@@ -1528,6 +1544,10 @@ export class BattleController {
     }
   }
 
+  private isSameOwnedLand(cardId: string): boolean {
+    return Boolean(this.state.land && this.state.land.owner === 0 && baseId(this.state.land.cardId) === baseId(cardId));
+  }
+
   private isCardPlayableNow(handIdx: number): boolean {
     if (this.busy || this.state.cur !== 0 || this.state.winner !== null) return false;
     const P = this.state.p[0];
@@ -1537,7 +1557,7 @@ export class BattleController {
     if (def.type === 'creature') return getCreaturePlayOptions(this.state, 0, id).length > 0;
     if (def.type === 'spell') return getSpellTargets(this.state, 0, id).length > 0;
     if (def.type === 'trap') return P.traps.length < 2;
-    if (def.type === 'land') return true;
+    if (def.type === 'land') return !this.isSameOwnedLand(id);
     return false;
   }
 
@@ -1591,6 +1611,9 @@ export class BattleController {
     if (!this.isCardPlayableNow(handIdx)) {
       if (def.cost > this.state.p[0].mana) {
         this.message = `소울 부족! (필요 ${def.cost} / 보유 ${this.state.p[0].mana})`;
+      } else if (def.type === 'land' && this.isSameOwnedLand(id)) {
+        this.message = '이미 내 동일한 랜드 지형이 활성화되어 있습니다!';
+        this.showCutin('이미 동일한 내 랜드가 발동 중입니다', 'normal', 950);
       } else if (def.type === 'creature' && (def.tier ?? 1) >= 2) {
         this.message = def.tier === 2
           ? 'Lv.2 제물 소환: 필드의 아군 1체를 제물로 바쳐야 합니다'
@@ -2319,16 +2342,43 @@ export class BattleController {
 
     if (this.guardian) this.domLayer.querySelector('.stag-place')?.replaceWith(this.guardian.el);
     this.settleTags();
+    this.clampTooltipDock();
     this.bindEvents();
+  }
+
+  private clampTooltipDock() {
+    const dock = this.domLayer.querySelector<HTMLElement>('.hand-tooltip-dock');
+    if (!dock || typeof window === 'undefined') return;
+    const vw = window.innerWidth || this.shellSize.w;
+    if (vw <= 0) return;
+    const hostRect = this.domLayer.getBoundingClientRect();
+    const rect = dock.getBoundingClientRect();
+    const tipWidth = rect.width || dock.offsetWidth;
+    if (tipWidth <= 0) return;
+    const minLeft = Math.max(8, hostRect.left + 8);
+    const maxRight = Math.min(vw - 8, hostRect.right - 8);
+    if (rect.left < minLeft || rect.right > maxRight) {
+      const targetScreenX = Math.max(minLeft, Math.min(maxRight - tipWidth, rect.left));
+      dock.style.left = `${Math.round(targetScreenX - hostRect.left)}px`;
+      dock.style.right = 'auto';
+      dock.style.transform = 'none';
+    }
   }
 
   private bindEvents() {
     this.domLayer.querySelectorAll<HTMLElement>('.iso-cell').forEach(el => {
-      el.onclick = () => {
-        const side = Number(el.dataset.side) as 0 | 1;
-        const slot = Number(el.dataset.slot);
+      const side = Number(el.dataset.side) as 0 | 1;
+      const slot = Number(el.dataset.slot);
+      el.onclick = e => {
+        e.stopPropagation();
         this.handleCellClick(side, slot);
       };
+      el.querySelectorAll<HTMLElement>('.iso-diamond, .unit-hit, .scm-overhead').forEach(sub => {
+        sub.onclick = e => {
+          e.stopPropagation();
+          this.handleCellClick(side, slot);
+        };
+      });
     });
 
     this.domLayer.querySelectorAll<HTMLElement>('[data-start-move]').forEach(btn => {
@@ -2394,8 +2444,15 @@ export class BattleController {
           const hIdx = this.sel.handIdx;
           const c = getCard(this.state.p[0].hand[hIdx]);
           if (c.type === 'trap') this.executePlayerAction({ type: 'setTrap', handIdx: hIdx });
-          else if (c.type === 'land') this.executePlayerAction({ type: 'playLand', handIdx: hIdx });
-          else if (c.type === 'spell') this.executePlayerAction({ type: 'playSpell', handIdx: hIdx, target: null });
+          else if (c.type === 'land') {
+            if (this.isSameOwnedLand(c.id)) {
+              this.message = '이미 내 동일한 랜드 지형이 활성화되어 있습니다!';
+              this.showCutin('이미 동일한 내 랜드가 발동 중입니다', 'normal', 950);
+              this.render();
+            } else {
+              this.executePlayerAction({ type: 'playLand', handIdx: hIdx });
+            }
+          } else if (c.type === 'spell') this.executePlayerAction({ type: 'playSpell', handIdx: hIdx, target: null });
         } else if (act === 'redrawHand' && this.sel.kind === 'hand') {
           this.executePlayerAction({ type: 'redraw', handIdx: this.sel.handIdx });
         } else if (act === 'terrainInfo' && this.state.terrain) {

@@ -2,7 +2,7 @@ import { pxElementIcon, pxIcon, pxSkillIcon } from '../art/pixelIcons';
 import { FACTIONS, factionOf } from '../art/factions';
 import { bossScene, cardImage, creaturePopoutImage } from '../art/svgArt';
 import { ELEMENTS, getCard, SKILLS, TRIBES } from '../data/cards';
-import { getCardSourceGuide } from '../data/crafting';
+import { COLLECTION_MILESTONES, getCardSourceGuide } from '../data/crafting';
 import { baseId, GRADE_NAMES, gradeGains, gradeOf, GRADES, withGrade } from '../data/grades';
 import { WORLD_REGIONS } from '../data/worldMap';
 import type { CardDef, Rarity } from '../types';
@@ -230,7 +230,7 @@ const MYSTERY_RARITY_THEMES: Record<Rarity, MysteryRarityTheme> = {
     ringStyle:
       'border-color:rgba(224,158,255,0.84);box-shadow:inset 0 0 18px rgba(182,102,255,0.44),0 0 14px rgba(196,112,255,0.48);',
     innerRingHtml:
-      '<div class="mys-rune-ring" style="width:46%;border-style:solid;border-color:rgba(232,178,255,0.48);animation-direction:reverse;animation-duration:15s;" aria-hidden="true"></div>',
+      '<div class="mys-rune-ring" style="top:34%;width:37%;border-style:solid;border-color:rgba(232,178,255,0.48);animation-direction:reverse;animation-duration:15s;" aria-hidden="true"></div>',
     qmarkStyle:
       'background:linear-gradient(180deg,#fff0ff 0%,#df9eff 50%,#9848e8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 12px rgba(208,128,255,0.90));',
     costStyle: 'filter:drop-shadow(0 2px 5px rgba(0,0,0,0.88)) drop-shadow(0 0 7px rgba(206,128,255,0.82));',
@@ -246,7 +246,7 @@ const MYSTERY_RARITY_THEMES: Record<Rarity, MysteryRarityTheme> = {
     ringStyle:
       'border-color:rgba(255,232,140,0.94);box-shadow:inset 0 0 22px rgba(255,200,74,0.50),0 0 18px rgba(255,214,96,0.60);',
     innerRingHtml:
-      '<div class="mys-rune-ring" style="width:46%;border-style:solid;border-color:rgba(255,240,176,0.64);animation-direction:reverse;animation-duration:13s;" aria-hidden="true"></div>',
+      '<div class="mys-rune-ring" style="top:34%;width:37%;border-style:solid;border-color:rgba(255,240,176,0.64);animation-direction:reverse;animation-duration:13s;" aria-hidden="true"></div>',
     qmarkStyle:
       'background:linear-gradient(180deg,#ffffff 0%,#ffe688 45%,#d69622 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 14px rgba(255,218,98,0.96));',
     costStyle: 'filter:drop-shadow(0 2px 5px rgba(0,0,0,0.88)) drop-shadow(0 0 8px rgba(255,218,98,0.92));',
@@ -268,10 +268,10 @@ export function renderMysteryCardHtml(c: CardDef, codexNo: number, opts?: { hide
       <div class="tcg-box">
         <div class="tcg-frame" style="${theme.frameStyle}">
           <div class="tcg-art-wrap mystery-art" style="${theme.artStyle}">
-            <div class="mys-rune-ring" style="${theme.ringStyle}" aria-hidden="true"></div>
+            <div class="mys-rune-ring" style="top:34%;width:52%;${theme.ringStyle}" aria-hidden="true"></div>
             ${theme.innerRingHtml}
-            <div class="mys-qmark" style="${theme.qmarkStyle}" aria-hidden="true">?</div>
-            <span class="mys-no" style="${theme.noStyle}">${noTxt}</span>
+            <div class="mys-qmark" style="margin-top:-18px;${theme.qmarkStyle}" aria-hidden="true">?</div>
+            <span class="mys-no" style="margin-top:8px;padding:1px 6px;border-radius:999px;background:rgba(8,10,20,0.84);border:1px solid rgba(255,255,255,0.14);line-height:1.1;${theme.noStyle}">${noTxt}</span>
           </div>
         </div>
         <div class="tcg-top">
@@ -304,6 +304,8 @@ const REGION_BY_EL: Record<CardDef['el'], string> = {
 function buildMysterySourceClues(c: CardDef): {
   bossClue?: string;
   recipeClue?: string;
+  starChestClue?: string;
+  milestoneClue?: string;
   lootAndSummonClue: string;
 } {
   const bId = baseId(c.id);
@@ -343,7 +345,26 @@ function buildMysterySourceClues(c: CardDef): {
     recipeClue = `<b>연성 제단 [특별 레시피] 확정 연성 가능</b> (재료 ${src.craftRecipe.ingredients.length}종 + ${src.craftRecipe.goldCost}G ➔ ${outGrade} 등급)`;
   }
 
-  // 3. Accurate loot / gem sanctum / 3-card random craft clue
+  // 3. Check World Region Star Chest & Collection Milestone rewards without leaking card names
+  const chestHints: string[] = [];
+  for (const reg of WORLD_REGIONS) {
+    for (const ch of reg.starChests) {
+      if (baseId(ch.rewardCardId) === bId) {
+        chestHints.push(`🌟 <b>${reg.name} 지역 별(${ch.reqStars}★) 달성 상자 보상</b>`);
+      }
+    }
+  }
+  const starChestClue = chestHints.length > 0 ? chestHints.join(' · ') : undefined;
+
+  const msHints: string[] = [];
+  for (const m of COLLECTION_MILESTONES) {
+    if (m.bonusCardId && baseId(m.bonusCardId) === bId) {
+      msHints.push(`🏅 <b>도감 수집 마일스톤(${m.title}) 달성 보상</b>`);
+    }
+  }
+  const milestoneClue = msHints.length > 0 ? msHints.join(' · ') : undefined;
+
+  // 4. Accurate loot / gem sanctum / 3-card random craft clue
   const lootAndSummonClue =
     c.rarity === 'UR'
       ? `<b>성좌 보석 소환소</b> (${elName}·픽업 소환) · <b>${elName} 3장 랜덤 조합</b> (스테이지 일반 전리품 제외)`
@@ -351,7 +372,7 @@ function buildMysterySourceClues(c: CardDef): {
         ? `<b>[${regionName}] 및 전 지역 승리 전리품</b> · <b>성좌 보석 소환소</b> · <b>3장 랜덤 조합</b>`
         : `<b>[${regionName}] 스테이지 승리 전리품</b> · <b>성좌 보석 소환소</b> · <b>${elName} 3장 랜덤 조합</b>`;
 
-  return { bossClue, recipeClue, lootAndSummonClue };
+  return { bossClue, recipeClue, starChestClue, milestoneClue, lootAndSummonClue };
 }
 
 export function renderMysteryCardModalHtml(c: CardDef, codexNo: number): string {
@@ -426,6 +447,22 @@ export function renderMysteryCardModalHtml(c: CardDef, codexNo: number): string 
                 ? `<div class="dcs-row">
                     <span class="dcs-lbl">특별 연성</span>
                     <span class="dcs-val">${clues.recipeClue}</span>
+                  </div>`
+                : ''
+            }
+            ${
+              clues.starChestClue
+                ? `<div class="dcs-row">
+                    <span class="dcs-lbl">별 보물상자</span>
+                    <span class="dcs-val">${clues.starChestClue}</span>
+                  </div>`
+                : ''
+            }
+            ${
+              clues.milestoneClue
+                ? `<div class="dcs-row">
+                    <span class="dcs-lbl">마일스톤</span>
+                    <span class="dcs-val">${clues.milestoneClue}</span>
                   </div>`
                 : ''
             }
@@ -510,10 +547,9 @@ export function renderCardDetailModalHtml(
     `;
   }
 
-  const lockBtnHtml =
-    owned && curOwned > 0
-      ? `<button class="btn-icon ${isLocked ? 'lock-on' : ''}" data-toggle-lock="${cardId}" title="${isLocked ? '잠금 보호 해제 (일괄 판매/자동 조합 제외 중)' : '잠금 보호 설정 (일괄 판매 및 자동 조합 방지)'}" aria-label="카드 잠금 보호">${isLocked ? '★' : '☆'}</button>`
-      : '';
+  const lockBtnHtml = owned
+    ? `<button class="btn-icon ${isLocked ? 'lock-on' : ''}" ${curOwned > 0 ? `data-toggle-lock="${cardId}"` : 'disabled style="opacity:0.35;cursor:default"'} title="${curOwned <= 0 ? '보유 중인 등급 카드만 잠금 보호할 수 있습니다' : isLocked ? '잠금 보호 해제 (일괄 판매/자동 조합 제외 중)' : '잠금 보호 설정 (일괄 판매 및 자동 조합 방지)'}" aria-label="카드 잠금 보호">${isLocked ? '★' : '☆'}</button>`
+    : '';
 
   return `
     <div class="modal-backdrop" data-close-modal="1">
