@@ -860,16 +860,7 @@ export function autoPickRandomCraft3(save: SaveData, elFilter: ElementType | 'al
     }
   }
 
-  // 2. Prefer 3 copies of the same base card across mixed grades
-  const byBase = new Map<string, string[]>();
-  for (const item of sparePool) {
-    const arr = byBase.get(item.base) ?? [];
-    for (let i = 0; i < item.spare && arr.length < 3; i++) arr.push(item.id);
-    byBase.set(item.base, arr);
-    if (arr.length === 3 && isPickSafe(arr)) return arr;
-  }
-
-  // 3. Prefer 3 spare cards of the same grade & same element
+  // 2. Prefer 3 spare cards of the same grade & same element
   for (const g of [1, 2, 3, 4] as const) {
     const byEl = new Map<ElementType, string[]>();
     for (const item of sparePool.filter(x => x.grade === g)) {
@@ -880,7 +871,7 @@ export function autoPickRandomCraft3(save: SaveData, elFilter: ElementType | 'al
     }
   }
 
-  // 4. Prefer any 3 spare cards of the same grade
+  // 3. Prefer any 3 spare cards of the same grade
   for (const g of [1, 2, 3, 4] as const) {
     const picks: string[] = [];
     for (const item of sparePool.filter(x => x.grade === g)) {
@@ -890,6 +881,15 @@ export function autoPickRandomCraft3(save: SaveData, elFilter: ElementType | 'al
         break;
       }
     }
+  }
+
+  // 4. Same card in mixed grades comes after every same-grade trio: the result follows the lowest grade
+  const byBase = new Map<string, string[]>();
+  for (const item of sparePool) {
+    const arr = byBase.get(item.base) ?? [];
+    for (let i = 0; i < item.spare && arr.length < 3; i++) arr.push(item.id);
+    byBase.set(item.base, arr);
+    if (arr.length === 3 && isPickSafe(arr)) return arr;
   }
 
   // 5. Fallback: any 3 lowest-grade spare cards that keep playable deck intact

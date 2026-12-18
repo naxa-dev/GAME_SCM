@@ -1,7 +1,7 @@
 import { pxElementIcon, pxIcon } from '../art/pixelIcons';
 import { josa } from './josa';
 import { gearPicture, GRADE_RGB, heroPicture, setHeroLooks } from '../art/heroLook';
-import { bossScene, cardImage, creaturePopoutImage, renderCharacterSpriteHtml, renderFaceHtml } from '../art/svgArt';
+import { bossScene, renderCharacterSpriteHtml, renderFaceHtml } from '../art/svgArt';
 import { SPRITE_HEIGHT } from '../art/spriteSizes';
 import { bgm } from '../audio/bgm';
 import { sfx } from '../audio/sfx';
@@ -77,14 +77,11 @@ import {
   type WorldStageDef,
 } from '../data/worldMap';
 import {
-  DAILY_AD_LIMITS,
   exportVerifiedBackupCode,
   GEM_STORE_CATALOG,
-  getPlatformStatus,
   getRemainingDailyAdCount,
   importVerifiedBackupCode,
   type RewardedAdPlacement,
-  verifySaveChecksum,
 } from '../state/platformServices';
 import {
   ATTENDANCE_DAYS,
@@ -135,6 +132,7 @@ import {
   renderCardMiniHtml,
   renderMysteryCardModalHtml,
 } from './cardHtml';
+import { burstAt, loadFilms, playFilm, type ShowTier, TURN_DELAY } from './cinema';
 import { VnPlayer } from './vnPlayer';
 
 /** Representative monster & backdrop card shown on the front of each sealed foil booster pack. */
@@ -149,7 +147,17 @@ const PACK_COVER: Record<string, string> = {
   neutral: 'n_captain',
 };
 
+/** Card shown for each element's own summon */
+const ELEMENT_COVER: Record<Exclude<ElementType, 'neutral'>, string> = {
+  fire: 'f_phoenix',
+  water: 'w_knight',
+  forest: 'g_beast',
+  light: 'l_valkyrie',
+  dark: 'd_reaper',
+};
+
 const LOBBY_ICONS = {
+  store: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4z"/><path d="M8.5 11V6.5a3.5 3.5 0 0 1 7 0V11"/></svg>`,
   soundOn: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
   soundOff: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`,
   chevron: `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 4 13 10 7 16"/></svg>`,
@@ -205,6 +213,30 @@ const ISLE_SEEN_KEY = 'card_road_isle_seen';
 /** Ground picture of a region in assets/map */
 const landOf = (reg: WorldRegionDef) => (reg.id === 'reg_constellation' ? 'star' : reg.id.replace('reg_', ''));
 
+/** A sealed deck: the card back's crest on cloth in the pack's colour */
+function renderPackHtml(skin: string): string {
+  return `<div class="pk"><img src="./assets/ui/pack_${skin}.png" alt="" draggable="false" /></div>`;
+}
+
+/** True for the first copy, in this opening, of a card the player had never owned */
+const isFirstFind = (cards: string[], found: string[], i: number) =>
+  found.includes(baseId(cards[i])) && cards.findIndex(id => baseId(id) === baseId(cards[i])) === i;
+
+const NEW_STAMP = '<em class="new-stamp">NEW</em>';
+
+/** How grand a card's entrance should be */
+function showTier(cardId: string): ShowTier {
+  const g = gradeOf(cardId);
+  const r = getCard(cardId).rarity;
+  return g === 5 || r === 'UR' ? 3 : g === 4 ? 2 : g === 3 || r === 'SR' ? 1 : 0;
+}
+
+/** Face-down card that turns over; is-fresh is added once, when it first appears */
+function renderTurningCard(cardId: string, key: string, isNew: boolean): string {
+  const t = showTier(cardId);
+  return `<div class="op-flip t${t}" data-flip="${key}" data-tier="${t}" style="--d:${TURN_DELAY[t]}ms"><img class="op-back" src="./assets/cards/back.png" alt="" draggable="false" />${renderCardFace(getCard(cardId))}${isNew ? NEW_STAMP : ''}</div>`;
+}
+
 /** Gates passed and stars earned, as two large figures with bars */
 const regionStats = (done: number, total: number, stars: { earned: number; max: number }) => `
   <dl class="rg-stats">
@@ -235,14 +267,6 @@ function renderRivalFullSprite(st: StageDef): string {
   return `<img class="px-sprite" src="./assets/sprites/${file}.png" alt="${st.name}" draggable="false" style="--nh:${nh};--sp-flip:-1" />`;
 }
 
-function formatPackDesc(desc: string): string {
-  if (desc.includes('! ')) {
-    const [head, tail] = desc.split('! ');
-    return `<span class="nw">${head}!</span> <span class="nw">${tail}</span>`;
-  }
-  return desc.replace(/\([^)]+\)/g, m => `<span class="nw">${m}</span>`);
-}
-
 function canReplaceDeckCardWith(deckCards: string[], outId: string, inId: string): boolean {
   if (outId === inId) return false;
   const inDef = getCard(inId);
@@ -263,7 +287,7 @@ function canReplaceDeckCardWith(deckCards: string[], outId: string, inId: string
   return true;
 }
 
-type ScreenId = 'home' | 'stages' | 'skirmish' | 'deck' | 'craft' | 'shop' | 'collection' | 'guide' | 'battle';
+type ScreenId = 'home' | 'stages' | 'skirmish' | 'deck' | 'craft' | 'shop' | 'store' | 'collection' | 'guide' | 'battle';
 
 export class AppShell {
   private root: HTMLElement;
@@ -285,14 +309,24 @@ export class AppShell {
   private codexTurn: 'next' | 'prev' | '' = '';
 
   // v3.0 Synthesis Altar (3 Tabs)
-  private craftTab: 'random' | 'sell' | 'recipe' = 'random';
-  private craftReadyOnly = false;
+  private craftTab: 'random' | 'recipe' = 'random';
+  /** Recipe on the altar */
   private craftFocusCard: string | null = null;
+  private sellPick: string | null = null;
+  /** First tap on bulk sell asks, the second sells */
+  private bulkAsk = false;
   private randomCraftSlots: string[] = [];
   private craftReveal: { kicker?: string; title: string; subtitle: string; cardId: string; newlyDiscovered?: boolean } | null = null;
 
   // v3.0 Gem Summon Sanctum & Legal Odds Modal
   private shopTab: 'gem' | 'gold' = 'gem';
+  private storeTab: 'buy' | 'sell' = 'buy';
+  private packPick = 'pack_basic';
+  private warePick = 'gift';
+  private saveRoomOpen = false;
+  /** Card already turned over, so a re-render does not play it again */
+  private flipShown = '';
+  private turnUntil = 0;
   private gemBannerKind: GemBannerKind = 'standard';
   private gemBannerEl: Exclude<ElementType, 'neutral'> = 'fire';
   private gemPickupUrId: string = PICKUP_UR_BOSSES[0].cardId;
@@ -349,6 +383,13 @@ export class AppShell {
   constructor(root: HTMLElement) {
     this.root = root;
     this.save = loadSave();
+    // Testing only: opening the dev server with ?rich fills the purse. Not part of a release build.
+    if (import.meta.env.DEV && new URLSearchParams(location.search).has('rich')) {
+      this.save.gems = 99999;
+      this.save.gold = 99999;
+      persistSave(this.save);
+      history.replaceState(null, '', location.pathname);
+    }
     sfx.enabled = this.save.soundOn;
     bgm.enabled = this.save.soundOn;
     this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
@@ -406,8 +447,8 @@ export class AppShell {
 
   private navigate(next: ScreenId) {
     // Check progressive onboarding lock on gated menus
-    if (next === 'deck' || next === 'craft' || next === 'shop' || next === 'skirmish') {
-      const gate = getFeatureUnlockStatus(this.save, next);
+    if (next === 'deck' || next === 'craft' || next === 'shop' || next === 'store' || next === 'skirmish') {
+      const gate = getFeatureUnlockStatus(this.save, next === 'store' ? 'shop' : next);
       if (!gate.unlocked) {
         this.toastMsg = `🔒 ${gate.reqText}`;
         this.render();
@@ -425,6 +466,8 @@ export class AppShell {
     }
     this.root.classList.toggle('in-battle', next === 'battle');
     this.screen = next;
+    if (next === 'shop' || next === 'store') loadFilms('summon', 'legend');
+    if (next === 'craft') loadFilms('craft', 'legend');
     if (next === 'stages') {
       this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
       if (!isOnboardingFullyUnlocked(this.save)) this.selectedRegionId = 'reg_border';
@@ -440,6 +483,9 @@ export class AppShell {
     this.oddsModalOpen = false;
     this.craftReveal = null;
     this.craftFocusCard = null;
+    this.sellPick = null;
+    this.bulkAsk = false;
+    this.saveRoomOpen = false;
     this.toastMsg = '';
     this.elFilter = 'all';
     this.typeFilter = 'all';
@@ -720,6 +766,7 @@ export class AppShell {
     const canSummon =
       shopUnlocked &&
       (Boolean(this.save.freeTenPullAvailable) || gems >= GEM_COST_SINGLE || this.save.gold >= Math.min(...SHOP_PACKS.map(p => p.price)));
+    const freeGifts = getRemainingDailyAdCount(this.save, 'gems') + getRemainingDailyAdCount(this.save, 'freePull');
     const hasMilestoneDot = hasClaimableMilestone(this.save);
     const hasMissionDot = missionUnlocked && hasClaimableMissionOrAttendance(this.save);
     const hasWorldChestDot = hasClaimableRegionStarChest(this.save);
@@ -798,6 +845,7 @@ export class AppShell {
             <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal">
               <span>${pxIcon(equipUnlocked ? 'crown' : 'lock', 24)}</span>꾸미기
             </button>
+            <button data-nav="guide"><span>${pxIcon('scroll', 24)}</span>규칙</button>
           </div>
         </section>
 
@@ -818,8 +866,8 @@ export class AppShell {
               ['deck', '덱', deckUnlocked, false],
               ['craft', '조합', craftUnlocked, hasCraftDot],
               ['shop', '소환', shopUnlocked, canSummon],
+              ['store', '상점', shopUnlocked, shopUnlocked && freeGifts > 0],
               ['collection', '도감', true, hasMilestoneDot],
-              ['guide', '규칙', true, false],
             ] as const
           )
             .map(
@@ -1397,775 +1445,518 @@ export class AppShell {
   }
 
   /** v3.0 Module 6: Gem Summon Sanctum & Gold Booster / Capacitor Platform Slots */
+  /** Summon: picture tiles choose the stall, side cards on the stage step through its choices. */
   private renderShop(): string {
     const pr = this.packReveal;
-    const displayedGold = this.save.gold - (pr && pr.stage !== 'summary' ? pr.refundGold : 0);
+    const gold = this.save.gold - (pr && pr.stage !== 'summary' ? pr.refundGold : 0);
     const gems = this.save.gems ?? 0;
-    const pity = this.save.pityUrCount ?? 0;
-    const pityPct = Math.min(100, Math.round((pity / UR_PITY_LIMIT) * 100));
     const freeTen = Boolean(this.save.freeTenPullAvailable);
+    const tab = this.shopTab === 'gem' ? this.gemBannerKind : this.shopTab;
+    const note = this.toastMsg.replace(/^[^\p{L}\p{N}[]+/u, '');
 
-    const pickupDef = PICKUP_UR_BOSSES.find(p => p.cardId === this.gemPickupUrId) ?? PICKUP_UR_BOSSES[0];
-    const bannerCoverId =
-      this.gemBannerKind === 'pickup'
-        ? pickupDef.cardId
-        : this.gemBannerKind === 'element'
-          ? PACK_COVER[this.gemBannerEl]
-          : 'l_valkyrie';
-    const bannerCoverCard = getCard(bannerCoverId);
-    const bannerTitle =
-      this.gemBannerKind === 'pickup'
-        ? pickupDef.title
-        : this.gemBannerKind === 'element'
-          ? `${ELEMENTS[this.gemBannerEl].name} 성좌 선택 소환`
-          : '만상의 성좌 일반 소환';
-    const bannerDesc =
-      this.gemBannerKind === 'pickup'
-        ? `${pickupDef.subtitle} · 직접 홀로그램 포일 등급 출현!`
-        : this.gemBannerKind === 'element'
-          ? `${ELEMENTS[this.gemBannerEl].name} 속성 및 중립 카드만 집중 소환됩니다!`
-          : '60종 전 도감 카드 & 5단계 홀로그램 포일이 출현하는 표준 성좌 소환';
+    const tiles = (
+      [
+        ['standard', '일반', 'star', freeTen],
+        ['element', '속성', 'elem', false],
+        ['pickup', '보스', 'boss', false],
+        ['gold', '카드팩', 'deck', false],
+      ] as const
+    )
+      .map(
+        ([id, label, art, dot]) =>
+          `<button class="${tab === id ? 'on' : ''}" data-shop-pick="${id}" aria-pressed="${tab === id}"><span><img src="./assets/ui/menu_${art}.png" alt="" draggable="false" /></span>${label}${dot ? '<i class="hm-dot"></i>' : ''}</button>`
+      )
+      .join('');
+    const menu = `<div class="sm-tiles" role="group" aria-label="소환 종류">${tiles}</div>`;
 
-    const gemTabHtml = `
-      <div class="gem-sanctum-wrap">
-        <div class="rpg-panel summon-pity-bar">
-          <div class="spb-top">
-            <div class="spb-copy">
-              <span class="spb-kicker">ANCIENT UR PITY · 고대 보스 확정 천장</span>
-              <strong><b>${pity}</b> / ${UR_PITY_LIMIT}회 <small>(${UR_PITY_LIMIT - pity}회 내 태생 UR 100% 확정)</small></strong>
-            </div>
-            <button class="btn small ghost odds-info-btn" data-act="openOddsModal">ⓘ 확률 정보 공개</button>
-          </div>
-          <div class="spb-track"><i style="width:${pityPct}%"></i></div>
+    /** Three in a row: the chosen one in front, its neighbours step back or forth */
+    const stage = (ids: string[], at: number, attr: string, art: (id: string) => string, front: string, names: (id: string) => string) => {
+      const side = (d: number) => {
+        const id = ids[(at + d + ids.length) % ids.length];
+        return `<button class="${d < 0 ? 'is-prev' : 'is-next'}" ${attr}="${id}" aria-label="${names(id)}">${art(id)}</button>`;
+      };
+      return `<div class="sm-fan" data-fan="1">${side(-1)}${side(1)}${front}</div>`;
+    };
+    const pips = (ids: string[], on: string, attr: string, icon: (id: string) => string, names: (id: string) => string) =>
+      `<div class="sm-pips" role="group">${ids.map(id => `<button class="${id === on ? 'on' : ''}" ${attr}="${id}" aria-pressed="${id === on}" aria-label="${names(id)}">${icon(id)}</button>`).join('')}</div>`;
+
+    let el: ElementType = 'neutral';
+    let scene = 'summon';
+    let body = '';
+
+    if (tab === 'gold') {
+      const pk = SHOP_PACKS.find(p => p.id === this.packPick) ?? SHOP_PACKS[0];
+      const asking = this.confirmPack === pk.id;
+      const poor = this.save.gold < pk.price;
+      const ids = SHOP_PACKS.map(p => p.id);
+      const of = (id: string) => SHOP_PACKS.find(p => p.id === id)!;
+      const skin = (id: string) => of(id).element ?? (of(id).guaranteedRarity === 'SR' ? 'royal' : 'basic');
+      el = pk.element ?? 'neutral';
+      scene = pk.element ?? 'summon';
+      body = `
+        <div class="hp-figure">
+          <i class="hp-light"></i>
+          ${stage(ids, ids.indexOf(pk.id), 'data-pack-pick', id => renderPackHtml(skin(id)), `<div class="is-front">${renderPackHtml(skin(pk.id))}</div>`, id => of(id).name)}
         </div>
-
-        <div class="summon-banner-tabs">
-          <button class="sbt-btn ${this.gemBannerKind === 'standard' ? 'on' : ''}" data-gem-banner="standard">
-            <strong>✦ 일반 성좌 소환</strong>
-            <small>전 속성 표준 풀</small>
-          </button>
-          <button class="sbt-btn ${this.gemBannerKind === 'element' ? 'on' : ''}" data-gem-banner="element">
-            <strong>${pxElementIcon(this.gemBannerEl, 12)} 속성 선택 소환</strong>
-            <small>원하는 속성 집중</small>
-          </button>
-          <button class="sbt-btn ${this.gemBannerKind === 'pickup' ? 'on' : ''}" data-gem-banner="pickup">
-            <strong>👑 기간 픽업 소환</strong>
-            <small>픽업 UR 50% 집중</small>
-          </button>
+        <div class="hp-copy">
+          <h2 class="cr-name">${pk.name}</h2>
+          <p class="cr-desc">${pk.element ? `${josa(ELEMENTS[pk.element].name, '과', '와')} 중립 카드` : '모든 속성 카드'} ${pk.count}장</p>
+          <p class="sm-sure">${note || (pk.guaranteedRarity === 'SR' ? 'SR 이상 카드 1장 확정' : 'R 이상 카드 1장 확정')}</p>
         </div>
-
-        ${
-          this.gemBannerKind === 'element'
-            ? `<div class="summon-sub-strip">
-                ${(['fire', 'water', 'forest', 'light', 'dark'] as const)
-                  .map(
-                    el => `<button class="chip ${this.gemBannerEl === el ? 'on' : ''}" data-gem-el="${el}">
-                      ${pxElementIcon(el, 12)} ${ELEMENTS[el].name} 성좌
-                    </button>`
-                  )
-                  .join('')}
-              </div>`
-            : this.gemBannerKind === 'pickup'
-              ? `<div class="summon-sub-strip">
-                  ${PICKUP_UR_BOSSES.map(p => {
-                    const c = getCard(p.cardId);
-                    return `<button class="chip ${this.gemPickupUrId === p.cardId ? 'on' : ''}" data-gem-pickup="${p.cardId}">
-                      ${pxElementIcon(c.el, 11)} ${c.name}
-                    </button>`;
-                  }).join('')}
-                </div>`
-              : ''
-        }
-
-        <div class="rpg-panel gem-altar-stage el-${bannerCoverCard.el}">
-          <div class="gas-visual">
-            <div class="gas-halo" aria-hidden="true"></div>
-            <img class="gas-monster" src="${creaturePopoutImage(bannerCoverCard.motif)}" alt="${bannerCoverCard.name}" draggable="false" />
-            <button class="gas-inspect-pill" data-inspect-card="${withGrade(bannerCoverId, 5)}">👑 대표 카드 전설 미리보기</button>
+        <div class="hp-dock">
+          ${pips(ids, pk.id, 'data-pack-pick', id => (of(id).element ? pxElementIcon(of(id).element!, 18) : pxIcon(skin(id) === 'royal' ? 'crown' : 'star', 18)), id => of(id).name)}
+          ${menu}
+          <div class="hm-go">
+            <button class="hp-go" data-buy-pack="${pk.id}" ${poor ? 'disabled' : ''}>${poor ? '골드가 모자라요' : asking ? '한 번 더 누르면 사요' : '카드팩 사기'} <span>${pxIcon('gold', 15)} ${pk.price}</span></button>
           </div>
-
-          <div class="gas-info">
-            <div class="gas-badges">
-              <span class="dc-pill rar-tag">${this.gemBannerKind === 'pickup' ? 'RATE UP · 50% UR' : this.gemBannerKind === 'element' ? 'ELEMENT FOCUS' : 'STANDARD SANCTUM'}</span>
-              <span class="dc-pill">포일 보너스 0.5%~70%</span>
-            </div>
-            <h3 class="gas-title">${bannerTitle}</h3>
-            <p class="gas-desc">${bannerDesc}</p>
-
-            <div class="gas-guarantees">
-              <span>✦ <b>10회 소환 특전</b>: 10번째 슬롯 <b>SR 이상 100%</b> + <b>희귀~전설 홀로그램 포일 100%</b> 확정</span>
-              <span>✦ <b>여분 카드 활용</b>: 3장 초과 획득 카드는 보관되어 <b>3장 랜덤 조합</b> 및 <b>골드 판매</b>에 사용됩니다</span>
-            </div>
-
-            <div class="gas-cta-row">
-              <button
-                class="btn ghost gas-pull-btn"
-                data-act="gemSummon1"
-                ${gems < GEM_COST_SINGLE ? 'disabled' : ''}
-              >
-                <span class="gpb-main">1회 소환</span>
-                <span class="gpb-cost">${pxIcon('gem', 12)} ${GEM_COST_SINGLE}</span>
-              </button>
-
-              <button
-                class="btn gold gas-pull-btn is-ten ${freeTen ? 'is-free' : ''}"
-                data-act="gemSummon10"
-                ${!freeTen && gems < GEM_COST_TEN ? 'disabled' : ''}
-              >
-                <span class="gpb-main">${freeTen ? '🎁 첫 10회 무료 소환!' : '10회 연속 소환 (-10%)'}</span>
-                <span class="gpb-cost">${freeTen ? 'FREE · SR+ 확정' : `${pxIcon('gem', 12)} ${GEM_COST_TEN} · SR+ 확정`}</span>
-              </button>
-            </div>
+        </div>`;
+    } else {
+      const boss = getCard(this.gemPickupUrId);
+      const coverId = tab === 'pickup' ? boss.id : tab === 'element' ? ELEMENT_COVER[this.gemBannerEl] : 'l_valkyrie';
+      const cover = getCard(coverId);
+      el = cover.el;
+      scene = tab === 'standard' ? 'summon' : cover.el;
+      const left = UR_PITY_LIMIT - (this.save.pityUrCount ?? 0);
+      const elName = ELEMENTS[this.gemBannerEl].name;
+      const title = tab === 'standard' ? '일반 소환' : tab === 'element' ? `${elName} 소환` : `${boss.name} 소환`;
+      const desc =
+        tab === 'standard' ? '모든 카드가 나와요' : tab === 'element' ? `${josa(elName, '과', '와')} 중립 카드만 나와요` : `보스 카드가 나오면 절반은 ${boss.name}`;
+      const card = (id: string, g: Grade) => renderCardFace(getCard(withGrade(id, g)));
+      const front = `<button class="is-front" data-inspect-card="${withGrade(coverId, 5)}" aria-label="${cover.name} 자세히">${card(coverId, 5)}</button>`;
+      const els = Object.keys(ELEMENT_COVER) as Exclude<ElementType, 'neutral'>[];
+      const bosses = els.map(e => PICKUP_UR_BOSSES.find(p => getCard(p.cardId).el === e)!.cardId);
+      const elOf = (id: string) => getCard(id).el;
+      const fan =
+        tab === 'element'
+          ? stage(els, els.indexOf(this.gemBannerEl), 'data-gem-el', e => card(ELEMENT_COVER[e as 'fire'], 4), front, e => ELEMENTS[e as ElementType].name)
+          : tab === 'pickup'
+            ? stage(bosses, bosses.indexOf(boss.id), 'data-gem-pickup', id => card(id, 4), front, id => getCard(id).name)
+            : `<div class="sm-fan"><span class="is-prev">${card('f_dragon', 4)}</span><span class="is-next">${card('d_demon', 4)}</span>${front}</div>`;
+      const dots =
+        tab === 'element'
+          ? pips(els, this.gemBannerEl, 'data-gem-el', e => pxElementIcon(e as ElementType, 18), e => ELEMENTS[e as ElementType].name)
+          : tab === 'pickup'
+            ? pips(bosses, boss.id, 'data-gem-pickup', id => pxElementIcon(elOf(id), 18), id => getCard(id).name)
+            : '';
+      body = `
+        <div class="hp-figure">
+          <i class="hp-light"></i>
+          ${fan}
+        </div>
+        <div class="hp-copy">
+          <h2 class="cr-name">${title}</h2>
+          <p class="cr-desc">${note || desc}</p>
+          <div class="sm-pity">
+            <p>보스 카드 확정까지 <b>${left}번</b></p>
+            <button class="hp-link" data-act="openOddsModal">확률 보기</button>
+            <i style="--v:${((UR_PITY_LIMIT - left) / UR_PITY_LIMIT) * 100}%"></i>
           </div>
         </div>
-      </div>
-    `;
-
-    const plat = getPlatformStatus();
-    const remGemsAd = getRemainingDailyAdCount(this.save, 'gems');
-    const remPullAd = getRemainingDailyAdCount(this.save, 'freePull');
-    const remDoubleAd = getRemainingDailyAdCount(this.save, 'doubleReward');
-    const remReviveAd = getRemainingDailyAdCount(this.save, 'revive');
-    const usedGemsAd = DAILY_AD_LIMITS.gems.maxPerDay - remGemsAd;
-    const usedPullAd = DAILY_AD_LIMITS.freePull.maxPerDay - remPullAd;
-    const checksumOk = verifySaveChecksum(this.save).valid;
-
-    const goldAndPlatformHtml = `
-      <div class="shop-arcane-banner">
-        <span class="sab-gem">✦</span>
-        <span>골드로 개봉하는 클래식 부스터 파우치 · 여분은 연성 제단에서 조합/판매</span>
-        <button class="sab-craft-link" data-nav="craft">⚗ 연성 제단 ▸</button>
-      </div>
-
-      <div class="booster-grid">
-        ${SHOP_PACKS.map(pk => {
-          const coverKey = pk.element ?? (pk.guaranteedRarity === 'SR' ? 'royal' : 'basic');
-          const coverId = PACK_COVER[coverKey] ?? 'f_knight';
-          const coverCard = getCard(coverId);
-          const isRoyal = pk.guaranteedRarity === 'SR';
-          const ribbonTxt = isRoyal ? '희귀+ 확정' : pk.element ? `${ELEMENTS[pk.element].name} 봉인` : '고급+ 확정';
-          const confirming = this.confirmPack === pk.id;
-
-          return `
-            <div class="booster-pack foil-pouch ${pk.element ? `el-${pk.element}` : isRoyal ? 'is-royal' : 'is-basic'} ${confirming ? 'confirming' : ''}">
-              <div class="fp-back-glow" aria-hidden="true"></div>
-              <div class="fp-pouch-wrap" data-buy-pack="${pk.id}">
-                <div class="fp-header-seal" aria-hidden="true">
-                  <span class="fp-hang-hole"></span>
-                </div>
-                <div class="fp-tear-line" aria-hidden="true">
-                  <i class="fp-notch l"></i>
-                  <span class="fp-cut-dashes"></span>
-                  <i class="fp-notch r"></i>
-                </div>
-                <div class="bp-body fp-belly">
-                  <img class="bp-backdrop" src="${cardImage({ id: coverId })}" alt="" draggable="false" />
-                  <div class="bp-aura"></div>
-                  <div class="fp-foil-creases" aria-hidden="true"></div>
-                  <div class="bp-foil-sheen" aria-hidden="true"></div>
-                  <div class="bp-top-row">
-                    <span class="bp-ribbon ${isRoyal ? 'sr' : ''}">${ribbonTxt}</span>
-                    <span class="fp-wax-seal">${pk.count}장</span>
-                  </div>
-                  <div class="bp-figure">
-                    <img class="bp-monster" src="${creaturePopoutImage(coverCard.motif)}" alt="${pk.name}" draggable="false" />
-                  </div>
-                  <div class="bp-info fp-sash-wrap">
-                    <div class="fp-sash"><strong class="bp-name">${pk.name}</strong></div>
-                    <small class="bp-desc">${formatPackDesc(pk.desc)}</small>
-                  </div>
-                </div>
-                <div class="fp-footer-seal" aria-hidden="true"></div>
-              </div>
-              <button
-                class="btn small ${confirming ? 'red' : 'gold'} bp-buy-btn"
-                data-buy-pack="${pk.id}"
-                ${this.save.gold < pk.price ? 'disabled' : ''}
-              >
-                ${confirming ? `${pk.price}G 구매 확정` : `${pxIcon('gold', 11)} ${pk.price} G`}
-              </button>
-            </div>
-          `;
-        }).join('')}
-      </div>
-
-      <div class="platform-slots-grid">
-        <section class="rpg-panel plat-card">
-          <div class="plat-head">
-            <strong>🎁 성좌 일일 무료 보급소</strong>
-            <span class="plat-tag">${plat.admobReady ? '광고 보급 활성' : '매일 자정 초기화'}</span>
+        <div class="hp-dock">
+          ${dots}
+          ${menu}
+          <div class="hm-go">
+            <button class="hp-go is-tall" data-act="gemSummon10" ${!freeTen && gems < GEM_COST_TEN ? 'disabled' : ''}>${freeTen ? '첫 10회 무료 소환' : `10회 소환 <span>${pxIcon('gem', 15)} ${GEM_COST_TEN}</span>`}<small>마지막 카드는 희귀 등급 이상</small></button>
+            <button class="hm-duel" data-act="gemSummon1" ${gems < GEM_COST_SINGLE ? 'disabled' : ''}>1회 소환<small>${pxIcon('gem', 11)} ${GEM_COST_SINGLE}</small></button>
           </div>
-          <div class="plat-list">
-            <div class="plat-row">
-              <span>${DAILY_AD_LIMITS.gems.label} <small>(${DAILY_AD_LIMITS.gems.rewardDesc})</small></span>
-              <span class="plat-row-right">
-                <b>${usedGemsAd}/${DAILY_AD_LIMITS.gems.maxPerDay}</b>
-                <button class="btn small ${remGemsAd > 0 ? 'gold' : 'ghost'} plat-ad-preview-btn" data-claim-ad="gems" ${remGemsAd <= 0 ? 'disabled' : ''}>
-                  ${remGemsAd > 0 ? '+20 💎 받기' : '오늘 완료'}
-                </button>
-              </span>
-            </div>
-            <div class="plat-row">
-              <span>${DAILY_AD_LIMITS.freePull.label} <small>(${DAILY_AD_LIMITS.freePull.rewardDesc})</small></span>
-              <span class="plat-row-right">
-                <b>${usedPullAd}/${DAILY_AD_LIMITS.freePull.maxPerDay}</b>
-                <button class="btn small ${remPullAd > 0 ? 'gold' : 'ghost'} plat-ad-preview-btn" data-claim-ad="freePull" ${remPullAd <= 0 ? 'disabled' : ''}>
-                  ${remPullAd > 0 ? '무료 1회 소환' : '오늘 완료'}
-                </button>
-              </span>
-            </div>
-            <div class="plat-row">
-              <span>${DAILY_AD_LIMITS.doubleReward.label} <small>(승리 정산 시 선택)</small></span>
-              <span class="plat-row-right"><b>잔여 ${remDoubleAd}/${DAILY_AD_LIMITS.doubleReward.maxPerDay}</b></span>
-            </div>
-            <div class="plat-row">
-              <span>${DAILY_AD_LIMITS.revive.label} <small>(전투 패배 시 선택)</small></span>
-              <span class="plat-row-right"><b>잔여 ${remReviveAd}/${DAILY_AD_LIMITS.revive.maxPerDay}</b></span>
-            </div>
-          </div>
-        </section>
-
-        <section class="rpg-panel plat-card">
-          <div class="plat-head">
-            <strong>💎 성좌 보석 패키지 안내</strong>
-            <span class="plat-tag">${plat.billingReady ? '스토어 연결됨' : '정식 스토어 예정'}</span>
-          </div>
-          <div class="plat-list">
-            ${GEM_STORE_CATALOG.map(
-              sku => `<div class="plat-row">
-                <span>${pxIcon('gem', 11)} <b>${sku.name}</b> (${sku.gems.toLocaleString()}💎 · ${sku.bonusLabel})</span>
-                <em class="plat-soon">${sku.priceDisplay}</em>
-              </div>`
-            ).join('')}
-          </div>
-        </section>
-
-        <section class="rpg-panel plat-card plat-wide">
-          <div class="plat-head">
-            <strong>☁ 세이브 백업 &amp; 데이터 관리</strong>
-            <span class="plat-tag ${checksumOk ? 'ok' : ''}">${checksumOk ? '무결성 서명 활성 ✓' : '재검증'}</span>
-          </div>
-          <small class="plat-note">로컬 세이브 위변조 방지 서명(<code>${(this.save.saveChecksum ?? '').slice(0, 16)}…</code>)이 자동 적용 중입니다. 기기 이전용 암호화 백업 코드를 발급하거나 데이터를 초기화할 수 있습니다.</small>
-          <div class="backup-controls">
-            <button class="btn small ghost" data-act="exportBackupCode">📋 백업 코드 발급</button>
-            <input class="backup-input" id="backup-code-input" type="text" placeholder="CR3_ 백업 코드 붙여넣기" value="${this.exportedBackupCode}" />
-            <button class="btn small gold" data-act="importBackupCode">📥 코드 복원</button>
-          </div>
-          <div class="reset-danger-row">
-            <small class="plat-note">${this.confirmResetSave ? '⚠ 모든 카드·재화·진행도가 초기 상태로 리셋됩니다. 초기화 전 백업 코드 발급을 권장합니다.' : '처음부터 새 여정을 시작하려면 데이터 초기화를 사용할 수 있습니다.'}</small>
-            <div class="rc3-quick-btns">
-              ${
-                this.confirmResetSave
-                  ? `<button class="btn small ghost" data-act="cancelResetSave">취소</button>
-                     <button class="btn small red" data-act="confirmResetSave">⚠ 초기화 확정</button>`
-                  : `<button class="btn small ghost" data-act="askResetSave">🔄 데이터 초기화</button>`
-              }
-            </div>
-          </div>
-        </section>
-      </div>
-    `;
+        </div>`;
+    }
 
     return `
-      <div class="screen shop-screen">
-        <div class="topbar">
-          <button class="btn small ghost" data-nav="home">← 로비</button>
-          <h2>소환 성소</h2>
-          <div class="dual-currency-bar">
-            <span class="gem-pill">${pxIcon('gem', 12)} ${gems.toLocaleString()}</span>
-            <span class="gold-pill">${pxIcon('gold', 12)} ${displayedGold.toLocaleString()} G</span>
-          </div>
+      <div class="screen sm-screen el-${el} is-${tab}">
+        <div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-top">
+          <button class="hp-link" data-nav="home">홈</button>
+          <span class="sm-purse"><span class="gr-gold">${pxIcon('gem', 15)} ${gems.toLocaleString()}</span><span class="gr-gold">${pxIcon('gold', 15)} ${gold.toLocaleString()}</span></span>
         </div>
-
-        <div class="craft-mode-tabs">
-          <button class="craft-mode-tab ${this.shopTab === 'gem' ? 'on' : ''}" data-shop-tab="gem">
-            <span>${pxIcon('gem', 13)} 성좌 보석 소환</span>
-            <b>${freeTen ? '첫10연 무료!' : `천장 ${pity}/${UR_PITY_LIMIT}`}</b>
-          </button>
-          <button class="craft-mode-tab ${this.shopTab === 'gold' ? 'on' : ''}" data-shop-tab="gold">
-            <span>${pxIcon('gold', 13)} 골드 팩 &amp; 보급소</span>
-            <b>부스터 · 백업</b>
-          </button>
-        </div>
-
-        ${this.renderToastBanner()}
-        ${this.shopTab === 'gem' ? gemTabHtml : goldAndPlatformHtml}
+        ${body}
       </div>
       ${this.renderPackOpeningModal()}
     `;
   }
 
+  /** Store: same room layout as craft. Buy or sell on the left, the goods as cards in the box. */
+  private renderStore(): string {
+    const note = this.toastMsg.replace(/^[^\p{L}\p{N}[]+/u, '');
+    const said = note;
+    const cost = (n: number) => `<span>${pxIcon('gold', 15)} ${n}</span>`;
+    let altar = '';
+    let status = '';
+    let cells = '';
+    let empty = '';
+    let foot = '';
+
+    if (this.storeTab === 'buy') {
+      const gemsLeft = getRemainingDailyAdCount(this.save, 'gems');
+      const pullLeft = getRemainingDailyAdCount(this.save, 'freePull');
+      const wares = [
+        { id: 'gift', art: 'shop_gift', tag: gemsLeft ? '무료' : '내일 또', name: '오늘의 보석', desc: `보석 20개를 드려요. 오늘 ${gemsLeft}번 남았어요`, dot: gemsLeft > 0 },
+        { id: 'pull', art: 'pack_star', tag: pullLeft ? '무료' : '내일 또', name: '오늘의 카드', desc: `카드 1장을 드려요. 오늘 ${pullLeft}번 남았어요`, dot: pullLeft > 0 },
+        ...GEM_STORE_CATALOG.map((sku, i) => ({
+          id: sku.sku,
+          art: i === 3 ? 'shop_pass' : `shop_gem${i + 1}`,
+          tag: i === 3 ? '30일 패스' : `${sku.gems.toLocaleString()}개`,
+          name: i === 3 ? '30일 보석 패스' : `보석 ${sku.gems.toLocaleString()}개`,
+          desc: i === 3 ? `바로 보석 ${sku.gems}개, 그리고 매일 보석 80개` : sku.bonusLabel.replace('💎', '개').replace(/^\+(\d+)개 보너스/, '덤으로 $1개 더').replace(/첫 구매 \+(\d+)개/, '첫 구매면 $1개 더'),
+          dot: false,
+        })),
+      ];
+      const ware = wares.find(w => w.id === this.warePick) ?? wares[0];
+      const free = ware.id === 'gift' ? gemsLeft : ware.id === 'pull' ? pullLeft : -1;
+      const art = (w: (typeof wares)[number]) => `<span class="wr"><img src="./assets/ui/${w.art}.png" alt="" draggable="false" /></span>`;
+      altar = `${art(ware)}<p class="cf-note"><b>${ware.name}</b>${ware.desc}</p>`;
+      status = note || (free < 0 ? '보석 상품은 준비 중이에요' : '선물은 날마다 새로 드려요');
+      cells = wares
+        .map(
+          w =>
+            `<button class="dk-cell is-have ${w.id === ware.id ? 'is-picked' : ''}" data-ware="${w.id}" aria-pressed="${w.id === ware.id}" aria-label="${w.name}">${art(w)}<small>${w.dot ? `<b class="wr-free">${w.tag}</b>` : w.tag}</small>${w.dot ? '<i class="hm-dot"></i>' : ''}</button>`
+        )
+        .join('');
+      foot =
+        free < 0
+          ? '<button class="hp-go" disabled>곧 열려요</button>'
+          : `<button class="hp-go" data-claim-ad="${ware.id === 'gift' ? 'gems' : 'freePull'}" ${free ? '' : 'disabled'}>${free ? '무료로 받기' : '내일 또 받을 수 있어요'}</button>`;
+    } else {
+      const fits = (c: CardDef) =>
+        (this.elFilter === 'all' || c.el === this.elFilter) &&
+        (this.typeFilter === 'all' || c.type === this.typeFilter) &&
+        (this.tribeFilter === 'all' || c.tribe === this.tribeFilter);
+      const all = COLLECTIBLE_CARDS.flatMap(b => GRADES.map(g => getCard(withGrade(b.id, g)))).filter(c => (this.save.collection[c.id] ?? 0) > 0);
+      const list = all
+        .filter(c => fits(c) && (getSpareCount(this.save, c.id) > 0 || isCardLocked(this.save, c.id)))
+        .sort((a, b) => getSpareCount(this.save, b.id) - getSpareCount(this.save, a.id) || gradeOf(a.id) - gradeOf(b.id));
+      const pick = list.find(c => c.id === this.sellPick) ?? list[0];
+      const bulk = previewBulkSellDuplicates(this.save);
+      if (pick) {
+        const locked = isCardLocked(this.save, pick.id);
+        const spare = getSpareCount(this.save, pick.id);
+        altar = `<button data-inspect-card="${pick.id}" aria-label="${pick.name} 자세히">${renderCardFace(pick)}</button>
+          <p class="cf-note"><b>${pick.name}</b><span class="g${gradeOf(pick.id)}">${GRADE_NAMES[gradeOf(pick.id)]}</span>${locked ? '잠근 카드예요' : `${spare}장 남음`}<br />한 장에 ${getCardSellPrice(pick.id)}골드</p>`;
+        foot = locked
+          ? `<button class="hp-go" data-toggle-lock="${pick.id}">잠금 풀기</button>`
+          : `<button class="hp-go" data-sell-card="${pick.id}" ${spare > 0 ? '' : 'disabled'}>1장 팔기 ${cost(getCardSellPrice(pick.id))}</button>`;
+      } else foot = '<button class="hp-go" disabled>팔 카드가 없어요</button>';
+      foot += `<button class="hm-duel" data-act="execBulkSell" ${bulk.totalCards > 0 ? '' : 'disabled'}>${this.bulkAsk ? '정말 팔까요?' : '한 번에 팔기'}<small>${bulk.totalCards ? `${bulk.totalCards}장 ${bulk.totalGold.toLocaleString()}골드` : '넘치는 카드 없음'}</small></button>`;
+      status = said || '덱에 넣은 카드는 안전해요. 한 번에 팔기는 3장을 넘는 카드만 팔아요';
+      cells = list
+        .map(c => {
+          const locked = isCardLocked(this.save, c.id);
+          return `<button class="dk-cell is-have ${c.id === pick?.id ? 'is-picked' : ''} ${locked ? 'is-out' : ''}" data-sell-pick="${c.id}" data-hold-card="${c.id}" aria-pressed="${c.id === pick?.id}" aria-label="${c.name}">${renderCardFace(c)}<small>${locked ? '잠금' : `<b>${getSpareCount(this.save, c.id)}</b>장 남음`}</small></button>`;
+        })
+        .join('');
+      empty = '팔 수 있는 카드가 없어요';
+    }
+
+    const tab = (id: 'buy' | 'sell', label: string) =>
+      `<button role="tab" aria-selected="${this.storeTab === id}" class="${this.storeTab === id ? 'on' : ''}" data-store-tab="${id}">${label}</button>`;
+    return `
+      <div class="screen deck-screen cf-screen st-screen is-${this.storeTab} el-neutral">
+        <div class="hp-scene" style="--tall:url('./assets/scenes/store_tall.png');--wide:url('./assets/scenes/store_wide.png')" aria-hidden="true"></div>
+        <section class="dk-mine" aria-label="상점">
+          <div class="hp-top">
+            <button class="hp-link" data-nav="home">홈</button>
+            <span class="sm-purse"><span class="gr-gold">${pxIcon('gem', 15)} ${(this.save.gems ?? 0).toLocaleString()}</span><span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span></span>
+          </div>
+          <div class="dk-decks" role="tablist" aria-label="할 일">${tab('buy', '선물과 보석')}${tab('sell', '카드 팔기')}<button class="st-move" data-act="openSaveRoom">기록 옮기기</button></div>
+          <div class="cf-altar is-sell"><img class="cf-seller" src="./assets/sprites/merchant.png" alt="떠돌이 상인" draggable="false" />${altar}</div>
+          <p class="dk-status" role="status">${status}</p>
+        </section>
+        <section class="dk-box" aria-label="물건 고르기">
+          ${this.storeTab === 'sell' ? this.renderCardFilter(this.deckFilterOpen, 'toggleDeckFilter') : ''}
+          <div class="dk-grid">${cells || `<p class="dk-none">${empty}</p>`}</div>
+        </section>
+        <div class="dk-foot hm-go">${foot}</div>
+      </div>
+      ${this.saveRoomOpen ? this.renderSaveRoom(note) : ''}
+    `;
+  }
+
+  /** Moving the save to another device, or starting over. */
+  private renderSaveRoom(note: string): string {
+    return `
+      <div class="modal-backdrop hero-pick card-room save-room el-light" role="dialog" aria-modal="true" aria-label="기록 옮기기">
+        <div class="hp-scene" style="--tall:url('./assets/scenes/store_tall.png');--wide:url('./assets/scenes/store_wide.png')" aria-hidden="true"></div>
+        <div class="hp-top"><button class="hp-link" data-act="closeSaveRoom">닫기</button></div>
+        <div class="hp-figure">
+          <i class="hp-light"></i>
+          <img class="px-sprite" src="./assets/sprites/merchant.png" alt="" draggable="false" style="--nh:66" />
+        </div>
+        <div class="hp-copy">
+          <h2 class="cr-name">기록 옮기기</h2>
+          <p class="cr-desc">${note || '이 기기에서 코드를 만들고, 새 기기에 붙여 넣으세요'}</p>
+        </div>
+        <div class="hp-dock">
+          <input id="backup-code-input" type="text" aria-label="옮기기 코드" placeholder="옮기기 코드" value="${this.exportedBackupCode}" />
+          <div class="hm-go">
+            <button class="hp-go" data-act="exportBackupCode">코드 만들기</button>
+            <button class="hm-duel" data-act="importBackupCode">불러오기</button>
+          </div>
+          ${
+            this.confirmResetSave
+              ? '<div class="sv-ask"><p>카드, 보석, 진행 기록이 모두 사라져요</p><button data-act="cancelResetSave">취소</button><button class="is-danger" data-act="confirmResetSave">모두 지우기</button></div>'
+              : '<button class="hp-link sv-reset" data-act="askResetSave">처음부터 다시 하기</button>'
+          }
+        </div>
+      </div>`;
+  }
+
+  /** Opening: tear the pack, turn the cards one by one, then see them all. */
   private renderPackOpeningModal(): string {
     const pr = this.packReveal;
     if (!pr) return '';
-    const coverCard = getCard(pr.coverId);
-    const maxGrade = Math.max(...pr.cards.map(gradeOf));
-    const hasUR = pr.cards.some(id => getCard(id).rarity === 'UR');
-    const auraTier = maxGrade >= 5 ? 'mythic' : maxGrade === 4 ? 'heroic' : hasUR ? 'boss' : 'rare';
-    const currentPack = SHOP_PACKS.find(p => p.id === pr.packId);
-    const motesHtml = `<div class="gt-motes" aria-hidden="true">${Array.from({ length: 10 }, (_, k) => `<i style="--mx:${10 + ((k * 19) % 80)}%;--md:${(k * 0.37).toFixed(2)}s;--mt:${(3.2 + (k % 4) * 0.55).toFixed(2)}s"></i>`).join('')}</div>`;
+    const cover = getCard(pr.coverId);
+    const pickup = pr.gemReplay?.spec.kind === 'pickup';
+    const skin = pr.packEl ?? (pickup ? cover.el : pr.gemReplay ? 'star' : pr.isRoyal ? 'royal' : 'basic');
+    const best = Math.max(...pr.cards.map(gradeOf));
+    const hasBoss = pr.cards.some(id => getCard(id).rarity === 'UR');
+    const stage = (scene: string) =>
+      `<div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>`;
 
     if (pr.stage === 'sealed') {
-      const auraHint =
-        auraTier === 'mythic'
-          ? '★ 봉인 틈새로 전설빛 무지개 성좌가 요동칩니다!'
-          : auraTier === 'heroic'
-            ? '✦ 봉인 틈새로 영웅 자수정 번개가 새어 나옵니다!'
-            : auraTier === 'boss'
-              ? '🔥 봉인 틈새로 고대 보스의 심연 열기가 뿜어져 나옵니다!'
-              : '✦ 봉인된 소울 에너지가 공명하고 있습니다';
-
+      const el = pr.packEl ?? (pickup ? cover.el : 'neutral');
+      const hint = pr.pityTriggered
+        ? '보스 카드 확정'
+        : best >= 5
+          ? '보석이 금빛으로 떨려요'
+          : hasBoss
+            ? '안에서 거대한 기척이 느껴져요'
+            : best === 4
+              ? '보석이 보랏빛으로 물들어요'
+              : `카드 ${pr.cards.length}장`;
       return `
-        <div class="modal-backdrop gacha-backdrop">
-          <div class="gacha-theater stage-sealed aura-${auraTier} ${pr.packEl ? `el-${pr.packEl}` : pr.isRoyal ? 'is-royal' : ''} ${pr.slashing ? 'is-slashing' : ''}" data-modal-body="1">
-            <div class="gt-godrays" aria-hidden="true"></div>
-            ${motesHtml}
-            <div class="gt-head">
-              <span class="gt-kicker">${pr.pityTriggered ? '★ 60회 UR 확정 천장 발동! ★' : auraHint}</span>
-              <h2 class="gt-title">${pr.packName}</h2>
-            </div>
-
-            <div class="gacha-pouch-stage">
-              <div class="gacha-pouch" data-slash-pouch="1" role="button" tabindex="0" aria-label="${pr.packName} 드래그 또는 터치하여 개봉">
-                <div class="gp-seam-leak" aria-hidden="true"></div>
-                <div class="gp-top-cap">
-                  <div class="fp-header-seal"><span class="fp-hang-hole"></span></div>
-                </div>
-                <div class="gp-slash-track">
-                  <i class="fp-notch l"></i>
-                  <span class="gp-slash-guide">✂ 좌우로 그어 개봉 · TAP</span>
-                  <div class="gp-slash-beam" aria-hidden="true"></div>
-                  <i class="fp-notch r"></i>
-                </div>
-                <div class="gp-lower-bag">
-                  <img class="bp-backdrop" src="${cardImage({ id: pr.coverId })}" alt="" draggable="false" />
-                  <div class="bp-aura"></div>
-                  <div class="fp-foil-creases" aria-hidden="true"></div>
-                  <div class="bp-foil-sheen" aria-hidden="true"></div>
-                  <div class="gp-monster-wrap">
-                    <img class="bp-monster" src="${creaturePopoutImage(coverCard.motif)}" alt="" draggable="false" />
-                  </div>
-                  <div class="gp-sash"><strong>${pr.packName}</strong><span>봉인된 카드 ${pr.cards.length}장</span></div>
-                </div>
-                <div class="fp-footer-seal" aria-hidden="true"></div>
-                <div class="gp-burst-flash" aria-hidden="true"></div>
-              </div>
-            </div>
-
-            <div class="gt-foot">
-              <button class="btn gold gacha-slash-btn" data-act="slashOpenPack">✂ 슬래시 개봉!</button>
-              <button class="btn small ghost" data-act="skipToPackSummary">즉시 전체 공개 ▸</button>
+        <div class="modal-backdrop hero-pick card-room open-room el-${el} g${hasBoss ? 5 : best} ${pr.slashing ? 'is-slashing' : ''}" role="dialog" aria-modal="true" aria-label="${pr.packName} 열기">
+          ${stage(pr.packEl ?? (pickup ? cover.el : 'summon'))}
+          <div class="hp-top"></div>
+          <div class="hp-figure">
+            <i class="hp-light"></i>
+            <div class="op-pack" data-slash-pouch="1" role="button" tabindex="0" aria-label="봉인 풀기">${renderPackHtml(skin)}<i class="op-seal"></i></div>
+            <span class="hp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          </div>
+          <div class="hp-copy">
+            <p class="hp-role">${hint}</p>
+            <h2 class="cr-name">${pr.packName}</h2>
+            <p class="cr-desc">가운데 보석을 누르면 봉인이 풀려요</p>
+          </div>
+          <div class="hp-dock">
+            <div class="hm-go">
+              <button class="hp-go" data-act="slashOpenPack">봉인 풀기</button>
+              <button class="hm-duel" data-act="skipToPackSummary">바로 보기</button>
             </div>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
     if (pr.stage === 'spotlight') {
       const cid = pr.cards[pr.spotIdx];
       const c = getCard(cid);
       const g = gradeOf(cid);
-      const isNew = pr.newCards.includes(cid);
-      const isUnlockedMystery = pr.newlyDiscovered.includes(baseId(cid));
-      const isMythic = g === 5;
-      const isHeroic = g === 4;
-      const isRare = g === 3;
-      const isAncientBoss = g <= 2 && c.rarity === 'UR';
-      const tierCls = isMythic
-        ? 'tier-mythic'
-        : isHeroic
-          ? 'tier-heroic'
-          : isRare
-            ? 'tier-rare'
-            : isAncientBoss
-              ? 'tier-boss'
-              : g === 2
-                ? 'tier-uncommon'
-                : 'tier-normal';
-      const spotAura = isMythic ? 'aura-mythic' : isHeroic ? 'aura-heroic' : isAncientBoss ? 'aura-boss' : 'aura-rare';
-      const bannerLabel = isMythic
-        ? '★ MYTHIC LEGEND · 전설 등급 강림! ★'
-        : isHeroic
-          ? '✦ HEROIC · 영웅 등급 출현! ✦'
-          : isRare
-            ? '◆ RARE · 희귀 등급 획득! ◆'
-            : isAncientBoss
-              ? '🔥 ANCIENT BOSS · 고대 보스 출현!'
-              : g === 2
-                ? '◇ UNCOMMON · 고급 등급 획득'
-                : '일반 등급 획득';
-
-      const stepPips = pr.cards
-        .map((id, idx) => `<i class="${idx < pr.spotIdx ? `done g${gradeOf(id)}` : idx === pr.spotIdx ? `cur g${g}` : ''}"></i>`)
-        .join('');
-
-      const starParticles = isMythic
-        ? `<div class="mythic-star-fountain" aria-hidden="true">${Array.from({ length: 12 }, (_, k) => `<i style="--ang:${k * 30}deg;--d:${(k % 3) * 0.06}s">✦</i>`).join('')}</div><div class="mythic-blackout-flash" aria-hidden="true"></div>`
-        : isAncientBoss || isHeroic
-          ? `<div class="mythic-star-fountain" aria-hidden="true">${Array.from({ length: 8 }, (_, k) => `<i style="--ang:${k * 45}deg;--d:${(k % 2) * 0.05}s">✦</i>`).join('')}</div>`
-          : '';
-
+      const grand = showTier(cid) >= 2;
+      const fresh = isFirstFind(pr.cards, pr.newlyDiscovered, pr.spotIdx) ? '처음 얻은 카드' : pr.newCards.includes(cid) ? '처음 얻은 등급' : '';
+      const last = pr.spotIdx >= pr.cards.length - 1;
       return `
-        <div class="modal-backdrop gacha-backdrop">
-          <div class="gacha-theater stage-spotlight ${spotAura} ${tierCls} el-${c.el} g${g}" data-modal-body="1">
-            <div class="gt-godrays" aria-hidden="true"></div>
-            ${motesHtml}
-            <div class="spot-topbar">
-              <div class="spot-steps">${stepPips}</div>
-              <span class="spot-count">${pr.spotIdx + 1} / ${pr.cards.length}</span>
-              <button class="btn small ghost" data-act="skipToPackSummary">모두 공개 ▸</button>
-            </div>
-
-            <div class="spotlight-arena" data-act="nextSpotCard" title="터치하여 다음 카드 공개">
-              ${starParticles}
-              <div class="shock-ring" aria-hidden="true"></div>
-              <div class="spot-tier-banner">${bannerLabel}</div>
-              <div class="spotlight-card-wrap">
-                ${renderCardFace(c)}
-                ${isUnlockedMystery ? `<span class="spot-new-stamp">🔓 봉인 해제!</span>` : isNew ? `<span class="spot-new-stamp">새 등급!</span>` : ''}
-              </div>
-              <div class="spot-card-caption">
-                <strong>${c.name} <em class="g${g}">[${GRADE_NAMES[g]}]</em></strong>
-                <small>${c.desc}</small>
-              </div>
-            </div>
-
-            <div class="spot-actions">
-              <button class="btn ghost" data-inspect-card="${cid}">상세 보기</button>
-              <button class="btn gold" data-act="nextSpotCard">
-                ${pr.spotIdx < pr.cards.length - 1 ? `다음 카드 (${pr.spotIdx + 1}/${pr.cards.length}) ▸` : `${pr.cards.length}장 전체 요약 ▸`}
-              </button>
+        <div class="modal-backdrop hero-pick card-room open-room turn-room el-${c.el} g${g} t${showTier(cid)} ${grand ? 'is-grand' : ''}" role="dialog" aria-modal="true" aria-label="${c.name}, ${GRADE_NAMES[g]}">
+          ${stage(c.el)}
+          <i class="op-veil" aria-hidden="true"></i>
+          <div class="hp-top">
+            <span class="op-count">${pr.spotIdx + 1} / ${pr.cards.length}</span>
+            <button class="hp-link" data-act="skipToPackSummary">모두 보기</button>
+          </div>
+          <div class="hp-figure" data-act="nextSpotCard">
+            ${grand ? '<i class="op-rays" aria-hidden="true"></i>' : ''}
+            <i class="hp-light"></i>
+            ${renderTurningCard(cid, `pack-${pr.spotIdx}`, isFirstFind(pr.cards, pr.newlyDiscovered, pr.spotIdx))}
+            ${grand ? '<span class="hp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' : ''}
+          </div>
+          <div class="hp-copy">
+            <p class="op-grade t${showTier(cid)}">${c.rarity === 'UR' ? `보스 카드<span>${GRADE_NAMES[g]} 등급</span>` : GRADE_NAMES[g]}${fresh ? `<span>${fresh}</span>` : ''}</p>
+            <h2 class="cr-name">${c.name}</h2>
+            <p class="cr-desc">${c.desc}</p>
+          </div>
+          <div class="hp-dock">
+            <div class="hm-go">
+              <button class="hp-go" data-act="nextSpotCard">${last ? '모두 보기' : '다음 카드'}</button>
+              <button class="hm-duel" data-inspect-card="${cid}">자세히</button>
             </div>
           </div>
-        </div>
-      `;
+        </div>`;
     }
 
-    const canReopenGold = Boolean(currentPack && this.save.gold >= currentPack.price);
-    const gemReplayCost = pr.gemReplay ? (pr.gemReplay.count === 10 ? GEM_COST_TEN : GEM_COST_SINGLE) : 0;
-    const canReopenGem = Boolean(pr.gemReplay && (this.save.gems ?? 0) >= gemReplayCost);
-
+    const pack = SHOP_PACKS.find(p => p.id === pr.packId);
+    const gemCost = pr.gemReplay?.count === 10 ? GEM_COST_TEN : GEM_COST_SINGLE;
+    const again =
+      pr.gemReplay && (this.save.gems ?? 0) >= gemCost
+        ? `<button class="hp-go" data-act="replayGemSummon">${pr.gemReplay.count}회 더 소환 <span>${pxIcon('gem', 15)} ${gemCost}</span></button>`
+        : pack && this.save.gold >= pack.price
+          ? `<button class="hp-go" data-reopen-pack="${pack.id}">한 팩 더 열기 <span>${pxIcon('gold', 15)} ${pack.price}</span></button>`
+          : '';
+    const firsts = pr.newlyDiscovered.length;
+    const el = pr.packEl ?? (pickup ? cover.el : 'neutral');
     return `
-      <div class="modal-backdrop gacha-backdrop">
-        <div class="rpg-panel pack-modal stage-summary ${pr.cards.length >= 10 ? 'is-ten-summary' : ''}" data-modal-body="1">
-          <div class="pm-kicker">SUMMON OPENING SUMMARY</div>
-          <h2>${pr.packName} 결과 (${pr.cards.length}장)</h2>
-          <div class="note">카드를 클릭하면 상세 능력과 ★잠금 보호를 설정할 수 있습니다</div>
-          <div class="pack-reveal-grid ${pr.cards.length >= 10 ? 'grid-10' : ''}">
-            ${pr.cards
-              .map((id, i) => {
-                const g = gradeOf(id);
-                const unlockedMystery = pr.newlyDiscovered.includes(baseId(id));
-                const isNew = pr.newCards.includes(id);
-                const newTxt = unlockedMystery ? ' · 🔓NEW' : isNew ? ' · 새 등급' : '';
-                return `
-                  <div class="reveal-slot" data-inspect-card="${id}" style="animation-delay:${i * 0.04}s">
-                    <div class="reveal-card reveal-g${g} fresh">${renderCardMiniHtml(id)}</div>
-                    <div class="reveal-tag g${g}">${GRADE_NAMES[g]}${newTxt}</div>
-                  </div>
-                `;
-              })
-              .join('')}
-          </div>
-          ${
-            pr.newlyDiscovered.length > 0
-              ? `<div class="grade-gains" style="margin-bottom:10px;">🔓 도감 미발견 봉인 해제 ${pr.newlyDiscovered.length}종 달성!</div>`
-              : ''
-          }
-          <div class="pm-summary-btns">
-            ${
-              canReopenGem && pr.gemReplay
-                ? `<button class="btn gold" data-act="replayGemSummon">✦ ${pr.gemReplay.count}회 다시 소환 (${gemReplayCost} 💎)</button>`
-                : canReopenGold && currentPack
-                  ? `<button class="btn gold" data-reopen-pack="${currentPack.id}">✦ 한 팩 더 개봉 (${currentPack.price} G)</button>`
-                  : ''
-            }
-            <button class="btn ${canReopenGem || canReopenGold ? 'ghost' : 'gold'}" data-close-pack="1">확인</button>
+      <div class="modal-backdrop hero-pick card-room sum-room el-${el}" role="dialog" aria-modal="true" aria-label="${pr.packName} 결과">
+        ${stage(pr.packEl ?? (pickup ? cover.el : 'summon'))}
+        <div class="sum-head">
+          <p class="hp-role">${pr.packName}</p>
+          <h2 class="cr-name">${firsts ? `새 카드 ${firsts}종을 찾았어요` : `카드 ${pr.cards.length}장을 얻었어요`}</h2>
+        </div>
+        <div class="sum-grid n${pr.cards.length}">
+          ${pr.cards
+            .map((id, i) => {
+              const g = gradeOf(id);
+              const first = isFirstFind(pr.cards, pr.newlyDiscovered, i);
+              return `<button class="g${g} t${showTier(id)}" data-inspect-card="${id}" style="--i:${i}" aria-label="${getCard(id).name}, ${GRADE_NAMES[g]}${first ? ', 새 카드' : ''}">${renderCardFace(getCard(id))}${first ? NEW_STAMP : ''}<small>${GRADE_NAMES[g]}</small></button>`;
+            })
+            .join('')}
+        </div>
+        <div class="hp-dock">
+          <div class="hm-go">
+            ${again}
+            <button class="${again ? 'hm-duel' : 'hp-go'}" data-close-pack="1">확인</button>
           </div>
         </div>
-      </div>
-    `;
+      </div>`;
   }
 
-  /** v3.0 Module 5: Synthesis Altar — 3-Card Random Synthesis + Duplicate Sell Shop + Special Recipes */
+  /** Craft: three jobs on one altar. The altar shows what is on it, the box below picks the cards. */
   private renderCraft(): string {
     const usedInSlots: Record<string, number> = {};
     this.randomCraftSlots = this.randomCraftSlots.filter(id => {
-      const sp = getUnlockedSpareCount(this.save, id);
       const cur = usedInSlots[id] ?? 0;
-      if (cur < sp) {
-        usedInSlots[id] = cur + 1;
-        return true;
-      }
-      return false;
+      if (cur >= getUnlockedSpareCount(this.save, id)) return false;
+      usedInSlots[id] = cur + 1;
+      return true;
     });
 
-    const recipeStatuses = ARCANE_RECIPES.map(r => getRecipeStatus(this.save, r));
-    const readyRecipesCount = recipeStatuses.filter(s => s.canCraft).length;
-    const bulkPlan = previewBulkSellDuplicates(this.save);
-    const pityCount = this.save.craftPityCount ?? 0;
-    const pityPct = Math.min(100, Math.round((pityCount / CRAFT_PITY_LIMIT) * 100));
+    const fits = (c: CardDef) =>
+      (this.elFilter === 'all' || c.el === this.elFilter) &&
+      (this.typeFilter === 'all' || c.type === this.typeFilter) &&
+      (this.tribeFilter === 'all' || c.tribe === this.tribeFilter);
+    const all = COLLECTIBLE_CARDS.flatMap(b => GRADES.map(g => getCard(withGrade(b.id, g)))).filter(c => (this.save.collection[c.id] ?? 0) > 0);
+    const cost = (n: number) => `<span>${pxIcon('gold', 15)} ${n}</span>`;
+    const said = this.toastMsg.replace(/^[^\p{L}\p{N}[]+/u, '');
 
-    const rcPreview = previewRandomCraft3(this.save, this.randomCraftSlots);
-    const spareCandidates = COLLECTIBLE_CARDS.flatMap(base =>
-      GRADES.map(g => {
-        const id = withGrade(base.id, g);
-        const owned = this.save.collection[id] ?? 0;
-        const unlockedSpare = getUnlockedSpareCount(this.save, id);
-        const slotted = usedInSlots[id] ?? 0;
-        const remSpare = Math.max(0, unlockedSpare - slotted);
-        return { id, card: getCard(id), grade: g, owned, unlockedSpare, slotted, remSpare };
-      }).filter(x => x.unlockedSpare > 0 && (this.elFilter === 'all' || x.card.el === this.elFilter))
-    ).sort((a, b) => a.grade - b.grade || b.unlockedSpare - a.unlockedSpare);
+    let title = '';
+    let side = '';
+    let altar = '';
+    let status = '';
+    let cells = '';
+    let empty = '';
+    let foot = '';
 
-    const slotsHtml = [0, 1, 2]
-      .map(idx => {
-        const cid = this.randomCraftSlots[idx];
-        if (!cid) {
-          return `
-            <div class="rc3-slot empty">
-              <span class="rc3-num">SLOT ${idx + 1}</span>
-              <i class="rc3-plus">+</i>
-              <small>여분 재료 선택</small>
-            </div>
-          `;
-        }
-        return `
-          <div class="rc3-slot filled g${gradeOf(cid)}" data-rc-unslot="${idx}" title="탭하여 슬롯에서 제외">
-            ${renderCardMiniHtml(cid, { badge: GRADE_NAMES[gradeOf(cid)] })}
-            <span class="rc3-rem">✕</span>
-          </div>
-        `;
-      })
+    if (this.craftTab === 'random') {
+      const pv = previewRandomCraft3(this.save, this.randomCraftSlots);
+      const left = CRAFT_PITY_LIMIT - (this.save.craftPityCount ?? 0);
+      const n = this.randomCraftSlots.length;
+      title = '3장 조합';
+      side = `<span class="cf-gauge" role="img" aria-label="등급 오르기 확정까지 ${left}번">${Array.from({ length: CRAFT_PITY_LIMIT }, (_, i) => `<i class="${i < CRAFT_PITY_LIMIT - left ? 'on' : ''}"></i>`).join('')}</span>${left > 1 ? `<b>${left}번</b> 안에 등급이 꼭 올라요` : '<b>이번에 등급이 꼭 올라요</b>'}`;
+      const top = pv.odds.length ? pv.odds[pv.odds.length - 1].grade : 0;
+      altar =
+        [0, 1, 2]
+          .map(i => {
+            const id = this.randomCraftSlots[i];
+            return id
+              ? `<button data-rc-unslot="${i}" aria-label="${getCard(id).name} 빼기">${renderCardFace(getCard(id))}</button>`
+              : `<span class="cf-hole" aria-label="빈 자리"></span>`;
+          })
+          .join('') +
+        `<i class="cf-arrow" aria-hidden="true"></i>
+        <span class="cf-result g${top} ${pv.canExecute ? 'is-live' : ''}" aria-label="나올 카드">${
+          pv.allSameBase && pv.fixedBaseId ? renderCardFace(getCard(pv.fixedBaseId)) : '<img src="./assets/cards/back.png" alt="" draggable="false" />'
+        }<b>?</b></span>`;
+      const bonus = pv.allLegend
+        ? '다른 전설 카드가 나와요'
+        : pv.allSameBase && pv.fixedBaseId
+          ? `${getCard(pv.fixedBaseId).name} 카드가 꼭 나와요`
+          : pv.allSameElement && pv.fixedElement
+            ? `${ELEMENTS[pv.fixedElement].name} 카드가 나와요`
+            : '어떤 카드가 나올지는 몰라요';
+      status =
+        said ||
+        (pv.odds.length
+          ? `<span class="cf-odds">${pv.odds.map(o => `<span class="g${o.grade}" style="flex-grow:${Math.max(o.pct, 16)}">${GRADE_NAMES[o.grade]} ${o.pct}%</span>`).join('')}</span>${pv.canExecute ? (pv.allSameGrade ? bonus : `등급이 섞이면 가장 낮은 등급을 따라가요. ${bonus}`) : this.save.gold < pv.goldCost ? '골드가 모자라요' : (pv.reason ?? '')}`
+          : pv.validCount && pv.reason
+            ? pv.reason
+            : '같은 등급 3장을 올리면 더 높은 등급이 나올 수 있어요');
+      cells = all
+        .filter(c => fits(c) && getUnlockedSpareCount(this.save, c.id) > 0)
+        .sort((a, b) => gradeOf(a.id) - gradeOf(b.id) || getUnlockedSpareCount(this.save, b.id) - getUnlockedSpareCount(this.save, a.id))
+        .map(c => {
+          const spare = getUnlockedSpareCount(this.save, c.id);
+          const used = usedInSlots[c.id] ?? 0;
+          return `<button class="dk-cell is-have ${used >= spare ? 'is-out' : ''}" data-rc-pick="${c.id}" data-hold-card="${c.id}" aria-label="${c.name}, 남는 카드 ${spare - used}장">${renderCardFace(c)}<small><b>${spare - used}</b>장 남음</small></button>`;
+        })
+        .join('');
+      empty = '조합할 수 있는 남는 카드가 없어요';
+      foot = `
+        <button class="hp-go" data-act="execRandomCraft" ${pv.canExecute ? '' : 'disabled'}>${n === 3 ? `조합하기 ${pv.goldCost ? cost(pv.goldCost) : ''}` : `${3 - n}장 더 넣어 주세요`}</button>
+        ${n === 3 ? '<button class="hm-duel" data-act="clearRandomCraft">비우기</button>' : '<button class="hm-duel" data-act="autoPickRandomCraft">자동으로 넣기</button>'}`;
+    } else {
+      const list = ARCANE_RECIPES.map(r => getRecipeStatus(this.save, r))
+        .filter(s => fits(getCard(s.outputCardId)))
+        .sort((a, b) => Number(b.canCraft) - Number(a.canCraft));
+      const pick = list.find(s => s.recipe.id === this.craftFocusCard) ?? list[0];
+      title = '특별 조합';
+      side = '정해진 카드로 꼭 만들어요';
+      if (pick) {
+        const out = getCard(pick.outputCardId);
+        altar = `${pick.ingredients
+          .map(ing => {
+            const c = getCard(ing.baseCardId);
+            return `<button class="${ing.ok ? '' : 'is-missing'}" data-inspect-card="${c.id}" aria-label="재료 ${c.name}, ${ing.totalSpare}/${ing.needed}">${renderCardFace(c)}<small>${Math.min(ing.totalSpare, ing.needed)} / ${ing.needed}</small></button>`;
+          })
+          .join('')}<i class="cf-arrow" aria-hidden="true"></i><button data-inspect-card="${out.id}" aria-label="결과 ${out.name}">${renderCardFace(out)}<small>${GRADE_NAMES[gradeOf(out.id)]}</small></button>`;
+        const lack = pick.ingredients.find(i => !i.ok);
+        const why = pick.canCraft
+          ? ''
+          : pick.outputOwned >= 3
+            ? '이 카드는 이미 3장 있어요'
+            : lack
+              ? lack.totalOwned >= lack.needed
+                ? `${josa(getCard(lack.baseCardId).name, '은', '는')} 덱에 들어 있거나 잠겨 있어요`
+                : `${josa(getCard(lack.baseCardId).name, '이', '가')} 더 필요해요`
+              : this.save.gold < pick.recipe.goldCost
+                ? '골드가 모자라요'
+                : '덱을 만들 카드가 모자라져서 지금은 만들 수 없어요';
+        status = said || why || `${josa(out.name, '을', '를')} 만들 수 있어요`;
+        foot = `
+          <button class="hp-go" data-craft-recipe="${pick.recipe.id}" ${pick.canCraft ? '' : 'disabled'}>${pick.canCraft ? '만들기' : '아직 못 만들어요'} ${cost(pick.recipe.goldCost)}</button>
+          <button class="hm-duel" data-inspect-card="${out.id}">자세히</button>`;
+      } else foot = '<button class="hp-go" disabled>만들 카드를 골라 주세요</button>';
+      cells = list
+        .map(s => {
+          const c = getCard(s.outputCardId);
+          const on = s.recipe.id === pick?.recipe.id;
+          return `<button class="dk-cell ${s.canCraft ? 'is-have' : ''} ${on ? 'is-picked' : ''}" data-recipe-pick="${s.recipe.id}" data-hold-card="${c.id}" aria-pressed="${on}" aria-label="${c.name}">${renderCardFace(c)}<small>${s.canCraft ? '<b>만들 수 있음</b>' : `재료 ${s.ingredients.filter(i => i.ok).length} / ${s.ingredients.length}`}</small></button>`;
+        })
+        .join('');
+      empty = '조건에 맞는 특별 조합이 없어요';
+    }
+
+    const readyRecipe = ARCANE_RECIPES.some(r => getRecipeStatus(this.save, r).canCraft);
+    const tabs = ([['random', '3장 조합', false], ['recipe', '특별 조합', readyRecipe]] as const)
+      .map(
+        ([id, label, dot]) =>
+          `<button role="tab" aria-selected="${this.craftTab === id}" class="${this.craftTab === id ? 'on' : ''}" data-craft-tab="${id}">${label}${dot ? '<i class="hm-dot"></i>' : ''}</button>`
+      )
       .join('');
 
-    const randomTabHtml = `
-      <div class="rc3-workspace">
-        <div class="rpg-panel rc3-altar-panel">
-          <div class="spb-top">
-            <div class="spb-copy">
-              <span class="spb-kicker">GRADE-UP PITY · 동일 등급 등급업 천장</span>
-              <strong><b>${pityCount}</b> / ${CRAFT_PITY_LIMIT}회 <small>(10회 미승급 누적 시 다음 동일등급 조합 G+1 100% 확정)</small></strong>
-            </div>
-            <div class="rc3-quick-btns">
-              <button class="btn small ghost" data-act="autoPickRandomCraft">⚡ 여분 자동 선택</button>
-              ${this.randomCraftSlots.length > 0 ? `<button class="btn small ghost" data-act="clearRandomCraft">초기화</button>` : ''}
-            </div>
-          </div>
-          <div class="spb-track"><i style="width:${pityPct}%"></i></div>
-
-          <div class="rc3-circle-stage">
-            ${slotsHtml}
-          </div>
-
-          <div class="rc3-preview-box">
-            ${
-              rcPreview.validCount
-                ? `
-                  <div class="rc3-odds-row">
-                    ${rcPreview.odds
-                      .map(o => `<span class="rc3-odd-pill g${o.grade}">${GRADE_NAMES[o.grade]} <b>${o.pct}%</b></span>`)
-                      .join('')}
-                  </div>
-                  ${
-                    rcPreview.bonuses.length > 0
-                      ? `<div class="rc3-bonuses">${rcPreview.bonuses.map(b => `<span>${b}</span>`).join('')}</div>`
-                      : `<div class="rc3-rule-hint">무작위 도감 카드 출현 (동일 이름 3장 투입 시 해당 카드 고정 · 동일 속성 3장 투입 시 속성 고정!)</div>`
-                  }
-                  ${!rcPreview.canExecute && rcPreview.reason ? `<div class="rc3-err">${rcPreview.reason}</div>` : ''}
-                  <button class="btn gold rc3-exec-btn" data-act="execRandomCraft" ${rcPreview.canExecute ? '' : 'disabled'}>
-                    🎲 3장 랜덤 조합 연성 (${pxIcon('gold', 12)} ${rcPreview.goldCost} G)
-                  </button>
-                `
-                : `
-                  <div class="rc3-guide-chips">
-                    <span><b>동일 등급 3장</b> 유지 55% · <b>+1등급 40%</b> · <b>+2등급 5%</b></span>
-                    <span><b>동일 이름 3장</b> 해당 카드 종류 100% 고정 승급 도전</span>
-                    <span><b>동일 속성 3장</b> 해당 속성 출현 고정 · <b>전설 3장</b> 다른 전설 재연성</span>
-                  </div>
-                `
-            }
-          </div>
-        </div>
-
-        <div class="sec-label">투입 가능한 여분 카드 (3개 덱 편성분 &amp; ★잠금 카드 자동 제외)</div>
-        ${
-          spareCandidates.length > 0
-            ? `<div class="card-grid rc3-spare-grid">
-                ${spareCandidates
-                  .map(
-                    item => `
-                    <div class="deck-cell ${item.remSpare === 0 ? 'maxed' : ''} ${item.slotted > 0 ? 'in-deck' : ''}" data-rc-pick="${item.id}">
-                      ${renderCardMiniHtml(item.id, {
-                        playable: item.remSpare > 0,
-                        badge: item.slotted > 0 ? `투입 ${item.slotted}/${item.unlockedSpare}` : `여분 ${item.unlockedSpare}장`,
-                      })}
-                      <button class="card-info-pin" data-inspect-card="${item.id}" aria-label="${item.card.name} 상세">${LOBBY_ICONS.info}</button>
-                    </div>`
-                  )
-                  .join('')}
-              </div>`
-            : `<div class="rpg-panel craft-empty">선택한 속성에 투입 가능한 여분 카드가 없습니다. 소환 성소에서 카드를 획득해 보세요!</div>`
-        }
-      </div>
-    `;
-
-    const sellCandidates = COLLECTIBLE_CARDS.flatMap(base =>
-      GRADES.map(g => {
-        const id = withGrade(base.id, g);
-        const owned = this.save.collection[id] ?? 0;
-        const spare = getSpareCount(this.save, id);
-        const locked = isCardLocked(this.save, id);
-        return { id, card: getCard(id), grade: g, owned, spare, locked, unitPrice: getCardSellPrice(id) };
-      }).filter(x => x.owned > 0 && (x.spare > 0 || x.locked) && (this.elFilter === 'all' || x.card.el === this.elFilter))
-    ).sort((a, b) => b.spare - a.spare || a.grade - b.grade);
-
-    const sellTabHtml = `
-      <div class="sell-workspace">
-        <div class="rpg-panel bulk-sell-banner">
-          <div class="bsb-copy">
-            <span class="spb-kicker">SAFE DUPLICATE LIQUIDATION · 초과분 안전 정산</span>
-            <strong>3장 초과 중복 카드 일괄 판매 <small>(높은 등급 우선 보존 · UR은 1장 보존)</small></strong>
-            <small>🛡 3개 저장 덱 편성 카드 · 전설 등급 카드 · ★잠금 보호 카드는 일괄 판매에서 100% 자동 제외됩니다</small>
-          </div>
-          <button class="btn gold bsb-cta" data-act="execBulkSell" ${bulkPlan.totalCards > 0 ? '' : 'disabled'}>
-            ${pxIcon('gold', 13)}
-            <span>${bulkPlan.totalCards > 0 ? `초과분 ${bulkPlan.totalCards}장 일괄 판매 (+${bulkPlan.totalGold.toLocaleString()} G)` : '일괄 판매할 3장 초과분 없음'}</span>
-          </button>
-        </div>
-
-        <div class="sec-label">개별 여분 판매 &amp; ★잠금 보호 설정</div>
-        ${
-          sellCandidates.length > 0
-            ? `<div class="card-grid sell-card-grid">
-                ${sellCandidates
-                  .map(
-                    item => `
-                    <div class="sell-cell ${item.locked ? 'is-locked-card' : ''}">
-                      <div class="sell-card-wrap" data-inspect-card="${item.id}">
-                        ${renderCardMiniHtml(item.id, { playable: !item.locked && item.spare > 0, badge: `여분 ${item.spare}/${item.owned}` })}
-                        <button class="card-lock-toggle ${item.locked ? 'on' : ''}" data-toggle-lock="${item.id}" title="${item.locked ? '잠금 해제' : '잠금 보호'}">${item.locked ? '★' : '☆'}</button>
-                      </div>
-                      <button
-                        class="btn small ${item.locked ? 'ghost' : 'gold'} sell-one-btn"
-                        data-sell-card="${item.id}"
-                        ${item.locked || item.spare <= 0 ? 'disabled' : ''}
-                      >
-                        ${item.locked ? '★ 잠금 보호' : `+${item.unitPrice} G 판매`}
-                      </button>
-                    </div>`
-                  )
-                  .join('')}
-              </div>`
-            : `<div class="rpg-panel craft-empty">판매 가능한 여분 카드가 없습니다. (덱에 편성된 카드는 안전하게 보호됩니다)</div>`
-        }
-      </div>
-    `;
-
-    const filteredRecipes = recipeStatuses
-      .filter(s => {
-        if (this.elFilter !== 'all' && s.recipe.el !== this.elFilter) return false;
-        if (this.craftReadyOnly && !s.canCraft) return false;
-        return true;
-      })
-      .sort((a, b) => {
-        if (this.craftFocusCard) {
-          const aMatch = a.recipe.id === this.craftFocusCard || a.recipe.outputBaseId === this.craftFocusCard ? 1 : 0;
-          const bMatch = b.recipe.id === this.craftFocusCard || b.recipe.outputBaseId === this.craftFocusCard ? 1 : 0;
-          if (aMatch !== bMatch) return bMatch - aMatch;
-        }
-        return Number(b.canCraft) - Number(a.canCraft);
-      });
-
-    const recipesHtml = filteredRecipes.length
-      ? `<div class="landscape-2col craft-grid">${filteredRecipes
-          .map(st => {
-            const r = st.recipe;
-            const outDef = getCard(st.outputCardId);
-            const focused = this.craftFocusCard === r.id || this.craftFocusCard === r.outputBaseId;
-            const ingChips = st.ingredients
-              .map(ing => {
-                const ic = getCard(ing.baseCardId);
-                return `
-                  <button class="craft-ing-chip ${ing.ok ? 'ok' : 'lack'}" data-inspect-card="${ic.id}" title="${ic.name} 상세">
-                    <img class="cic-thumb" src="${ic.type === 'creature' ? creaturePopoutImage(ic.motif) : cardImage(ic)}" alt="" draggable="false" />
-                    <span class="cic-meta">
-                      <strong>${ic.name}</strong>
-                      <small>${ing.ok ? `여분 ${ing.totalSpare}/${ing.needed}` : ing.totalOwned >= ing.needed ? (ing.deckLocked > 0 ? `덱 보호(${ing.deckLocked}장)` : '★잠금 보호') : `여분 ${ing.totalSpare}/${ing.needed}`}</small>
-                    </span>
-                  </button>
-                `;
-              })
-              .join('<span class="craft-op">+</span>');
-
-            return `
-              <div class="rpg-panel recipe-card el-${r.el} ${st.canCraft ? 'ready' : ''} ${focused ? 'focused' : ''}">
-                <div class="rc-head">
-                  <span class="rc-title">${pxElementIcon(r.el, 13)} <strong>${r.name}</strong></span>
-                  <span class="rc-badge ${st.canCraft ? 'ok' : ''}">${st.canCraft ? '연성 가능' : st.reason}</span>
-                </div>
-                <div class="recipe-formula">
-                  <div class="rf-ings">${ingChips}</div>
-                  <span class="craft-arrow">➔</span>
-                  <div class="rf-out" data-inspect-card="${st.outputCardId}" title="${outDef.name} (${GRADE_NAMES[r.outputGrade]}) 상세">
-                    ${renderCardMiniHtml(st.outputCardId, { badge: `${st.outputOwned}/3 보유` })}
-                  </div>
-                </div>
-                <div class="rc-foot">
-                  <small class="rc-tag">${r.tagline}</small>
-                  <button class="btn small gold rc-craft-btn" data-craft-recipe="${r.id}" ${st.canCraft ? '' : 'disabled'}>
-                    ${pxIcon('gold', 11)} ${r.goldCost} G 연성
-                  </button>
-                </div>
-              </div>
-            `;
-          })
-          .join('')}</div>`
-      : `<div class="rpg-panel craft-empty">조건에 맞는 특별 레시피가 없습니다. 필터를 변경해 보세요.</div>`;
-
     return `
-      <div class="screen craft-screen">
-        <div class="topbar">
-          <button class="btn small ghost" data-nav="home">← 로비</button>
-          <h2>연성 제단</h2>
-          <span class="gold-pill">${pxIcon('gold', 13)} ${this.save.gold.toLocaleString()} G</span>
-        </div>
-
-        <div class="craft-mode-tabs tabs-3">
-          <button class="craft-mode-tab ${this.craftTab === 'random' ? 'on' : ''}" data-craft-tab="random">
-            <span>🎲 3장 랜덤 조합</span>
-            <b>천장 ${pityCount}/${CRAFT_PITY_LIMIT}</b>
-          </button>
-          <button class="craft-mode-tab ${this.craftTab === 'sell' ? 'on' : ''}" data-craft-tab="sell">
-            <span>${pxIcon('gold', 12)} 중복 판매</span>
-            <b>${bulkPlan.totalCards > 0 ? `+${bulkPlan.totalGold}G` : '여분 정산'}</b>
-          </button>
-          <button class="craft-mode-tab ${this.craftTab === 'recipe' ? 'on' : ''}" data-craft-tab="recipe">
-            <span>📜 특별 레시피</span>
-            <b>${readyRecipesCount > 0 ? `${readyRecipesCount} 가능` : `${ARCANE_RECIPES.length}종`}</b>
-          </button>
-        </div>
-
-        <div class="smart-filter-bar">
-          <div class="smart-el-strip">
-            <button class="el-tab ${this.elFilter === 'all' ? 'on' : ''}" data-el-filter="all">전체</button>
-            ${ELEMENT_ORDER.map(
-              el => `<button class="el-tab ${this.elFilter === el ? 'on' : ''}" data-el-filter="${el}">
-                ${pxElementIcon(el, 11)}<span>${ELEMENTS[el].name}</span>
-              </button>`
-            ).join('')}
+      <div class="screen deck-screen cf-screen el-neutral">
+        <div class="hp-scene" style="--tall:url('./assets/scenes/altar_tall.png');--wide:url('./assets/scenes/altar_wide.png')" aria-hidden="true"></div>
+        <section class="dk-mine" aria-label="${title}">
+          <div class="hp-top">
+            <button class="hp-link" data-nav="home">홈</button>
+            <span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span>
           </div>
-          ${
-            this.craftTab === 'recipe'
-              ? `<div class="smart-actions">
-                  <button class="smart-btn ${this.craftReadyOnly ? 'on' : ''}" data-act="toggleCraftReady"><span>가능만</span></button>
-                </div>`
-              : ''
-          }
-        </div>
-
-        ${this.renderToastBanner()}
-        ${this.craftTab === 'random' ? randomTabHtml : this.craftTab === 'sell' ? sellTabHtml : recipesHtml}
+          <div class="dk-decks" role="tablist" aria-label="할 일">${tabs}</div>
+          <p class="dk-count">${side}</p>
+          <div class="cf-altar is-${this.craftTab} n${this.craftTab === 'random' ? this.randomCraftSlots.length : 0}">${altar}</div>
+          <p class="dk-status" role="status">${status}</p>
+        </section>
+        <section class="dk-box" aria-label="카드 고르기">
+          ${this.renderCardFilter(this.deckFilterOpen, 'toggleDeckFilter')}
+          <div class="dk-grid">${cells || `<p class="dk-none">${empty}</p>`}</div>
+        </section>
+        <div class="dk-foot hm-go">${foot}</div>
       </div>
     `;
   }
@@ -2773,66 +2564,28 @@ export class AppShell {
   /** v3.0 Module 6: Korean Game Industry Promotion Act Compliant Probability Disclosure Modal */
   private renderOddsModal(): string {
     if (!this.oddsModalOpen) return '';
-    const spec = this.getCurrentGemBannerSpec();
-    const disclosure = getGemSummonOddsDisclosure(spec);
+    const { rows } = getGemSummonOddsDisclosure(this.getCurrentGemBannerSpec());
+    const name =
+      this.gemBannerKind === 'standard'
+        ? '일반 소환'
+        : this.gemBannerKind === 'element'
+          ? `${ELEMENTS[this.gemBannerEl].name} 소환`
+          : `${getCard(this.gemPickupUrId).name} 소환`;
+    const table = (head: string[], lines: string[][]) =>
+      `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${lines.map(l => `<tr>${l.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 
     return `
-      <div class="modal-backdrop" data-close-odds="1">
-        <div class="rpg-panel odds-modal" data-modal-body="1">
-          <div class="dc-header">
-            <div class="dc-title">
-              <div class="dc-badges">
-                <span class="dc-pill rar-tag">PROBABILITY DISCLOSURE</span>
-                <span class="dc-pill">법적 확률 정보 공개</span>
-              </div>
-              <div class="dc-name">${disclosure.bannerTitle}</div>
-            </div>
-            <button class="btn-icon" data-close-odds="1" aria-label="닫기">✕</button>
-          </div>
-
-          <div class="odds-summary-grid">
-            <div class="odds-box">
-              <strong>기본 레어도 확률 (1~9회차)</strong>
-              <span>N 60.00% · R 30.00% · SR 8.50% · <b>UR 1.50%</b></span>
-              <small>10회 연속 10번째 슬롯: <b>SR 85.00% · UR 15.00%</b></small>
-            </div>
-            <div class="odds-box">
-              <strong>직접 홀로그램 포일 등급 확률</strong>
-              <span>일반 70% · 고급 20% · 희귀 7% · 영웅 2.5% · <b>전설 0.5%</b></span>
-              <small>10번째 확정 슬롯 포일: <b>희귀 70% · 영웅 25% · 전설 5%</b></small>
-            </div>
-          </div>
-
-          <div class="grade-gains">✦ 천장 규칙: 59회 연속 UR 미출현 시 60번째 소환에서 태생 UR 카드가 100.0000% 확정 출현하며, UR 획득 즉시 카운터가 0으로 초기화됩니다.</div>
-
-          <div class="odds-table-wrap">
-            <table class="odds-table">
-              <thead>
-                <tr>
-                  <th>카드명</th>
-                  <th>속성</th>
-                  <th>등급</th>
-                  <th>기본 확률</th>
-                  <th>10연 확정슬롯</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${disclosure.rows
-                  .map(
-                    r => `<tr class="rar-row-${r.rarity}">
-                      <td>${r.name}</td>
-                      <td>${r.elName}</td>
-                      <td><b>${r.rarity}</b></td>
-                      <td>${r.normalPct}</td>
-                      <td>${r.tenSlotPct}</td>
-                    </tr>`
-                  )
-                  .join('')}
-              </tbody>
-            </table>
-          </div>
-
-          <button class="btn gold" data-close-odds="1" style="width:100%">확률표 닫기</button>
+      <div class="modal-backdrop hero-pick odds-room" role="dialog" aria-modal="true" aria-label="소환 확률">
+        <div class="hp-top"><button class="hp-link" data-close-odds="1">닫기</button></div>
+        <div class="od-body">
+          <h2 class="cr-name">${name} 확률</h2>
+          <h3>카드 종류</h3>
+          ${table(['', 'N', 'R', 'SR', 'UR 보스'], [['보통', '60%', '30%', '8.5%', '1.5%'], ['10회째', '0%', '0%', '85%', '15%']])}
+          <h3>카드 등급</h3>
+          ${table(['', ...GRADES.map(g => GRADE_NAMES[g])], [['보통', '70%', '20%', '7%', '2.5%', '0.5%'], ['10회째', '0%', '0%', '70%', '25%', '5%']])}
+          <p>보스 카드가 59번 연속 안 나오면 60번째에는 꼭 나와요. 보스 카드가 나오면 처음부터 다시 세요.</p>
+          <h3>카드마다 나올 확률</h3>
+          ${table(['카드', '속성', '종류', '보통', '10회째'], rows.map(x => [x.name, x.elName, x.rarity, x.normalPct, x.tenSlotPct]))}
         </div>
       </div>
     `;
@@ -2845,12 +2598,14 @@ export class AppShell {
     const g = gradeOf(c.id);
     const gains = gradeGains(getCard(baseId(c.id)), c);
     return `
-      <div class="modal-backdrop hero-pick card-room is-reveal el-${c.el} g${g}" role="dialog" aria-modal="true" aria-label="${title}">
+      <div class="modal-backdrop hero-pick card-room open-room turn-room el-${c.el} g${g} t${showTier(c.id)}" role="dialog" aria-modal="true" aria-label="${title}">
         <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
+        <i class="op-veil" aria-hidden="true"></i>
         <div class="hp-top"></div>
         <div class="hp-figure">
+          ${showTier(c.id) >= 2 ? '<i class="op-rays" aria-hidden="true"></i>' : ''}
           <i class="hp-light"></i>
-          ${renderCardMiniHtml(c.id)}
+          ${renderTurningCard(c.id, 'craft', Boolean(newlyDiscovered))}
           <span class="hp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </div>
         <div class="hp-copy">
@@ -2881,21 +2636,20 @@ export class AppShell {
       case 'deck': html = this.renderDeck(); break;
       case 'craft': html = this.renderCraft(); break;
       case 'shop': html = this.renderShop(); break;
+      case 'store': html = this.renderStore(); break;
       case 'collection': html = this.renderCollection(); break;
       case 'guide': html = this.renderGuide(); break;
     }
 
     const old = this.root.querySelector<HTMLElement>('.screen');
-    const stripSelectors = '.smart-el-strip, .filter-row, .dk-tray, .dk-grid, .rg-path, .summon-sub-strip, .road-pip-track';
+    const stripSelectors = '.dk-tray, .dk-grid, .rg-path';
     const kept =
       this.shownScreen === this.screen
         ? [
             old?.scrollTop ?? 0,
             old?.parentElement?.scrollTop ?? 0,
             window.scrollY,
-            ...Array.from(this.root.querySelectorAll(stripSelectors), el =>
-              el.matches('.dk-tray, .dk-grid, .rg-path') ? el.scrollTop : el.scrollLeft
-            ),
+            ...Array.from(this.root.querySelectorAll(stripSelectors), el => el.scrollTop),
           ]
         : null;
     this.shownScreen = this.screen;
@@ -2917,8 +2671,7 @@ export class AppShell {
       if (now?.parentElement) now.parentElement.scrollTop = kept[1];
       window.scrollTo(0, kept[2]);
       this.root.querySelectorAll(stripSelectors).forEach((el, n) => {
-        if (el.matches('.dk-tray, .dk-grid, .rg-path')) el.scrollTop = kept[3 + n] ?? 0;
-        else el.scrollLeft = kept[3 + n] ?? 0;
+        el.scrollTop = kept[3 + n] ?? 0;
       });
     }
     const pathKey = this.root.querySelector<HTMLElement>('.rg-path')?.dataset.pathKey ?? '';
@@ -2926,6 +2679,42 @@ export class AppShell {
     this.pathShown = pathKey;
     this.bindEvents();
     this.bindHoloTilt();
+    this.turnCard();
+  }
+
+  /** Turns a newly shown card face up, with light and sound to match how good it is. */
+  private turnCard() {
+    const flip = this.root.querySelector<HTMLElement>('[data-flip]');
+    const key = flip?.dataset.flip ?? '';
+    if (!flip || key === this.flipShown) {
+      this.flipShown = key;
+      return;
+    }
+    this.flipShown = key;
+    const tier = Number(flip.dataset.tier) as ShowTier;
+    flip.closest('.turn-room')?.classList.add('is-fresh');
+    this.turnUntil = tier >= 2 ? Date.now() + TURN_DELAY[tier] + 350 : 0;
+    if (tier >= 2) sfx.play('cineCharge');
+    window.setTimeout(() => {
+      if (!flip.isConnected) return;
+      sfx.play(tier === 3 ? 'revealMythic' : tier === 2 ? 'summonSR' : tier === 1 ? 'summonRare' : 'cardFlip');
+      if (tier >= 2) sfx.play('cineBoom');
+      burstAt(flip, tier);
+    }, TURN_DELAY[tier]);
+  }
+
+  /** The cards on the altar are drawn together, the film plays, then the result is shown. */
+  private playCraft(cardId: string, reveal: NonNullable<AppShell['craftReveal']>) {
+    this.root.querySelector('.cf-altar')?.classList.add('is-merging');
+    // No second craft while the cards are still flying together
+    this.root.querySelector('.cf-screen')?.setAttribute('inert', '');
+    sfx.play('sacrifice');
+    window.setTimeout(() => {
+      playFilm('craft', showTier(cardId), () => {
+        this.craftReveal = reveal;
+        this.render();
+      });
+    }, 460);
   }
 
   /** Scrolls the region road to the next gate, or to the guardian once every gate is cleared. */
@@ -2949,7 +2738,7 @@ export class AppShell {
       packEl: pk.element,
       isRoyal: pk.guaranteedRarity === 'SR',
       coverId: PACK_COVER[coverKey] ?? 'f_knight',
-      cards,
+      cards: cards.slice().sort((a, b) => showTier(a) - showTier(b)),
       newCards,
       newlyDiscovered,
       refundGold,
@@ -2976,10 +2765,10 @@ export class AppShell {
           : 'l_valkyrie';
     const packName =
       spec.kind === 'pickup'
-        ? `픽업 성좌 소환 (${count}회)`
+        ? `${getCard(spec.pickupUrId ?? 'f_dragon').name} 소환`
         : spec.kind === 'element' && spec.element
-          ? `${ELEMENTS[spec.element].name} 성좌 소환 (${count}회)`
-          : `만상의 성좌 소환 (${count}회)`;
+          ? `${ELEMENTS[spec.element].name} 소환`
+          : '일반 소환';
     sfx.play('packShake');
     this.toastMsg = '';
     this.packReveal = {
@@ -2988,7 +2777,7 @@ export class AppShell {
       packEl: spec.element,
       isRoyal: count === 10 || spec.kind === 'pickup',
       coverId,
-      cards: res.cards,
+      cards: res.cards.slice().sort((a, b) => showTier(a) - showTier(b)),
       newCards: res.newCards ?? [],
       newlyDiscovered: res.newlyDiscovered ?? [],
       refundGold: 0,
@@ -3001,29 +2790,23 @@ export class AppShell {
     this.render();
   }
 
-  private playSpotlightSfx(cardId: string) {
-    const c = getCard(cardId);
-    const g = gradeOf(cardId);
-    if (g === 5 || c.rarity === 'UR') sfx.play('revealMythic');
-    else if (g === 4 || c.rarity === 'SR') sfx.play('summonSR');
-    else if (g === 3) sfx.play('summonRare');
-    else sfx.play('cardFlip');
-  }
-
   private triggerPackSlash() {
     const pr = this.packReveal;
     if (!pr || pr.stage !== 'sealed' || pr.slashing) return;
     pr.slashing = true;
     sfx.play('packSlash');
     this.render();
-    setTimeout(() => {
-      if (!this.packReveal || this.packReveal !== pr) return;
-      pr.stage = 'spotlight';
-      pr.slashing = false;
-      pr.spotIdx = 0;
-      this.playSpotlightSfx(pr.cards[0]);
-      this.render();
-    }, 520);
+    const best = Math.max(...pr.cards.map(showTier)) as ShowTier;
+    window.setTimeout(() => {
+      if (this.packReveal !== pr || pr.stage !== 'sealed') return;
+      playFilm('summon', best, () => {
+        if (this.packReveal !== pr) return;
+        pr.stage = 'spotlight';
+        pr.slashing = false;
+        pr.spotIdx = 0;
+        this.render();
+      });
+    }, 480);
   }
 
   private tryRemoveOrQuickSwapDeckCard(outId: string) {
@@ -3341,19 +3124,46 @@ export class AppShell {
       };
     });
 
-    this.root.querySelectorAll<HTMLElement>('[data-shop-tab]').forEach(btn => {
+    this.root.querySelectorAll<HTMLElement>('[data-shop-pick]').forEach(btn => {
       btn.onclick = () => {
         sfx.play('click');
-        this.shopTab = btn.dataset.shopTab as 'gem' | 'gold';
+        const id = btn.dataset.shopPick!;
+        if (id === 'gold') this.shopTab = id;
+        else {
+          this.shopTab = 'gem';
+          this.gemBannerKind = id as GemBannerKind;
+        }
+        this.confirmPack = null;
+        this.confirmResetSave = false;
         this.toastMsg = '';
         this.render();
       };
     });
 
-    this.root.querySelectorAll<HTMLElement>('[data-gem-banner]').forEach(btn => {
+    this.root.querySelectorAll<HTMLElement>('[data-pack-pick]').forEach(btn => {
       btn.onclick = () => {
         sfx.play('click');
-        this.gemBannerKind = btn.dataset.gemBanner as GemBannerKind;
+        this.packPick = btn.dataset.packPick!;
+        this.confirmPack = null;
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-sell-pick]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        this.sellPick = btn.dataset.sellPick!;
+        this.bulkAsk = false;
+        this.toastMsg = '';
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-recipe-pick]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        this.craftFocusCard = btn.dataset.recipePick!;
+        this.toastMsg = '';
         this.render();
       };
     });
@@ -3397,38 +3207,44 @@ export class AppShell {
     });
 
     this.root.querySelectorAll<HTMLElement>('[data-slash-pouch]').forEach(pouch => {
-      let downX: number | null = null;
-      let slashed = false;
-      pouch.onpointerdown = e => {
-        downX = e.clientX;
-        slashed = false;
-        pouch.setPointerCapture?.(e.pointerId);
-        pouch.style.setProperty('--slash-w', '12%');
-        sfx.play('packShake');
-      };
-      pouch.onpointermove = e => {
-        if (downX === null || slashed) return;
-        const dx = Math.abs(e.clientX - downX);
-        const pct = Math.min(100, Math.round(12 + (dx / 110) * 88));
-        pouch.style.setProperty('--slash-w', `${pct}%`);
-        if (dx >= 44) {
-          slashed = true;
-          downX = null;
-          this.triggerPackSlash();
-        }
-      };
-      pouch.onpointerup = () => {
-        if (downX !== null && !slashed) {
-          downX = null;
-          this.triggerPackSlash();
-        }
-      };
+      pouch.onclick = () => this.triggerPackSlash();
       pouch.onkeydown = e => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           this.triggerPackSlash();
         }
       };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-store-tab]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        this.storeTab = btn.dataset.storeTab as 'buy' | 'sell';
+        this.bulkAsk = false;
+        this.toastMsg = '';
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-ware]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        this.warePick = btn.dataset.ware!;
+        this.toastMsg = '';
+        this.render();
+      };
+    });
+
+    // Swiping the stage steps to the neighbour, same as tapping it
+    this.root.querySelectorAll<HTMLElement>('[data-fan]').forEach(fan => {
+      let x = 0;
+      fan.addEventListener('touchstart', e => (x = e.touches[0].clientX), { passive: true });
+      fan.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - x;
+        if (Math.abs(dx) < 40) return;
+        e.preventDefault();
+        fan.querySelector<HTMLElement>(dx < 0 ? '.is-next' : '.is-prev')?.click();
+      });
     });
 
     this.root.querySelectorAll<HTMLElement>('[data-close-pack]').forEach(el => {
@@ -3661,7 +3477,7 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-craft-tab]').forEach(btn => {
       btn.onclick = () => {
         sfx.play('click');
-        this.craftTab = btn.dataset.craftTab as 'random' | 'sell' | 'recipe';
+        this.craftTab = btn.dataset.craftTab as 'random' | 'recipe';
         this.toastMsg = '';
         this.render();
       };
@@ -3671,7 +3487,7 @@ export class AppShell {
       el.onclick = () => {
         const cid = el.dataset.rcPick!;
         if (this.randomCraftSlots.length >= 3) {
-          this.toastMsg = '조합 슬롯 3칸이 모두 찼습니다. 슬롯의 카드를 탭해 교체해 주세요.';
+          this.toastMsg = '세 자리가 다 찼어요. 위의 카드를 누르면 빠져요';
           this.render();
           return;
         }
@@ -3702,10 +3518,10 @@ export class AppShell {
         const cid = btn.dataset.sellCard!;
         const res = sellSingleCardCopy(this.save, cid);
         if (!res.ok) {
-          this.toastMsg = res.reason ?? '판매할 수 없습니다.';
+          this.toastMsg = res.reason ?? '이 카드는 팔 수 없어요';
         } else {
           sfx.play('click');
-          this.toastMsg = `${pxIcon('gold', 12)} ${getCard(cid).name} (${GRADE_NAMES[gradeOf(cid)]}) 1장 판매 완료 (+${res.gainedGold} G)`;
+          this.toastMsg = `${getCard(cid).name} 1장을 ${res.gainedGold}골드에 팔았어요`;
         }
         this.render();
       };
@@ -3723,16 +3539,14 @@ export class AppShell {
           return;
         }
         const c = getCard(res.outputCardId);
-        sfx.play('summonSR');
         this.toastMsg = '';
-        this.craftReveal = {
+        this.playCraft(c.id, {
           kicker: '특별 조합',
           title: !wasDiscovered ? '새 카드를 찾았어요' : '조합에 성공했어요',
           subtitle: `${c.name} (${GRADE_NAMES[gradeOf(c.id)]})`,
           cardId: res.outputCardId,
           newlyDiscovered: !wasDiscovered,
-        };
-        this.render();
+        });
       };
     });
 
@@ -3748,20 +3562,24 @@ export class AppShell {
           return;
         }
         if (placement === 'gems') {
-          this.toastMsg = `💎 무료 보석 보급 완료! (+${res.rewardGems ?? 20} 💎 · 오늘 잔여 ${res.remaining ?? 0}회)`;
+          this.toastMsg = `보석 ${res.rewardGems ?? 20}개를 받았어요`;
           sfx.play('victory');
         } else if (placement === 'freePull' && res.pulledCard) {
           const c = getCard(res.pulledCard);
           const g = gradeOf(c.id);
-          sfx.play(g === 5 || c.rarity === 'UR' ? 'revealMythic' : g >= 3 ? 'summonSR' : 'summonRare');
           this.toastMsg = '';
-          this.craftReveal = {
+          const reveal = {
             kicker: '오늘의 무료 소환',
             title: c.name,
             subtitle: `${GRADE_NAMES[g]} 등급. 오늘 무료 소환이 ${res.remaining ?? 0}번 남았어요`,
             cardId: res.pulledCard,
             newlyDiscovered: Boolean(res.newCard),
           };
+          playFilm('summon', showTier(c.id), () => {
+            this.craftReveal = reveal;
+            this.render();
+          });
+          return;
         }
         this.render();
       };
@@ -3885,17 +3703,8 @@ export class AppShell {
           this.shopTab = 'gem';
           this.render();
         } else if (act === 'goGoldShop') {
-          const gate = getFeatureUnlockStatus(this.save, 'shop');
-          if (!gate.unlocked) {
-            sfx.play('click');
-            this.toastMsg = `🔒 ${gate.reqText}`;
-            this.render();
-            return;
-          }
           sfx.play('click');
-          this.navigate('shop');
-          this.shopTab = 'gold';
-          this.render();
+          this.navigate('store');
         } else if (act === 'openEquipModal') {
           const gate = getFeatureUnlockStatus(this.save, 'equip');
           if (!gate.unlocked) {
@@ -3955,7 +3764,7 @@ export class AppShell {
         } else if (act === 'autoPickRandomCraft') {
           const picks = autoPickRandomCraft3(this.save, this.elFilter);
           if (picks.length < 3) {
-            this.toastMsg = '자동 투입할 여분 카드 3장이 부족합니다. (필터를 전체로 바꾸거나 카드를 소환해 보세요)';
+            this.toastMsg = '남는 카드가 3장보다 적어요';
             sfx.play('click');
           } else {
             this.randomCraftSlots = picks;
@@ -3980,22 +3789,28 @@ export class AppShell {
           const c = getCard(res.outputCardId);
           const g = gradeOf(c.id);
           const unlockedNew = Boolean(res.newlyDiscovered && res.newlyDiscovered.length > 0);
-          sfx.play(g === 5 ? 'revealMythic' : g >= 3 || res.upgradedGrade ? 'summonSR' : 'summonRare');
-          this.craftReveal = {
+          this.playCraft(c.id, {
             kicker: '3장 조합',
             title: unlockedNew ? '새 카드를 찾았어요' : res.upgradedGrade ? '등급이 올랐어요' : '조합했어요',
             subtitle: `${c.name} (${GRADE_NAMES[g]})`,
             cardId: res.outputCardId,
             newlyDiscovered: unlockedNew,
-          };
-          this.render();
+          });
         } else if (act === 'execBulkSell') {
+          if (!this.bulkAsk) {
+            sfx.play('click');
+            this.bulkAsk = true;
+            this.toastMsg = '';
+            this.render();
+            return;
+          }
+          this.bulkAsk = false;
           const res = executeBulkSellDuplicates(this.save);
           if (!res.ok) {
             this.toastMsg = res.reason ?? '일괄 판매할 카드가 없습니다.';
             sfx.play('click');
           } else {
-            this.toastMsg = `${pxIcon('gold', 12)} 3장 초과 중복 카드 ${res.soldCards}장 안전 정산 완료! (+${res.gainedGold.toLocaleString()} G)`;
+            this.toastMsg = `${res.soldCards}장을 ${res.gainedGold.toLocaleString()}골드에 팔았어요`;
             sfx.play('victory');
           }
           this.render();
@@ -4004,6 +3819,12 @@ export class AppShell {
           if (res.count <= 0) return;
           sfx.play('victory');
           this.toastMsg = `🎁 완료된 미션 ${res.count}건 일괄 수령 완료! (+${res.totalGems.toLocaleString()} 💎${res.totalGold > 0 ? ` · +${res.totalGold.toLocaleString()} G` : ''})`;
+          this.render();
+        } else if (act === 'openSaveRoom' || act === 'closeSaveRoom') {
+          sfx.play('click');
+          this.saveRoomOpen = act === 'openSaveRoom';
+          this.confirmResetSave = false;
+          this.toastMsg = '';
           this.render();
         } else if (act === 'askResetSave') {
           sfx.play('click');
@@ -4017,6 +3838,7 @@ export class AppShell {
           sfx.play('summonRare');
           this.save = resetSaveData();
           this.confirmResetSave = false;
+          this.saveRoomOpen = false;
           this.exportedBackupCode = '';
           this.randomCraftSlots = [];
           this.craftFocusCard = null;
@@ -4024,12 +3846,12 @@ export class AppShell {
           this.worldViewMode = 'region';
           this.selectedRegionId = 'reg_border';
           this.screen = 'home';
-          this.toastMsg = '🔄 세이브 데이터가 초기화되었습니다. 새로운 소환사 여정을 시작하세요!';
+          this.toastMsg = '처음부터 다시 시작해요';
           this.render();
         } else if (act === 'exportBackupCode') {
           this.exportedBackupCode = exportVerifiedBackupCode(this.save);
           navigator.clipboard?.writeText(this.exportedBackupCode).catch(() => {});
-          this.toastMsg = '📋 무결성 체크섬 백업 코드가 생성되었습니다.';
+          this.toastMsg = '코드를 만들어 복사했어요';
           sfx.play('click');
           this.render();
         } else if (act === 'importBackupCode') {
@@ -4037,7 +3859,7 @@ export class AppShell {
           const raw = inp?.value ?? '';
           const res = importVerifiedBackupCode(raw);
           if (!res.ok || !res.data) {
-            this.toastMsg = `복원 실패: ${res.reason}`;
+            this.toastMsg = '코드가 맞지 않아요. 다시 확인해 주세요';
             sfx.play('click');
           } else {
             this.save = normalizeLoadedSave(res.data);
@@ -4045,7 +3867,7 @@ export class AppShell {
             bgm.enabled = this.save.soundOn;
             this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
             persistSave(this.save);
-            this.toastMsg = '✓ 체크섬 무결성 검증 통과! 세이브 데이터가 복원되었습니다.';
+            this.toastMsg = '기록을 불러왔어요';
             sfx.play('victory');
           }
           this.render();
@@ -4087,25 +3909,26 @@ export class AppShell {
           this.triggerPackSlash();
         } else if (act === 'nextSpotCard') {
           const pr = this.packReveal;
-          if (!pr || pr.stage !== 'spotlight') return;
-          if (pr.spotIdx < pr.cards.length - 1) {
-            pr.spotIdx++;
-            this.playSpotlightSfx(pr.cards[pr.spotIdx]);
-          } else {
+          if (!pr || pr.stage !== 'spotlight' || Date.now() < this.turnUntil) return;
+          if (pr.spotIdx < pr.cards.length - 1) pr.spotIdx++;
+          else {
             pr.stage = 'summary';
             sfx.play('pack');
           }
           this.render();
         } else if (act === 'skipToPackSummary') {
           const pr = this.packReveal;
-          if (!pr) return;
+          if (!pr || Date.now() < this.turnUntil) return;
+          // Skipping still stops at each heroic or better card
+          const great = pr.stage === 'spotlight' ? pr.cards.findIndex((id, i) => i > pr.spotIdx && showTier(id) >= 2) : -1;
+          if (great > 0) {
+            pr.spotIdx = great;
+            this.render();
+            return;
+          }
           pr.stage = 'summary';
           pr.slashing = false;
           sfx.play('pack');
-          this.render();
-        } else if (act === 'toggleCraftReady') {
-          sfx.play('click');
-          this.craftReadyOnly = !this.craftReadyOnly;
           this.render();
         } else if (act === 'autoDeck') {
           sfx.play('summonRare');

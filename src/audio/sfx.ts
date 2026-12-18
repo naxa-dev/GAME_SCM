@@ -4,6 +4,11 @@ type SfxKind =
   | 'summonRare'
   | 'summonSR'
   | 'summonUR'
+  | 'cineStart'
+  | 'cineCharge'
+  | 'cineClimb'
+  | 'cineHush'
+  | 'cineBoom'
   | 'sacrifice'
   | 'hit'
   | 'superHit'
@@ -64,6 +69,28 @@ class RetroSound {
     osc.stop(t0 + duration + 0.02);
   }
 
+  /** Filtered noise: wind, rumble and blasts */
+  private noise(ctx: AudioContext, duration: number, vol: number, from: number, to: number, delay = 0, swell = false) {
+    const t0 = ctx.currentTime + delay;
+    const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const low = ctx.createBiquadFilter();
+    low.type = 'lowpass';
+    low.frequency.setValueAtTime(from, t0);
+    low.frequency.exponentialRampToValueAtTime(to, t0 + duration);
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(swell ? 0.0001 : vol, t0);
+    if (swell) gain.gain.exponentialRampToValueAtTime(vol, t0 + duration * 0.9);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+    src.connect(low);
+    low.connect(gain);
+    gain.connect(ctx.destination);
+    src.start(t0);
+  }
+
   play(kind: SfxKind) {
     const ctx = this.ensure();
     if (!ctx) return;
@@ -98,6 +125,25 @@ class RetroSound {
         this.tone(ctx, 440, 0.32, 'square', 0.13, 0.22);
         this.tone(ctx, 659, 0.42, 'triangle', 0.16, 0.30);
         this.tone(ctx, 880, 0.48, 'sine', 0.14, 0.38);
+        break;
+      case 'cineStart':
+        this.tone(ctx, 220, 0.5, 'sine', 0.14, 0, 440);
+        this.tone(ctx, 660, 0.4, 'triangle', 0.07, 0.1, 990);
+        break;
+      case 'cineCharge':
+        this.noise(ctx, 1.2, 0.1, 200, 2600, 0, true);
+        this.tone(ctx, 90, 1.2, 'sawtooth', 0.06, 0, 360);
+        break;
+      case 'cineClimb':
+        [392, 523, 659, 1046].forEach((f, i) => this.tone(ctx, f, 0.3, 'triangle', 0.14, i * 0.04));
+        this.noise(ctx, 0.35, 0.14, 1800, 200);
+        break;
+      case 'cineHush':
+        this.tone(ctx, 60, 0.7, 'sine', 0.2, 0, 42);
+        break;
+      case 'cineBoom':
+        this.noise(ctx, 0.9, 0.3, 2400, 60);
+        this.tone(ctx, 120, 0.7, 'sine', 0.26, 0, 40);
         break;
       case 'sacrifice':
         this.tone(ctx, 196, 0.16, 'sawtooth', 0.12, 0);
