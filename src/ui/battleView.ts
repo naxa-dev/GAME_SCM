@@ -6,7 +6,6 @@ import { SPRITE_HEIGHT } from '../art/spriteSizes';
 import { bgm } from '../audio/bgm';
 import { sfx } from '../audio/sfx';
 import { getCard, MASTERS, SKILLS, TRIBES } from '../data/cards';
-import { renderMasterEquipVisualHtml } from '../data/equipment';
 import { baseId, GRADE_NAMES, gradeOf } from '../data/grades';
 import { TERRAIN_DEFS } from '../data/worldMap';
 import {
@@ -1916,6 +1915,7 @@ export class BattleController {
       const figure = renderFieldUnitHtml(m.motif, side === 1, {
         rivalColors: sameMaster && !this.cfg.enemySprite,
         sprite: side === 1 ? this.cfg.enemySprite : undefined,
+        ownHero: side === 0,
       });
       const tall = SPRITE_HEIGHT[(side === 1 && this.cfg.enemySprite) || m.motif] ?? 50;
       charHtml = `
@@ -1923,7 +1923,6 @@ export class BattleController {
           <div class="sd-shadow"></div>
           <div class="sd-body idle-ground">
             ${side === 1 && this.guardian ? `<div class="stag-place"></div><div class="unit-hit"></div>` : figure}
-            ${side === 0 && P.equip ? renderMasterEquipVisualHtml(P.equip, 'field') : ''}
           </div>
           ${king ? '' : ghost(figure, 'idle-ground')}
           <div class="scm-overhead master-oh ${predHtml ? 'aimed' : ''}">
@@ -2126,7 +2125,7 @@ export class BattleController {
       won && rs?.bossJoinCardId
         ? `<div class="result-boss-join">
             <strong>👑 정화된 수호자 합류: ${getCard(rs.bossJoinCardId).name}!</strong>
-            <small>${rs.unlockedEquipName ? `전용 무장 [${rs.unlockedEquipName}] 해금` : '도감 등록 완료'}${rs.bossBonusGems ? ` · +${rs.bossBonusGems} 💎` : ''}</small>
+            <small>${rs.unlockedEquipName ? `꾸미기 [${rs.unlockedEquipName}] 해금` : '도감 등록 완료'}${rs.bossBonusGems ? ` · +${rs.bossBonusGems} 💎` : ''}</small>
           </div>`
         : '';
 
@@ -2171,7 +2170,7 @@ export class BattleController {
               ? '<img class="result-king" src="./assets/boss/stag.png" alt="" />'
               : giantBossEnemy
                 ? `<img class="result-king" src="./assets/boss/${this.cfg.enemySprite}.png" alt="" />`
-                : renderFieldUnitHtml(MASTERS[this.state.p[won || draw ? 0 : 1].masterId].motif, !won && !draw, { sprite: won || draw ? undefined : this.cfg.enemySprite })
+                : renderFieldUnitHtml(MASTERS[this.state.p[won || draw ? 0 : 1].masterId].motif, !won && !draw, { sprite: won || draw ? undefined : this.cfg.enemySprite, ownHero: won || draw })
           }</div>
           <h2 class="result-title ${won || draw ? '' : 'lose'}">${title}</h2>
           <p class="result-sub">${sub}</p>
@@ -2264,7 +2263,7 @@ export class BattleController {
       </div>
 
       <div class="hud hud-rival ${foeCrisis ? 'hud-crisis' : ''}">
-        ${renderFaceHtml(m1.motif, m1.el, this.guardian ? 'stag' : this.cfg.enemySprite)}
+        ${renderFaceHtml(m1.motif, m1.el, this.guardian ? 'stag' : this.cfg.enemySprite ?? m1.motif.replace('master_', ''))}
         <div class="hud-col">
           <div class="hud-name">${P1.name}</div>
           <div class="hud-bar ${foeCrisis ? 'is-crisis' : ''}"><i style="width:${p1HpPct}%"></i><b>${p1Hp} / ${P1.maxHp}</b></div>

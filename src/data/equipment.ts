@@ -1,3 +1,4 @@
+import type { Grade } from './grades';
 import type { ElementType, EquipCustomRuneId, EquipSlot, MasterDef, MasterEquipBonus, Rarity, SaveData } from '../types';
 
 export interface EquipItemDef {
@@ -37,9 +38,9 @@ export interface EquipCustomRuneDef {
 export const ENGRAVE_GOLD_COST = 40;
 
 export const EQUIP_SLOT_LABELS: Record<EquipSlot, { name: string; sub: string }> = {
-  head: { name: '머리', sub: '왕관 · 투구' },
-  armor: { name: '갑옷', sub: '흉갑 · 망토' },
-  weapon: { name: '무기', sub: '검 · 창 · 낫' },
+  head: { name: '모자', sub: '왕관 · 뿔 · 화관' },
+  armor: { name: '등 장식', sub: '날개 · 망토' },
+  weapon: { name: '발밑 문양', sub: '소환진' },
 };
 
 export const EQUIP_CUSTOM_RUNES: Record<EquipCustomRuneId, EquipCustomRuneDef> = {
@@ -158,7 +159,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
   {
     id: 'eq_armor_leather',
     slot: 'armor',
-    name: '여행자의 흑가죽 망토',
+    name: '여행자의 낡은 망토',
     el: 'neutral',
     rarity: 'N',
     unlockGold: 0,
@@ -169,7 +170,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
   {
     id: 'eq_armor_fire',
     slot: 'armor',
-    name: '홍련의 용린 갑주',
+    name: '홍련의 용 날개',
     el: 'fire',
     rarity: 'SR',
     unlockGold: 160,
@@ -181,7 +182,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
   {
     id: 'eq_armor_water',
     slot: 'armor',
-    name: '만년설 빙갑 성의',
+    name: '만년설 얼음 날개',
     el: 'water',
     rarity: 'R',
     unlockGold: 130,
@@ -193,7 +194,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
   {
     id: 'eq_armor_forest',
     slot: 'armor',
-    name: '고대수 수호 흉갑',
+    name: '고대수 잎사귀 날개',
     el: 'forest',
     rarity: 'R',
     unlockGold: 130,
@@ -205,7 +206,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
   {
     id: 'eq_armor_light',
     slot: 'armor',
-    name: '천상 발키리의 성갑',
+    name: '천상의 빛 날개',
     el: 'light',
     rarity: 'SR',
     unlockGold: 180,
@@ -217,7 +218,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
   {
     id: 'eq_armor_dark',
     slot: 'armor',
-    name: '칠흑 군주의 외투',
+    name: '칠흑 군주의 박쥐 날개',
     el: 'dark',
     rarity: 'UR',
     unlockGold: 240,
@@ -231,7 +232,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
   {
     id: 'eq_weapon_steel',
     slot: 'weapon',
-    name: '왕국군 강철 장검',
+    name: '수련생의 소환진',
     el: 'neutral',
     rarity: 'N',
     unlockGold: 0,
@@ -242,7 +243,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
   {
     id: 'eq_weapon_fire',
     slot: 'weapon',
-    name: '홍련의 대검 이그니스',
+    name: '홍련의 불꽃 문양',
     el: 'fire',
     rarity: 'SR',
     unlockGold: 170,
@@ -254,7 +255,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
   {
     id: 'eq_weapon_water',
     slot: 'weapon',
-    name: '해일 빙결창 포세이돈',
+    name: '해일의 서리 문양',
     el: 'water',
     rarity: 'R',
     unlockGold: 130,
@@ -266,7 +267,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
   {
     id: 'eq_weapon_forest',
     slot: 'weapon',
-    name: '세계수의 맹독 단궁',
+    name: '세계수의 독초 문양',
     el: 'forest',
     rarity: 'R',
     unlockGold: 130,
@@ -279,7 +280,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
   {
     id: 'eq_weapon_light',
     slot: 'weapon',
-    name: '성검 아스트라이아',
+    name: '성광의 별 문양',
     el: 'light',
     rarity: 'SR',
     unlockGold: 180,
@@ -292,7 +293,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
   {
     id: 'eq_weapon_dark',
     slot: 'weapon',
-    name: '영혼 수확의 사령낫',
+    name: '영혼 수확의 문양',
     el: 'dark',
     rarity: 'UR',
     unlockGold: 250,
@@ -327,6 +328,56 @@ export const DEFAULT_EQUIP_RUNES: Record<string, EquipCustomRuneId> = {
   eq_weapon_steel: 'rune_atk',
 };
 
+// =========================================================================
+// EMBLEM GRADES: the same five steps as the cards. The emblem is the 'weapon' slot in save data.
+// =========================================================================
+
+/** Gold to reach each grade. index = grade - 1 */
+export const WEAPON_GRADE_COST = [0, 80, 160, 300, 500];
+
+export function weaponGradeOf(save: SaveData, equipId: string): Grade {
+  return save.weaponGrades?.[equipId] ?? 1;
+}
+
+/** What one grade adds on top of the grade below it. */
+export function weaponGradeStep(def: EquipItemDef, grade: Grade): { add: Partial<EquipItemDef>; text: string } {
+  if (grade === 2) return { add: { bonusHp: 2 }, text: '체력 +2' };
+  if (grade === 3) return { add: { bonusAtk: 1 }, text: '공격력 +1' };
+  if (grade === 5) return { add: { bonusAtk: 1, bonusHp: 3 }, text: '공격력 +1, 체력 +3' };
+  if (grade === 4) {
+    if (def.onMasterHitBurn) return { add: { onMasterHitBurn: 1 }, text: '화상 1턴 더' };
+    if (def.onMasterHitPoison) return { add: { onMasterHitPoison: 1 }, text: '맹독 1턴 더' };
+    if (def.onMasterHitLifesteal) return { add: { onMasterHitLifesteal: 1 }, text: '공격 적중 시 회복 +1' };
+    if (def.onMasterHitFreeze) return { add: { masterWard: 2 }, text: '전투 시작 시 피해 2 흡수' };
+    return { add: { bonusHp: 3 }, text: '체력 +3' };
+  }
+  return { add: {}, text: '' };
+}
+
+/** A weapon with every grade bonus up to `grade` added in. */
+export function gradeWeapon(def: EquipItemDef, grade: Grade): EquipItemDef {
+  const out = { ...def };
+  for (let g = 2; g <= grade; g++) {
+    const { add } = weaponGradeStep(def, g as Grade);
+    for (const key of Object.keys(add) as (keyof EquipItemDef)[]) {
+      (out as unknown as Record<string, number>)[key] = ((out[key] as number | undefined) ?? 0) + (add[key] as number);
+    }
+  }
+  return out;
+}
+
+export function upgradeWeapon(save: SaveData, equipId: string): { ok: boolean; grade: Grade; cost: number } {
+  const def = getEquipDef(equipId);
+  const grade = weaponGradeOf(save, equipId);
+  const cost = WEAPON_GRADE_COST[grade] ?? 0;
+  const owned = def.unlockGold === 0 || Boolean(save.unlockedEquip?.includes(equipId));
+  if (def.slot !== 'weapon' || !owned || grade >= 5 || save.gold < cost) return { ok: false, grade, cost };
+  save.gold -= cost;
+  const next = (grade + 1) as Grade;
+  save.weaponGrades = { ...(save.weaponGrades ?? {}), [equipId]: next };
+  return { ok: true, grade: next, cost };
+}
+
 export function getMasterEquippedIds(
   save: SaveData,
   masterId: MasterDef['id']
@@ -341,7 +392,8 @@ export function getEquipRuneId(save: SaveData, equipId: string): EquipCustomRune
 
 export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id']): MasterEquipBonus {
   const eq = getMasterEquippedIds(save, masterId);
-  const items = [getEquipDef(eq.head), getEquipDef(eq.armor), getEquipDef(eq.weapon)];
+  const weaponGrade = weaponGradeOf(save, eq.weapon);
+  const items = [getEquipDef(eq.head), getEquipDef(eq.armor), gradeWeapon(getEquipDef(eq.weapon), weaponGrade)];
 
   const out: MasterEquipBonus = {
     bonusHp: 0,
@@ -362,6 +414,7 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
     headId: eq.head,
     armorId: eq.armor,
     weaponId: eq.weapon,
+    weaponGrade,
   };
 
   for (const it of items) {
@@ -391,364 +444,4 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
 
   out.firstTurnMana = Math.min(2, out.firstTurnMana);
   return out;
-}
-
-// =========================================================================
-// CRISP 12x12 PIXEL-ART EQUIPMENT SPRITES (SVG crispEdges + 1px Obsidian Outline)
-// =========================================================================
-
-const EL_PALETTES: Record<ElementType, { hi: string; mid: string; lo: string; gem: string }> = {
-  neutral: { hi: '#f2f5ff', mid: '#b8c4dc', lo: '#64708c', gem: '#ffd257' },
-  fire:    { hi: '#fff2a6', mid: '#ff6e38', lo: '#9e2314', gem: '#ffe36e' },
-  water:   { hi: '#e8fcff', mid: '#4ec4ff', lo: '#1b5fa8', gem: '#9ef6ff' },
-  forest:  { hi: '#e6ffb3', mid: '#5ed454', lo: '#1f6e2c', gem: '#ffd45e' },
-  light:   { hi: '#ffffff', mid: '#ffd862', lo: '#b57e18', gem: '#7ee6ff' },
-  dark:    { hi: '#f5d4ff', mid: '#ad58ff', lo: '#481880', gem: '#ff4f7a' },
-};
-
-const SLOT_GRIDS: Record<EquipSlot, Record<ElementType, string[]>> = {
-  head: {
-    neutral: [
-      '............',
-      '............',
-      '............',
-      '............',
-      '............',
-      '............',
-      '....OOOO....',
-      '..OOHGGHOO..',
-      '.OHMMGGMMHO.',
-      '.OMLLLLLLMO.',
-      '.OOMMMMMMOO.',
-      '...OOOOOO...',
-    ],
-    fire: [
-      '............',
-      '............',
-      '............',
-      '............',
-      '............',
-      '.OO......OO.',
-      'OHMO.OO.OMHO',
-      '.OMMOHHOMMO.',
-      '.OHMMGGMMHO.',
-      '.OMLLGGLLMO.',
-      '..OMMMMMMO..',
-      '..OOOOOOOO..',
-    ],
-    water: [
-      '............',
-      '............',
-      '............',
-      '............',
-      '............',
-      '.....OO.....',
-      '..O.OHHO.O..',
-      '.OHMOHHOMHO.',
-      '.OMMHGGHMMO.',
-      '.OMLLGGLLMO.',
-      '..OMMMMMMO..',
-      '..OOOOOOOO..',
-    ],
-    forest: [
-      '............',
-      '............',
-      '............',
-      '............',
-      '............',
-      '..OO....OO..',
-      '.OHMO..OMHO.',
-      'OHMMOOOOOMHO',
-      '.OMMGGGGMMO.',
-      '.OMLLLLLLMO.',
-      '..OMMMMMMO..',
-      '..OOOOOOOO..',
-    ],
-    light: [
-      '............',
-      '............',
-      '............',
-      '............',
-      '............',
-      '...OOOOOO...',
-      '.OOHH..HHOO.',
-      '.OH.OOOO.HO.',
-      '..OHHGGHHO..',
-      '.OHMMMMMMHO.',
-      '.OMLLLLLLMO.',
-      '..OOOOOOOO..',
-    ],
-    dark: [
-      '............',
-      '............',
-      '............',
-      '............',
-      '............',
-      '.OO..OO..OO.',
-      'OHMOOHHOOMHO',
-      '.OMMHHHHMMO.',
-      '.OMHGMMGHMO.',
-      '.OMLLGGLLMO.',
-      '..OMMMMMMO..',
-      '..OOOOOOOO..',
-    ],
-  },
-  armor: {
-    neutral: [
-      '............',
-      '..OOO..OOO..',
-      '.OHMMOOMMHO.',
-      'OHMMMGGMMMHO',
-      '.OOMMMMMMOO.',
-      '..OMMLLMMO..',
-      '..OMLLLLMO..',
-      '..OLLLLLLO..',
-      '...OOOOOO...',
-      '............',
-      '............',
-      '............',
-    ],
-    fire: [
-      '............',
-      '.OOOO..OOOO.',
-      'OHMMMOOMMMHO',
-      'OMMMMGGMMMMO',
-      '.OOMMHHMMOO.',
-      '..OMMMMMMO..',
-      '..OMMLLMMO..',
-      '..OLO..OLO..',
-      '..OO....OO..',
-      '............',
-      '............',
-      '............',
-    ],
-    water: [
-      '............',
-      '..OOO..OOO..',
-      '.OHHMOOMHHO.',
-      'OHHMMGGMMHHO',
-      '.OOMMHHMMOO.',
-      '..OMMMMMMO..',
-      '..OMLLLLMO..',
-      '...OLLLLOO..',
-      '....OOOO....',
-      '............',
-      '............',
-      '............',
-    ],
-    forest: [
-      '............',
-      '.OOO....OOO.',
-      'OHMMOOOOMMHO',
-      '.OMMMGGMMMO.',
-      '..OMMMMMMO..',
-      '..OMMGGMMO..',
-      '..OMLLLLMO..',
-      '...OOOOOO...',
-      '............',
-      '............',
-      '............',
-      '............',
-    ],
-    light: [
-      '............',
-      'OO.OO..OO.OO',
-      'OHHOMOOMOHHO',
-      '.OHMMGGMMHO.',
-      '..OMMHHMMO..',
-      '..OMMMMMMO..',
-      '..OMLLLLMO..',
-      '...OOOOOO...',
-      '............',
-      '............',
-      '............',
-      '............',
-    ],
-    dark: [
-      '............',
-      '.OOO....OOO.',
-      'OHMMOOOOMMHO',
-      'OMMMMGGMMMMO',
-      '.OMMMLLMMMO.',
-      '.OMLLLLLLMO.',
-      'OMLLOOOOLLMO',
-      '.OO......OO.',
-      '............',
-      '............',
-      '............',
-      '............',
-    ],
-  },
-  weapon: {
-    neutral: [
-      '............',
-      '........OOO.',
-      '.......OHMO.',
-      '......OHMLO.',
-      '.....OHMLO..',
-      '....OHMLO...',
-      '..OOOMLO....',
-      '..OGGGGO....',
-      '...OOMO.....',
-      '..OOLO......',
-      '..OOOO......',
-      '............',
-    ],
-    fire: [
-      '............',
-      '.......OOOO.',
-      '......OHHMO.',
-      '.....OHMMLO.',
-      '....OHMMLO..',
-      '...OHMMLO...',
-      '.OOOMMMLO...',
-      '.OGGGGGGO...',
-      '..OOOMO.....',
-      '..OOLO......',
-      '..OOOO......',
-      '............',
-    ],
-    water: [
-      '............',
-      '.....OO.OO..',
-      '....OHMOHMO.',
-      '....OHHHMO..',
-      '...OOHMMOO..',
-      '....OMLO....',
-      '...OMLO.....',
-      '..OMLO......',
-      '.OMLO.......',
-      '.OGGO.......',
-      '.OOOO.......',
-      '............',
-    ],
-    forest: [
-      '............',
-      '....OOOOO...',
-      '..OOHMMMHO..',
-      '..OHMO.OMHO.',
-      '..OMO..OGMO.',
-      '..OMO.OGOO..',
-      '..OMOOGOO...',
-      '...OOGOO....',
-      '....OMO.....',
-      '.....OO.....',
-      '............',
-      '............',
-    ],
-    light: [
-      '............',
-      '........OOO.',
-      '.......OHHO.',
-      '......OHHMO.',
-      '.....OHHMO..',
-      '....OHHMO...',
-      '..OOOOMMO...',
-      '.OHGGGGGGHO.',
-      '...OOGGO....',
-      '..OOMO......',
-      '..OOOO......',
-      '............',
-    ],
-    dark: [
-      '............',
-      '...OOOOOOO..',
-      '..OHHHHHMMO.',
-      '..OHMOOOOMO.',
-      '...OHO.OMLO.',
-      '......OMLO..',
-      '.....OMLO...',
-      '....OMLO....',
-      '...OGGO.....',
-      '..OMLO......',
-      '..OOOO......',
-      '............',
-    ],
-  },
-};
-
-const SVG_CACHE = new Map<string, string>();
-
-export function renderEquipPixelSvg(equipId: string, size = 22, extraCls = '', extraStyle = ''): string {
-  const key = `${equipId}:${size}:${extraCls}:${extraStyle}`;
-  const hit = SVG_CACHE.get(key);
-  if (hit) return hit;
-
-  const def = getEquipDef(equipId);
-  const pal = EL_PALETTES[def.el];
-  const grid = SLOT_GRIDS[def.slot][def.el];
-  const colorOf: Record<string, string> = {
-    O: '#100c18',
-    H: pal.hi,
-    M: pal.mid,
-    L: pal.lo,
-    G: pal.gem,
-  };
-
-  let rects = '';
-  for (let y = 0; y < grid.length; y++) {
-    const row = grid[y];
-    for (let x = 0; x < row.length; x++) {
-      const ch = row[x];
-      if (ch === '.' || !colorOf[ch]) continue;
-      rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${colorOf[ch]}"/>`;
-    }
-  }
-  const styleAttr = extraStyle ? ` style="${extraStyle}"` : '';
-  const svg = `<svg class="px-ic eq-px-svg ${extraCls}" width="${size}" height="${size}" viewBox="0 0 12 12" shape-rendering="crispEdges"${styleAttr} aria-hidden="true">${rects}</svg>`;
-  SVG_CACHE.set(key, svg);
-  return svg;
-}
-
-/**
- * Renders the visual 3-piece pixel-art equipment overlay (Head crown/helm + Armor mantle aura & crest + Weapon blade)
- * directly on the Master character across Lobby Diorama, Master Equipment Studio, and Live Isometric Battle!
- */
-export function renderMasterEquipVisualHtml(
-  equipped: { headId?: string; armorId?: string; weaponId?: string } | undefined,
-  mode: 'diorama' | 'studio' | 'field'
-): string {
-  if (!equipped) return '';
-  const head = equipped.headId ? getEquipDef(equipped.headId) : null;
-  const armor = equipped.armorId ? getEquipDef(equipped.armorId) : null;
-  const weapon = equipped.weaponId ? getEquipDef(equipped.weaponId) : null;
-
-  const headSize = mode === 'studio' ? 32 : mode === 'diorama' ? 23 : 20;
-  const weapSize = mode === 'studio' ? 32 : mode === 'diorama' ? 21 : 20;
-  const crestSize = mode === 'studio' ? 20 : mode === 'diorama' ? 15 : 14;
-
-  // Inline alignment offsets so Head fits flush onto hair/crown, Armor crest rests on chest/pauldrons,
-  // and Weapon stays cleanly beside the Master without invading neighbor sprites in Lobby Diorama.
-  const headStyle =
-    mode === 'studio'
-      ? 'top:-15px;margin-left:-16px;'
-      : mode === 'diorama'
-        ? 'top:-9px;margin-left:-11.5px;'
-        : '';
-  const weapStyle =
-    mode === 'studio'
-      ? 'right:-10px;bottom:23%;'
-      : mode === 'diorama'
-        ? 'right:-3px;bottom:25%;'
-        : '';
-  const crestStyle =
-    mode === 'field'
-      ? 'top:auto;left:calc(50% - 5 * var(--u));bottom:calc(18 * var(--u));transform:translateX(-50%);width:calc(9 * var(--u));height:calc(9 * var(--u));z-index:5;animation:none;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,0.92));'
-      : 'left:34%;bottom:18%;transform:translateX(-50%);z-index:4;pointer-events:none;filter:drop-shadow(0 1px 3px rgba(0,0,0,0.92));';
-  const crestSvgStyle = mode === 'field' ? 'width:100%;height:100%;display:block;' : '';
-
-  const armorAuraHtml = armor
-    ? `<div class="meq-armor-aura el-${armor.el} ${armor.el !== 'neutral' ? 'is-elem' : ''}" style="--eq-aura:${armor.auraColor}" aria-hidden="true"></div>`
-    : '';
-  const armorCrestHtml = armor
-    ? `<div class="meq-part meq-armor-crest el-${armor.el} ${armor.el !== 'neutral' ? 'is-elem' : ''}" title="${armor.name}" style="${crestStyle}" aria-hidden="true">${renderEquipPixelSvg(armor.id, crestSize, '', crestSvgStyle)}</div>`
-    : '';
-  const headHtml = head
-    ? `<div class="meq-part meq-head el-${head.el} ${head.el !== 'neutral' ? 'is-elem' : ''}" title="${head.name}"${headStyle ? ` style="${headStyle}"` : ''} aria-hidden="true">${renderEquipPixelSvg(head.id, headSize)}</div>`
-    : '';
-  const weaponHtml = weapon
-    ? `<div class="meq-part meq-weapon el-${weapon.el} ${weapon.el !== 'neutral' ? 'is-elem' : ''}" title="${weapon.name}"${weapStyle ? ` style="${weapStyle}"` : ''} aria-hidden="true">${renderEquipPixelSvg(weapon.id, weapSize)}</div>`
-    : '';
-
-  return `<div class="master-equip-overlay mode-${mode}" aria-hidden="true">${armorAuraHtml}${armorCrestHtml}${headHtml}${weaponHtml}</div>`;
 }

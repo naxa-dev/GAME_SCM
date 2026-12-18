@@ -8,7 +8,6 @@ import {
   previewRandomCraft3,
 } from '../src/data/crafting';
 import {
-  renderMasterEquipVisualHtml,
   resolveMasterEquipBonus,
 } from '../src/data/equipment';
 import { gradeOf } from '../src/data/grades';
@@ -113,7 +112,7 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     expect(state.winner).toBe(0);
   });
 
-  it('applies Master 3-slot equipment, custom stat runes, and visual pixel overlays into combat', () => {
+  it('applies Master 3-slot equipment and custom stat runes into combat', () => {
     const save = createDefaultSave();
     save.masterEquip = {
       kain: { head: 'eq_head_light', armor: 'eq_armor_fire', weapon: 'eq_weapon_fire' },
@@ -134,12 +133,6 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     expect(bonus.skillCostDiscount).toBe(1);
     expect(bonus.onMasterHitBurn).toBe(2);
     expect(bonus.onMasterHitLifesteal).toBe(1);
-
-    const overlayHtml = renderMasterEquipVisualHtml(bonus, 'diorama');
-    expect(overlayHtml).toContain('master-equip-overlay');
-    expect(overlayHtml).toContain('meq-head');
-    expect(overlayHtml).toContain('meq-armor-aura');
-    expect(overlayHtml).toContain('meq-weapon');
 
     const { state } = newGame({
       players: [

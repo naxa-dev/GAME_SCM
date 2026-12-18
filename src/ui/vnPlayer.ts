@@ -1,3 +1,4 @@
+import { heroFace, isHero } from '../art/heroLook';
 import { sfx } from '../audio/sfx';
 import type { VnActor, VnEmotion, VnScript } from '../data/vnScripts';
 
@@ -11,7 +12,8 @@ const EMOTION_BADGES: Record<VnEmotion, { icon: string; cls: string }> = {
 
 function actorSpriteSrc(actor: VnActor): string {
   if (actor.isBoss) return `./assets/boss/${actor.sprite}.png`;
-  return `./assets/sprites/${actor.sprite}.png`;
+  const hero = isHero(actor.sprite) ? heroFace(actor.sprite) : null;
+  return hero?.url ?? `./assets/sprites/${actor.sprite}.png`;
 }
 
 export class VnPlayer {

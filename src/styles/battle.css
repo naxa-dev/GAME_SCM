@@ -1377,66 +1377,6 @@
 
 
 /* ---------- v3.0 Live Battle Master 3-Slot Equipment Visual Overlay ---------- */
-.sd-unit.is-master .master-equip-overlay.mode-field {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.sd-unit.is-master .master-equip-overlay.mode-field .meq-part {
-  --u: inherit;
-  line-height: 0;
-}
-.sd-unit.is-master .master-equip-overlay.mode-field .meq-part svg {
-  display: block;
-}
-.sd-unit.is-master .master-equip-overlay.mode-field .meq-armor-aura {
-  position: absolute;
-  left: 50%;
-  bottom: calc(10 * var(--u));
-  width: calc(36 * var(--u));
-  height: calc(36 * var(--u));
-  transform: translateX(-50%);
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--eq-aura, #d4af5f) 46%, transparent) 0%, transparent 74%);
-  z-index: -1;
-}
-.sd-unit.is-master .master-equip-overlay.mode-field .meq-armor-crest {
-  position: absolute;
-  top: auto !important;
-  left: calc(50% - 5 * var(--u));
-  bottom: calc(18 * var(--u)) !important;
-  transform: translateX(-50%);
-  z-index: 6;
-  animation: none;
-}
-.sd-unit.is-master .master-equip-overlay.mode-field .meq-armor-crest svg {
-  width: calc(9 * var(--u)) !important;
-  height: calc(9 * var(--u)) !important;
-}
-.sd-unit.is-master .master-equip-overlay.mode-field .meq-head {
-  position: absolute;
-  top: auto !important;
-  left: 50%;
-  bottom: calc(47 * var(--u)) !important;
-  transform: translateX(-50%);
-  z-index: 6;
-  animation: none;
-}
-.sd-unit.is-master .master-equip-overlay.mode-field .meq-head svg {
-  width: calc(13 * var(--u));
-  height: calc(13 * var(--u));
-}
-.sd-unit.is-master .master-equip-overlay.mode-field .meq-weapon {
-  position: absolute;
-  left: calc(50% + 9 * var(--u));
-  bottom: calc(25 * var(--u));
-  z-index: 6;
-  animation: none;
-}
-.sd-unit.is-master .master-equip-overlay.mode-field .meq-weapon svg {
-  width: calc(16 * var(--u));
-  height: calc(16 * var(--u));
-}
 
 /* ---------- v3.0 Phase 2: Terrain Chip, Guided Tutorial Banner, Boss Phase 2 Cut-in & 3-Pick-1 Result ---------- */
 .scm-land-chip.terrain-chip {

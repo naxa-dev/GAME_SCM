@@ -209,6 +209,7 @@ export interface MasterEquipBonus {
   headId?: string;
   armorId?: string;
   weaponId?: string;
+  weaponGrade?: 1 | 2 | 3 | 4 | 5;
 }
 
 export interface PlayerState {
@@ -378,6 +379,7 @@ export interface SaveData {
   masterEquip?: Record<MasterDef['id'], { head: string; armor: string; weapon: string }>;
   unlockedEquip?: string[];
   equipRunes?: Record<string, EquipCustomRuneId>;
+  weaponGrades?: Record<string, 1 | 2 | 3 | 4 | 5>;
   missions?: { stats: Record<string, number>; claimed: string[] };
   attendance?: { daysClaimed: number; lastClaimDate: string };
   dailyAds?: { date: string; gems: number; freePull: number; doubleReward: number; revive: number };

@@ -1,6 +1,7 @@
 import './styles/tokens.css';
 import './styles/main.css';
 import './styles/battle.css';
+import { loadHeroAtlases } from './art/heroLook';
 import { AppShell } from './ui/screens';
 
 const root = document.getElementById('app');
@@ -8,5 +9,5 @@ const boss = import.meta.env.DEV ? new URLSearchParams(location.search).get('bos
 if (root && boss) {
   void import('./dev/showcase').then(m => m.openShowcase(root, boss));
 } else if (root) {
-  new AppShell(root);
+  void loadHeroAtlases().then(() => new AppShell(root));
 }

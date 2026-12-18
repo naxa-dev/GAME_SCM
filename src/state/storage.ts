@@ -199,6 +199,9 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
       new Set([...STARTER_UNLOCKED_EQUIP, ...(Array.isArray(parsed.unlockedEquip) ? parsed.unlockedEquip : [])])
     ),
     equipRunes: { ...DEFAULT_EQUIP_RUNES, ...(parsed.equipRunes ?? {}) },
+    weaponGrades: Object.fromEntries(
+      Object.entries(parsed.weaponGrades ?? {}).filter(([, g]) => GRADES.includes(g))
+    ),
     missions,
     attendance: parsed.attendance
       ? { daysClaimed: parsed.attendance.daysClaimed ?? 0, lastClaimDate: parsed.attendance.lastClaimDate ?? '' }
@@ -883,8 +886,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_equip',
     category: 'achievement',
-    title: '소환사의 무장 커스텀',
-    desc: '마스터 장비 해금 또는 커스텀 각인 1회 진행',
+    title: '소환사의 꾸미기',
+    desc: '꾸미기를 하나 사거나 각인 1회 바꾸기',
     target: 1,
     rewardGems: 120,
     progressOf: s =>

@@ -1,5 +1,6 @@
 import { baseId } from '../data/grades';
 import type { ArtMotif, CardDef, ElementType } from '../types';
+import { heroFace, heroPicture, heroSheet, isHero } from './heroLook';
 import { SPRITE_HEIGHT } from './spriteSizes';
 
 /** Every creature and master has its own sprite, drawn to docs/STYLE_GUIDE.md. */
@@ -22,16 +23,21 @@ export function bossScene(motif: ArtMotif): string | null {
   return BOSS_MOTIFS[motif] ?? null;
 }
 
-/** Trimmed picture for the home screen and cut-ins. Sprites face right. */
-export function renderCharacterSpriteHtml(motif: ArtMotif, facingLeft = false): string {
+/** Trimmed picture for the home screen and cut-ins. Sprites face right. Heroes wear their gear unless `plain`. */
+export function renderCharacterSpriteHtml(motif: ArtMotif, facingLeft = false, plain = false): string {
   const file = CHARACTER_FILES[motif] ?? 'kain';
+  const hero = isHero(file) && !plain ? heroPicture(file) : null;
+  if (hero) {
+    return `<img class="px-sprite" src="${hero.url}" alt="" draggable="false" style="--nh:${hero.height};translate:0 ${(hero.below * 100).toFixed(2)}%;--sp-flip:${facingLeft ? -1 : 1}" />`;
+  }
   return `<img class="px-sprite" src="./assets/sprites/${file}.png" alt="" draggable="false" style="--nh:${SPRITE_HEIGHT[file] ?? 50};--sp-flip:${facingLeft ? -1 : 1}" />`;
 }
 
 /** Square portrait: head and shoulders. */
-export function renderFaceHtml(motif: ArtMotif, el: ElementType, sprite?: string): string {
+export function renderFaceHtml(motif: ArtMotif, el: ElementType, sprite?: string, plain = false): string {
   const file = sprite ?? CHARACTER_FILES[motif] ?? 'kain';
-  return `<div class="face el-${el} face-${file}"><img src="./assets/sprites/${file}.png" alt="" draggable="false" /></div>`;
+  const hero = !sprite && !plain && isHero(file) ? heroFace(file) : null;
+  return `<div class="face el-${el} face-${file}"><img src="${hero?.url ?? `./assets/sprites/${file}.png`}" alt="" draggable="false" /></div>`;
 }
 
 /**
@@ -40,10 +46,11 @@ export function renderFaceHtml(motif: ArtMotif, el: ElementType, sprite?: string
  * rivalColors: recoloured outfit for a rival who plays the same master as you.
  * look: how a boss has changed during the fight (see bossLook).
  */
-export function renderFieldUnitHtml(motif: ArtMotif, facingLeft: boolean, opts?: { rivalColors?: boolean; look?: string; sprite?: string }): string {
+export function renderFieldUnitHtml(motif: ArtMotif, facingLeft: boolean, opts?: { rivalColors?: boolean; look?: string; sprite?: string; ownHero?: boolean }): string {
   const file = `${opts?.sprite ?? CHARACTER_FILES[motif] ?? 'kain'}${opts?.rivalColors ? '_alt' : ''}${opts?.look ?? ''}`;
   const cls = `field-unit${facingLeft ? ' flip' : ''}${BOSS_MOTIFS[motif] ? ` boss boss-${motif}` : ''}`;
-  return `<div class="${cls}" data-pose="idle" style="background-image:url('./assets/units/${file}.png')"></div><div class="unit-hit"></div>`;
+  const own = opts?.ownHero && isHero(file) ? heroSheet(file) : null;
+  return `<div class="${cls}" data-pose="idle" style="background-image:url('${own?.url ?? `./assets/units/${file}.png`}')"></div><div class="unit-hit"></div>`;
 }
 
 /** Visual growth only: Bahamut's lava cracks widen as he is hurt, the World Tree fills out each turn. */
