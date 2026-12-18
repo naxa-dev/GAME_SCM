@@ -55,6 +55,7 @@ import {
 } from '../data/stages';
 import { getVnScript } from '../data/vnScripts';
 import {
+  ELEMENTAL_BOSS_STAGE_IDS,
   evaluateStageStars,
   getFeatureUnlockStatus,
   getNextWorldStageInRegion,
@@ -72,6 +73,7 @@ import {
   STAGE_REWARD_PITY_LIMIT,
   TERRAIN_DEFS,
   WORLD_REGIONS,
+  type WorldRegionDef,
   type WorldStageDef,
 } from '../data/worldMap';
 import {
@@ -186,6 +188,30 @@ function describeWeapon(w: EquipItemDef): string {
     .join(' · ');
 }
 
+/** Where each region sits on map/world.png, in percent */
+const MAP_SPOTS: Record<string, [number, number]> = {
+  reg_border: [51, 55],
+  reg_forest: [19, 70],
+  reg_fire: [80, 72],
+  reg_water: [25, 41],
+  reg_light: [75, 38],
+  reg_dark: [51, 88],
+  reg_constellation: [50, 23],
+};
+
+/** Set once the star isle's awakening has been shown */
+const ISLE_SEEN_KEY = 'card_road_isle_seen';
+
+/** Ground picture of a region in assets/map */
+const landOf = (reg: WorldRegionDef) => (reg.id === 'reg_constellation' ? 'star' : reg.id.replace('reg_', ''));
+
+/** Gates passed and stars earned, as two large figures with bars */
+const regionStats = (done: number, total: number, stars: { earned: number; max: number }) => `
+  <dl class="rg-stats">
+    <div><dt>지나온 관문</dt><dd><b>${done}</b> / ${total}</dd><i style="--v:${(done / total) * 100}%"></i></div>
+    <div class="is-star"><dt>모은 별</dt><dd>${pxIcon('star', 18)}<b>${stars.earned}</b> / ${stars.max}</dd><i style="--v:${(stars.earned / stars.max) * 100}%"></i></div>
+  </dl>`;
+
 interface CodexPage {
   el: ElementType | 'rewards';
   cards: CardDef[];
@@ -290,6 +316,9 @@ export class AppShell {
   private worldViewMode: 'world' | 'region' = 'world';
   private selectedRegionId = 'reg_border';
   private briefingStageId: string | null = null;
+  private chestInfo: string | null = null;
+  /** Region and next gate last scrolled to, so the road only jumps when that changes */
+  private pathShown = '';
   private pendingStarterMaster: MasterDef['id'] = 'kain';
 
   private modalCardId: string | null = null;
@@ -327,6 +356,8 @@ export class AppShell {
     WIDE_BOOK?.addEventListener('change', () => {
       if (this.screen === 'collection') this.render();
     });
+    // Turning the phone changes the road's height, so bring the next gate back into view
+    window.matchMedia?.('(orientation: portrait)').addEventListener('change', () => this.showNextStone());
   }
 
   private getCurrentGemBannerSpec(): GemBannerSpec {
@@ -803,345 +834,249 @@ export class AppShell {
     `;
   }
 
-  /** v3.0 Phase 2 Module 1: 7-Region Fantasy World Map & Region Winding Road Stage Nodes */
   private renderStages(): string {
-    const totalStars = getTotalWorldStars(this.save);
-    const fullyUnlocked = isOnboardingFullyUnlocked(this.save);
-    const stagesOnboardBanner = !fullyUnlocked
-      ? `
-        <div class="lobby-onboard-banner">
-          <span class="lob-text">🧭 국경 마을 진행에 따라 메뉴가 순차 해금됩니다 (언제든 전체 즉시 해금 가능)</span>
-          <button class="lob-skip-btn" data-act="skipOnboarding">⚡ 튜토리얼 건너뛰기</button>
-        </div>
-      `
-      : '';
+    return this.worldViewMode === 'world' ? this.renderWorldMap() : this.renderRegionRoad();
+  }
 
-    // ---- VIEW A: 7-REGION CONSTELLATION WORLD MAP ----
-    if (this.worldViewMode === 'world') {
-      const roadLinesSvg = WORLD_REGIONS.flatMap(src =>
-        src.connections.map(dstId => {
-          const dst = getWorldRegion(dstId);
-          const unlocked = isRegionUnlocked(this.save, src.id).unlocked && isRegionUnlocked(this.save, dst.id).unlocked;
-          return `<line x1="${src.mapX}" y1="${src.mapY}" x2="${dst.mapX}" y2="${dst.mapY}" class="${unlocked ? 'open' : 'sealed'}" />`;
-        })
-      ).join('');
+  /** Why a region is still closed, or '' when it is open. */
+  private regionLock(id: string): string {
+    if (isRegionUnlocked(this.save, id).unlocked) return '';
+    if (id !== 'reg_constellation') return '국경 마을의 마지막 관문을 지나면 갈 수 있어요';
+    const beaten = ELEMENTAL_BOSS_STAGE_IDS.filter(b => this.save.clearedStages.includes(b)).length;
+    return `다섯 수호자를 모두 이기면 갈 수 있어요 (${beaten}/5)`;
+  }
 
-      const mapPinsHtml = WORLD_REGIONS.map(reg => {
-        const lock = isRegionUnlocked(this.save, reg.id);
-        const stars = getRegionEarnedStars(this.save, reg.id);
-        const clearedCnt = reg.stages.filter(s => this.save.clearedStages.includes(s.id)).length;
-        const allCleared = clearedCnt >= reg.stages.length;
-        const hasChest = hasClaimableRegionStarChest(this.save, reg.id);
-        return `
-          <button
-            class="wcm-pin el-${reg.el} ${!lock.unlocked ? 'locked' : allCleared ? 'cleared' : 'active'}"
-            style="left:${reg.mapX}%;top:${reg.mapY}%"
-            data-enter-region="${reg.id}"
-            title="${lock.unlocked ? `${reg.name} 입장` : lock.reason}"
-          >
-            <span class="wp-badge">${!lock.unlocked ? '🔒' : allCleared ? '🚩' : `${clearedCnt}/${reg.stages.length}`}</span>
-            <strong class="wp-name">${reg.name}</strong>
-            <small class="wp-stars">★ ${stars.earned}/${stars.max}${hasChest ? ' 🎁' : ''}</small>
-          </button>
-        `;
-      }).join('');
-
-      const regionCardsHtml = WORLD_REGIONS.map(reg => {
-        const lock = isRegionUnlocked(this.save, reg.id);
-        const stars = getRegionEarnedStars(this.save, reg.id);
-        const clearedCnt = reg.stages.filter(s => this.save.clearedStages.includes(s.id)).length;
-        const allCleared = clearedCnt >= reg.stages.length;
-        const tDef = TERRAIN_DEFS[reg.terrain];
-        const hasChest = hasClaimableRegionStarChest(this.save, reg.id);
-        return `
-          <div class="rpg-panel world-reg-card el-${reg.el} ${reg.id === 'reg_constellation' ? 'is-finale' : ''} ${!lock.unlocked ? 'locked' : allCleared ? 'cleared' : 'open'}">
-            ${renderFaceHtml('master_kain', reg.el, reg.bossSprite)}
-            <div class="wrc-body">
-              <div class="wrc-top">
-                <strong>${reg.name}</strong>
-                <span class="gate-pill ${allCleared ? 'clear' : lock.unlocked ? 'next' : 'sealed'}">
-                  ${allCleared ? '✓ 정화 완료' : lock.unlocked ? `${clearedCnt}/${reg.stages.length} 관문` : '🔒 봉인'}
-                </span>
-                <span class="wrc-star-pill">★ ${stars.earned}/${stars.max}${hasChest ? ' 🎁' : ''}</span>
-              </div>
-              <small class="wrc-sub">${reg.subtitle}</small>
-              <div class="wrc-terrain">
-                ${pxElementIcon(tDef.el, 11)} <b>지형 · ${tDef.name}</b>: ${tDef.shortDesc}
-              </div>
-              ${!lock.unlocked && lock.reason ? `<small class="wrc-lock-note">${lock.reason}</small>` : ''}
-            </div>
-            <div class="wrc-actions">
-              ${reg.id === 'reg_border' ? `<button class="btn small ghost" data-play-vn="prologue" title="오프닝 프롤로그 다시보기">📖 서막</button>` : ''}
-              <button class="btn small ${lock.unlocked ? 'gold' : 'ghost'}" data-enter-region="${reg.id}">
-                ${lock.unlocked ? '입장 ▸' : '잠김'}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      return `
-        <div class="screen stages-screen worldmap-screen">
-          <div class="topbar">
-            <button class="btn small ghost" data-nav="home">← 로비</button>
-            <h2>성좌 월드맵</h2>
-            <span class="gold-pill">★ ${totalStars.earned}/${totalStars.max}</span>
-          </div>
-
-          ${stagesOnboardBanner}
-          ${this.renderToastBanner()}
-
-          <!-- Interactive 7-Region Constellation Continent Map -->
-          <div class="world-constellation-map">
-            <div class="wcm-glow" aria-hidden="true"></div>
-            <svg class="wcm-roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-              ${roadLinesSvg}
-            </svg>
-            ${mapPinsHtml}
-          </div>
-
-          <div class="sec-label">7대 성역 상세 &amp; 자유 진입 (국경 돌파 후 5대 속성 자유 선택)</div>
-          <div class="landscape-2col world-reg-grid">
-            ${regionCardsHtml}
-          </div>
-        </div>
-      `;
+  /** The continent. Tapping a region selects it; the hero stands there and its details show below. */
+  private renderWorldMap(): string {
+    // The star isle floats apart from the continent; the first visit after it opens plays its awakening once
+    const isleOpen = !this.regionLock('reg_constellation');
+    let wakes = false;
+    if (isleOpen) {
+      try {
+        wakes = !localStorage.getItem(ISLE_SEEN_KEY);
+        localStorage.setItem(ISLE_SEEN_KEY, '1');
+      } catch {
+        /* storage blocked: skip the one-time show */
+      }
+      if (wakes) this.selectedRegionId = 'reg_constellation';
     }
+    const cleared = (reg: WorldRegionDef) => reg.stages.filter(x => this.save.clearedStages.includes(x.id)).length;
+    const sel = getWorldRegion(this.selectedRegionId);
+    const lock = this.regionLock(sel.id);
+    const stars = getTotalWorldStars(this.save);
+    const selStars = getRegionEarnedStars(this.save, sel.id);
+    const done = cleared(sel);
+    const hero = MASTERS[getActiveDeck(this.save).masterId];
 
-    // ---- VIEW B: REGION INTERNAL ROAD NODE MAP & CUMULATIVE STAR REWARD TRACK ----
-    const reg = getWorldRegion(this.selectedRegionId);
-    const regStars = getRegionEarnedStars(this.save, reg.id);
-    const tDef = TERRAIN_DEFS[reg.terrain];
-    const claimedChests = new Set(this.save.regionStarClaims ?? []);
-    const nextTargetStage = reg.stages.find(
-      s => !this.save.clearedStages.includes(s.id) && isWorldStageUnlocked(this.save, s.id)
-    );
+    const pins = WORLD_REGIONS.map(reg => {
+      const [x, y] = MAP_SPOTS[reg.id];
+      const shut = this.regionLock(reg.id) !== '';
+      const n = cleared(reg);
+      const on = reg.id === sel.id;
+      return `
+        <button class="wm-pin el-${reg.el} ${on ? 'on' : ''} ${shut ? 'is-shut' : ''} ${n >= reg.stages.length ? 'is-done' : ''}" style="left:${x}%;top:${y}%" data-pick-region="${reg.id}" aria-pressed="${on}" aria-label="${reg.name}, ${shut ? '잠김' : `${reg.stages.length}관문 중 ${n}관문 통과`}">
+          ${on && !shut ? `<span class="wm-hero">${renderCharacterSpriteHtml(hero.motif)}</span>` : ''}
+          <strong>${reg.name}</strong>
+          ${
+            shut
+              ? `<small>${pxIcon('lock', 13)} 잠김</small>`
+              : `<small>${n >= reg.stages.length ? '완료' : `${n}/${reg.stages.length}`}<em>${pxIcon('star', 13)}${getRegionEarnedStars(this.save, reg.id).earned}</em></small>
+          <u style="--v:${(n / reg.stages.length) * 100}%"></u>`
+          }
+          ${hasClaimableRegionStarChest(this.save, reg.id) ? '<i class="hm-dot"></i>' : ''}
+        </button>`;
+    }).join('');
 
-    const chestsHtml = reg.starChests
-      .map(ch => {
-        const isClaimed = claimedChests.has(ch.id);
-        const canClaim = !isClaimed && regStars.earned >= ch.reqStars;
-        const c = getCard(ch.rewardCardId);
-        const g = gradeOf(ch.rewardCardId);
-        return `
-          <div class="ms-chest reg-star-chest ${canClaim ? 'ready' : isClaimed ? 'claimed' : 'locked'}">
-            <div class="msc-top">
-              <span class="msc-req">★ <strong>${ch.reqStars} 달성</strong></span>
-              <span class="msc-prog">${Math.min(regStars.earned, ch.reqStars)}/${ch.reqStars}</span>
-            </div>
-            <div class="msc-reward">
-              <span class="nw">${pxIcon('gem', 10)} +${ch.rewardGems}</span>
-              <span class="msc-card">+ ${c.name}(${GRADE_NAMES[g]})</span>
-              ${ch.titleBadge ? `<span class="msc-title">칭호「${ch.titleBadge}」</span>` : ''}
-            </div>
-            ${
-              canClaim
-                ? `<button class="btn small gold msc-btn" data-claim-reg-chest="${ch.id}">보상 수령!</button>`
-                : isClaimed
-                  ? `<span class="msc-done">✓ 수령 완료</span>`
-                  : `<span class="msc-wait">+${ch.rewardGold}G 포함</span>`
-            }
-          </div>
-        `;
-      })
-      .join('');
-
-    const roadTrackPips = reg.stages
-      .map(st => {
-        const isCleared = this.save.clearedStages.includes(st.id);
-        const isUnlocked = isWorldStageUnlocked(this.save, st.id);
-        const isNext = nextTargetStage?.id === st.id;
-        const stars = getStageStarArray(this.save, st.id);
-        const starCnt = Number(stars[0]) + Number(stars[1]) + Number(stars[2]);
-        const icon = !isUnlocked
-          ? '🔒'
-          : st.nodeKind === 'boss'
-            ? '💀'
-            : st.nodeKind === 'elite'
-              ? '👑'
-              : st.stageNo;
-        return `
-          <button
-            class="road-pip-node ${isCleared ? 'done' : ''} ${isNext ? 'active' : ''} ${!isUnlocked ? 'locked' : ''} kind-${st.nodeKind}"
-            data-open-briefing="${st.id}"
-            ${!isUnlocked ? 'disabled' : ''}
-            title="${isUnlocked ? `${st.stageNo}관문 · ${st.name}` : `${st.stageNo}관문 · ${st.name} (잠김)`}"
-          >
-            <span>${icon}</span>
-            ${isCleared ? `<small>${'★'.repeat(starCnt)}</small>` : !isUnlocked ? `<small>${st.stageNo}</small>` : ''}
-          </button>
-        `;
-      })
-      .join('');
-
-    const stageCardsHtml = reg.stages
-      .map(st => {
-        const isCleared = this.save.clearedStages.includes(st.id);
-        const isUnlocked = isWorldStageUnlocked(this.save, st.id);
-        const isNext = nextTargetStage?.id === st.id;
-        const stars = getStageStarArray(this.save, st.id);
-        const starIcons = stars.map(ok => (ok ? '★' : '☆')).join('');
-        const kindTag =
-          st.nodeKind === 'boss'
-            ? '<span class="gate-pill boss-pill">💀 최종 보스</span>'
-            : st.nodeKind === 'elite'
-              ? '<span class="gate-pill elite-pill">👑 엘리트</span>'
-              : '';
-
-        return `
-          <div class="rpg-panel stage-card road-stage-card el-${st.el} ${isCleared ? 'cleared' : ''} ${isNext ? 'next-target' : ''} ${!isUnlocked ? 'locked' : ''} ${st.nodeKind === 'boss' ? 'boss' : ''}">
-            <div class="gate-node ${isCleared ? 'done' : isNext ? 'active' : 'sealed'}">
-              <span class="gn-roman">${st.nodeKind === 'boss' ? '💀' : st.nodeKind === 'elite' ? '👑' : st.stageNo}</span>
-            </div>
-            ${renderFaceHtml(MASTERS[st.masterId].motif, st.el, st.guardian ? 'stag' : st.sprite)}
-            <div class="stage-info">
-              <div class="stage-title-row">
-                <span class="stage-title">제${st.stageNo}관문</span>
-                ${kindTag}
-                ${
-                  isNext
-                    ? '<span class="gate-pill next">NEXT</span>'
-                    : isCleared
-                      ? `<span class="gate-pill clear">🚩 ${starIcons}</span>`
-                      : '<span class="gate-pill sealed">🔒 잠김</span>'
-                }
-              </div>
-              <div class="stage-name">${stageMark(st, 14)} ${st.name}</div>
-              <div class="stage-meta">
-                <span>${st.archetype}</span>
-                <span class="nw stage-stat-pill">HP ${st.hp}</span>
-              </div>
-              <div class="stage-meta stage-reward">
-                <span>★3: ${st.star3Rule.label}</span>
-              </div>
-            </div>
-            ${
-              isUnlocked
-                ? `<button class="btn small ${isNext ? 'gold' : 'ghost'} stage-cta-btn" data-open-briefing="${st.id}">
-                    ${isNext ? '브리핑 ▸' : '상세·재도전'}
-                  </button>`
-                : `<button class="stage-seal-badge" disabled aria-label="잠긴 관문">
-                    ${pxIcon('lock', 13)}
-                    <span>봉인</span>
-                  </button>`
-            }
-          </div>
-        `;
-      })
-      .join('');
+    const text = this.toastMsg
+      ? this.toastMsg.replace(/^[^\p{L}\p{N}[]+/u, '')
+      : wakes
+        ? '다섯 수호자를 모두 이겨 하늘섬으로 가는 길이 열렸어요'
+        : lock || `${TERRAIN_DEFS[sel.terrain].name}: ${TERRAIN_DEFS[sel.terrain].shortDesc}`;
 
     return `
-      <div class="screen stages-screen region-road-screen">
-        <div class="topbar">
-          <button class="btn small ghost" data-act="backToWorldMap">← 월드맵</button>
-          <h2>${reg.name}</h2>
-          <span class="gold-pill">★ ${regStars.earned}/${regStars.max}</span>
+      <div class="screen wm-screen el-${sel.el}">
+        <div class="hp-top">
+          <button class="hp-link" data-nav="home">홈</button>
+          <span class="gr-gold">${pxIcon('star', 15)} ${stars.earned} / ${stars.max}</span>
         </div>
-
-        ${stagesOnboardBanner}
-
-        <div class="campaign-road-banner el-${reg.el}">
-          <div class="cr-head">
-            <div>
-              <span class="cr-kicker">TERRAIN · 지형 효과: ${tDef.name}</span>
-              <strong class="cr-sub">${tDef.fullDesc}</strong>
-            </div>
+        <div class="wm-map">
+          <img class="wm-land" src="./assets/map/world.png" alt="" draggable="false" />
+          <div class="wm-isle ${isleOpen ? 'is-open' : ''} ${wakes ? 'is-waking' : ''}" aria-hidden="true"><i></i><img src="./assets/map/isle.png" alt="" draggable="false" /></div>
+          ${pins}
+        </div>
+        <section class="wm-info" aria-live="polite">
+          <p class="hp-role">수호자 ${sel.guardianName}</p>
+          <h2>${sel.name}</h2>
+          ${lock ? '' : regionStats(done, sel.stages.length, selStars)}
+          <p class="wm-text">${text}</p>
+          <div class="hm-go">
+            <button class="hp-go" data-enter-region="${sel.id}" ${lock ? 'disabled' : ''}>${lock ? '아직 잠겨 있어요' : '들어가기'}</button>
+            ${sel.id === 'reg_border' ? '<button class="hm-duel" data-play-vn="prologue">서막 보기</button>' : '<button class="hm-duel" data-nav="deck">덱 바꾸기</button>'}
           </div>
-          <div class="road-pip-track">${roadTrackPips}</div>
-        </div>
-
-        <div class="reg-chest-grid" aria-label="지역 누적 별 달성 보상">
-          ${chestsHtml}
-        </div>
-
-        ${this.renderToastBanner()}
-        <div class="landscape-2col stages-grid">${stageCardsHtml}</div>
+        </section>
       </div>
     `;
   }
 
-  /** Pre-Battle Stage Briefing Modal (Enemy Archetype, Terrain, Band Odds, 3-Star Checklist, Story Replay, Launch) */
-  private renderStageBriefingModal(): string {
-    if (!this.briefingStageId) return '';
-    const st = getWorldStage(this.briefingStageId);
-    if (!st) return '';
-    const isUnlocked = isWorldStageUnlocked(this.save, st.id);
-    if (!isUnlocked) return '';
+  /** One region: stepping stones from the bottom up to the guardian. */
+  private renderRegionRoad(): string {
+    const reg = getWorldRegion(this.selectedRegionId);
+    const stars = getRegionEarnedStars(this.save, reg.id);
+    const claimed = new Set(this.save.regionStarClaims ?? []);
+    const next = reg.stages.find(x => !this.save.clearedStages.includes(x.id) && isWorldStageUnlocked(this.save, x.id));
+    const hero = MASTERS[getActiveDeck(this.save).masterId];
+    const last = reg.stages.length - 1;
+    const boss = reg.stages[last];
 
-    const isCleared = this.save.clearedStages.includes(st.id);
-    const stars = getStageStarArray(this.save, st.id);
-    const tDef = TERRAIN_DEFS[st.terrain];
-    const bandOdds = getStageBandOdds(st);
-    const deck = getActiveDeck(this.save);
-    const deckOk = validateDeck(deck.cards, this.save.collection).ok;
+    // Stones sway left and right; the guardian stands in the middle at the top
+    const STEP = 136;
+    const TOP = 250;
+    const height = TOP + last * STEP + 130;
+    const spot = (i: number): [number, number] => [i === last ? 50 : 50 + 25 * Math.sin(i * 1.15 + 0.4), TOP + (last - i) * STEP];
 
-    const oddsChips = GRADES.map((g, i) => ({ grade: g, pct: bandOdds[i] }))
-      .filter(o => o.pct > 0)
-      .map(o => `<span class="rc3-odd-pill g${o.grade}">${GRADE_NAMES[o.grade]} <b>${o.pct}%</b></span>`)
+    const trail = reg.stages
+      .slice(1)
+      .map((_, k) => {
+        const [x1, y1] = spot(k);
+        const [x2, y2] = spot(k + 1);
+        const walked = this.save.clearedStages.includes(reg.stages[k].id);
+        // The dots stop short of the guardian's name
+        return (k + 1 === last ? [0.22, 0.34, 0.46] : [0.3, 0.43, 0.57, 0.7])
+          .map(t => `<i class="${walked ? 'open' : ''}" style="left:${(x1 + (x2 - x1) * t).toFixed(1)}%;top:${Math.round(y1 + (y2 - y1) * t)}px"></i>`)
+          .join('');
+      })
       .join('');
 
+    const stones = reg.stages
+      .map((x, i) => {
+        const [left, top] = spot(i);
+        const done = this.save.clearedStages.includes(x.id);
+        const open = isWorldStageUnlocked(this.save, x.id);
+        const isNext = next?.id === x.id;
+        const got = getStageStarArray(this.save, x.id).filter(Boolean).length;
+        const kind = x.nodeKind === 'boss' ? '보스' : x.nodeKind === 'elite' ? '정예' : '';
+        const label = done
+          ? `<span class="rg-stars">${[0, 1, 2].map(n => `<em class="${n < got ? 'on' : ''}">${pxIcon('star', 12)}</em>`).join('')}</span>`
+          : `${isNext || kind === '보스' ? `<strong>${x.name}</strong>` : ''}${kind ? `<small>${kind}</small>` : ''}`;
+        return `
+          <button class="rg-stone kind-${x.nodeKind} ${done ? 'is-done' : ''} ${isNext ? 'is-next' : ''} ${open ? '' : 'is-shut'}" style="left:${left.toFixed(1)}%;top:${top}px" data-open-briefing="${x.id}" ${open ? '' : 'disabled'} aria-label="${x.stageNo}관문 ${x.name}${kind ? `, ${kind}` : ''}, ${done ? `통과, 별 ${got}개` : open ? '도전할 수 있음' : '잠김'}">
+            <img class="rg-pad" src="./assets/map/stone_${landOf(reg)}.png" alt="" draggable="false" />
+            ${done ? '<img class="rg-flag" src="./assets/map/flag.png" alt="" draggable="false" />' : `<span class="rg-foe">${renderRivalFullSprite(x)}</span>`}
+            ${isNext ? `<span class="rg-me">${renderCharacterSpriteHtml(hero.motif)}</span>` : ''}
+            <span class="rg-label"><b>${x.stageNo}</b>${label}</span>
+          </button>`;
+      })
+      .join('');
+
+    const chests = reg.starChests
+      .map(ch => {
+        const got = claimed.has(ch.id);
+        const can = !got && stars.earned >= ch.reqStars;
+        return `
+          <button class="${got ? 'is-done' : can ? 'is-ready' : ''}" ${can ? `data-claim-reg-chest="${ch.id}"` : `data-chest-info="${ch.id}"`} aria-label="별 ${ch.reqStars}개 보상, ${got ? '받음' : can ? '받기' : '아직'}">
+            ${renderDeckCardHtml(getCard(ch.rewardCardId), 1)}
+            <small>${got ? '받음' : can ? '받기' : `${pxIcon('star', 10)} ${ch.reqStars}`}</small>
+            ${can ? '<i class="hm-dot"></i>' : ''}
+          </button>`;
+      })
+      .join('');
+
+    const info = reg.starChests.find(ch => ch.id === this.chestInfo);
+    const status = this.toastMsg
+      ? this.toastMsg.replace(/^[^\p{L}\p{N}[]+/u, '')
+      : info
+        ? `별 ${info.reqStars}개: 보석 ${info.rewardGems}개, ${info.rewardGold.toLocaleString()}골드, ${getCard(info.rewardCardId).name} (${GRADE_NAMES[gradeOf(info.rewardCardId)]})${info.titleBadge ? `, 칭호 '${info.titleBadge}'` : ''}`
+        : `${TERRAIN_DEFS[reg.terrain].name}: ${TERRAIN_DEFS[reg.terrain].shortDesc}`;
+
     return `
-      <div class="modal-backdrop" data-close-briefing="1">
-        <div class="rpg-panel briefing-modal el-${st.el}" data-modal-body="1">
-          <div class="dc-header">
-            <div class="dc-title">
-              <div class="dc-badges">
-                <span class="dc-pill rar-tag">${st.nodeKind === 'boss' ? '💀 BOSS SHOWDOWN' : st.nodeKind === 'elite' ? '👑 ELITE GATE' : `GATE ${st.stageNo}`}</span>
-                <span class="dc-pill">${st.title}</span>
-              </div>
-              <div class="dc-name">${st.name}</div>
-            </div>
-            <button class="btn-icon" data-close-briefing="1" aria-label="닫기">✕</button>
-          </div>
+      <div class="screen deck-screen rg-screen el-${reg.el}">
+        <div class="hp-scene" style="--tall:url('./assets/map/${landOf(reg)}.png');--wide:url('./assets/scenes/${reg.sceneKey}_wide.png')" aria-hidden="true"></div>
 
-          <div class="brief-foe-box">
-            ${renderFaceHtml(MASTERS[st.masterId].motif, st.el, st.guardian ? 'stag' : st.sprite)}
-            <div class="bfb-info">
-              <strong>${st.archetype} · 적 마스터 HP ${st.hp}${st.manaBonus > 0 ? ` · 마나+${st.manaBonus}` : ''}</strong>
-              <small>"${st.quote}"</small>
-            </div>
+        <section class="dk-mine" aria-label="${reg.name}">
+          <div class="hp-top">
+            <button class="hp-link" data-act="backToWorldMap">지도</button>
+            <span>${isOnboardingFullyUnlocked(this.save) ? '' : '<button class="hp-link" data-act="skipOnboarding">튜토리얼 건너뛰기</button>'}</span>
           </div>
-
-          <div class="brief-terrain-box">
-            <strong>${pxElementIcon(tDef.el, 12)} 지역 지형 효과 — ${tDef.name}</strong>
-            <span>${tDef.fullDesc}</span>
-            ${st.nodeKind === 'boss' ? `<em class="brief-phase2-warn">⚡ 보스 2페이즈 경고: 보스 체력 50% 이하 도달 시 오염된 봉인이 폭주(공격력 +1 · 보호 결계 · 호위 정예 즉시 소환)합니다!</em>` : ''}
+          <div class="dk-title">
+            <h2>${reg.name}</h2>
           </div>
+          ${regionStats(reg.stages.filter(x => this.save.clearedStages.includes(x.id)).length, reg.stages.length, stars)}
+          <div class="rg-chests" role="group" aria-label="별 보상">${chests}</div>
+          <p class="dk-status" role="status">${status}</p>
+        </section>
 
-          <div class="brief-stars-box">
-            <div class="sec-label">별 3개 달성 조건 (누적 합산 기록)</div>
-            <div class="bsb-row ${stars[0] ? 'done' : ''}"><span>${stars[0] ? '★' : '☆'}</span><strong>스테이지 승리</strong></div>
-            <div class="bsb-row ${stars[1] ? 'done' : ''}"><span>${stars[1] ? '★' : '☆'}</span><strong>내 마스터 남은 체력 50% 이상으로 승리</strong></div>
-            <div class="bsb-row ${stars[2] ? 'done' : ''}"><span>${stars[2] ? '★' : '☆'}</span><strong>${st.star3Rule.label}</strong></div>
+        <section class="dk-box rg-box" aria-label="관문">
+          <div class="rg-land" style="background-image:url('./assets/map/${landOf(reg)}.png')" aria-hidden="true"></div>
+          <div class="rg-path" data-path-key="${reg.id}:${next?.id ?? 'done'}">
+            <div class="rg-road" style="height:${height}px">${trail}${stones}</div>
           </div>
+        </section>
 
-          <div class="brief-loot-box">
-            <div class="dcs-head">
-              <strong>🎁 클리어 보상 &amp; 3택 1 전리품 확률</strong>
-              <span class="dcs-stamp">희귀+ 천장 ${this.save.stageRewardPity ?? 0}/${STAGE_REWARD_PITY_LIMIT}</span>
-            </div>
-            <div class="rc3-odds-row" style="justify-content:flex-start">${oddsChips}</div>
-            <small class="plat-note">
-              ${!isCleared
-                ? `✦ 첫 클리어 특전: 골드 +${st.rewardGold + st.firstClearGold}G 및 3택 1 카드 전원 +1등급 상향 보장!`
-                : `반복 클리어 보상: +${Math.max(25, Math.round(st.rewardGold * 0.6))}G · 지역 속성 80% 집중 3택 1 카드 제공`}
-            </small>
-            ${
-              st.bossRewardCardId && !isCleared
-                ? `<div class="grade-gains">👑 보스 첫 정화 확정 합류: <b>${getCard(st.bossRewardCardId).name}</b>${st.bossRewardEquipId ? ` + 꾸미기 [${getEquipDef(st.bossRewardEquipId).name}]` : ''}${st.bossRewardGems ? ` + ${st.bossRewardGems} 💎` : ''}</div>`
-                : ''
-            }
+        <div class="dk-foot hm-go">
+          <button class="hp-go" data-open-briefing="${(next ?? boss).id}">${next ? `${next.stageNo}관문 도전` : '보스와 다시 싸우기'}</button>
+          <button class="hm-duel ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? '' : 'is-locked'}" data-nav="deck">덱 바꾸기</button>
+        </div>
+      </div>
+    `;
+  }
+
+  /** Before a battle: the rival full screen, what the ground does, stars and loot. */
+  private renderStageBriefingModal(): string {
+    const st = this.briefingStageId ? getWorldStage(this.briefingStageId) : undefined;
+    if (!st || !isWorldStageUnlocked(this.save, st.id)) return '';
+    const done = this.save.clearedStages.includes(st.id);
+    const got = getStageStarArray(this.save, st.id);
+    const ground = TERRAIN_DEFS[st.terrain];
+    const deck = getActiveDeck(this.save);
+    const deckOk = validateDeck(deck.cards, this.save.collection).ok;
+    const reg = getWorldRegion(st.regionId);
+    const odds = getStageBandOdds(st)
+      .map((pct, i) => (pct > 0 ? `${GRADE_NAMES[GRADES[i]]} ${pct}%` : ''))
+      .filter(Boolean)
+      .join(', ');
+    const giant = (SPRITE_HEIGHT[st.guardian ? 'stag' : (st.sprite ?? '')] ?? 54) > 70;
+    const kind = st.nodeKind === 'boss' ? ', 보스' : st.nodeKind === 'elite' ? ', 정예' : '';
+    const goals = ['이기기', '체력을 절반 이상 남기고 이기기', st.star3Rule.label];
+    const gift =
+      !done && st.bossRewardCardId
+        ? `<p><b>처음 이기면</b> ${getCard(st.bossRewardCardId).name} (${GRADE_NAMES[gradeOf(st.bossRewardCardId)]})${st.bossRewardEquipId ? `, ${getEquipDef(st.bossRewardEquipId).name}` : ''}${st.bossRewardGems ? `, 보석 ${st.bossRewardGems}개` : ''}</p>`
+        : '';
+
+    return `
+      <div class="modal-backdrop hero-pick card-room brief-room el-${st.el} ${giant ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="${st.stageNo}관문 ${st.name}">
+        <div class="hp-scene" style="--tall:url('./assets/map/${landOf(reg)}.png');--wide:url('./assets/scenes/${reg.sceneKey}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-top">
+          <button class="hp-link" data-close-briefing="1">닫기</button>
+          <span>
+            ${st.preVnId ? `<button class="hp-link" data-play-vn="${st.preVnId}">이야기 보기</button>` : ''}
+            ${st.postVnId && done ? `<button class="hp-link" data-play-vn="${st.postVnId}">뒷이야기</button>` : ''}
+          </span>
+        </div>
+        <div class="hp-figure">
+          <i class="hp-light"></i><i class="hp-shadow"></i>
+          ${renderRivalFullSprite(st)}
+          <dl class="gr-stats">
+            <div><dt>체력</dt><dd>${st.hp}</dd></div>
+            ${st.manaBonus > 0 ? `<div><dt>추가 소울</dt><dd>${st.manaBonus}</dd></div>` : ''}
+          </dl>
+        </div>
+        <div class="hp-copy">
+          <p class="hp-role">${reg.name} ${st.stageNo}관문${kind}</p>
+          <h2 class="cr-name">${st.name}</h2>
+          <p class="cr-desc">${st.quote}</p>
+          <div class="cr-notes">
+            <ul class="br-goals">${goals.map((text, i) => `<li class="${got[i] ? 'on' : ''}">${pxIcon('star', 13)} ${text}</li>`).join('')}</ul>
+            <p><b>${ground.name}</b> ${ground.fullDesc}</p>
+            ${st.nodeKind === 'boss' ? '<p><b>보스</b> 체력이 절반 아래로 떨어지면 공격력이 오르고 호위를 불러요</p>' : ''}
+            ${gift}
+            <p><b>보상</b> ${done ? Math.max(25, Math.round(st.rewardGold * 0.6)) : st.rewardGold + st.firstClearGold}골드, 카드 3장 중 1장 (${odds}${done ? '' : ', 처음엔 한 등급 높게'}). 희귀 이상이 안 나오면 ${STAGE_REWARD_PITY_LIMIT}번째엔 꼭 나와요 (지금 ${this.save.stageRewardPity ?? 0}번)</p>
           </div>
-
-          <div class="brief-story-btns">
-            ${st.preVnId ? `<button class="btn small ghost" data-play-vn="${st.preVnId}">📖 전투 전 스토리 보기</button>` : ''}
-            ${st.postVnId && isCleared ? `<button class="btn small ghost" data-play-vn="${st.postVnId}">📖 정화 후 스토리 보기</button>` : ''}
-            ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? `<button class="btn small ghost" data-nav="deck">🃏 덱 교체 (${deck.name})</button>` : ''}
+        </div>
+        <div class="hp-dock">
+          <div class="hm-go">
+            <button class="hp-go" data-launch-world-stage="${st.id}" ${deckOk ? '' : 'disabled'}>${deckOk ? '싸우기' : '덱을 먼저 채워 주세요'}</button>
+            <button class="hm-duel ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? '' : 'is-locked'}" data-nav="deck">덱 바꾸기<small>${deck.name}</small></button>
           </div>
-
-          <button class="btn gold brief-launch-btn" data-launch-world-stage="${st.id}" ${deckOk ? '' : 'disabled'}>
-            ⚔ 출격 개시 (${deck.name} · ${deck.cards.length}장)
-          </button>
         </div>
       </div>
     `;
@@ -2951,7 +2886,7 @@ export class AppShell {
     }
 
     const old = this.root.querySelector<HTMLElement>('.screen');
-    const stripSelectors = '.smart-el-strip, .filter-row, .dk-tray, .dk-grid, .summon-sub-strip, .road-pip-track';
+    const stripSelectors = '.smart-el-strip, .filter-row, .dk-tray, .dk-grid, .rg-path, .summon-sub-strip, .road-pip-track';
     const kept =
       this.shownScreen === this.screen
         ? [
@@ -2959,7 +2894,7 @@ export class AppShell {
             old?.parentElement?.scrollTop ?? 0,
             window.scrollY,
             ...Array.from(this.root.querySelectorAll(stripSelectors), el =>
-              el.matches('.dk-tray, .dk-grid') ? el.scrollTop : el.scrollLeft
+              el.matches('.dk-tray, .dk-grid, .rg-path') ? el.scrollTop : el.scrollLeft
             ),
           ]
         : null;
@@ -2982,12 +2917,22 @@ export class AppShell {
       if (now?.parentElement) now.parentElement.scrollTop = kept[1];
       window.scrollTo(0, kept[2]);
       this.root.querySelectorAll(stripSelectors).forEach((el, n) => {
-        if (el.matches('.dk-tray, .dk-grid')) el.scrollTop = kept[3 + n] ?? 0;
+        if (el.matches('.dk-tray, .dk-grid, .rg-path')) el.scrollTop = kept[3 + n] ?? 0;
         else el.scrollLeft = kept[3 + n] ?? 0;
       });
     }
+    const pathKey = this.root.querySelector<HTMLElement>('.rg-path')?.dataset.pathKey ?? '';
+    if (pathKey && this.pathShown !== pathKey) this.showNextStone();
+    this.pathShown = pathKey;
     this.bindEvents();
     this.bindHoloTilt();
+  }
+
+  /** Scrolls the region road to the next gate, or to the guardian once every gate is cleared. */
+  private showNextStone() {
+    const path = this.root.querySelector<HTMLElement>('.rg-path');
+    const target = path?.querySelector<HTMLElement>('.is-next') ?? path?.querySelector<HTMLElement>('.kind-boss');
+    if (path && target) path.scrollTop = target.offsetTop - path.clientHeight * 0.56;
   }
 
   private launchPackOpening(pk: (typeof SHOP_PACKS)[number]) {
@@ -3169,12 +3114,33 @@ export class AppShell {
       };
     });
 
+    this.root.querySelectorAll<HTMLElement>('[data-pick-region]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.pickRegion!;
+        sfx.play('click');
+        this.toastMsg = '';
+        this.chestInfo = null;
+        if (this.selectedRegionId === id && !this.regionLock(id)) this.worldViewMode = 'region';
+        this.selectedRegionId = id;
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-chest-info]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        this.chestInfo = this.chestInfo === btn.dataset.chestInfo ? null : btn.dataset.chestInfo!;
+        this.toastMsg = '';
+        this.render();
+      };
+    });
+
     this.root.querySelectorAll<HTMLElement>('[data-open-briefing]').forEach(btn => {
       btn.onclick = () => {
         const stId = btn.dataset.openBriefing!;
         if (!isWorldStageUnlocked(this.save, stId)) {
           sfx.play('click');
-          this.toastMsg = '🔒 이전 관문을 먼저 돌파해야 도전할 수 있습니다.';
+          this.toastMsg = '앞 관문을 먼저 지나야 해요';
           this.render();
           return;
         }
