@@ -30,6 +30,8 @@ export function openShowcase(root: HTMLElement, boss: string) {
     onExit: () => location.assign('/'),
   });
   const game = battle as unknown as { state: GameState; render(): void; busy: boolean };
+  // Lets layout checks in the browser fill the board directly
+  (window as unknown as { __battle: unknown }).__battle = battle;
   if (!card) return;
   const P = game.state.p[0];
   game.state.cur = 0;

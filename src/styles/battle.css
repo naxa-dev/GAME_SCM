@@ -108,6 +108,9 @@
 .tag-lead { position: absolute; left: 50%; top: calc(50% + 6 * var(--u)); z-index: 209; height: 2px; transform-origin: 0 50%; background: var(--gold); box-shadow: 0 0 0 1px var(--ink); pointer-events: none; }
 .opp-cell .tag-lead { background: var(--soul); }
 .sd-unit:has(.striking) ~ .tag-lead { visibility: hidden; }
+.scm-overhead.aimed { gap: 4px; border-color: #ff9a80 !important; background: #3a1418; z-index: 260; }
+.scm-overhead.aimed .oh-atk, .scm-overhead.aimed .oh-fx, .scm-overhead.aimed .oh-name, .scm-overhead.aimed > .px-icon { display: none; }
+.oh-pred { color: #ffd0c0; }
 .tgt-hit .scm-overhead { pointer-events: auto; cursor: pointer; }
 .hud-bar b.drop { animation: hpDrop 0.4s steps(5); }
 .oh-hp.drop { animation: hpDrop 0.4s steps(5); }

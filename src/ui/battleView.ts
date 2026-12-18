@@ -460,7 +460,7 @@ export class BattleController {
     type Box = { x: number; y: number; w: number; h: number };
     const over = (a: Box, b: Box) =>
       Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-    const walls: Box[] = Array.from(this.domLayer.querySelectorAll('.hud .face, .hud-col, .hud-sys, .scm-yellow-msg, .scm-prompt-extras, .scm-right-controls, .scm-hand, .hit-tag, .hand-tooltip-dock')).map(el => {
+    const walls: Box[] = Array.from(this.domLayer.querySelectorAll('.hud .face, .hud-col, .hud-sys, .scm-yellow-msg, .scm-prompt-extras, .scm-right-controls, .scm-hand, .hand-tooltip-dock')).map(el => {
       const r = el.getBoundingClientRect();
       return { x: r.left - stage.left, y: r.top - stage.top, w: r.width, h: r.height };
     });
@@ -482,7 +482,10 @@ export class BattleController {
       const spots = big
         ? [[0, -2], [0, 17], [18, 8], [-18, 8], [34, 12], [-34, 12], [44, -12], [-44, -12], [lean, -34], [56, 0], [-56, 0]]
         : [[0, 17], [0, 9], [0, -tall - 3], [20, 17], [-20, 17], [0, 25], [30, 8], [-30, 8], [22, -tall + 2], [-22, -tall + 2], [36, -8], [-36, -8], [0, -8]];
-      return [{ tag, cx, cy, big, body, head, spots, w: tag.offsetWidth, h: tag.offsetHeight, pick: 0 }];
+      // An aim label may sit on its own target: that is where the blow will land
+      const aimed = tag.classList.contains('aimed');
+      if (aimed && !big) spots.push([0, -tall / 2], [0, -tall / 2 + 8]);
+      return [{ tag, cx, cy, big, aimed, body, head, spots, w: tag.offsetWidth, h: tag.offsetHeight, pick: 0 }];
     });
     const tagBox = (f: (typeof figs)[number], i: number): Box => ({ x: f.cx + f.spots[i][0] * u - f.w / 2, y: f.cy + f.spots[i][1] * u - f.h / 2, w: f.w, h: f.h });
     for (let pass = 0; pass < 4; pass++) {
@@ -492,7 +495,7 @@ export class BattleController {
         f.spots.forEach((_, i) => {
           const b = tagBox(f, i);
           const area = b.w * b.h;
-          let cost = i * 0.03 + (over(b, f.head) / area) * (f.big ? 1.4 : 2) + (over(b, f.body) / area) * 0.1;
+          let cost = i * 0.03 + (over(b, f.head) / area) * (f.aimed ? 0.3 : f.big ? 1.4 : 2) + (over(b, f.body) / area) * (f.aimed ? 0 : 0.1);
           for (const w of walls) cost += (over(b, w) / area) * 8;
           if (b.x < 2 || b.y < 2 || b.x + b.w > this.shellSize.w - 2) cost += 8;
           const mx = b.x + b.w / 2;
@@ -512,8 +515,42 @@ export class BattleController {
         f.pick = pick;
       }
     }
-    for (const f of figs) {
-      const [x, y] = f.spots[f.pick];
+    const place = figs.map(f => ({ f, x: f.spots[f.pick][0] * u, y: f.spots[f.pick][1] * u }));
+    const boxOf = (p: (typeof place)[number]): Box => ({ x: p.f.cx + p.x - p.f.w / 2, y: p.f.cy + p.y - p.f.h / 2, w: p.f.w, h: p.f.h });
+    for (let round = 0; round < 30; round++) {
+      let moved = false;
+      for (let i = 0; i < place.length; i++) {
+        for (let j = i + 1; j < place.length; j++) {
+          const a = boxOf(place[i]);
+          const b = boxOf(place[j]);
+          const dx = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+          const dy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+          if (dx <= 0 || dy <= 0) continue;
+          moved = true;
+          // split the smaller way out; vertical moves keep each tag over its own column
+          if (dy + 2 <= dx * 1.6) {
+            const s = (dy + 2) / 2;
+            const up = a.y + a.h / 2 <= b.y + b.h / 2 ? -1 : 1;
+            place[i].y += up * s;
+            place[j].y -= up * s;
+          } else {
+            const s = (dx + 2) / 2;
+            const left = a.x + a.w / 2 <= b.x + b.w / 2 ? -1 : 1;
+            place[i].x += left * s;
+            place[j].x -= left * s;
+          }
+        }
+      }
+      for (const p of place) {
+        const b = boxOf(p);
+        if (b.x < 2) p.x += 2 - b.x;
+        if (b.x + b.w > this.shellSize.w - 2) p.x -= b.x + b.w - (this.shellSize.w - 2);
+      }
+      if (!moved) break;
+    }
+    for (const { f, x: px0, y: py0 } of place) {
+      const x = px0 / u;
+      const y = py0 / u;
       f.tag.style.left = `calc(50% + ${Math.round(x * u)}px)`;
       f.tag.style.top = `calc(50% + ${Math.round(y * u - f.h / 2)}px)`;
       const far = Math.hypot(x, y - 6) * u;
@@ -1312,6 +1349,7 @@ export class BattleController {
 
     let diamondCls = 'iso-diamond';
     let overlayHtml = '';
+    let predHtml = '';
 
     const canActNow = !this.busy && this.state.cur === 0 && this.state.winner === null;
     const isReadyUnit = side === 0 && canActNow && canSlotAttack(this.state, 0, slot);
@@ -1331,7 +1369,7 @@ export class BattleController {
           diamondCls += ' dia-orange';
           const pred = predictAttack(this.state, 0, selSlot, slot);
           const superTag = pred.superEff ? `약점 ` : '';
-          overlayHtml = `<div class="iso-tag hit-tag">${superTag}피해 ${pred.dmg}${pred.counter > 0 ? ` · ${pred.counter > getEffectiveAtk(this.state, 1, slot) ? '약점 ' : ''}반격 ${pred.counter}` : ''}</div>`;
+          predHtml = `<span class="oh-pred">${superTag}피해 ${pred.dmg}${pred.counter > 0 ? ` ${pred.counter > getEffectiveAtk(this.state, 1, slot) ? '약점' : ''}반격 ${pred.counter}` : ''}</span>`;
         } else if (side === 0 && !isOccupied(this.state.p[0], slot) && !this.state.p[0].moveUsed) {
           const valid = getValidMoves(this.state, 0);
           if (valid.some(m => (m.from === selSlot && m.to === slot) || (m.to === selSlot && m.from === slot))) {
@@ -1409,9 +1447,10 @@ export class BattleController {
             ${side === 1 && this.guardian ? `<div class="stag-place"></div><div class="unit-hit"></div>` : figure}
           </div>
           ${king ? '' : ghost(figure, 'idle-ground')}
-          <div class="scm-overhead master-oh">
+          <div class="scm-overhead master-oh ${predHtml ? 'aimed' : ''}">
+            ${predHtml}
             ${side === 1 && this.guardian ? '<span class="oh-name">사슴왕</span>' : pxIcon(side === 0 ? 'crown' : 'skull', 14)}
-            <span class="oh-atk">${pxIcon('sword', 14)}${P.masterAtk}</span>
+            <span class="oh-atk">${pxIcon('sword', 11)}${P.masterAtk}</span>
           </div>
         </div>
       `;
@@ -1455,11 +1494,12 @@ export class BattleController {
             ${unit.shield ? `<div class="shield-dome"></div>` : ''}
           </div>
           ${big ? '' : ghost(figure, isFloating ? 'idle-float' : 'idle-ground')}
-          <div class="scm-overhead">
+          <div class="scm-overhead ${predHtml ? 'aimed' : ''}">
+            ${predHtml}
             ${bossScene(def.motif) ? `<span class="oh-name">${def.name.split(' ').pop()}</span>` : ''}
-            <span class="oh-atk ${effAtk > def.atk! ? 'boost' : ''}">${pxIcon('sword', 14)}${effAtk}</span>
-            <span class="oh-hp ${unit.hp < unit.maxHp ? 'hurt' : ''}">${pxIcon('heart', 14)}${this.shownHp(side, slot, unit.hp)}</span>
-            ${fxIcons.length ? `<span class="oh-fx">${fxIcons.slice(0, 3).join('')}</span>` : ''}
+            <span class="oh-atk ${effAtk > def.atk! ? 'boost' : ''}">${pxIcon('sword', 11)}${effAtk}</span>
+            <span class="oh-hp ${unit.hp < unit.maxHp ? 'hurt' : ''}">${pxIcon('heart', 11)}${this.shownHp(side, slot, unit.hp)}</span>
+            ${fxIcons.length ? `<span class="oh-fx">${fxIcons.slice(0, 2).join('')}</span>` : ''}
           </div>
         </div>
       `;
