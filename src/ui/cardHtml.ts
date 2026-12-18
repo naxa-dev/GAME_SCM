@@ -375,107 +375,26 @@ function buildMysterySourceClues(c: CardDef): {
   return { bossClue, recipeClue, starChestClue, milestoneClue, lootAndSummonClue };
 }
 
+/** A card not found yet: says what it is and where to look, never its name. */
 export function renderMysteryCardModalHtml(c: CardDef, codexNo: number): string {
-  const el = ELEMENTS[c.el];
-  const noTxt = `No.${String(codexNo).padStart(2, '0')}`;
-  const theme = MYSTERY_RARITY_THEMES[c.rarity];
-  const kindClue =
-    c.type === 'creature'
-      ? `생물 카드 (${c.tier === 3 ? 'Lv.3 고위 강림' : c.tier === 2 ? 'Lv.2 상급 생물' : 'Lv.1 기본 생물'})`
-      : c.type === 'spell'
-        ? '마법 주문 카드'
-        : c.type === 'trap'
-          ? '비공개 함정 카드'
-          : '전장 지배 랜드 카드';
-  const rarityAura =
-    c.rarity === 'UR'
-      ? '태고의 보스급 심연 파동 (UR)'
-      : c.rarity === 'SR'
-        ? '강렬한 영웅급 소울 파동 (SR)'
-        : c.rarity === 'R'
-          ? '선명한 정예 마력 파동 (R)'
-          : '안정적인 기본 소울 파동 (N)';
   const clues = buildMysterySourceClues(c);
-
+  const kind = c.type === 'creature' ? `Lv.${c.tier ?? 1} 생물` : cardTypeLabel(c);
+  const row = (label: string, text?: string) => (text ? `<p><b>${label}</b> ${text}</p>` : '');
   return `
-    <div class="modal-backdrop" data-close-modal="1">
-      <div class="detail-card mystery-modal el-${c.el}" style="${theme.rarVarStyle}" data-modal-body="1">
-        <div class="dc-header">
-          <div class="dc-title">
-            <div class="dc-badges">
-              <span class="dc-pill el-pill">${pxElementIcon(c.el, 12)} ${el.name} 기운</span>
-              <span class="dc-pill">🔒 미발견 봉인</span>
-            </div>
-            <div class="dc-name">미발견 소울 카드 (${noTxt})</div>
-          </div>
-          <button class="btn-icon" data-close-modal="1" aria-label="닫기">✕</button>
+    <div class="modal-backdrop hero-pick card-room el-${c.el}" role="dialog" aria-modal="true" aria-label="아직 못 찾은 카드 ${codexNo}번">
+      <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
+      <div class="hp-top"><button class="hp-link" data-close-modal="1">닫기</button></div>
+      <div class="hp-figure"><i class="hp-light"></i>${renderMysteryCardHtml(c, codexNo, { hidePlate: true })}</div>
+      <div class="hp-copy">
+        <p class="hp-role">${ELEMENTS[c.el].name}, ${kind}, ${c.rarity}</p>
+        <h2 class="cr-name">아직 못 찾은 카드</h2>
+        <p class="cr-desc">처음 얻으면 이름과 능력이 도감에 나타나요</p>
+        <div class="cr-notes">
+          ${row('보스', clues.bossClue)}${row('특별 조합', clues.recipeClue)}${row('별 상자', clues.starChestClue)}${row('도감 보상', clues.milestoneClue)}${row('얻는 곳', clues.lootAndSummonClue)}
         </div>
-
-        <div class="dc-art mystery-modal-art" style="display:flex;justify-content:center;align-items:center;">
-          ${renderMysteryCardHtml(c, codexNo, { hidePlate: true })}
-        </div>
-
-        <div class="dc-body">
-          <div class="grade-gains">✦ 첫 획득 즉시 도감 봉인이 해제되고 진명과 능력이 공개됩니다</div>
-          <div class="dc-source-box">
-            <div class="dcs-head">
-              <strong>🔍 감지된 봉인 단서</strong>
-              <span class="dcs-stamp">${c.rarity} 파동</span>
-            </div>
-            <div class="dcs-row">
-              <span class="dcs-lbl">속성 기운</span>
-              <span class="dcs-val"><b>${el.name}</b> 속성 마력이 봉인석 내부에서 공명합니다</span>
-            </div>
-            <div class="dcs-row">
-              <span class="dcs-lbl">카드 분류</span>
-              <span class="dcs-val">${kindClue}</span>
-            </div>
-            <div class="dcs-row">
-              <span class="dcs-lbl">파동 등급</span>
-              <span class="dcs-val">${rarityAura}</span>
-            </div>
-            ${
-              clues.bossClue
-                ? `<div class="dcs-row">
-                    <span class="dcs-lbl">보스 정화</span>
-                    <span class="dcs-val">${clues.bossClue}</span>
-                  </div>`
-                : ''
-            }
-            ${
-              clues.recipeClue
-                ? `<div class="dcs-row">
-                    <span class="dcs-lbl">특별 연성</span>
-                    <span class="dcs-val">${clues.recipeClue}</span>
-                  </div>`
-                : ''
-            }
-            ${
-              clues.starChestClue
-                ? `<div class="dcs-row">
-                    <span class="dcs-lbl">별 보물상자</span>
-                    <span class="dcs-val">${clues.starChestClue}</span>
-                  </div>`
-                : ''
-            }
-            ${
-              clues.milestoneClue
-                ? `<div class="dcs-row">
-                    <span class="dcs-lbl">마일스톤</span>
-                    <span class="dcs-val">${clues.milestoneClue}</span>
-                  </div>`
-                : ''
-            }
-            <div class="dcs-row">
-              <span class="dcs-lbl">해금 단서</span>
-              <span class="dcs-val">${clues.lootAndSummonClue}</span>
-            </div>
-            <div class="dcs-actions">
-              <button class="btn small ghost" data-goto-shop="1">💎 보석 소환소</button>
-              <button class="btn small gold" data-goto-random-craft="${c.el}">🎲 3장 랜덤 조합</button>
-            </div>
-          </div>
-        </div>
+      </div>
+      <div class="hp-dock">
+        <div class="hm-go"><button class="hp-go" data-goto-shop="1">소환하러 가기</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합하기</button></div>
       </div>
     </div>
   `;

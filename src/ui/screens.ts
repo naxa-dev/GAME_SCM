@@ -1,7 +1,7 @@
 import { pxElementIcon, pxIcon } from '../art/pixelIcons';
 import { josa } from './josa';
 import { gearPicture, GRADE_RGB, heroPicture, setHeroLooks } from '../art/heroLook';
-import { cardImage, creaturePopoutImage, renderCharacterSpriteHtml, renderFaceHtml } from '../art/svgArt';
+import { bossScene, cardImage, creaturePopoutImage, renderCharacterSpriteHtml, renderFaceHtml } from '../art/svgArt';
 import { SPRITE_HEIGHT } from '../art/spriteSizes';
 import { bgm } from '../audio/bgm';
 import { sfx } from '../audio/sfx';
@@ -131,7 +131,6 @@ import {
   renderDeckCardHtml,
   renderCardFace,
   renderCardMiniHtml,
-  renderMysteryCardHtml,
   renderMysteryCardModalHtml,
 } from './cardHtml';
 import { VnPlayer } from './vnPlayer';
@@ -186,6 +185,16 @@ function describeWeapon(w: EquipItemDef): string {
     .filter(Boolean)
     .join(' · ');
 }
+
+interface CodexPage {
+  el: ElementType | 'rewards';
+  cards: CardDef[];
+}
+
+/** Two pages side by side when there is room */
+const WIDE_BOOK = typeof window === 'undefined' ? null : window.matchMedia('(min-width: 860px)');
+
+const TYPE_NAMES = { creature: '생물', spell: '마법', trap: '함정', land: '랜드' } as const;
 
 const CODEX_NO_MAP = new Map<string, number>(COLLECTIBLE_CARDS.map((c, i) => [c.id, i + 1]));
 
@@ -246,7 +255,8 @@ export class AppShell {
   private deckInfoOpen = false;
   private deckLastAdded: string | null = null;
   private pendingSwapCardId: string | null = null;
-  private colFilterOpen = false;
+  private codexPage = 0;
+  private codexTurn: 'next' | 'prev' | '' = '';
 
   // v3.0 Synthesis Altar (3 Tabs)
   private craftTab: 'random' | 'sell' | 'recipe' = 'random';
@@ -314,6 +324,9 @@ export class AppShell {
     bgm.enabled = this.save.soundOn;
     this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
     this.render();
+    WIDE_BOOK?.addEventListener('change', () => {
+      if (this.screen === 'collection') this.render();
+    });
   }
 
   private getCurrentGemBannerSpec(): GemBannerSpec {
@@ -405,7 +418,7 @@ export class AppShell {
     this.deckInfoOpen = false;
     this.deckLastAdded = null;
     this.pendingSwapCardId = null;
-    this.colFilterOpen = false;
+    this.codexPage = 0;
     this.render();
   }
 
@@ -1336,7 +1349,6 @@ export class AppShell {
 
     const swapIn = this.pendingSwapCardId;
     const canSwapOut = (outId: string) => swapIn !== null && canReplaceDeckCardWith(deck.cards, outId, swapIn);
-    const filterCount = (this.typeFilter !== 'all' ? 1 : 0) + (this.tribeFilter !== 'all' ? 1 : 0);
 
     const deckEntries = Object.entries(inDeck)
       .map(([id, count]) => ({ id, count, card: getCard(id), grade: gradeOf(id) }))
@@ -1350,7 +1362,6 @@ export class AppShell {
         (this.tribeFilter === 'all' || c.tribe === this.tribeFilter)
     );
     const canUpgrade = upgradeDeckToBestGrades(deck.cards, this.save.collection).upgradedCount > 0;
-    const TYPE_NAMES = { creature: '생물', spell: '마법', trap: '함정', land: '랜드' } as const;
 
     const cell = (c: CardDef): string => {
       const used = inDeck[c.id] ?? 0;
@@ -1436,23 +1447,7 @@ export class AppShell {
         </section>
 
         <section class="dk-box" aria-label="보관함">
-          <div class="dk-els" role="group" aria-label="속성">
-            <button class="${this.elFilter === 'all' ? 'on' : ''}" data-el-filter="all">전체</button>
-            ${ELEMENT_ORDER.map(el => `<button class="el-${el} ${this.elFilter === el ? 'on' : ''}" data-el-filter="${el}" aria-label="${ELEMENTS[el].name}" title="${ELEMENTS[el].name}">${pxElementIcon(el, 16)}</button>`).join('')}
-            <button class="${this.deckFilterOpen || filterCount ? 'on' : ''}" data-act="toggleDeckFilter" aria-expanded="${this.deckFilterOpen}" aria-label="필터${filterCount ? ` ${filterCount}개 적용 중` : ''}">${LOBBY_ICONS.filter}</button>
-          </div>
-          ${
-            this.deckFilterOpen
-              ? `<div class="dk-more">
-                  <div>${(['all', 'creature', 'spell', 'trap', 'land'] as const)
-                    .map(t => `<button class="${this.typeFilter === t ? 'on' : ''}" data-type-filter="${t}">${t === 'all' ? '모든 종류' : TYPE_NAMES[t]}</button>`)
-                    .join('')}</div>
-                  <div><button class="${this.tribeFilter === 'all' ? 'on' : ''}" data-tribe-filter="all">모든 종족</button>${(Object.keys(TRIBES) as Tribe[])
-                    .map(t => `<button class="${this.tribeFilter === t ? 'on' : ''}" data-tribe-filter="${t}">${TRIBES[t].name}</button>`)
-                    .join('')}</div>
-                </div>`
-              : ''
-          }
+          ${this.renderCardFilter(this.deckFilterOpen, 'toggleDeckFilter')}
           <div class="dk-grid">
             ${shown.map(cell).join('') || '<p class="dk-none">조건에 맞는 카드가 없어요</p>'}
           </div>
@@ -2240,132 +2235,173 @@ export class AppShell {
     `;
   }
 
-  /** v3.0 Module 4: Card Codex with Undiscovered `?` Mystery Sealed Cards + Milestones */
-  private renderCollection(): string {
-    const prog = getCollectionProgress(this.save);
-    const totalCards = COLLECTIBLE_CARDS.length;
-    const discoveredTotal = COLLECTIBLE_CARDS.filter(c => isCardDiscovered(this.save, c.id)).length;
-    const pct = Math.round((discoveredTotal / totalCards) * 100);
-    const activeFilterCount = (this.typeFilter !== 'all' ? 1 : 0) + (this.tribeFilter !== 'all' ? 1 : 0);
-    const claimedSet = new Set(this.save.claimedMilestones ?? []);
-
-    const milestonesHtml = COLLECTION_MILESTONES.map(ms => {
-      const curVal = getMilestoneProgressValue(ms, prog);
-      const isClaimed = claimedSet.has(ms.id);
-      const canClaim = !isClaimed && curVal >= ms.target;
-      const bonusCard = ms.bonusCardId ? getCard(ms.bonusCardId) : null;
-      const bonusGrade = ms.bonusCardId ? GRADE_NAMES[gradeOf(ms.bonusCardId)] : '';
-      return `
-        <div class="ms-chest ${canClaim ? 'ready' : isClaimed ? 'claimed' : 'locked'}">
-          <div class="msc-top">
-            <span class="msc-req">${LOBBY_ICONS.chest} <strong>${ms.reqLabel}</strong></span>
-            <span class="msc-prog">${Math.min(curVal, ms.target)}/${ms.target}</span>
-          </div>
-          <div class="msc-reward">
-            <span class="nw">${pxIcon('gold', 10)} +${ms.rewardGold}G</span>
-            ${bonusCard ? `<span class="nw msc-card">+ ${bonusCard.name}(${bonusGrade})</span>` : ''}
+  /** Element row plus the fold-out for type and tribe. */
+  private renderCardFilter(open: boolean, act: string): string {
+    const count = (this.typeFilter !== 'all' ? 1 : 0) + (this.tribeFilter !== 'all' ? 1 : 0);
+    return `
+          <div class="dk-els" role="group" aria-label="속성">
+            <button class="${this.elFilter === 'all' ? 'on' : ''}" data-el-filter="all">전체</button>
+            ${ELEMENT_ORDER.map(el => `<button class="el-${el} ${this.elFilter === el ? 'on' : ''}" data-el-filter="${el}" aria-label="${ELEMENTS[el].name}" title="${ELEMENTS[el].name}">${pxElementIcon(el, 16)}</button>`).join('')}
+            <button class="${open || count ? 'on' : ''}" data-act="${act}" aria-expanded="${open}" aria-label="필터${count ? ` ${count}개 적용 중` : ''}">${LOBBY_ICONS.filter}</button>
           </div>
           ${
-            canClaim
-              ? `<button class="btn small gold msc-btn" data-claim-ms="${ms.id}">보상 수령!</button>`
-              : isClaimed
-                ? `<span class="msc-done">✓ 수령 완료</span>`
-                : `<span class="msc-wait">${ms.title}</span>`
-          }
-        </div>
-      `;
-    }).join('');
+            open
+              ? `<div class="dk-more">
+                  <div>${(['all', 'creature', 'spell', 'trap', 'land'] as const)
+                    .map(t => `<button class="${this.typeFilter === t ? 'on' : ''}" data-type-filter="${t}">${t === 'all' ? '모든 종류' : TYPE_NAMES[t]}</button>`)
+                    .join('')}</div>
+                  <div><button class="${this.tribeFilter === 'all' ? 'on' : ''}" data-tribe-filter="all">모든 종족</button>${(Object.keys(TRIBES) as Tribe[])
+                    .map(t => `<button class="${this.tribeFilter === t ? 'on' : ''}" data-tribe-filter="${t}">${TRIBES[t].name}</button>`)
+                    .join('')}</div>
+                </div>`
+              : ''
+          }`;
+  }
 
-    const filtered = COLLECTIBLE_CARDS.filter(c => {
-      if (this.elFilter !== 'all' && c.el !== this.elFilter) return false;
-      if (this.typeFilter !== 'all' && c.type !== this.typeFilter) return false;
-      if (this.tribeFilter !== 'all' && c.tribe !== this.tribeFilter) return false;
-      return true;
+  /** The book, page by page: six places a page, so one element fills an open spread. Rewards come last. */
+  private codexPages(): CodexPage[] {
+    const pages: CodexPage[] = [];
+    for (const el of ELEMENT_ORDER) {
+      const cards = COLLECTIBLE_CARDS.filter(c => c.el === el);
+      for (let i = 0; i < cards.length; i += 6) pages.push({ el, cards: cards.slice(i, i + 6) });
+    }
+    pages.push({ el: 'rewards', cards: [] });
+    return pages;
+  }
+
+  private turnCodex(to: number): void {
+    const last = this.codexPages().length - 1;
+    const next = Math.max(0, Math.min(last, to));
+    if (next === this.codexPage) return;
+    sfx.play('move');
+    this.codexTurn = next > this.codexPage ? 'next' : 'prev';
+    this.codexPage = next;
+    this.toastMsg = '';
+    this.render();
+    this.codexTurn = '';
+  }
+
+  /** Codex: an open book on the shared stage. Found cards sit in their places, missing ones leave a gap. */
+  private renderCollection(): string {
+    const prog = getCollectionProgress(this.save);
+    const found = COLLECTIBLE_CARDS.filter(c => isCardDiscovered(this.save, c.id));
+    const bestOf = (c: CardDef) => [...GRADES].reverse().map(g => withGrade(c.id, g)).find(id => (this.save.collection[id] ?? 0) > 0);
+
+    const pages = this.codexPages();
+    const spread = WIDE_BOOK?.matches ? 2 : 1;
+    const at = spread === 2 ? this.codexPage - (this.codexPage % 2) : this.codexPage;
+    const here = pages[this.codexPage];
+    const openEls = new Set(pages.slice(at, at + spread).map(pg => pg.el));
+
+    const chapterEl = here.el === 'rewards' ? null : here.el;
+    const star = found
+      .filter(c => c.type === 'creature' && (!chapterEl || c.el === chapterEl))
+      .sort((x, y) => (y.tier ?? 1) - (x.tier ?? 1) || gradeOf(bestOf(y) ?? y.id) - gradeOf(bestOf(x) ?? x.id) || y.atk! + y.hp! - x.atk! - x.hp!)[0];
+    const sceneEl = chapterEl ?? star?.el ?? 'neutral';
+
+    const claimed = new Set(this.save.claimedMilestones ?? []);
+    const rewards = COLLECTION_MILESTONES.map(ms => {
+      const value = Math.min(getMilestoneProgressValue(ms, prog), ms.target);
+      return { ms, value, done: claimed.has(ms.id), ready: !claimed.has(ms.id) && value >= ms.target };
     });
+    const ready = rewards.find(x => x.ready);
+    const next = rewards.find(x => !x.done && !x.ready && x.ms.kind === 'species');
+    const status = this.toastMsg
+      ? this.toastMsg.replace(/^[^\p{L}\p{N}[]+/u, '')
+      : ready
+        ? '받을 수 있는 보상이 있어요'
+        : next
+          ? `${next.ms.target - next.value}종 더 찾으면 보상을 받아요`
+          : '';
+
+    const slot = (c: CardDef): string => {
+      const no = CODEX_NO_MAP.get(c.id) ?? 1;
+      if (!isCardDiscovered(this.save, c.id)) {
+        return `<button class="bk-slot is-empty" data-inspect-mystery="${c.id}" data-codex-no="${no}" aria-label="빈 자리, ${no}번 카드"><span>?</span><small>${no}번</small></button>`;
+      }
+      const total = GRADES.reduce((n, g) => n + (this.save.collection[withGrade(c.id, g)] ?? 0), 0);
+      const locked = GRADES.some(g => isCardLocked(this.save, withGrade(c.id, g)));
+      return `<button class="bk-slot ${total ? '' : 'is-gone'}" data-inspect-card="${bestOf(c) ?? c.id}" aria-label="${c.name}, ${total}장">${renderCardMiniHtml(bestOf(c) ?? c.id)}<small>${total ? `${total}장${locked ? ', 잠금' : ''}` : '지금은 없음'}</small></button>`;
+    };
+
+    const rewardRows = rewards
+      .map(({ ms, value, done, ready: can }) => {
+        const goal = ms.kind === 'species' ? `카드 ${ms.target}종` : `${ms.kind === 'rarePlus' ? '희귀' : '영웅'} 이상 ${ms.target}장`;
+        const card = ms.bonusCardId ? getCard(ms.bonusCardId) : null;
+        return `
+          <li class="${done ? 'is-done' : can ? 'is-ready' : ''}">
+            ${card ? renderDeckCardHtml(card, 1) : ''}
+            <div><b>${goal}</b><p>${ms.rewardGold.toLocaleString()}골드${card ? `, ${card.name} (${GRADE_NAMES[gradeOf(card.id)]})` : ''}</p>${done ? '' : `<span class="bk-bar"><i style="width:${(value / ms.target) * 100}%"></i></span>`}</div>
+            ${done ? '<em>받음</em>' : can ? `<button data-claim-ms="${ms.id}">받기</button>` : `<em>${value}/${ms.target}</em>`}
+          </li>`;
+      })
+      .join('');
+
+    const page = (i: number): string => {
+      const pg = pages[i];
+      if (!pg) return '<div class="bk-page is-blank"></div>';
+      if (pg.el === 'rewards') {
+        return `<div class="bk-page"><header><h3>수집 보상</h3></header><ul class="bk-rewards">${rewardRows}</ul><footer>${i + 1}</footer></div>`;
+      }
+      const all = COLLECTIBLE_CARDS.filter(c => c.el === pg.el);
+      // One chapter across both pages: title on the left, count on the right
+      const rightHalf = spread === 2 && i > at && pages[at].el === pg.el;
+      const leftHalf = spread === 2 && i === at && pages[i + 1]?.el === pg.el;
+      return `
+        <div class="bk-page">
+          <header><h3>${rightHalf ? '' : ELEMENTS[pg.el].name}</h3><p>${leftHalf ? '' : `${all.filter(c => isCardDiscovered(this.save, c.id)).length} / ${all.length}`}</p></header>
+          <div class="bk-slots">${pg.cards.map(slot).join('')}</div>
+          <footer>${i + 1}</footer>
+        </div>`;
+    };
+
+    const tab = (el: CodexPage['el'], label: string, icon: string, dot = false): string => {
+      const first = pages.findIndex(pg => pg.el === el);
+      return `<button role="tab" aria-selected="${openEls.has(el)}" class="el-${el} ${openEls.has(el) ? 'on' : ''}" data-codex-page="${first}" aria-label="${label}" title="${label}">${icon}${dot ? '<i class="hm-dot"></i>' : ''}</button>`;
+    };
 
     return `
-      <div class="screen collection-screen">
-        <div class="topbar">
-          <button class="btn small ghost" data-nav="home">← 로비</button>
-          <h2>카드 도감</h2>
-          <span class="gold-pill">${pxIcon('gold', 12)} ${this.save.gold.toLocaleString()} G</span>
-          <span class="codex-pct-pill">발견 ${discoveredTotal}/${totalCards} · ${pct}%</span>
-        </div>
+      <div class="screen deck-screen codex-screen el-${sceneEl}">
+        <div class="hp-scene" style="--tall:url('./assets/scenes/${sceneEl}_tall.png');--wide:url('./assets/scenes/${sceneEl}_wide.png')" aria-hidden="true"></div>
 
-        <div class="codex-mastery-bar">
-          <div class="cmb-track"><i style="width:${pct}%"></i></div>
-        </div>
-
-        ${this.renderToastBanner()}
-
-        <div class="milestone-grid" aria-label="도감 수집 마일스톤 보상">
-          ${milestonesHtml}
-        </div>
-
-        <div class="smart-filter-bar">
-          <div class="smart-el-strip">
-            <button class="el-tab ${this.elFilter === 'all' ? 'on' : ''}" data-el-filter="all">전체</button>
-            ${ELEMENT_ORDER.map(
-              el => `<button class="el-tab ${this.elFilter === el ? 'on' : ''}" data-el-filter="${el}">
-                ${pxElementIcon(el, 11)}<span>${ELEMENTS[el].name}</span>
-              </button>`
-            ).join('')}
+        <section class="dk-mine" aria-label="모은 정도">
+          <div class="hp-top">
+            <button class="hp-link" data-nav="home">홈</button>
+            <span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span>
           </div>
-          <div class="smart-actions">
-            <button class="smart-btn ${this.colFilterOpen || activeFilterCount > 0 ? 'on' : ''}" data-act="toggleColFilter">
-              ${LOBBY_ICONS.filter}
-              <span>종류·종족</span>
-              ${activeFilterCount > 0 ? `<b>${activeFilterCount}</b>` : ''}
-            </button>
+          ${
+            star
+              ? `<button class="dk-hero cx-star ${bossScene(star.motif) ? 'is-giant' : ''}" data-inspect-card="${bestOf(star) ?? star.id}" aria-label="${star.name} 자세히 보기"><i class="hp-light"></i><i class="hp-shadow"></i>${renderCharacterSpriteHtml(star.motif, true)}</button>`
+              : '<div class="dk-hero"></div>'
+          }
+          <div class="dk-title">
+            <h2>카드 도감</h2>
+            <p class="dk-count"><b>${found.length}</b> / ${COLLECTIBLE_CARDS.length}종</p>
           </div>
-        </div>
+          <p class="dk-status" role="status">${status}</p>
+        </section>
 
-        ${
-          this.colFilterOpen
-            ? `<div class="smart-drawer">
-                <div class="filter-row">
-                  ${(['all', 'creature', 'spell', 'trap', 'land'] as const)
-                    .map(
-                      tp => `<button class="chip ${this.typeFilter === tp ? 'on' : ''}" data-type-filter="${tp}">
-                        ${tp === 'all' ? '모든 종류' : tp === 'creature' ? '생물' : tp === 'spell' ? '마법' : tp === 'trap' ? '함정' : '랜드'}
-                      </button>`
-                    )
-                    .join('')}
-                </div>
-                <div class="filter-row">
-                  <button class="chip ${this.tribeFilter === 'all' ? 'on' : ''}" data-tribe-filter="all">모든 종족</button>
-                  ${(Object.keys(TRIBES) as Tribe[])
-                    .map(
-                      tr => `<button class="chip ${this.tribeFilter === tr ? 'on' : ''}" data-tribe-filter="${tr}">${TRIBES[tr].name}</button>`
-                    )
-                    .join('')}
-                </div>
-              </div>`
-            : ''
-        }
+        <section class="dk-box bk" aria-label="도감 책" data-codex-swipe="1">
+          <div class="bk-tabs" role="tablist" aria-label="장 고르기">
+            ${ELEMENT_ORDER.map(el => tab(el, ELEMENTS[el].name, pxElementIcon(el, 16))).join('')}
+            ${tab('rewards', '수집 보상', pxIcon('star', 16), Boolean(ready))}
+          </div>
+          <div class="bk-cover">
+            <div class="bk-spread ${this.codexTurn ? `turn-${this.codexTurn}` : ''}">
+              ${Array.from({ length: spread }, (_, k) => page(at + k)).join('')}
+            </div>
+            ${at > 0 ? `<button class="bk-turn is-prev" data-codex-page="${at - spread}" aria-label="앞 장">${LOBBY_ICONS.chevron}</button>` : ''}
+            ${at + spread < pages.length ? `<button class="bk-turn is-next" data-codex-page="${at + spread}" aria-label="다음 장">${LOBBY_ICONS.chevron}</button>` : ''}
+          </div>
+        </section>
 
-        <div class="card-grid">
-          ${filtered
-            .map(c => {
-              const codexNo = CODEX_NO_MAP.get(c.id) ?? 1;
-              if (!isCardDiscovered(this.save, c.id)) {
-                return `
-                  <div class="codex-cell is-mystery" data-inspect-mystery="${c.id}" data-codex-no="${codexNo}">
-                    ${renderMysteryCardHtml(c, codexNo)}
-                  </div>
-                `;
-              }
-              const best = [...GRADES].reverse().map(g => withGrade(c.id, g)).find(id => (this.save.collection[id] ?? 0) > 0);
-              const total = GRADES.reduce((n, g) => n + (this.save.collection[withGrade(c.id, g)] ?? 0), 0);
-              const anyLocked = GRADES.some(g => isCardLocked(this.save, withGrade(c.id, g)));
-              return `
-                <div class="codex-cell" data-inspect-card="${best ?? c.id}">
-                  ${renderCardMiniHtml(best ?? c.id, { playable: total > 0, badge: total > 0 ? `${total}장` : '기록됨' })}
-                  ${anyLocked ? '<span class="card-lock-pin" title="잠금 보호 중">★</span>' : ''}
-                </div>
-              `;
-            })
-            .join('')}
+        <div class="dk-foot hm-go">
+          ${
+            ready
+              ? `<button class="hp-go" data-claim-ms="${ready.ms.id}">보상 받기</button>`
+              : '<button class="hp-go" data-goto-shop="1">소환하러 가기</button>'
+          }
+          <button class="hm-duel" data-goto-random-craft="${chapterEl ?? 'all'}">조합하기</button>
         </div>
       </div>
     `;
@@ -2869,23 +2905,29 @@ export class AppShell {
 
   private renderCraftRevealModal(): string {
     if (!this.craftReveal) return '';
-    const c = getCard(this.craftReveal.cardId);
+    const { kicker, title, subtitle, cardId, newlyDiscovered } = this.craftReveal;
+    const c = getCard(cardId);
     const g = gradeOf(c.id);
     const gains = gradeGains(getCard(baseId(c.id)), c);
     return `
-      <div class="modal-backdrop" data-close-craft-reveal="1">
-        <div class="rpg-panel craft-reveal-modal el-${c.el} g${g}" data-modal-body="1">
-          <div class="crm-kicker">${this.craftReveal.kicker ?? 'ARCANE SYNTHESIS · 비전 연성 완료'}</div>
-          <h2 class="crm-title">${this.craftReveal.title}</h2>
-          <div class="crm-sub">${this.craftReveal.subtitle}</div>
-          <div class="crm-stage">
-            <div class="crm-halo" aria-hidden="true"></div>
-            <div class="crm-card">${renderCardMiniHtml(c.id, { badge: this.craftReveal.newlyDiscovered ? '🔓 봉인 해제!' : `${GRADE_NAMES[g]} 획득` })}</div>
-          </div>
-          ${gains.length ? `<div class="grade-gains">✦ ${gains.join(' · ')}</div>` : ''}
-          <div class="crm-btns">
-            <button class="btn ghost" data-inspect-card="${c.id}">상세 정보</button>
-            <button class="btn gold" data-close-craft-reveal="1">확인</button>
+      <div class="modal-backdrop hero-pick card-room is-reveal el-${c.el} g${g}" role="dialog" aria-modal="true" aria-label="${title}">
+        <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-top"></div>
+        <div class="hp-figure">
+          <i class="hp-light"></i>
+          ${renderCardMiniHtml(c.id)}
+          <span class="hp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+        </div>
+        <div class="hp-copy">
+          <p class="hp-role">${kicker ?? '조합 결과'}</p>
+          <h2 class="cr-name">${title}</h2>
+          <p class="cr-desc">${subtitle}</p>
+          <div class="cr-notes">${newlyDiscovered ? '<p>도감에 새로 기록했어요</p>' : ''}${gains.length ? `<p>${GRADE_NAMES[g]} 등급: ${gains.join(', ')}</p>` : ''}</div>
+        </div>
+        <div class="hp-dock">
+          <div class="hm-go">
+            <button class="hp-go" data-close-craft-reveal="1">확인</button>
+            <button class="hm-duel" data-inspect-card="${c.id}">자세히</button>
           </div>
         </div>
       </div>
@@ -3073,10 +3115,10 @@ export class AppShell {
 
   private bindHoloTilt() {
     const targets = this.root.querySelectorAll<HTMLElement>(
-      '.card-room .tcg, .spotlight-card-wrap .tcg, .crm-card .tcg, .pack-reveal-grid .tcg, .card-grid .tcg:not(.tcg-mystery)'
+      '.card-room .tcg, .spotlight-card-wrap .tcg, .pack-reveal-grid .tcg, .card-grid .tcg:not(.tcg-mystery)'
     );
     targets.forEach(card => {
-      const isShowcase = Boolean(card.closest('.card-room, .spotlight-card-wrap, .crm-card, .pack-reveal-grid'));
+      const isShowcase = Boolean(card.closest('.card-room, .spotlight-card-wrap, .pack-reveal-grid'));
       card.onpointermove = e => {
         if (!isShowcase && e.pointerType === 'touch') return;
         const r = card.getBoundingClientRect();
@@ -3171,9 +3213,9 @@ export class AppShell {
         sfx.play('victory');
         const c = getCard(chest.rewardCardId);
         this.craftReveal = {
-          kicker: `${reg.name} · ★ ${chest.reqStars} 달성 보상`,
-          title: chest.titleBadge ? `칭호「${chest.titleBadge}」획득!` : '지역 별 달성 상자 개봉!',
-          subtitle: `+${chest.rewardGems} 💎 · +${chest.rewardGold} G · ${c.name} [${GRADE_NAMES[gradeOf(c.id)]}]`,
+          kicker: `${reg.name}, 별 ${chest.reqStars}개 보상`,
+          title: chest.titleBadge ? `칭호 '${chest.titleBadge}'` : '별 상자를 열었어요',
+          subtitle: `보석 ${chest.rewardGems}개, ${chest.rewardGold.toLocaleString()}골드, ${c.name} (${GRADE_NAMES[gradeOf(c.id)]})`,
           cardId: chest.rewardCardId,
         };
         this.render();
@@ -3459,7 +3501,7 @@ export class AppShell {
         const cid = el.dataset.toggleLock!;
         const nowLocked = toggleCardLock(this.save, cid);
         sfx.play('click');
-        this.toastMsg = `${getCard(cid).name} (${GRADE_NAMES[gradeOf(cid)]}): ${nowLocked ? '★ 잠금 보호 설정' : '잠금 보호 해제'}`;
+        this.toastMsg = nowLocked ? '잠갔어요. 일괄 판매와 자동 조합에서 빠져요' : '잠금을 풀었어요';
         this.render();
       };
     });
@@ -3718,9 +3760,9 @@ export class AppShell {
         sfx.play('summonSR');
         this.toastMsg = '';
         this.craftReveal = {
-          kicker: 'ARCANE SYNTHESIS · 특별 레시피 연성',
-          title: !wasDiscovered ? '🔓 미발견 도감 봉인 해제!' : '특별 레시피 연성 성공!',
-          subtitle: `${c.name} (${GRADE_NAMES[gradeOf(c.id)]} 등급) 획득`,
+          kicker: '특별 조합',
+          title: !wasDiscovered ? '새 카드를 찾았어요' : '조합에 성공했어요',
+          subtitle: `${c.name} (${GRADE_NAMES[gradeOf(c.id)]})`,
           cardId: res.outputCardId,
           newlyDiscovered: !wasDiscovered,
         };
@@ -3748,9 +3790,9 @@ export class AppShell {
           sfx.play(g === 5 || c.rarity === 'UR' ? 'revealMythic' : g >= 3 ? 'summonSR' : 'summonRare');
           this.toastMsg = '';
           this.craftReveal = {
-            kicker: 'DAILY FREE SUMMON · 무료 성좌 단차 소환',
-            title: `${c.name} [${GRADE_NAMES[g]}] 강림!`,
-            subtitle: `오늘 무료 소환 잔여 ${res.remaining ?? 0}회`,
+            kicker: '오늘의 무료 소환',
+            title: c.name,
+            subtitle: `${GRADE_NAMES[g]} 등급. 오늘 무료 소환이 ${res.remaining ?? 0}번 남았어요`,
             cardId: res.pulledCard,
             newlyDiscovered: Boolean(res.newCard),
           };
@@ -3759,17 +3801,39 @@ export class AppShell {
       };
     });
 
+    this.root.querySelectorAll<HTMLElement>('[data-codex-page]').forEach(btn => {
+      btn.onclick = () => this.turnCodex(Number(btn.dataset.codexPage));
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-codex-swipe]').forEach(book => {
+      let x = 0;
+      let y = 0;
+      book.addEventListener('touchstart', e => {
+        x = e.touches[0].clientX;
+        y = e.touches[0].clientY;
+      }, { passive: true });
+      book.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - x;
+        const dy = e.changedTouches[0].clientY - y;
+        if (Math.abs(dx) < 44 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+        e.preventDefault(); // a swipe is not a tap on a card
+        const step = WIDE_BOOK?.matches ? 2 : 1;
+        this.turnCodex(this.codexPage + (dx < 0 ? step : -step));
+      });
+    });
+
     this.root.querySelectorAll<HTMLElement>('[data-claim-ms]').forEach(btn => {
       btn.onclick = () => {
         const res = claimCollectionMilestone(this.save, btn.dataset.claimMs!);
         if (!res.ok) return;
         sfx.play('victory');
+        this.toastMsg = '';
         if (res.bonusCardId) {
           const c = getCard(res.bonusCardId);
           this.craftReveal = {
-            kicker: 'COLLECTION MILESTONE · 수집 달성 보상',
-            title: '도감 마일스톤 보상 획득!',
-            subtitle: `+${res.rewardGold} G & ${c.name} (${GRADE_NAMES[gradeOf(c.id)]})`,
+            kicker: '도감 수집 보상',
+            title: '보상을 받았어요',
+            subtitle: `${res.rewardGold.toLocaleString()}골드와 ${c.name} (${GRADE_NAMES[gradeOf(c.id)]})`,
             cardId: res.bonusCardId,
           };
         }
@@ -3900,9 +3964,9 @@ export class AppShell {
           if (res.reward.bonusCardId) {
             const c = getCard(res.reward.bonusCardId);
             this.craftReveal = {
-              kicker: `7-DAY ATTENDANCE · DAY ${res.reward.day} 보상`,
-              title: '출석 체크 카드 보상 획득!',
-              subtitle: `${c.name} (${GRADE_NAMES[gradeOf(c.id)]})${res.reward.gems ? ` & +${res.reward.gems} 💎` : ''}`,
+              kicker: `출석 ${res.reward.day}일째 보상`,
+              title: '출석 보상을 받았어요',
+              subtitle: `${c.name} (${GRADE_NAMES[gradeOf(c.id)]})${res.reward.gems ? `, 보석 ${res.reward.gems}개` : ''}`,
               cardId: res.reward.bonusCardId,
             };
           }
@@ -3952,9 +4016,9 @@ export class AppShell {
           const unlockedNew = Boolean(res.newlyDiscovered && res.newlyDiscovered.length > 0);
           sfx.play(g === 5 ? 'revealMythic' : g >= 3 || res.upgradedGrade ? 'summonSR' : 'summonRare');
           this.craftReveal = {
-            kicker: res.upgradedGrade ? 'GRADE UP · 등급 상승 대성공!' : 'RANDOM SYNTHESIS · 3장 랜덤 연성',
-            title: unlockedNew ? '🔓 미발견 도감 봉인 해제!' : `${GRADE_NAMES[g]} 등급 연성 완료!`,
-            subtitle: `${c.name} [${GRADE_NAMES[g]}] 획득`,
+            kicker: '3장 조합',
+            title: unlockedNew ? '새 카드를 찾았어요' : res.upgradedGrade ? '등급이 올랐어요' : '조합했어요',
+            subtitle: `${c.name} (${GRADE_NAMES[g]})`,
             cardId: res.outputCardId,
             newlyDiscovered: unlockedNew,
           };
@@ -4072,10 +4136,6 @@ export class AppShell {
           pr.stage = 'summary';
           pr.slashing = false;
           sfx.play('pack');
-          this.render();
-        } else if (act === 'toggleColFilter') {
-          sfx.play('click');
-          this.colFilterOpen = !this.colFilterOpen;
           this.render();
         } else if (act === 'toggleCraftReady') {
           sfx.play('click');
