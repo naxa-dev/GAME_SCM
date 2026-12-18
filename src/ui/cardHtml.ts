@@ -1,6 +1,6 @@
-import { pxElementIcon, pxIcon, pxSkillIcon } from '../art/pixelIcons';
+import { pxElementIcon, pxIcon } from '../art/pixelIcons';
 import { FACTIONS, factionOf } from '../art/factions';
-import { bossScene, cardImage, creaturePopoutImage } from '../art/svgArt';
+import { bossScene, cardImage, creaturePopoutImage, renderCharacterSpriteHtml } from '../art/svgArt';
 import { ELEMENTS, getCard, SKILLS, TRIBES } from '../data/cards';
 import { COLLECTION_MILESTONES, getCardSourceGuide } from '../data/crafting';
 import { baseId, GRADE_NAMES, gradeGains, gradeOf, GRADES, withGrade } from '../data/grades';
@@ -481,110 +481,78 @@ export function renderMysteryCardModalHtml(c: CardDef, codexNo: number): string 
   `;
 }
 
-export function renderCardDetailModalHtml(
-  cardId: string,
-  owned?: Record<string, number>,
-  lockedCards?: string[]
-): string {
+/** Small card for the deck row: frame, picture and cost only. */
+export function renderDeckCardHtml(c: CardDef, count: number): string {
+  return `
+    <span class="mc el-${c.el} ${gradeClass(c.id)} ${bossScene(c.motif) ? 'is-giant' : ''}">
+      <span class="mc-art"><img src="${cardImage(c)}" alt="" draggable="false" /></span>
+      ${c.type === 'creature' ? renderCharacterSpriteHtml(c.motif) : ''}
+      <i>${c.cost}</i>
+      ${count > 1 ? `<u>×${count}</u>` : ''}
+    </span>`;
+}
+
+/** One card, full screen, on the same stage as the hero select and the dress-up room. */
+export function renderCardDetailModalHtml(cardId: string, owned?: Record<string, number>, lockedCards?: string[]): string {
   const c = getCard(cardId);
-  const el = ELEMENTS[c.el];
-  const fac = factionOf(c);
   const grade = gradeOf(cardId);
   const gains = gradeGains(getCard(baseId(cardId)), c);
-  const curOwned = owned ? owned[cardId] ?? 0 : 0;
-  const isLocked = Boolean(lockedCards?.includes(cardId));
+  const have = owned?.[cardId] ?? 0;
+  const locked = Boolean(lockedCards?.includes(cardId));
 
-  const gradeTabs = GRADES.map(g => {
-    const id = withGrade(cardId, g);
-    const n = owned ? owned[id] ?? 0 : null;
-    const stamp = n === null ? '' : n > 0 ? `<small class="gt-owned">✓ ${n}장</small>` : `<small class="gt-miss">미보유</small>`;
-    return `<button class="grade-tab g${g} ${g === grade ? 'on' : ''} ${n === 0 ? 'none' : ''}" data-inspect-card="${id}"><span>${GRADE_NAMES[g]}</span>${stamp}</button>`;
-  }).join('');
-  const unlockedGrades = owned ? GRADES.filter(g => (owned[withGrade(cardId, g)] ?? 0) > 0).length : 0;
-  const skillsHtml = (c.skills ?? [])
-    .map(
-      sk =>
-        `<div class="detail-skill">${pxSkillIcon(sk, 15)} <div><strong>${SKILLS[sk].name}</strong><span>${SKILLS[sk].desc}</span></div></div>`
-    )
-    .join('');
-  const tribeHtml = c.tribe
-    ? `<div class="detail-tribe" style="--tr-color:${TRIBES[c.tribe].color};"><strong>${TRIBES[c.tribe].name} 시너지</strong><span>${TRIBES[c.tribe].synergyDesc}</span></div>`
-    : '';
+  const kind = c.type === 'creature' ? `Lv.${c.tier ?? 1} 생물` : cardTypeLabel(c);
+  const sacrifice = c.type === 'creature' && (c.tier ?? 1) > 1 ? `제물 ${(c.tier ?? 1) - 1}장 필요` : '';
+  const role = [ELEMENTS[c.el].name, c.tribe ? TRIBES[c.tribe].name : '', kind, sacrifice].filter(Boolean).join(', ');
 
-  let sourceHtml = '';
-  if (!c.tokenOnly) {
+  const notes = [
+    ...(c.skills ?? []).map(sk => `<p><b>${SKILLS[sk].name}</b> ${SKILLS[sk].desc}</p>`),
+    c.tribe ? `<p><b>${TRIBES[c.tribe].name}</b> ${TRIBES[c.tribe].synergyDesc}</p>` : '',
+    `<p><b>${FACTIONS[factionOf(c)].name} 진영</b> ${FACTIONS[factionOf(c)].creed}</p>`,
+    gains.length ? `<p><b>${GRADE_NAMES[grade]} 등급</b> ${gains.join(', ')}</p>` : '',
+  ].join('');
+
+  let source = '';
+  if (owned && !c.tokenOnly) {
     const src = getCardSourceGuide(cardId);
-    const recipeLine = src.craftRecipe
-      ? `<div class="dcs-row">
-          <span class="dcs-lbl">특별 연성</span>
-          <span class="dcs-val">${src.craftRecipe.ingredients.map(i => getCard(i.baseCardId).name).join(' + ')} + ${src.craftRecipe.goldCost}G ➔ <b>${GRADE_NAMES[src.craftRecipe.outputGrade]} 확정</b></span>
-        </div>`
+    const recipe = src.craftRecipe
+      ? `<p><b>특별 조합</b> ${src.craftRecipe.ingredients.map(x => getCard(x.baseCardId).name).join(' + ')} + ${src.craftRecipe.goldCost}골드로 ${GRADE_NAMES[src.craftRecipe.outputGrade]} 확정</p>`
       : '';
-    const navBtns = owned
-      ? `<div class="dcs-actions">
-          <button class="btn small ghost" data-goto-shop="1">💎 보석 소환소</button>
-          <button class="btn small gold" data-goto-random-craft="${c.el}">🎲 3장 랜덤 조합</button>
-        </div>`
-      : '';
-
-    sourceHtml = `
-      <div class="dc-source-box">
-        <div class="dcs-head">
-          <strong>획득처 &amp; 조합 가이드</strong>
-          ${owned ? `<span class="dcs-stamp">등급 마스터 ${unlockedGrades} / 5</span>` : ''}
-        </div>
-        <div class="dcs-row">
-          <span class="dcs-lbl">소환 입수</span>
-          <span class="dcs-val">일반 소환 · ${el.name} 속성 소환 · ${src.packNames.slice(0, 2).join(' · ')}</span>
-        </div>
-        <div class="dcs-row">
-          <span class="dcs-lbl">랜덤 조합</span>
-          <span class="dcs-val">동일 이름 3장 조합 시 <b>${c.name} 고정 등급업 도전!</b></span>
-        </div>
-        ${recipeLine}
-        ${navBtns}
-      </div>
-    `;
+    source = `<details><summary>얻는 방법</summary><p><b>소환</b> 일반 소환, ${ELEMENTS[c.el].name} 속성 소환, ${src.packNames.slice(0, 2).join(', ')}</p><p><b>조합</b> 같은 이름 3장을 조합하면 이 카드의 등급을 올릴 수 있어요</p>${recipe}</details>`;
   }
 
-  const lockBtnHtml = owned
-    ? `<button class="btn-icon ${isLocked ? 'lock-on' : ''}" ${curOwned > 0 ? `data-toggle-lock="${cardId}"` : 'disabled style="opacity:0.35;cursor:default"'} title="${curOwned <= 0 ? '보유 중인 등급 카드만 잠금 보호할 수 있습니다' : isLocked ? '잠금 보호 해제 (일괄 판매/자동 조합 제외 중)' : '잠금 보호 설정 (일괄 판매 및 자동 조합 방지)'}" aria-label="카드 잠금 보호">${isLocked ? '★' : '☆'}</button>`
-    : '';
-
   return `
-    <div class="modal-backdrop" data-close-modal="1">
-      <div class="detail-card el-${c.el} ${gradeClass(cardId)}" data-modal-body="1">
-        <div class="dc-header">
-          <div class="dc-title">
-            <div class="dc-badges">
-              <span class="dc-pill el-pill">${pxElementIcon(c.el, 12)} ${el.name}</span>
-              ${c.tribe ? `<span class="dc-pill tr-pill" style="color:${TRIBES[c.tribe].color};border-color:${TRIBES[c.tribe].color}55">${TRIBES[c.tribe].name}</span>` : ''}
-              <span class="dc-pill">${cardTypeLabel(c)}</span>
-              <span class="dc-pill rar-tag">${GRADE_NAMES[grade]} · ${c.rarity}</span>
-            </div>
-            <div class="dc-name">${c.name}</div>
-          </div>
-          ${lockBtnHtml}
-          <button class="btn-icon" data-close-modal="1" aria-label="닫기">✕</button>
+    <div class="modal-backdrop hero-pick card-room el-${c.el} g${grade}" role="dialog" aria-modal="true" aria-label="${c.name}">
+      <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
+      <div class="hp-top">
+        <button class="hp-link" data-close-modal="1">닫기</button>
+        ${have > 0 ? `<button class="hp-link" data-toggle-lock="${cardId}" aria-pressed="${locked}" title="잠그면 일괄 판매와 자동 조합에서 빠져요">${locked ? '잠금 풀기' : '잠그기'}</button>` : ''}
+      </div>
+
+      <div class="hp-figure">
+        <i class="hp-light"></i>
+        ${renderCardFace(c)}
+      </div>
+
+      <div class="hp-copy">
+        <p class="hp-role">${role}</p>
+        <h2 class="cr-name">${c.name}</h2>
+        <p class="cr-desc">${c.desc}</p>
+        <div class="cr-notes">${notes}${source}</div>
+      </div>
+
+      <div class="hp-dock">
+        <div class="gr-tabs cr-grades" role="group" aria-label="등급">
+          ${GRADES.map(g => {
+            const id = withGrade(cardId, g);
+            const n = owned?.[id] ?? 0;
+            return `<button class="g${g} ${g === grade ? 'on' : ''}" data-inspect-card="${id}" aria-pressed="${g === grade}">${GRADE_NAMES[g]}${owned ? `<small>${n ? `${n}장` : '없음'}</small>` : ''}</button>`;
+          }).join('')}
         </div>
-        <div class="dc-art">
-          ${renderCardFace(c)}
-        </div>
-        <div class="dc-body">
-          <div class="grade-tabs">${gradeTabs}</div>
-          ${gains.length ? `<div class="grade-gains">✦ 등급 강화: ${gains.join(' · ')}</div>` : ''}
-          ${
-            c.type === 'creature'
-              ? `<div class="dc-stat"><span class="ds-atk">${pxIcon('sword', 16)} 공격력 <b>${c.atk}</b></span><span class="ds-hp">${pxIcon('heart', 16)} 체력 <b>${c.hp}</b></span></div>`
-              : ''
-          }
-          <div class="dc-fac fac-${fac}"><img src="./assets/ui/fac_${fac}.png" alt="" /><div><strong>${FACTIONS[fac].name} 진영</strong><span>"${FACTIONS[fac].creed}"</span></div></div>
-          <div class="dc-desc">${c.desc}</div>
-          ${skillsHtml}
-          ${tribeHtml}
-          ${sourceHtml}
-          <div class="dc-flavor">"${c.flavor}"</div>
-        </div>
+        ${
+          owned && !c.tokenOnly
+            ? `<div class="hm-go"><button class="hp-go" data-goto-shop="1">소환하러 가기</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합하기</button></div>`
+            : ''
+        }
       </div>
     </div>
   `;

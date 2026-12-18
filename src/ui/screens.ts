@@ -121,12 +121,14 @@ import {
   toggleCardLock,
   upgradeDeckToBestGrades,
   UR_PITY_LIMIT,
+  deckRoomFor,
   validateDeck,
 } from '../state/storage';
-import type { CardType, ElementType, EquipCustomRuneId, EquipSlot, MasterDef, SaveData, StageDef, Tribe } from '../types';
+import type { CardDef, CardType, ElementType, EquipCustomRuneId, EquipSlot, MasterDef, SaveData, StageDef, Tribe } from '../types';
 import { BattleController } from './battleView';
 import {
   renderCardDetailModalHtml,
+  renderDeckCardHtml,
   renderCardFace,
   renderCardMiniHtml,
   renderMysteryCardHtml,
@@ -238,10 +240,11 @@ export class AppShell {
   private elFilter: ElementType | 'all' = 'all';
   private typeFilter: CardType | 'all' = 'all';
   private tribeFilter: Tribe | 'all' = 'all';
-  private deckMasterOpen = false;
   private deckFilterOpen = false;
-  private deckStatsOpen = false;
-  private deckInOnly = false;
+  /** The deck before auto-fill or bulk upgrade replaced it, for one-tap undo */
+  private deckBefore: string[] | null = null;
+  private deckInfoOpen = false;
+  private deckLastAdded: string | null = null;
   private pendingSwapCardId: string | null = null;
   private colFilterOpen = false;
 
@@ -397,10 +400,10 @@ export class AppShell {
     this.elFilter = 'all';
     this.typeFilter = 'all';
     this.tribeFilter = 'all';
-    this.deckMasterOpen = false;
     this.deckFilterOpen = false;
-    this.deckStatsOpen = false;
-    this.deckInOnly = false;
+    this.deckBefore = null;
+    this.deckInfoOpen = false;
+    this.deckLastAdded = null;
     this.pendingSwapCardId = null;
     this.colFilterOpen = false;
     this.render();
@@ -1314,297 +1317,150 @@ export class AppShell {
     const check = validateDeck(deck.cards, this.save.collection);
 
     const inDeck: Record<string, number> = {};
-    const perCard: Record<string, number> = {};
-    const perMythic: Record<string, number> = {};
     const tribeCounts: Record<string, number> = {};
-    let lv1 = 0, lv2 = 0, lv3 = 0, spells = 0, traps = 0, lands = 0;
+    const typeCounts = { creature: 0, spell: 0, trap: 0, land: 0 };
+    const levels = [0, 0, 0];
+    const curve = [0, 0, 0, 0, 0, 0];
     for (const id of deck.cards) {
       inDeck[id] = (inDeck[id] ?? 0) + 1;
-      const b = baseId(id);
-      perCard[b] = (perCard[b] ?? 0) + 1;
-      if (gradeOf(id) === 5) perMythic[b] = (perMythic[b] ?? 0) + 1;
       const c = getCard(id);
+      typeCounts[c.type]++;
+      curve[Math.min(6, Math.max(1, c.cost)) - 1]++;
       if (c.type === 'creature') {
-        if (c.tier === 3) lv3++;
-        else if (c.tier === 2) lv2++;
-        else lv1++;
+        levels[(c.tier ?? 1) - 1]++;
         if (c.tribe) tribeCounts[c.tribe] = (tribeCounts[c.tribe] ?? 0) + 1;
-      } else if (c.type === 'spell') spells++;
-      else if (c.type === 'trap') traps++;
-      else lands++;
+      }
     }
-    const tribeSummaryHtml = Object.entries(tribeCounts)
-      .sort((a, b) => b[1] - a[1])
-      .map(([t, n]) => {
-        const tr = TRIBES[t as keyof typeof TRIBES];
-        return `<span class="curve-pill" style="border-color:${tr.color}">${tr.name} <strong>${n}</strong></span>`;
-      })
-      .join('');
+    const peak = Math.max(1, ...curve);
+    const short = MIN_DECK_SIZE - deck.cards.length;
 
-    const activeFilterCount = (this.typeFilter !== 'all' ? 1 : 0) + (this.tribeFilter !== 'all' ? 1 : 0);
+    const swapIn = this.pendingSwapCardId;
+    const canSwapOut = (outId: string) => swapIn !== null && canReplaceDeckCardWith(deck.cards, outId, swapIn);
+    const filterCount = (this.typeFilter !== 'all' ? 1 : 0) + (this.tribeFilter !== 'all' ? 1 : 0);
 
-    const ownedCards = COLLECTIBLE_CARDS.flatMap(c => [...GRADES].reverse().map(g => getCard(withGrade(c.id, g))));
-    const filtered = ownedCards.filter(c => {
-      if ((this.save.collection[c.id] ?? 0) === 0) return false;
-      if (this.deckInOnly && (inDeck[c.id] ?? 0) === 0) return false;
-      if (this.elFilter !== 'all' && c.el !== this.elFilter) return false;
-      if (this.typeFilter !== 'all' && c.type !== this.typeFilter) return false;
-      if (this.tribeFilter !== 'all' && c.tribe !== this.tribeFilter) return false;
-      return true;
-    });
-
-    const groupedDeck = Object.entries(inDeck)
+    const deckEntries = Object.entries(inDeck)
       .map(([id, count]) => ({ id, count, card: getCard(id), grade: gradeOf(id) }))
-      .sort((a, b) => a.card.cost - b.card.cost || (a.card.tier ?? 1) - (b.card.tier ?? 1) || a.card.name.localeCompare(b.card.name, 'ko'));
+      .sort((x, y) => x.card.cost - y.card.cost || (x.card.tier ?? 1) - (y.card.tier ?? 1) || x.card.name.localeCompare(y.card.name, 'ko'));
 
-    const swapInDef = this.pendingSwapCardId ? getCard(this.pendingSwapCardId) : null;
-    const swapInGrade = this.pendingSwapCardId ? gradeOf(this.pendingSwapCardId) : 1;
-    const canSwapOutEntry = (outId: string): boolean => {
-      if (!this.pendingSwapCardId) return false;
-      return canReplaceDeckCardWith(deck.cards, outId, this.pendingSwapCardId);
+    const shown = COLLECTIBLE_CARDS.flatMap(c => [...GRADES].reverse().map(g => getCard(withGrade(c.id, g)))).filter(
+      c =>
+        (this.save.collection[c.id] ?? 0) > 0 &&
+        (this.elFilter === 'all' || c.el === this.elFilter) &&
+        (this.typeFilter === 'all' || c.type === this.typeFilter) &&
+        (this.tribeFilter === 'all' || c.tribe === this.tribeFilter)
+    );
+    const canUpgrade = upgradeDeckToBestGrades(deck.cards, this.save.collection).upgradedCount > 0;
+    const TYPE_NAMES = { creature: '생물', spell: '마법', trap: '함정', land: '랜드' } as const;
+
+    const cell = (c: CardDef): string => {
+      const used = inDeck[c.id] ?? 0;
+      const room = deckRoomFor(deck.cards, this.save.collection, c.id);
+      return `
+        <button class="dk-cell ${used ? 'in-deck' : ''} ${room ? '' : 'is-full'} ${swapIn === c.id ? 'is-waiting' : ''}" data-deck-add="${c.id}" data-hold-card="${c.id}" aria-label="${c.name}, ${used ? `덱에 ${used}장, ` : ''}${room ? `${room}장 더 넣을 수 있음` : '더 넣을 수 없음'}">
+          ${renderCardMiniHtml(c.id)}
+          <small>${used ? '덱에 ' : ''}<b>${used}</b> / ${used + room}</small>
+        </button>`;
     };
 
-    const hasGradeUpgrades = upgradeDeckToBestGrades(deck.cards, this.save.collection).upgradedCount > 0;
-
-    const curveSummaryBlock = `
-      <div class="deck-curve-panel">
-        <div class="curve-bar">
-          <span class="curve-pill">Lv.1 <strong>${lv1}</strong></span>
-          <span class="curve-pill">Lv.2 <strong>${lv2}</strong></span>
-          <span class="curve-pill">Lv.3 <strong>${lv3}</strong></span>
-          <span class="curve-pill">마법 <strong>${spells}</strong></span>
-          <span class="curve-pill">함정 <strong>${traps}</strong></span>
-          <span class="curve-pill">랜드 <strong>${lands}</strong></span>
-          ${tribeSummaryHtml}
-        </div>
-      </div>
-    `;
-
-    const masterPickerHtml = `
-      <div class="master-sheet-body">
-        <div class="master-pick-grid">
-          ${(Object.keys(MASTERS) as MasterDef['id'][])
-            .map(mid => {
-              const m = MASTERS[mid];
-              const eq = resolveMasterEquipBonus(this.save, mid);
-              return `
-                <button class="master-pick ${deck.masterId === mid ? 'on' : ''}" data-pick-master="${mid}">
-                  ${renderFaceHtml(m.motif, m.el)}
-                  <strong class="mp-name">${m.name.split(' ').pop()}</strong>
-                  <span class="mp-hp">HP ${m.hp + eq.bonusHp} · ATK ${m.atk + eq.bonusAtk}</span>
-                  <small class="mp-skill">${m.skillName}</small>
-                </button>
-              `;
-            })
-            .join('')}
-        </div>
-        <div class="master-skill-note">
-          ${pxIcon('star', 12)} <strong>${activeMaster.skillName}</strong> (소울 ${effSkillCost}): ${activeMaster.skillDesc}
-        </div>
-      </div>
-    `;
+    const status = swapIn
+      ? `<b>${josa(getCard(swapIn).name, '을', '를')}</b> 넣으려면 덱에서 뺄 카드를 누르세요 <button data-act="cancelQuickSwap">취소</button>`
+      : this.toastMsg
+        ? `${this.toastMsg.replace(/^[^\p{L}\p{N}[]+/u, '')}${this.deckBefore ? ' <button data-act="undoDeck">되돌리기</button>' : ''}`
+        : check.ok
+          ? '누르면 넣고 빼요. 길게 누르면 자세히'
+          : short > 0
+            ? `${short}장 더 넣어 주세요`
+            : check.reason;
 
     return `
-      <div class="screen deck-screen ${this.pendingSwapCardId ? 'is-swapping' : ''}">
-        <div class="topbar deck-topbar">
-          <button class="btn small ghost" data-nav="home">← 로비</button>
-          <div class="deck-title-group">
-            <h2>덱 편성</h2>
-            <span class="deck-status-pill ${check.ok ? 'ok' : 'warn'}" title="${check.ok ? `출전 가능 (${MIN_DECK_SIZE}~${MAX_DECK_SIZE}장 가변 덱)` : check.reason}">
-              ${deck.cards.length}/${MIN_DECK_SIZE}~${MAX_DECK_SIZE} ${check.ok ? '✓' : '!'}
-            </span>
-          </div>
-          <div class="deck-top-actions">
-            <button class="btn small ${hasGradeUpgrades ? 'gold' : 'ghost'}" data-act="upgradeDeckGrades" title="보유 중인 더 높은 등급 카드로 일괄 교체 (전설 1장 제한 자동 준수)">✦ 최고등급</button>
-            <button class="btn small gold" data-act="autoDeck">자동 완성</button>
-          </div>
-        </div>
+      <div class="screen deck-screen el-${activeMaster.el} ${swapIn ? 'is-swapping' : ''}">
+        <div class="hp-scene" style="--tall:url('./assets/scenes/${activeMaster.el}_tall.png');--wide:url('./assets/scenes/${activeMaster.el}_wide.png')" aria-hidden="true"></div>
 
-        ${!check.ok ? `<div class="deck-warn-banner">${check.reason}</div>` : ''}
-        ${
-          swapInDef
-            ? `<div class="quick-swap-banner">
-                <span>⇄ <strong>${swapInDef.name}${swapInGrade >= 2 ? ` (${GRADE_NAMES[swapInGrade]})` : ''}</strong> 투입 대기 — 내 덱에서 교체할 카드를 탭하세요</span>
-                <button class="qsb-cancel" data-act="cancelQuickSwap">취소 ✕</button>
-              </div>`
-            : this.toastMsg
-              ? this.renderToastBanner()
-              : ''
-        }
+        <section class="dk-mine" aria-label="내 덱">
+          <div class="hp-top">
+            <button class="hp-link" data-nav="home">홈</button>
+            ${canUpgrade ? '<button class="hp-link" data-act="upgradeDeckGrades">좋은 등급으로 바꾸기</button>' : ''}
+          </div>
 
-        <div class="deck-workspace">
-          <aside class="deck-sidebar">
-            <div class="deck-slot-tabs">
+          <button class="dk-hero" data-act="toggleDeckInfo" aria-expanded="${this.deckInfoOpen}" aria-label="${activeMaster.name}, 주인공 바꾸기와 덱 구성">
+            <i class="hp-light"></i>
+            ${renderCharacterSpriteHtml(activeMaster.motif)}
+          </button>
+
+          <div class="dk-title">
+            <div class="dk-decks" role="tablist" aria-label="덱 고르기">
               ${this.save.decks
-                .map(
-                  (d, i) => `
-                  <button class="deck-slot-tab ${i === this.save.activeDeckIdx ? 'on' : ''}" data-deck-slot="${i}">
-                    <span>${d.name}</span>
-                    <b>${d.cards.length}</b>
-                  </button>`
-                )
-                .join('')}
-            </div>
-
-            <div class="master-compact-wrap ${this.deckMasterOpen ? 'open' : ''}">
-              <div class="master-bar-row">
-                <button class="master-compact-bar" data-act="toggleDeckMaster" aria-expanded="${this.deckMasterOpen}">
-                  ${renderFaceHtml(activeMaster.motif, activeMaster.el)}
-                  <span class="mcb-info">
-                    <strong>${activeMaster.name}</strong>
-                    <small>HP ${activeMaster.hp + masterEq.bonusHp} · ATK ${activeMaster.atk + masterEq.bonusAtk} · ${activeMaster.skillName}(${effSkillCost})</small>
-                  </span>
-                  <span class="mcb-toggle">${this.deckMasterOpen ? '닫기 ▴' : '변경 ▾'}</span>
-                </button>
-                <button class="master-armory-btn" data-act="openEquipModal" title="모자, 등 장식, 발밑 문양 꾸미기">
-                  ${pxIcon('helm', 13)}
-                  <span>꾸미기</span>
-                </button>
-              </div>
-              <div class="master-collapsible ${this.deckMasterOpen ? 'show-mobile' : ''}">
-                ${masterPickerHtml}
-              </div>
-            </div>
-
-            <div class="mobile-deck-strip-wrap">
-              <div class="mds-label">내 덱 <b>${deck.cards.length}</b></div>
-              <div class="mobile-deck-strip">
-                ${
-                  groupedDeck.length
-                    ? groupedDeck
-                        .map(
-                          e => `
-                          <button
-                            class="mds-chip el-${e.card.el} g${e.grade} ${canSwapOutEntry(e.id) ? 'swap-cand' : ''}"
-                            data-deck-tray-tap="${e.id}"
-                            title="${this.pendingSwapCardId ? `${e.card.name} 빼고 ${swapInDef?.name} 투입` : `${e.card.name} 1장 해제`}"
-                          >
-                            <span class="mds-cost">${e.card.cost}</span>
-                            <span class="mds-name">${e.card.name}</span>
-                            ${e.grade >= 2 ? `<em class="mds-g">${GRADE_NAMES[e.grade][0]}</em>` : ''}
-                            <b>×${e.count}</b>
-                          </button>`
-                        )
-                        .join('')
-                    : `<span class="mds-empty">아래 카드를 탭해 덱(20~30장)에 등록하세요</span>`
-                }
-              </div>
-            </div>
-
-            <div class="pc-only-curve">
-              <div class="sec-label">덱 구성 &amp; 시너지 분포 (20~30장 · 전설/UR 각 1장 제한)</div>
-              ${curveSummaryBlock}
-            </div>
-
-            <div class="pc-deck-list-wrap">
-              <div class="pdl-head">
-                <span class="sec-label">현재 편성 (${deck.cards.length} / ${MIN_DECK_SIZE}~${MAX_DECK_SIZE}장)</span>
-                <small>${this.pendingSwapCardId ? '교체할 카드 클릭' : '클릭 시 -1 해제'}</small>
-              </div>
-              <div class="pc-deck-list">
-                ${groupedDeck
-                  .map(
-                    e => `
-                    <div class="pdl-row el-${e.card.el} g${e.grade} ${canSwapOutEntry(e.id) ? 'swap-cand' : ''}" data-deck-tray-tap="${e.id}">
-                      <span class="pdl-cost">${e.card.cost}</span>
-                      <span class="pdl-name">${e.card.name}</span>
-                      ${e.grade >= 2 ? `<em class="pdl-grade">${GRADE_NAMES[e.grade]}</em>` : ''}
-                      <b class="pdl-qty">×${e.count}</b>
-                      <button class="pdl-info" data-inspect-card="${e.id}" aria-label="${e.card.name} 상세">${LOBBY_ICONS.info}</button>
-                    </div>`
-                  )
-                  .join('')}
-              </div>
-            </div>
-          </aside>
-
-          <div class="deck-main">
-            <div class="smart-filter-bar">
-              <div class="smart-el-strip">
-                <button class="el-tab ${this.elFilter === 'all' ? 'on' : ''}" data-el-filter="all">전체</button>
-                ${ELEMENT_ORDER.map(
-                  el => `<button class="el-tab ${this.elFilter === el ? 'on' : ''}" data-el-filter="${el}" title="${ELEMENTS[el].name}">
-                    ${pxElementIcon(el, 11)}<span>${ELEMENTS[el].name}</span>
-                  </button>`
-                ).join('')}
-              </div>
-              <div class="smart-actions">
-                <button class="smart-btn ${this.deckInOnly ? 'on' : ''}" data-act="toggleDeckInOnly">
-                  <span>편성중</span>
-                </button>
-                <button class="smart-btn ${this.deckFilterOpen || activeFilterCount > 0 ? 'on' : ''}" data-act="toggleDeckFilter">
-                  ${LOBBY_ICONS.filter}
-                  <span>필터</span>
-                  ${activeFilterCount > 0 ? `<b>${activeFilterCount}</b>` : ''}
-                </button>
-                <button class="smart-btn mobile-curve-btn ${this.deckStatsOpen ? 'on' : ''}" data-act="toggleDeckStats" aria-label="덱 구성 분포">
-                  ${LOBBY_ICONS.chart}
-                </button>
-              </div>
-            </div>
-
-            ${
-              this.deckFilterOpen
-                ? `<div class="smart-drawer">
-                    <div class="filter-row">
-                      ${(['all', 'creature', 'spell', 'trap', 'land'] as const)
-                        .map(
-                          tp => `<button class="chip ${this.typeFilter === tp ? 'on' : ''}" data-type-filter="${tp}">
-                            ${tp === 'all' ? '모든 종류' : tp === 'creature' ? '생물' : tp === 'spell' ? '마법' : tp === 'trap' ? '함정' : '랜드'}
-                          </button>`
-                        )
-                        .join('')}
-                    </div>
-                    <div class="filter-row">
-                      <button class="chip ${this.tribeFilter === 'all' ? 'on' : ''}" data-tribe-filter="all">모든 종족</button>
-                      ${(Object.keys(TRIBES) as Tribe[])
-                        .map(
-                          tr => `<button class="chip ${this.tribeFilter === tr ? 'on' : ''}" data-tribe-filter="${tr}">${TRIBES[tr].name}</button>`
-                        )
-                        .join('')}
-                    </div>
-                  </div>`
-                : ''
-            }
-
-            ${this.deckStatsOpen ? `<div class="smart-drawer mobile-only-drawer">${curveSummaryBlock}</div>` : ''}
-
-            <div class="card-grid deck-card-grid">
-              ${filtered
-                .map(c => {
-                  const owned = this.save.collection[c.id] ?? 0;
-                  const used = inDeck[c.id] ?? 0;
-                  const b = baseId(c.id);
-                  const g = gradeOf(c.id);
-                  const speciesCap = c.rarity === 'UR' ? MAX_UR_PER_CARD : MAX_COPIES;
-                  const gradeCap = g === 5 ? MAX_MYTHIC_PER_CARD : speciesCap;
-                  const maxAllowed = Math.min(owned, gradeCap);
-                  const canAddRules =
-                    used < owned &&
-                    (perCard[b] ?? 0) < speciesCap &&
-                    (g < 5 || (perMythic[b] ?? 0) < MAX_MYTHIC_PER_CARD);
-                  const canAddDirect = canAddRules && deck.cards.length < MAX_DECK_SIZE;
-                  const canQuickSwapIn =
-                    !canAddDirect &&
-                    used < owned &&
-                    deck.cards.some(outId => canReplaceDeckCardWith(deck.cards, outId, c.id));
-                  const isSwapPending = this.pendingSwapCardId === c.id;
-                  const isSwapTarget = used > 0 && canSwapOutEntry(c.id);
-                  return `
-                    <div class="deck-cell ${used > 0 ? 'in-deck' : ''} ${!canAddDirect && !canQuickSwapIn && used === 0 ? 'maxed' : ''} ${isSwapPending ? 'swap-picked' : ''} ${isSwapTarget ? 'swap-cand-cell' : ''}" data-deck-add="${c.id}">
-                      ${renderCardMiniHtml(c.id, { playable: used > 0 || canAddDirect || canQuickSwapIn, slots: { used, max: maxAllowed } })}
-                      <button class="card-info-pin" data-inspect-card="${c.id}" aria-label="${c.name} 상세 정보" title="카드 상세">${LOBBY_ICONS.info}</button>
-                      ${
-                        used > 0
-                          ? `<button class="card-rem-pin" data-deck-rem="${c.id}" aria-label="${c.name} 1장 제외" title="${isSwapTarget ? '교체 제외' : '1장 빼기'}">${isSwapTarget ? '⇄' : '−'}</button>`
-                          : ''
-                      }
-                    </div>
-                  `;
+                .map((d, i) => {
+                  const on = i === this.save.activeDeckIdx;
+                  return `<button role="tab" aria-selected="${on}" aria-label="${d.name}" class="${on ? 'on' : ''}" data-deck-slot="${i}">덱 ${i + 1}</button>`;
                 })
                 .join('')}
             </div>
+            <h2>${deck.name}</h2>
+            <p class="dk-count ${check.ok ? '' : 'is-bad'}"><b>${deck.cards.length}</b> / ${MAX_DECK_SIZE}장</p>
           </div>
+
+          <p class="dk-status ${check.ok && !swapIn ? '' : 'is-bad'}" role="status">${status}</p>
+
+          ${
+            this.deckInfoOpen
+              ? `<div class="dk-info">
+                  <div class="dk-faces" role="group" aria-label="주인공 바꾸기">
+                    ${(Object.keys(MASTERS) as MasterDef['id'][])
+                      .map(
+                        id =>
+                          `<button class="hp-face el-${MASTERS[id].el} ${id === deck.masterId ? 'on' : ''}" data-pick-master="${id}" aria-pressed="${id === deck.masterId}">${renderFaceHtml(MASTERS[id].motif, MASTERS[id].el)}<span>${MASTERS[id].name.split(' ').pop()}</span></button>`
+                      )
+                      .join('')}
+                    <div class="dk-curve" role="img" aria-label="비용별 장수: ${curve.map((n, k) => `${k + 1}${k === 5 ? ' 이상' : ''} ${n}장`).join(', ')}">
+                      ${curve.map((n, k) => `<span><i style="height:${Math.round((n / peak) * 34)}px"></i>${k + 1}${k === 5 ? '+' : ''}</span>`).join('')}
+                    </div>
+                  </div>
+                  <p>체력 <b>${activeMaster.hp + masterEq.bonusHp}</b>, 공격력 <b>${activeMaster.atk + masterEq.bonusAtk}</b>, ${activeMaster.skillName} (소울 ${effSkillCost})</p>
+                  <p>${(Object.keys(TYPE_NAMES) as (keyof typeof TYPE_NAMES)[]).filter(t => typeCounts[t]).map(t => `${TYPE_NAMES[t]} ${typeCounts[t]}`).join(', ') || '빈 덱'}${typeCounts.creature ? ` (${levels.map((n, k) => `Lv.${k + 1} ${n}`).join(', ')})` : ''}</p>
+                  ${Object.keys(tribeCounts).length ? `<p>${Object.entries(tribeCounts).sort((x, y) => y[1] - x[1]).map(([t, n]) => `${TRIBES[t as Tribe].name} ${n}`).join(', ')}</p>` : ''}
+                </div>`
+              : ''
+          }
+
+          <div class="dk-tray ${deckEntries.length > 16 ? 'is-dense' : ''}">
+            ${deckEntries
+              .map(
+                e => `
+              <button class="g${e.grade} ${swapIn ? (canSwapOut(e.id) ? 'swap-cand' : 'no-swap') : ''} ${this.deckLastAdded === e.id ? 'is-new' : ''}" data-deck-tray-tap="${e.id}" data-hold-card="${e.id}" title="${e.card.name}" aria-label="${e.card.name} ${e.count}장, 누르면 한 장 빼기">
+                ${renderDeckCardHtml(e.card, e.count)}
+              </button>`
+              )
+              .join('')}
+          </div>
+        </section>
+
+        <section class="dk-box" aria-label="보관함">
+          <div class="dk-els" role="group" aria-label="속성">
+            <button class="${this.elFilter === 'all' ? 'on' : ''}" data-el-filter="all">전체</button>
+            ${ELEMENT_ORDER.map(el => `<button class="el-${el} ${this.elFilter === el ? 'on' : ''}" data-el-filter="${el}" aria-label="${ELEMENTS[el].name}" title="${ELEMENTS[el].name}">${pxElementIcon(el, 16)}</button>`).join('')}
+            <button class="${this.deckFilterOpen || filterCount ? 'on' : ''}" data-act="toggleDeckFilter" aria-expanded="${this.deckFilterOpen}" aria-label="필터${filterCount ? ` ${filterCount}개 적용 중` : ''}">${LOBBY_ICONS.filter}</button>
+          </div>
+          ${
+            this.deckFilterOpen
+              ? `<div class="dk-more">
+                  <div>${(['all', 'creature', 'spell', 'trap', 'land'] as const)
+                    .map(t => `<button class="${this.typeFilter === t ? 'on' : ''}" data-type-filter="${t}">${t === 'all' ? '모든 종류' : TYPE_NAMES[t]}</button>`)
+                    .join('')}</div>
+                  <div><button class="${this.tribeFilter === 'all' ? 'on' : ''}" data-tribe-filter="all">모든 종족</button>${(Object.keys(TRIBES) as Tribe[])
+                    .map(t => `<button class="${this.tribeFilter === t ? 'on' : ''}" data-tribe-filter="${t}">${TRIBES[t].name}</button>`)
+                    .join('')}</div>
+                </div>`
+              : ''
+          }
+          <div class="dk-grid">
+            ${shown.map(cell).join('') || '<p class="dk-none">조건에 맞는 카드가 없어요</p>'}
+          </div>
+        </section>
+
+        <div class="dk-foot hm-go">
+          <button class="hp-go" data-nav="stages" ${check.ok ? '' : 'disabled'}>이 덱으로 출전</button>
+          <button class="hm-duel" data-act="autoDeck">자동 완성</button>
         </div>
       </div>
     `;
@@ -3053,7 +2909,7 @@ export class AppShell {
     }
 
     const old = this.root.querySelector<HTMLElement>('.screen');
-    const stripSelectors = '.smart-el-strip, .filter-row, .mobile-deck-strip, .pc-deck-list, .deck-card-grid, .summon-sub-strip, .road-pip-track';
+    const stripSelectors = '.smart-el-strip, .filter-row, .dk-tray, .dk-grid, .summon-sub-strip, .road-pip-track';
     const kept =
       this.shownScreen === this.screen
         ? [
@@ -3061,7 +2917,7 @@ export class AppShell {
             old?.parentElement?.scrollTop ?? 0,
             window.scrollY,
             ...Array.from(this.root.querySelectorAll(stripSelectors), el =>
-              el.classList.contains('pc-deck-list') || el.classList.contains('deck-card-grid') ? el.scrollTop : el.scrollLeft
+              el.matches('.dk-tray, .dk-grid') ? el.scrollTop : el.scrollLeft
             ),
           ]
         : null;
@@ -3084,7 +2940,7 @@ export class AppShell {
       if (now?.parentElement) now.parentElement.scrollTop = kept[1];
       window.scrollTo(0, kept[2]);
       this.root.querySelectorAll(stripSelectors).forEach((el, n) => {
-        if (el.classList.contains('pc-deck-list') || el.classList.contains('deck-card-grid')) el.scrollTop = kept[3 + n] ?? 0;
+        if (el.matches('.dk-tray, .dk-grid')) el.scrollTop = kept[3 + n] ?? 0;
         else el.scrollLeft = kept[3 + n] ?? 0;
       });
     }
@@ -3187,17 +3043,20 @@ export class AppShell {
     const deck = getActiveDeck(this.save);
     const idx = deck.cards.lastIndexOf(outId);
     if (idx < 0) return;
+    this.deckLastAdded = null;
 
     if (this.pendingSwapCardId) {
       const inId = this.pendingSwapCardId;
       if (!canReplaceDeckCardWith(deck.cards, outId, inId)) {
-        this.toastMsg = `${getCard(inId).name}: 동일 카드(최대 3장) 또는 전설·UR(최대 1장) 편성 제한을 확인해 주세요.`;
+        this.toastMsg = '';
         this.render();
         return;
       }
       deck.cards[idx] = inId;
+      this.deckLastAdded = inId;
       this.pendingSwapCardId = null;
-      this.toastMsg = `⇄ ${getCard(outId).name} ➔ ${getCard(inId).name} 교체 완료`;
+      this.toastMsg = `${josa(getCard(inId).name, '을', '를')} 넣었어요`;
+      this.deckBefore = null;
       sfx.play('move');
       persistSave(this.save);
       this.render();
@@ -3207,16 +3066,17 @@ export class AppShell {
     sfx.play('click');
     deck.cards.splice(idx, 1);
     this.toastMsg = '';
+    this.deckBefore = null;
     persistSave(this.save);
     this.render();
   }
 
   private bindHoloTilt() {
     const targets = this.root.querySelectorAll<HTMLElement>(
-      '.dc-art .tcg:not(.tcg-mystery), .spotlight-card-wrap .tcg, .crm-card .tcg, .pack-reveal-grid .tcg, .card-grid .tcg:not(.tcg-mystery)'
+      '.card-room .tcg, .spotlight-card-wrap .tcg, .crm-card .tcg, .pack-reveal-grid .tcg, .card-grid .tcg:not(.tcg-mystery)'
     );
     targets.forEach(card => {
-      const isShowcase = Boolean(card.closest('.dc-art, .spotlight-card-wrap, .crm-card, .pack-reveal-grid'));
+      const isShowcase = Boolean(card.closest('.card-room, .spotlight-card-wrap, .crm-card, .pack-reveal-grid'));
       card.onpointermove = e => {
         if (!isShowcase && e.pointerType === 'touch') return;
         const r = card.getBoundingClientRect();
@@ -3357,6 +3217,8 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.save.activeDeckIdx = Number(btn.dataset.deckSlot);
+        this.deckBefore = null;
+        this.toastMsg = '';
         this.pendingSwapCardId = null;
         this.toastMsg = '';
         persistSave(this.save);
@@ -3369,8 +3231,7 @@ export class AppShell {
         sfx.play('click');
         const deck = getActiveDeck(this.save);
         deck.masterId = btn.dataset.pickMaster as MasterDef['id'];
-        this.deckMasterOpen = false;
-        persistSave(this.save);
+            persistSave(this.save);
         this.render();
       };
     });
@@ -3402,42 +3263,61 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-deck-add]').forEach(btn => {
       btn.onclick = () => {
         const id = btn.dataset.deckAdd!;
-        const c = getCard(id);
-        const g = gradeOf(id);
-        const b = baseId(id);
         const deck = getActiveDeck(this.save);
-        const owned = this.save.collection[id] ?? 0;
-        const used = deck.cards.filter(x => x === id).length;
-        const copies = deck.cards.filter(x => baseId(x) === b).length;
-        const mythics = deck.cards.filter(x => baseId(x) === b && gradeOf(x) === 5).length;
-        const speciesCap = c.rarity === 'UR' ? MAX_UR_PER_CARD : MAX_COPIES;
-
-        if (this.pendingSwapCardId && this.pendingSwapCardId !== id && used > 0) {
-          if (canReplaceDeckCardWith(deck.cards, id, this.pendingSwapCardId)) {
-            this.tryRemoveOrQuickSwapDeckCard(id);
-            return;
-          }
-        }
-
-        const canAddRules = used < owned && copies < speciesCap && (g < 5 || mythics < MAX_MYTHIC_PER_CARD);
-        if (deck.cards.length < MAX_DECK_SIZE && canAddRules) {
+        const room = deckRoomFor(deck.cards, this.save.collection, id);
+        const spare = (this.save.collection[id] ?? 0) > deck.cards.filter(x => x === id).length;
+        this.deckLastAdded = null;
+        if (room > 0 && deck.cards.length < MAX_DECK_SIZE) {
           sfx.play('click');
           deck.cards.push(id);
+          this.deckLastAdded = id;
           this.pendingSwapCardId = null;
+          this.deckBefore = null;
           this.toastMsg = '';
           persistSave(this.save);
-          this.render();
-          return;
-        }
-
-        const canSwapIn = used < owned && deck.cards.some(outId => canReplaceDeckCardWith(deck.cards, outId, id));
-        if (canSwapIn) {
+        } else if (spare && deck.cards.some(outId => canReplaceDeckCardWith(deck.cards, outId, id))) {
+          // Full deck, or too many copies of this card: wait for the card that leaves
           sfx.play('click');
           this.pendingSwapCardId = this.pendingSwapCardId === id ? null : id;
           this.toastMsg = '';
-          this.render();
+        } else {
+          this.pendingSwapCardId = null;
+          this.toastMsg = spare ? '이 카드는 더 넣을 수 없어요' : '가진 카드를 모두 넣었어요';
         }
+        this.render();
       };
+    });
+
+    // Hold or right-click a card to read it
+    this.root.querySelectorAll<HTMLElement>('[data-hold-card]').forEach(el => {
+      let timer = 0;
+      let from = [0, 0];
+      const open = () => {
+        timer = 0;
+        sfx.play('click');
+        this.modalCardId = el.dataset.holdCard!;
+        this.render();
+      };
+      const stop = () => {
+        window.clearTimeout(timer);
+        timer = 0;
+      };
+      el.addEventListener('pointerdown', e => {
+        if (e.button !== 0) return;
+        from = [e.clientX, e.clientY];
+        timer = window.setTimeout(open, 420);
+      });
+      el.addEventListener('pointermove', e => {
+        if (timer && Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 8) stop();
+      });
+      for (const end of ['pointerup', 'pointercancel', 'pointerleave']) el.addEventListener(end, stop);
+      el.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        if (timer || (e as PointerEvent).pointerType !== 'touch') {
+          stop();
+          open();
+        }
+      });
     });
 
     this.root.querySelectorAll<HTMLElement>('[data-deck-rem]').forEach(btn => {
@@ -4139,21 +4019,20 @@ export class AppShell {
             sfx.play('victory');
           }
           this.render();
-        } else if (act === 'toggleDeckMaster') {
+        } else if (act === 'undoDeck') {
           sfx.play('click');
-          this.deckMasterOpen = !this.deckMasterOpen;
+          if (this.deckBefore) getActiveDeck(this.save).cards = this.deckBefore;
+          this.deckBefore = null;
+          this.toastMsg = '원래 덱으로 되돌렸어요';
+          persistSave(this.save);
           this.render();
         } else if (act === 'toggleDeckFilter') {
           sfx.play('click');
           this.deckFilterOpen = !this.deckFilterOpen;
           this.render();
-        } else if (act === 'toggleDeckStats') {
+        } else if (act === 'toggleDeckInfo') {
           sfx.play('click');
-          this.deckStatsOpen = !this.deckStatsOpen;
-          this.render();
-        } else if (act === 'toggleDeckInOnly') {
-          sfx.play('click');
-          this.deckInOnly = !this.deckInOnly;
+          this.deckInfoOpen = !this.deckInfoOpen;
           this.render();
         } else if (act === 'cancelQuickSwap') {
           sfx.play('click');
@@ -4163,9 +4042,10 @@ export class AppShell {
           const deck = getActiveDeck(this.save);
           const { cards, upgradedCount } = upgradeDeckToBestGrades(deck.cards, this.save.collection);
           if (upgradedCount > 0) {
+            this.deckBefore = deck.cards.slice();
             deck.cards = cards;
             this.pendingSwapCardId = null;
-            this.toastMsg = `✦ 편성 카드 ${upgradedCount}장을 보유 최고 등급으로 업그레이드했습니다!`;
+            this.toastMsg = `${upgradedCount}장을 더 좋은 등급으로 바꿨어요`;
             sfx.play('summonSR');
             persistSave(this.save);
           } else {
@@ -4204,6 +4084,9 @@ export class AppShell {
         } else if (act === 'autoDeck') {
           sfx.play('summonRare');
           const deck = getActiveDeck(this.save);
+          this.deckBefore = deck.cards.slice();
+          this.pendingSwapCardId = null;
+          this.toastMsg = '덱을 새로 채웠어요';
           deck.cards = buildAutoDeck(
             this.save.collection,
             this.elFilter === 'all' ? undefined : this.elFilter,

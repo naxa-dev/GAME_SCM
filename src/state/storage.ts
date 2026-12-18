@@ -304,6 +304,17 @@ export function recordDiscoveredCards(save: SaveData, cardIds: string[]): string
 // v3.0 VARIABLE DECK VALIDATION (20~30 Cards, Same<=3, Same-Card g5<=1, UR<=1)
 // =========================================================================
 
+/** How many more copies of this exact card a deck could take, ignoring the deck's size limit. */
+export function deckRoomFor(cards: string[], collection: Record<string, number>, id: string): number {
+  const b = baseId(id);
+  const mythic = gradeOf(id) === 5;
+  const same = cards.filter(x => baseId(x) === b);
+  const unused = (collection[id] ?? 0) - cards.filter(x => x === id).length;
+  const copies = (getCard(id).rarity === 'UR' ? MAX_UR_PER_CARD : MAX_COPIES) - same.length;
+  const mythics = mythic ? MAX_MYTHIC_PER_CARD - same.filter(x => gradeOf(x) === 5).length : copies;
+  return Math.max(0, Math.min(unused, copies, mythics));
+}
+
 export function validateDeck(cards: string[], collection: Record<string, number>): { ok: boolean; reason?: string } {
   if (cards.length < MIN_DECK_SIZE || cards.length > MAX_DECK_SIZE) {
     return {
