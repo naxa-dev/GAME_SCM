@@ -799,7 +799,7 @@ export class AppShell {
 
     return `
       <div class="screen home-screen el-${m.el}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${m.el}_tall.png');--wide:url('./assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/scenes/${m.el}_tall.png');--wide:url('/assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
 
         <header class="hm-top">
           <button class="hm-me" data-nav="deck" title="출전 마스터 및 덱 편성">
@@ -1023,7 +1023,7 @@ export class AppShell {
 
     return `
       <div class="screen deck-screen rg-screen el-${reg.el}">
-        <div class="hp-scene" style="--tall:url('./assets/map/${landOf(reg)}.png');--wide:url('./assets/scenes/${reg.sceneKey}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/map/${landOf(reg)}.png');--wide:url('/assets/scenes/${reg.sceneKey}_wide.png')" aria-hidden="true"></div>
 
         <section class="dk-mine" aria-label="${reg.name}">
           <div class="hp-top">
@@ -1039,7 +1039,7 @@ export class AppShell {
         </section>
 
         <section class="dk-box rg-box" aria-label="관문">
-          <div class="rg-land" style="background-image:url('./assets/map/${landOf(reg)}.png')" aria-hidden="true"></div>
+          <div class="rg-land" style="background-image:url('/assets/map/${landOf(reg)}.png')" aria-hidden="true"></div>
           <div class="rg-path" data-path-key="${reg.id}:${next?.id ?? 'done'}">
             <div class="rg-road" style="height:${height}px">${trail}${stones}</div>
           </div>
@@ -1077,7 +1077,7 @@ export class AppShell {
 
     return `
       <div class="modal-backdrop hero-pick card-room brief-room el-${st.el} ${giant ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="${st.stageNo}관문 ${st.name}">
-        <div class="hp-scene" style="--tall:url('./assets/map/${landOf(reg)}.png');--wide:url('./assets/scenes/${reg.sceneKey}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/map/${landOf(reg)}.png');--wide:url('/assets/scenes/${reg.sceneKey}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-close-briefing="1">닫기</button>
           <span>
@@ -1131,7 +1131,7 @@ export class AppShell {
 
     return `
       <div class="modal-backdrop hero-pick el-${m.el}" role="dialog" aria-modal="true" aria-label="주인공 선택">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${m.el}_tall.png');--wide:url('./assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/scenes/${m.el}_tall.png');--wide:url('/assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
 
         <div class="hp-top">
           <button class="hp-link" data-play-vn="prologue">서막 보기</button>
@@ -1188,7 +1188,7 @@ export class AppShell {
     const scene = foe.guardian ? 'b_stag' : foe.el;
     return `
       <div class="modal-backdrop hero-pick card-room brief-room duel-room el-${foe.el} ${giant ? 'is-giant' : ''}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/scenes/${scene}_tall.png');--wide:url('/assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-nav="home">홈</button>
           <span class="sm-purse"><span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span></span>
@@ -1287,7 +1287,7 @@ export class AppShell {
 
     return `
       <div class="screen deck-screen el-${activeMaster.el} ${swapIn ? 'is-swapping' : ''}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${activeMaster.el}_tall.png');--wide:url('./assets/scenes/${activeMaster.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/scenes/${activeMaster.el}_tall.png');--wide:url('/assets/scenes/${activeMaster.el}_wide.png')" aria-hidden="true"></div>
 
         <section class="dk-mine" aria-label="내 덱">
           <div class="hp-top">
@@ -1483,7 +1483,7 @@ export class AppShell {
 
     return `
       <div class="screen sm-screen el-${el} is-${tab}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/scenes/${scene}_tall.png');--wide:url('/assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-nav="home">홈</button>
           <span class="sm-purse"><span class="gr-gold">${pxIcon('gem', 15)} ${gems.toLocaleString()}</span><span class="gr-gold">${pxIcon('gold', 15)} ${gold.toLocaleString()}</span></span>
@@ -1570,7 +1570,7 @@ export class AppShell {
       `<button role="tab" aria-selected="${this.storeTab === id}" class="${this.storeTab === id ? 'on' : ''}" data-store-tab="${id}">${label}</button>`;
     return `
       <div class="screen deck-screen cf-screen st-screen is-${this.storeTab} el-neutral">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/store_tall.png');--wide:url('./assets/scenes/store_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/scenes/store_tall.png');--wide:url('/assets/scenes/store_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="상점">
           <div class="hp-top">
             <button class="hp-link" data-nav="home">홈</button>
@@ -1594,7 +1594,7 @@ export class AppShell {
   private renderSaveRoom(note: string): string {
     return `
       <div class="modal-backdrop hero-pick card-room save-room el-light" role="dialog" aria-modal="true" aria-label="기록 옮기기">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/store_tall.png');--wide:url('./assets/scenes/store_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/scenes/store_tall.png');--wide:url('/assets/scenes/store_wide.png')" aria-hidden="true"></div>
         <div class="hp-top"><button class="hp-link" data-act="closeSaveRoom">닫기</button></div>
         <div class="hp-figure">
           <i class="hp-light"></i>
@@ -1629,7 +1629,7 @@ export class AppShell {
     const best = Math.max(...pr.cards.map(gradeOf));
     const hasBoss = pr.cards.some(id => getCard(id).rarity === 'UR');
     const stage = (scene: string) =>
-      `<div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>`;
+      `<div class="hp-scene" style="--tall:url('/assets/scenes/${scene}_tall.png');--wide:url('/assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>`;
 
     if (pr.stage === 'sealed') {
       const el = pr.packEl ?? (pickup ? cover.el : 'neutral');
@@ -1860,7 +1860,7 @@ export class AppShell {
 
     return `
       <div class="screen deck-screen cf-screen el-neutral">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/altar_tall.png');--wide:url('./assets/scenes/altar_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/scenes/altar_tall.png');--wide:url('/assets/scenes/altar_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="${title}">
           <div class="hp-top">
             <button class="hp-link" data-nav="home">홈</button>
@@ -2007,7 +2007,7 @@ export class AppShell {
 
     return `
       <div class="screen deck-screen codex-screen el-${sceneEl}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${sceneEl}_tall.png');--wide:url('./assets/scenes/${sceneEl}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/scenes/${sceneEl}_tall.png');--wide:url('/assets/scenes/${sceneEl}_wide.png')" aria-hidden="true"></div>
 
         <section class="dk-mine" aria-label="모은 정도">
           <div class="hp-top">
@@ -2131,7 +2131,7 @@ export class AppShell {
 
     return `
       <div class="screen sm-screen ru-screen el-light">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/drill_tall.png');--wide:url('./assets/scenes/drill_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/scenes/drill_tall.png');--wide:url('/assets/scenes/drill_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-nav="home">홈</button>
           <span class="op-count">${at + 1} / ${pages.length}</span>
@@ -2228,7 +2228,7 @@ export class AppShell {
 
     return `
       <div class="modal-backdrop hero-pick gear-room el-${m.el}" role="dialog" aria-modal="true" aria-label="꾸미기">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${m.el}_tall.png');--wide:url('./assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/scenes/${m.el}_tall.png');--wide:url('/assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-close-equip="1">닫기</button>
           <span class="gr-gold">${pxIcon('gold', 15)} ${gold.toLocaleString()}</span>
@@ -2341,7 +2341,7 @@ export class AppShell {
       `<button role="tab" aria-selected="${this.missionSubTab === id}" class="${this.missionSubTab === id ? 'on' : ''}" data-mission-tab="${id}">${label}${dot ? '<i class="hm-dot"></i>' : ''}</button>`;
     return `
       <div class="screen deck-screen cf-screen ms-screen is-${this.missionSubTab} el-neutral">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/guild_tall.png');--wide:url('./assets/scenes/guild_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/scenes/guild_tall.png');--wide:url('/assets/scenes/guild_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="미션">
           <div class="hp-top">
             <button class="hp-link" data-close-mission="1">홈</button>
@@ -2395,7 +2395,7 @@ export class AppShell {
     const gains = gradeGains(getCard(baseId(c.id)), c);
     return `
       <div class="modal-backdrop hero-pick card-room open-room turn-room el-${c.el} g${g} t${showTier(c.id)}" role="dialog" aria-modal="true" aria-label="${title}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/scenes/${c.el}_tall.png');--wide:url('/assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
         <i class="op-veil" aria-hidden="true"></i>
         <div class="hp-top"></div>
         <div class="hp-figure">
@@ -3508,7 +3508,7 @@ export class AppShell {
           sfx.play('summonSR');
           completePrologueMasterChoice(this.save, this.pendingStarterMaster, true);
           this.worldViewMode = 'world';
-          this.toastMsg = '⚡ 전체 메뉴 및 5대 속성 성역이 즉시 해금되었습니다!';
+          this.toastMsg = '⚡ 모든 메뉴와 지역이 열렸어요';
           this.render();
         } else if (act === 'skipOnboarding') {
           sfx.play('summonSR');

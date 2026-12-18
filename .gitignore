@@ -5,3 +5,7 @@ Thumbs.db
 *.log
 .env
 .env.*
+*.apk
+*.aab
+*.keystore
+*.jks

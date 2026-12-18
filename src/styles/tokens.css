@@ -52,10 +52,9 @@
   --grade-5: #f3cd63;
 
   /* HD-2D Dual Typography System: Regal Fantasy Serif + Crisp Tabular Sans */
-  --font-serif: 'Cinzel', 'Noto Serif KR', Georgia, serif;
+  --font-serif: 'Cinzel', 'Noto Serif KR Variable', Georgia, serif;
   --font-ui: 'Pretendard Variable', 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Cinzel', 'Noto Serif KR', serif;
-  --font-pixel: 'NeoDunggeunmo', monospace;
+  --font-display: 'Cinzel', 'Noto Serif KR Variable', serif;
   --font: var(--font-ui);
 
   /* Refined Shadows & Ambient Glows */

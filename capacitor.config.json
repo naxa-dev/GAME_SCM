@@ -1,0 +1,9 @@
+{
+  "appId": "com.naxa.cardroad",
+  "appName": "카드 로드",
+  "webDir": "dist",
+  "backgroundColor": "#07080f",
+  "plugins": {
+    "SystemBars": { "hidden": true, "style": "DARK", "initialViewportFitValueHint": "cover" }
+  }
+}

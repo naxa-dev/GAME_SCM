@@ -382,7 +382,7 @@ export function renderMysteryCardModalHtml(c: CardDef, codexNo: number): string 
   const row = (label: string, text?: string) => (text ? `<p><b>${label}</b> ${text}</p>` : '');
   return `
     <div class="modal-backdrop hero-pick card-room el-${c.el}" role="dialog" aria-modal="true" aria-label="아직 못 찾은 카드 ${codexNo}번">
-      <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
+      <div class="hp-scene" style="--tall:url('/assets/scenes/${c.el}_tall.png');--wide:url('/assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
       <div class="hp-top"><button class="hp-link" data-close-modal="1">닫기</button></div>
       <div class="hp-figure"><i class="hp-light"></i>${renderMysteryCardHtml(c, codexNo, { hidePlate: true })}</div>
       <div class="hp-copy">
@@ -441,7 +441,7 @@ export function renderCardDetailModalHtml(cardId: string, owned?: Record<string,
 
   return `
     <div class="modal-backdrop hero-pick card-room el-${c.el} g${grade}" role="dialog" aria-modal="true" aria-label="${c.name}">
-      <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
+      <div class="hp-scene" style="--tall:url('/assets/scenes/${c.el}_tall.png');--wide:url('/assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
       <div class="hp-top">
         <button class="hp-link" data-close-modal="1">닫기</button>
         ${have > 0 ? `<button class="hp-link" data-toggle-lock="${cardId}" aria-pressed="${locked}" title="잠그면 일괄 판매와 자동 조합에서 빠져요">${locked ? '잠금 풀기' : '잠그기'}</button>` : ''}

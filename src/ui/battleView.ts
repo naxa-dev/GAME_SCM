@@ -372,7 +372,7 @@ export class BattleController {
     const next = front.classList.contains('on') ? back : front;
     const prev = next === front ? back : front;
     this.sceneEl.classList.toggle('instant', atOnce || !prev.style.backgroundImage);
-    next.style.backgroundImage = `url('./assets/scenes/${name}.png')`;
+    next.style.backgroundImage = `url('/assets/scenes/${name}.png')`;
     next.classList.add('on');
     prev.classList.remove('on');
   }
@@ -405,7 +405,7 @@ export class BattleController {
     el.className = `boss-arrival ${elCls}`;
     el.style.setProperty('--dur', String(dur));
     el.innerHTML = `
-      <div class="ba-scene" style="background-image:url('./assets/scenes/${scene}_${suffix}.png')"></div>
+      <div class="ba-scene" style="background-image:url('/assets/scenes/${scene}_${suffix}.png')"></div>
       <img class="ba-figure" src="./assets/boss/${file}.png" alt="" />
       <div class="ba-title"><small>${line}</small><strong>${name}</strong></div>`;
     this.battleShell.appendChild(el);
@@ -2440,7 +2440,7 @@ export class BattleController {
 
     return `
       <div class="modal-backdrop hero-pick card-room bt-result ${won ? 'won' : draw ? 'draw' : 'lost'} ${loot ? 'has-loot' : ''} el-${m.el} ${!won && !draw && (SPRITE_HEIGHT[foeFile] ?? 54) > 70 ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="${title}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('/assets/scenes/${scene}_tall.png');--wide:url('/assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           ${canNext ? '<button class="hp-link" data-act="rematch">다시 싸우기</button>' : '<span></span>'}
           ${this.cfg.onGoShop ? '<button class="hp-link" data-act="goShop">소환하러 가기</button>' : ''}

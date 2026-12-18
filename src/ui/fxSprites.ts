@@ -44,7 +44,7 @@ export function playFx(host: HTMLElement, name: FxName, o: FxOptions) {
   const [w, h] = SIZE[name];
   const el = document.createElement('i');
   el.className = 'fx-sprite';
-  el.style.cssText = `width:calc(${w} * var(--u));height:calc(${h} * var(--u));background-image:url('./assets/fx/${name}.png');margin:calc(${o.centred ? -h / 2 : -h} * var(--u)) 0 0 calc(${-w / 2} * var(--u));transform-origin:50% ${o.centred ? 50 : 100}%;opacity:0`;
+  el.style.cssText = `width:calc(${w} * var(--u));height:calc(${h} * var(--u));background-image:url('/assets/fx/${name}.png');margin:calc(${o.centred ? -h / 2 : -h} * var(--u)) 0 0 calc(${-w / 2} * var(--u));transform-origin:50% ${o.centred ? 50 : 100}%;opacity:0`;
   host.appendChild(el);
   const to = o.to ?? o.from;
   const frames = o.keys.map(k => {

@@ -202,7 +202,7 @@ export class VnPlayer {
     const total = this.script.lines.length;
     const narrator = line.speakerSlot === 'narrator';
     this.overlay.innerHTML = `
-      <div class="vn-stage ${line.fx ? `fx-${line.fx}` : ''} ${this.logOpen ? 'is-log' : ''}" style="--tall:url('./assets/scenes/${line.bg}_tall.png');--wide:url('./assets/scenes/${line.bg}_wide.png')">
+      <div class="vn-stage ${line.fx ? `fx-${line.fx}` : ''} ${this.logOpen ? 'is-log' : ''}" style="--tall:url('/assets/scenes/${line.bg}_tall.png');--wide:url('/assets/scenes/${line.bg}_wide.png')">
         <header class="hp-top">
           <span>
             <button class="hp-link" data-vn-act="openLog">지난 대사</button>

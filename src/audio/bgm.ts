@@ -23,6 +23,11 @@ class Bgm {
     };
     window.addEventListener('pointerdown', unlock);
     window.addEventListener('keydown', unlock);
+    // Quiet while the game is in the background
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.audio?.pause();
+      else if (this.on) this.audio?.play().catch(() => {});
+    });
   }
 
   public set enabled(v: boolean) {
