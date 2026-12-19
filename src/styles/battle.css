@@ -1242,11 +1242,14 @@
 .scm-battle:not(.mode-portrait) .scm-yellow-msg:not(.is-guide) { padding: 0; background: none; font-size: 18px; font-weight: 700; text-shadow: -1px 0 #07080f, 1px 0 #07080f, 0 -1px #07080f, 0 1px #07080f, 0 3px 6px #000; }
 .scm-battle.mode-desktop { --cw: 126px; --peek: calc(var(--cw) * 1.1); }
 .mode-desktop .scm-hand, .mode-desktop .scm-hand[data-count] { left: 200px; right: 200px; --cw: 126px; gap: 10px; }
+/* Narrow wide screens (tablets): cards shrink rather than spill under the corner tools */
+.mode-desktop .scm-hand[data-count] { --cw: min(126px, calc((100vw - 460px) / 5.4)); }
+.mode-desktop .scm-hand[data-count='6'] { --cw: min(118px, calc((100vw - 460px) / 6.4)); }
 .mode-desktop .scm-hand .peek-card { --up: 1.28; }
 .mode-desktop .pk-tag { top: calc(var(--peek) - 60px); padding: 14px 2px 40px; }
 .mode-desktop .pk-tag b, .mode-desktop .scm-hand[data-count] .pk-tag b { display: block; font-size: 15.5px; }
 .mode-desktop .pk-tag span { font-size: 16px; }
-.mode-desktop .scm-hand:is([data-count='7'], [data-count='8']) { --cw: 108px; }
+.mode-desktop .scm-hand:is([data-count='7'], [data-count='8']) { --cw: min(108px, calc((100vw - 460px) / 7.6)); }
 .scm-battle.mode-mobile-landscape { --cw: 78px; --peek: calc(var(--cw) * 1.1); }
 .mode-mobile-landscape .scm-hand, .mode-mobile-landscape .scm-hand[data-count] { left: 130px; right: 130px; --cw: 78px; gap: 5px; }
 .mode-mobile-landscape .scm-hand[data-count='6'] { --cw: 68px; }
@@ -1356,6 +1359,7 @@
 .scm-battle .opp-cell.is-aimed .scm-overhead.aimed { scale: 1.22; z-index: 400; }
 .scm-battle .scm-overhead.aimed { font-size: 19px; }
 .oh-pred { display: inline-flex; align-items: center; gap: 5px; }
+.oh-pred .oh-why { padding: 0 4px; border-radius: 4px; background: rgba(10, 10, 20, .7); color: #cfd4e6; font-size: 10.5px; font-weight: 700; }
 .oh-pred small { font-size: .7em; font-weight: 700; opacity: .9; }
 .scm-battle .scm-overhead.aimed .oh-hp { display: none; }
 /* A figure that can strike hops a sword over its head and can be grabbed anywhere on its body */
@@ -1446,3 +1450,10 @@
 .iso-cell.deny .sd-unit { animation: bt-deny 0.4s steps(6) 1; }
 .iso-cell.deny .iso-diamond { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85); }
 @keyframes bt-deny { 0%,100% { translate: 0 0; } 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 3px 0; } }
+
+/* Tablet-wide screens: the corner tools stack upward so they never sit under the first card */
+@media (max-width: 1180px) {
+  .mode-desktop .bt-sys { grid-template-columns: auto; justify-content: start; }
+  .mode-desktop .bt-sys > span:last-child { flex-direction: column; align-items: flex-start; }
+  .mode-desktop .bt-sys button { min-height: 34px; }
+}

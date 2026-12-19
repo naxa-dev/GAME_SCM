@@ -414,6 +414,9 @@ export interface SaveData {
   wins: number;
   losses: number;
   soundOn: boolean;
+  /** Music and effects levels, 0..1 */
+  musicVol?: number;
+  sfxVol?: number;
   tutorialSeen: boolean;
   onboardingSkipped?: boolean;
   chosenStarterMaster?: MasterDef['id'];
@@ -430,6 +433,10 @@ export interface SaveData {
   duelCardDay?: string;
   /** Today's Candle: the daily fight's streak */
   dailyCandle?: { lastWonDay: string; streak: number; best: number; total: number };
+  /** Experience each hero has earned; levels come from it */
+  heroXp?: Partial<Record<'kain' | 'sera' | 'nox', number>>;
+  /** Trial Tower: the highest floor cleared */
+  tower?: { best: number };
   /** Title chosen to show under the hero's name on the home screen */
   title?: string;
   /** Titles earned from region star chests */

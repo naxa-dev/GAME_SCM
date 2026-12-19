@@ -23,7 +23,7 @@ export const RULES = {
   maxTraps: 2,
   maxTurns: 35,
   overheatTurn: 28,
-  secondFirstMana: 3,
+  secondFirstMana: 1,
 };
 
 /** Converts half-turn counter (`turnNo`, 1 per player/AI turn) into 1-based UI round number. */
@@ -340,7 +340,7 @@ export function predictAttack(
   side: 0 | 1,
   from: number,
   to: number
-): { dmg: number; counter: number; superEff: boolean; shield: boolean } {
+): { dmg: number; counter: number; superEff: boolean; shield: boolean; why?: string } {
   const P = st.p[side];
   const opp: 0 | 1 = side === 0 ? 1 : 0;
   const OP = st.p[opp];
@@ -352,10 +352,13 @@ export function predictAttack(
 
   if (to === OP.masterSlot) {
     let dmg = atk;
+    const notes: string[] = [];
     if ((OP.equip?.armorDamageReduct ?? 0) > 0 && dmg > 1) {
       dmg = Math.max(1, dmg - OP.equip!.armorDamageReduct);
+      notes.push(`갑옷 -${OP.equip!.armorDamageReduct}`);
     }
     const ward = OP.equipWardLeft ?? 0;
+    if (ward > 0) notes.push(`결계 ${ward}`);
     const absorbedAll = ward > 0 && dmg <= ward;
     if (ward > 0) dmg = Math.max(0, dmg - ward);
 
@@ -367,7 +370,7 @@ export function predictAttack(
       if (A && A.shield) counter = 0;
       else if (isMasterAtk && (P.equipWardLeft ?? 0) > 0) counter = Math.max(0, counter - P.equipWardLeft!);
     }
-    return { dmg, counter, superEff: false, shield: absorbedAll };
+    return { dmg, counter, superEff: false, shield: absorbedAll, why: notes.join(', ') || undefined };
   }
 
   const D = OP.board[to];
@@ -375,13 +378,21 @@ export function predictAttack(
 
   const res = elemDmg(atk, aEl, D.el);
   let dmg = res.dmg;
+  const why: string[] = [];
+  if (res.superEff) why.push('약점');
+  else if (res.dmg < atk) why.push('상성 불리');
   if (!D.shield) {
-    if (to < 3 && hasSkill(D, 'chivalry')) dmg = Math.max(0, dmg - 1);
+    if (to < 3 && hasSkill(D, 'chivalry')) {
+      dmg = Math.max(0, dmg - 1);
+      why.push('기사도 -1');
+    }
     if (dmg > 0 && to < 3 && D.tribe === 'knight' && hasTribeSynergy(st, opp, 'knight')) {
       dmg = Math.max(0, dmg - 1);
+      why.push('기사단 -1');
     }
   } else {
     dmg = 0;
+    why.push('보호막');
   }
 
   let attackerShielded = A !== null && A.shield;
@@ -426,7 +437,7 @@ export function predictAttack(
     counter += tDmg;
   }
 
-  return { dmg, counter, superEff: res.superEff, shield: D.shield };
+  return { dmg, counter, superEff: res.superEff, shield: D.shield, why: why.filter(w => w !== '약점').join(', ') || undefined };
 }
 
 export function getCreaturePlayOptions(
@@ -1771,8 +1782,9 @@ function doMasterSkill(
       const boost = 2 + pwrBonus;
       c.hp += boost;
       c.maxHp += boost;
+      c.atk += 1;
       c.shield = true;
-      pushEv(ev, { kind: 'buff', side, slot: target.slot, text: `체력 +${boost}, 보호막` });
+      pushEv(ev, { kind: 'buff', side, slot: target.slot, text: `공격 +1, 체력 +${boost}, 보호막` });
       if (neighbors(P.masterSlot).includes(target.slot)) healSlot(st, side, P.masterSlot, 2, ev);
     }
   } else if (P.masterId === 'nox' && target) {

@@ -6,7 +6,9 @@ import { SPRITE_HEIGHT } from '../art/spriteSizes';
 import { bgm } from '../audio/bgm';
 import { sfx } from '../audio/sfx';
 import { withoutLookalikes } from '../engine/setup';
-import { DAILY_REWARD, dailyCandleFor, liveStreak, winDailyCandle, type DailyCandle } from '../data/daily';
+import { DAILY_REWARD, dailyCandleFor, liveStreak, nextStreakGift, winDailyCandle, type DailyCandle } from '../data/daily';
+import { grantHeroXp, heroLevel } from '../data/heroLevel';
+import { clearTowerFloor, isTowerOpen, nextTowerFloor, towerBest, towerFloor, towerReward, type TowerFloor } from '../data/tower';
 import { COLLECTIBLE_CARDS, ELEMENT_ORDER, ELEMENTS, getCard, MASTERS, TRIBES } from '../data/cards';
 import {
   ARCANE_RECIPES,
@@ -130,7 +132,7 @@ import {
   validateDeck,
 } from '../state/storage';
 import type { CardDef, CardType, ElementType, EquipCustomRuneId, EquipSlot, MasterDef, SaveData, StageDef, Tribe } from '../types';
-import { BattleController, resetHints } from './battleView';
+import { BattleController, resetHints, type BattleResultSummary } from './battleView';
 import {
   renderCardDetailModalHtml,
   renderDeckCardHtml,
@@ -313,6 +315,7 @@ export class AppShell {
   private save: SaveData;
   private screen: ScreenId = 'home';
   private dailyOpen = false;
+  private towerOpen = false;
   private battle: BattleController | null = null;
   private activeVn: VnPlayer | null = null;
 
@@ -408,7 +411,15 @@ export class AppShell {
   private skipAsk = false;
   private sellAsk = '';
   private lastSpend = 0;
-  private lossRun = { id: '', n: 0 };
+  /** Losses in a row at one gate; kept across reloads so the comeback help is not lost */
+  private lossRun: { id: string; n: number } = (() => {
+    try {
+      const v = JSON.parse(localStorage.getItem('card_road_loss_run') ?? '');
+      return typeof v?.id === 'string' && Number.isFinite(v?.n) ? v : { id: '', n: 0 };
+    } catch {
+      return { id: '', n: 0 };
+    }
+  })();
   /** How many cells long card lists show; grows while scrolling */
   private gridCap = 60;
   private toastMsg = '';
@@ -429,6 +440,8 @@ export class AppShell {
     if (won) this.toastMsg = `지난 전투의 보상으로 ${josa(won, '을', '를')} 받았어요`;
     sfx.enabled = this.save.soundOn;
     bgm.enabled = this.save.soundOn;
+    sfx.volume = this.save.sfxVol ?? 1;
+    bgm.volume = this.save.musicVol ?? 1;
     sfx.buzzOn = !this.save.vibrateOff;
     this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
     this.render();
@@ -661,6 +674,8 @@ export class AppShell {
     customExit?: () => void;
     /** Today's Candle: a set hero and rule, its own reward */
     daily?: DailyCandle;
+    /** Trial Tower floor */
+    tower?: TowerFloor;
   }) {
     const deck = getActiveDeck(this.save);
     const check = validateDeck(deck.cards, this.save.collection);
@@ -694,9 +709,9 @@ export class AppShell {
       difficulty: opts.difficulty,
       stage: opts.stage,
       look: opts.look,
-      twist: opts.daily?.twist ?? ws?.twist,
-      terrain: opts.daily?.stage.terrain ?? ws?.terrain,
-      isBossStage: ws?.nodeKind === 'boss' || Boolean(opts.guardian),
+      twist: opts.daily?.twist ?? opts.tower?.twist ?? ws?.twist,
+      terrain: opts.daily?.stage.terrain ?? opts.tower?.stage.terrain ?? ws?.terrain,
+      isBossStage: ws?.nodeKind === 'boss' || Boolean(opts.guardian) || Boolean(opts.tower?.isGuardian),
       tutorialGuideStage: opts.tutorialGuideStage,
       guardian: opts.guardian ?? opts.stage?.guardian,
       enemySprite: opts.enemySprite ?? opts.stage?.sprite,
@@ -705,7 +720,8 @@ export class AppShell {
         delete this.save.pendingLoot;
         grantCardsToSave(this.save, [cardId]);
       },
-      onFinish: ({ won, draw, stage, telemetry }) => {
+      onFinish: fin => {
+        const out = (({ won, draw, stage, telemetry }: typeof fin): BattleResultSummary => {
         let rewardGold = 0;
         let firstClearBonus = 0;
         recordMissionStat(this.save, 'battles', 1);
@@ -714,6 +730,24 @@ export class AppShell {
         if (telemetry.playerSacSummons) recordDailyStat(this.save, 'sacs', telemetry.playerSacSummons);
         if (telemetry.playerSpellsCast) recordDailyStat(this.save, 'spells', telemetry.playerSpellsCast);
         if (won && telemetry.playerMaster) recordDailyStat(this.save, `win_${telemetry.playerMaster}`, 1);
+        if (opts.tower) {
+          if (won) {
+            this.save.wins++;
+            recordMissionStat(this.save, 'wins', 1);
+          } else if (!draw) this.save.losses++;
+          const got = won ? clearTowerFloor(this.save, opts.tower.floor) : null;
+          if (got?.cardId) grantCardsToSave(this.save, [got.cardId]);
+          persistSave(this.save);
+          return {
+            rewardGold: got ? got.gold : won ? 0 : 25,
+            firstClearBonus: 0,
+            bossBonusGems: got?.gems,
+            bossJoinCardId: got?.cardId,
+            unlocked: won
+              ? `시련의 탑 ${opts.tower.floor}층을 올랐어요${got?.title ? `. 칭호 '${got.title}'를 얻었어요` : ''}`
+              : `${opts.tower.floor}층은 다음에 다시 올라요`,
+          };
+        }
         if (won && opts.daily) {
           this.save.wins++;
           recordMissionStat(this.save, 'wins', 1);
@@ -727,12 +761,19 @@ export class AppShell {
             rewardGold: got ? got.gold : 0,
             firstClearBonus: 0,
             unlocked: got
-              ? `오늘의 촛불을 밝혔어요. 연속 ${got.streak}일째! 보석 ${got.gems}개${got.cardId ? `, ${getCard(got.cardId).name} (희귀)` : ''}`
+              ? `오늘의 촛불을 밝혔어요. 연속 ${got.streak}일째! 보석 ${got.gems}개${got.cardId ? `, ${getCard(got.cardId).name} (${GRADE_NAMES[gradeOf(got.cardId)]})` : ''}`
               : '오늘의 촛불은 이미 밝혔어요',
             bossJoinCardId: got?.cardId,
           };
         }
-        if (ws) this.lossRun = won ? { id: '', n: 0 } : { id: ws.id, n: this.lossRun.id === ws.id ? this.lossRun.n + 1 : 1 };
+        if (ws) {
+          this.lossRun = won ? { id: '', n: 0 } : { id: ws.id, n: this.lossRun.id === ws.id ? this.lossRun.n + 1 : 1 };
+          try {
+            localStorage.setItem('card_road_loss_run', JSON.stringify(this.lossRun));
+          } catch {
+            /* storage full or blocked: the help just lasts this session */
+          }
+        }
 
         const shut = NEW_DOORS.filter(([f]) => !getFeatureUnlockStatus(this.save, f).unlocked);
         if (won) {
@@ -821,6 +862,14 @@ export class AppShell {
         }
         persistSave(this.save);
         return { rewardGold, firstClearBonus, courage: ws ? this.courage(ws.id) : 0 };
+        })(fin);
+        if (!fin.draw) {
+          const big = Boolean(opts.tower || (ws && ws.nodeKind !== 'normal') || opts.guardian);
+          const grow = grantHeroXp(this.save, hero, fin.won, big);
+          if (grow) out.unlocked = [out.unlocked, grow].filter(Boolean).join('<br />');
+          persistSave(this.save);
+        }
+        return out;
       },
       onNextStage:
         opts.customNextStage
@@ -949,7 +998,7 @@ export class AppShell {
         <header class="hm-top">
           <button class="hm-me" data-nav="deck" title="주인공과 덱">
             ${renderFaceHtml(m.motif, m.el)}
-            <span><strong>${m.name.split(' ').pop()}</strong><small>${this.save.title ?? deck.name}</small></span>
+            <span><strong>${m.name.split(' ').pop()}<em class="hm-lv">Lv.${heroLevel(this.save, m.id)}</em></strong><small>${this.save.title ?? deck.name}</small></span>
           </button>
           <div class="hm-wallet">
             <button data-act="goGemShop" aria-label="보석 ${gems.toLocaleString()}개, 소환으로 이동">${pxIcon('gem', 15)}<span>${gems.toLocaleString()}</span></button>
@@ -976,6 +1025,7 @@ export class AppShell {
               <span>${pxIcon(equipUnlocked ? 'crown' : 'lock', 24)}${isNew('equip', equipUnlocked) ? '<i class="hm-dot"></i>' : ''}</span>꾸미기
             </button>
             ${skirmishUnlocked ? `<button data-act="openDaily"><span><img class="hm-candle" src="./assets/ui/daily_candle.png" alt="" draggable="false" />${this.save.dailyCandle?.lastWonDay === todayDateKey() ? '' : '<i class="hm-dot"></i>'}</span>촛불</button>` : ''}
+            ${isTowerOpen(this.save) ? `<button data-act="openTower"><span><img class="hm-candle" src="./assets/ui/tower.png" alt="" draggable="false" /></span>탑</button>` : ''}
             <button data-nav="guide"><span>${pxIcon('scroll', 24)}</span>규칙</button>
           </div>
         </section>
@@ -1765,9 +1815,62 @@ export class AppShell {
           <h2 class="cr-name">${josa(name, '으로', '로')} ${josa(rival, '을', '를')} 이기기</h2>
           <p class="cr-desc">${dc.twist.text}. 덱은 그대로, 주인공만 ${josa(name, '으로', '로')} 싸워요.</p>
           <p class="dc-pips" aria-label="연속 ${streak}일">${pips}</p>
-          <p class="cr-desc dc-gift">이기면 보석 ${DAILY_REWARD.gems}개와 ${DAILY_REWARD.gold}골드. 사흘 연속마다 희귀 카드 한 장</p>
+          <p class="cr-desc dc-gift">${won ? `내일도 이기면 ${streak + 1}일 연속, ${nextStreakGift(streak + 1)}` : `이기면 보석 ${DAILY_REWARD.gems}개와 ${DAILY_REWARD.gold}골드${(streak + 1) % 7 === 0 || (streak + 1) % 3 === 0 ? `, 그리고 ${nextStreakGift(streak + 1)}` : `. ${nextStreakGift(streak + 1)}`}`}</p>
         </div>
         <div class="hp-dock"><button class="hp-go" data-act="startDaily" ${won ? 'disabled' : ''}>${won ? '오늘은 촛불을 밝혔어요' : '도전하기'}</button></div>
+      </div>`;
+  }
+
+  private startTowerFloor() {
+    const tf = towerFloor(nextTowerFloor(this.save));
+    this.startBattle({
+      enemyName: tf.stage.name,
+      enemyMaster: tf.stage.masterId,
+      enemyDeck: tf.stage.deck,
+      enemyHp: tf.stage.hp,
+      enemyManaBonus: tf.stage.manaBonus,
+      difficulty: tf.stage.difficulty,
+      enemySprite: tf.stage.sprite,
+      look: { el: tf.stage.el, quote: tf.stage.quote },
+      tower: tf,
+      customNextStage: () => this.startTowerFloor(),
+      customExit: () => {
+        this.towerOpen = true;
+        this.navigate('home');
+      },
+    });
+  }
+
+  private renderTower(): string {
+    const deck = getActiveDeck(this.save);
+    const hero = MASTERS[deck.masterId];
+    const tf = towerFloor(nextTowerFloor(this.save));
+    const reward = towerReward(tf.floor);
+    const best = towerBest(this.save);
+    const lv = heroLevel(this.save, hero.id);
+    const desc = tf.isGuardian
+      ? '다섯 층마다 지역의 수호자가 기다려요. 위험 칸을 미리 보여 주고 크게 때려요.'
+      : tf.twist
+        ? `${tf.twist.text}.`
+        : '특별한 규칙 없이 맞붙어요.';
+    const gift = [`보석 ${reward.gems}개`, `${reward.gold}골드`, reward.cardId ? `${getCard(reward.cardId).name} (${GRADE_NAMES[gradeOf(reward.cardId)]})` : '', reward.title ? `칭호 '${reward.title}'` : '']
+      .filter(Boolean)
+      .join(', ');
+    return `
+      <div class="modal-backdrop hero-pick card-room daily-room tower-room el-${tf.stage.el}" role="dialog" aria-modal="true" aria-label="시련의 탑">
+        <div class="hp-scene" style="--tall:url('/assets/scenes/${tf.stage.el}_tall.png');--wide:url('/assets/scenes/${tf.stage.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-top"><button class="hp-link" data-act="closeTower">닫기</button><span class="dc-streak-n">최고 ${best}층</span></div>
+        <div class="hp-figure">
+          <i class="hp-light"></i>
+          <img class="px-sprite" src="./assets/sprites/${tf.stage.sprite}.png" alt="" draggable="false" style="--nh:${SPRITE_HEIGHT[tf.stage.sprite ?? ''] ?? 54};--sp-flip:-1" />
+        </div>
+        <div class="hp-copy">
+          <p class="dc-kicker">시련의 탑 · ${tf.floor}층 · ${tf.isGuardian ? '수호자 층' : tf.ruleName}</p>
+          <h2 class="cr-name">${tf.stage.name}</h2>
+          <p class="cr-desc">${desc} 층마다 조금씩 강해져요. ${hero.name.split(' ').pop()} Lv.${lv}로 올라요.</p>
+          <p class="cr-desc dc-gift">처음 오르면 ${gift}</p>
+        </div>
+        <div class="hp-dock"><button class="hp-go" data-act="startTower">${tf.floor}층 오르기</button></div>
       </div>`;
   }
 
@@ -1800,6 +1903,8 @@ export class AppShell {
     } else {
       body = `<div class="se-list">
         ${row('toggleSound', '소리', this.save.soundOn ? '켜짐' : '꺼짐')}
+        ${this.save.soundOn ? row('cycleMusicVol', '배경 음악 크기', `${Math.round((this.save.musicVol ?? 1) * 100)}%`) : ''}
+        ${this.save.soundOn ? row('cycleSfxVol', '효과음 크기', `${Math.round((this.save.sfxVol ?? 1) * 100)}%`) : ''}
         ${row('toggleVibrate', '진동', this.save.vibrateOff ? '꺼짐' : '켜짐')}
         ${row('settingsMove', '저장 옮기기', '다른 기기로')}
         ${row('settingsInfo', '게임 정보', APP_VERSION)}
@@ -2651,7 +2756,7 @@ export class AppShell {
 
     let html = '';
     switch (this.screen) {
-      case 'home': html = this.missionModalOpen ? this.renderMissionModal() : this.dailyOpen ? this.renderHome() + this.renderDaily() : this.renderHome(); break;
+      case 'home': html = this.missionModalOpen ? this.renderMissionModal() : this.dailyOpen ? this.renderHome() + this.renderDaily() : this.towerOpen ? this.renderHome() + this.renderTower() : this.renderHome(); break;
       case 'stages': html = this.renderStages(); break;
       case 'skirmish': html = this.renderSkirmish(); break;
       case 'deck': html = this.renderDeck(); break;
@@ -3731,7 +3836,19 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-act]').forEach(btn => {
       btn.onclick = () => {
         const act = btn.dataset.act;
-        if (act === 'toggleSound') {
+        if (act === 'cycleMusicVol' || act === 'cycleSfxVol') {
+          // 100 → 70 → 40 → 0 → 100
+          const steps = [1, 0.7, 0.4, 0];
+          const key = act === 'cycleMusicVol' ? 'musicVol' : 'sfxVol';
+          const now = this.save[key] ?? 1;
+          const next = steps[(steps.findIndex(v => Math.abs(v - now) < 0.05) + 1) % steps.length];
+          this.save[key] = next;
+          bgm.volume = this.save.musicVol ?? 1;
+          sfx.volume = this.save.sfxVol ?? 1;
+          persistSave(this.save);
+          sfx.play('click');
+          this.render();
+        } else if (act === 'toggleSound') {
           this.save.soundOn = !this.save.soundOn;
           sfx.enabled = this.save.soundOn;
           bgm.enabled = this.save.soundOn;
@@ -3813,6 +3930,18 @@ export class AppShell {
           sfx.play('click');
           this.dailyOpen = false;
           this.render();
+        } else if (act === 'openTower') {
+          sfx.play('click');
+          this.towerOpen = true;
+          this.render();
+        } else if (act === 'closeTower') {
+          sfx.play('click');
+          this.towerOpen = false;
+          this.render();
+        } else if (act === 'startTower') {
+          sfx.play('click');
+          this.towerOpen = false;
+          this.startTowerFloor();
         } else if (act === 'startDaily') {
           sfx.play('click');
           const dc = dailyCandleFor(this.save, todayDateKey());
@@ -4020,6 +4149,8 @@ export class AppShell {
             sfx.buzzOn = !this.save.vibrateOff;
             sfx.enabled = this.save.soundOn;
             bgm.enabled = this.save.soundOn;
+            sfx.volume = this.save.sfxVol ?? 1;
+            bgm.volume = this.save.musicVol ?? 1;
             this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
             persistSave(this.save);
             this.toastMsg = '기록을 불러왔어요';

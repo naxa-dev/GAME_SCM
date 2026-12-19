@@ -35,10 +35,10 @@ export const STARTER_DECK_SPIRIT: string[] = [
 
 export const STARTER_DECK_UNDEAD: string[] = [
   // 녹스 · 심연 언데드·야수 제물 덱 (24장)
-  'd_bat', 'd_bat', 'd_skeleton', 'd_skeleton', 'f_imp', 'f_imp',
-  'f_wolf', 'f_wolf', 'f_mage', 'n_merc', 'n_merc', 'g_shroom',
-  // Lv.2 제물 생물 (5장)
-  'd_vampire', 'd_vampire', 'd_reaper', 'f_knight', 'n_captain',
+  'd_bat', 'd_bat', 'd_bat', 'd_skeleton', 'd_skeleton', 'd_skeleton',
+  'f_imp', 'f_imp', 'd_assassin', 'n_merc', 'n_merc', 'g_shroom',
+  // Lv.2 제물 생물 (5장): 어둠 위주로, 녹스와 닮은 뱀파이어는 한 장만
+  'd_vampire', 'd_reaper', 'd_reaper', 'f_knight', 'n_captain',
   // Lv.3 에이스 (1장)
   'f_dragon',
   // 마법 / 함정 / 랜드 (6장)
@@ -51,7 +51,7 @@ export const STARTER_COLLECTION: Record<string, number> = {
   w_slime: 2, w_crab: 2, w_icebolt: 2, w_trap_ice: 1, w_land: 1,
   g_sprout: 2, g_shroom: 2, g_bloom: 2, g_trap_thorn: 1, g_land: 1,
   l_wisp: 3, l_cleric: 2, l_griffin: 2, l_paladin: 2, l_valkyrie: 1, l_seraph: 1, l_ray: 2, l_trap_mirror: 1, l_land: 1,
-  d_bat: 2, d_skeleton: 2, d_vampire: 2, d_reaper: 1, d_drain: 2, d_trap_curse: 1, d_land: 1,
+  d_bat: 3, d_skeleton: 3, d_assassin: 1, d_vampire: 2, d_reaper: 2, d_drain: 2, d_trap_curse: 1, d_land: 1,
   n_merc: 3, n_captain: 2, n_scroll: 2,
 };
 

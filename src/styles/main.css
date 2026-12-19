@@ -498,7 +498,12 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .bk-slots { --tw: min(42cqw, calc((100cqh - 124px) / 3 / 1.37)); display: grid; grid-template-columns: repeat(2, auto); grid-auto-rows: min-content; justify-content: space-evenly; align-content: space-evenly; min-height: 0; }
 .bk-slot { width: var(--tw); padding: 0; background: none; color: var(--ink); text-align: center; }
 .bk-slot .tcg { width: var(--tw); pointer-events: none; }
-.bk-slot small { display: block; margin-top: 3px; font: 700 12.5px/1.3 var(--font-ui); font-variant-numeric: tabular-nums; }
+.bk-slot small { position: relative; z-index: 4; display: block; width: fit-content; margin: 3px auto 0; padding: 0 6px; border-radius: 6px; background: rgba(240, 226, 196, .92); font: 700 12.5px/1.3 var(--font-ui); font-variant-numeric: tabular-nums; }
+/* Upper rows sit above lower ones, so a tall card below never covers the count under the card above */
+.bk-slot { position: relative; }
+.bk-slot:nth-child(-n+2) { z-index: 3; }
+.bk-slot:nth-child(n+3):nth-child(-n+4) { z-index: 2; }
+.bk-slot:nth-child(n+5) { z-index: 1; }
 .bk-slot.is-gone .tcg { filter: grayscale(.85) brightness(.75); }
 .bk-slot.is-empty span { display: grid; place-items: center; width: 100%; aspect-ratio: 108 / 148; border: 2px dashed rgba(61, 40, 19, .42); border-radius: 8px; background: rgba(92, 58, 22, .13); box-shadow: inset 0 2px 8px rgba(61, 40, 19, .22); color: rgba(61, 40, 19, .42); font: 900 calc(var(--tw) * .42)/1 var(--font-serif); }
 .bk-slot.is-empty small { color: rgba(61, 40, 19, .78); font-weight: 600; }
@@ -1142,6 +1147,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .ms-screen .dk-cell.is-out .wr { filter: brightness(.42) saturate(.6); }
 .ms-screen .dk-cell .hm-dot { top: -5px; right: -3px; width: 12px; height: 12px; }
 .ms-screen.is-attendance .dk-grid { --tw: min(calc((100vw - 78px) / 4), 12.5vh); grid-template-columns: repeat(4, auto); justify-content: center; gap: 24px 14px; }
+.ms-screen.is-attendance .dk-grid .tcg { overflow: hidden; border-radius: 8px; }
 .ms-boss { display: flex; justify-content: center; gap: 8px; }
 .ms-screen .ms-boss button { display: grid; place-items: center; width: 52px; height: 40px; padding: 0; background: #262a49; box-shadow: -3px 0 #0c0d18, 3px 0 #0c0d18, 0 -3px #0c0d18, 0 3px #0c0d18; text-decoration: none; }
 .ms-boss img { opacity: .6; }
@@ -3037,3 +3043,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .daily-room .dc-pips i.on { opacity: 1; filter: drop-shadow(0 0 6px rgba(255, 200, 90, .9)); }
 .daily-room .dc-pips i.is-gift { outline: 2px solid rgba(255, 217, 138, .5); outline-offset: 3px; border-radius: 3px; }
 .daily-room .dc-gift { color: #e6e8f0; }
+
+/* Hero level next to the name on home */
+.hm-lv { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(255, 216, 115, .16); color: #ffd873; font: 800 12px/1.3 var(--font-ui); font-style: normal; vertical-align: 2px; }

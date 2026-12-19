@@ -32,11 +32,38 @@ type SfxKind =
   | 'cardFlip'
   | 'revealMythic'
   | 'victory'
-  | 'defeat';
+  | 'defeat'
+  | 'cardPlay'
+  | 'hitFire'
+  | 'hitWater'
+  | 'hitForest'
+  | 'hitLight'
+  | 'hitDark';
 
 class RetroSound {
   private ctx: AudioContext | null = null;
+  private bus: GainNode | null = null;
   public enabled = true;
+  private level = 1;
+
+  /** 0 to 1; every sound goes through one gain so this sets them all */
+  public set volume(v: number) {
+    this.level = Math.max(0, Math.min(1, v));
+    if (this.bus) this.bus.gain.value = this.level;
+  }
+
+  public get volume() {
+    return this.level;
+  }
+
+  private out(ctx: AudioContext): AudioNode {
+    if (!this.bus) {
+      this.bus = ctx.createGain();
+      this.bus.gain.value = this.level;
+      this.bus.connect(ctx.destination);
+    }
+    return this.bus;
+  }
 
   private ensure(): AudioContext | null {
     if (!this.enabled) return null;
@@ -71,7 +98,7 @@ class RetroSound {
     gain.gain.linearRampToValueAtTime(vol, t0 + 0.014);
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.out(ctx));
     osc.start(t0);
     osc.stop(t0 + duration + 0.02);
   }
@@ -94,7 +121,7 @@ class RetroSound {
     gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
     src.connect(low);
     low.connect(gain);
-    gain.connect(ctx.destination);
+    gain.connect(this.out(ctx));
     src.start(t0);
   }
 
@@ -205,6 +232,31 @@ class RetroSound {
         this.tone(ctx, 180, 0.12, 'sawtooth', 0.16, 0, 65);
         this.tone(ctx, 110, 0.1, 'square', 0.1, 0.02, 50);
         break;
+      // Each element strikes with its own voice
+      case 'hitFire':
+        this.noise(ctx, 0.22, 0.2, 3200, 300);
+        this.tone(ctx, 150, 0.14, 'sawtooth', 0.14, 0, 60);
+        break;
+      case 'hitWater':
+        this.tone(ctx, 900, 0.16, 'sine', 0.12, 0, 220);
+        this.noise(ctx, 0.18, 0.12, 1800, 500, 0.03);
+        break;
+      case 'hitForest':
+        this.tone(ctx, 120, 0.12, 'triangle', 0.2, 0, 70);
+        this.tone(ctx, 420, 0.04, 'square', 0.08, 0.01);
+        break;
+      case 'hitLight':
+        this.tone(ctx, 1320, 0.18, 'sine', 0.1, 0, 1760);
+        this.tone(ctx, 200, 0.1, 'sawtooth', 0.12, 0, 80);
+        break;
+      case 'hitDark':
+        this.tone(ctx, 130, 0.2, 'sawtooth', 0.14, 0, 55);
+        this.tone(ctx, 137, 0.2, 'sawtooth', 0.1, 0.01, 52);
+        break;
+      case 'cardPlay':
+        this.noise(ctx, 0.09, 0.08, 5200, 1400);
+        this.tone(ctx, 520, 0.05, 'triangle', 0.05, 0.02, 700);
+        break;
       case 'superHit':
         this.tone(ctx, 240, 0.16, 'sawtooth', 0.18, 0, 70);
         this.tone(ctx, 640, 0.14, 'square', 0.12, 0.03, 280);
@@ -276,3 +328,8 @@ class RetroSound {
 }
 
 export const sfx = new RetroSound();
+
+/** The hit sound for an attacker's element; neutral keeps the plain thud */
+export function hitSoundFor(el: string | undefined): SfxKind {
+  return el === 'fire' ? 'hitFire' : el === 'water' ? 'hitWater' : el === 'forest' ? 'hitForest' : el === 'light' ? 'hitLight' : el === 'dark' ? 'hitDark' : 'hit';
+}

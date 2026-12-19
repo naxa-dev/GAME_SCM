@@ -54,9 +54,16 @@ export function withoutLookalikes(deck: string[], heroSprite: string | undefined
   return deck.map(id => {
     const def = getCard(id);
     if (def.type !== 'creature' || def.motif !== heroSprite) return id;
-    const pool = COLLECTIBLE_CARDS.filter(
-      c => c.type === 'creature' && c.motif !== heroSprite && c.el === def.el && Math.min(c.tier ?? 1, 2) === Math.min(def.tier ?? 1, 2) && c.rarity !== 'UR'
-    );
+    const fits = (c: (typeof COLLECTIBLE_CARDS)[number]) =>
+      c.type === 'creature' && c.motif !== heroSprite && (c.tier ?? 1) === (def.tier ?? 1) && c.rarity !== 'UR';
+    // Same element first; then the same cost from any element; then any creature of the same level
+    const tiers = [
+      COLLECTIBLE_CARDS.filter(c => fits(c) && c.el === def.el),
+      COLLECTIBLE_CARDS.filter(c => fits(c) && c.cost === def.cost),
+      COLLECTIBLE_CARDS.filter(fits),
+      COLLECTIBLE_CARDS.filter(c => c.type === 'creature' && c.motif !== heroSprite && (c.tier ?? 1) === (def.tier ?? 1)),
+    ];
+    const pool = tiers.find(t => t.length > 0) ?? [];
     const alt = pool.length ? pool[(def.cost + id.length) % pool.length] : null;
     return alt ? withGrade(alt.id, gradeOf(id)) : id;
   });

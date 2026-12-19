@@ -199,6 +199,8 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     gems: count(parsed.gems, def.gems ?? 0),
     activeDeckIdx: Math.min(count(parsed.activeDeckIdx, 0), sanitizedDecks.length - 1),
     soundOn: parsed.soundOn !== false,
+    musicVol: typeof parsed.musicVol === 'number' && Number.isFinite(parsed.musicVol) ? Math.max(0, Math.min(1, parsed.musicVol)) : undefined,
+    sfxVol: typeof parsed.sfxVol === 'number' && Number.isFinite(parsed.sfxVol) ? Math.max(0, Math.min(1, parsed.sfxVol)) : undefined,
     pendingLoot: Array.isArray(parsed.pendingLoot) ? sanitizeDeckCards(parsed.pendingLoot) : undefined,
     freeTenPullAvailable:
       typeof parsed.freeTenPullAvailable === 'boolean' ? parsed.freeTenPullAvailable : def.freeTenPullAvailable,
@@ -247,6 +249,11 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
             total: count(parsed.dailyCandle.total, 0),
           }
         : undefined,
+    heroXp:
+      parsed.heroXp && typeof parsed.heroXp === 'object'
+        ? { kain: count(parsed.heroXp.kain, 0), sera: count(parsed.heroXp.sera, 0), nox: count(parsed.heroXp.nox, 0) }
+        : undefined,
+    tower: parsed.tower && typeof parsed.tower === 'object' ? { best: Math.min(999, count(parsed.tower.best, 0)) } : undefined,
   };
   syncMissionPeriods(merged);
   stampSaveChecksum(merged);

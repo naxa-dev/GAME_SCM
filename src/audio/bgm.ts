@@ -4,7 +4,10 @@
  */
 export type BgmTrack = 'home' | 'battle' | 'boss' | 'stag';
 
-const VOLUME = 0.38;
+const FULL = 0.38;
+/** Music level 0..1, set from settings */
+let level = 1;
+const vol = () => FULL * level;
 
 class Bgm {
   private audio: HTMLAudioElement | null = null;
@@ -36,6 +39,11 @@ class Bgm {
     else if (this.wanted) this.play(this.wanted);
   }
 
+  public set volume(v: number) {
+    level = Math.max(0, Math.min(1, v));
+    if (this.audio) this.audio.volume = vol();
+  }
+
   public play(track: BgmTrack) {
     this.wanted = track;
     if (!this.on || !this.unlocked || (this.track === track && this.audio && !this.audio.paused)) return;
@@ -44,7 +52,7 @@ class Bgm {
     a.loop = true;
     a.volume = 0;
     a.play().catch(() => {});
-    this.fade(a, VOLUME);
+    this.fade(a, vol());
     this.audio = a;
     this.track = track;
   }
@@ -58,8 +66,8 @@ class Bgm {
   public duck(ms: number) {
     const a = this.audio;
     if (!a) return;
-    a.volume = VOLUME * 0.12;
-    window.setTimeout(() => this.audio === a && this.fade(a, VOLUME), ms);
+    a.volume = vol() * 0.12;
+    window.setTimeout(() => this.audio === a && this.fade(a, vol()), ms);
   }
 
   private stop() {

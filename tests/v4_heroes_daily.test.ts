@@ -105,3 +105,53 @@ describe('v4 daily candle and rotating missions', () => {
     expect(activeMissionDefs(new Date(2026, 11, 3)).filter(m => m.category === "daily").length).toBe(3);
   });
 });
+
+describe('v4 rivals never field their own lookalike', () => {
+  it('every gate deck, after the swap, holds no creature drawn like the rival', async () => {
+    const { WORLD_REGIONS } = await import('../src/data/worldMap');
+    const { withoutLookalikes } = await import('../src/engine/setup');
+    const { getCard } = await import('../src/data/cards');
+    for (const st of WORLD_REGIONS.flatMap(r => r.stages)) {
+      if (!st.sprite || st.guardian) continue;
+      const deck = withoutLookalikes(st.deck, st.sprite);
+      for (const id of deck) expect(getCard(id).motif, `${st.id} ${id}`).not.toBe(st.sprite);
+    }
+  });
+});
+
+describe('v4 long goals: hero levels and the trial tower', () => {
+  it('hero levels rise with wins and add health and perks', async () => {
+    const { grantHeroXp, heroLevel } = await import('../src/data/heroLevel');
+    const { resolveMasterEquipBonus } = await import('../src/data/equipment');
+    const save = createDefaultSave();
+    const base = resolveMasterEquipBonus(save, 'kain');
+    expect(heroLevel(save, 'kain')).toBe(1);
+    for (let i = 0; i < 9; i++) grantHeroXp(save, 'kain', true, false);
+    expect(heroLevel(save, 'kain')).toBe(4);
+    const now = resolveMasterEquipBonus(save, 'kain');
+    expect(now.bonusHp).toBe(base.bonusHp + 3);
+    expect(now.skillPowerBonus).toBe(base.skillPowerBonus + 1);
+    expect(heroLevel(save, 'sera')).toBe(1);
+  });
+
+  it('tower floors grow stronger, every fifth is a guardian, rewards come once', async () => {
+    const { towerFloor, clearTowerFloor, nextTowerFloor } = await import('../src/data/tower');
+    expect(towerFloor(5).isGuardian).toBe(true);
+    expect(towerFloor(4).isGuardian).toBe(false);
+    expect(towerFloor(30).stage.hp).toBeGreaterThan(towerFloor(1).stage.hp);
+    const save = createDefaultSave();
+    const gems = save.gems ?? 0;
+    expect(clearTowerFloor(save, 1)?.gems).toBeGreaterThan(0);
+    expect(clearTowerFloor(save, 1)).toBeNull();
+    expect(save.gems).toBeGreaterThan(gems);
+    expect(nextTowerFloor(save)).toBe(2);
+  });
+
+  it('a seven-day candle streak gives a heroic card', () => {
+    const save = createDefaultSave();
+    let last = null as ReturnType<typeof winDailyCandle>;
+    for (let d = 1; d <= 7; d++) last = winDailyCandle(save, `2026-12-0${d}`, 'nox');
+    expect(last?.streak).toBe(7);
+    expect(last?.cardId?.endsWith('~4')).toBe(true);
+  });
+});

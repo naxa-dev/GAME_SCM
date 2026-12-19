@@ -83,7 +83,7 @@ export const GATE_CURVE = {
   hp: [22, 24, 25, 26, 28, 28, 29, 30, 30, 31, 31, 32, 32, 33, 34],
   /** Extra health and card grades for each guardian already beaten */
   tierHp: 0.5,
-  powerPerGate: 0.045,
+  powerPerGate: 0.035,
   powerPerTier: 0.08,
   bossPower: 0,
   bossHp: 0,
@@ -97,7 +97,7 @@ export function tuneGate(no: number, tier: number): GateTuning {
   return {
     hp: c.hp[no - 1] + Math.round(tier * c.tierHp) + (boss ? c.bossHp : 0),
     power: (no - 1) * c.powerPerGate + tier * c.powerPerTier + (boss ? c.bossPower : 0),
-    difficulty: step >= 12 ? 'hard' : step >= 3 ? 'normal' : 'easy',
+    difficulty: step >= 14 ? 'hard' : step >= 3 ? 'normal' : 'easy',
     manaBonus: boss && tier >= c.bossManaFromTier ? 1 : 0,
   };
 }

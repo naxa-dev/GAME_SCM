@@ -4,7 +4,7 @@ import { factionOf, type Faction } from '../art/factions';
 import { bossLook, bossScene, renderCharacterSpriteHtml, renderFaceHtml, renderFieldUnitHtml } from '../art/svgArt';
 import { SPRITE_HEIGHT } from '../art/spriteSizes';
 import { bgm } from '../audio/bgm';
-import { sfx } from '../audio/sfx';
+import { hitSoundFor, sfx } from '../audio/sfx';
 import { getCard, MASTERS, SKILLS, TRIBES } from '../data/cards';
 import { baseId, GRADE_NAMES, gradeOf } from '../data/grades';
 import { TERRAIN_DEFS } from '../data/worldMap';
@@ -622,7 +622,7 @@ export class BattleController {
     if (action.type === 'attack' && events.some(e => e.kind === 'dmg' && e.side === opp)) {
       this.chain++;
       if (this.chain >= 2) {
-        const el = this.overlay(`bt-chain ${before.cur === 1 ? 'is-foe' : ''}`, 950);
+        const el = this.overlay(`bt-chain ${before.cur === 1 ? 'is-foe' : ''}`, 700);
         el.innerHTML = `<b>${this.chain}</b>연속 공격`;
         sfx.play('chain');
       }
@@ -807,7 +807,7 @@ export class BattleController {
   private showTurnBanner(isPlayer: boolean) {
     this.chain = 0;
     sfx.play(isPlayer ? 'turnMe' : 'turnFoe');
-    const ms = this.fastMode ? 520 : 780;
+    const ms = this.fastMode ? 420 : 640;
     this.queueBanner(ms, () => {
       const el = document.createElement('div');
       el.className = `turn-banner ${isPlayer ? 'me' : 'opp'}`;
@@ -1201,7 +1201,7 @@ export class BattleController {
         this.playBodyAnim(opp, action.to, 'anim-hit');
         this.landHits(events, opp, action.to);
         playFactionHit(this.vfx, faction, toPos, heavy, dx < 0 ? -1 : 1, this.fastMode);
-        sfx.play('hit');
+        sfx.play(hitSoundFor(atkEl));
         if (faction === 'fallen') void this.vfx.spawnDetailedProjectile(toPos.x, toPos.y, fromPos.x, fromPos.y, 'drainOrb', 'dark', this.fastMode);
         if (faction === 'abyss') this.getCellEl(opp, action.to)?.querySelector('.sd-body')?.classList.add('washed');
         this.triggerShake(heavy ? 'heavy' : 'md');
@@ -1634,7 +1634,7 @@ export class BattleController {
           const trapMsg = ev.text.includes('발동') ? ev.text : `함정 발동! ${ev.text}`;
           this.message = trapMsg;
           this.pushLog(`함정: ${ev.text}`);
-          this.showCutin(trapMsg, 'trap', 1100);
+          // The flipped trap card already names it: one line at the top is enough, no second banner over the card
           this.render();
           await this.delay(420);
           break;
@@ -2298,7 +2298,8 @@ export class BattleController {
             predHtml = `<span class="oh-pred is-lethal">${pxIcon('skull', 16)}-${pred.dmg}${counterTxt}</span>`;
           } else {
             const superTag = pred.superEff ? '약점 ' : '';
-            predHtml = `<span class="oh-pred ${pred.superEff ? 'is-weak' : ''}">${pred.shield ? '막힘' : `${superTag}-${pred.dmg}`}${counterTxt}</span>`;
+            const whyTxt = pred.why && !pred.shield ? `<small class="oh-why">${pred.why}</small>` : '';
+            predHtml = `<span class="oh-pred ${pred.superEff ? 'is-weak' : ''}">${pred.shield ? '막힘' : `${superTag}-${pred.dmg}`}${whyTxt}${counterTxt}</span>`;
           }
         } else if (side === 0 && !isOccupied(this.state.p[0], slot) && !this.state.p[0].moveUsed) {
           const valid = getValidMoves(this.state, 0);
@@ -2569,6 +2570,7 @@ export class BattleController {
     if (left <= 6) return `상대 체력이 ${left} 남았어요. 조금만 더 하면 이겨요!`;
     if (this.playerAllyDeaths >= 5) return '내 생물이 많이 쓰러졌어요. 튼튼한 생물을 앞줄에 세워 보세요';
     if (!this.playerHighTierSummoned) return '작은 생물을 바치고 큰 생물을 불러 보세요';
+    if (!this.state.p[0].ultUsed) return `체력이 절반 아래로 내려가면 결전 기술 '${MASTERS[this.state.p[0].masterId].ultName}'로 뒤집을 수 있어요`;
     if (!this.playerMasterSkillUsed) return `소울이 남으면 주인공 기술 '${MASTERS[this.state.p[0].masterId].skillName}'도 써 보세요`;
     return '덱 화면의 자동 완성으로 더 강한 카드를 넣어 보세요';
   }
@@ -2732,7 +2734,7 @@ export class BattleController {
       <div class="bt-foe ${foeCrisis ? 'is-low' : ''} ${view.chance ? 'is-prey' : ''}">
         ${renderFaceHtml(m1.motif, m1.el, this.guardian ? 'stag' : this.cfg.enemySprite ?? m1.motif.replace('master_', ''))}
         <div>
-          <p class="bt-name">${P1.name}</p>
+          <p class="bt-name" title="${P1.name}">${P1.name.length > 9 && this.layoutMode === 'portrait' ? P1.name.split(' ').slice(-2).join(' ') : P1.name}</p>
           <p class="hud-bar"><b>${p1Hp}</b></p>
           <i class="bt-hp" style="--v:${p1HpPct}%"></i>
           <p class="bt-more"><span title="소울">${pxIcon('mana', 12)} ${P1.mana}</span><span title="손에 든 카드">${pxIcon('card', 12)} ${P1.hand.length}</span>${P1.traps.length ? `<span title="함정">${pxIcon('lock', 12)} ${P1.traps.length}</span>` : ''}</p>

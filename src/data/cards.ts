@@ -75,7 +75,7 @@ export const MASTERS: Record<MasterDef['id'], MasterDef> = {
     atk: 1,
     skillName: '성광의 축복',
     skillCost: 2,
-    skillDesc: '내 생물에게 체력 +2와 보호막. 세라 바로 옆이나 앞뒤의 생물이면 세라도 2 회복. 세라를 고르면 3 회복하고 곁의 생물 모두에게 보호막.',
+    skillDesc: '내 생물에게 공격 +1, 체력 +2와 보호막. 세라 바로 옆이나 앞뒤의 생물이면 세라도 2 회복. 세라를 고르면 3 회복하고 곁의 생물 모두에게 보호막.',
     ultName: '성역의 기도',
     ultDesc: '세라가 6 회복하고, 내 생물 모두가 보호막과 체력 +1을 받아요.',
     motif: 'master_sera',
