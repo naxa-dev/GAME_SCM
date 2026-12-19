@@ -734,7 +734,10 @@ export class AppShell {
           if (won) {
             this.save.wins++;
             recordMissionStat(this.save, 'wins', 1);
-          } else if (!draw) this.save.losses++;
+          } else if (!draw) {
+            this.save.losses++;
+            this.save.gold += 25;
+          }
           const got = won ? clearTowerFloor(this.save, opts.tower.floor) : null;
           if (got?.cardId) grantCardsToSave(this.save, [got.cardId]);
           persistSave(this.save);
@@ -1800,7 +1803,7 @@ export class AppShell {
     const name = hero.name.split(' ').pop() ?? '';
     const won = this.save.dailyCandle?.lastWonDay === today;
     const streak = liveStreak(this.save, today);
-    const pips = Array.from({ length: 7 }, (_, i) => `<i class="${i < streak % 7 || (streak > 0 && streak % 7 === 0) ? 'on' : ''} ${(i + 1) % 3 === 0 ? 'is-gift' : ''}"></i>`).join('');
+    const pips = Array.from({ length: 7 }, (_, i) => `<i class="${i < streak % 7 || (streak > 0 && streak % 7 === 0) ? 'on' : ''} ${(i + 1) % 3 === 0 || i === 6 ? 'is-gift' : ''}"></i>`).join('');
     const rival = dc.stage.name;
     return `
       <div class="modal-backdrop hero-pick card-room daily-room el-${hero.el}" role="dialog" aria-modal="true" aria-label="오늘의 촛불">
@@ -1857,11 +1860,11 @@ export class AppShell {
       .filter(Boolean)
       .join(', ');
     return `
-      <div class="modal-backdrop hero-pick card-room daily-room tower-room el-${tf.stage.el}" role="dialog" aria-modal="true" aria-label="시련의 탑">
+      <div class="modal-backdrop hero-pick card-room brief-room tower-room el-${tf.stage.el} ${(SPRITE_HEIGHT[tf.stage.sprite ?? ''] ?? 54) > 70 ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="시련의 탑">
         <div class="hp-scene" style="--tall:url('/assets/scenes/${tf.stage.el}_tall.png');--wide:url('/assets/scenes/${tf.stage.el}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top"><button class="hp-link" data-act="closeTower">닫기</button><span class="dc-streak-n">최고 ${best}층</span></div>
         <div class="hp-figure">
-          <i class="hp-light"></i>
+          <i class="hp-light"></i><i class="hp-shadow"></i>
           <img class="px-sprite" src="./assets/sprites/${tf.stage.sprite}.png" alt="" draggable="false" style="--nh:${SPRITE_HEIGHT[tf.stage.sprite ?? ''] ?? 54};--sp-flip:-1" />
         </div>
         <div class="hp-copy">
@@ -2452,9 +2455,9 @@ export class AppShell {
         </div>
         <div class="hp-dock">
           <div class="ru-dots" role="group" aria-label="쪽">${pages.map((x, i) => `<button class="${i === at ? 'on' : ''}" data-rule-page="${i}" aria-label="${x.title}" aria-pressed="${i === at}"></button>`).join('')}</div>
-          <div class="hm-go">
-            ${last ? '<button class="hp-go" data-nav="stages">싸우러 가기</button>' : `<button class="hp-go" data-rule-page="${at + 1}">다음</button>`}
+          <div class="hm-go is-pager">
             <button class="hm-duel" ${at ? `data-rule-page="${at - 1}"` : 'disabled'}>이전</button>
+            ${last ? '<button class="hp-go" data-nav="stages">싸우러 가기</button>' : `<button class="hp-go" data-rule-page="${at + 1}">다음</button>`}
           </div>
         </div>
       </div>

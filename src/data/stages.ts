@@ -17,7 +17,7 @@ export const STARTER_DECK: string[] = [
   // Lv.3 에이스 (1장: UR 염제 바하무트)
   'f_dragon',
   // 마법 / 함정 / 랜드 (6장)
-  'f_fireball', 'f_fireball', 'f_phoenix',
+  'f_fireball', 'f_fireball', 'f_fireball',
   'f_trap_mine', 'l_trap_mirror',
   'f_land',
 ];

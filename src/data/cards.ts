@@ -85,7 +85,7 @@ export const MASTERS: Record<MasterDef['id'], MasterDef> = {
     name: '심연의 소환사 녹스',
     title: '제물의 지배자',
     el: 'dark',
-    hp: 28,
+    hp: 30,
     atk: 2,
     skillName: '영혼 소집',
     skillCost: 1,

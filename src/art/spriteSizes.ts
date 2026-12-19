@@ -24,6 +24,7 @@ export const SPRITE_HEIGHT: Record<string, number> = {
   leviathan: 114,
   mage: 54,
   mercenary: 50,
+  sellsword: 50,
   morgan: 56,
   mushroom: 46,
   nox: 54,

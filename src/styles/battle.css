@@ -1457,3 +1457,18 @@
   .mode-desktop .bt-sys > span:last-child { flex-direction: column; align-items: flex-start; }
   .mode-desktop .bt-sys button { min-height: 34px; }
 }
+
+/* Whose is whose: a cool ring under my creatures, a warm one under the rival's */
+.me-cell .sd-unit:not(.is-master) .sd-shadow { box-shadow: 0 0 0 calc(1.6 * var(--u)) rgba(110, 200, 255, .7); }
+.opp-cell .sd-unit:not(.is-master) .sd-shadow { box-shadow: 0 0 0 calc(1.6 * var(--u)) rgba(255, 110, 90, .75); }
+/* Creatures standing in front of a giant rival let it show through */
+.iso-cell.before-giant .sd-body { opacity: .78; }
+.iso-cell.before-giant.tgt-hit .sd-body, .iso-cell.before-giant:hover .sd-body { opacity: 1; }
+/* Upright, the chain count sits beside my side of the board, away from where damage numbers rise */
+.mode-portrait .bt-chain, .mode-portrait .bt-chain.is-foe { top: auto; bottom: 26%; left: 4%; right: auto; transform: rotate(-4deg); }
+.mode-portrait .bt-chain b { font-size: 48px; }
+.mode-portrait .bt-alert.is-warn { padding: 4px 10px; font-size: 12.5px; background: rgba(90, 15, 15, .82); }
+
+/* Rewards are shown face up: the choice is which card helps the deck, not a blind guess */
+.bt-loot.is-faceup button, .bt-loot.is-faceup .bt-flip, .bt-loot.is-faceup small { animation: none !important; }
+.bt-loot.is-faceup .bt-flip { aspect-ratio: auto; }

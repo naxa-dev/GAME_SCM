@@ -11,7 +11,8 @@ const CHARACTER_FILES: Partial<Record<ArtMotif, string>> = {
   sprout: 'sprout', mushroom: 'mushroom', archer: 'archer', golem: 'golem', beast: 'beast', treant: 'treant',
   wisp: 'wisp', cleric: 'cleric', griffin: 'griffin', paladin: 'paladin', valkyrie: 'valkyrie', seraph: 'seraph',
   bat: 'bat', skeleton: 'skeleton', assassin: 'assassin', vampire: 'vampire', reaper: 'reaper', demon: 'demon',
-  mercenary: 'mercenary', captain: 'captain', token: 'token',
+  // The sellsword card wears red, so it never looks like Luke, the first rival, who keeps the grey cloak
+  mercenary: 'sellsword', captain: 'captain', token: 'token',
 };
 
 /** The five UR creatures: giant sprites, own backdrop, entrance and attack. */

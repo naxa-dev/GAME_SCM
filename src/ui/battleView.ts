@@ -2261,10 +2261,14 @@ export class BattleController {
     const unit = this.arriving.has(this.arrivalKey(side, slot)) ? null : P.board[slot];
     const isMaster = slot === P.masterSlot;
     const { x, y } = this.isoPos(side, slot);
-    const zIndex = Math.round(y);
+    // The rival hero stands out over the creatures in front of it; a giant boss instead sees through them
+    const foeMaster = side === 1 && slot === P.masterSlot;
+    const giantFoe = this.guardian !== null || Boolean(this.cfg.enemySprite && ['dragon', 'leviathan', 'treant', 'seraph', 'demon'].includes(this.cfg.enemySprite));
+    const zIndex = Math.round(y) + (foeMaster && !giantFoe ? 40 : 0);
 
     const classes = ['iso-cell', side === 1 ? 'opp-cell' : 'me-cell'];
     if (this.denyCell === `${side}:${slot}`) classes.push('deny');
+    if (side === 1 && slot < 3 && giantFoe && Math.abs((slot % 3) - (P.masterSlot % 3)) <= 1) classes.push('before-giant');
     if (unit || isMaster) classes.push('occupied');
 
     let diamondCls = 'iso-diamond';
@@ -2469,7 +2473,7 @@ export class BattleController {
           <div class="scm-overhead ${predHtml ? 'aimed' : ''}">
             ${predHtml}
             ${isReadyUnit && this.sel.kind === 'none' ? `<span class="oh-go">${pxIcon('sword', 16)}</span>` : ''}
-            ${bossScene(def.motif) ? `<span class="oh-name">${def.name.split(' ').pop()}</span>` : ''}
+            ${bossScene(def.motif) && side === 0 ? `<span class="oh-name">${def.name.split(' ').pop()}</span>` : ''}
             <span class="oh-atk ${effAtk > def.atk! ? 'boost' : ''}">${pxIcon('sword', 11)}${effAtk}</span>
             <span class="oh-hp ${unit.hp < unit.maxHp ? 'hurt' : ''}">${pxIcon('heart', 11)}${this.shownHp(side, slot, unit.hp)}</span>
             ${fxIcons.length ? `<span class="oh-fx">${fxIcons.slice(0, 2).join('')}</span>` : ''}
@@ -2620,12 +2624,12 @@ export class BattleController {
     const picked = this.pickedRewardCardId;
     const loot =
       won && rs?.rewardChoices && rs.rewardChoices.length > 0
-        ? `<p class="bt-pick">${picked ? `${josa(getCard(picked).name, '을', '를')} 가졌어요` : rs.pityTriggered ? '희귀 등급 이상이 꼭 있어요! 한 장 뒤집어 보세요' : '어떤 카드일까요? 한 장 뒤집어 보세요'}</p>
-          <div class="bt-loot ${picked ? 'is-open' : ''} ${this.lootTurned ? 'is-still' : ''}">
+        ? `<p class="bt-pick">${picked ? `${josa(getCard(picked).name, '을', '를')} 가졌어요` : rs.pityTriggered ? '희귀 등급 이상이 꼭 있어요! 덱에 넣을 한 장을 골라요' : '덱에 넣을 카드 한 장을 골라요'}</p>
+          <div class="bt-loot is-faceup ${picked ? 'is-open' : ''} ${this.lootTurned ? 'is-still' : ''}">
             ${rs.rewardChoices
               .map(
                 (cid, idx) =>
-                  `<button class="${picked ? `g${gradeOf(cid)}` : ''} ${this.pickedLootIdx === idx ? 'is-picked' : picked ? 'is-out' : ''}" data-pick-loot="${cid}" data-loot-idx="${idx}" ${picked ? 'disabled' : ''} aria-label="${picked ? `${getCard(cid).name}, ${GRADE_NAMES[gradeOf(cid)]}` : `뒤집힌 카드 ${idx + 1}`}"><span class="bt-flip">${picked ? renderCardFace(getCard(cid)) : ''}<img src="./assets/cards/back.png" alt="" draggable="false" /></span><small>${picked ? GRADE_NAMES[gradeOf(cid)] : '?'}</small></button>`
+                  `<button class="g${gradeOf(cid)} ${this.pickedLootIdx === idx ? 'is-picked' : picked ? 'is-out' : ''}" data-pick-loot="${cid}" data-loot-idx="${idx}" ${picked ? 'disabled' : ''} aria-label="${getCard(cid).name}, ${GRADE_NAMES[gradeOf(cid)]}"><span class="bt-flip">${renderCardFace(getCard(cid))}</span><small>${GRADE_NAMES[gradeOf(cid)]}</small></button>`
               )
               .join('')}
           </div>`
@@ -2637,7 +2641,7 @@ export class BattleController {
       <div class="modal-backdrop hero-pick card-room bt-result ${won ? 'won' : draw ? 'draw' : 'lost'} ${loot ? 'has-loot' : ''} el-${m.el} ${!won && !draw && (SPRITE_HEIGHT[foeFile] ?? 54) > 70 ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="${title}">
         <div class="hp-scene" style="--tall:url('/assets/scenes/${scene}_tall.png');--wide:url('/assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
-          ${canNext || onward ? '<button class="hp-link" data-act="rematch">다시 싸우기</button>' : '<span></span>'}
+          <span></span>
           ${this.cfg.onGoShop ? '<button class="hp-link" data-act="goShop">소환하러 가기</button>' : ''}
         </div>
         <div class="hp-figure">
@@ -2657,6 +2661,7 @@ export class BattleController {
           ${loot}
           <div class="hm-go">
             ${canNext ? '<button class="hp-go" data-act="nextStage">다음 관문</button>' : onward ? `<button class="hp-go" data-act="exit">${onward}</button>` : `<button class="hp-go" data-act="rematch">다시 싸우기${rs?.courage ? ` <span>체력 +${rs.courage}</span>` : ''}</button>`}
+            ${canNext || onward ? '<button class="hm-duel" data-act="rematch">다시 싸우기</button>' : ''}
             ${onward ? '' : '<button class="hm-duel" data-act="exit">나가기</button>'}
           </div>
         </div>

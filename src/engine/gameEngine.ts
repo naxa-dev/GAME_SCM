@@ -370,6 +370,10 @@ export function predictAttack(
       if (A && A.shield) counter = 0;
       else if (isMasterAtk && (P.equipWardLeft ?? 0) > 0) counter = Math.max(0, counter - P.equipWardLeft!);
     }
+    if (isMasterAtk && OP.masterAtk > 0) {
+      counter += Math.max(0, OP.masterAtk - Math.max(0, (P.equipWardLeft ?? 0) - (OP.equip?.thornsReflect ?? 0)));
+      notes.push('주인공 반격');
+    }
     return { dmg, counter, superEff: false, shield: absorbedAll, why: notes.join(', ') || undefined };
   }
 
@@ -1660,6 +1664,10 @@ function doAttack(st: GameState, side: 0 | 1, from: number, to: number, ev: Game
     }
     if (!ranged && (OP.equip?.thornsReflect ?? 0) > 0) {
       dealDamage(st, side, from, OP.equip!.thornsReflect, ev, { isSpellOrPierce: true });
+    }
+    // Heroes who cross blades both bleed: the rival hero answers a hero's blow in kind
+    if (isMaster && OP.hp > 0 && OP.masterAtk > 0) {
+      dealDamage(st, side, from, OP.masterAtk, ev, { isCombat: true });
     }
     resolveDeaths(st, ev);
     return;

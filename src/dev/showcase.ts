@@ -75,7 +75,7 @@ export async function openStage(root: HTMLElement, stageId: string, hero: string
     isBossStage: st.nodeKind === 'boss' || Boolean(st.guardian),
     guardian: st.guardian,
     enemySprite: st.sprite,
-    onFinish: () => ({ rewardGold: 0, firstClearBonus: 0 }),
+    onFinish: r => ({ rewardGold: 0, firstClearBonus: 0, rewardChoices: r.won ? [...new Set(st.deck)].slice(0, 3) : undefined }),
     onExit: () => location.assign('/'),
   });
   (window as unknown as { __battle: unknown }).__battle = battle;
