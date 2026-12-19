@@ -150,6 +150,9 @@ export interface MasterDef {
   skillName: string;
   skillCost: number;
   skillDesc: string;
+  /** Once-a-battle move, opened after losing half of the hero's health */
+  ultName: string;
+  ultDesc: string;
   motif: ArtMotif;
 }
 
@@ -234,6 +237,8 @@ export interface PlayerState {
   manaBonus: number;
   moveUsed: boolean;
   skillUsed: boolean;
+  /** The once-a-battle move has been spent */
+  ultUsed?: boolean;
   redrawUsed: boolean;
   landShieldUsed: boolean;
   handSize: number;
@@ -257,10 +262,18 @@ export interface GameState {
   terrain?: TerrainId;
   isBossStage?: boolean;
   bossPhase2Triggered?: boolean;
+  /** The boss's warned blow: lands at the start of its next turn */
+  bossIntent?: { kind: BossMove; slots: number[]; text: string } | null;
+  /** Health the boss may still win back this turn */
+  bossHealLeft?: number;
+  /** Boss turns taken, for the rhythm of its warned blows */
+  bossTurns?: number;
   terrainWaterUsed?: [boolean, boolean];
   terrainDarkTicks?: number;
   landDeathTicks?: number;
 }
+
+export type BossMove = 'charge' | 'roots' | 'breath' | 'tide' | 'judgement' | 'harvest';
 
 export type Action =
   | { type: 'playCreature'; handIdx: number; slot: number; sacrifices?: number[] }
@@ -271,6 +284,8 @@ export type Action =
   | { type: 'move'; from: number; to: number }   // swap any two slots on own board (including masterSlot!)
   | { type: 'redraw'; handIdx: number }          // once per turn: cycle 1 hand card to bottom of deck & draw 1
   | { type: 'masterSkill'; target?: { side: 0 | 1; slot: number } | null }
+  /** Once a battle, after the hero has lost half their health */
+  | { type: 'masterUltimate'; target?: { side: 0 | 1; slot: number } | null }
   | { type: 'endTurn' };
 
 export type GameEvent =
@@ -298,6 +313,11 @@ export type GameEvent =
   | { kind: 'deckOut'; side: 0 | 1; amount: number }
   | { kind: 'terrainFx'; terrain: TerrainId; text: string }
   | { kind: 'bossPhase2'; bossName: string; text: string }
+  | { kind: 'masterUltimate'; side: 0 | 1; masterId: MasterDef['id']; target?: { side: 0 | 1; slot: number } | null }
+  /** A boss shows where its next big blow will land (slots on the player's side) */
+  | { kind: 'bossIntent'; name: string; text: string; slots: number[] }
+  /** The warned blow lands */
+  | { kind: 'bossStrike'; name: string; text: string; slots: number[] }
   | { kind: 'win'; winner: -1 | 0 | 1 };
 
 export type TerrainId = 'border' | 'forest' | 'fire' | 'water' | 'light' | 'dark' | 'constellation';
@@ -317,6 +337,11 @@ export interface BattleTelemetry {
   playerAllyDeaths: number;
   playerMasterSkillUsed: boolean;
   playerHighTierSummoned: boolean;
+  /** Counted for daily missions */
+  playerSkillUses?: number;
+  playerUltUsed?: boolean;
+  playerSacSummons?: number;
+  playerMaster?: 'kain' | 'sera' | 'nox';
 }
 
 export interface StageDef {
@@ -403,4 +428,10 @@ export interface SaveData {
   pendingVn?: string;
   /** Day of the last free duel that paid a card */
   duelCardDay?: string;
+  /** Today's Candle: the daily fight's streak */
+  dailyCandle?: { lastWonDay: string; streak: number; best: number; total: number };
+  /** Title chosen to show under the hero's name on the home screen */
+  title?: string;
+  /** Titles earned from region star chests */
+  titles?: string[];
 }

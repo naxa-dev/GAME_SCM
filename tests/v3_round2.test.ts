@@ -122,6 +122,7 @@ describe('v3.0 Round 2 — Round-Aligned Overheat/Judgment, Overheat Death Guard
     state.p[1].hand = [];
     state.p[1].board = [null, null, null, null, null, null];
     state.p[1].skillUsed = false;
+    state.p[1].ultUsed = true; // the once-a-battle move is checked on its own; here only the skill is weighed
     state.p[1].masterAtkLeft = 0; // force choosing between masterSkill vs endTurn/move
     state.p[0].board = [null, null, null, null, null, null];
 

@@ -1,6 +1,7 @@
 import { elementMultiplier, getCard, MASTERS } from '../data/cards';
 import type {
   Action,
+  BossMove,
   CreatureInstance,
   ElementType,
   GameEvent,
@@ -15,6 +16,9 @@ import type {
 
 export const RULES = {
   handSize: 5,
+  /** Cards drawn at the start of each turn after the first */
+  drawPerTurn: 2,
+  maxHand: 7,
   maxMana: 10,
   maxTraps: 2,
   maxTurns: 35,
@@ -545,6 +549,33 @@ export function getMasterSkillTargets(st: GameState, side: 0 | 1): ({ side: 0 | 
   return out;
 }
 
+/** The once-a-battle move opens when the hero is at half health or less */
+export function isUltimateReady(P: PlayerState): boolean {
+  return !P.ultUsed && P.hp > 0 && P.hp * 2 <= P.maxHp;
+}
+
+export function getUltimateTargets(st: GameState, side: 0 | 1): ({ side: 0 | 1; slot: number } | null)[] {
+  const P = st.p[side];
+  // Bosses grow angry at half health instead (phase 2), so they have no once-a-battle move of their own
+  if (st.winner !== null || !isUltimateReady(P) || (side === 1 && st.isBossStage)) return [];
+  const opp: 0 | 1 = side === 0 ? 1 : 0;
+  const OP = st.p[opp];
+  if (P.masterId === 'kain') {
+    // One target per column: the strike hits front and back of it
+    const out: { side: 0 | 1; slot: number }[] = [];
+    for (let col = 0; col < 3; col++) {
+      if (isOccupied(OP, col)) out.push({ side: opp, slot: col });
+      else if (isOccupied(OP, col + 3)) out.push({ side: opp, slot: col + 3 });
+    }
+    return out;
+  }
+  if (P.masterId === 'nox') {
+    for (let s = 0; s < 6; s++) if (!isOccupied(P, s)) return [{ side, slot: P.masterSlot }];
+    return [];
+  }
+  return [{ side, slot: P.masterSlot }];
+}
+
 export function getValidMoves(st: GameState, side: 0 | 1): { from: number; to: number }[] {
   const P = st.p[side];
   if (P.moveUsed || st.winner !== null) return [];
@@ -607,6 +638,10 @@ export function legalActions(st: GameState, includeMoves = true): Action[] {
   // Master Skill
   for (const target of getMasterSkillTargets(st, side)) {
     actions.push({ type: 'masterSkill', target });
+  }
+
+  for (const target of getUltimateTargets(st, side)) {
+    actions.push({ type: 'masterUltimate', target });
   }
 
   // Position Swaps
@@ -695,8 +730,8 @@ function dealDamage(
 function triggerBossPhase2(st: GameState, ev: GameEvent[] | null) {
   st.bossPhase2Triggered = true;
   const B = st.p[1];
+  // Angry bosses warn every turn now; the anger itself stays small
   B.masterAtk += 1;
-  B.equipWardLeft = (B.equipWardLeft ?? 0) + 2;
 
   const guardsByTerrain: Record<TerrainId, [string, string]> = {
     border: ['n_merc', 'n_merc'],
@@ -712,12 +747,12 @@ function triggerBossPhase2(st: GameState, ev: GameEvent[] | null) {
   pushEv(ev, {
     kind: 'bossPhase2',
     bossName: B.name,
-    text: '공격력 +1, 보호막 +2, 호위가 나왔어요',
+    text: '공격력 +1, 호위가 나왔어요. 이제 매 차례 예고 공격을 해요',
   });
 
   let spawned = 0;
   for (const s of [0, 1, 2, 3, 5, 4]) {
-    if (spawned >= 2) break;
+    if (spawned >= 1) break;
     if (s === B.masterSlot || B.board[s] !== null) continue;
     const gid = guardIds[spawned];
     const cr = createCreature(st, gid, 1);
@@ -734,7 +769,12 @@ function healSlot(st: GameState, side: 0 | 1, slot: number, amount: number, ev: 
   if (slot === P.masterSlot) {
     if (P.hp <= 0) return;
     const effAmt = st.terrain === 'light' ? amount + 1 : amount;
-    const gain = Math.min(effAmt, P.maxHp - P.hp);
+    let gain = Math.min(effAmt, P.maxHp - P.hp);
+    // A boss can only drink so much back in one turn, so a lead is never washed away
+    if (side === 1 && st.isBossStage) {
+      gain = Math.min(gain, Math.max(0, st.bossHealLeft ?? BOSS_HEAL_CAP));
+      st.bossHealLeft = (st.bossHealLeft ?? BOSS_HEAL_CAP) - gain;
+    }
     if (gain > 0) {
       P.hp += gain;
       pushEv(ev, { kind: 'heal', side, slot, amount: gain });
@@ -884,7 +924,7 @@ function drawCards(st: GameState, side: 0 | 1, ev: GameEvent[] | null, exactCoun
   const P = st.p[side];
   let drawn = 0;
   const targetCount = exactCount ?? Math.max(0, P.handSize - P.hand.length);
-  while (drawn < targetCount && P.hand.length < 7) {
+  while (drawn < targetCount && P.hand.length < RULES.maxHand) {
     if (P.deck.length === 0) {
       // v3.0 Rule: Empty deck does NOT reshuffle grave! Attempted draw triggers Soul Exhaustion (-1 Master HP).
       if (st.turnNo >= 1) {
@@ -926,6 +966,7 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
   }
   st.terrainDarkTicks = 0;
   st.landDeathTicks = 0;
+  st.bossHealLeft = BOSS_HEAL_CAP;
   P.moveUsed = false;
   P.skillUsed = false;
   P.redrawUsed = false;
@@ -1013,9 +1054,11 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
   }
 
   resolveDeaths(st, ev);
-  if (st.winner === null) {
-    drawCards(st, side, ev);
-  }
+  if (st.winner !== null) return;
+  // The opening hand covers the first turn; after that two cards a turn, so keeping cards is a real choice
+  if (P.turns > 1) drawCards(st, side, ev, RULES.drawPerTurn);
+
+  if (side === 1 && st.isBossStage) bossTurnStart(st, ev);
 }
 
 function endTurn(st: GameState, ev: GameEvent[] | null) {
@@ -1059,6 +1102,8 @@ function endTurn(st: GameState, ev: GameEvent[] | null) {
   for (let s = 0; s < 6; s++) {
     if (P.board[s]) P.board[s]!.stunned = false;
   }
+
+  if (side === 1 && st.isBossStage) bossTurnEnd(st, ev);
 
   // End of Round 35 (after both players have taken 35 turns = 70 half-turns): judge by remaining HP%
   if (st.turnNo >= RULES.maxTurns * 2) {
@@ -1126,8 +1171,10 @@ function doPlayCreature(
   P.hand.splice(handIdx, 1);
 
   // Process sacrifices
+  let souls = 0;
   for (const sacSlot of sacrifices) {
     const sac = P.board[sacSlot];
+    if (sac?.cardId === 'tok_soul') souls++;
     if (sac) {
       P.board[sacSlot] = null;
       if (!getCard(sac.cardId).tokenOnly && !sac.ephemeral) P.grave.push(sac.cardId);
@@ -1137,6 +1184,12 @@ function doPlayCreature(
   const cr = createCreature(st, cardId, side);
   if (hasSkill(cr, 'swift')) cr.sick = false;
   cr.atkLeft = hasSkill(cr, 'double') ? 2 : 1;
+  // Nox's souls live on inside what they were given for
+  if (souls > 0) {
+    cr.atk += souls;
+    cr.hp += souls;
+    cr.maxHp += souls;
+  }
 
   // Forest land on-summon shield (skip if creature already has shield)
   if (!cr.shield && st.land && st.land.owner === side && !P.landShieldUsed) {
@@ -1165,6 +1218,7 @@ function doPlayCreature(
 
   P.board[slot] = cr;
   pushEv(ev, { kind: 'summon', side, slot, cardId, sacrificed: sacrifices.slice() });
+  if (souls > 0) pushEv(ev, { kind: 'buff', side, slot, text: `영혼 +${souls}` });
 
   // Tribe on-summon synergies!
   if (cr.tribe === 'beast' && hasTribeSynergy(st, side, 'beast')) {
@@ -1689,13 +1743,29 @@ function doMasterSkill(
 
   if (P.masterId === 'kain' && target) {
     const opp: 0 | 1 = side === 0 ? 1 : 0;
-    const dstEl = target.slot === st.p[opp].masterSlot ? 'neutral' : (st.p[opp].board[target.slot]?.el ?? 'neutral');
-    const d = elemDmg(2 + pwrBonus, 'fire', dstEl);
+    const OP = st.p[opp];
+    const isHero = target.slot === OP.masterSlot;
+    const victim = isHero ? null : OP.board[target.slot];
+    const dstEl = isHero ? 'neutral' : (victim?.el ?? 'neutral');
+    // Standing in the front row is a risk, and the blade pays it back
+    const base = (P.masterSlot < 3 ? 3 : 2) + pwrBonus;
+    const d = elemDmg(base, 'fire', dstEl);
     dealDamage(st, opp, target.slot, d.dmg, ev, { superEff: d.superEff, isSpellOrPierce: true });
     resolveDeaths(st, ev);
+    if (victim && OP.board[target.slot] !== victim && st.winner === null) {
+      P.masterAtkLeft += 1;
+      pushEv(ev, { kind: 'buff', side, slot: P.masterSlot, text: '한 번 더 공격' });
+    }
   } else if (P.masterId === 'sera' && target) {
     if (target.slot === P.masterSlot) {
       healSlot(st, side, P.masterSlot, 3 + pwrBonus, ev);
+      for (const n of neighbors(P.masterSlot)) {
+        const c = P.board[n];
+        if (c && !c.shield) {
+          c.shield = true;
+          pushEv(ev, { kind: 'buff', side, slot: n, text: '보호막' });
+        }
+      }
     } else if (P.board[target.slot]) {
       const c = P.board[target.slot]!;
       const boost = 2 + pwrBonus;
@@ -1703,6 +1773,7 @@ function doMasterSkill(
       c.maxHp += boost;
       c.shield = true;
       pushEv(ev, { kind: 'buff', side, slot: target.slot, text: `체력 +${boost}, 보호막` });
+      if (neighbors(P.masterSlot).includes(target.slot)) healSlot(st, side, P.masterSlot, 2, ev);
     }
   } else if (P.masterId === 'nox' && target) {
     if (!isOccupied(P, target.slot)) {
@@ -1716,6 +1787,171 @@ function doMasterSkill(
       pushEv(ev, { kind: 'summon', side, slot: target.slot, cardId: 'tok_soul', sacrificed: [] });
     }
   }
+}
+
+function doMasterUltimate(
+  st: GameState,
+  side: 0 | 1,
+  target: { side: 0 | 1; slot: number } | null | undefined,
+  ev: GameEvent[] | null
+) {
+  const P = st.p[side];
+  if (!isUltimateReady(P)) return;
+  P.ultUsed = true;
+  const opp: 0 | 1 = side === 0 ? 1 : 0;
+  const OP = st.p[opp];
+  pushEv(ev, { kind: 'masterUltimate', side, masterId: P.masterId, target });
+
+  if (P.masterId === 'kain') {
+    if (!target) return;
+    const col = target.slot % 3;
+    for (const s of [col, col + 3]) {
+      if (!isOccupied(OP, s)) continue;
+      const dstEl = s === OP.masterSlot ? 'neutral' : (OP.board[s]?.el ?? 'neutral');
+      const d = elemDmg(4, 'fire', dstEl);
+      dealDamage(st, opp, s, d.dmg, ev, { superEff: d.superEff, isSpellOrPierce: true });
+    }
+    resolveDeaths(st, ev);
+  } else if (P.masterId === 'sera') {
+    healSlot(st, side, P.masterSlot, 6, ev);
+    for (let s = 0; s < 6; s++) {
+      const c = P.board[s];
+      if (!c) continue;
+      c.shield = true;
+      c.hp += 1;
+      c.maxHp += 1;
+      pushEv(ev, { kind: 'buff', side, slot: s, text: '성역의 빛' });
+    }
+  } else {
+    let called = 0;
+    for (const s of [0, 1, 2, 3, 4, 5]) {
+      if (called >= 3) break;
+      if (isOccupied(P, s)) continue;
+      P.board[s] = createCreature(st, 'tok_soul', side);
+      pushEv(ev, { kind: 'summon', side, slot: s, cardId: 'tok_soul', sacrificed: [] });
+      called++;
+    }
+    if (called > 0) {
+      dealDamage(st, opp, OP.masterSlot, called, ev, { isSpellOrPierce: true });
+      resolveDeaths(st, ev);
+    }
+  }
+}
+
+// ---------------- Boss warned blows ----------------
+const BOSS_HEAL_CAP = 4;
+
+const BOSS_MOVES: Partial<Record<TerrainId, BossMove[]>> = {
+  border: ['charge'],
+  forest: ['roots'],
+  fire: ['breath'],
+  water: ['tide'],
+  light: ['judgement'],
+  dark: ['harvest'],
+  // The Stag King borrows each guardian's strength in turn
+  constellation: ['breath', 'roots', 'judgement', 'tide', 'harvest'],
+};
+
+export const BOSS_MOVE_TEXT: Record<BossMove, { name: string; warn: string; hit: string }> = {
+  charge: { name: '돌격', warn: '다음 차례에 빨간 칸으로 돌진해요 (2 피해)', hit: '돌격! 2 피해' },
+  roots: { name: '휘감는 뿌리', warn: '다음 차례에 빨간 칸을 뿌리로 묶어요 (1 피해, 한 차례 쉬기)', hit: '뿌리가 휘감았어요' },
+  breath: { name: '용의 숨결', warn: '다음 차례에 빨간 세로줄에 불을 뿜어요 (앞뒤 모두 2 피해, 약점이면 3)', hit: '용의 숨결!' },
+  tide: { name: '해일', warn: '다음 차례에 해일이 앞줄을 덮쳐요 (앞줄 모두 2 피해)', hit: '해일! 앞줄 2 피해' },
+  judgement: { name: '심판의 빛', warn: '다음 차례에 빨간 칸에 빛이 떨어져요 (4 피해)', hit: '심판의 빛! 4 피해' },
+  harvest: { name: '영혼 수확', warn: '다음 차례에 빨간 세로줄의 생명을 빨아들여요 (2 피해, 그만큼 회복)', hit: '영혼 수확!' },
+};
+
+function slotWorth(P: PlayerState, s: number): number {
+  if (s === P.masterSlot) return 7;
+  const c = P.board[s];
+  return c ? c.atk + c.hp + c.tier * 2 : 0;
+}
+
+function pickBossSlots(st: GameState, move: BossMove): number[] {
+  const P = st.p[0];
+  const best = (options: number[][]) => {
+    let pick = options[0];
+    let top = -1;
+    for (const o of options) {
+      const w = o.reduce((a, s) => a + slotWorth(P, s), 0) + nextRand(st) * 0.5;
+      if (w > top) { top = w; pick = o; }
+    }
+    return pick;
+  };
+  const columns = [[0, 3], [1, 4], [2, 5]];
+  switch (move) {
+    case 'charge':
+      return best(columns.map(([f, b]) => [isOccupied(P, f) || !isOccupied(P, b) ? f : b]));
+    case 'roots': {
+      const units = [0, 1, 2, 3, 4, 5].filter(s => P.board[s]);
+      return units.length ? best(units.map(s => [s])) : [];
+    }
+    case 'breath':
+    case 'harvest':
+      return best(columns);
+    case 'tide':
+      return [0, 1, 2];
+    case 'judgement':
+      return best([0, 1, 2, 3, 4, 5].filter(s => isOccupied(P, s)).map(s => [s]));
+  }
+}
+
+function bossTurnStart(st: GameState, ev: GameEvent[] | null) {
+  st.bossTurns = (st.bossTurns ?? 0) + 1;
+  const intent = st.bossIntent;
+  if (!intent || st.winner !== null) return;
+  st.bossIntent = null;
+  const B = st.p[1];
+  const P = st.p[0];
+  const t = BOSS_MOVE_TEXT[intent.kind];
+  pushEv(ev, { kind: 'bossStrike', name: B.name, text: t.hit, slots: intent.slots.slice() });
+  let drained = 0;
+  for (const s of intent.slots) {
+    if (!isOccupied(P, s)) continue;
+    const dstEl = s === P.masterSlot ? P.el : (P.board[s]?.el ?? 'neutral');
+    switch (intent.kind) {
+      case 'charge':
+      case 'tide':
+        dealDamage(st, 0, s, 2, ev, { isSpellOrPierce: true });
+        break;
+      case 'breath': {
+        const d = elemDmg(2, B.el, dstEl);
+        dealDamage(st, 0, s, d.dmg, ev, { superEff: d.superEff, isSpellOrPierce: true });
+        break;
+      }
+      case 'judgement':
+        dealDamage(st, 0, s, 4, ev, { isSpellOrPierce: true });
+        break;
+      case 'roots': {
+        dealDamage(st, 0, s, 1, ev, { isSpellOrPierce: true });
+        const c = P.board[s];
+        if (c && c.hp > 0) {
+          c.frozen = true;
+          pushEv(ev, { kind: 'freeze', side: 0, slot: s });
+        }
+        break;
+      }
+      case 'harvest':
+        drained += dealDamage(st, 0, s, 2, ev, { isSpellOrPierce: true }).dealt;
+        break;
+    }
+  }
+  if (drained > 0) healSlot(st, 1, B.masterSlot, drained, ev);
+  resolveDeaths(st, ev);
+}
+
+function bossTurnEnd(st: GameState, ev: GameEvent[] | null) {
+  if (st.winner !== null) return;
+  const moves = BOSS_MOVES[st.terrain ?? 'border'];
+  if (!moves) return;
+  const turns = st.bossTurns ?? 0;
+  // Every other turn at first; every turn once the boss is angry
+  if (!st.bossPhase2Triggered && turns % 2 === 1) return;
+  const kind = moves[Math.floor(turns / (st.bossPhase2Triggered ? 1 : 2)) % moves.length];
+  const slots = pickBossSlots(st, kind);
+  if (!slots.length) return;
+  st.bossIntent = { kind, slots, text: BOSS_MOVE_TEXT[kind].warn };
+  pushEv(ev, { kind: 'bossIntent', name: st.p[1].name, text: BOSS_MOVE_TEXT[kind].warn, slots: slots.slice() });
 }
 
 // ---------------- Public Apply ----------------
@@ -1773,6 +2009,9 @@ export function applyAction(st: GameState, action: Action, wantEvents = true): G
     }
     case 'masterSkill':
       doMasterSkill(st, side, action.target, ev);
+      break;
+    case 'masterUltimate':
+      doMasterUltimate(st, side, action.target, ev);
       break;
     case 'endTurn':
       endTurn(st, ev);

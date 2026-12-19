@@ -236,6 +236,17 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     regionStarClaims: texts(parsed.regionStarClaims),
     stageRewardPity: typeof parsed.stageRewardPity === 'number' ? parsed.stageRewardPity : 0,
     seenVnScripts: texts(parsed.seenVnScripts),
+    titles: texts(parsed.titles),
+    title: typeof parsed.title === 'string' ? parsed.title.replace(/[<>&"'`]/g, '').slice(0, 20) : undefined,
+    dailyCandle:
+      parsed.dailyCandle && typeof parsed.dailyCandle === 'object'
+        ? {
+            lastWonDay: nearDate(String(parsed.dailyCandle.lastWonDay ?? '')),
+            streak: count(parsed.dailyCandle.streak, 0),
+            best: count(parsed.dailyCandle.best, 0),
+            total: count(parsed.dailyCandle.total, 0),
+          }
+        : undefined,
   };
   syncMissionPeriods(merged);
   stampSaveChecksum(merged);
@@ -679,6 +690,7 @@ export function executeGemSummon(
     return pickFrom(urList);
   };
 
+  const ownedBases = new Set(Object.keys(save.collection ?? {}).filter(k => (save.collection[k] ?? 0) > 0).map(k => k.split('~')[0]));
   let pity = save.pityUrCount ?? 0;
   let pityTriggered = false;
   const cards: string[] = [];
@@ -706,7 +718,13 @@ export function executeGemSummon(
       pity++;
     }
 
-    const chosenBaseId = rarity === 'UR' ? pickUrId() : pickFrom(byRarity(rarity));
+    let chosenBaseId = rarity === 'UR' ? pickUrId() : pickFrom(byRarity(rarity));
+    if (useFreeTen && rarity !== 'UR') {
+      // The welcome ten-pull should fill the codex: prefer kinds the player does not have yet
+      const fresh = byRarity(rarity).filter(c => !ownedBases.has(c.id));
+      if (fresh.length > 0) chosenBaseId = pickFrom(fresh);
+    }
+    ownedBases.add(chosenBaseId);
     const foilGrade = rollFoilGrade(isTenGuaranteeSlot ? GEM_FOIL_ODDS_TEN_SLOT : GEM_FOIL_ODDS_NORMAL, rng);
     cards.push(withGrade(chosenBaseId, foilGrade));
   }
@@ -853,7 +871,84 @@ export interface MissionDef {
 const totalStars = (s: SaveData) => Object.values(s.stageStars ?? {}).flat().filter(Boolean).length;
 const guardians = (s: SaveData) => s.clearedStages.filter(id => /^(forest|fire|water|light|dark)_15$/.test(id)).length;
 
+/** Counted only today; cleared at midnight */
+function todayCount(s: SaveData, key: string): number {
+  const ms = s.missions as MissionsRuntimeState | undefined;
+  if (ms?.dailyDate && todayDateKey() > ms.dailyDate) return 0;
+  return ms?.stats[`d_${key}`] ?? 0;
+}
+
+export type DailyStatKey = 'skills' | 'ults' | 'sacs' | 'spells' | 'stars3' | 'candle' | 'win_kain' | 'win_sera' | 'win_nox' | 'bossdodge';
+
+export function recordDailyStat(save: SaveData, key: DailyStatKey, delta = 1) {
+  syncMissionPeriods(save);
+  const k = `d_${key}`;
+  save.missions!.stats[k] = (save.missions!.stats[k] ?? 0) + delta;
+}
+
+const daily = (id: string, title: string, desc: string, target: number, rewardGems: number, key: DailyStatKey): MissionDef => ({
+  id,
+  category: 'daily',
+  title,
+  desc,
+  target,
+  rewardGems,
+  progressOf: s => todayCount(s, key),
+});
+
+/** Today's three daily missions are drawn from these, the same for everyone on that date */
+export const DAILY_POOL_IDS = [
+  'm_daily_battle1', 'm_daily_win1', 'm_daily_summon1',
+  'm_daily_skill3', 'm_daily_ult1', 'm_daily_sac2', 'm_daily_spell3', 'm_daily_star3', 'm_daily_candle', 'm_daily_hero',
+];
+
+export function todaysDailyIds(now: Date = new Date()): string[] {
+  const day = todayDateKey(now);
+  let h = 2166136261;
+  for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
+  h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
+  h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0;
+  // One easy fight mission always; two more change every day
+  const first = h % 2 === 0 ? 'm_daily_battle1' : 'm_daily_win1';
+  const rest = DAILY_POOL_IDS.filter(id => id !== 'm_daily_battle1' && id !== 'm_daily_win1');
+  const a = rest[h % rest.length];
+  const others = rest.filter(id => id !== a);
+  const b = others[Math.floor(h / rest.length) % others.length];
+  return [first, a, b];
+}
+
+/** Missions shown and claimable now: today's daily three, plus weekly and one-time ones */
+export function activeMissionDefs(now: Date = new Date()): MissionDef[] {
+  const today = new Set(todaysDailyIds(now));
+  return MISSION_DEFS.filter(m => m.category !== 'daily' || today.has(m.id));
+}
+
+export function heroOfDay(now: Date = new Date()): ['kain' | 'sera' | 'nox', string] {
+  const day = todayDateKey(now);
+  const n = Number(day.slice(-2)) + Number(day.slice(5, 7));
+  return HERO_OF_DAY[n % 3];
+}
+
+const HERO_OF_DAY: Record<number, ['kain' | 'sera' | 'nox', string]> = { 0: ['kain', '카인'], 1: ['sera', '세라'], 2: ['nox', '녹스'] };
+
 export const MISSION_DEFS: MissionDef[] = [
+  daily('m_daily_skill3', '주인공 기술 세 번', '전투에서 주인공 기술을 세 번 쓰기', 3, 50, 'skills'),
+  daily('m_daily_ult1', '결전 기술', '체력이 반 아래일 때 결전 기술을 한 번 쓰기', 1, 60, 'ults'),
+  daily('m_daily_sac2', '제물 소환 두 번', '생물을 제물로 바쳐 Lv.2 이상을 두 번 부르기', 2, 50, 'sacs'),
+  daily('m_daily_spell3', '마법 세 번', '전투에서 마법 카드를 세 번 쓰기', 3, 40, 'spells'),
+  daily('m_daily_star3', '별 셋', '관문 하나를 별 세 개로 이기기', 1, 60, 'stars3'),
+  daily('m_daily_candle', '오늘의 촛불', '오늘의 촛불 전투에서 이기기', 1, 60, 'candle'),
+  {
+    id: 'm_daily_hero',
+    category: 'daily',
+    title: '오늘의 주인공',
+    get desc() {
+      return `${heroOfDay()[1]}${heroOfDay()[0] === 'kain' ? '으로' : '로'} 한 번 이기기`;
+    },
+    target: 1,
+    rewardGems: 50,
+    progressOf: s => todayCount(s, `win_${heroOfDay()[0]}` as DailyStatKey),
+  },
   // Daily Missions
   {
     id: 'm_daily_battle1',
@@ -1092,6 +1187,7 @@ export function syncMissionPeriods(save: SaveData, now: Date = new Date()): bool
   } else if (today > ms.dailyDate) {
     ms.dailyDate = today;
     ms.claimed = ms.claimed.filter(id => !dailyIds.has(id));
+    for (const k of Object.keys(ms.stats)) if (k.startsWith('d_')) delete ms.stats[k];
     ms.stats.dailyBaseBattles = rawTotalBattles(save);
     ms.stats.dailyBaseWins = rawTotalWins(save);
     ms.stats.dailyBaseSummonsCrafts = rawTotalSummonsCrafts(save);
@@ -1127,15 +1223,15 @@ export interface AttendanceDayDef {
 }
 
 export const ATTENDANCE_DAYS: AttendanceDayDef[] = [
-  { day: 1, label: '100 💎', gems: 100 },
+  { day: 1, label: '보석 100개', gems: 100 },
   { day: 2, label: '150 G', gold: 150 },
-  { day: 3, label: '150 💎', gems: 150 },
+  { day: 3, label: '보석 150개', gems: 150 },
   { day: 4, label: '불사조(희귀)', bonusCardId: 'f_phoenix~3' },
-  { day: 5, label: '200 💎', gems: 200 },
+  { day: 5, label: '보석 200개', gems: 200 },
   { day: 6, label: '300 G', gold: 300 },
   {
     day: 7,
-    label: '300 💎 + UR 보스(희귀)',
+    label: '보석 300개 + UR 보스(희귀)',
     desc: '보석 300개 + 태생 UR 보스 마왕 루시퍼(희귀) 확정 지급',
     bonusCardId: 'd_demon~3',
     gems: 300,
@@ -1203,7 +1299,7 @@ export function claimMissionReward(save: SaveData, missionId: string): { ok: boo
 }
 
 /** Claims all currently completed & unclaimed missions in one atomic batch. */
-export function claimAllReadyMissions(save: SaveData): {
+export function claimAllReadyMissions(save: SaveData, now: Date = new Date()): {
   count: number;
   totalGems: number;
   totalGold: number;
@@ -1212,7 +1308,7 @@ export function claimAllReadyMissions(save: SaveData): {
   let count = 0;
   let totalGems = 0;
   let totalGold = 0;
-  for (const def of MISSION_DEFS) {
+  for (const def of activeMissionDefs(now)) {
     if (save.missions!.claimed.includes(def.id)) continue;
     if (def.progressOf(save) < def.target) continue;
     save.missions!.claimed.push(def.id);
@@ -1264,7 +1360,7 @@ export function claimRewardedAd(
 
   ads[placement] = (ads[placement] ?? 0) + 1;
   if (placement === 'gems') {
-    const rewardGems = 20;
+    const rewardGems = 100;
     save.gems = (save.gems ?? 0) + rewardGems;
     persistSave(save);
     return { ok: true, rewardGems, remaining: Math.max(0, max - ads.gems) };
@@ -1278,7 +1374,7 @@ export function hasClaimableMissionOrAttendance(save: SaveData): boolean {
   if (syncMissionPeriods(save)) persistSave(save);
   if (canClaimAttendanceToday(save)) return true;
   const claimed = new Set(save.missions?.claimed ?? []);
-  return MISSION_DEFS.some(m => !claimed.has(m.id) && m.progressOf(save) >= m.target);
+  return activeMissionDefs().some(m => !claimed.has(m.id) && m.progressOf(save) >= m.target);
 }
 
 // =========================================================================
@@ -1313,6 +1409,11 @@ export function claimRegionStarChest(
   }
   claimed.add(chest.id);
   save.regionStarClaims = Array.from(claimed);
+  if (chest.titleBadge) {
+    save.titles = Array.from(new Set([...(save.titles ?? []), chest.titleBadge]));
+    // The first title earned is worn right away
+    if (!save.title) save.title = chest.titleBadge;
+  }
   save.gems = (save.gems ?? 0) + chest.rewardGems;
   save.gold += chest.rewardGold;
   grantCardsToSave(save, [chest.rewardCardId]);

@@ -1389,7 +1389,7 @@
 .mode-mobile-landscape .bt-open > div { --tw: 88px; margin: 0; }
 .mode-mobile-landscape .bt-open h2 { font-size: 22px; }
 .mode-mobile-landscape .bt-open .hp-go { min-height: 44px; }
-.bt-swap { position: absolute; right: 12px; bottom: calc(100% + 8px); min-height: 44px; padding: 0 18px; border: 2px solid #ffd873; border-radius: 13px; background: #2b2413; color: #ffe2a0; font: 800 15px/1 var(--font-ui); animation: btSwap 1s ease-in-out infinite alternate; cursor: pointer; }
+.bt-swap { position: absolute; right: 12px; bottom: calc(100% + 8px); min-height: 44px; padding: 0 18px; border: 2px solid rgba(255, 255, 255, .55); border-radius: 13px; background: rgba(20, 22, 34, .92); color: #fff; font: 800 15px/1 var(--font-ui); animation: btSwap 1s ease-in-out infinite alternate; cursor: pointer; }
 @keyframes btSwap { to { box-shadow: 0 0 18px #ffb938; } }
 .bt-unlock { margin: 8px auto 0 !important; color: #ffe2a0; font: 700 16px/1.45 var(--font-ui); }
 .bt-vs em { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); z-index: 3; width: max-content; max-width: 90%; padding: 8px 18px; border-radius: 12px; background: rgba(7, 8, 15, .8); color: #ffe2a0; font: 700 16px/1.4 var(--font-ui); font-style: normal; }
@@ -1413,3 +1413,36 @@
   .mode-portrait .scm-yellow-msg { padding: 2px 12px; font-size: 13px; }
   .sd-unit.is-rival:not(.is-boss) .sd-body { scale: 1.06; }
 }
+
+/* ---- Rival hero: never mistaken for one of their creatures ---- */
+.sd-unit.is-foe-hero:not(.is-boss) .sd-body { scale: 1.3; transform-origin: 50% 92%; filter: drop-shadow(0 0 2px rgba(178, 88, 255, .95)) drop-shadow(0 0 7px rgba(120, 40, 200, .55)) saturate(.85); }
+.mode-portrait .sd-unit.is-foe-hero:not(.is-boss) .sd-body { scale: 1.22; }
+.sd-unit.is-foe-hero.is-boss .sd-body { filter: drop-shadow(0 0 3px rgba(178, 88, 255, .9)) drop-shadow(0 0 12px rgba(110, 30, 190, .55)) saturate(.8) brightness(.94); }
+.foe-sigil { position: absolute; left: 50%; bottom: -6%; width: 190%; height: 30%; transform: translateX(-50%); pointer-events: none; z-index: 0; }
+.foe-sigil::before, .foe-sigil::after { content: ''; position: absolute; bottom: 0; width: calc(9px * 2.4); height: calc(16px * 2.4); background: url('/assets/ui/foe_candle.png') bottom / contain no-repeat; image-rendering: pixelated; animation: foeCandle 1.6s steps(2) infinite; }
+.foe-sigil::before { left: 2%; }
+.foe-sigil::after { right: 2%; animation-delay: -.8s; }
+.mode-portrait .foe-sigil::before, .mode-portrait .foe-sigil::after { width: calc(9px * 1.8); height: calc(16px * 1.8); }
+@keyframes foeCandle { 0% { filter: brightness(1); } 50% { filter: brightness(1.35) drop-shadow(0 -2px 3px rgba(190, 120, 255, .8)); } }
+.scm-overhead .foe-plate { padding: 1px 7px; border-radius: 6px; background: linear-gradient(#3a1652, #1d0a2c); border: 1px solid rgba(214, 160, 255, .8); color: #fff; font-weight: 800; letter-spacing: .02em; }
+.scm-overhead .foe-hp { color: #ffb0b0; }
+
+/* ---- Boss warning: the tiles it will hit next turn ---- */
+.iso-diamond.dia-danger { --fill: rgba(214, 34, 34, .42); --mark: rgba(255, 120, 110, .95); background: var(--fill); z-index: 3; animation: dangerPulse .8s ease-in-out infinite alternate; }
+.iso-diamond.dia-danger::after { opacity: .95; }
+@keyframes dangerPulse { from { filter: brightness(.85); } to { filter: brightness(1.35); } }
+.iso-tag.warn-tag { background: #b3201a; color: #fff; }
+.bt-alert.is-warn { background: #5a0f0f; border: 1px solid #ff6a5a; color: #fff; font-size: 14px; max-width: 92%; text-align: center; }
+
+/* ---- Once-a-battle move ---- */
+.bt-ult { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 0 12px; border: 2px solid #ff8a4c; border-radius: 14px; background: linear-gradient(#5a1a0c, #2a0a06); color: #fff; font: 800 15px/1.1 var(--font-ui); white-space: nowrap; animation: ultReady 1s ease-in-out infinite alternate; cursor: pointer; }
+.bt-ult small { font-size: 11px; color: #ffc49a; font-weight: 700; }
+.bt-ult.on { background: #fff; color: #14172a; animation: none; }
+@keyframes ultReady { from { box-shadow: 0 0 0 rgba(255, 120, 60, 0); } to { box-shadow: 0 0 14px rgba(255, 120, 60, .8); } }
+.mode-portrait .bt-bar:has(.bt-ult) { grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 6px; }
+.mode-portrait .bt-bar:has(.bt-ult) :is(.bt-sub, .bt-main, .bt-ult) { padding: 0 9px; font-size: 14px; }
+
+/* invalid target: short shake so the tap is never silent */
+.iso-cell.deny .sd-unit { animation: bt-deny 0.4s steps(6) 1; }
+.iso-cell.deny .iso-diamond { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85); }
+@keyframes bt-deny { 0%,100% { translate: 0 0; } 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 3px 0; } }

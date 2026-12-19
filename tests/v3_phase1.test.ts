@@ -93,6 +93,8 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     state.p[1].deck = [];
     state.p[1].hand = state.p[1].hand.slice(0, 4);
     state.p[1].grave = ['f_imp', 'f_wolf', 'f_knight'];
+    // The opening hand covers a player's first turn; the coming turn is P1's second, which draws
+    state.p[1].turns = 1;
     const p1HpBefore = state.p[1].hp;
 
     const evs = applyAction(state, { type: 'endTurn' });
@@ -177,9 +179,9 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     const prevSame = previewRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf']);
     expect(prevSame.canExecute).toBe(true);
     expect(prevSame.fixedBaseId).toBe('f_wolf');
+    // Same card x3 always climbs at least one grade
     expect(prevSame.odds).toEqual([
-      { grade: 1, pct: 55 },
-      { grade: 2, pct: 40 },
+      { grade: 2, pct: 95 },
       { grade: 3, pct: 5 },
     ]);
 
@@ -197,6 +199,17 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     const resPity = executeRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf'], () => 0.01);
     expect(resPity.outputCardId).toBe('f_wolf~2');
     expect(save.craftPityCount).toBe(0);
+
+    // Mixed trio never returns one of its own inputs
+    save.collection['n_merc'] = 6;
+    save.collection['f_imp'] = 6;
+    save.collection['w_slime'] = 6;
+    for (let i = 0; i < 6; i++) {
+      const r = executeRandomCraft3(save, ['n_merc', 'f_imp', 'w_slime'], () => (i + 0.5) / 6);
+      if (!r.ok) break;
+      expect(['n_merc', 'f_imp', 'w_slime']).not.toContain(r.outputCardId!.split('~')[0]);
+      save.collection['n_merc'] = 6; save.collection['f_imp'] = 6; save.collection['w_slime'] = 6;
+    }
 
     // Auto-pick selects 3 valid unlocked spares without breaking any saved deck
     save.collection['n_merc'] = 6;

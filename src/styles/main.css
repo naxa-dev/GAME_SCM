@@ -1906,7 +1906,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   border-color: #fff;
   box-shadow: 0 0 6px var(--rar);
 }
-.tp-lock { font-size: 9.5px; line-height: 1; opacity: 0.8; }
+.tp-lock { position: relative; display: inline-block; width: 8px; height: 6px; margin-top: 4px; background: currentColor; opacity: 0.8; image-rendering: pixelated; }
+.tp-lock::before { content: ''; position: absolute; left: 1px; top: -4px; width: 4px; height: 4px; border: 1px solid currentColor; border-bottom: 0; }
 
 .tcg.off .tcg-frame,
 .tcg.off .tcg-popout { filter: grayscale(0.75) brightness(0.66) contrast(1.06); }
@@ -3026,3 +3027,13 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 /* Notes that go on below fade out, so it shows there is more */
 .cr-notes { -webkit-mask: linear-gradient(#000 calc(100% - 18px), transparent); mask: linear-gradient(#000 calc(100% - 18px), transparent); padding-bottom: 12px; }
 @media (max-height: 700px) and (orientation: portrait) { .brief-room .cr-notes { max-height: 31vh; } .modal-backdrop.brief-room { --n: 3; } .bt-result.has-loot:has(.bt-unlock) .hp-figure { visibility: hidden; max-height: 40px; } }
+
+/* Today's Candle */
+.hm-side .hm-candle { width: 18px; height: 32px; image-rendering: pixelated; filter: drop-shadow(0 0 5px rgba(255, 200, 90, .75)); }
+.daily-room .dc-kicker { margin: 0 0 6px; color: #ffd98a; font-weight: 800; font-size: 15px; letter-spacing: .02em; }
+.daily-room .dc-streak-n { color: #fff; font-weight: 800; font-size: 16px; }
+.daily-room .dc-pips { display: flex; justify-content: center; gap: 10px; margin: 12px 0 8px; }
+.daily-room .dc-pips i { width: 14px; height: 24px; background: url('/assets/ui/daily_candle.png') center / contain no-repeat; image-rendering: pixelated; opacity: .28; filter: grayscale(1); }
+.daily-room .dc-pips i.on { opacity: 1; filter: drop-shadow(0 0 6px rgba(255, 200, 90, .9)); }
+.daily-room .dc-pips i.is-gift { outline: 2px solid rgba(255, 217, 138, .5); outline-offset: 3px; border-radius: 3px; }
+.daily-room .dc-gift { color: #e6e8f0; }

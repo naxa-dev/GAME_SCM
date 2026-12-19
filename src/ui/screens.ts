@@ -5,6 +5,8 @@ import { bossScene, renderCharacterSpriteHtml, renderFaceHtml } from '../art/svg
 import { SPRITE_HEIGHT } from '../art/spriteSizes';
 import { bgm } from '../audio/bgm';
 import { sfx } from '../audio/sfx';
+import { withoutLookalikes } from '../engine/setup';
+import { DAILY_REWARD, dailyCandleFor, liveStreak, winDailyCandle, type DailyCandle } from '../data/daily';
 import { COLLECTIBLE_CARDS, ELEMENT_ORDER, ELEMENTS, getCard, MASTERS, TRIBES } from '../data/cards';
 import {
   ARCANE_RECIPES,
@@ -110,6 +112,8 @@ import {
   loadSave,
   markVnSeen,
   MISSION_DEFS,
+  activeMissionDefs,
+  recordDailyStat,
   normalizeLoadedSave,
   openCardPack,
   persistSave,
@@ -308,6 +312,7 @@ export class AppShell {
   private root: HTMLElement;
   private save: SaveData;
   private screen: ScreenId = 'home';
+  private dailyOpen = false;
   private battle: BattleController | null = null;
   private activeVn: VnPlayer | null = null;
 
@@ -477,7 +482,7 @@ export class AppShell {
     if (next === 'deck' || next === 'craft' || next === 'shop' || next === 'store' || next === 'skirmish') {
       const gate = getFeatureUnlockStatus(this.save, next === 'store' ? 'shop' : next);
       if (!gate.unlocked) {
-        this.toastMsg = `🔒 ${gate.reqText}`;
+        this.toastMsg = `${gate.reqText}`;
         this.render();
         return;
       }
@@ -654,6 +659,8 @@ export class AppShell {
     onWorldPostClearCheck?: (firstClearWon: boolean) => void;
     customNextStage?: () => void;
     customExit?: () => void;
+    /** Today's Candle: a set hero and rule, its own reward */
+    daily?: DailyCandle;
   }) {
     const deck = getActiveDeck(this.save);
     const check = validateDeck(deck.cards, this.save.collection);
@@ -667,27 +674,28 @@ export class AppShell {
     const legacyIdx = !ws && opts.stage ? STAGES.findIndex(s => s.id === opts.stage!.id) : -1;
     const legacyNext = legacyIdx >= 0 && legacyIdx + 1 < STAGES.length ? STAGES[legacyIdx + 1] : undefined;
     const hasNext = Boolean(opts.customNextStage || legacyNext);
-    const playerEquip = resolveMasterEquipBonus(this.save, deck.masterId);
+    const hero = opts.daily?.hero ?? deck.masterId;
+    const playerEquip = resolveMasterEquipBonus(this.save, hero);
     if (ws) playerEquip.bonusHp += this.courage(ws.id);
     const ensurePendingLootGranted = () => this.grantPendingLoot();
 
     this.screen = 'battle';
     this.root.classList.add('in-battle');
     this.battle = new BattleController(this.root, {
-      playerName: MASTERS[deck.masterId].name.split(' ').pop() ?? '플레이어',
-      playerMaster: deck.masterId,
+      playerName: MASTERS[hero].name.split(' ').pop() ?? '플레이어',
+      playerMaster: hero,
       playerDeck: deck.cards,
       playerEquip,
       enemyName: opts.enemyName,
       enemyMaster: opts.enemyMaster,
-      enemyDeck: opts.enemyDeck,
+      enemyDeck: withoutLookalikes(opts.enemyDeck, opts.guardian ?? opts.stage?.guardian ? undefined : opts.enemySprite ?? opts.stage?.sprite),
       enemyHp: opts.enemyHp,
       enemyManaBonus: opts.enemyManaBonus,
       difficulty: opts.difficulty,
       stage: opts.stage,
       look: opts.look,
-      twist: ws?.twist,
-      terrain: ws?.terrain,
+      twist: opts.daily?.twist ?? ws?.twist,
+      terrain: opts.daily?.stage.terrain ?? ws?.terrain,
       isBossStage: ws?.nodeKind === 'boss' || Boolean(opts.guardian),
       tutorialGuideStage: opts.tutorialGuideStage,
       guardian: opts.guardian ?? opts.stage?.guardian,
@@ -701,6 +709,29 @@ export class AppShell {
         let rewardGold = 0;
         let firstClearBonus = 0;
         recordMissionStat(this.save, 'battles', 1);
+        if (telemetry.playerSkillUses) recordDailyStat(this.save, 'skills', telemetry.playerSkillUses);
+        if (telemetry.playerUltUsed) recordDailyStat(this.save, 'ults', 1);
+        if (telemetry.playerSacSummons) recordDailyStat(this.save, 'sacs', telemetry.playerSacSummons);
+        if (telemetry.playerSpellsCast) recordDailyStat(this.save, 'spells', telemetry.playerSpellsCast);
+        if (won && telemetry.playerMaster) recordDailyStat(this.save, `win_${telemetry.playerMaster}`, 1);
+        if (won && opts.daily) {
+          this.save.wins++;
+          recordMissionStat(this.save, 'wins', 1);
+          const got = winDailyCandle(this.save, todayDateKey(), opts.daily.hero);
+          if (got) {
+            recordDailyStat(this.save, 'candle', 1);
+            if (got.cardId) grantCardsToSave(this.save, [got.cardId]);
+          }
+          persistSave(this.save);
+          return {
+            rewardGold: got ? got.gold : 0,
+            firstClearBonus: 0,
+            unlocked: got
+              ? `오늘의 촛불을 밝혔어요. 연속 ${got.streak}일째! 보석 ${got.gems}개${got.cardId ? `, ${getCard(got.cardId).name} (희귀)` : ''}`
+              : '오늘의 촛불은 이미 밝혔어요',
+            bossJoinCardId: got?.cardId,
+          };
+        }
         if (ws) this.lossRun = won ? { id: '', n: 0 } : { id: ws.id, n: this.lossRun.id === ws.id ? this.lossRun.n + 1 : 1 };
 
         const shut = NEW_DOORS.filter(([f]) => !getFeatureUnlockStatus(this.save, f).unlocked);
@@ -721,6 +752,7 @@ export class AppShell {
 
             const earnedNow = evaluateStageStars(ws, true, telemetry);
             recordStageStars(this.save, ws.id, earnedNow);
+            if (earnedNow.every(Boolean)) recordDailyStat(this.save, 'stars3', 1);
 
             const loot = rollStageRewardChoices(this.save, ws, firstClear);
             this.save.pendingLoot = loot.choices;
@@ -917,7 +949,7 @@ export class AppShell {
         <header class="hm-top">
           <button class="hm-me" data-nav="deck" title="주인공과 덱">
             ${renderFaceHtml(m.motif, m.el)}
-            <span><strong>${m.name.split(' ').pop()}</strong><small>${deck.name}</small></span>
+            <span><strong>${m.name.split(' ').pop()}</strong><small>${this.save.title ?? deck.name}</small></span>
           </button>
           <div class="hm-wallet">
             <button data-act="goGemShop" aria-label="보석 ${gems.toLocaleString()}개, 소환으로 이동">${pxIcon('gem', 15)}<span>${gems.toLocaleString()}</span></button>
@@ -943,6 +975,7 @@ export class AppShell {
             <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal">
               <span>${pxIcon(equipUnlocked ? 'crown' : 'lock', 24)}${isNew('equip', equipUnlocked) ? '<i class="hm-dot"></i>' : ''}</span>꾸미기
             </button>
+            ${skirmishUnlocked ? `<button data-act="openDaily"><span><img class="hm-candle" src="./assets/ui/daily_candle.png" alt="" draggable="false" />${this.save.dailyCandle?.lastWonDay === todayDateKey() ? '' : '<i class="hm-dot"></i>'}</span>촛불</button>` : ''}
             <button data-nav="guide"><span>${pxIcon('scroll', 24)}</span>규칙</button>
           </div>
         </section>
@@ -1627,14 +1660,14 @@ export class AppShell {
       const gemsLeft = getRemainingDailyAdCount(this.save, 'gems');
       const pullLeft = getRemainingDailyAdCount(this.save, 'freePull');
       const wares = [
-        { id: 'gift', art: 'shop_gift', tag: gemsLeft ? '무료' : '내일 또', name: '오늘의 보석', desc: `보석 20개를 드려요. 오늘 ${gemsLeft}번 남았어요`, dot: gemsLeft > 0 },
+        { id: 'gift', art: 'shop_gift', tag: gemsLeft ? '무료' : '내일 또', name: '오늘의 보석', desc: gemsLeft ? '보석 100개를 드려요. 하루에 한 번 받아요' : '오늘은 받았어요. 내일 또 드려요', dot: gemsLeft > 0 },
         { id: 'pull', art: 'pack_star', tag: pullLeft ? '무료' : '내일 또', name: '오늘의 카드', desc: `카드 1장을 드려요. 오늘 ${pullLeft}번 남았어요`, dot: pullLeft > 0 },
         ...GEM_STORE_CATALOG.map((sku, i) => ({
           id: sku.sku,
           art: i === 3 ? 'shop_pass' : `shop_gem${i + 1}`,
           tag: i === 3 ? '30일 패스' : `${sku.gems.toLocaleString()}개`,
           name: i === 3 ? '30일 보석 패스' : `보석 ${sku.gems.toLocaleString()}개`,
-          desc: i === 3 ? `바로 보석 ${sku.gems}개, 그리고 매일 보석 80개` : sku.bonusLabel.replace('💎', '개').replace(/^\+(\d+)개 보너스/, '덤으로 $1개 더').replace(/첫 구매 \+(\d+)개/, '첫 구매면 $1개 더'),
+          desc: i === 3 ? `바로 보석 ${sku.gems}개, 그리고 매일 보석 80개` : sku.bonusLabel.replace(/^\+(\d+) 보석 보너스/, '덤으로 $1개 더').replace(/첫 구매 \+(\d+) 보석/, '첫 구매면 $1개 더'),
           dot: false,
         })),
       ];
@@ -1707,6 +1740,35 @@ export class AppShell {
         <div class="dk-foot hm-go">${foot}</div>
       </div>
     `;
+  }
+
+  /** Today's Candle: one fight a day with a set hero and rule; winning days in a row keeps the streak */
+  private renderDaily(): string {
+    const today = todayDateKey();
+    const dc = dailyCandleFor(this.save, today);
+    const hero = MASTERS[dc.hero];
+    const name = hero.name.split(' ').pop() ?? '';
+    const won = this.save.dailyCandle?.lastWonDay === today;
+    const streak = liveStreak(this.save, today);
+    const pips = Array.from({ length: 7 }, (_, i) => `<i class="${i < streak % 7 || (streak > 0 && streak % 7 === 0) ? 'on' : ''} ${(i + 1) % 3 === 0 ? 'is-gift' : ''}"></i>`).join('');
+    const rival = dc.stage.name;
+    return `
+      <div class="modal-backdrop hero-pick card-room daily-room el-${hero.el}" role="dialog" aria-modal="true" aria-label="오늘의 촛불">
+        <div class="hp-scene" style="--tall:url('/assets/scenes/${dc.stage.el}_tall.png');--wide:url('/assets/scenes/${dc.stage.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-top"><button class="hp-link" data-act="closeDaily">닫기</button><span class="dc-streak-n">연속 ${streak}일</span></div>
+        <div class="hp-figure">
+          <i class="hp-light"></i>
+          ${renderCharacterSpriteHtml(hero.motif)}
+        </div>
+        <div class="hp-copy">
+          <p class="dc-kicker">오늘의 촛불 · ${dc.ruleName}</p>
+          <h2 class="cr-name">${josa(name, '으로', '로')} ${josa(rival, '을', '를')} 이기기</h2>
+          <p class="cr-desc">${dc.twist.text}. 덱은 그대로, 주인공만 ${josa(name, '으로', '로')} 싸워요.</p>
+          <p class="dc-pips" aria-label="연속 ${streak}일">${pips}</p>
+          <p class="cr-desc dc-gift">이기면 보석 ${DAILY_REWARD.gems}개와 ${DAILY_REWARD.gold}골드. 사흘 연속마다 희귀 카드 한 장</p>
+        </div>
+        <div class="hp-dock"><button class="hp-go" data-act="startDaily" ${won ? 'disabled' : ''}>${won ? '오늘은 촛불을 밝혔어요' : '도전하기'}</button></div>
+      </div>`;
   }
 
   /** Sound, vibration, moving the save, about, starting over. */
@@ -2424,7 +2486,8 @@ export class AppShell {
     const got = full ? len : att.daysClaimed % len;
     const claimed = new Set(this.save.missions?.claimed ?? []);
     const isReady = (m: (typeof MISSION_DEFS)[number]) => !claimed.has(m.id) && m.progressOf(this.save) >= m.target;
-    const ready = MISSION_DEFS.filter(isReady);
+    const shown = activeMissionDefs();
+    const ready = shown.filter(isReady);
 
     let altar = '';
     let status = '';
@@ -2459,12 +2522,12 @@ export class AppShell {
       ).join('')}</div>`;
       foot = `<button class="hp-go" data-act="claimAttendance" ${canAtt ? '' : 'disabled'}>${canAtt ? `${got + 1}일째 선물 받기` : '내일 또 만나요'}</button>`;
     } else {
-      const doneCount = MISSION_DEFS.filter(m => claimed.has(m.id)).length;
-      altar = `<dl class="rg-stats ms-stats"><div><dt>끝낸 미션</dt><dd><b>${doneCount}</b> / ${MISSION_DEFS.length}</dd><i style="--v:${(doneCount / MISSION_DEFS.length) * 100}%"></i></div><div class="is-star"><dt>받을 보석</dt><dd>${pxIcon('gem', 18)}<b>${ready.reduce((n, m) => n + m.rewardGems, 0)}</b></dd><i style="--v:${ready.length ? 100 : 0}%"></i></div></dl>`;
-      status = note || '매일 미션은 자정에, 매주 미션은 월요일에 새로 바뀌어요';
+      const doneCount = shown.filter(m => claimed.has(m.id)).length;
+      altar = `<dl class="rg-stats ms-stats"><div><dt>끝낸 미션</dt><dd><b>${doneCount}</b> / ${shown.length}</dd><i style="--v:${(doneCount / shown.length) * 100}%"></i></div><div class="is-star"><dt>받을 보석</dt><dd>${pxIcon('gem', 18)}<b>${ready.reduce((n, m) => n + m.rewardGems, 0)}</b></dd><i style="--v:${ready.length ? 100 : 0}%"></i></div></dl>`;
+      status = note || '매일 미션 세 개는 날마다 다른 것으로 바뀌어요';
       const group = (cat: 'daily' | 'weekly' | 'achievement', name: string) => `
         <h3>${name}</h3>
-        <ul>${MISSION_DEFS.filter(m => m.category === cat)
+        <ul>${shown.filter(m => m.category === cat)
           .sort((a, b) => Number(isReady(b)) - Number(isReady(a)) || Number(claimed.has(a.id)) - Number(claimed.has(b.id)))
           .map(m => {
             const cur = Math.min(m.progressOf(this.save), m.target);
@@ -2588,7 +2651,7 @@ export class AppShell {
 
     let html = '';
     switch (this.screen) {
-      case 'home': html = this.missionModalOpen ? this.renderMissionModal() : this.renderHome(); break;
+      case 'home': html = this.missionModalOpen ? this.renderMissionModal() : this.dailyOpen ? this.renderHome() + this.renderDaily() : this.renderHome(); break;
       case 'stages': html = this.renderStages(); break;
       case 'skirmish': html = this.renderSkirmish(); break;
       case 'deck': html = this.renderDeck(); break;
@@ -2854,7 +2917,7 @@ export class AppShell {
         const lock = isRegionUnlocked(this.save, regId);
         if (!lock.unlocked) {
           sfx.play('click');
-          this.toastMsg = `🔒 ${lock.reason}`;
+          this.toastMsg = `${lock.reason}`;
           this.render();
           return;
         }
@@ -3574,7 +3637,7 @@ export class AppShell {
           return;
         }
         if (placement === 'gems') {
-          this.toastMsg = `보석 ${res.rewardGems ?? 20}개를 받았어요`;
+          this.toastMsg = `보석 ${res.rewardGems ?? 100}개를 받았어요`;
           sfx.play('victory');
         } else if (placement === 'freePull' && res.pulledCard) {
           const c = getCard(res.pulledCard);
@@ -3694,7 +3757,7 @@ export class AppShell {
           sfx.play('summonSR');
           completePrologueMasterChoice(this.save, this.pendingStarterMaster, true);
           this.worldViewMode = 'world';
-          this.toastMsg = '⚡ 모든 메뉴와 지역이 열렸어요';
+          this.toastMsg = '모든 메뉴와 지역이 열렸어요';
           this.render();
         } else if (act === 'skipOnboarding') {
           if (!this.skipAsk) {
@@ -3714,7 +3777,7 @@ export class AppShell {
           const gate = getFeatureUnlockStatus(this.save, 'shop');
           if (!gate.unlocked) {
             sfx.play('click');
-            this.toastMsg = `🔒 ${gate.reqText}`;
+            this.toastMsg = `${gate.reqText}`;
             this.render();
             return;
           }
@@ -3730,7 +3793,7 @@ export class AppShell {
           const gate = getFeatureUnlockStatus(this.save, 'equip');
           if (!gate.unlocked) {
             sfx.play('click');
-            this.toastMsg = `🔒 ${gate.reqText}`;
+            this.toastMsg = `${gate.reqText}`;
             this.render();
             return;
           }
@@ -3741,11 +3804,36 @@ export class AppShell {
           this.equipRuneOpen = false;
           this.equipModalOpen = true;
           this.render();
+        } else if (act === 'openDaily') {
+          sfx.play('click');
+          this.toastMsg = '';
+          this.dailyOpen = true;
+          this.render();
+        } else if (act === 'closeDaily') {
+          sfx.play('click');
+          this.dailyOpen = false;
+          this.render();
+        } else if (act === 'startDaily') {
+          sfx.play('click');
+          const dc = dailyCandleFor(this.save, todayDateKey());
+          this.dailyOpen = false;
+          this.startBattle({
+            enemyName: dc.stage.name,
+            enemyMaster: dc.stage.masterId,
+            enemyDeck: dc.stage.deck,
+            enemyHp: dc.stage.hp,
+            enemyManaBonus: dc.stage.manaBonus,
+            difficulty: dc.stage.difficulty,
+            enemySprite: dc.stage.sprite,
+            look: { el: dc.stage.el, quote: dc.stage.quote },
+            daily: dc,
+            customExit: () => this.navigate('home'),
+          });
         } else if (act === 'openMissionModal') {
           const gate = getFeatureUnlockStatus(this.save, 'missions');
           if (!gate.unlocked) {
             sfx.play('click');
-            this.toastMsg = `🔒 ${gate.reqText}`;
+            this.toastMsg = `${gate.reqText}`;
             this.render();
             return;
           }

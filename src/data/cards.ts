@@ -11,11 +11,11 @@ export const TRIBES: Record<Tribe, { name: string; color: string; synergyDesc: s
 };
 
 export const ELEMENTS: Record<ElementType, { name: string; icon: string; color: string; dark: string }> = {
-  fire:    { name: '화염', icon: '🔥', color: '#ff6a3d', dark: '#6d1b14' },
-  water:   { name: '냉기', icon: '❄️', color: '#4ec0ff', dark: '#123e68' },
-  forest:  { name: '대지', icon: '🌿', color: '#65d46e', dark: '#1a5228' },
-  light:   { name: '성광', icon: '✦',  color: '#ffd562', dark: '#694d10' },
-  dark:    { name: '어둠', icon: '☾',  color: '#b36bff', dark: '#3e1663' },
+  fire:    { name: '화염', icon: '火', color: '#ff6a3d', dark: '#6d1b14' },
+  water:   { name: '냉기', icon: '氷', color: '#4ec0ff', dark: '#123e68' },
+  forest:  { name: '대지', icon: '地', color: '#65d46e', dark: '#1a5228' },
+  light:   { name: '성광', icon: '光',  color: '#ffd562', dark: '#694d10' },
+  dark:    { name: '어둠', icon: '闇',  color: '#b36bff', dark: '#3e1663' },
   neutral: { name: '무속성', icon: '◈', color: '#c5bfd9', dark: '#3c374c' },
 };
 
@@ -61,7 +61,9 @@ export const MASTERS: Record<MasterDef['id'], MasterDef> = {
     atk: 2,
     skillName: '화염참',
     skillCost: 2,
-    skillDesc: '적 생물이나 상대 주인공에게 화염 2 피해를 줘요.',
+    skillDesc: '적 하나에게 화염 2 피해. 카인이 앞줄에 서 있으면 3 피해. 생물을 쓰러뜨리면 카인이 한 번 더 공격할 수 있어요.',
+    ultName: '홍염 일섬',
+    ultDesc: '고른 적이 선 세로줄의 앞뒤 모두에게 화염 4 피해.',
     motif: 'master_kain',
   },
   sera: {
@@ -73,7 +75,9 @@ export const MASTERS: Record<MasterDef['id'], MasterDef> = {
     atk: 1,
     skillName: '성광의 축복',
     skillCost: 2,
-    skillDesc: '내 생물에게 체력 +2와 보호막을 주거나, 내 주인공 체력을 3 회복해요.',
+    skillDesc: '내 생물에게 체력 +2와 보호막. 세라 바로 옆이나 앞뒤의 생물이면 세라도 2 회복. 세라를 고르면 3 회복하고 곁의 생물 모두에게 보호막.',
+    ultName: '성역의 기도',
+    ultDesc: '세라가 6 회복하고, 내 생물 모두가 보호막과 체력 +1을 받아요.',
     motif: 'master_sera',
   },
   nox: {
@@ -84,8 +88,10 @@ export const MASTERS: Record<MasterDef['id'], MasterDef> = {
     hp: 28,
     atk: 2,
     skillName: '영혼 소집',
-    skillCost: 2,
-    skillDesc: '빈 칸에 작은 영혼을 불러요. 제물로 쓰기 좋아요.',
+    skillCost: 1,
+    skillDesc: '빈 칸에 영혼을 불러요. 영혼을 제물로 바치면 새로 나온 생물이 영혼 하나마다 공격력과 체력 +1.',
+    ultName: '망령 군단',
+    ultDesc: '빈 칸 최대 세 곳에 영혼을 부르고, 부른 수만큼 상대 주인공에게 피해.',
     motif: 'master_nox',
   },
 };
@@ -490,7 +496,7 @@ export const CARD_LIST: CardDef[] = [
   {
     id: 'tok_soul', name: '영혼 토큰', el: 'dark', type: 'creature', cost: 0, rarity: 'N', tier: 1, tribe: 'undead',
     atk: 1, hp: 1, skills: [], motif: 'token', tokenOnly: true,
-    desc: '제물로 쓸 수 있는 작은 영혼이에요.',
+    desc: '제물로 바치면 새로 나온 생물이 공격력과 체력 +1.',
     flavor: '잠시 형상을 빌린 떠도는 영혼.',
   },
 ];

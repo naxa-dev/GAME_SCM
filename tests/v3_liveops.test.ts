@@ -223,13 +223,10 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
     syncMissionPeriods(save, new Date(2026, 4, 1));
     expect(save.missions!.claimed).toContain('m_daily_battle1');
 
-    // Rewarded Ad daily limits (gems: 5x +20, freePull: 3x summon)
+    // Daily gifts (gems: one tap of 100 a day, freePull: 3x summon)
     const fresh = resetSaveData();
     const startGems = fresh.gems ?? 0;
-    for (let i = 0; i < 5; i++) {
-      const adRes = claimRewardedAd(fresh, 'gems');
-      expect(adRes.ok).toBe(true);
-    }
+    expect(claimRewardedAd(fresh, 'gems').ok).toBe(true);
     expect(fresh.gems).toBe(startGems + 100);
     expect(getRemainingDailyAdCount(fresh, 'gems')).toBe(0);
     expect(claimRewardedAd(fresh, 'gems').ok).toBe(false);
@@ -239,7 +236,8 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
     expect(pullAd.pulledCard).toBeDefined();
 
     // Claim-All Missions claims ready daily summon mission in one call
-    const batch = claimAllReadyMissions(fresh);
+    // A day whose three daily missions include "summon or craft once"
+    const batch = claimAllReadyMissions(fresh, new Date(2026, 11, 22));
     expect(batch.count).toBeGreaterThanOrEqual(1);
     expect(batch.totalGems).toBeGreaterThan(0);
   });

@@ -754,6 +754,12 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
     odds.push({ grade: 5, pct: 100 });
   } else if (pityGuaranteed) {
     odds.push({ grade: Math.min(5, minGrade + 1) as Grade, pct: 100 });
+  } else if (allSameBase) {
+    // Three copies of one card always climb: spending three to get the same card back felt like a loss
+    const up = Math.min(5, minGrade + 1) as Grade;
+    const up2 = Math.min(5, minGrade + 2) as Grade;
+    if (up2 > up) odds.push({ grade: up, pct: 95 }, { grade: up2, pct: 5 });
+    else odds.push({ grade: up, pct: 100 });
   } else if (allSameGrade) {
     if (minGrade <= 3) {
       odds.push(
@@ -773,10 +779,10 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
   }
 
   const bonuses: string[] = [];
-  if (pityGuaranteed) bonuses.push(`★ 10회 천장 발동 · ${GRADE_NAMES[Math.min(5, minGrade + 1) as Grade]} 확정!`);
-  if (allLegend) bonuses.push('👑 전설 3장 재조합 · 새로운 전설 카드 확정!');
-  if (allSameBase) bonuses.push(`✦ 동일 카드 고정 (${getCard(bases[0]).name}) 활성!`);
-  else if (allSameElement) bonuses.push(`✦ ${ELEMENTS[els[0]].name} 속성 출현 고정 보너스!`);
+  if (pityGuaranteed) bonuses.push(`10회 천장 발동 · ${GRADE_NAMES[Math.min(5, minGrade + 1) as Grade]} 확정!`);
+  if (allLegend) bonuses.push('전설 3장 재조합 · 새로운 전설 카드 확정!');
+  if (allSameBase) bonuses.push(`같은 카드 세 장: ${getCard(bases[0]).name} 등급이 꼭 올라요`);
+  else if (allSameElement) bonuses.push(`${ELEMENTS[els[0]].name} 속성 출현 고정 보너스!`);
 
   const consumeDelta: Record<string, number> = {};
   for (const id of slotCardIds) consumeDelta[id] = (consumeDelta[id] ?? 0) - 1;
@@ -962,11 +968,10 @@ export function executeRandomCraft3(
       const elMatches = pool.filter(c => c.el === prev.fixedElement);
       if (elMatches.length > 0) pool = elMatches;
     }
-    if (prev.allLegend) {
-      const inputBases = new Set(slotCardIds.map(baseId));
-      const diff = pool.filter(c => !inputBases.has(c.id));
-      if (diff.length > 0) pool = diff;
-    }
+    // Never hand back one of the cards that went in
+    const inputBases = new Set(slotCardIds.map(baseId));
+    const diff = pool.filter(c => !inputBases.has(c.id));
+    if (diff.length > 0) pool = diff;
     // Weight slightly by rarity so UR stays exciting while all cards can emerge
     const weights: Record<Rarity, number> = { N: 48, R: 32, SR: 15, UR: 5 };
     const totalW = pool.reduce((acc, c) => acc + weights[c.rarity], 0);

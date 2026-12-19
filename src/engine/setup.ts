@@ -1,5 +1,7 @@
 /** Things that happen before the first turn: gate twists and changing the opening hand. */
 import { createCreature, shuffle } from './gameEngine';
+import { COLLECTIBLE_CARDS, getCard } from '../data/cards';
+import { gradeOf, withGrade } from '../data/grades';
 import type { GateTwist } from '../data/gates';
 import type { GameState } from '../types';
 
@@ -41,4 +43,21 @@ export function changeOpeningHand(st: GameState, side: 0 | 1, picks: number[]) {
   P.hand.push(...P.deck.splice(0, back.length));
   P.deck.push(...back);
   shuffle(st, P.deck);
+}
+
+/**
+ * A rival never brings a creature that looks exactly like themselves: such cards are swapped for another
+ * creature of the same element and level (same grade), so the rival hero is always the one of a kind on the board.
+ */
+export function withoutLookalikes(deck: string[], heroSprite: string | undefined): string[] {
+  if (!heroSprite) return deck;
+  return deck.map(id => {
+    const def = getCard(id);
+    if (def.type !== 'creature' || def.motif !== heroSprite) return id;
+    const pool = COLLECTIBLE_CARDS.filter(
+      c => c.type === 'creature' && c.motif !== heroSprite && c.el === def.el && Math.min(c.tier ?? 1, 2) === Math.min(def.tier ?? 1, 2) && c.rarity !== 'UR'
+    );
+    const alt = pool.length ? pool[(def.cost + id.length) % pool.length] : null;
+    return alt ? withGrade(alt.id, gradeOf(id)) : id;
+  });
 }

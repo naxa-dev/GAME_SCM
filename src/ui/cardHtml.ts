@@ -105,7 +105,7 @@ export function renderCardFace(c: CardDef, opts?: CardFaceOpts): string {
     plateHtml = `<div class="tcg-plate ${opts.slots.used > 0 ? 'has-used' : ''} ${g >= 2 ? 'is-graded' : ''}">${gradeBadge}<span class="tp-pips">${pips}</span><b>${opts.slots.used}/${opts.slots.max}</b></div>`;
   } else if (opts?.badge) {
     const badgeHasGrade = g >= 2 && opts.badge.includes(gradeName);
-    const prefix = opts.off ? '<span class="tp-lock">🔒</span>' : !badgeHasGrade && gradeBadge ? gradeBadge : '<i class="tp-gem"></i>';
+    const prefix = opts.off ? '<span class="tp-lock" aria-label="잠김"></span>' : !badgeHasGrade && gradeBadge ? gradeBadge : '<i class="tp-gem"></i>';
     plateHtml = `<div class="tcg-plate ${opts.off ? 'is-locked' : 'is-owned'} ${!opts.off && g >= 2 ? 'is-graded' : ''}">${prefix}<b>${opts.badge}</b></div>`;
   }
 
@@ -287,7 +287,7 @@ export function renderMysteryCardHtml(c: CardDef, codexNo: number, opts?: { hide
           <div class="tcg-stats"><span class="kind"><b>미발견 봉인</b></span></div>
         </div>
       </div>
-      ${hidePlate ? '' : `<div class="tcg-plate is-locked"><span class="tp-lock">🔒</span><b>미발견</b></div>`}
+      ${hidePlate ? '' : `<div class="tcg-plate is-locked"><span class="tp-lock" aria-label="잠김"></span><b>미발견</b></div>`}
     </div>
   `;
 }

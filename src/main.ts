@@ -10,8 +10,12 @@ import { loadHeroAtlases } from './art/heroLook';
 import { AppShell } from './ui/screens';
 
 const root = document.getElementById('app');
-const boss = import.meta.env.DEV ? new URLSearchParams(location.search).get('boss') : null;
-if (root && boss) {
+const query = new URLSearchParams(location.search);
+const boss = import.meta.env.DEV ? query.get('boss') : null;
+const gate = import.meta.env.DEV ? query.get('stage') : null;
+if (root && gate) {
+  void loadHeroAtlases().then(() => import('./dev/showcase')).then(m => m.openStage(root, gate, query.get('hero') ?? 'kain'));
+} else if (root && boss) {
   void import('./dev/showcase').then(m => m.openShowcase(root, boss));
 } else if (root) {
   void loadHeroAtlases().then(() => new AppShell(root));

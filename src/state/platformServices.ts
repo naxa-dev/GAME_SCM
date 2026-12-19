@@ -127,7 +127,7 @@ export async function copyBackupCodeToClipboard(code: string): Promise<boolean> 
 export type RewardedAdPlacement = 'gems' | 'freePull' | 'doubleReward' | 'revive';
 
 export const DAILY_AD_LIMITS: Record<RewardedAdPlacement, { maxPerDay: number; label: string; rewardDesc: string }> = {
-  gems: { maxPerDay: 5, label: '무료 보석 충전', rewardDesc: '+20 💎 (일일 최대 100 💎)' },
+  gems: { maxPerDay: 1, label: '무료 보석 충전', rewardDesc: '하루 한 번 보석 100개' },
   freePull: { maxPerDay: 3, label: '무료 성좌 단차 소환', rewardDesc: '일반 소환 1회 즉시 제공' },
   doubleReward: { maxPerDay: 5, label: '전투 승리 보상 2배', rewardDesc: '스테이지 클리어 골드 2배' },
   revive: { maxPerDay: 2, label: '패배 시 영혼 부활', rewardDesc: '해당 전투 마스터 체력 회복 후 속행' },
@@ -142,10 +142,10 @@ export interface GemProductSlot {
 }
 
 export const GEM_STORE_CATALOG: GemProductSlot[] = [
-  { sku: 'cr_gems_300', name: '성좌의 파편 꾸러미', gems: 300, bonusLabel: '첫 구매 +300💎', priceDisplay: '스토어 연동 예정' },
-  { sku: 'cr_gems_1000', name: '심연 소환사의 보석함', gems: 1000, bonusLabel: '+150💎 보너스', priceDisplay: '스토어 연동 예정' },
-  { sku: 'cr_gems_3200', name: '고대 수호자의 성궤', gems: 3200, bonusLabel: '+600💎 보너스', priceDisplay: '스토어 연동 예정' },
-  { sku: 'cr_pass_monthly', name: '30일 성좌의 축복 월정액', gems: 300, bonusLabel: '매일 80💎 지급', priceDisplay: '스토어 연동 예정' },
+  { sku: 'cr_gems_300', name: '성좌의 파편 꾸러미', gems: 300, bonusLabel: '첫 구매 +300 보석', priceDisplay: '스토어 연동 예정' },
+  { sku: 'cr_gems_1000', name: '심연 소환사의 보석함', gems: 1000, bonusLabel: '+150 보석 보너스', priceDisplay: '스토어 연동 예정' },
+  { sku: 'cr_gems_3200', name: '고대 수호자의 성궤', gems: 3200, bonusLabel: '+600 보석 보너스', priceDisplay: '스토어 연동 예정' },
+  { sku: 'cr_pass_monthly', name: '30일 성좌의 축복 월정액', gems: 300, bonusLabel: '매일 보석 80개 지급', priceDisplay: '스토어 연동 예정' },
 ];
 
 export interface CapacitorPlatformBridge {

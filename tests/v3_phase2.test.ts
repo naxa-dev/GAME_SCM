@@ -164,8 +164,13 @@ describe('v3.0 Phase 2 — 7-Region World Map, HD-2D VN Scripts, Terrain & Boss 
     expect(state.bossPhase2Triggered).toBe(true);
     expect(p2Ev.some(e => e.kind === 'bossPhase2')).toBe(true);
     expect(state.p[1].masterAtk).toBe(bossAtkBefore + 1);
-    expect(state.p[1].equipWardLeft).toBe(2);
+    // Anger is small now (one guard, no ward): the angry boss warns of a big blow every turn instead
+    expect(state.p[1].equipWardLeft ?? 0).toBe(0);
     expect(state.p[1].board.filter(Boolean).length).toBeGreaterThanOrEqual(1);
+    state.cur = 1;
+    const warnEv = applyAction(state, { type: 'endTurn' });
+    expect(warnEv.some(e => e.kind === 'bossIntent')).toBe(true);
+    expect(state.bossIntent?.slots.length).toBeGreaterThan(0);
 
     // 2. Constellation Terrain (+1 mana per turn & +1 creature ATK)
     const { state: starSt } = newGame({

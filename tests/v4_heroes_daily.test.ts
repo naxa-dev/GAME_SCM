@@ -1,0 +1,107 @@
+import { describe, expect, it } from 'vitest';
+import { dailyCandleFor, liveStreak, winDailyCandle } from '../src/data/daily';
+import { STARTER_DECK } from '../src/data/stages';
+import { applyAction, getUltimateTargets, isUltimateReady, legalActions, newGame } from '../src/engine/gameEngine';
+import { activeMissionDefs, createDefaultSave, todaysDailyIds } from '../src/state/storage';
+import type { MasterDef } from '../src/types';
+
+function duel(hero: MasterDef['id'], foe: MasterDef['id'] = 'kain', boss = false) {
+  const { state } = newGame({
+    players: [
+      { name: 'P0', masterId: hero, deck: STARTER_DECK, noShuffle: true },
+      { name: 'P1', masterId: foe, deck: STARTER_DECK, noShuffle: true },
+    ],
+    seed: 7,
+    first: 0,
+    terrain: boss ? 'fire' : undefined,
+    isBossStage: boss,
+  });
+  return state;
+}
+
+describe('v4 hero skills and ultimates', () => {
+  it('ultimate unlocks only at half HP, once per battle', () => {
+    const st = duel('sera');
+    expect(isUltimateReady(st.p[0])).toBe(false);
+    st.p[0].hp = Math.floor(st.p[0].maxHp / 2);
+    expect(isUltimateReady(st.p[0])).toBe(true);
+    expect(legalActions(st).some(a => a.type === 'masterUltimate')).toBe(true);
+    const before = st.p[0].hp;
+    const ev = applyAction(st, { type: 'masterUltimate', target: { side: 0, slot: st.p[0].masterSlot } });
+    expect(ev.some(e => e.kind === 'masterUltimate')).toBe(true);
+    expect(st.p[0].hp).toBe(before + 6);
+    expect(st.p[0].ultUsed).toBe(true);
+    expect(legalActions(st).some(a => a.type === 'masterUltimate')).toBe(false);
+  });
+
+  it('Nox ultimate calls souls and hits the rival hero for each one', () => {
+    const st = duel('nox');
+    st.p[0].hp = 5;
+    const foeHp = st.p[1].hp;
+    const empty = st.p[0].board.filter((c, i) => !c && i !== st.p[0].masterSlot).length;
+    applyAction(st, { type: 'masterUltimate', target: { side: 0, slot: st.p[0].masterSlot } });
+    const souls = st.p[0].board.filter(c => c?.cardId === 'tok_soul').length;
+    expect(souls).toBe(Math.min(3, empty));
+    expect(st.p[1].hp).toBe(foeHp - souls);
+  });
+
+  it('Kain ultimate burns a whole column', () => {
+    const st = duel('kain', 'sera');
+    st.p[0].hp = 4;
+    const t = getUltimateTargets(st, 0).find(x => x && x.slot % 3 === st.p[1].masterSlot % 3)!;
+    const foeHp = st.p[1].hp;
+    applyAction(st, { type: 'masterUltimate', target: t });
+    expect(st.p[1].hp).toBeLessThanOrEqual(foeHp - 4);
+  });
+
+  it('bosses do not get a hero ultimate, they warn before big blows instead', () => {
+    const st = duel('kain', 'sera', true);
+    st.p[1].hp = 1;
+    expect(getUltimateTargets(st, 1)).toEqual([]);
+    // Play several turns: a warning (bossIntent) must come before a strike (bossStrike)
+    let sawIntent = false;
+    let strikeBeforeIntent = false;
+    for (let i = 0; i < 10 && st.winner === null; i++) {
+      st.p[1].hp = Math.max(st.p[1].hp, 20);
+      st.p[0].hp = Math.max(st.p[0].hp, 20);
+      const ev = applyAction(st, { type: 'endTurn' });
+      if (ev.some(e => e.kind === 'bossStrike') && !sawIntent) strikeBeforeIntent = true;
+      if (ev.some(e => e.kind === 'bossIntent')) sawIntent = true;
+    }
+    expect(sawIntent).toBe(true);
+    expect(strikeBeforeIntent).toBe(false);
+  });
+});
+
+describe('v4 daily candle and rotating missions', () => {
+  it('same day gives the same fight; streak grows on back-to-back days and breaks after a gap', () => {
+    const save = createDefaultSave();
+    const a = dailyCandleFor(save, '2026-12-19');
+    const b = dailyCandleFor(save, '2026-12-19');
+    expect(a.stage.id).toBe(b.stage.id);
+    expect(a.hero).toBe(b.hero);
+
+    const gems = save.gems ?? 0;
+    expect(winDailyCandle(save, '2026-12-19', 'kain')?.streak).toBe(1);
+    expect(winDailyCandle(save, '2026-12-19', 'kain')).toBeNull();
+    expect(save.gems).toBe(gems + 80);
+    winDailyCandle(save, '2026-12-20', 'sera');
+    const third = winDailyCandle(save, '2026-12-21', 'nox');
+    expect(third?.streak).toBe(3);
+    expect(third?.cardId).toBeTruthy();
+    expect(liveStreak(save, '2026-12-22')).toBe(3);
+    expect(liveStreak(save, '2026-12-24')).toBe(0);
+  });
+
+  it('three daily missions change from day to day', () => {
+    const seen = new Set<string>();
+    for (let d = 1; d <= 14; d++) {
+      const ids = todaysDailyIds(new Date(2026, 11, d));
+      expect(ids.length).toBe(3);
+      expect(new Set(ids).size).toBe(3);
+      seen.add(ids.join(','));
+    }
+    expect(seen.size).toBeGreaterThan(7);
+    expect(activeMissionDefs(new Date(2026, 11, 3)).filter(m => m.category === "daily").length).toBe(3);
+  });
+});

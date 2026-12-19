@@ -1,0 +1,104 @@
+/**
+ * Today's Candle: one fight a day that is the same for everyone on that date.
+ * The rival comes from a land the player has already reached, the hero is chosen for them,
+ * and the day of the week sets the rule. Winning keeps a streak of days alive.
+ */
+import { COLLECTIBLE_CARDS } from './cards';
+import type { GateTwist } from './gates';
+import { withGrade } from './grades';
+import { getStageFor, isOnboardingFullyUnlocked, WORLD_REGIONS, type WorldStageDef } from './worldMap';
+import type { MasterDef, SaveData } from '../types';
+
+export interface DailyCandle {
+  day: string;
+  hero: MasterDef['id'];
+  stage: WorldStageDef;
+  ruleName: string;
+  twist: GateTwist;
+}
+
+/** Sunday first, as Date.getDay() counts */
+const WEEK_RULES: { name: string; twist: GateTwist }[] = [
+  { name: '쉬어 가는 날', twist: { kind: 'ally', cardId: 'n_merc', text: '떠돌이 용병이 함께 싸워 줘요' } },
+  { name: '함정의 날', twist: { kind: 'trap', cardId: 'f_trap_mine', text: '상대가 함정 하나를 미리 놓았어요' } },
+  { name: '파수꾼의 날', twist: { kind: 'guard', cardId: 'n_merc', text: '상대의 생물 하나가 먼저 나와 있어요' } },
+  { name: '넘치는 소울의 날', twist: { kind: 'rich', text: '둘 다 차례마다 소울을 하나 더 받아요' } },
+  { name: '두둑한 손의 날', twist: { kind: 'hand', text: '둘 다 카드를 한 장 더 들고 싸워요' } },
+  { name: '거인의 날', twist: { kind: 'giant', cardId: 'n_captain', text: '큰 생물이 먼저 나와 있어요. 대신 상대 체력이 낮아요' } },
+  { name: '번개 승부의 날', twist: { kind: 'quick', text: '짧은 승부! 둘 다 체력이 낮아요' } },
+];
+
+const HEROES: MasterDef['id'][] = ['kain', 'sera', 'nox'];
+
+/** Small, stable hash so a date always gives the same fight */
+function hashDay(day: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < day.length; i++) {
+    h ^= day.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+export function dailyCandleFor(save: SaveData, day: string): DailyCandle {
+  const h = hashDay(day);
+  const open = isOnboardingFullyUnlocked(save);
+  const reached = WORLD_REGIONS.filter(r => r.id === 'reg_border' || (open && r.id !== 'reg_constellation'));
+  const pool = reached
+    .flatMap(r => r.stages)
+    .filter(s => s.nodeKind !== 'boss' && (open || s.stageNo <= 4));
+  const base = pool[h % pool.length];
+  const stage = getStageFor(save, base.id) ?? base;
+  const [y, m, d] = day.split('-').map(Number);
+  const weekday = new Date(y, (m ?? 1) - 1, d ?? 1).getDay();
+  const rule = WEEK_RULES[weekday];
+  const twist: GateTwist =
+    rule.twist.kind === 'trap' && stage.deck.length
+      ? { ...rule.twist, cardId: stage.deck.find(id => id.includes('_trap')) ?? 'f_trap_mine' }
+      : rule.twist;
+  return { day, hero: HEROES[(h >>> 8) % HEROES.length], stage, ruleName: rule.name, twist };
+}
+
+export const DAILY_REWARD = { gems: 80, gold: 150 };
+
+/** Every third day in a row also gives a rare (grade 3) creature of the day's hero's element */
+export function dailyStreakCard(hero: MasterDef['id'], day: string): string {
+  const el = hero === 'kain' ? 'fire' : hero === 'sera' ? 'light' : 'dark';
+  const pool = COLLECTIBLE_CARDS.filter(c => c.el === el && c.type === 'creature' && c.rarity !== 'UR');
+  return withGrade(pool[hashDay(day + hero) % pool.length].id, 3);
+}
+
+export interface DailyCandleSave {
+  /** Last day the candle was lit (won) */
+  lastWonDay: string;
+  streak: number;
+  best: number;
+  total: number;
+}
+
+export function previousDay(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  const t = new Date(y, m - 1, d - 1);
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+}
+
+/** The streak as it stands today: it breaks once a whole day passes without a win */
+export function liveStreak(save: SaveData, today: string): number {
+  const c = save.dailyCandle;
+  if (!c) return 0;
+  return c.lastWonDay === today || c.lastWonDay === previousDay(today) ? c.streak : 0;
+}
+
+/** Records today's win once. Returns the rewards given, or null when today was already won. */
+export function winDailyCandle(save: SaveData, today: string, hero: MasterDef['id']): { gems: number; gold: number; cardId?: string; streak: number } | null {
+  const c: DailyCandleSave = save.dailyCandle ?? { lastWonDay: '', streak: 0, best: 0, total: 0 };
+  if (c.lastWonDay === today) return null;
+  c.streak = c.lastWonDay === previousDay(today) ? c.streak + 1 : 1;
+  c.best = Math.max(c.best, c.streak);
+  c.total += 1;
+  c.lastWonDay = today;
+  save.dailyCandle = c;
+  save.gems = (save.gems ?? 0) + DAILY_REWARD.gems;
+  save.gold += DAILY_REWARD.gold;
+  return { ...DAILY_REWARD, cardId: c.streak % 3 === 0 ? dailyStreakCard(hero, today) : undefined, streak: c.streak };
+}
