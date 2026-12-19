@@ -1039,7 +1039,7 @@ export class AppShell {
           <p class="hm-where">${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}<span>${pxIcon('star', 12)} ${totalStars.earned} / ${totalStars.max}</span></p>
           <h2 class="hm-next">${allWorldCleared ? '다시 걷는 카드 로드' : nextWorldStage.name}</h2>
           ${fullyUnlocked ? `<p class="hm-today">${this.todayLine()}</p>` : ''}
-          ${nextUnlock ? `<p class="hm-hint">${nextUnlock} <button data-act="skipOnboarding">건너뛰기</button></p>` : ''}
+          ${nextUnlock ? `<p class="hm-hint">${nextUnlock} <button data-act="skipOnboarding">안내 건너뛰고 모두 열기</button></p>` : ''}
           <div class="hm-go">
             <button class="hp-go" data-nav="stages" ${allWorldCleared ? '' : 'data-continue-road="1"'}>${allWorldCleared ? '월드맵 보기' : this.save.clearedStages.length ? '이어하기' : '스토리 시작하기'}${hasWorldChestDot ? '<i class="hm-dot"></i>' : ''}</button>
             <button class="hm-duel ${skirmishUnlocked ? '' : 'is-locked'}" data-nav="skirmish">자유 대전${skirmishUnlocked ? '' : '<small>5관문 후 열림</small>'}</button>
@@ -1819,11 +1819,11 @@ export class AppShell {
         </div>
         <div class="hp-copy">
           <p class="dc-kicker">오늘의 촛불 · ${dc.ruleName}</p>
-          <h2 class="cr-name">${josa(name, '으로', '로')} ${josa(rival, '을', '를')} 이기기</h2>
-          <p class="cr-desc">${dc.twist.text}. 덱은 그대로, 주인공만 ${josa(name, '으로', '로')} 싸워요.</p>
+          <h2 class="cr-name">${rival}</h2>
+          <p class="cr-desc">오늘은 ${josa(name, '이', '가')} 나서요. ${dc.twist.text}. 덱은 그대로예요.</p>
           <p class="dc-pips" aria-label="연속 ${streak}일">${pips}</p>
           <p class="cr-desc dc-gift">${won ? `내일도 이기면 ${streak + 1}일 연속, ${nextStreakGift(streak + 1)}` : `이기면 보석 ${dailyGems(streak + 1)}개와 ${DAILY_REWARD.gold}골드${(streak + 1) % 7 === 0 || (streak + 1) % 3 === 0 ? `, 그리고 ${nextStreakGift(streak + 1)}` : `. ${nextStreakGift(streak + 1)}`}`}</p>
-          <p class="cr-desc dc-next">내일: ${tmr.ruleName} · ${josa(tmrHero, '으로', '로')} ${tmr.stage.name}</p>
+          <p class="cr-desc dc-next">내일: ${tmr.ruleName} · ${tmrHero}, 상대 ${tmr.stage.name}</p>
         </div>
         <div class="hp-dock"><button class="hp-go" data-act="startDaily" ${won ? 'disabled' : ''}>${won ? '오늘은 촛불을 밝혔어요' : '도전하기'}</button></div>
       </div>`;

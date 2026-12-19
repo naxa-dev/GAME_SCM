@@ -418,7 +418,9 @@ export class BattleController {
   }
 
   private delay(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, this.fastMode ? Math.max(16, Math.round(ms * 0.34)) : ms));
+    // The rival's turn moves along a little quicker than the player's own, so waiting never drags
+    const k = this.fastMode ? 0.34 : this.state?.cur === 1 ? 0.7 : 1;
+    return new Promise(resolve => setTimeout(resolve, Math.max(16, Math.round(ms * k))));
   }
 
   private getCellEl(side: 0 | 1, slot: number): HTMLElement | null {
@@ -2640,7 +2642,7 @@ export class BattleController {
         ? `<ul class="bt-stars">${rs.starsEarned.map((ok, i) => `<li class="${ok ? 'on' : ''}">${pxIcon('star', 34)}<small>${rs.starLabels![i]}</small></li>`).join('')}</ul>`
         : '';
     const gains = [
-      rs ? `${pxIcon('gold', 15)} <b>${rs.rewardGold}</b>골드` : '',
+      rs && rs.rewardGold > 0 ? `${pxIcon('gold', 15)} <b>${rs.rewardGold}</b>골드` : '',
       won && rs?.bossBonusGems ? `${pxIcon('gem', 15)} <b>${rs.bossBonusGems}</b>개` : '',
     ].filter(Boolean);
     const join =
@@ -2783,7 +2785,7 @@ export class BattleController {
         </div>
       </div>
 
-      <b class="bt-turn">${getRoundNo(this.state.turnNo)}</b>
+      <b class="bt-turn">${getRoundNo(this.state.turnNo)}<small>턴</small></b>
       <div class="bt-sys">
         ${terrainDef ? `<button data-act="terrainInfo" title="${terrainDef.fullDesc}">${pxElementIcon(terrainDef.el, 14)} ${terrainDef.name}</button>` : '<span></span>'}
         <b>${getRoundNo(this.state.turnNo)}턴</b>

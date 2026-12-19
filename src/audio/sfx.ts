@@ -130,7 +130,8 @@ class RetroSound {
   buzz(pattern: number | number[]) {
     if (!this.buzzOn || document.hidden) return;
     try {
-      navigator.vibrate?.(pattern);
+      // Browsers refuse a buzz before the first tap; skip it rather than log a warning
+      if ((navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive !== false) navigator.vibrate?.(pattern);
     } catch {
       /* not supported */
     }

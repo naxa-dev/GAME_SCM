@@ -1490,3 +1490,10 @@
   .scm-battle.mode-portrait .scm-hand[data-count] .pk-tag b { display: block; font-size: 12px; }
   .scm-battle.mode-portrait .scm-hand[data-count] .pk-tag { font-size: 12px; }
 }
+.bt-turn small { margin-left: 2px; font-size: .45em; font-weight: 700; }
+/* Round 5: the picked card's details sit on a solid panel, not over the board */
+.mode-portrait :is(.bt-dock, .sel-dock) { background: rgba(10, 11, 20, .96); }
+/* Round 5: in a short landscape screen the Stag King stands a little smaller and further in, whole on screen */
+.mode-mobile-landscape .stag-king { left: calc(-118 * var(--u)); top: calc(52 * var(--u)); width: calc(168 * var(--u)); height: calc(97 * var(--u)); }
+/* Round 5: with seven or eight cards on a phone, names wrap onto two short lines instead of being cut */
+.mode-portrait .scm-hand:is([data-count='7'], [data-count='8']) .tcg-name { white-space: normal; text-overflow: clip; font-size: 8px; line-height: 1.05; letter-spacing: -.04em; word-break: keep-all; padding: 1px; }

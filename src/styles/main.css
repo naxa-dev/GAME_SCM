@@ -1247,7 +1247,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .ru-tribes .face { width: 42px; height: 42px; }
 }
 @media (min-width: 860px), (orientation: landscape) and (max-height: 500px) {
-  .ms-screen.is-attendance .dk-grid { --tw: min(190px, 25vh); grid-template-columns: repeat(4, auto); justify-content: center; align-content: center; gap: 4vh min(44px, 3vw); }
+  .ms-screen.is-attendance .dk-box { container-type: inline-size; }
+  .ms-screen.is-attendance .dk-grid { --tw: min(190px, 25vh, calc((100cqw - 3 * min(44px, 3vw) - 24px) / 4)); grid-template-columns: repeat(4, auto); justify-content: center; align-content: center; gap: 4vh min(44px, 3vw); }
   .ms-screen > .hp-scene::after { background: linear-gradient(90deg, rgba(7, 8, 15, .4), rgba(7, 8, 15, .74) 40%, rgba(7, 8, 15, .78)); }
   .ms-list { padding: 0 max(0px, calc((100% - 760px) / 2)) 14px; }
 }
@@ -1745,13 +1746,14 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   box-shadow: 0 0 5px var(--rar);
 }
 .tcg-name {
-  padding: 1.5px 4px;
+  padding: 1.5px 2px;
   border-radius: 3px;
   background: linear-gradient(90deg, rgba(12, 14, 26, 0.55), rgba(24, 28, 48, 0.92) 50%, rgba(12, 14, 26, 0.55));
   border-top: 1px solid rgba(212, 175, 95, 0.28);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   font-family: var(--font-serif);
-  font-size: clamp(10px, calc(var(--tw, 108px) * 0.104), 13px);
+  /* small cards shrink the name rather than cut it */
+  font-size: clamp(8px, calc(var(--tw, 108px) * 0.104), 13px);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
