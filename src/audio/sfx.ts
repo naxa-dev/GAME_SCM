@@ -314,14 +314,18 @@ class RetroSound {
         );
         break;
       case 'victory':
+        // A short fanfare: rising call, answer, and a held chord over a bass step
         [392, 523, 659, 784, 659, 1046].forEach((f, i) =>
           this.tone(ctx, f, i === 5 ? 0.45 : 0.14, 'square', 0.11, i * 0.11)
         );
+        [131, 196, 262].forEach((f, i) => this.tone(ctx, f, 0.3, 'triangle', 0.12, i * 0.22));
+        [784, 988, 1175].forEach(f => this.tone(ctx, f, 0.9, 'triangle', 0.06, 0.78));
         break;
       case 'defeat':
         [349, 311, 277, 233].forEach((f, i) =>
           this.tone(ctx, f, 0.26, 'sawtooth', 0.1, i * 0.16)
         );
+        [117, 110].forEach((f, i) => this.tone(ctx, f, 0.6, 'triangle', 0.12, 0.5 + i * 0.4));
         break;
     }
   }

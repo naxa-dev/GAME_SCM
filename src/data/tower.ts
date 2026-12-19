@@ -42,22 +42,30 @@ export function nextTowerFloor(save: SaveData): number {
   return towerBest(save) + 1;
 }
 
+/** Rival health keeps climbing: one a floor up to 60, then one every second floor, up to 90 */
+function towerHp(f: number): number {
+  const fast = 26 + f;
+  return fast <= 60 ? fast : Math.min(90, 60 + Math.floor((fast - 60) / 2));
+}
+
 export function towerFloor(floor: number): TowerFloor {
   const f = Math.max(1, Math.floor(floor));
-  const land = LANDS[(f - 1) % LANDS.length];
   const isGuardian = f % 5 === 0;
+  // Guardian floors take each land's guardian in turn; other floors walk through the lands
+  const land = isGuardian ? LANDS[(f / 5 - 1) % LANDS.length] : LANDS[(f - 1) % LANDS.length];
   const gate = isGuardian ? 15 : RIVAL_GATES[Math.floor((f - 1) / LANDS.length) % RIVAL_GATES.length];
   const base = getWorldStage(`${land}_${gate}`)!;
-  const rule = isGuardian ? FLOOR_RULES[0] : FLOOR_RULES[(f * 3) % FLOOR_RULES.length];
+  // The rule shifts with each round of five lands, so a land and its rule only meet again 25 floors later
+  const rule = isGuardian ? FLOOR_RULES[0] : FLOOR_RULES[(f * 2 + Math.floor((f - 1) / LANDS.length)) % FLOOR_RULES.length];
   // Starts near the middle of a land and keeps climbing: health, card grades, then a sharper rival
   const stage: WorldStageDef = {
     ...base,
     id: `tower_${f}`,
     title: `시련의 탑 · ${f}층`,
-    hp: f <= 4 ? 18 + 2 * f + (isGuardian ? 4 : 0) : Math.min(64, 26 + f + (isGuardian ? 4 : 0)),
-    deck: raiseDeck(base.deck, f <= 4 ? 0.1 * (f - 1) : Math.min(3.4, 0.45 + f * 0.075)),
+    hp: f <= 4 ? 18 + 2 * f + (isGuardian ? 4 : 0) : towerHp(f) + (isGuardian ? 4 : 0),
+    deck: raiseDeck(base.deck, f <= 4 ? 0.1 * (f - 1) : Math.min(4.2, 0.45 + f * 0.075)),
     difficulty: f <= 4 ? 'normal' : 'hard',
-    manaBonus: f >= 25 ? 1 : 0,
+    manaBonus: f >= 50 ? 2 : f >= 25 ? 1 : 0,
     twist: rule.twist,
     nodeKind: isGuardian ? 'boss' : 'elite',
   };
@@ -68,7 +76,7 @@ export function towerReward(floor: number): { gems: number; gold: number; cardId
   const tf = towerFloor(floor);
   const pool = COLLECTIBLE_CARDS.filter(c => c.el === tf.stage.el && c.type === 'creature' && c.rarity !== 'UR');
   return {
-    gems: 20 + 2 * floor,
+    gems: Math.min(80, 20 + 2 * floor),
     gold: 100 + 5 * floor,
     cardId: tf.isGuardian && pool.length ? withGrade(pool[floor % pool.length].id, floor >= 20 ? 4 : 3) : undefined,
     title: floor === 10 ? '탑을 오르는 자' : floor === 25 ? '구름 위의 결투가' : floor === 50 ? '하늘 끝 정복자' : undefined,

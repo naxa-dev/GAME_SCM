@@ -18,6 +18,8 @@ import {
   getEffectiveMasterSkillCost,
   getMasterSkillTargets,
   getUltimateTargets,
+  ultimateProgress,
+  soulSummonExtra,
   BOSS_MOVE_TEXT,
   getRoundNo,
   getSpellTargets,
@@ -857,7 +859,8 @@ export class BattleController {
     el.className = `tactical-callout tone-${tone}`;
     el.textContent = text;
     el.style.left = `${at.x}%`;
-    el.style.top = `calc(${at.y}% - 52 * var(--u))`;
+    // Callouts sit at the figure's feet, so they never land on the damage number rising above its head
+    el.style.top = `calc(${at.y}% + 10 * var(--u))`;
     this.floatLayer.appendChild(el);
     setTimeout(() => el.remove(), 1100);
   }
@@ -1327,6 +1330,7 @@ export class BattleController {
     dst: { x: number; y: number },
     sacrifices: number[]
   ) {
+    sfx.play('cardPlay');
     const def = getCard(cardId);
     const shellRect = this.battleShell.getBoundingClientRect();
     if (!shellRect.width || !shellRect.height) return;
@@ -1414,6 +1418,7 @@ export class BattleController {
     dst: { x: number; y: number },
     mode: 'spell' | 'trap' | 'land'
   ) {
+    sfx.play('cardPlay');
     const def = getCard(cardId);
     const shellRect = this.battleShell.getBoundingClientRect();
     if (!shellRect.width || !shellRect.height) return;
@@ -1995,6 +2000,11 @@ export class BattleController {
     return Boolean(this.state.land && this.state.land.owner === 0 && baseId(this.state.land.cardId) === baseId(cardId));
   }
 
+  /** A big creature can be called onto an empty tile without a sacrifice by paying extra souls */
+  private canSoulSummon(cost: number, tier: number): boolean {
+    return this.state.p[0].mana >= cost + soulSummonExtra(tier);
+  }
+
   private isCardPlayableNow(handIdx: number): boolean {
     if (this.busy || this.state.cur !== 0 || this.state.winner !== null) return false;
     const P = this.state.p[0];
@@ -2071,8 +2081,9 @@ export class BattleController {
         this.message = '지금은 쓸 곳이 없어요';
       }
     } else if (def.type === 'creature') {
-      if (def.tier === 2) this.message = '제물로 바칠 내 생물을 누르세요';
-      else if (def.tier === 3) this.message = '제물을 고르세요. Lv.2 하나 또는 생물 둘';
+      const soul = (def.tier ?? 1) >= 2 && this.canSoulSummon(def.cost, def.tier ?? 1) ? ` 빈 칸은 소울 +${soulSummonExtra(def.tier ?? 1)}` : '';
+      if (def.tier === 2) this.message = `제물로 바칠 내 생물을 누르세요.${soul}`;
+      else if (def.tier === 3) this.message = `제물을 고르세요. Lv.2 하나 또는 생물 둘.${soul}`;
       else this.message = '초록 칸을 눌러 소환하세요';
     } else if (def.type === 'trap') {
       this.message = '함정 놓기를 누르세요';
@@ -2106,7 +2117,7 @@ export class BattleController {
       if (this.isCardPlayableNow(handIdx)) {
         if (def.type === 'creature' && side === 0) {
           const tier = def.tier ?? 1;
-          if (tier === 1 && !isOccupied(this.state.p[0], slot)) {
+          if (!isOccupied(this.state.p[0], slot) && (tier === 1 || (this.sel.sacPicked.length === 0 && this.canSoulSummon(def.cost, tier)))) {
             this.executePlayerAction({ type: 'playCreature', handIdx, slot, sacrifices: [] });
             return;
           }
@@ -2320,6 +2331,9 @@ export class BattleController {
             if (tier === 1 && !isOccupied(this.state.p[0], slot)) {
               diamondCls += ' dia-summon';
               overlayHtml = `<div class="iso-tag sum-tag">소환</div>`;
+            } else if (tier >= 2 && !isOccupied(this.state.p[0], slot) && this.sel.sacPicked.length === 0 && this.canSoulSummon(def.cost, tier)) {
+              diamondCls += ' dia-summon dia-soul';
+              overlayHtml = `<div class="iso-tag sum-tag">소울 +${soulSummonExtra(tier)}</div>`;
             } else if (tier === 2 && unit) {
               classes.push('sac-eligible');
               diamondCls += ' dia-sac';
@@ -2574,7 +2588,7 @@ export class BattleController {
     if (left <= 6) return `상대 체력이 ${left} 남았어요. 조금만 더 하면 이겨요!`;
     if (this.playerAllyDeaths >= 5) return '내 생물이 많이 쓰러졌어요. 튼튼한 생물을 앞줄에 세워 보세요';
     if (!this.playerHighTierSummoned) return '작은 생물을 바치고 큰 생물을 불러 보세요';
-    if (!this.state.p[0].ultUsed) return `체력이 절반 아래로 내려가면 결전 기술 '${MASTERS[this.state.p[0].masterId].ultName}'로 뒤집을 수 있어요`;
+    if (!this.state.p[0].ultUsed) return `주황 막대가 차면 결전 기술 '${MASTERS[this.state.p[0].masterId].ultName}'로 뒤집을 수 있어요`;
     if (!this.playerMasterSkillUsed) return `소울이 남으면 주인공 기술 '${MASTERS[this.state.p[0].masterId].skillName}'도 써 보세요`;
     return '덱 화면의 자동 완성으로 더 강한 카드를 넣어 보세요';
   }
@@ -2752,6 +2766,7 @@ export class BattleController {
           <p class="bt-name">${P0.name}</p>
           <p class="hud-bar"><b>${p0Hp}</b></p>
           <i class="bt-hp" style="--v:${p0HpPct}%"></i>
+          ${P0.ultUsed ? '' : `<i class="bt-ultbar ${ultimateProgress(P0) >= 1 ? 'is-full' : ''}" style="--v:${Math.round(ultimateProgress(P0) * 100)}%" title="결전 기술 ${MASTERS[P0.masterId].ultName}: 맞거나 상대 주인공을 때리면 차올라요"></i>`}
           <p class="bt-more"><span title="남은 덱">${pxIcon('card', 12)} ${P0.deck.length}</span>${P0.traps.map(t => `<button data-inspect-card="${t.cardId}" title="${getCard(t.cardId).name}">${pxIcon('lock', 12)} 함정</button>`).join('')}</p>
         </div>
       </div>

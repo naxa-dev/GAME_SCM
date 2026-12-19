@@ -6,7 +6,7 @@ import { SPRITE_HEIGHT } from '../art/spriteSizes';
 import { bgm } from '../audio/bgm';
 import { sfx } from '../audio/sfx';
 import { withoutLookalikes } from '../engine/setup';
-import { DAILY_REWARD, dailyCandleFor, liveStreak, nextStreakGift, winDailyCandle, type DailyCandle } from '../data/daily';
+import { DAILY_REWARD, dailyCandleFor, dailyGems, liveStreak, nextDay, nextStreakGift, winDailyCandle, type DailyCandle } from '../data/daily';
 import { grantHeroXp, heroLevel } from '../data/heroLevel';
 import { clearTowerFloor, isTowerOpen, nextTowerFloor, towerBest, towerFloor, towerReward, type TowerFloor } from '../data/tower';
 import { COLLECTIBLE_CARDS, ELEMENT_ORDER, ELEMENTS, getCard, MASTERS, TRIBES } from '../data/cards';
@@ -375,6 +375,8 @@ export class AppShell {
   // v3.0 Phase 2: 7-Region World Map, Stage Briefing & Onboarding
   private worldViewMode: 'world' | 'region' = 'world';
   private selectedRegionId = 'reg_border';
+  /** Set by the home "이어하기" button: open the region the road continues in, not the whole map */
+  private continueRoad = false;
   private briefingStageId: string | null = null;
   private chestInfo: string | null = null;
   /** Region and next gate last scrolled to, so the road only jumps when that changes */
@@ -514,8 +516,11 @@ export class AppShell {
     if (next === 'shop' || next === 'store') loadFilms('summon', 'legend');
     if (next === 'craft') loadFilms('craft', 'legend');
     if (next === 'stages') {
-      this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
-      if (!isOnboardingFullyUnlocked(this.save)) this.selectedRegionId = 'reg_border';
+      const road = this.roadRegion();
+      const goOn = this.continueRoad;
+      this.continueRoad = false;
+      this.worldViewMode = isOnboardingFullyUnlocked(this.save) && !goOn ? 'world' : 'region';
+      this.selectedRegionId = isOnboardingFullyUnlocked(this.save) ? road.id : 'reg_border';
     }
     this.modalCardId = null;
     this.mysteryModalCard = null;
@@ -959,11 +964,7 @@ export class AppShell {
       this.freshRecipes().length > 0;
 
     // Next recommended World Region / Stage summary for primary hero banner
-    const activeRegion =
-      WORLD_REGIONS.find(r => {
-        if (!isRegionUnlocked(this.save, r.id).unlocked) return false;
-        return r.stages.some(s => !this.save.clearedStages.includes(s.id));
-      }) ?? WORLD_REGIONS[WORLD_REGIONS.length - 1];
+    const activeRegion = this.roadRegion();
     const nextWorldStage =
       activeRegion.stages.find(s => !this.save.clearedStages.includes(s.id)) ??
       activeRegion.stages[activeRegion.stages.length - 1];
@@ -1037,9 +1038,10 @@ export class AppShell {
           ${this.toastMsg ? `<p class="hm-toast" role="status">${this.toastMsg.replace(/[🔒⚡]\s*/gu, '')}</p>` : ''}
           <p class="hm-where">${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}<span>${pxIcon('star', 12)} ${totalStars.earned} / ${totalStars.max}</span></p>
           <h2 class="hm-next">${allWorldCleared ? '다시 걷는 카드 로드' : nextWorldStage.name}</h2>
+          ${fullyUnlocked ? `<p class="hm-today">${this.todayLine()}</p>` : ''}
           ${nextUnlock ? `<p class="hm-hint">${nextUnlock} <button data-act="skipOnboarding">건너뛰기</button></p>` : ''}
           <div class="hm-go">
-            <button class="hp-go" data-nav="stages">${allWorldCleared ? '월드맵 보기' : this.save.clearedStages.length ? '이어하기' : '스토리 시작하기'}${hasWorldChestDot ? '<i class="hm-dot"></i>' : ''}</button>
+            <button class="hp-go" data-nav="stages" ${allWorldCleared ? '' : 'data-continue-road="1"'}>${allWorldCleared ? '월드맵 보기' : this.save.clearedStages.length ? '이어하기' : '스토리 시작하기'}${hasWorldChestDot ? '<i class="hm-dot"></i>' : ''}</button>
             <button class="hm-duel ${skirmishUnlocked ? '' : 'is-locked'}" data-nav="skirmish">자유 대전${skirmishUnlocked ? '' : '<small>5관문 후 열림</small>'}</button>
           </div>
         </section>
@@ -1304,7 +1306,7 @@ export class AppShell {
             <p><b>보상</b> ${done ? Math.max(25, Math.round(st.rewardGold * 0.6)) : st.rewardGold + st.firstClearGold}골드, 카드 1장</p>
             <p><b>${ground.name}</b> ${ground.fullDesc}</p>
             <p><b>카드 등급</b> ${odds}${done ? '' : ', 처음엔 한 등급 높게'}. ${STAGE_REWARD_PITY_LIMIT}번 안에 희귀 이상이 꼭 나와요 (지금 ${this.save.stageRewardPity ?? 0}번)</p>
-            ${st.nodeKind === 'boss' ? '<p><b>보스</b> 체력이 절반 아래로 떨어지면 공격력이 오르고 호위를 불러요</p>' : ''}
+            ${st.nodeKind === 'boss' ? '<p><b>보스</b> 체력이 절반 아래로 떨어지면 화가 나서 지역마다 다른 힘을 쓰고 호위를 불러요</p>' : ''}
           </div>
         </div>
         <div class="hp-dock">
@@ -1805,6 +1807,8 @@ export class AppShell {
     const streak = liveStreak(this.save, today);
     const pips = Array.from({ length: 7 }, (_, i) => `<i class="${i < streak % 7 || (streak > 0 && streak % 7 === 0) ? 'on' : ''} ${(i + 1) % 3 === 0 || i === 6 ? 'is-gift' : ''}"></i>`).join('');
     const rival = dc.stage.name;
+    const tmr = dailyCandleFor(this.save, nextDay(today));
+    const tmrHero = MASTERS[tmr.hero].name.split(' ').pop() ?? '';
     return `
       <div class="modal-backdrop hero-pick card-room daily-room el-${hero.el}" role="dialog" aria-modal="true" aria-label="오늘의 촛불">
         <div class="hp-scene" style="--tall:url('/assets/scenes/${dc.stage.el}_tall.png');--wide:url('/assets/scenes/${dc.stage.el}_wide.png')" aria-hidden="true"></div>
@@ -1818,7 +1822,8 @@ export class AppShell {
           <h2 class="cr-name">${josa(name, '으로', '로')} ${josa(rival, '을', '를')} 이기기</h2>
           <p class="cr-desc">${dc.twist.text}. 덱은 그대로, 주인공만 ${josa(name, '으로', '로')} 싸워요.</p>
           <p class="dc-pips" aria-label="연속 ${streak}일">${pips}</p>
-          <p class="cr-desc dc-gift">${won ? `내일도 이기면 ${streak + 1}일 연속, ${nextStreakGift(streak + 1)}` : `이기면 보석 ${DAILY_REWARD.gems}개와 ${DAILY_REWARD.gold}골드${(streak + 1) % 7 === 0 || (streak + 1) % 3 === 0 ? `, 그리고 ${nextStreakGift(streak + 1)}` : `. ${nextStreakGift(streak + 1)}`}`}</p>
+          <p class="cr-desc dc-gift">${won ? `내일도 이기면 ${streak + 1}일 연속, ${nextStreakGift(streak + 1)}` : `이기면 보석 ${dailyGems(streak + 1)}개와 ${DAILY_REWARD.gold}골드${(streak + 1) % 7 === 0 || (streak + 1) % 3 === 0 ? `, 그리고 ${nextStreakGift(streak + 1)}` : `. ${nextStreakGift(streak + 1)}`}`}</p>
+          <p class="cr-desc dc-next">내일: ${tmr.ruleName} · ${josa(tmrHero, '으로', '로')} ${tmr.stage.name}</p>
         </div>
         <div class="hp-dock"><button class="hp-go" data-act="startDaily" ${won ? 'disabled' : ''}>${won ? '오늘은 촛불을 밝혔어요' : '도전하기'}</button></div>
       </div>`;
@@ -2396,7 +2401,7 @@ export class AppShell {
       },
       {
         title: '센 생물은 제물이 필요해요',
-        text: 'Lv.1은 소울만 있으면 나와요. Lv.2는 내 생물 하나, Lv.3은 둘을 바쳐야 나와요. Lv.2 하나로 Lv.3을 부를 수도 있어요.',
+        text: 'Lv.1은 소울만 있으면 나와요. Lv.2는 내 생물 하나, Lv.3은 둘을 바쳐요. Lv.2 하나로 Lv.3을 부를 수도 있어요. 바칠 생물이 없으면 소울을 더 내고 빈 칸에 불러요: Lv.2는 +2, Lv.3은 +4.',
         art: `${stand(who('f_imp'), 13, 82, 'Lv.1')}${arrow(26, 68, -14)}${stand(who('f_knight'), 39, 72, 'Lv.2')}${arrow(53, 56, -14)}${stand(who('f_dragon'), 77, 78, 'Lv.3', 'is-giant')}`,
       },
       {
@@ -2462,6 +2467,28 @@ export class AppShell {
         </div>
       </div>
     `;
+  }
+
+  /** One line of what is left to do today: the candle, today's missions and the next tower floor */
+  private todayLine(): string {
+    const claimed = new Set(this.save.missions?.claimed ?? []);
+    const left = activeMissionDefs().filter(m => m.category === 'daily' && !claimed.has(m.id)).length;
+    const parts = [
+      this.save.dailyCandle?.lastWonDay === todayDateKey() ? '' : '촛불 밝히기',
+      left ? `미션 ${left}개` : '',
+      isTowerOpen(this.save) ? `탑 ${nextTowerFloor(this.save)}층` : '',
+    ].filter(Boolean);
+    return parts.length ? `오늘 할 일 · ${parts.join(' · ')}` : '오늘 할 일을 다 했어요. 내일 또 만나요';
+  }
+
+  /** The region the road continues in: the first open one with a gate still to clear */
+  private roadRegion() {
+    return (
+      WORLD_REGIONS.find(r => {
+        if (!isRegionUnlocked(this.save, r.id).unlocked) return false;
+        return r.stages.some(s => !this.save.clearedStages.includes(s.id));
+      }) ?? WORLD_REGIONS[WORLD_REGIONS.length - 1]
+    );
   }
 
   /** Gear room: the hero fills the screen and shows whatever is tapped, bought or not. */
@@ -3014,6 +3041,7 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-nav]').forEach(btn => {
       btn.onclick = () => {
         sfx.play('click');
+        if (btn.dataset.continueRoad) this.continueRoad = true;
         this.navigate(btn.dataset.nav as ScreenId);
       };
     });

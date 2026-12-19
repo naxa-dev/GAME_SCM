@@ -940,7 +940,7 @@ const HERO_OF_DAY: Record<number, ['kain' | 'sera' | 'nox', string]> = { 0: ['ka
 
 export const MISSION_DEFS: MissionDef[] = [
   daily('m_daily_skill3', '주인공 기술 세 번', '전투에서 주인공 기술을 세 번 쓰기', 3, 50, 'skills'),
-  daily('m_daily_ult1', '결전 기술', '체력이 반 아래일 때 결전 기술을 한 번 쓰기', 1, 60, 'ults'),
+  daily('m_daily_ult1', '결전 기술', '주황 막대를 채워 결전 기술을 한 번 쓰기', 1, 60, 'ults'),
   daily('m_daily_sac2', '제물 소환 두 번', '생물을 제물로 바쳐 Lv.2 이상을 두 번 부르기', 2, 50, 'sacs'),
   daily('m_daily_spell3', '마법 세 번', '전투에서 마법 카드를 세 번 쓰기', 3, 40, 'spells'),
   daily('m_daily_star3', '별 셋', '관문 하나를 별 세 개로 이기기', 1, 60, 'stars3'),

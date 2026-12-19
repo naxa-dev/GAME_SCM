@@ -111,7 +111,7 @@ export function renderCardFace(c: CardDef, opts?: CardFaceOpts): string {
 
   const foilHtml =
     g === 5
-      ? '<div class="tcg-mythic-halo" aria-hidden="true"></div><div class="tcg-foil tcg-foil-mythic"></div><div class="tcg-sparkles" aria-hidden="true"><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i><i>✦</i></div>'
+      ? '<div class="tcg-mythic-halo" aria-hidden="true"></div><div class="tcg-foil tcg-foil-mythic"></div><div class="tcg-sparkles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>'
       : g === 4
         ? '<div class="tcg-foil tcg-foil-heroic"></div>'
         : g === 3

@@ -444,6 +444,11 @@ export function predictAttack(
   return { dmg, counter, superEff: res.superEff, shield: D.shield, why: why.filter(w => w !== '약점').join(', ') || undefined };
 }
 
+/** Extra souls to call a big creature with no sacrifice: +2 for tier 2, +4 for tier 3 */
+export function soulSummonExtra(tier: number): number {
+  return Math.max(0, (tier - 1) * 2);
+}
+
 export function getCreaturePlayOptions(
   st: GameState,
   side: 0 | 1,
@@ -466,9 +471,14 @@ export function getCreaturePlayOptions(
   for (let s = 0; s < 6; s++) {
     if (P.board[s] !== null) allySlots.push(s);
   }
+  // Without anyone to give, a big creature can still be called onto an empty tile for extra souls
+  const forced: { slot: number; sacrifices: number[] }[] = [];
+  if (P.mana >= def.cost + soulSummonExtra(tier)) {
+    for (let s = 0; s < 6; s++) if (!isOccupied(P, s)) forced.push({ slot: s, sacrifices: [] });
+  }
 
   if (tier === 2) {
-    return allySlots.map(s => ({ slot: s, sacrifices: [s] }));
+    return [...allySlots.map(s => ({ slot: s, sacrifices: [s] })), ...forced];
   }
 
   // tier === 3: either 1 sacrifice of tier>=2, OR 2 distinct sacrifices
@@ -490,7 +500,7 @@ export function getCreaturePlayOptions(
       }
     }
   }
-  return out;
+  return [...out, ...forced];
 }
 
 export function getSpellTargets(
@@ -564,9 +574,22 @@ export function getMasterSkillTargets(st: GameState, side: 0 | 1): ({ side: 0 | 
   return out;
 }
 
-/** The once-a-battle move opens when the hero is at half health or less */
+/** Charge the once-a-battle move needs: half the hero's full health */
+export function ultimateNeed(P: PlayerState): number {
+  return Math.max(1, Math.ceil(P.maxHp / 2));
+}
+
+/** 0..1 progress toward the once-a-battle move */
+export function ultimateProgress(P: PlayerState): number {
+  if (P.ultUsed) return 0;
+  if (P.hp * 2 <= P.maxHp) return 1;
+  return Math.min(1, (P.ultCharge ?? 0) / ultimateNeed(P));
+}
+
+/** The once-a-battle move opens once the gauge is full: hits taken, hits dealt to the rival hero,
+ *  or dropping to half health. Healing never takes it away again. */
 export function isUltimateReady(P: PlayerState): boolean {
-  return !P.ultUsed && P.hp > 0 && P.hp * 2 <= P.maxHp;
+  return !P.ultUsed && P.hp > 0 && ultimateProgress(P) >= 1;
 }
 
 export function getUltimateTargets(st: GameState, side: 0 | 1): ({ side: 0 | 1; slot: number } | null)[] {
@@ -708,7 +731,16 @@ function dealDamage(
         return { dealt: 0, over: 0 };
       }
     }
+    // Hold on: once a battle the player's hero survives a blow that would fell them from above 10 health
+    if (side === 0 && !P.heldOn && P.hp > 10 && P.hp - amount <= 0) {
+      P.heldOn = true;
+      amount = P.hp - 1;
+      pushEv(ev, { kind: 'buff', side, slot, text: '버텨냈어요! 체력 1' });
+    }
     P.hp -= amount;
+    P.ultCharge = (P.ultCharge ?? 0) + amount;
+    // The player's hero also charges by landing hits on the rival hero
+    if (side === 1) st.p[0].ultCharge = (st.p[0].ultCharge ?? 0) + amount / 2;
     pushEv(ev, { kind: 'dmg', side, slot, amount, superEff: opts?.superEff, targetName: P.name });
     if (side === 1 && st.isBossStage && !st.bossPhase2Triggered && P.hp > 0 && P.hp * 2 <= P.maxHp) {
       triggerBossPhase2(st, ev);
@@ -745,8 +777,8 @@ function dealDamage(
 function triggerBossPhase2(st: GameState, ev: GameEvent[] | null) {
   st.bossPhase2Triggered = true;
   const B = st.p[1];
-  // Angry bosses warn every turn now; the anger itself stays small
-  B.masterAtk += 1;
+  // Angry bosses warn every turn now; the anger itself stays small (the first boss only rallies its men)
+  if ((st.terrain ?? 'border') !== 'border') B.masterAtk += 1;
 
   const guardsByTerrain: Record<TerrainId, [string, string]> = {
     border: ['n_merc', 'n_merc'],
@@ -759,14 +791,43 @@ function triggerBossPhase2(st: GameState, ev: GameEvent[] | null) {
   };
   const guardIds = guardsByTerrain[st.terrain ?? 'border'];
 
+  // Each land's guardian gets angry in its own way
+  const terrain = st.terrain ?? 'border';
+  const Pl = st.p[0];
+  const anger: Record<TerrainId, string> = {
+    border: '부하 모두 공격력 +1',
+    forest: '부하 모두 보호막',
+    fire: '내 생물 모두 화상',
+    water: '내 앞줄 생물이 얼어붙어요',
+    light: '보스가 빛의 결계 6을 둘러요',
+    dark: '내 주인공의 생명 2를 빨아들여요',
+    constellation: '별빛 결계 4, 부하 모두 공격력·체력 +1',
+  };
+  for (let s = 0; s < 6; s++) {
+    const c = B.board[s];
+    if (c && (terrain === 'border' || terrain === 'constellation')) c.atk += 1;
+    if (c && terrain === 'constellation') { c.hp += 1; c.maxHp += 1; }
+    if (c && terrain === 'forest') c.shield = true;
+    const m = Pl.board[s];
+    if (m && terrain === 'fire') m.burn = Math.max(m.burn ?? 0, 2);
+    if (m && terrain === 'water' && s < 3) { m.frozen = true; pushEv(ev, { kind: 'freeze', side: 0, slot: s }); }
+  }
+  if (terrain === 'light') B.equipWardLeft = (B.equipWardLeft ?? 0) + 6;
+  if (terrain === 'constellation') B.equipWardLeft = (B.equipWardLeft ?? 0) + 4;
+
   pushEv(ev, {
     kind: 'bossPhase2',
     bossName: B.name,
-    text: '공격력 +1, 호위가 나왔어요. 이제 매 차례 예고 공격을 해요',
+    text: `분노! ${terrain === 'border' ? '' : '공격력 +1, '}${anger[terrain]}. 이제 매 차례 예고 공격을 해요`,
   });
+  if (terrain === 'dark') {
+    const got = dealDamage(st, 0, Pl.masterSlot, 2, ev, { isSpellOrPierce: true });
+    healSlot(st, 1, B.masterSlot, got.dealt, ev);
+  }
 
   let spawned = 0;
-  for (const s of [0, 1, 2, 3, 5, 4]) {
+  // Guards stand beside the boss, not in front of it, so the boss stays in sight
+  for (const s of [3, 5, 0, 2, 1]) {
     if (spawned >= 1) break;
     if (s === B.masterSlot || B.board[s] !== null) continue;
     const gid = guardIds[spawned];
@@ -1183,6 +1244,7 @@ function doPlayCreature(
   const cardId = P.hand[handIdx];
   const def = getCard(cardId);
   P.mana -= def.cost;
+  if ((def.tier ?? 1) >= 2 && sacrifices.length === 0) P.mana = Math.max(0, P.mana - soulSummonExtra(def.tier ?? 1));
   P.hand.splice(handIdx, 1);
 
   // Process sacrifices

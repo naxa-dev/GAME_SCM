@@ -239,6 +239,10 @@ export interface PlayerState {
   skillUsed: boolean;
   /** The once-a-battle move has been spent */
   ultUsed?: boolean;
+  /** Charge toward the once-a-battle move: hits taken count fully, hits on the rival hero count half */
+  ultCharge?: number;
+  /** The player's hero already held on at 1 health once this battle */
+  heldOn?: boolean;
   redrawUsed: boolean;
   landShieldUsed: boolean;
   handSize: number;

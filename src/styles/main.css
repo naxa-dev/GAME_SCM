@@ -91,6 +91,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (min-width: 860px) { #app { max-width: 1180px; } }
 @media (max-height: 500px) and (orientation: landscape) { #app { max-width: min(1180px, 100vw); } }
 @media (min-width: 860px), (max-height: 500px) and (orientation: landscape) { #app.in-battle { max-width: none; } }
+/* Tablets held upright fight on the whole screen, not in a phone-wide strip */
+@media (min-width: 600px) and (orientation: portrait) { #app.in-battle { max-width: none; } }
 
 .retro-font { font-family: var(--font-serif); letter-spacing: 0.03em; }
 .nw { white-space: nowrap; display: inline-block; }
@@ -592,7 +594,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .dk-hero .hp-light, .cx-star .hp-shadow { display: none; }
   .dk-hero.cx-star .px-sprite { margin-left: 0; }
   .cx-star.is-giant .px-sprite { height: calc(var(--nh) * 1px); }
-  .codex-screen .dk-hero { height: 110px; }
+  /* The codex's one character stands in the open space under the title, clear of the gold */
+  .codex-screen .dk-hero { top: auto; right: auto; bottom: 64px; left: 50%; width: 150px; height: 150px; margin-left: -75px; }
   .screen.codex-screen { grid-template-columns: 220px minmax(0, 1fr); }
   .bk-tabs button { height: 34px; }
   .bk-cover { padding: 6px 8px 8px; }
@@ -1500,11 +1503,12 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 }
 .tcg-sparkles i {
   position: absolute;
-  font-style: normal;
-  font-size: clamp(10px, calc(var(--tw, 108px) * 0.125), 17px);
-  line-height: 1;
-  color: #ffffff;
-  text-shadow: 0 0 6px #ffe074, 0 0 12px #ff7ce0, 0 1px 2px rgba(0, 0, 0, 0.85);
+  width: clamp(6px, calc(var(--tw, 108px) * 0.07), 10px);
+  aspect-ratio: 1;
+  background: #fff;
+  /* a pixel cross: four arms and a bright middle */
+  clip-path: polygon(40% 0, 60% 0, 60% 40%, 100% 40%, 100% 60%, 60% 60%, 60% 100%, 40% 100%, 40% 60%, 0 60%, 0 40%, 40% 40%);
+  filter: drop-shadow(0 0 3px #ffe074) drop-shadow(0 0 6px #ff7ce0);
   animation: starTwinkle 2.0s ease-in-out infinite;
 }
 .tcg-sparkles i:nth-child(1) { top: 22%; left: 13%; animation-delay: 0s; }
@@ -3051,3 +3055,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
 /* Hero level next to the name on home */
 .hm-lv { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(255, 216, 115, .16); color: #ffd873; font: 800 12px/1.3 var(--font-ui); font-style: normal; vertical-align: 2px; }
+
+/* Round 4: tomorrow's candle, shown small under today's */
+.daily-room .dc-next { margin-top: 4px; font-size: 13px; opacity: .72; }
+.hm-today { margin: 4px 0 0; color: rgba(255, 255, 255, .82); font: 700 13.5px/1.35 var(--font-ui); text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }

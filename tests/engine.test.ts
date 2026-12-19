@@ -31,10 +31,10 @@ describe('Soul Card Chronicle Engine', () => {
       seed: 42,
       first: 0,
     });
-    state.p[0].mana = 10;
-
-    // Cannot play Lv.2 knight without creature on board
+    // Without souls to spare, a Lv.2 knight needs a creature on board
+    state.p[0].mana = getCard('f_knight').cost + 1;
     expect(getCreaturePlayOptions(state, 0, 'f_knight').length).toBe(0);
+    state.p[0].mana = 10;
 
     // Summon two Lv.1 imps at slot 0 and 1
     applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0 });
@@ -43,7 +43,7 @@ describe('Soul Card Chronicle Engine', () => {
     expect(state.p[0].board[1]?.cardId).toBe('f_imp');
 
     // Now Lv.2 knight can sacrifice slot 0 or slot 1
-    const lv2Opts = getCreaturePlayOptions(state, 0, 'f_knight');
+    const lv2Opts = getCreaturePlayOptions(state, 0, 'f_knight').filter(o => o.sacrifices.length > 0);
     expect(lv2Opts.length).toBe(2);
 
     // Sacrifice slot 0 to summon f_knight

@@ -61,6 +61,17 @@ export function dailyCandleFor(save: SaveData, day: string): DailyCandle {
 
 export const DAILY_REWARD = { gems: 80, gold: 150 };
 
+/** Gems for a win that makes this streak day: 80 on the first day, 10 more each day up to 140 */
+export function dailyGems(streakAfterWin: number): number {
+  return DAILY_REWARD.gems + 10 * Math.min(6, Math.max(0, streakAfterWin - 1));
+}
+
+export function nextDay(day: string): string {
+  const [y, m, d] = day.split('-').map(Number);
+  const t = new Date(y, m - 1, d + 1);
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+}
+
 /** Every third day in a row also gives a rare (grade 3) creature of the day's hero's element */
 export function dailyStreakCard(hero: MasterDef['id'], day: string, grade: 3 | 4 = 3): string {
   const el = hero === 'kain' ? 'fire' : hero === 'sera' ? 'light' : 'dark';
@@ -98,11 +109,12 @@ export function winDailyCandle(save: SaveData, today: string, hero: MasterDef['i
   c.total += 1;
   c.lastWonDay = today;
   save.dailyCandle = c;
-  save.gems = (save.gems ?? 0) + DAILY_REWARD.gems;
+  const gems = dailyGems(c.streak);
+  save.gems = (save.gems ?? 0) + gems;
   save.gold += DAILY_REWARD.gold;
   // Every third day a rare card; every seventh day a heroic one instead
   const cardId = c.streak % 7 === 0 ? dailyStreakCard(hero, today, 4) : c.streak % 3 === 0 ? dailyStreakCard(hero, today) : undefined;
-  return { ...DAILY_REWARD, cardId, streak: c.streak };
+  return { gems, gold: DAILY_REWARD.gold, cardId, streak: c.streak };
 }
 
 /** What winning on the next day in the streak would add, in a few words */

@@ -1407,7 +1407,8 @@
 .mode-mobile-landscape .bt-open .bt-goal { margin: 0 !important; font-size: 13.5px; }
 .bt-goal span { display: block; }
 .mode-mobile-landscape .bt-open .bt-goal span { display: inline; margin: 0 10px; }
-.mode-mobile-landscape .scm-hand:is([data-count='6'], [data-count='7'], [data-count='8']) { left: 226px; right: 132px; }
+.mode-mobile-landscape .scm-hand:is([data-count='6'], [data-count='7'], [data-count='8']) { left: 212px; right: 128px; }
+.mode-mobile-landscape .scm-hand:is([data-count='7'], [data-count='8']) { --cw: min(64px, calc((100vw - 364px) / 7.4)); gap: 4px; }
 .scm-hand:is([data-count='7'], [data-count='8']) .pk-tag { font-size: 9.5px; }
 .scm-hand:is([data-count='7'], [data-count='8']) .pk-tag img { width: 11px; height: 11px; }
 /* The rival stands taller than creatures of the same kind */
@@ -1472,3 +1473,20 @@
 /* Rewards are shown face up: the choice is which card helps the deck, not a blind guess */
 .bt-loot.is-faceup button, .bt-loot.is-faceup .bt-flip, .bt-loot.is-faceup small { animation: none !important; }
 .bt-loot.is-faceup .bt-flip { aspect-ratio: auto; }
+
+/* Round 4: charge gauge for the once-a-battle move, under the player's health */
+.bt-ultbar { display: block; height: 4px; margin-top: 3px; border-radius: 3px; background: rgba(10, 12, 24, .7); overflow: hidden; }
+.bt-ultbar::after { content: ''; display: block; width: var(--v); height: 100%; border-radius: 3px; background: linear-gradient(90deg, #ff7a2e, #ffc04a); transition: width .4s ease; }
+.bt-ultbar.is-full::after { animation: ultReady .8s ease-in-out infinite alternate; box-shadow: 0 0 8px #ff9a3c; }
+/* Round 4: with seven cards in landscape the names still show, small, above the numbers */
+.mode-mobile-landscape .scm-hand:is([data-count='7'], [data-count='8']) .pk-tag b { display: block; font-size: 9px; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; }
+
+/* Round 4: tablets held upright get bigger hand cards and their names back */
+@media (min-width: 600px) and (orientation: portrait) {
+  .scm-battle.mode-portrait .scm-hand:is([data-count], [data-count='6'], [data-count='7'], [data-count='8']) { --cw: min(104px, calc((100vw - 80px) / (var(--n, 7) + .6))); gap: 8px; }
+  .scm-battle.mode-portrait .scm-hand:is([data-count='1'], [data-count='2'], [data-count='3'], [data-count='4'], [data-count='5']) { --n: 5; }
+  .scm-battle.mode-portrait .scm-hand[data-count='6'] { --n: 6; }
+  .scm-battle.mode-portrait .scm-hand:is([data-count='7'], [data-count='8']) { --n: 7.4; }
+  .scm-battle.mode-portrait .scm-hand[data-count] .pk-tag b { display: block; font-size: 12px; }
+  .scm-battle.mode-portrait .scm-hand[data-count] .pk-tag { font-size: 12px; }
+}
