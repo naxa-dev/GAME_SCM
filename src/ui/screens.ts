@@ -232,7 +232,7 @@ function renderPackHtml(skin: string): string {
 const isFirstFind = (cards: string[], found: string[], i: number) =>
   found.includes(baseId(cards[i])) && cards.findIndex(id => baseId(id) === baseId(cards[i])) === i;
 
-const NEW_STAMP = '<em class="new-stamp">NEW</em>';
+const NEW_STAMP = '<em class="new-stamp">새 카드</em>';
 
 /** How grand a card's entrance should be */
 function showTier(cardId: string): ShowTier {
@@ -964,9 +964,19 @@ export class AppShell {
     const isNew = (menu: string, open: boolean) => open && !fullyUnlocked && !visitedMenus().includes(menu);
     const hasMissionDot = missionUnlocked && hasClaimableMissionOrAttendance(this.save);
     const hasWorldChestDot = hasClaimableRegionStarChest(this.save);
-    const hasCraftDot =
-      craftUnlocked &&
-      this.freshRecipes().length > 0;
+    // The bottom row lights two menus at most, the ones that matter most, so a dot still means "go here"
+    const navDots = (
+      [
+        ['shop', canSummon],
+        ['craft', craftUnlocked && (this.freshRecipes().length > 0 || isNew('craft', craftUnlocked))],
+        ['deck', isNew('deck', deckUnlocked)],
+        ['collection', hasMilestoneDot],
+        ['store', shopUnlocked && freshGifts],
+      ] as const
+    )
+      .filter(([, on]) => on)
+      .slice(0, 2)
+      .map(([nav]) => nav as string);
 
     // Next recommended World Region / Stage summary for primary hero banner
     const activeRegion = this.roadRegion();
@@ -1054,11 +1064,11 @@ export class AppShell {
         <nav class="hm-nav" aria-label="메뉴">
           ${(
             [
-              ['deck', '덱', deckUnlocked, isNew('deck', deckUnlocked)],
-              ['craft', '조합', craftUnlocked, hasCraftDot || isNew('craft', craftUnlocked)],
-              ['shop', '소환', shopUnlocked, canSummon],
-              ['store', '상점', shopUnlocked, shopUnlocked && freshGifts],
-              ['collection', '도감', true, hasMilestoneDot],
+              ['deck', '덱', deckUnlocked, navDots.includes('deck')],
+              ['craft', '조합', craftUnlocked, navDots.includes('craft')],
+              ['shop', '소환', shopUnlocked, navDots.includes('shop')],
+              ['store', '상점', shopUnlocked, navDots.includes('store')],
+              ['collection', '도감', true, navDots.includes('collection')],
             ] as const
           )
             .map(
@@ -1315,7 +1325,8 @@ export class AppShell {
             <p><b>보상</b> ${done ? Math.max(25, Math.round(st.rewardGold * 0.6)) : st.rewardGold + st.firstClearGold}골드, 카드 1장</p>
             <p><b>상대 카드</b> ${foeCards}</p>
             <p><b>${ground.name}</b> ${ground.fullDesc}</p>
-            <p><b>카드 등급</b> ${odds}${done ? '' : ', 처음엔 한 등급 높게'}. ${STAGE_REWARD_PITY_LIMIT}번 안에 희귀 이상이 꼭 나와요 (지금 ${this.save.stageRewardPity ?? 0}번)</p>
+            <p><b>카드 등급</b> ${done ? '' : '처음 이기면 한 등급 높게. '}${STAGE_REWARD_PITY_LIMIT}번 안에 희귀 이상이 꼭 나와요</p>
+            <details class="br-odds"><summary>확률 보기</summary><p>${odds} (희귀 없이 ${this.save.stageRewardPity ?? 0}번 받았어요)</p></details>
             ${st.nodeKind === 'boss' ? '<p><b>보스</b> 체력이 절반 아래로 떨어지면 화가 나서 지역마다 다른 힘을 쓰고 호위를 불러요</p>' : ''}
           </div>
         </div>
@@ -1788,7 +1799,7 @@ export class AppShell {
           : `<button class="hp-go" data-sell-card="${pick.id}" ${spare > 0 ? '' : 'disabled'}>${this.sellAsk === pick.id ? '정말 팔까요?' : '1장 팔기'} ${cost(getCardSellPrice(pick.id))}</button>`;
       } else foot = `<button class="hp-go" disabled>${list.length ? '팔 카드를 고르세요' : '팔 카드가 없어요'}</button>`;
       foot += `<button class="hm-duel" data-act="execBulkSell" ${bulk.totalCards > 0 ? '' : 'disabled'}>${this.bulkAsk ? '정말 팔까요?' : '한 번에 팔기'}<small>${bulk.totalCards ? `${bulk.totalCards}장 ${bulk.totalGold.toLocaleString()}골드` : '넘치는 카드 없음'}</small></button>`;
-      status = said || '덱에 넣은 카드는 안전해요. 한 번에 팔기는 3장을 넘는 카드만 팔고, 보스 카드는 남겨요';
+      status = said || '덱에 넣은 카드는 팔리지 않아요. 한 번에 팔기는 같은 카드가 4장 이상일 때 남는 것만 팔아요. 보스 카드는 팔지 않아요';
       cells = list
         .slice(0, this.gridCap)
         .map(c => {
@@ -1840,7 +1851,12 @@ export class AppShell {
         <div class="hp-top"><button class="hp-link" data-act="closeDaily">닫기</button><span class="dc-streak-n">연속 ${streak}일</span></div>
         <div class="hp-figure">
           <i class="hp-light"></i>
-          ${renderCharacterSpriteHtml(hero.motif)}
+          ${
+            // With one hero open the rival is the news of the day, as in the tower
+            openHeroes(this.save).length > 1 || !dc.stage.sprite
+              ? renderCharacterSpriteHtml(hero.motif)
+              : `<i class="hp-shadow"></i><img class="px-sprite" src="./assets/sprites/${dc.stage.sprite}.png" alt="" draggable="false" style="--nh:${SPRITE_HEIGHT[dc.stage.sprite] ?? 54};--sp-flip:-1" />`
+          }
         </div>
         <div class="hp-copy">
           <p class="dc-kicker">오늘의 촛불 · ${dc.ruleName}</p>

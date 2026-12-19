@@ -22,6 +22,8 @@ import {
   soulSummonExtra,
   BOSS_MOVE_TEXT,
   getRoundNo,
+  overheatDamage,
+  RULES,
   getSpellTargets,
   getValidMoves,
   hasSkill,
@@ -802,6 +804,15 @@ export class BattleController {
     // A big swing short of a loss: a third of what is left, and never less than 6
     const heavy = !danger && me.hp > 0 && threat >= Math.max(6, Math.ceil(me.hp / 3));
     return { danger, chance: blow >= foe.hp && foe.hp > 0, threat, heavy };
+  }
+
+  /** A late fight warns a round ahead that the candle is about to burn low, then says how much it takes */
+  private burnLine(): string {
+    if (this.state.winner !== null) return '';
+    const round = getRoundNo(this.state.turnNo);
+    if (round === RULES.overheatTurn - 1) return '다음 턴부터 촛불이 타들어 가요. 둘 다 차례마다 체력이 줄어요';
+    if (round >= RULES.overheatTurn) return `촛불이 타들어 가요. 지금은 차례마다 체력 -${overheatDamage(round)}, 갈수록 커져요`;
+    return '';
   }
 
   private setHeart(on: boolean) {
@@ -1808,8 +1819,8 @@ export class BattleController {
 
         case 'collapse': {
           const mSlot = this.state.p[ev.side].masterSlot;
-          this.showTacticalCallout(ev.side, mSlot, `전장 과열 -${ev.amount}`, 'fire');
-          this.pushLog(`${ev.side === 0 ? '나' : '상대'}: 싸움이 길어져 체력 -${ev.amount}`);
+          this.showTacticalCallout(ev.side, mSlot, `촛불이 타들어 가요 -${ev.amount}`, 'fire');
+          this.pushLog(`${ev.side === 0 ? '나' : '상대'}: 싸움이 길어져 촛불이 타들어 가요. 체력 -${ev.amount}`);
           break;
         }
 
@@ -2808,7 +2819,7 @@ export class BattleController {
       </div>
       <div class="bt-mid">
         <p class="scm-yellow-msg ${this.sel.kind === 'none' && tutoBannerHtml ? 'is-guide' : ''}" role="status">${this.sel.kind === 'none' && tutoBannerHtml ? tutoBannerHtml : this.sel.kind === 'none' && canEnd ? this.idleHint() : this.message}</p>
-        ${this.state.bossIntent && this.state.winner === null && this.sel.kind === 'none' ? `<p class="bt-alert is-warn">${BOSS_MOVE_TEXT[this.state.bossIntent.kind].name}: ${this.state.bossIntent.text}</p>` : view.chance && this.sel.kind === 'none' ? '<p class="bt-alert is-chance">지금 이길 수 있어요!</p>' : view.danger && this.state.cur === 0 && this.sel.kind === 'none' ? '<p class="bt-alert">위험! 다음 공격에 질 수 있어요</p>' : view.heavy && this.state.cur === 0 && this.sel.kind === 'none' && !this.busy ? `<p class="bt-alert is-heavy">조심! 상대 차례에 최대 ${view.threat} 피해를 받을 수 있어요</p>` : ''}
+        ${this.state.bossIntent && this.state.winner === null && this.sel.kind === 'none' ? `<p class="bt-alert is-warn">${BOSS_MOVE_TEXT[this.state.bossIntent.kind].name}: ${this.state.bossIntent.text}</p>` : view.chance && this.sel.kind === 'none' ? '<p class="bt-alert is-chance">지금 이길 수 있어요!</p>' : view.danger && this.state.cur === 0 && this.sel.kind === 'none' ? '<p class="bt-alert">위험! 다음 공격에 질 수 있어요</p>' : view.heavy && this.state.cur === 0 && this.sel.kind === 'none' && !this.busy ? `<p class="bt-alert is-heavy">조심! 상대 차례에 최대 ${view.threat} 피해를 받을 수 있어요</p>` : this.burnLine() && this.sel.kind === 'none' ? `<p class="bt-alert is-heavy">${this.burnLine()}</p>` : ''}
         ${landCard || tribePillsHtml ? `<p class="bt-state">${landCard ? `<button data-inspect-card="${landCard.id}">${pxElementIcon(landCard.el, 13)} ${landCard.name}</button>` : ''}${tribePillsHtml}</p>` : ''}
       </div>
 

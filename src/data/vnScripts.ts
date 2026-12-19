@@ -87,7 +87,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '녹스',
         speakerTitle: '심연의 소환사',
-        text: '내 심연의 카드도 잠들어 버렸군. 카인, 당분간 싸움은 네 검이 맡아라. 수호자를 하나씩 풀어 줄 때마다 우리 카드도 깨어날 테니.',
+        text: '내 심연의 카드도 잠들어 버렸군. 카인, 당분간 싸움은 네 검이 맡아라. 밀랍이 녹는 날이 오면, 그때는 우리도 나란히 서겠다.',
       },
     ],
   },

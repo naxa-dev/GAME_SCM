@@ -351,7 +351,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     masterId: 'sera',
     el: 'forest',
     hp: 26,
-    difficulty: 'normal',
+    difficulty: 'easy',
     manaBonus: 0,
     quote: '활은 앞줄을 넘어와요. 차례마다 한 번, 자리를 공짜로 옮겨 보세요!',
     archetype: '원거리 견제 · 위치 기동',
@@ -359,6 +359,8 @@ const BORDER_STAGES: WorldStageDef[] = [
     firstClearGold: 140,
     deck: BASE_ELEMENT_DECKS.forest.map(id => (id === 'g_treant' ? 'g_archer' : id)),
     star3Rule: { kind: 'maxAllyDeaths', count: 2, label: '내 생물을 2마리까지만 잃기' },
+    // A sentry is already posted in front, so the hero cannot walk straight to the rival on turn one
+    twist: { kind: 'guard', cardId: 'g_shroom', text: '독포자 버섯이 앞줄을 지키고 있어요. 먼저 치워야 주인공에게 닿아요' },
   },
   {
     id: 'border_3',

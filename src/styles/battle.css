@@ -8,6 +8,8 @@
   height: 100%;
   contain: inline-size;
   overflow: hidden;
+  /* clip, not just hide: a focused hand card can never scroll the field and push the top bar out of view */
+  overflow: clip;
   background: var(--bg-deep);
 }
 .scm-dom-layer { position: absolute; inset: 0; }
@@ -1513,3 +1515,10 @@
 .bt-threat { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(150, 18, 14, .88); color: #fff; font-size: 12px; font-weight: 800; vertical-align: middle; letter-spacing: -.02em; }
 .bt-alert.is-heavy { background: rgba(120, 22, 16, .9); font-size: 14.5px; animation: none; }
 .mode-portrait .bt-alert.is-heavy { padding: 4px 10px; font-size: 13px; }
+
+/* Round 7: the turn band crosses the open ground between the two sides, not the top line and the guide */
+.scm-battle .turn-banner { top: 46%; font-size: clamp(24px, 4.6vw, 46px); }
+/* Round 7: on short landscape screens a giant boss stands a little smaller, clear of the top bar */
+.mode-mobile-landscape :is(.is-boss, .is-rival) .sd-body { scale: .82; transform-origin: 50% 94%; }
+/* Round 7: a hand card lifted under the pointer rises above the skill and end-turn buttons */
+.scm-hand:has(.peek-card:hover, .peek-card.selected) { z-index: 37; }

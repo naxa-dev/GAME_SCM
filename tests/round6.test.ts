@@ -59,3 +59,10 @@ describe('round 6', () => {
     expect(st.twist?.kind).toBe('guard');
   });
 });
+
+import { heroOfDay } from '../src/state/storage';
+describe('round 7', () => {
+  it("today's hero mission only names a hero who is out", () => {
+    for (let d = 1; d <= 31; d++) expect(heroOfDay(new Date(2026, 11, d))[0]).toBe('kain');
+  });
+});

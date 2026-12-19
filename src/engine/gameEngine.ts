@@ -22,9 +22,14 @@ export const RULES = {
   maxMana: 10,
   maxTraps: 2,
   maxTurns: 35,
-  overheatTurn: 28,
+  /** From this round the candle burns low: each hero loses health at the start of their turn, more as it goes on */
+  overheatTurn: 14,
   secondFirstMana: 1,
 };
+
+export function overheatDamage(round: number): number {
+  return round < RULES.overheatTurn ? 0 : 1 + Math.floor((round - RULES.overheatTurn) / 2);
+}
 
 /** Converts half-turn counter (`turnNo`, 1 per player/AI turn) into 1-based UI round number. */
 export function getRoundNo(turnNo: number): number {
@@ -1075,10 +1080,11 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
 
   pushEv(ev, { kind: 'turnStart', side, turnNo: st.turnNo });
 
-  // v3.0 Battlefield Overheat from Round 28 onward (-1 HP per turn)
+  // The candle burns low: from the overheat round each hero loses 1, 1, 2, 2, 3... so a stalled board always ends
   if (getRoundNo(st.turnNo) >= RULES.overheatTurn) {
-    dealDamage(st, side, P.masterSlot, 1, ev, { ignoreShield: true });
-    pushEv(ev, { kind: 'collapse', side, amount: 1 });
+    const burn = overheatDamage(getRoundNo(st.turnNo));
+    dealDamage(st, side, P.masterSlot, burn, ev, { ignoreShield: true });
+    pushEv(ev, { kind: 'collapse', side, amount: burn });
     resolveDeaths(st, ev);
     if (st.winner !== null) return;
   }

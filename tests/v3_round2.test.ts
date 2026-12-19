@@ -14,19 +14,19 @@ describe('v3.0 Round 2 — Round-Aligned Overheat/Judgment, Overheat Death Guard
       first: 0,
     });
 
-    // At turnNo 53 (Round 27 P0), ending turn reaches turnNo 54 (Round 27 P1) -> MUST NOT trigger overheat yet!
-    state.turnNo = 53;
+    // The round before overheat: ending P0's turn reaches P1's half of that round -> MUST NOT trigger overheat yet!
+    state.turnNo = (RULES.overheatTurn - 1) * 2 - 1;
     state.cur = 0;
     const p1HpRound27 = state.p[1].hp;
     const ev27 = applyAction(state, { type: 'endTurn' });
-    expect(getRoundNo(state.turnNo)).toBe(27);
+    expect(getRoundNo(state.turnNo)).toBe(RULES.overheatTurn - 1);
     expect(ev27.some(e => e.kind === 'collapse')).toBe(false);
     expect(state.p[1].hp).toBe(p1HpRound27);
 
     // Ending turn from 54 reaches turnNo 55 (Round 28 P0) -> MUST trigger Overheat (-1 HP)!
     const p0HpBeforeOverheat = state.p[0].hp;
     const ev28a = applyAction(state, { type: 'endTurn' });
-    expect(state.turnNo).toBe(55);
+    expect(state.turnNo).toBe(RULES.overheatTurn * 2 - 1);
     expect(getRoundNo(state.turnNo)).toBe(RULES.overheatTurn);
     expect(ev28a.some(e => e.kind === 'collapse' && e.side === 0 && e.amount === 1)).toBe(true);
     expect(state.p[0].hp).toBe(p0HpBeforeOverheat - 1);
@@ -34,7 +34,7 @@ describe('v3.0 Round 2 — Round-Aligned Overheat/Judgment, Overheat Death Guard
     // Ending turn from 55 reaches turnNo 56 (Round 28 P1) -> P1 also takes Overheat (-1 HP)!
     const p1HpBeforeOverheat = state.p[1].hp;
     const ev28b = applyAction(state, { type: 'endTurn' });
-    expect(state.turnNo).toBe(56);
+    expect(state.turnNo).toBe(RULES.overheatTurn * 2);
     expect(getRoundNo(state.turnNo)).toBe(RULES.overheatTurn);
     expect(ev28b.some(e => e.kind === 'collapse' && e.side === 1 && e.amount === 1)).toBe(true);
     expect(state.p[1].hp).toBe(p1HpBeforeOverheat - 1);
@@ -57,7 +57,7 @@ describe('v3.0 Round 2 — Round-Aligned Overheat/Judgment, Overheat Death Guard
     expect(evEnd.some(e => e.kind === 'win' && e.winner === 0)).toBe(true);
   });
 
-  it('prevents 0-HP Master from being revived by startTurnMasterHeal Land after fatal Round 28 Overheat', () => {
+  it('prevents 0-HP Master from being revived by startTurnMasterHeal Land after fatal first-round Overheat', () => {
     const { state } = newGame({
       players: [
         { name: 'P0', masterId: 'kain', deck: STARTER_DECK, noShuffle: true },
@@ -70,7 +70,7 @@ describe('v3.0 Round 2 — Round-Aligned Overheat/Judgment, Overheat Death Guard
     // Give P1 Sanctuary land (startTurnMasterHeal: 2) and 1 HP right before Round 28 Overheat starts!
     state.land = { cardId: 'l_land', owner: 1 };
     state.p[1].hp = 1;
-    state.turnNo = 55;
+    state.turnNo = RULES.overheatTurn * 2 - 1;
     state.cur = 0;
 
     const evs = applyAction(state, { type: 'endTurn' });

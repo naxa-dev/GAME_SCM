@@ -58,8 +58,20 @@ function extractOwnedBaseIds(collection: Record<string, number>): string[] {
   return Array.from(set);
 }
 
+/**
+ * While only Kain is out, a new player owns just the cards of Kain's deck (and a few spares), so the road's
+ * rewards keep bringing cards they have never seen. With every hero out, the old three-deck collection returns.
+ */
+function starterCollection(): Record<string, number> {
+  if (RELEASED_HEROES.length >= ALL_HEROES.length) return { ...STARTER_COLLECTION };
+  const own: Record<string, number> = { f_imp: 1, f_wolf: 1, n_scroll: 1 };
+  for (const id of STARTER_DECK) own[id] = (own[id] ?? 0) + 1;
+  return own;
+}
+
 export function createDefaultSave(): SaveData {
-  const collection = { ...STARTER_COLLECTION };
+  const collection = starterCollection();
+  const allOut = RELEASED_HEROES.length >= ALL_HEROES.length;
   const save: SaveData = {
     gold: 250,
     gems: 1200,
@@ -72,8 +84,12 @@ export function createDefaultSave(): SaveData {
     decks: [
       { name: '적염 용기사단', masterId: 'kain', cards: STARTER_DECK.slice() },
       // Sera and Nox come in later updates; until then Kain leads these decks too
-      { name: '성광 정령수호', masterId: RELEASED_HEROES.includes('sera') ? 'sera' : 'kain', cards: STARTER_DECK_SPIRIT.slice() },
-      { name: '심연 언데드', masterId: RELEASED_HEROES.includes('nox') ? 'nox' : 'kain', cards: STARTER_DECK_UNDEAD.slice() },
+      allOut
+        ? { name: '성광 정령수호', masterId: 'sera', cards: STARTER_DECK_SPIRIT.slice() }
+        : { name: '두 번째 덱', masterId: 'kain', cards: STARTER_DECK.slice() },
+      allOut
+        ? { name: '심연 언데드', masterId: 'nox', cards: STARTER_DECK_UNDEAD.slice() }
+        : { name: '세 번째 덱', masterId: 'kain', cards: STARTER_DECK.slice() },
     ],
     heroesUnlocked: [],
     activeDeckIdx: 0,
@@ -936,13 +952,16 @@ export function activeMissionDefs(now: Date = new Date()): MissionDef[] {
   return MISSION_DEFS.filter(m => m.category !== 'daily' || today.has(m.id));
 }
 
+/** The hero today's mission asks for: only from heroes already out, so the mission can always be done */
 export function heroOfDay(now: Date = new Date()): ['kain' | 'sera' | 'nox', string] {
   const day = todayDateKey(now);
   const n = Number(day.slice(-2)) + Number(day.slice(5, 7));
-  return HERO_OF_DAY[n % 3];
+  const out = RELEASED_HEROES.length ? RELEASED_HEROES : ['kain' as const];
+  const id = out[n % out.length];
+  return [id, HERO_NAME[id]];
 }
 
-const HERO_OF_DAY: Record<number, ['kain' | 'sera' | 'nox', string]> = { 0: ['kain', '카인'], 1: ['sera', '세라'], 2: ['nox', '녹스'] };
+const HERO_NAME: Record<'kain' | 'sera' | 'nox', string> = { kain: '카인', sera: '세라', nox: '녹스' };
 
 export const MISSION_DEFS: MissionDef[] = [
   daily('m_daily_skill3', '주인공 기술 세 번', '전투에서 주인공 기술을 세 번 쓰기', 3, 50, 'skills'),
@@ -1006,8 +1025,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_weekly_win3',
     category: 'weekly',
-    title: '세 번 이기기',
-    desc: '이번 주에 모두 세 번 이기기',
+    title: '3번 이기기',
+    desc: '이번 주에 모두 3번 이기기',
     target: 3,
     rewardGems: 180,
     progressOf: s => {
@@ -1060,8 +1079,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_win10',
     category: 'achievement',
-    title: '열 번 이기기',
-    desc: '모두 열 번 이기기',
+    title: '10번 이기기',
+    desc: '모두 10번 이기기',
     target: 10,
     rewardGems: 100,
     progressOf: s => rawTotalWins(s),
@@ -1069,8 +1088,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_win50',
     category: 'achievement',
-    title: '쉰 번 이기기',
-    desc: '모두 쉰 번 이기기',
+    title: '50번 이기기',
+    desc: '모두 50번 이기기',
     target: 50,
     rewardGems: 250,
     progressOf: s => rawTotalWins(s),
@@ -1078,8 +1097,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_win200',
     category: 'achievement',
-    title: '이백 번 이기기',
-    desc: '모두 이백 번 이기기',
+    title: '200번 이기기',
+    desc: '모두 200번 이기기',
     target: 200,
     rewardGems: 600,
     progressOf: s => rawTotalWins(s),

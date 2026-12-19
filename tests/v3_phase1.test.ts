@@ -78,7 +78,7 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
 
   it('inflicts -1 Master HP on empty-deck draw without grave reshuffle and resolves Turn 35 by HP% ratio', () => {
     expect(RULES.maxTurns).toBe(35);
-    expect(RULES.overheatTurn).toBe(28);
+    expect(RULES.overheatTurn).toBe(14);
 
     const { state } = newGame({
       players: [

@@ -2923,7 +2923,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .hp-copy .gr-desc { margin-top: 0; font-size: 13px; }
   .gr-grade { display: flex; gap: 14px; margin-top: 2px; font-size: 13px; }
   .gr-tabs button { min-height: 34px; }
-  .gr-items { min-height: 66px; grid-template-columns: repeat(6, 50px); }
+  .gr-items { min-height: 66px; grid-template-columns: repeat(6, minmax(0, 50px)); gap: 5px; }
   .gr-runes { min-height: 66px; gap: 5px; }
   .gr-runes button { min-height: 30px; }
   .gr-items small { font-size: 12px; }
@@ -3070,3 +3070,20 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .hp-face.is-locked:hover .face { opacity: .45; }
 .hp-face .hp-lock { position: absolute; top: 22px; left: 50%; translate: -50% 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: rgba(7, 8, 15, .78); color: #f6ce78; font-style: normal; pointer-events: none; }
 .hp-face span small { display: block; font-size: 10px; font-weight: 500; color: #f6ce78; opacity: .85; }
+
+/* Round 7: the stamp says 새 카드 in Korean; the gate's exact odds fold away behind one line */
+.new-stamp { white-space: nowrap; letter-spacing: -.02em; }
+.br-odds { margin: 0 0 5px; }
+.br-odds summary { display: inline; cursor: pointer; color: #ffd873; font-weight: 700; list-style: none; }
+.br-odds summary::-webkit-details-marker { display: none; }
+.br-odds p { margin: 3px 0 0; color: #cfd4e4; }
+
+/* Round 7: on short landscape phones the gear panel and the codex book keep to the screen's width */
+.gear-room .hp-dock { grid-template-columns: minmax(0, 1fr); }
+.gr-tabs button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .gr-tabs button { font-size: 13.5px; }
+  .gr-items small { font-size: 11px; }
+  .bk-tabs { grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0 10px; }
+  .screen.codex-screen { grid-template-columns: 200px minmax(0, 1fr); }
+}
