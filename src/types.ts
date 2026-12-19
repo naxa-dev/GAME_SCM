@@ -267,7 +267,7 @@ export interface GameState {
   isBossStage?: boolean;
   bossPhase2Triggered?: boolean;
   /** The boss's warned blow: lands at the start of its next turn */
-  bossIntent?: { kind: BossMove; slots: number[]; text: string } | null;
+  bossIntent?: { kind: BossMove; slots: number[]; text: string; dmg?: number } | null;
   /** Health the boss may still win back this turn */
   bossHealLeft?: number;
   /** Boss turns taken, for the rhythm of its warned blows */

@@ -1935,13 +1935,19 @@ const BOSS_MOVES: Partial<Record<TerrainId, BossMove[]>> = {
 };
 
 export const BOSS_MOVE_TEXT: Record<BossMove, { name: string; warn: string; hit: string }> = {
-  charge: { name: '돌격', warn: '다음 차례에 빨간 칸으로 돌진해요 (2 피해)', hit: '돌격! 2 피해' },
-  roots: { name: '휘감는 뿌리', warn: '다음 차례에 빨간 칸을 뿌리로 묶어요 (1 피해, 한 차례 쉬기)', hit: '뿌리가 휘감았어요' },
-  breath: { name: '용의 숨결', warn: '다음 차례에 빨간 세로줄에 불을 뿜어요 (앞뒤 모두 2 피해, 약점이면 3)', hit: '용의 숨결!' },
-  tide: { name: '해일', warn: '다음 차례에 해일이 앞줄을 덮쳐요 (앞줄 모두 2 피해)', hit: '해일! 앞줄 2 피해' },
-  judgement: { name: '심판의 빛', warn: '다음 차례에 빨간 칸에 빛이 떨어져요 (4 피해)', hit: '심판의 빛! 4 피해' },
-  harvest: { name: '영혼 수확', warn: '다음 차례에 빨간 세로줄의 생명을 빨아들여요 (2 피해, 그만큼 회복)', hit: '영혼 수확!' },
+  charge: { name: '돌격', warn: '다음 차례에 빨간 칸으로 돌진해요 ({d} 피해). 비켜 서세요', hit: '돌격!' },
+  roots: { name: '휘감는 뿌리', warn: '다음 차례에 빨간 칸을 뿌리로 묶어요 ({d} 피해, 한 차례 쉬기)', hit: '뿌리가 휘감았어요' },
+  breath: { name: '용의 숨결', warn: '다음 차례에 빨간 세로줄에 불을 뿜어요 (앞뒤 모두 {d} 피해, 약점이면 더 아파요)', hit: '용의 숨결!' },
+  tide: { name: '해일', warn: '다음 차례에 해일이 앞줄을 덮쳐요 (앞줄 모두 {d} 피해). 뒷줄로 물러나세요', hit: '해일!' },
+  judgement: { name: '심판의 빛', warn: '다음 차례에 빨간 칸에 빛이 떨어져요 ({d} 피해). 비켜 서세요', hit: '심판의 빛!' },
+  harvest: { name: '영혼 수확', warn: '다음 차례에 빨간 세로줄의 생명을 빨아들여요 ({d} 피해, 그만큼 회복)', hit: '영혼 수확!' },
 };
+
+/** How hard each warned blow lands; an angry boss hits one harder */
+const BOSS_MOVE_DMG: Record<BossMove, number> = { charge: 3, roots: 2, breath: 3, tide: 3, judgement: 5, harvest: 3 };
+function bossBlow(st: GameState, kind: BossMove): number {
+  return BOSS_MOVE_DMG[kind] + (st.bossPhase2Triggered ? 1 : 0);
+}
 
 function slotWorth(P: PlayerState, s: number): number {
   if (s === P.masterSlot) return 7;
@@ -1986,6 +1992,8 @@ function bossTurnStart(st: GameState, ev: GameEvent[] | null) {
   const B = st.p[1];
   const P = st.p[0];
   const t = BOSS_MOVE_TEXT[intent.kind];
+  // The blow lands exactly as warned
+  const blow = (kind: BossMove) => intent.dmg ?? bossBlow(st, kind);
   pushEv(ev, { kind: 'bossStrike', name: B.name, text: t.hit, slots: intent.slots.slice() });
   let drained = 0;
   for (const s of intent.slots) {
@@ -1994,18 +2002,18 @@ function bossTurnStart(st: GameState, ev: GameEvent[] | null) {
     switch (intent.kind) {
       case 'charge':
       case 'tide':
-        dealDamage(st, 0, s, 2, ev, { isSpellOrPierce: true });
+        dealDamage(st, 0, s, blow(intent.kind), ev, { isSpellOrPierce: true });
         break;
       case 'breath': {
-        const d = elemDmg(2, B.el, dstEl);
+        const d = elemDmg(blow('breath'), B.el, dstEl);
         dealDamage(st, 0, s, d.dmg, ev, { superEff: d.superEff, isSpellOrPierce: true });
         break;
       }
       case 'judgement':
-        dealDamage(st, 0, s, 4, ev, { isSpellOrPierce: true });
+        dealDamage(st, 0, s, blow('judgement'), ev, { isSpellOrPierce: true });
         break;
       case 'roots': {
-        dealDamage(st, 0, s, 1, ev, { isSpellOrPierce: true });
+        dealDamage(st, 0, s, blow('roots'), ev, { isSpellOrPierce: true });
         const c = P.board[s];
         if (c && c.hp > 0) {
           c.frozen = true;
@@ -2014,7 +2022,7 @@ function bossTurnStart(st: GameState, ev: GameEvent[] | null) {
         break;
       }
       case 'harvest':
-        drained += dealDamage(st, 0, s, 2, ev, { isSpellOrPierce: true }).dealt;
+        drained += dealDamage(st, 0, s, blow('harvest'), ev, { isSpellOrPierce: true }).dealt;
         break;
     }
   }
@@ -2032,8 +2040,10 @@ function bossTurnEnd(st: GameState, ev: GameEvent[] | null) {
   const kind = moves[Math.floor(turns / (st.bossPhase2Triggered ? 1 : 2)) % moves.length];
   const slots = pickBossSlots(st, kind);
   if (!slots.length) return;
-  st.bossIntent = { kind, slots, text: BOSS_MOVE_TEXT[kind].warn };
-  pushEv(ev, { kind: 'bossIntent', name: st.p[1].name, text: BOSS_MOVE_TEXT[kind].warn, slots: slots.slice() });
+  const dmg = bossBlow(st, kind);
+  const warn = BOSS_MOVE_TEXT[kind].warn.replace('{d}', String(dmg));
+  st.bossIntent = { kind, slots, text: warn, dmg };
+  pushEv(ev, { kind: 'bossIntent', name: st.p[1].name, text: warn, slots: slots.slice() });
 }
 
 // ---------------- Public Apply ----------------

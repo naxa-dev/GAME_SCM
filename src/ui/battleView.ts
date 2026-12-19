@@ -1820,10 +1820,10 @@ export class BattleController {
 
         case 'bossIntent': {
           sfx.play('trap');
-          this.message = `${ev.name}: ${ev.text}`;
+          // The red band says what is coming; the line above only points at the red tiles
+          this.message = '빨간 칸을 보세요. 다음 차례에 공격이 떨어져요';
           this.pushLog(`[예고] ${ev.name}: ${ev.text}`);
           this.render();
-          for (const s of ev.slots) this.showTacticalCallout(0, s, '위험!', 'weak');
           await this.delay(this.fastMode ? 300 : 700);
           break;
         }
@@ -2605,7 +2605,9 @@ export class BattleController {
     const won = this.state.winner === 0;
     const draw = this.state.winner === -1;
     const byTurnJudge = this.state.p[0].hp > 0 && this.state.p[1].hp > 0;
-    const title = draw ? '비겼어요' : won ? '승리' : '아쉽게 졌어요';
+    // A loss is only "close" when the rival was nearly down
+    const foeLeft = this.state.p[1].hp / Math.max(1, this.state.p[1].maxHp);
+    const title = draw ? '비겼어요' : won ? '승리' : foeLeft <= 0.25 ? '아쉽게 졌어요' : foeLeft <= 0.6 ? '졌어요' : '이번엔 졌어요';
     const left = this.state.p.map(x => Math.round((x.hp / x.maxHp) * 100));
     const sub = byTurnJudge
       ? `시간이 다 되어 남은 체력으로 정했어요 (${left[0]}% 대 ${left[1]}%)`
