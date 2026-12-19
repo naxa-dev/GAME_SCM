@@ -37,7 +37,7 @@ export function renderCharacterSpriteHtml(motif: ArtMotif, facingLeft = false, p
 export function renderFaceHtml(motif: ArtMotif, el: ElementType, sprite?: string, plain = false): string {
   const file = sprite ?? CHARACTER_FILES[motif] ?? 'kain';
   const hero = !sprite && !plain && isHero(file) ? heroFace(file) : null;
-  return `<div class="face el-${el} face-${file}"><img src="${hero?.url ?? `./assets/sprites/${file}.png`}" alt="" draggable="false" /></div>`;
+  return `<div class="face el-${el} face-${file}"><img src="${hero?.url ?? `./assets/sprites/${file === 'stag' ? 'stag_face' : file}.png`}" alt="" draggable="false" /></div>`;
 }
 
 /**

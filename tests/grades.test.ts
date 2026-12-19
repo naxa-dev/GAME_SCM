@@ -25,9 +25,8 @@ describe('Five card grades', () => {
   });
 
   it('rules text names the new numbers', () => {
-    expect(getCard('f_fireball~5').desc).toContain('피해 5');
+    expect(getCard('f_fireball~5').desc).toContain('5 피해');
     expect(getCard('f_dragon~4').desc).toContain('4 피해');
-    expect(getCard('f_dragon~4').desc).toContain('Lv.3');
   });
 
   it('enemy and starter decks stay at grade 1', () => {

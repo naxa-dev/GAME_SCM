@@ -73,7 +73,7 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     const twoSameUr = ['f_dragon', 'f_dragon', ...STARTER_DECK.slice(0, 18)];
     const urCheck = validateDeck(twoSameUr, save.collection);
     expect(urCheck.ok).toBe(false);
-    expect(urCheck.reason).toContain('UR');
+    expect(urCheck.reason).toContain('보스');
   });
 
   it('inflicts -1 Master HP on empty-deck draw without grave reshuffle and resolves Turn 35 by HP% ratio', () => {

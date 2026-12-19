@@ -20,6 +20,8 @@ public class MainActivity extends BridgeActivity {
         // Held sideways, keep the game clear of the camera hole
         View content = findViewById(android.R.id.content);
         content.setBackgroundColor(0xFF07080F);
+        // The layout is drawn to the pixel: large system text would break it
+        getBridge().getWebView().getSettings().setTextZoom(100);
         ((View) getBridge().getWebView().getParent()).setBackgroundColor(0xFF07080F);
         ViewCompat.setOnApplyWindowInsetsListener(content, (view, insets) -> {
             Insets hole = insets.getInsets(WindowInsetsCompat.Type.displayCutout());

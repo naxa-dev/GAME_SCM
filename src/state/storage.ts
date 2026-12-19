@@ -32,6 +32,22 @@ import type { RegionStarRewardDef } from '../data/worldMap';
 import type { ElementType, MasterDef, Rarity, SaveData, Tribe } from '../types';
 
 const STORAGE_KEY = 'soul_card_chronicle_save_v1';
+const GOOD_KEY = `${STORAGE_KEY}_good`;
+const BROKEN_KEY = `${STORAGE_KEY}_broken`;
+
+/** Told to the player once when the last save could not be read */
+export const loadReport: { note: string } = { note: '' };
+
+/** A clock that was once set far ahead must not block daily gifts for years. Nothing is handed out. */
+function nearDate(d: string, now = new Date()): string {
+  const limit = new Date(now);
+  limit.setDate(limit.getDate() + 2);
+  return d > todayDateKey(limit) ? todayDateKey(now) : d;
+}
+
+const texts = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+
+const count = (v: unknown, fallback: number) => (typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.floor(v)) : fallback);
 
 function extractOwnedBaseIds(collection: Record<string, number>): string[] {
   const set = new Set<string>();
@@ -137,11 +153,11 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
   const discSet = new Set<string>([
     ...extractOwnedBaseIds(collection),
     ...(Array.isArray(parsed.discoveredCards)
-      ? parsed.discoveredCards.map(baseId).filter(id => Boolean(CARD_MAP[id] && !CARD_MAP[id].tokenOnly))
+      ? parsed.discoveredCards.filter(x => typeof x === 'string').map(baseId).filter(id => Boolean(CARD_MAP[id] && !CARD_MAP[id].tokenOnly))
       : []),
   ]);
   const today = todayDateKey();
-  const rawAds = parsed.dailyAds;
+  const rawAds = parsed.dailyAds?.date ? { ...parsed.dailyAds, date: nearDate(String(parsed.dailyAds.date)) } : undefined;
   const dailyAds =
     rawAds && rawAds.date && (rawAds.date === today || today < rawAds.date)
       ? { ...def.dailyAds!, ...rawAds }
@@ -161,14 +177,14 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
   const missions: MissionsRuntimeState = {
     stats: missionStats,
     claimed: Array.isArray(rawMissions?.claimed) ? rawMissions.claimed.slice() : [],
-    ...(typeof rawMissions?.dailyDate === 'string' ? { dailyDate: rawMissions.dailyDate } : {}),
-    ...(typeof rawMissions?.weekKey === 'string' ? { weekKey: rawMissions.weekKey } : {}),
+    ...(typeof rawMissions?.dailyDate === 'string' ? { dailyDate: nearDate(rawMissions.dailyDate) } : {}),
+    ...(typeof rawMissions?.weekKey === 'string' ? { weekKey: rawMissions.weekKey > weekDateKey() ? weekDateKey() : rawMissions.weekKey } : {}),
   };
 
   const sanitizedDecks =
     Array.isArray(parsed.decks) && parsed.decks.length > 0
       ? parsed.decks.map((d, idx) => ({
-          name: typeof d?.name === 'string' && d.name.trim() ? d.name : def.decks[idx % def.decks.length].name,
+          name: typeof d?.name === 'string' && d.name.trim() ? d.name.replace(/[<>&"'`]/g, '').slice(0, 20) : def.decks[idx % def.decks.length].name,
           masterId: d?.masterId === 'kain' || d?.masterId === 'sera' || d?.masterId === 'nox' ? d.masterId : 'kain',
           cards: sanitizeDeckCards(d?.cards),
         }))
@@ -179,17 +195,23 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     ...parsed,
     wins,
     losses,
-    gems: typeof parsed.gems === 'number' ? parsed.gems : def.gems,
+    gold: count(parsed.gold, def.gold),
+    gems: count(parsed.gems, def.gems ?? 0),
+    activeDeckIdx: Math.min(count(parsed.activeDeckIdx, 0), sanitizedDecks.length - 1),
+    soundOn: parsed.soundOn !== false,
+    pendingLoot: Array.isArray(parsed.pendingLoot) ? sanitizeDeckCards(parsed.pendingLoot) : undefined,
     freeTenPullAvailable:
       typeof parsed.freeTenPullAvailable === 'boolean' ? parsed.freeTenPullAvailable : def.freeTenPullAvailable,
     pityUrCount: typeof parsed.pityUrCount === 'number' ? parsed.pityUrCount : 0,
     craftPityCount: typeof parsed.craftPityCount === 'number' ? parsed.craftPityCount : 0,
     collection,
     discoveredCards: Array.from(discSet),
-    lockedCards: Array.isArray(parsed.lockedCards) ? parsed.lockedCards : [],
+    lockedCards: texts(parsed.lockedCards),
     decks: sanitizedDecks,
-    clearedStages: Array.isArray(parsed.clearedStages) ? parsed.clearedStages : [],
-    claimedMilestones: Array.isArray(parsed.claimedMilestones) ? parsed.claimedMilestones : [],
+    clearedStages: texts(parsed.clearedStages),
+    duelCardDay: typeof parsed.duelCardDay === 'string' ? nearDate(parsed.duelCardDay) : undefined,
+    pendingVn: typeof parsed.pendingVn === 'string' ? parsed.pendingVn : undefined,
+    claimedMilestones: texts(parsed.claimedMilestones),
     masterEquip: {
       kain: { ...DEFAULT_MASTER_EQUIP.kain, ...(parsed.masterEquip?.kain ?? {}) },
       sera: { ...DEFAULT_MASTER_EQUIP.sera, ...(parsed.masterEquip?.sera ?? {}) },
@@ -204,16 +226,16 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     ),
     missions,
     attendance: parsed.attendance
-      ? { daysClaimed: parsed.attendance.daysClaimed ?? 0, lastClaimDate: parsed.attendance.lastClaimDate ?? '' }
+      ? { daysClaimed: count(parsed.attendance.daysClaimed, 0), lastClaimDate: nearDate(String(parsed.attendance.lastClaimDate ?? '')) }
       : { daysClaimed: 0, lastClaimDate: '' },
     dailyAds,
     onboardingSkipped:
       typeof parsed.onboardingSkipped === 'boolean' ? parsed.onboardingSkipped : legacyExperienced,
     tutorialSeen: Boolean(parsed.tutorialSeen || legacyExperienced),
     stageStars: parsed.stageStars && typeof parsed.stageStars === 'object' ? parsed.stageStars : {},
-    regionStarClaims: Array.isArray(parsed.regionStarClaims) ? parsed.regionStarClaims : [],
+    regionStarClaims: texts(parsed.regionStarClaims),
     stageRewardPity: typeof parsed.stageRewardPity === 'number' ? parsed.stageRewardPity : 0,
-    seenVnScripts: Array.isArray(parsed.seenVnScripts) ? parsed.seenVnScripts : [],
+    seenVnScripts: texts(parsed.seenVnScripts),
   };
   syncMissionPeriods(merged);
   stampSaveChecksum(merged);
@@ -221,19 +243,29 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
 }
 
 export function loadSave(): SaveData {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return createDefaultSave();
-    const parsed = JSON.parse(raw) as Partial<SaveData>;
-    const check = verifySaveChecksum(parsed);
-    if (!check.valid) {
-      // Even if tampered externally, normalize safely & re-stamp
-      console.warn('[CARD ROAD] Save checksum mismatch detected; re-normalizing state.');
+  const read = (key: string): SaveData | null => {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw) as Partial<SaveData>;
+      if (!parsed || typeof parsed !== 'object' || !parsed.collection) return null;
+      if (!verifySaveChecksum(parsed).valid) console.warn('[CARD ROAD] Save checksum mismatch detected; re-normalizing state.');
+      const save = normalizeLoadedSave(parsed);
+      if (key === STORAGE_KEY) localStorage.setItem(GOOD_KEY, raw);
+      return save;
+    } catch {
+      return null;
     }
-    return normalizeLoadedSave(parsed);
-  } catch {
-    return createDefaultSave();
-  }
+  };
+  const save = read(STORAGE_KEY);
+  if (save) return save;
+  const broken = localStorage.getItem(STORAGE_KEY);
+  if (!broken) return createDefaultSave();
+  // Keep the unreadable save aside and go back to the last one that opened
+  localStorage.setItem(BROKEN_KEY, broken);
+  const back = read(GOOD_KEY);
+  loadReport.note = back ? '저장이 망가져서 지난번 기록으로 되돌렸어요' : '저장을 읽지 못해 처음부터 시작해요';
+  return back ?? createDefaultSave();
 }
 
 export function persistSave(save: SaveData) {
@@ -319,7 +351,7 @@ export function validateDeck(cards: string[], collection: Record<string, number>
   if (cards.length < MIN_DECK_SIZE || cards.length > MAX_DECK_SIZE) {
     return {
       ok: false,
-      reason: `덱은 ${MIN_DECK_SIZE}~${MAX_DECK_SIZE}장 사이로 편성해야 합니다. (현재 ${cards.length}장)`,
+      reason: `덱은 ${MIN_DECK_SIZE}장에서 ${MAX_DECK_SIZE}장까지예요 (지금 ${cards.length}장)`,
     };
   }
   const counts: Record<string, number> = {};
@@ -336,24 +368,24 @@ export function validateDeck(cards: string[], collection: Record<string, number>
 
     perCard[base] = (perCard[base] ?? 0) + 1;
     if (def.rarity === 'UR' && perCard[base] > MAX_UR_PER_CARD) {
-      return { ok: false, reason: `태생 UR 고대 보스(${def.name})는 종류당 최대 1장까지만 편성할 수 있습니다.` };
+      return { ok: false, reason: `보스 카드(${def.name})는 1장만 넣을 수 있어요` };
     }
     if (perCard[base] > MAX_COPIES) {
-      return { ok: false, reason: `같은 카드는 등급을 합쳐 최대 ${MAX_COPIES}장까지 넣을 수 있습니다.` };
+      return { ok: false, reason: `같은 카드는 ${MAX_COPIES}장까지 넣을 수 있어요` };
     }
     if (g === 5) {
       perMythic[base] = (perMythic[base] ?? 0) + 1;
       if (perMythic[base] > MAX_MYTHIC_PER_CARD) {
-        return { ok: false, reason: `동일 카드(${def.name})의 전설 등급은 최대 1장까지만 편성할 수 있습니다.` };
+        return { ok: false, reason: `전설 등급은 같은 카드로 1장만 넣을 수 있어요` };
       }
     }
     if (counts[id] > owned) {
-      return { ok: false, reason: `보유 수량을 초과한 카드가 있습니다.` };
+      return { ok: false, reason: `가진 것보다 많이 넣은 카드가 있어요` };
     }
     if (def.type === 'creature' && (def.tier ?? 1) === 1) lv1Count++;
   }
   if (lv1Count < 4) {
-    return { ok: false, reason: '초반 전개와 제물을 위해 Lv.1 생물을 최소 4장 이상 넣어주세요.' };
+    return { ok: false, reason: 'Lv.1 생물을 4장 이상 넣어 주세요' };
   }
   return { ok: true };
 }
@@ -373,7 +405,9 @@ export function buildAutoDeck(collection: Record<string, number>, preferEl?: Ele
   const scoreCard = (id: string) => {
     const c = getCard(id);
     let s = 0;
-    if (preferEl && c.el === preferEl) s += 10;
+    if (preferEl && c.el === preferEl) s += 8;
+    if (preferEl && c.type === 'land' && c.el !== preferEl) s -= 40;
+    if (c.type === 'creature') s += (c.atk ?? 0) * 0.9 + (c.hp ?? 0) * 0.6 - c.cost * 1.1 + (c.skills?.length ?? 0) * 0.8;
     if (preferTribe && c.tribe === preferTribe) s += 12;
     if (c.el === 'neutral') s += 4;
     if (c.rarity === 'UR') s += 4;
@@ -396,12 +430,12 @@ export function buildAutoDeck(collection: Record<string, number>, preferEl?: Ele
   };
 
   const deck: string[] = [];
-  pickBy(id => getCard(id).type === 'creature' && getCard(id).tier === 1, 10, deck);
+  pickBy(id => getCard(id).type === 'creature' && getCard(id).tier === 1, 12, deck);
   pickBy(id => getCard(id).type === 'creature' && getCard(id).tier === 2, 5, deck);
-  pickBy(id => getCard(id).type === 'creature' && getCard(id).tier === 3, 2, deck);
-  pickBy(id => getCard(id).type === 'trap', 3, deck);
-  pickBy(id => getCard(id).type === 'land', 2, deck);
-  pickBy(id => getCard(id).type === 'spell', 2, deck);
+  pickBy(id => getCard(id).type === 'creature' && getCard(id).tier === 3, 1, deck);
+  pickBy(id => getCard(id).type === 'trap', 2, deck);
+  pickBy(id => getCard(id).type === 'land', 1, deck);
+  pickBy(id => getCard(id).type === 'spell', 3, deck);
   pickBy(() => true, DECK_SIZE - deck.length, deck);
 
   return deck.slice(0, DECK_SIZE);
@@ -625,7 +659,7 @@ export function executeGemSummon(
   const cost = opts?.useFreeAdPull || useFreeTen ? 0 : count === 10 ? GEM_COST_TEN : GEM_COST_SINGLE;
 
   if (gems < cost) {
-    return { ok: false, reason: `보석이 부족합니다. (필요 ${cost} 💎 / 보유 ${gems} 💎)` };
+    return { ok: false, reason: `보석이 모자라요 (${cost}개 필요, 지금 ${gems}개)` };
   }
 
   const pool = getGemBannerPool(spec);
@@ -816,6 +850,9 @@ export interface MissionDef {
   progressOf: (save: SaveData) => number;
 }
 
+const totalStars = (s: SaveData) => Object.values(s.stageStars ?? {}).flat().filter(Boolean).length;
+const guardians = (s: SaveData) => s.clearedStages.filter(id => /^(forest|fire|water|light|dark)_15$/.test(id)).length;
+
 export const MISSION_DEFS: MissionDef[] = [
   // Daily Missions
   {
@@ -901,20 +938,115 @@ export const MISSION_DEFS: MissionDef[] = [
     desc: '꾸미기를 사거나 각인을 바꿔 보기',
     target: 1,
     rewardGems: 120,
-    progressOf: s =>
-      Math.max(
-        s.missions?.stats.engraves ?? 0,
-        Math.max(0, (s.unlockedEquip?.length ?? 0) - STARTER_UNLOCKED_EQUIP.length)
-      ),
+    progressOf: s => s.missions?.stats.engraves ?? 0,
   },
   {
     id: 'm_ach_mythic1',
     category: 'achievement',
-    title: '전설 성유물의 주인',
-    desc: '전설 등급(✦) 카드 1장 이상 보유',
+    title: '첫 전설 카드',
+    desc: '전설 등급 카드 한 장 얻기',
     target: 1,
     rewardGems: 350,
     progressOf: s => Object.entries(s.collection).filter(([id, cnt]) => cnt > 0 && gradeOf(id) === 5).length,
+  },
+  {
+    id: 'm_ach_win10',
+    category: 'achievement',
+    title: '열 번 이기기',
+    desc: '모두 열 번 이기기',
+    target: 10,
+    rewardGems: 100,
+    progressOf: s => rawTotalWins(s),
+  },
+  {
+    id: 'm_ach_win50',
+    category: 'achievement',
+    title: '쉰 번 이기기',
+    desc: '모두 쉰 번 이기기',
+    target: 50,
+    rewardGems: 250,
+    progressOf: s => rawTotalWins(s),
+  },
+  {
+    id: 'm_ach_win200',
+    category: 'achievement',
+    title: '이백 번 이기기',
+    desc: '모두 이백 번 이기기',
+    target: 200,
+    rewardGems: 600,
+    progressOf: s => rawTotalWins(s),
+  },
+  {
+    id: 'm_ach_star30',
+    category: 'achievement',
+    title: '별 30개',
+    desc: '스토리에서 별 30개 모으기',
+    target: 30,
+    rewardGems: 120,
+    progressOf: s => totalStars(s),
+  },
+  {
+    id: 'm_ach_star120',
+    category: 'achievement',
+    title: '별 120개',
+    desc: '스토리에서 별 120개 모으기',
+    target: 120,
+    rewardGems: 300,
+    progressOf: s => totalStars(s),
+  },
+  {
+    id: 'm_ach_star255',
+    category: 'achievement',
+    title: '모든 별',
+    desc: '스토리의 별 255개를 모두 모으기',
+    target: 255,
+    rewardGems: 1000,
+    progressOf: s => totalStars(s),
+  },
+  {
+    id: 'm_ach_boss1',
+    category: 'achievement',
+    title: '첫 수호자',
+    desc: '다섯 지역 가운데 한 곳의 보스 이기기',
+    target: 1,
+    rewardGems: 150,
+    progressOf: s => guardians(s),
+  },
+  {
+    id: 'm_ach_boss5',
+    category: 'achievement',
+    title: '다섯 수호자',
+    desc: '다섯 지역의 보스 모두 이기기',
+    target: 5,
+    rewardGems: 500,
+    progressOf: s => guardians(s),
+  },
+  {
+    id: 'm_ach_king',
+    category: 'achievement',
+    title: '촛불이 꺼진 날',
+    desc: '촛불 사슴왕 이기기',
+    target: 1,
+    rewardGems: 800,
+    progressOf: s => Number(s.clearedStages.includes('star_5')),
+  },
+  {
+    id: 'm_ach_craft30',
+    category: 'achievement',
+    title: '솜씨 좋은 손',
+    desc: '카드 조합 서른 번 하기',
+    target: 30,
+    rewardGems: 250,
+    progressOf: s => s.missions?.stats.crafts ?? 0,
+  },
+  {
+    id: 'm_ach_all60',
+    category: 'achievement',
+    title: '도감 완성',
+    desc: '카드 60종 모두 모으기',
+    target: 60,
+    rewardGems: 600,
+    progressOf: s => new Set((s.discoveredCards ?? []).map(baseId)).size,
   },
 ];
 

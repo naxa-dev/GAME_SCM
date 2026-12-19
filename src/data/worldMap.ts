@@ -1,4 +1,6 @@
 import { COLLECTIBLE_CARDS } from './cards';
+import { AGAIN } from './midScenes';
+import { DeckKind, RIVAL_AT, gateDeck, GateTwist, gateTwist, KIND_TEXT, raiseDeck, tuneGate } from './gates';
 import { Grade, GRADES, withGrade } from './grades';
 import type {
   BattleTelemetry,
@@ -23,50 +25,50 @@ export const TERRAIN_DEFS: Record<TerrainId, TerrainDef> = {
     id: 'border',
     name: '국경 가도',
     el: 'neutral',
-    shortDesc: '첫 턴 양측 소울 +1',
-    fullDesc: '전투 첫 턴 양측 마스터가 보너스 소울(마나) +1을 획득합니다.',
+    shortDesc: '첫 차례에 둘 다 소울 +1',
+    fullDesc: '첫 차례에 둘 다 소울을 하나 더 받아요',
   },
   forest: {
     id: 'forest',
     name: '신록의 숨결',
     el: 'forest',
-    shortDesc: '턴 시작 전열 아군 HP+1',
-    fullDesc: '매 턴 시작 시 전열(앞줄 0~2번 칸)에 서 있는 아군 생물이 체력을 +1 회복합니다.',
+    shortDesc: '차례마다 앞줄 체력 +1',
+    fullDesc: '차례가 시작될 때 앞줄의 내 생물이 체력 1을 회복해요',
   },
   fire: {
     id: 'fire',
     name: '용암 열기',
     el: 'fire',
-    shortDesc: '턴 종료 비화염 전열 1 피해',
-    fullDesc: '매 턴 종료 시 전열(앞줄)의 비(非)화염 생물이 화산 열기로 1 피해를 입습니다.',
+    shortDesc: '화염이 아닌 앞줄은 1 피해',
+    fullDesc: '차례가 끝날 때 앞줄에서 화염이 아닌 생물은 1 피해를 받아요',
   },
   water: {
     id: 'water',
     name: '혹한의 빙원',
     el: 'water',
-    shortDesc: '첫 소환 생물 보호막 부여',
-    fullDesc: '전투 중 각 소환사가 처음으로 소환하는 생물에게 빙결 보호막(Shield)이 부여됩니다.',
+    shortDesc: '처음 부른 생물에게 보호막',
+    fullDesc: '둘 다 처음 부르는 생물이 보호막을 받아요',
   },
   light: {
     id: 'light',
     name: '성광의 축복',
     el: 'light',
-    shortDesc: '마스터 회복량 +1 증폭',
-    fullDesc: '마스터의 체력을 회복하는 모든 효과 발동 시 회복량이 +1 추가 증폭됩니다.',
+    shortDesc: '주인공 회복 +1',
+    fullDesc: '주인공이 회복할 때마다 1씩 더 회복해요',
   },
   dark: {
     id: 'dark',
     name: '영혼 공명',
     el: 'dark',
-    shortDesc: '생물 파괴 시 마스터 HP+1',
-    fullDesc: '생물이 파괴될 때마다 현재 턴 마스터가 영혼 공명으로 체력을 +1 회복합니다 (턴당 최대 2회).',
+    shortDesc: '생물이 쓰러지면 체력 +1',
+    fullDesc: '생물이 쓰러질 때마다 지금 차례인 주인공이 체력 1을 회복해요 (한 차례에 두 번까지)',
   },
   constellation: {
     id: 'constellation',
     name: '성좌의 심판',
     el: 'light',
-    shortDesc: '매 턴 소울+1 · 전 생물 ATK+1',
-    fullDesc: '매 턴 시작 시 추가 소울 +1을 얻으며, 전장의 모든 생물 공격력이 +1 증폭됩니다.',
+    shortDesc: '차례마다 소울 +1, 모든 생물 공격력 +1',
+    fullDesc: '차례마다 소울을 하나 더 받고, 모든 생물의 공격력이 1 올라요',
   },
 };
 
@@ -76,6 +78,7 @@ export interface WorldStageDef extends StageDef {
   nodeKind: 'normal' | 'elite' | 'boss';
   terrain: TerrainId;
   star3Rule: Star3Rule;
+  twist?: GateTwist;
   preVnId?: string;
   postVnId?: string;
   bossRewardCardId?: string;
@@ -177,7 +180,7 @@ function scaleEnemyDeck(template: string[], band: 1 | 2 | 3 | 4): string[] {
 }
 
 const STAR3_ROTATION: Star3Rule[] = [
-  { kind: 'maxRounds', turns: 12, label: '12턴 안에 이기기' },
+  { kind: 'maxRounds', turns: 7, label: '7턴 안에 이기기' },
   { kind: 'maxAllyDeaths', count: 3, label: '내 생물을 3마리까지만 잃기' },
   { kind: 'useMasterSkill', label: '주인공 기술 쓰고 이기기' },
   { kind: 'noSpells', label: '마법은 한 번만 쓰기' },
@@ -194,7 +197,7 @@ function build15StagesForElementRegion(cfg: {
   el: Exclude<ElementType, 'neutral'>;
   terrain: TerrainId;
   masterId: MasterDef['id'];
-  vanguardNames: { name: string; sprite: string; archetype: string; quote: string }[];
+  vanguardNames: { name: string; sprite: string; kind: DeckKind; quote: string }[];
   elite5: { name: string; sprite: string; archetype: string; quote: string };
   elite10: { name: string; sprite: string; archetype: string; quote: string; useTwinsDeck?: boolean };
   boss15: {
@@ -206,7 +209,7 @@ function build15StagesForElementRegion(cfg: {
     rewardCardId: string;
     rewardEquipId: string;
   };
-}): WorldStageDef[] {
+}, tier = 0): WorldStageDef[] {
   const out: WorldStageDef[] = [];
   const baseDeck = BASE_ELEMENT_DECKS[cfg.el];
 
@@ -214,14 +217,14 @@ function build15StagesForElementRegion(cfg: {
     const isBoss = no === 15;
     const isElite = no === 5 || no === 10;
     const nodeKind: WorldStageDef['nodeKind'] = isBoss ? 'boss' : isElite ? 'elite' : 'normal';
-    const band: 1 | 2 | 3 | 4 = no >= 11 ? 3 : no >= 6 ? 2 : 1;
+    const tune = tuneGate(no, tier);
     const id = `${cfg.prefix}_${no}`;
 
     let name = '';
     let sprite = '';
     let archetype = '';
     let quote = '';
-    let deck = scaleEnemyDeck(baseDeck, band);
+    let deck = baseDeck;
 
     if (isBoss) {
       name = cfg.boss15.name;
@@ -238,35 +241,28 @@ function build15StagesForElementRegion(cfg: {
       sprite = cfg.elite10.sprite;
       archetype = cfg.elite10.archetype;
       quote = cfg.elite10.quote;
-      if (cfg.elite10.useTwinsDeck) deck = scaleEnemyDeck(TWINS_HYBRID_DECK, band);
+      // The twins bring a little of the land they were sent to
+      if (cfg.elite10.useTwinsDeck) deck = [...TWINS_HYBRID_DECK.slice(0, 16), ...gateDeck(cfg.el, 'trick').slice(4, 12)];
     } else {
-      const vg = cfg.vanguardNames[(no - 1) % cfg.vanguardNames.length];
-      name = vg.name;
+      const who = RIVAL_AT[no - 1];
+      const vg = cfg.vanguardNames[who];
+      const met = RIVAL_AT.slice(0, no - 1).filter(x => x === who).length;
+      name = met >= 2 ? `노련한 ${vg.name}` : vg.name;
       sprite = vg.sprite;
-      archetype = vg.archetype;
-      quote = vg.quote;
+      archetype = KIND_TEXT[vg.kind];
+      quote = met ? AGAIN[vg.sprite][met - 1] : vg.quote;
+      deck = gateDeck(cfg.el, vg.kind);
     }
 
-    const hp = isBoss
-      ? cfg.boss15.hp
-      : no === 10
-        ? 30
-        : no === 5
-          ? 26
-          : no >= 11
-            ? 25 + Math.floor(no / 2)
-            : no >= 6
-              ? 20 + no
-              : 21 + no;
-    const difficulty: StageDef['difficulty'] = isBoss || no >= 11 ? 'hard' : no >= 5 ? 'normal' : 'easy';
-    const manaBonus = isBoss ? 1 : 0;
+    const { hp, difficulty, manaBonus } = tune;
+    deck = raiseDeck(deck, tune.power);
     const rewardGold = ELEMENTAL_REWARD_GOLD[no - 1];
     const firstClearGold = ELEMENTAL_FIRST_GOLD[no - 1];
     const star3Rule = isBoss
-      ? { kind: 'maxRounds', turns: 15, label: '15턴 안에 이기기' } as const
+      ? { kind: 'maxRounds', turns: 9, label: '9턴 안에 이기기' } as const
       : STAR3_ROTATION[(no - 1) % STAR3_ROTATION.length];
 
-    const preVnId = no === 1 || no === 5 || no === 10 || no === 15 ? `${id}_pre` : undefined;
+    const preVnId = [1, 3, 5, 8, 10, 12, 15].includes(no) ? `${id}_pre` : undefined;
     const postVnId = no === 15 ? `${id}_post` : undefined;
 
     out.push({
@@ -290,6 +286,7 @@ function build15StagesForElementRegion(cfg: {
       firstClearGold,
       deck,
       star3Rule,
+      twist: gateTwist(cfg.el, no),
       preVnId,
       postVnId,
       bossRewardCardId: isBoss ? cfg.boss15.rewardCardId : undefined,
@@ -298,6 +295,15 @@ function build15StagesForElementRegion(cfg: {
     });
   }
   return out;
+}
+
+const LAND_TIERS = new Map<string, WorldStageDef[][]>();
+
+/** Builds a land at all five strengths and keeps them; the map itself lists the first. */
+function landStages(cfg: Parameters<typeof build15StagesForElementRegion>[0]): { stages: WorldStageDef[] } {
+  const tiers = [0, 1, 2, 3, 4].map(t => build15StagesForElementRegion(cfg, t));
+  LAND_TIERS.set(cfg.regionId, tiers);
+  return { stages: tiers[0] };
 }
 
 // =========================================================================
@@ -320,7 +326,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     hp: 20,
     difficulty: 'easy',
     manaBonus: 0,
-    quote: '전열에 아군을 세워 마스터를 호위해 보십시오! 기본기가 곧 생명입니다.',
+    quote: '앞줄에 생물을 세워 주인공을 지켜 보세요!',
     archetype: '기초 전열 호위 · Lv.1 전개',
     rewardGold: 80,
     firstClearGold: 120,
@@ -343,7 +349,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     hp: 22,
     difficulty: 'easy',
     manaBonus: 0,
-    quote: '원거리 사수는 전열 너머를 노립니다. 무료 위치 교체로 진형을 바꿔 보세요!',
+    quote: '활은 앞줄을 넘어와요. 차례마다 한 번, 자리를 공짜로 옮겨 보세요!',
     archetype: '원거리 견제 · 위치 기동',
     rewardGold: 90,
     firstClearGold: 140,
@@ -365,7 +371,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     hp: 24,
     difficulty: 'easy',
     manaBonus: 0,
-    quote: '마스터 권능 스킬과 주문 한 방이 승패를 가릅니다!',
+    quote: '주인공 기술과 마법을 써 보세요!',
     archetype: '성광 치유 · 보호막 기초',
     rewardGold: 100,
     firstClearGold: 160,
@@ -387,7 +393,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     hp: 26,
     difficulty: 'normal',
     manaBonus: 0,
-    quote: '약한 생물을 제물로 바쳐 Lv.2 정예 기사를 강림시켜 보아라!',
+    quote: '약한 생물을 바치고 Lv.2 기사를 불러 보세요!',
     archetype: '제물 강림 · 기사단 시너지',
     rewardGold: 130,
     firstClearGold: 190,
@@ -406,7 +412,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 최종 시험',
     masterId: 'kain',
     el: 'neutral',
-    hp: 30,
+    hp: 24,
     difficulty: 'normal',
     manaBonus: 0,
     quote: '사슴왕의 촛불 안개를 헤치고 나아갈 자격이 있는지, 내 검으로 시험하겠다!',
@@ -483,7 +489,7 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     el: 'dark',
     hp: 35,
     difficulty: 'hard',
-    manaBonus: 1,
+    manaBonus: 0,
     quote: '이제 진실을 알았으니, 우리 남매의 마지막 전력으로 너희의 각오를 확인하겠다!',
     archetype: '성광·심연 완전 조화 덱',
     rewardGold: 260,
@@ -525,14 +531,14 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     title: '영혼의 성좌 · 최종 결전',
     masterId: 'kain',
     el: 'light',
-    hp: 45,
+    hp: 42,
     difficulty: 'hard',
-    manaBonus: 1,
+    manaBonus: 0,
     quote: '내 뿔의 촛불은 천 년간 거둬들인 소환사들의 영혼이다. 영원한 안식에 불을 보태어라!',
     archetype: '천년의 봉인 군주 · 전설 올스타',
     rewardGold: 400,
     firstClearGold: 700,
-    deck: scaleEnemyDeck(STAG_CONSTELLATION_DECK, 4),
+    deck: scaleEnemyDeck(STAG_CONSTELLATION_DECK, 3),
     star3Rule: { kind: 'maxRounds', turns: 16, label: '16턴 안에 이기기' },
     preVnId: 'star_5_pre',
     postVnId: 'star_5_post',
@@ -581,7 +587,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       { id: 'rc_forest_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'g_beast~4' },
       { id: 'rc_forest_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'g_treant~4', titleBadge: '신록의 정화자' },
     ],
-    stages: build15StagesForElementRegion({
+    ...landStages({
       regionId: 'reg_forest',
       prefix: 'forest',
       regionName: '고대 수림',
@@ -589,9 +595,9 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       terrain: 'forest',
       masterId: 'sera',
       vanguardNames: [
-        { name: '포자 숲 파수꾼', sprite: 'archer', archetype: '대지 맹독 · 원거리', quote: '검은 안개에 물든 숲에 발을 들이지 마라!' },
-        { name: '바위 이끼 수호병', sprite: 'golem', archetype: '대지 가시 · 수비벽', quote: '뿌리가 명하는 대로 침입자를 막아선다.' },
-        { name: '신록의 야수 조련사', sprite: 'beast', archetype: '야수 성장 · 돌파', quote: '성난 숲의 송곳니가 네 방패를 찢을 것이다!' },
+        { name: '포자 숲 파수꾼', sprite: 'archer', kind: 'trick', quote: '검은 안개에 물든 숲에 발을 들이지 마라!' },
+        { name: '바위 이끼 수호병', sprite: 'golem', kind: 'wall', quote: '뿌리가 명하는 대로 침입자를 막아선다.' },
+        { name: '신록의 야수 조련사', sprite: 'beast', kind: 'rush', quote: '성난 숲의 송곳니가 네 방패를 찢을 것이다!' },
       ],
       elite5: {
         name: '숲지기 에린',
@@ -635,7 +641,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       { id: 'rc_fire_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'f_phoenix~4' },
       { id: 'rc_fire_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'f_dragon~4', titleBadge: '홍련의 용제' },
     ],
-    stages: build15StagesForElementRegion({
+    ...landStages({
       regionId: 'reg_fire',
       prefix: 'fire',
       regionName: '용암 화구',
@@ -643,9 +649,9 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       terrain: 'fire',
       masterId: 'kain',
       vanguardNames: [
-        { name: '화구 열풍 술사', sprite: 'mage', archetype: '화염 화상 · 주문 포격', quote: '화산의 열기 속에서 비화염 전열은 버티지 못한다!' },
-        { name: '적염 선봉 기사', sprite: 'knight', archetype: '화염 속공 · 전열 돌파', quote: '불꽃보다 빠르게 적진을 유린하라!' },
-        { name: '불꽃 송곳니 기수', sprite: 'wolf', archetype: '야수 속공 어그로', quote: '재가 되기 전에 항복해라!' },
+        { name: '화구 열풍 술사', sprite: 'mage', kind: 'trick', quote: '이 뜨거운 화산에서 얼마나 버틸까!' },
+        { name: '적염 선봉 기사', sprite: 'knight', kind: 'wall', quote: '불꽃보다 빠르게 적진을 유린하라!' },
+        { name: '불꽃 송곳니 기수', sprite: 'wolf', kind: 'rush', quote: '재가 되기 전에 항복해라!' },
       ],
       elite5: {
         name: '화염 수련사 레온',
@@ -688,7 +694,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       { id: 'rc_water_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'w_knight~4' },
       { id: 'rc_water_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'w_leviathan~4', titleBadge: '빙해의 지배자' },
     ],
-    stages: build15StagesForElementRegion({
+    ...landStages({
       regionId: 'reg_water',
       prefix: 'water',
       regionName: '만년설 요새',
@@ -696,9 +702,9 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       terrain: 'water',
       masterId: 'sera',
       vanguardNames: [
-        { name: '설원 창기병', sprite: 'lancer', archetype: '냉기 진형 교란 · 빙결', quote: '얼음 성벽 앞에서 너희의 전열은 무용지물이다.' },
-        { name: '빙하 선율 세이렌', sprite: 'siren', archetype: '냉기 빙결 · 카운터 마법', quote: '차가운 파도 속에서 영원히 잠드세요.' },
-        { name: '만년빙 수호 거병', sprite: 'glacier', archetype: '냉기 빙벽 수비', quote: '서리 방패는 결코 부서지지 않는다!' },
+        { name: '설원 창기병', sprite: 'lancer', kind: 'rush', quote: '얼음 성벽 앞에서 너희 앞줄은 소용없다.' },
+        { name: '빙하 선율 세이렌', sprite: 'siren', kind: 'trick', quote: '차가운 파도 속에서 영원히 잠드세요.' },
+        { name: '만년빙 수호 거병', sprite: 'glacier', kind: 'wall', quote: '서리 방패는 결코 부서지지 않는다!' },
       ],
       elite5: {
         name: '빙결술사 클로에',
@@ -710,7 +716,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
         name: '성광과 심연의 쌍둥이',
         sprite: 'twins',
         archetype: '성광·어둠 하이브리드 추격자',
-        quote: '벌써 세 번째 성역인가… 하지만 대성당이 감춘 진실엔 닿지 못할 거다.',
+        quote: '끈질기군… 하지만 대성당이 감춘 진실엔 닿지 못할 거다.',
         useTwinsDeck: true,
       },
       boss15: {
@@ -742,7 +748,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       { id: 'rc_light_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'l_valkyrie~4' },
       { id: 'rc_light_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'l_seraph~4', titleBadge: '성광의 심판자' },
     ],
-    stages: build15StagesForElementRegion({
+    ...landStages({
       regionId: 'reg_light',
       prefix: 'light',
       regionName: '백은 대성당',
@@ -750,9 +756,9 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       terrain: 'light',
       masterId: 'sera',
       vanguardNames: [
-        { name: '백은 심문관', sprite: 'cleric', archetype: '성광 치유 · 보호막', quote: '대성당의 교리에 의문을 품는 것 자체가 죄악입니다.' },
-        { name: '성당 천마 기사', sprite: 'griffin', archetype: '성광 비행 · 보호막 연쇄', quote: '빛의 날개 아래 불순한 자들을 정화한다!' },
-        { name: '천상 발키리 근위병', sprite: 'valkyrie', archetype: '성광 비행 · 기사도', quote: '미카엘님의 성역에서 물러나라!' },
+        { name: '백은 심문관', sprite: 'cleric', kind: 'trick', quote: '대성당의 교리에 의문을 품는 것 자체가 죄악입니다.' },
+        { name: '성당 천마 기사', sprite: 'griffin', kind: 'rush', quote: '빛의 날개 아래 불순한 자들을 정화한다!' },
+        { name: '천상 발키리 근위병', sprite: 'valkyrie', kind: 'wall', quote: '미카엘님의 성역에서 물러나라!' },
       ],
       elite5: {
         name: '백은 성기사 가웨인',
@@ -764,7 +770,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
         name: '성광과 심연의 쌍둥이',
         sprite: 'twins',
         archetype: '성광·어둠 하이브리드 심판자',
-        quote: '그래, 대성당이 천 년간 사슴왕에게 소환사들의 영혼을 바쳐 봉인을 연명해 왔다! 그래도 나아갈 텐가?',
+        quote: '그래, 대성당이 천 년간 사슴왕에게 소환사들의 영혼을 바쳐 봉인을 이어 왔다! 그래도 나아갈 텐가?',
         useTwinsDeck: true,
       },
       boss15: {
@@ -796,7 +802,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       { id: 'rc_dark_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'd_reaper~4' },
       { id: 'rc_dark_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'd_demon~4', titleBadge: '심연의 계승자' },
     ],
-    stages: build15StagesForElementRegion({
+    ...landStages({
       regionId: 'reg_dark',
       prefix: 'dark',
       regionName: '망자의 계곡',
@@ -804,9 +810,9 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       terrain: 'dark',
       masterId: 'nox',
       vanguardNames: [
-        { name: '그림자 암살단', sprite: 'assassin', archetype: '어둠 속공 · 급습', quote: '루시퍼님의 침묵을 방해하는 자는 그림자 속에 묻힌다.' },
-        { name: '혈월의 귀족 뱀파이어', sprite: 'vampire', archetype: '어둠 흡혈 · 해골 군단', quote: '이 계곡의 어둠은 사악함이 아니라 슬픔으로 빚어졌지.' },
-        { name: '안개 협곡 사신', sprite: 'reaper', archetype: '어둠 즉사 · 묘지 공명', quote: '죽음을 두려워한다면 발길을 돌려라.' },
+        { name: '그림자 암살단', sprite: 'assassin', kind: 'rush', quote: '루시퍼님의 침묵을 방해하는 자는 그림자 속에 묻힌다.' },
+        { name: '혈월의 귀족 뱀파이어', sprite: 'vampire', kind: 'wall', quote: '이 계곡의 어둠은 사악함이 아니라 슬픔으로 빚어졌지.' },
+        { name: '안개 협곡 사신', sprite: 'reaper', kind: 'trick', quote: '죽음을 두려워한다면 발길을 돌려라.' },
       ],
       elite5: {
         name: '사령술사 모건',
@@ -866,6 +872,29 @@ export function getWorldStage(stageId: string): WorldStageDef | undefined {
   return WORLD_STAGE_MAP.get(stageId);
 }
 
+/**
+ * Guardians beaten when the player meets this gate. A gate already passed keeps the strength it had then,
+ * so replays stay the same; the rest of the land grows with the player.
+ */
+export function getGateTier(save: SaveData, stageId: string): number {
+  const at = save.clearedStages.indexOf(stageId);
+  const before = at < 0 ? save.clearedStages : save.clearedStages.slice(0, at);
+  return Math.min(4, before.filter(id => (ELEMENTAL_BOSS_STAGE_IDS as readonly string[]).includes(id)).length);
+}
+
+/** The gate as this player meets it. */
+export function getStageFor(save: SaveData, stageId: string): WorldStageDef | undefined {
+  const st = getWorldStage(stageId);
+  const tiers = st && LAND_TIERS.get(st.regionId);
+  if (!tiers) return st;
+  const gate = tiers[getGateTier(save, stageId)][st.stageNo - 1];
+  // The twins change sides in the light and dark lands; met afterwards, they come as friends
+  const turned = save.clearedStages.includes('light_10') || save.clearedStages.includes('dark_10');
+  if (turned && (stageId === 'forest_10' || stageId === 'water_10'))
+    return { ...gate, preVnId: 'twins_friend_pre', quote: '사슴왕 앞에 서려면 더 강해져야 해. 봐주지 않을 거야!' };
+  return gate;
+}
+
 export function getNextWorldStageInRegion(stageId: string): WorldStageDef | undefined {
   const st = getWorldStage(stageId);
   if (!st) return undefined;
@@ -897,21 +926,21 @@ export function getFeatureUnlockStatus(
   if (feature === 'deck' || feature === 'equip') {
     return c.has('border_2')
       ? { unlocked: true }
-      : { unlocked: false, reqText: '국경 마을 제2관문 클리어 시 해금 (또는 ⚡ 튜토리얼 건너뛰기)' };
+      : { unlocked: false, reqText: '국경 마을 2관문을 깨면 열려요' };
   }
   if (feature === 'shop') {
     return c.has('border_3')
       ? { unlocked: true }
-      : { unlocked: false, reqText: '국경 마을 제3관문 클리어 시 해금 (또는 ⚡ 튜토리얼 건너뛰기)' };
+      : { unlocked: false, reqText: '국경 마을 3관문을 깨면 열려요' };
   }
   if (feature === 'craft') {
     return c.has('border_4')
       ? { unlocked: true }
-      : { unlocked: false, reqText: '국경 마을 제4관문 클리어 시 해금 (또는 ⚡ 튜토리얼 건너뛰기)' };
+      : { unlocked: false, reqText: '국경 마을 4관문을 깨면 열려요' };
   }
   return {
     unlocked: false,
-    reqText: '국경 마을 제5관문(최종 시험) 클리어 시 완전 해금 (또는 ⚡ 튜토리얼 건너뛰기)',
+    reqText: '국경 마을 5관문을 깨면 열려요',
   };
 }
 
@@ -921,12 +950,12 @@ export function isRegionUnlocked(save: SaveData, regionId: string): { unlocked: 
   if (regionId !== 'reg_constellation') {
     return borderDone
       ? { unlocked: true }
-      : { unlocked: false, reason: '국경 마을 최종 시험(제5관문) 통과 후 5대 속성 지역이 자유 순서로 해금됩니다.' };
+      : { unlocked: false, reason: '국경 마을 5관문을 깨면 열려요' };
   }
   const purifiedCount = ELEMENTAL_BOSS_STAGE_IDS.filter(id => save.clearedStages.includes(id)).length;
   return purifiedCount >= 5
     ? { unlocked: true }
-    : { unlocked: false, reason: `5대 속성 지역의 수호자 보스를 모두 정화하면 해금됩니다 (${purifiedCount}/5 정화 완료)` };
+    : { unlocked: false, reason: `다섯 지역의 보스를 모두 이기면 열려요 (지금 ${purifiedCount}/5)` };
 }
 
 export function isWorldStageUnlocked(save: SaveData, stageId: string): boolean {

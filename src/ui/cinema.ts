@@ -237,7 +237,7 @@ export function playFilm(kind: 'summon' | 'craft', tier: ShowTier, done: () => v
     box.classList.remove('is-shaking', 'is-quaking');
     void box.offsetWidth;
     box.classList.add(hard ? 'is-quaking' : 'is-shaking');
-    navigator.vibrate?.(hard ? [60, 40, 120] : 40);
+    sfx.buzz(hard ? [60, 40, 120] : 40);
   };
 
   let shown: ShowTier = 0;
@@ -315,7 +315,7 @@ export function burstAt(card: Element | null, tier: ShowTier) {
   layer.ring(rgb, 3);
   layer.burst([0, 50, 130, 240][tier], rgb, 0.7 + tier * 0.35);
   if (tier >= 2) layer.ring([255, 255, 255], 5);
-  navigator.vibrate?.(tier === 3 ? [80, 40, 160] : 40);
+  sfx.buzz(tier === 3 ? [80, 40, 160] : 40);
   let second = false;
   loop(layer, ms => {
     if (tier === 3) {

@@ -32,7 +32,7 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
   // 🔥 Fire
   {
     id: 'rec_phoenix',
-    name: '불멸조의 화염 연성',
+    name: '불사조 만들기',
     el: 'fire',
     ingredients: [
       { baseCardId: 'f_imp', count: 1 },
@@ -41,11 +41,11 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     goldCost: 60,
     outputBaseId: 'f_phoenix',
     outputGrade: 3,
-    tagline: '불씨와 비전 화염을 융합해 희귀 불사조를 깨웁니다',
+    tagline: '불씨와 비전 화염을 모아 희귀 불사조를 깨워요',
   },
   {
     id: 'rec_bahamut',
-    name: '용왕 바하무트 강림식',
+    name: '바하무트 만들기',
     el: 'fire',
     ingredients: [
       { baseCardId: 'f_knight', count: 1 },
@@ -54,13 +54,13 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     goldCost: 120,
     outputBaseId: 'f_dragon',
     outputGrade: 3,
-    tagline: '홍련의 창과 불사조의 날개로 고대 용왕을 연성합니다',
+    tagline: '홍련의 창과 불사조의 날개로 고대 용왕을 만들어요',
   },
 
   // ☾ Dark / Undead
   {
     id: 'rec_reaper',
-    name: '사신의 낫 연성',
+    name: '영혼 수확자 만들기',
     el: 'dark',
     ingredients: [
       { baseCardId: 'd_skeleton', count: 1 },
@@ -69,11 +69,11 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     goldCost: 60,
     outputBaseId: 'd_reaper',
     outputGrade: 3,
-    tagline: '불사의 백골과 진홍의 피로 영혼 수확자를 소환합니다',
+    tagline: '불사의 백골과 진홍의 피로 영혼 수확자를 불러요',
   },
   {
     id: 'rec_lucifer',
-    name: '심연 군주 루시퍼 강림식',
+    name: '루시퍼 만들기',
     el: 'dark',
     ingredients: [
       { baseCardId: 'd_reaper', count: 1 },
@@ -82,7 +82,7 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     goldCost: 120,
     outputBaseId: 'd_demon',
     outputGrade: 3,
-    tagline: '사신과 백골 군단의 서약으로 타락 군주를 연성합니다',
+    tagline: '사신과 백골 군단의 서약으로 타락 군주를 만들어요',
   },
 
   // ❄️ Water / Deep Sea
@@ -97,7 +97,7 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     goldCost: 60,
     outputBaseId: 'w_knight',
     outputGrade: 3,
-    tagline: '빙갑 등딱지와 세이렌의 조류로 해일 창기사를 연성합니다',
+    tagline: '빙갑 등딱지와 세이렌의 조류로 해일 창기사를 만들어요',
   },
   {
     id: 'rec_leviathan',
@@ -110,7 +110,7 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     goldCost: 120,
     outputBaseId: 'w_leviathan',
     outputGrade: 3,
-    tagline: '해일 창과 만년설 거석을 바쳐 심해의 주인을 깨웁니다',
+    tagline: '해일 창과 만년설 거석을 바쳐 심해의 주인을 깨워요',
   },
 
   // ✦ Light / Heaven
@@ -125,7 +125,7 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     goldCost: 60,
     outputBaseId: 'l_valkyrie',
     outputGrade: 3,
-    tagline: '신전의 기도와 황금 날개로 전장의 발키리를 연성합니다',
+    tagline: '신전의 기도와 황금 날개로 전장의 발키리를 만들어요',
   },
   {
     id: 'rec_michael',
@@ -138,7 +138,7 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     goldCost: 120,
     outputBaseId: 'l_seraph',
     outputGrade: 3,
-    tagline: '성기사와 발키리의 성광을 모아 대천사를 강림시킵니다',
+    tagline: '성기사와 발키리의 성광을 모아 대천사를 불러요',
   },
 
   // 🌿 Forest / Grove
@@ -153,7 +153,7 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     goldCost: 60,
     outputBaseId: 'g_beast',
     outputGrade: 3,
-    tagline: '숲의 새싹과 포자의 야성을 융합해 야수 군주를 부릅니다',
+    tagline: '숲의 새싹과 포자의 야성을 모아 야수 군주를 부릅니다',
   },
   {
     id: 'rec_treant',
@@ -185,7 +185,7 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
   },
   {
     id: 'rec_mirror',
-    name: '성광의 반사 거울 연성',
+    name: '성광의 거울 만들기',
     el: 'light',
     ingredients: [
       { baseCardId: 'l_ray', count: 1 },
@@ -198,7 +198,7 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
   },
   {
     id: 'rec_destroy',
-    name: '사신의 선고 금서 연성',
+    name: '사신의 선고 만들기',
     el: 'dark',
     ingredients: [
       { baseCardId: 'd_drain', count: 1 },
@@ -207,11 +207,11 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     goldCost: 60,
     outputBaseId: 'd_destroy',
     outputGrade: 3,
-    tagline: '영혼 흡수와 저주 사슬로 즉사 비전 주문을 완성합니다',
+    tagline: '영혼 흡수와 저주로 강한 마법을 만들어요',
   },
   {
     id: 'rec_nova',
-    name: '종말의 파동 대마법 연성',
+    name: '종말의 파동 만들기',
     el: 'neutral',
     ingredients: [
       { baseCardId: 'n_merc', count: 1 },
@@ -220,7 +220,7 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     goldCost: 70,
     outputBaseId: 'n_nova',
     outputGrade: 3,
-    tagline: '고대의 두루마리에 전장의 마력을 불어넣어 광역 파동을 연성합니다',
+    tagline: '고대의 두루마리에 전장의 마력을 불어넣어 광역 파동을 만들어요',
   },
 ];
 
@@ -249,7 +249,7 @@ export function getSpareCount(save: SaveData, exactCardId: string): number {
   return Math.max(0, owned - getDeckLockedCount(save, exactCardId));
 }
 
-const MIN_DECK_SOFTLOCK_MSG = '최소 출전 덱(20장·Lv.1 생물 4장) 유지를 위해 더 이상 소모하거나 판매할 수 없습니다.';
+const MIN_DECK_SOFTLOCK_MSG = '이 카드를 쓰면 덱을 만들 수 없어요';
 
 function cloneCollectionWithDelta(
   collection: Record<string, number>,
@@ -345,7 +345,7 @@ export function getRecipeStatus(save: SaveData, recipe: ArcaneRecipe): RecipeSta
       const unblockedByDeck = missingIng.totalOwned - missingIng.deckLocked;
       reason =
         missingIng.userLocked > 0 && unblockedByDeck >= missingIng.needed
-          ? '잠금(★) 해제된 여유 재료 카드가 부족합니다.'
+          ? '쓸 수 있는 재료 카드가 모자라요'
           : `${cName}: 덱 편성 보호 중 (여분 필요)`;
     }
     return { recipe, outputCardId, outputOwned, ingredients, canCraft: false, reason };
@@ -510,7 +510,7 @@ export function executeGradeAscension(
   for (let i = 0; i < save.decks.length; i++) {
     const wasValid = validateDeck(save.decks[i].cards, save.collection).ok;
     if (wasValid && !validateDeck(nextDecks[i].cards, nextCollection).ok) {
-      return { ok: false, reason: '덱 편성 보호를 위해 여분 카드가 더 필요합니다.' };
+      return { ok: false, reason: '덱에 쓸 카드가 모자라져서 만들 수 없어요' };
     }
   }
 
@@ -537,12 +537,12 @@ export interface CollectionMilestone {
 }
 
 export const COLLECTION_MILESTONES: CollectionMilestone[] = [
-  { id: 'ms_15', title: '입문 수집가', reqLabel: '도감 15종', desc: '고유 카드 15종 수집', kind: 'species', target: 15, rewardGold: 150, bonusCardId: 'f_mage~2' },
-  { id: 'ms_30', title: '열정의 수집가', reqLabel: '도감 42종', desc: '고유 카드 42종 수집', kind: 'species', target: 42, rewardGold: 300, bonusCardId: 'n_captain~3' },
-  { id: 'ms_45', title: '아레나 박식가', reqLabel: '도감 52종', desc: '고유 카드 52종 수집', kind: 'species', target: 52, rewardGold: 500, bonusCardId: 'l_valkyrie~3' },
-  { id: 'ms_60', title: '소울 도감 마스터', reqLabel: '도감 60종', desc: '모든 고유 카드 60종 수집', kind: 'species', target: 60, rewardGold: 1000, bonusCardId: 'f_dragon~4' },
-  { id: 'ms_rare8', title: '희귀 보석 수집', reqLabel: '희귀+ 12장', desc: '희귀 등급 이상 카드 12종 보유', kind: 'rarePlus', target: 12, rewardGold: 200, bonusCardId: 'l_valkyrie~4' },
-  { id: 'ms_heroic3', title: '신화의 계승자', reqLabel: '영웅+ 5장', desc: '영웅 등급 이상 카드 5종 보유', kind: 'heroicPlus', target: 5, rewardGold: 320, bonusCardId: 'd_reaper~4' },
+  { id: 'ms_15', title: '입문 수집가', reqLabel: '도감 15종', desc: '카드 15종 모으기', kind: 'species', target: 15, rewardGold: 150, bonusCardId: 'f_mage~2' },
+  { id: 'ms_30', title: '열정의 수집가', reqLabel: '도감 42종', desc: '카드 42종 모으기', kind: 'species', target: 42, rewardGold: 300, bonusCardId: 'n_captain~3' },
+  { id: 'ms_45', title: '카드 박사', reqLabel: '도감 52종', desc: '카드 52종 모으기', kind: 'species', target: 52, rewardGold: 500, bonusCardId: 'l_valkyrie~3' },
+  { id: 'ms_60', title: '도감 완성', reqLabel: '도감 60종', desc: '카드 60종 모두 모으기', kind: 'species', target: 60, rewardGold: 1000, bonusCardId: 'f_dragon~4' },
+  { id: 'ms_rare8', title: '희귀 보석 수집', reqLabel: '희귀+ 12장', desc: '희귀 등급 이상 카드 12종', kind: 'rarePlus', target: 12, rewardGold: 200, bonusCardId: 'l_valkyrie~4' },
+  { id: 'ms_heroic3', title: '영웅을 모은 사람', reqLabel: '영웅+ 5장', desc: '영웅 등급 이상 카드 5종', kind: 'heroicPlus', target: 5, rewardGold: 320, bonusCardId: 'd_reaper~4' },
 ];
 
 /** Computes Codex discovery & grade milestones, preserving 0-copy discovered species. */
@@ -700,7 +700,7 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
     return {
       validCount: false,
       canExecute: false,
-      reason: `조합 슬롯에 카드 3장을 올려주세요 (${slotCardIds.length}/3)`,
+      reason: `카드 3장을 올려 주세요 (${slotCardIds.length}/3)`,
       minGrade: 1,
       allSameGrade: false,
       allLegend: false,
@@ -723,7 +723,7 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
       return {
         validCount: true,
         canExecute: false,
-        reason: `${getCard(id).name}: 덱 보호/잠금 제외 여분이 부족합니다 (${spare}/${need})`,
+        reason: `${getCard(id).name}: 쓸 수 있는 카드가 모자라요 (${spare}/${need})`,
         minGrade: 1,
         allSameGrade: false,
         allLegend: false,
@@ -830,6 +830,7 @@ export function autoPickRandomCraft3(save: SaveData, elFilter: ElementType | 'al
   const sparePool: { id: string; base: string; grade: Grade; el: ElementType; spare: number }[] = [];
   for (const c of COLLECTIBLE_CARDS) {
     if (elFilter !== 'all' && c.el !== elFilter) continue;
+    if (c.rarity === 'SR' || c.rarity === 'UR') continue; // rare kinds are the player's call
     for (const g of GRADES) {
       if (g === 5) continue; // Never auto-pick Mythic g5 unless user selects manually
       const id = withGrade(c.id, g);
@@ -1023,11 +1024,11 @@ export function sellSingleCardCopy(
   exactCardId: string
 ): { ok: boolean; gainedGold?: number; reason?: string } {
   if (isCardLocked(save, exactCardId)) {
-    return { ok: false, reason: '★잠금 보호 설정된 카드는 판매할 수 없습니다.' };
+    return { ok: false, reason: '잠근 카드는 팔 수 없어요' };
   }
   const spare = getSpareCount(save, exactCardId);
   if (spare <= 0) {
-    return { ok: false, reason: '덱에 편성 중이거나 여분 수량이 없는 카드는 판매할 수 없습니다.' };
+    return { ok: false, reason: '덱에 넣은 카드는 팔 수 없어요' };
   }
   if (!preservesPlayableDeck(save, { [exactCardId]: -1 })) {
     return { ok: false, reason: MIN_DECK_SOFTLOCK_MSG };
@@ -1060,7 +1061,8 @@ export function previewBulkSellDuplicates(save: SaveData): {
 } {
   const items: BulkSellPlanItem[] = [];
   for (const base of COLLECTIBLE_CARDS) {
-    const maxKeep = base.rarity === 'UR' ? 1 : MAX_COPIES;
+    if (base.rarity === 'UR') continue; // bosses are only ever sold one by one
+    const maxKeep = MAX_COPIES;
     let kept = 0;
 
     // Walk from highest grade (g5) down to g1 so we ALWAYS keep the player's highest-grade copies!
@@ -1120,7 +1122,7 @@ export function executeBulkSellDuplicates(save: SaveData): {
 } {
   const plan = previewBulkSellDuplicates(save);
   if (plan.totalCards <= 0) {
-    return { ok: false, soldCards: 0, gainedGold: 0, reason: '판매 가능한 3장 초과 중복 카드가 없습니다.' };
+    return { ok: false, soldCards: 0, gainedGold: 0, reason: '세 장을 넘는 카드가 없어요' };
   }
   for (const it of plan.items) {
     const rem = (save.collection[it.cardId] ?? 0) - it.sellCount;

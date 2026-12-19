@@ -111,11 +111,10 @@ describe('v3.0 Round 2 — Round-Aligned Overheat/Judgment, Overheat Death Guard
     state.p[0].hand[0] = 'f_fireball';
     state.p[0].mana = 5;
     state.p[1].hp = 17;
-    const bossBaseAtk = state.p[1].masterAtk;
     const phase2Evs = applyAction(state, { type: 'playSpell', handIdx: 0, target: { side: 1, slot: 4 } });
     const p2Banner = phase2Evs.find(e => e.kind === 'bossPhase2');
     expect(state.bossPhase2Triggered).toBe(true);
-    expect(p2Banner?.kind === 'bossPhase2' && p2Banner.text).toContain(`→${bossBaseAtk + 1}`);
+    expect(p2Banner?.kind === 'bossPhase2' && p2Banner.text).toContain('공격력 +1');
 
     // Now on Boss turn in Phase 2, AI has mana for Kain's Master Skill (cost 2) and clear direct board
     state.cur = 1;

@@ -19,24 +19,24 @@ function gradeGems(cardId: string): string {
 
 export function cardTypeLabel(c: CardDef): string {
   if (c.type === 'creature') {
-    if (c.tier === 3) return 'Lv.3 제물2';
-    if (c.tier === 2) return 'Lv.2 제물1';
+    if (c.tier === 3) return 'Lv.3, 제물 둘';
+    if (c.tier === 2) return 'Lv.2, 제물 하나';
     return 'Lv.1 생물';
   }
   if (c.type === 'spell') return '마법';
   if (c.type === 'trap') return '함정';
-  return '랜드';
+  return '땅';
 }
 
 export function cardShortKind(c: CardDef): string {
   if (c.type === 'spell') return '마법';
   if (c.type === 'trap') return '함정';
-  if (c.type === 'land') return '랜드';
+  if (c.type === 'land') return '땅';
   return `Lv.${c.tier ?? 1}`;
 }
 
 /**
- * Soul Card Master 4 style Power-to-Size Pop-Out Ratio:
+ * Power-to-Size Pop-Out Ratio:
  * Weak Lv.1 creatures stay compact inside the card frame (~0.62),
  * Lv.2 knights/elites break past the top & side borders (~0.88 - 1.14),
  * and UR Lv.3 Bosses & Mythic (g5) cards burst massively wider & taller than the card (~1.34 - 1.54)!
@@ -158,7 +158,7 @@ export function renderCardFace(c: CardDef, opts?: CardFaceOpts): string {
         ${popoutHtml}
         <div class="tcg-top">
           <div class="tcg-top-left">
-            <div class="tcg-cost" title="마나 비용 ${c.cost}">${costCrownHtml}<span>${c.cost}</span></div>
+            <div class="tcg-cost" title="소울 ${c.cost}">${costCrownHtml}<span>${c.cost}</span></div>
             ${leftTierTag}
           </div>
           <div class="tcg-top-right">
@@ -331,9 +331,9 @@ function buildMysterySourceClues(c: CardDef): {
   let bossClue: string | undefined;
   if (primaryBossHit) {
     if (c.rarity === 'UR' && primaryBossHit.stageNo === 15) {
-      bossClue = `<b>[${primaryBossHit.regionName}] 제15관문 최종 보스 첫 정화 시 확정 합류</b> (태고 UR 수호자)`;
+      bossClue = `${primaryBossHit.regionName}의 보스를 처음 이기면 함께해요`;
     } else {
-      bossClue = `<b>[${primaryBossHit.regionName}] 제${primaryBossHit.stageNo}관문 보스 첫 정화 시 확정 합류</b> (${GRADE_NAMES[primaryBossHit.grade as 1 | 2 | 3 | 4 | 5]} 등급)`;
+      bossClue = `${primaryBossHit.regionName} ${primaryBossHit.stageNo}관문 보스를 처음 이기면 얻어요 (${GRADE_NAMES[primaryBossHit.grade as 1 | 2 | 3 | 4 | 5]})`;
     }
   }
 
@@ -342,7 +342,7 @@ function buildMysterySourceClues(c: CardDef): {
   let recipeClue: string | undefined;
   if (src.craftRecipe) {
     const outGrade = GRADE_NAMES[src.craftRecipe.outputGrade];
-    recipeClue = `<b>연성 제단 [특별 레시피] 확정 연성 가능</b> (재료 ${src.craftRecipe.ingredients.length}종 + ${src.craftRecipe.goldCost}G ➔ ${outGrade} 등급)`;
+    recipeClue = `조합의 특별 조합에서 ${src.craftRecipe.goldCost}골드로 만들어요 (${outGrade})`;
   }
 
   // 3. Check World Region Star Chest & Collection Milestone rewards without leaking card names
@@ -350,27 +350,27 @@ function buildMysterySourceClues(c: CardDef): {
   for (const reg of WORLD_REGIONS) {
     for (const ch of reg.starChests) {
       if (baseId(ch.rewardCardId) === bId) {
-        chestHints.push(`🌟 <b>${reg.name} 지역 별(${ch.reqStars}★) 달성 상자 보상</b>`);
+        chestHints.push(`${reg.name}에서 별 ${ch.reqStars}개를 모으면 얻어요`);
       }
     }
   }
-  const starChestClue = chestHints.length > 0 ? chestHints.join(' · ') : undefined;
+  const starChestClue = chestHints.length > 0 ? chestHints.join(', ') : undefined;
 
   const msHints: string[] = [];
   for (const m of COLLECTION_MILESTONES) {
     if (m.bonusCardId && baseId(m.bonusCardId) === bId) {
-      msHints.push(`🏅 <b>도감 수집 마일스톤(${m.title}) 달성 보상</b>`);
+      msHints.push(`도감 보상 '${m.title}'에서 얻어요`);
     }
   }
-  const milestoneClue = msHints.length > 0 ? msHints.join(' · ') : undefined;
+  const milestoneClue = msHints.length > 0 ? msHints.join(', ') : undefined;
 
   // 4. Accurate loot / gem sanctum / 3-card random craft clue
   const lootAndSummonClue =
     c.rarity === 'UR'
-      ? `<b>성좌 보석 소환소</b> (${elName}·픽업 소환) · <b>${elName} 3장 랜덤 조합</b> (스테이지 일반 전리품 제외)`
+      ? `보석 소환이나 ${elName} 카드 3장 조합에서 나와요`
       : c.el === 'neutral'
-        ? `<b>[${regionName}] 및 전 지역 승리 전리품</b> · <b>성좌 보석 소환소</b> · <b>3장 랜덤 조합</b>`
-        : `<b>[${regionName}] 스테이지 승리 전리품</b> · <b>성좌 보석 소환소</b> · <b>${elName} 3장 랜덤 조합</b>`;
+        ? '어느 지역이든 이기면 나올 수 있어요. 소환과 조합에서도 나와요'
+        : `${regionName}에서 이기면 나올 수 있어요. 소환과 조합에서도 나와요`;
 
   return { bossClue, recipeClue, starChestClue, milestoneClue, lootAndSummonClue };
 }
@@ -386,7 +386,7 @@ export function renderMysteryCardModalHtml(c: CardDef, codexNo: number): string 
       <div class="hp-top"><button class="hp-link" data-close-modal="1">닫기</button></div>
       <div class="hp-figure"><i class="hp-light"></i>${renderMysteryCardHtml(c, codexNo, { hidePlate: true })}</div>
       <div class="hp-copy">
-        <p class="hp-role">${ELEMENTS[c.el].name}, ${kind}, ${c.rarity}</p>
+        <p class="hp-role">${ELEMENTS[c.el].name}, ${kind}</p>
         <h2 class="cr-name">아직 못 찾은 카드</h2>
         <p class="cr-desc">처음 얻으면 이름과 능력이 도감에 나타나요</p>
         <div class="cr-notes">
@@ -426,7 +426,6 @@ export function renderCardDetailModalHtml(cardId: string, owned?: Record<string,
   const notes = [
     ...(c.skills ?? []).map(sk => `<p><b>${SKILLS[sk].name}</b> ${SKILLS[sk].desc}</p>`),
     c.tribe ? `<p><b>${TRIBES[c.tribe].name}</b> ${TRIBES[c.tribe].synergyDesc}</p>` : '',
-    `<p><b>${FACTIONS[factionOf(c)].name} 진영</b> ${FACTIONS[factionOf(c)].creed}</p>`,
     gains.length ? `<p><b>${GRADE_NAMES[grade]} 등급</b> ${gains.join(', ')}</p>` : '',
   ].join('');
 
@@ -444,7 +443,7 @@ export function renderCardDetailModalHtml(cardId: string, owned?: Record<string,
       <div class="hp-scene" style="--tall:url('/assets/scenes/${c.el}_tall.png');--wide:url('/assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
       <div class="hp-top">
         <button class="hp-link" data-close-modal="1">닫기</button>
-        ${have > 0 ? `<button class="hp-link" data-toggle-lock="${cardId}" aria-pressed="${locked}" title="잠그면 일괄 판매와 자동 조합에서 빠져요">${locked ? '잠금 풀기' : '잠그기'}</button>` : ''}
+        ${have > 0 ? `<button class="hp-link" data-toggle-lock="${cardId}" aria-pressed="${locked}" title="잠그면 한 번에 팔기와 자동으로 넣기에서 빠져요">${locked ? '잠금 풀기' : '잠그기'}</button>` : ''}
       </div>
 
       <div class="hp-figure">

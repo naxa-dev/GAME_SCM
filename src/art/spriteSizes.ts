@@ -36,7 +36,7 @@ export const SPRITE_HEIGHT: Record<string, number> = {
   skeleton: 48,
   slime: 42,
   sprout: 46,
-  stag: 74,
+  stag: 108,
   token: 44,
   treant: 110,
   twins: 54,

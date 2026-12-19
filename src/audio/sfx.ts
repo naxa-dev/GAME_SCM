@@ -98,7 +98,19 @@ class RetroSound {
     src.start(t0);
   }
 
+  public buzzOn = true;
+
+  buzz(pattern: number | number[]) {
+    if (!this.buzzOn || document.hidden) return;
+    try {
+      navigator.vibrate?.(pattern);
+    } catch {
+      /* not supported */
+    }
+  }
+
   play(kind: SfxKind) {
+    if (document.hidden) return;
     const ctx = this.ensure();
     if (!ctx) return;
 

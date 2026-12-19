@@ -10,10 +10,13 @@ const STEPS = [
   '[data-act="skipToPackSummary"]',
   '[data-act="stay"]',
   '.bt-log',
+  '.bt-loot:not(.is-open) [data-pick-loot]',
   '.bt-result [data-act="exit"]',
   '[data-act="deselect"]',
   '[data-act="askExit"]',
   '[data-act="cancelResetSave"]',
+  '[data-act="cancelImport"]',
+  '[data-act="settingsMain"]',
   '[data-act="closeSaveRoom"]',
   '[data-act="cancelQuickSwap"]',
   '[data-act="backToWorldMap"]',
@@ -21,6 +24,8 @@ const STEPS = [
 ];
 
 export function backTarget(): HTMLElement | null {
+  // A scene is about to start: nothing to step out of yet
+  if (document.querySelector('[inert]') && !document.querySelector('.cine')) return document.createElement('i');
   for (const scene of ['.cine', '[data-vn-close-log]', '[data-vn-act="skip"]']) {
     const el = document.querySelector<HTMLElement>(scene);
     if (el) return el;

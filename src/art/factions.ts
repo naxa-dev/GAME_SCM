@@ -9,7 +9,7 @@ export type Faction = 'undead' | 'inferno' | 'abyss' | 'grove' | 'heaven' | 'fal
 
 export const FACTIONS: Record<Faction, { name: string; creed: string }> = {
   undead: { name: '언데드', creed: '되살린다' },
-  inferno: { name: '염라', creed: '태운다' },
+  inferno: { name: '불꽃', creed: '태운다' },
   abyss: { name: '심해', creed: '밀어낸다' },
   grove: { name: '고대숲', creed: '자란다' },
   heaven: { name: '천상', creed: '지킨다' },

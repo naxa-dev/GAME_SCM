@@ -1,3 +1,5 @@
+import { MID_SCENES } from './midScenes';
+
 export type VnEmotion = 'normal' | 'angry' | 'shock' | 'smile' | 'dark';
 export type VnPos = 'left' | 'center' | 'right';
 
@@ -105,7 +107,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '수련 검객 루크',
         speakerTitle: '국경 자경단',
-        text: '카드 로드로 떠나실 소환사분들이군요! 발렌 대장님께서 먼저 기초 전열 호위 실력을 확인하라고 명하셨습니다!',
+        text: '카드 로드로 떠나실 소환사분들이군요! 발렌 대장님이 먼저 앞줄을 지키는 실력부터 보라고 하셨어요!',
       },
       {
         bg: 'neutral',
@@ -116,7 +118,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'left',
         speakerName: '카인',
         speakerTitle: '적염의 검사',
-        text: '좋아! 전열에 Lv.1 생물을 세워 마스터를 지키고, 다음 턴 일제히 진격한다!',
+        text: '좋아! 앞줄에 생물을 세워 나를 지키고, 다음 차례에 한꺼번에 공격한다!',
       },
     ],
   },
@@ -217,7 +219,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '세라',
         speakerTitle: '성광의 사제',
-        text: '다행히 숲의 정기는 아직 살아 있어요. 대지의 지형 기운 덕분에 전열에 선 아군은 매 턴 신록의 치유를 받을 수 있습니다!',
+        text: '다행히 숲의 정기는 아직 살아 있어요. 땅의 기운 덕분에 앞줄에 선 생물은 차례마다 조금씩 회복해요!',
       },
     ],
   },
@@ -336,7 +338,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '고대 세계수',
         speakerTitle: '정화된 대지 수호자',
-        text: '고맙구나, 젊은 소환사들이여. 내 영혼을 소울 카드에 담아 너희의 방패가 되리라. 부디 다른 네 수호자도 구해 다오.',
+        text: '고맙구나, 젊은 소환사들이여. 내 영혼을 소울 카드에 담아 너희의 방패가 되리라. 부디 이 땅의 어둠을 모두 걷어 다오.',
       },
     ],
   },
@@ -367,7 +369,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'left',
         speakerName: '카인',
         speakerTitle: '적염의 검사',
-        text: '적염의 마력이 폭주하고 있어! 전열에 화염 이외의 생물을 세우면 턴 종료마다 열기 피해를 입으니 배치에 주의해야 해.',
+        text: '적염의 마력이 폭주하고 있어! 앞줄에 화염이 아닌 생물을 세우면 차례가 끝날 때마다 다치니 조심해야 해.',
       },
       {
         bg: 'fire',
@@ -378,7 +380,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '녹스',
         speakerTitle: '심연의 소환사',
-        text: '후열 지원이나 화염 선봉으로 버텨야겠군. 좋아, 이 열기를 역이용해서 바하무트의 화구까지 뚫어 보자고.',
+        text: '뒷줄에서 돕거나 화염 생물을 앞에 세워야겠군. 좋아, 이 열기를 역이용해서 바하무트의 화구까지 뚫어 보자고.',
       },
     ],
   },
@@ -616,7 +618,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '격류의 심연룡 레비아탄',
         speakerTitle: '냉기의 태고 수호자',
-        text: '얼어붙은 바다를 찢고… 검은 해일이 모든 전열과 후열을 집어삼키리라!',
+        text: '얼어붙은 바다를 찢고… 검은 해일이 앞줄과 뒷줄을 모두 집어삼키리라!',
         fx: 'bossEntrance',
       },
       {
@@ -863,7 +865,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '녹스',
         speakerTitle: '심연의 소환사',
-        text: '영혼 공명으로 생물이 쓰러질 때마다 마스터가 회복하는 특이한 성역이야. 심연에 감춰진 진짜 속죄를 확인해 보자고.',
+        text: '생물이 쓰러질 때마다 주인공이 회복하는 이상한 곳이야. 심연에 감춰진 진짜 속죄를 확인해 보자고.',
       },
     ],
   },
@@ -970,7 +972,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '마왕 루시퍼',
         speakerTitle: '해방된 어둠 수호자',
-        text: '천 년 만의 가벼운 숨이로군… 고맙다, 녹스. 이제 다섯 수호자의 인장이 모두 모였다. 사슴왕의 성좌를 끝내러 가자!',
+        text: '천 년 만의 가벼운 숨이로군… 고맙다, 녹스. 내 힘을 네 카드에 담아 가거라. 사슴왕을 끝낼 열쇠가 될 것이다.',
         fx: 'flash',
       },
       {
@@ -982,7 +984,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'left',
         speakerName: '녹스',
         speakerTitle: '심연의 소환사',
-        text: '그래, 이제 빛과 어둠 모두가 하나가 됐다. 영혼의 성좌에서 사슴왕의 결산을 보자고!',
+        text: '그래, 이제는 혼자 짊어지지 마. 사슴왕과의 싸움은 우리가 함께 끝낸다!',
       },
     ],
   },
@@ -1003,7 +1005,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'center',
         speakerName: '세라',
         speakerTitle: '성광의 사제',
-        text: '다섯 수호자님의 카드가 공명하며 하늘의 성좌문이 열렸어요! 이곳에선 매 턴 마나가 넘쳐흐르고 모든 생물의 힘이 증폭됩니다.',
+        text: '다섯 수호자님의 카드가 공명하며 하늘의 성좌문이 열렸어요! 이곳에선 차례마다 소울이 넘쳐흐르고 모든 생물의 힘이 증폭됩니다.',
       },
       {
         bg: 'b_stag',
@@ -1086,5 +1088,5 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
 
 export function getVnScript(id?: string): VnScript | undefined {
   if (!id) return undefined;
-  return VN_SCRIPTS[id];
+  return VN_SCRIPTS[id] ?? MID_SCENES[id];
 }

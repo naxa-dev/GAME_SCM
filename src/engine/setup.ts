@@ -1,0 +1,44 @@
+/** Things that happen before the first turn: gate twists and changing the opening hand. */
+import { createCreature, shuffle } from './gameEngine';
+import type { GateTwist } from '../data/gates';
+import type { GameState } from '../types';
+
+export function applyTwist(st: GameState, twist?: GateTwist) {
+  if (!twist) return;
+  if (twist.kind === 'trap') st.p[1].traps.push({ uid: st.uid++, cardId: twist.cardId });
+  else if (twist.kind === 'rich') {
+    for (const p of st.p) p.manaBonus += 1;
+    const now = st.p[st.cur];
+    now.maxMana += 1;
+    now.mana += 1;
+  } else if (twist.kind === 'quick') {
+    for (const p of st.p) p.hp = p.maxHp = Math.round(p.maxHp * 0.62);
+  } else if (twist.kind === 'hand') {
+    for (const p of st.p) {
+      p.handSize += 1;
+      const card = p.deck.shift();
+      if (card) p.hand.push(card);
+    }
+  } else {
+    const side = twist.kind === 'ally' ? 0 : 1;
+    const c = createCreature(st, twist.cardId, side);
+    if (side === 0) {
+      c.sick = false;
+      c.atkLeft = 1;
+    }
+    st.p[side].board[1] = c;
+    if (twist.kind === 'giant') st.p[1].hp = st.p[1].maxHp = Math.max(10, st.p[1].maxHp - 18);
+  }
+}
+
+/** Puts the chosen cards back, shuffles and draws as many again. Once, before anyone has moved. */
+export function changeOpeningHand(st: GameState, side: 0 | 1, picks: number[]) {
+  const P = st.p[side];
+  const back = picks.map(i => P.hand[i]).filter(Boolean);
+  if (!back.length) return;
+  P.hand = P.hand.filter((_, i) => !picks.includes(i));
+  // Draw first, then return, so the same cards do not come straight back
+  P.hand.push(...P.deck.splice(0, back.length));
+  P.deck.push(...back);
+  shuffle(st, P.deck);
+}

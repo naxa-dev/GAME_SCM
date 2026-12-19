@@ -43,7 +43,7 @@ import {
   weaponGradeOf,
   weaponGradeStep,
 } from '../data/equipment';
-import { baseId, Grade, GRADE_NAMES, gradeGains, gradeOf, GRADES, withGrade } from '../data/grades';
+import { PACK_ODDS, baseId, Grade, GRADE_NAMES, gradeGains, gradeOf, GRADES, withGrade } from '../data/grades';
 import {
   MAX_COPIES,
   MAX_DECK_SIZE,
@@ -64,6 +64,7 @@ import {
   getStageStarArray,
   getTotalWorldStars,
   getWorldRegion,
+  getStageFor,
   getWorldStage,
   hasClaimableRegionStarChest,
   isOnboardingFullyUnlocked,
@@ -105,6 +106,7 @@ import {
   hasSeenVn,
   isCardDiscovered,
   isCardLocked,
+  loadReport,
   loadSave,
   markVnSeen,
   MISSION_DEFS,
@@ -124,7 +126,7 @@ import {
   validateDeck,
 } from '../state/storage';
 import type { CardDef, CardType, ElementType, EquipCustomRuneId, EquipSlot, MasterDef, SaveData, StageDef, Tribe } from '../types';
-import { BattleController } from './battleView';
+import { BattleController, resetHints } from './battleView';
 import {
   renderCardDetailModalHtml,
   renderDeckCardHtml,
@@ -132,6 +134,7 @@ import {
   renderCardMiniHtml,
   renderMysteryCardModalHtml,
 } from './cardHtml';
+import { DAILY_AD_LIMITS, todayDateKey } from '../state/platformServices';
 import { burstAt, loadFilms, playFilm, type ShowTier, TURN_DELAY } from './cinema';
 import { VnPlayer } from './vnPlayer';
 
@@ -176,9 +179,9 @@ const LOBBY_ICONS = {
 const RUNE_TEXT: Record<EquipCustomRuneId, string> = {
   rune_hp: '체력 +3',
   rune_atk: '공격력 +1',
-  rune_mana: '첫 턴 소울 +1',
-  rune_regen: '매 턴 회복 +1',
-  rune_vamp: '공격 시 회복 +1',
+  rune_mana: '첫 차례 소울 +1',
+  rune_regen: '차례마다 체력 +1',
+  rune_vamp: '공격하면 체력 +1',
 };
 
 /** Rules text of a weapon with its grade bonuses already added in. */
@@ -186,14 +189,14 @@ function describeWeapon(w: EquipItemDef): string {
   return [
     w.bonusHp ? `체력 +${w.bonusHp}` : '',
     w.bonusAtk ? `공격력 +${w.bonusAtk}` : '',
-    w.onMasterHitBurn ? `공격한 적에게 화상 ${w.onMasterHitBurn}턴` : '',
-    w.onMasterHitFreeze ? '공격한 적을 빙결' : '',
-    w.onMasterHitPoison ? `공격한 적에게 맹독 ${w.onMasterHitPoison}턴` : '',
+    w.onMasterHitBurn ? `때린 적을 ${w.onMasterHitBurn} 차례 불태워요` : '',
+    w.onMasterHitFreeze ? '때린 적을 얼려요' : '',
+    w.onMasterHitPoison ? `때린 적을 ${w.onMasterHitPoison} 차례 중독시켜요` : '',
     w.onMasterHitLifesteal ? `공격하면 체력 ${w.onMasterHitLifesteal} 회복` : '',
-    w.masterWard ? `전투 시작 시 피해 ${w.masterWard} 흡수` : '',
+    w.masterWard ? `처음 받는 피해 ${w.masterWard}까지 막아요` : '',
   ]
     .filter(Boolean)
-    .join(' · ');
+    .join(', ');
 }
 
 /** Where each region sits on map/world.png, in percent */
@@ -237,6 +240,23 @@ function renderTurningCard(cardId: string, key: string, isNew: boolean): string 
   return `<div class="op-flip t${t}" data-flip="${key}" data-tier="${t}" style="--d:${TURN_DELAY[t]}ms"><img class="op-back" src="./assets/cards/back.png" alt="" draggable="false" />${renderCardFace(getCard(cardId))}${isNew ? NEW_STAMP : ''}</div>`;
 }
 
+/** Kinds in the gold packs: see openCardPack */
+const PACK_KIND_ODDS = [
+  ['모험가, 속성 팩', '70%', '26%', '4%', '0%'],
+  ['그 팩의 마지막 한 장', '0%', '86%', '13.5%', '0.5%'],
+  ['왕실 소울 팩', '52%', '36%', '11.2%', '0.8%'],
+  ['그 팩의 마지막 한 장', '0%', '0%', '94%', '6%'],
+];
+const SPENDS = '[data-buy-pack], [data-reopen-pack], [data-unlock-equip], [data-upgrade-weapon], [data-engrave-equip], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad]';
+const VISITED = 'card_road_visited';
+const visitedMenus = (): string => localStorage.getItem(VISITED) ?? '';
+const markVisited = (menu: string) => visitedMenus().includes(menu) || localStorage.setItem(VISITED, `${visitedMenus()} ${menu}`);
+
+/** Menus that open during the first land */
+const NEW_DOORS = [['deck', '덱'], ['equip', '꾸미기'], ['shop', '소환과 상점'], ['missions', '미션'], ['craft', '조합'], ['skirmish', '자유 대전']] as const;
+const APP_VERSION = '0.2.0';
+const SEEN_RECIPES = 'card_road_seen_recipes';
+
 /** Gates passed and stars earned, as two large figures with bars */
 const regionStats = (done: number, total: number, stars: { earned: number; max: number }) => `
   <dl class="rg-stats">
@@ -252,7 +272,7 @@ interface CodexPage {
 /** Two pages side by side when there is room */
 const WIDE_BOOK = typeof window === 'undefined' ? null : window.matchMedia('(min-width: 860px)');
 
-const TYPE_NAMES = { creature: '생물', spell: '마법', trap: '함정', land: '랜드' } as const;
+const TYPE_NAMES = { creature: '생물', spell: '마법', trap: '함정', land: '땅' } as const;
 
 const CODEX_NO_MAP = new Map<string, number>(COLLECTIBLE_CARDS.map((c, i) => [c.id, i + 1]));
 
@@ -376,11 +396,22 @@ export class AppShell {
   private skirmishStageIdx = 0;
   private skirmishDiff: 'easy' | 'normal' | 'hard' = 'normal';
   private confirmResetSave = false;
+  private settingsPage: 'main' | 'move' | 'info' = 'main';
+  /** A transfer code that was read and waits for a yes */
+  private importAsk: SaveData | null = null;
+  private revealClosedAt = 0;
+  private skipAsk = false;
+  private sellAsk = '';
+  private lastSpend = 0;
+  private lossRun = { id: '', n: 0 };
+  /** How many cells long card lists show; grows while scrolling */
+  private gridCap = 60;
   private toastMsg = '';
 
   constructor(root: HTMLElement) {
     this.root = root;
     this.save = loadSave();
+    persistSave(this.save);
     // Testing only: opening the dev server with ?rich fills the purse. Not part of a release build.
     if (import.meta.env.DEV && new URLSearchParams(location.search).has('rich')) {
       this.save.gems = 99999;
@@ -388,13 +419,25 @@ export class AppShell {
       persistSave(this.save);
       history.replaceState(null, '', location.pathname);
     }
+    this.toastMsg = loadReport.note;
+    const won = this.grantPendingLoot();
+    if (won) this.toastMsg = `지난 전투의 보상으로 ${josa(won, '을', '를')} 받았어요`;
     sfx.enabled = this.save.soundOn;
     bgm.enabled = this.save.soundOn;
+    sfx.buzzOn = !this.save.vibrateOff;
     this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
     this.render();
+    this.playPendingVn();
     WIDE_BOOK?.addEventListener('change', () => {
       if (this.screen === 'collection') this.render();
     });
+    // A quick second tap must not confirm, buy or upgrade what the first one just changed
+    root.addEventListener('click', e => {
+      if (!(e.target as HTMLElement).closest?.(SPENDS)) return;
+      const now = performance.now();
+      if (now - this.lastSpend < 550) e.stopPropagation();
+      else this.lastSpend = now;
+    }, true);
     // Turning the phone changes the road's height, so bring the next gate back into view
     window.matchMedia?.('(orientation: portrait)').addEventListener('change', () => this.showNextStone());
   }
@@ -461,6 +504,10 @@ export class AppShell {
     this.briefingStageId = null;
     this.confirmPack = null;
     this.confirmResetSave = false;
+    if (next === 'deck' || next === 'craft') markVisited(next);
+    this.skipAsk = false;
+    this.sellAsk = '';
+    this.gridCap = 60;
     this.packReveal = null;
     this.equipModalOpen = false;
     this.missionModalOpen = false;
@@ -504,9 +551,23 @@ export class AppShell {
     this.launchWorldStageBattle(st);
   }
 
-  private launchWorldStageBattle(st: WorldStageDef) {
+  /** Shows the closing scene a boss left behind; forgotten only once it has been seen to the end */
+  private playPendingVn(then?: () => void) {
+    const id = this.save.pendingVn;
+    if (!id) {
+      then?.();
+      return;
+    }
+    this.playVnScript(id, () => {
+      delete this.save.pendingVn;
+      persistSave(this.save);
+      then?.();
+    });
+  }
+
+  private launchWorldStageBattle(base: WorldStageDef) {
+    const st = getStageFor(this.save, base.id) ?? base;
     const nextInReg = getNextWorldStageInRegion(st.id);
-    let playPostVnOnExit = false;
     const guideStage: 1 | 2 | undefined =
       !this.save.onboardingSkipped && st.id === 'border_1' && !this.save.clearedStages.includes('border_1')
         ? 1
@@ -528,36 +589,53 @@ export class AppShell {
       tutorialGuideStage: guideStage,
       onWorldPostClearCheck: firstClearWon => {
         if (firstClearWon && st.postVnId && !hasSeenVn(this.save, st.postVnId)) {
-          playPostVnOnExit = true;
+          this.save.pendingVn = st.postVnId;
         }
       },
       customNextStage: nextInReg
         ? () => {
             const proceed = () => {
-              this.selectedRegionId = st.regionId;
-              this.initiateWorldStage(nextInReg);
-            };
-            if (playPostVnOnExit && st.postVnId) {
-              this.navigate('stages');
-              this.worldViewMode = 'region';
-              this.selectedRegionId = st.regionId;
+              // Goals, twist and reward of the next gate first, then the fight
+              this.briefingStageId = nextInReg.id;
               this.render();
-              this.playVnScript(st.postVnId, proceed);
-            } else {
-              proceed();
-            }
+            };
+            this.navigate('stages');
+            this.worldViewMode = 'region';
+            this.selectedRegionId = st.regionId;
+            this.render();
+            this.playPendingVn(proceed);
           }
         : undefined,
       customExit: () => {
         this.navigate('stages');
         this.worldViewMode = st.nodeKind === 'boss' && isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
-        this.selectedRegionId = st.regionId;
+        // After a guardian falls, point at a land that still waits
+        const open = WORLD_REGIONS.find(x => isRegionUnlocked(this.save, x.id).unlocked && x.stages.some(y => !this.save.clearedStages.includes(y.id)));
+        this.selectedRegionId = st.nodeKind === 'boss' && this.save.clearedStages.includes(st.id) && open ? open.id : st.regionId;
         this.render();
-        if (playPostVnOnExit && st.postVnId) {
-          this.playVnScript(st.postVnId);
-        }
+        this.playPendingVn();
       },
     });
+  }
+
+  /** The first free duel won each day also gives a card */
+  private duelCardReady(): boolean {
+    return todayDateKey() > (this.save.duelCardDay ?? '');
+  }
+
+  /** Losing the same gate again and again makes the next try a little easier */
+  private courage(stageId: string): number {
+    return this.lossRun.id === stageId ? Math.min(3, this.lossRun.n) * 6 : 0;
+  }
+
+  /** Reward cards left unturned: chance picks one. Returns its name. */
+  private grantPendingLoot(): string {
+    const all = this.save.pendingLoot;
+    delete this.save.pendingLoot;
+    if (!all?.length) return '';
+    const id = all[Math.floor(Math.random() * all.length)];
+    grantCardsToSave(this.save, [id]);
+    return getCard(id).name;
   }
 
   private startBattle(opts: {
@@ -571,6 +649,7 @@ export class AppShell {
     worldStage?: WorldStageDef;
     guardian?: StageDef['guardian'];
     enemySprite?: string;
+    look?: { el: ElementType; quote: string };
     tutorialGuideStage?: 1 | 2;
     onWorldPostClearCheck?: (firstClearWon: boolean) => void;
     customNextStage?: () => void;
@@ -589,14 +668,8 @@ export class AppShell {
     const legacyNext = legacyIdx >= 0 && legacyIdx + 1 < STAGES.length ? STAGES[legacyIdx + 1] : undefined;
     const hasNext = Boolean(opts.customNextStage || legacyNext);
     const playerEquip = resolveMasterEquipBonus(this.save, deck.masterId);
-    let pendingLootChoices: string[] | null = null;
-    let pendingLootPicked = false;
-    const ensurePendingLootGranted = () => {
-      if (pendingLootChoices && pendingLootChoices.length > 0 && !pendingLootPicked) {
-        pendingLootPicked = true;
-        grantCardsToSave(this.save, [pendingLootChoices[0]]);
-      }
-    };
+    if (ws) playerEquip.bonusHp += this.courage(ws.id);
+    const ensurePendingLootGranted = () => this.grantPendingLoot();
 
     this.screen = 'battle';
     this.root.classList.add('in-battle');
@@ -612,6 +685,8 @@ export class AppShell {
       enemyManaBonus: opts.enemyManaBonus,
       difficulty: opts.difficulty,
       stage: opts.stage,
+      look: opts.look,
+      twist: ws?.twist,
       terrain: ws?.terrain,
       isBossStage: ws?.nodeKind === 'boss' || Boolean(opts.guardian),
       tutorialGuideStage: opts.tutorialGuideStage,
@@ -619,14 +694,16 @@ export class AppShell {
       enemySprite: opts.enemySprite ?? opts.stage?.sprite,
       hasNextStage: hasNext,
       onPickRewardCard: cardId => {
-        pendingLootPicked = true;
+        delete this.save.pendingLoot;
         grantCardsToSave(this.save, [cardId]);
       },
       onFinish: ({ won, draw, stage, telemetry }) => {
         let rewardGold = 0;
         let firstClearBonus = 0;
         recordMissionStat(this.save, 'battles', 1);
+        if (ws) this.lossRun = won ? { id: '', n: 0 } : { id: ws.id, n: this.lossRun.id === ws.id ? this.lossRun.n + 1 : 1 };
 
+        const shut = NEW_DOORS.filter(([f]) => !getFeatureUnlockStatus(this.save, f).unlocked);
         if (won) {
           this.save.wins++;
           recordMissionStat(this.save, 'wins', 1);
@@ -634,6 +711,8 @@ export class AppShell {
           if (ws) {
             const firstClear = !this.save.clearedStages.includes(ws.id);
             if (firstClear) this.save.clearedStages.push(ws.id);
+            const opened = shut.filter(([f]) => getFeatureUnlockStatus(this.save, f).unlocked).map(([, name]) => name);
+            const lands = firstClear && ws.id === 'border_5' ? '다섯 지역이 열렸어요. 어디든 먼저 가도 돼요' : '';
             firstClearBonus = firstClear ? ws.firstClearGold : 0;
             // Repeat clear farming dampener: 60% base gold on repeat clears
             const baseGold = firstClear ? ws.rewardGold : Math.max(25, Math.round(ws.rewardGold * 0.6));
@@ -644,8 +723,7 @@ export class AppShell {
             recordStageStars(this.save, ws.id, earnedNow);
 
             const loot = rollStageRewardChoices(this.save, ws, firstClear);
-            pendingLootChoices = loot.choices;
-            pendingLootPicked = false;
+            this.save.pendingLoot = loot.choices;
             let bossJoinCardId: string | undefined;
             let unlockedEquipName: string | undefined;
             let bossBonusGems: number | undefined;
@@ -679,6 +757,8 @@ export class AppShell {
               bossJoinCardId,
               unlockedEquipName,
               bossBonusGems,
+              unlocked: [opened.length ? `새로 열렸어요: ${opened.join(', ')}` : '', lands].filter(Boolean).join('<br />'),
+              onward: ws.nodeKind === 'boss' ? (ws.regionId === 'reg_constellation' ? '지도로' : '다음 지역 고르기') : undefined,
             };
           }
 
@@ -691,6 +771,16 @@ export class AppShell {
           } else {
             rewardGold = opts.difficulty === 'hard' ? 140 : opts.difficulty === 'normal' ? 95 : 65;
             this.save.gold += rewardGold;
+            const land = WORLD_REGIONS.find(x => x.el === opts.look?.el && x.stages.length > 5);
+            if (land && this.duelCardReady()) {
+              // The harder the rival, the better the odds: the same as gates 1, 6 and 11 of that land
+              const like = land.stages[opts.difficulty === 'hard' ? 10 : opts.difficulty === 'normal' ? 5 : 0];
+              const loot = rollStageRewardChoices(this.save, like, false);
+              this.save.duelCardDay = todayDateKey();
+              this.save.pendingLoot = loot.choices;
+              persistSave(this.save);
+              return { rewardGold, firstClearBonus, rewardChoices: loot.choices, pityTriggered: loot.pityTriggered };
+            }
           }
         } else if (!draw) {
           this.save.losses++;
@@ -698,7 +788,7 @@ export class AppShell {
           this.save.gold += rewardGold;
         }
         persistSave(this.save);
-        return { rewardGold, firstClearBonus };
+        return { rewardGold, firstClearBonus, courage: ws ? this.courage(ws.id) : 0 };
       },
       onNextStage:
         opts.customNextStage
@@ -720,10 +810,15 @@ export class AppShell {
                 });
               }
             : undefined,
+      onRematch: () => {
+        ensurePendingLootGranted();
+        this.startBattle(opts);
+      },
       onGoShop: getFeatureUnlockStatus(this.save, 'shop').unlocked
         ? () => {
             ensurePendingLootGranted();
             this.navigate('shop');
+            this.playPendingVn();
           }
         : undefined,
       onExit: () => {
@@ -732,6 +827,23 @@ export class AppShell {
         else this.navigate(opts.stage ? 'stages' : 'home');
       },
     });
+  }
+
+  /** Special recipes that became possible since the player last looked: the only reason for a red dot on craft */
+  private freshRecipes(): string[] {
+    const ready = ARCANE_RECIPES.filter(r => getRecipeStatus(this.save, r).canCraft).map(r => r.id);
+    let seen: string[] = [];
+    try {
+      seen = JSON.parse(localStorage.getItem(SEEN_RECIPES) ?? '[]') as string[];
+    } catch {
+      /* unreadable: treat all as new */
+    }
+    return ready.filter(id => !seen.includes(id));
+  }
+
+  private markRecipesSeen() {
+    const ready = ARCANE_RECIPES.filter(r => getRecipeStatus(this.save, r).canCraft).map(r => r.id);
+    localStorage.setItem(SEEN_RECIPES, JSON.stringify(ready));
   }
 
   private renderHome(): string {
@@ -750,16 +862,17 @@ export class AppShell {
 
     const canSummon =
       shopUnlocked &&
-      (Boolean(this.save.freeTenPullAvailable) || gems >= GEM_COST_SINGLE || this.save.gold >= Math.min(...SHOP_PACKS.map(p => p.price)));
+      Boolean(this.save.freeTenPullAvailable);
     const freeGifts = getRemainingDailyAdCount(this.save, 'gems') + getRemainingDailyAdCount(this.save, 'freePull');
+    // Lit once a day, not once for every gift
+    const freshGifts = freeGifts >= DAILY_AD_LIMITS.gems.maxPerDay + DAILY_AD_LIMITS.freePull.maxPerDay;
     const hasMilestoneDot = hasClaimableMilestone(this.save);
+    const isNew = (menu: string, open: boolean) => open && !fullyUnlocked && !visitedMenus().includes(menu);
     const hasMissionDot = missionUnlocked && hasClaimableMissionOrAttendance(this.save);
     const hasWorldChestDot = hasClaimableRegionStarChest(this.save);
     const hasCraftDot =
       craftUnlocked &&
-      (ARCANE_RECIPES.some(r => getRecipeStatus(this.save, r).canCraft) ||
-        autoPickRandomCraft3(this.save).length === 3 ||
-        previewBulkSellDuplicates(this.save).totalCards > 0);
+      this.freshRecipes().length > 0;
 
     // Next recommended World Region / Stage summary for primary hero banner
     const activeRegion =
@@ -777,7 +890,7 @@ export class AppShell {
     const nextUnlock = fullyUnlocked
       ? ''
       : borderCleared < 2
-        ? '2관문을 깨면 덱 편성과 꾸미기가 열려요'
+        ? '2관문을 깨면 덱과 꾸미기가 열려요'
         : borderCleared === 2
           ? '3관문을 깨면 소환과 첫 10회 무료 소환이 열려요'
           : borderCleared === 3
@@ -802,14 +915,14 @@ export class AppShell {
         <div class="hp-scene" style="--tall:url('/assets/scenes/${m.el}_tall.png');--wide:url('/assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
 
         <header class="hm-top">
-          <button class="hm-me" data-nav="deck" title="출전 마스터 및 덱 편성">
+          <button class="hm-me" data-nav="deck" title="주인공과 덱">
             ${renderFaceHtml(m.motif, m.el)}
             <span><strong>${m.name.split(' ').pop()}</strong><small>${deck.name}</small></span>
           </button>
           <div class="hm-wallet">
             <button data-act="goGemShop" aria-label="보석 ${gems.toLocaleString()}개, 소환으로 이동">${pxIcon('gem', 15)}<span>${gems.toLocaleString()}</span></button>
             <button data-act="goGoldShop" aria-label="골드 ${this.save.gold.toLocaleString()}, 상점으로 이동">${pxIcon('gold', 15)}<span>${this.save.gold.toLocaleString()}</span></button>
-            <button class="hm-sound" data-act="toggleSound" aria-label="${this.save.soundOn ? '소리 끄기' : '소리 켜기'}">${this.save.soundOn ? LOBBY_ICONS.soundOn : LOBBY_ICONS.soundOff}</button>
+            <button class="hm-sound" data-act="openSaveRoom" aria-label="설정"><img src="./assets/ui/gear.png" alt="" draggable="false" /></button>
           </div>
         </header>
 
@@ -828,7 +941,7 @@ export class AppShell {
               <span>${pxIcon(missionUnlocked ? 'star' : 'lock', 24)}${hasMissionDot ? '<i class="hm-dot"></i>' : ''}</span>미션
             </button>
             <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal">
-              <span>${pxIcon(equipUnlocked ? 'crown' : 'lock', 24)}</span>꾸미기
+              <span>${pxIcon(equipUnlocked ? 'crown' : 'lock', 24)}${isNew('equip', equipUnlocked) ? '<i class="hm-dot"></i>' : ''}</span>꾸미기
             </button>
             <button data-nav="guide"><span>${pxIcon('scroll', 24)}</span>규칙</button>
           </div>
@@ -836,7 +949,7 @@ export class AppShell {
 
         <section class="hm-play" aria-label="전투 시작">
           ${this.toastMsg ? `<p class="hm-toast" role="status">${this.toastMsg.replace(/[🔒⚡]\s*/gu, '')}</p>` : ''}
-          <p class="hm-where">${allWorldCleared ? '모든 지역 정화 완료' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}<span>${pxIcon('star', 12)} ${totalStars.earned} / ${totalStars.max}</span></p>
+          <p class="hm-where">${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}<span>${pxIcon('star', 12)} ${totalStars.earned} / ${totalStars.max}</span></p>
           <h2 class="hm-next">${allWorldCleared ? '다시 걷는 카드 로드' : nextWorldStage.name}</h2>
           ${nextUnlock ? `<p class="hm-hint">${nextUnlock} <button data-act="skipOnboarding">건너뛰기</button></p>` : ''}
           <div class="hm-go">
@@ -848,10 +961,10 @@ export class AppShell {
         <nav class="hm-nav" aria-label="메뉴">
           ${(
             [
-              ['deck', '덱', deckUnlocked, false],
-              ['craft', '조합', craftUnlocked, hasCraftDot],
+              ['deck', '덱', deckUnlocked, isNew('deck', deckUnlocked)],
+              ['craft', '조합', craftUnlocked, hasCraftDot || isNew('craft', craftUnlocked)],
               ['shop', '소환', shopUnlocked, canSummon],
-              ['store', '상점', shopUnlocked, shopUnlocked && freeGifts > 0],
+              ['store', '상점', shopUnlocked, shopUnlocked && freshGifts],
               ['collection', '도감', true, hasMilestoneDot],
             ] as const
           )
@@ -990,11 +1103,11 @@ export class AppShell {
         const kind = x.nodeKind === 'boss' ? '보스' : x.nodeKind === 'elite' ? '정예' : '';
         const label = done
           ? `<span class="rg-stars">${[0, 1, 2].map(n => `<em class="${n < got ? 'on' : ''}">${pxIcon('star', 12)}</em>`).join('')}</span>`
-          : `${isNext || kind === '보스' ? `<strong>${x.name}</strong>` : ''}${kind ? `<small>${kind}</small>` : ''}`;
+          : `${isNext ? `<strong>${x.name}</strong>` : ''}${kind ? `<small>${kind}</small>` : ''}`;
         return `
-          <button class="rg-stone kind-${x.nodeKind} ${done ? 'is-done' : ''} ${isNext ? 'is-next' : ''} ${open ? '' : 'is-shut'}" style="left:${left.toFixed(1)}%;top:${top}px" data-open-briefing="${x.id}" ${open ? '' : 'disabled'} aria-label="${x.stageNo}관문 ${x.name}${kind ? `, ${kind}` : ''}, ${done ? `통과, 별 ${got}개` : open ? '도전할 수 있음' : '잠김'}">
+          <button class="rg-stone kind-${x.nodeKind} ${done ? 'is-done' : ''} ${isNext ? 'is-next' : ''} ${open ? '' : 'is-shut'}" style="left:${left.toFixed(1)}%;top:${top}px" data-open-briefing="${x.id}" ${open ? '' : 'disabled'} aria-label="${x.stageNo}관문 ${open ? x.name : '아직 모르는 상대'}${kind ? `, ${kind}` : ''}, ${done ? `통과, 별 ${got}개` : open ? '도전할 수 있음' : '잠김'}">
             <img class="rg-pad" src="./assets/map/stone_${landOf(reg)}.png" alt="" draggable="false" />
-            ${done ? '<img class="rg-flag" src="./assets/map/flag.png" alt="" draggable="false" />' : `<span class="rg-foe">${renderRivalFullSprite(x)}</span>`}
+            ${done ? '<img class="rg-flag" src="./assets/map/flag.png" alt="" draggable="false" />' : open ? `<span class="rg-foe">${renderRivalFullSprite(x)}</span>` : '<img class="rg-unknown" src="./assets/ui/unknown.png" alt="" draggable="false" />'}
             ${isNext ? `<span class="rg-me">${renderCharacterSpriteHtml(hero.motif)}</span>` : ''}
             <span class="rg-label"><b>${x.stageNo}</b>${label}</span>
           </button>`;
@@ -1047,7 +1160,7 @@ export class AppShell {
 
         <div class="dk-foot hm-go">
           <button class="hp-go" data-open-briefing="${(next ?? boss).id}">${next ? `${next.stageNo}관문 도전` : '보스와 다시 싸우기'}</button>
-          <button class="hm-duel ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? '' : 'is-locked'}" data-nav="deck">덱 바꾸기</button>
+          ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? '<button class="hm-duel" data-nav="deck">덱 바꾸기</button>' : ''}
         </div>
       </div>
     `;
@@ -1055,7 +1168,7 @@ export class AppShell {
 
   /** Before a battle: the rival full screen, what the ground does, stars and loot. */
   private renderStageBriefingModal(): string {
-    const st = this.briefingStageId ? getWorldStage(this.briefingStageId) : undefined;
+    const st = this.briefingStageId ? getStageFor(this.save, this.briefingStageId) : undefined;
     if (!st || !isWorldStageUnlocked(this.save, st.id)) return '';
     const done = this.save.clearedStages.includes(st.id);
     const got = getStageStarArray(this.save, st.id);
@@ -1098,17 +1211,20 @@ export class AppShell {
           <h2 class="cr-name">${st.name}</h2>
           <p class="cr-desc">${st.quote}</p>
           <div class="cr-notes">
+            ${this.courage(st.id) ? `<p class="br-twist">다시 도전하는 용기로 체력 +${this.courage(st.id)}</p>` : ''}
+            ${st.twist ? `<p class="br-twist">${st.twist.text}</p>` : ''}
             <ul class="br-goals">${goals.map((text, i) => `<li class="${got[i] ? 'on' : ''}">${pxIcon('star', 13)} ${text}</li>`).join('')}</ul>
-            <p><b>${ground.name}</b> ${ground.fullDesc}</p>
-            ${st.nodeKind === 'boss' ? '<p><b>보스</b> 체력이 절반 아래로 떨어지면 공격력이 오르고 호위를 불러요</p>' : ''}
             ${gift}
-            <p><b>보상</b> ${done ? Math.max(25, Math.round(st.rewardGold * 0.6)) : st.rewardGold + st.firstClearGold}골드, 카드 3장 중 1장 (${odds}${done ? '' : ', 처음엔 한 등급 높게'}). 희귀 이상이 안 나오면 ${STAGE_REWARD_PITY_LIMIT}번째엔 꼭 나와요 (지금 ${this.save.stageRewardPity ?? 0}번)</p>
+            <p><b>보상</b> ${done ? Math.max(25, Math.round(st.rewardGold * 0.6)) : st.rewardGold + st.firstClearGold}골드, 카드 1장</p>
+            <p><b>${ground.name}</b> ${ground.fullDesc}</p>
+            <p><b>카드 등급</b> ${odds}${done ? '' : ', 처음엔 한 등급 높게'}. ${STAGE_REWARD_PITY_LIMIT}번 안에 희귀 이상이 꼭 나와요 (지금 ${this.save.stageRewardPity ?? 0}번)</p>
+            ${st.nodeKind === 'boss' ? '<p><b>보스</b> 체력이 절반 아래로 떨어지면 공격력이 오르고 호위를 불러요</p>' : ''}
           </div>
         </div>
         <div class="hp-dock">
           <div class="hm-go">
             <button class="hp-go" data-launch-world-stage="${st.id}" ${deckOk ? '' : 'disabled'}>${deckOk ? '싸우기' : '덱을 먼저 채워 주세요'}</button>
-            <button class="hm-duel ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? '' : 'is-locked'}" data-nav="deck">덱 바꾸기<small>${deck.name}</small></button>
+            ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? `<button class="hm-duel" data-nav="deck">덱 바꾸기<small>${deck.name}</small></button>` : ''}
           </div>
         </div>
       </div>
@@ -1205,6 +1321,7 @@ export class AppShell {
           <p class="hp-role">${foe.archetype}</p>
           <h2 class="cr-name">${foe.name}</h2>
           <p class="cr-desc">${foe.quote}</p>
+          ${this.duelCardReady() ? '<p class="sm-sure">오늘 처음 이기면 카드도 한 장 받아요</p>' : ''}
         </div>
         <div class="hp-dock">
           <div class="du-foes" role="group" aria-label="상대 고르기">${STAGES.map(
@@ -1351,7 +1468,7 @@ export class AppShell {
         <section class="dk-box" aria-label="보관함">
           ${this.renderCardFilter(this.deckFilterOpen, 'toggleDeckFilter')}
           <div class="dk-grid">
-            ${shown.map(cell).join('') || '<p class="dk-none">조건에 맞는 카드가 없어요</p>'}
+            ${shown.slice(0, this.gridCap).map(cell).join('') || '<p class="dk-none">조건에 맞는 카드가 없어요</p>'}
           </div>
         </section>
 
@@ -1419,11 +1536,12 @@ export class AppShell {
         </div>
         <div class="hp-copy">
           <h2 class="cr-name">${pk.name}</h2>
-          <p class="cr-desc">${pk.element ? `${josa(ELEMENTS[pk.element].name, '과', '와')} 중립 카드` : '모든 속성 카드'} ${pk.count}장</p>
-          <p class="sm-sure">${note || (pk.guaranteedRarity === 'SR' ? 'SR 이상 카드 1장 확정' : 'R 이상 카드 1장 확정')}</p>
+          <p class="cr-desc">${pk.element ? `${josa(ELEMENTS[pk.element].name, '과', '와')} 무속성 카드` : '모든 속성 카드'} ${pk.count}장</p>
+          <p class="sm-sure">${note || (pk.guaranteedRarity === 'SR' ? '희귀 등급 이상 카드 1장은 꼭 나와요' : '고급 등급 이상 카드 1장은 꼭 나와요')}</p>
         </div>
         <div class="hp-dock">
           ${pips(ids, pk.id, 'data-pack-pick', id => (of(id).element ? pxElementIcon(of(id).element!, 18) : pxIcon(skin(id) === 'royal' ? 'crown' : 'star', 18)), id => of(id).name)}
+          <button class="hp-link sm-odds" data-act="openOddsModal">확률 보기</button>
           ${menu}
           <div class="hm-go">
             <button class="hp-go" data-buy-pack="${pk.id}" ${poor ? 'disabled' : ''}>${poor ? '골드가 모자라요' : asking ? '한 번 더 누르면 사요' : '카드팩 사기'} <span>${pxIcon('gold', 15)} ${pk.price}</span></button>
@@ -1439,7 +1557,7 @@ export class AppShell {
       const elName = ELEMENTS[this.gemBannerEl].name;
       const title = tab === 'standard' ? '일반 소환' : tab === 'element' ? `${elName} 소환` : `${boss.name} 소환`;
       const desc =
-        tab === 'standard' ? '모든 카드가 나와요' : tab === 'element' ? `${josa(elName, '과', '와')} 중립 카드만 나와요` : `보스 카드가 나오면 절반은 ${boss.name}`;
+        tab === 'standard' ? '모든 카드가 나와요' : tab === 'element' ? `${josa(elName, '과', '와')} 무속성 카드만 나와요` : `보스 카드가 나오면 절반은 ${boss.name}`;
       const card = (id: string, g: Grade) => renderCardFace(getCard(withGrade(id, g)));
       const front = `<button class="is-front" data-inspect-card="${withGrade(coverId, 5)}" aria-label="${cover.name} 자세히">${card(coverId, 5)}</button>`;
       const els = Object.keys(ELEMENT_COVER) as Exclude<ElementType, 'neutral'>[];
@@ -1544,23 +1662,25 @@ export class AppShell {
       const list = all
         .filter(c => fits(c) && (getSpareCount(this.save, c.id) > 0 || isCardLocked(this.save, c.id)))
         .sort((a, b) => getSpareCount(this.save, b.id) - getSpareCount(this.save, a.id) || gradeOf(a.id) - gradeOf(b.id));
-      const pick = list.find(c => c.id === this.sellPick) ?? list[0];
+      // The last copy is gone: wait for a new choice instead of sliding to another card
+      const pick = list.find(c => c.id === this.sellPick) ?? (this.sellPick ? undefined : list[0]);
       const bulk = previewBulkSellDuplicates(this.save);
       if (pick) {
         const locked = isCardLocked(this.save, pick.id);
         const spare = getSpareCount(this.save, pick.id);
         altar = `<button data-inspect-card="${pick.id}" aria-label="${pick.name} 자세히">${renderCardFace(pick)}</button>
-          <p class="cf-note"><b>${pick.name}</b><span class="g${gradeOf(pick.id)}">${GRADE_NAMES[gradeOf(pick.id)]}</span>${locked ? '잠근 카드예요' : `${spare}장 남음`}<br />한 장에 ${getCardSellPrice(pick.id)}골드</p>`;
+          <p class="cf-note"><b>${pick.name}</b><span class="g${gradeOf(pick.id)}">${GRADE_NAMES[gradeOf(pick.id)]}</span>${locked ? '잠근 카드예요' : `팔 수 있는 카드 ${spare}장`}<br />한 장에 ${getCardSellPrice(pick.id)}골드</p>`;
         foot = locked
           ? `<button class="hp-go" data-toggle-lock="${pick.id}">잠금 풀기</button>`
-          : `<button class="hp-go" data-sell-card="${pick.id}" ${spare > 0 ? '' : 'disabled'}>1장 팔기 ${cost(getCardSellPrice(pick.id))}</button>`;
-      } else foot = '<button class="hp-go" disabled>팔 카드가 없어요</button>';
+          : `<button class="hp-go" data-sell-card="${pick.id}" ${spare > 0 ? '' : 'disabled'}>${this.sellAsk === pick.id ? '정말 팔까요?' : '1장 팔기'} ${cost(getCardSellPrice(pick.id))}</button>`;
+      } else foot = `<button class="hp-go" disabled>${list.length ? '팔 카드를 고르세요' : '팔 카드가 없어요'}</button>`;
       foot += `<button class="hm-duel" data-act="execBulkSell" ${bulk.totalCards > 0 ? '' : 'disabled'}>${this.bulkAsk ? '정말 팔까요?' : '한 번에 팔기'}<small>${bulk.totalCards ? `${bulk.totalCards}장 ${bulk.totalGold.toLocaleString()}골드` : '넘치는 카드 없음'}</small></button>`;
-      status = said || '덱에 넣은 카드는 안전해요. 한 번에 팔기는 3장을 넘는 카드만 팔아요';
+      status = said || '덱에 넣은 카드는 안전해요. 한 번에 팔기는 3장을 넘는 카드만 팔고, 보스 카드는 남겨요';
       cells = list
+        .slice(0, this.gridCap)
         .map(c => {
           const locked = isCardLocked(this.save, c.id);
-          return `<button class="dk-cell is-have ${c.id === pick?.id ? 'is-picked' : ''} ${locked ? 'is-out' : ''}" data-sell-pick="${c.id}" data-hold-card="${c.id}" aria-pressed="${c.id === pick?.id}" aria-label="${c.name}">${renderCardFace(c)}<small>${locked ? '잠금' : `<b>${getSpareCount(this.save, c.id)}</b>장 남음`}</small></button>`;
+          return `<button class="dk-cell is-have ${c.id === pick?.id ? 'is-picked' : ''} ${locked ? 'is-out' : ''}" data-sell-pick="${c.id}" data-hold-card="${c.id}" aria-pressed="${c.id === pick?.id}" aria-label="${c.name}">${renderCardFace(c)}<small>${locked ? '잠금' : `<b>${getSpareCount(this.save, c.id)}</b>장`}</small></button>`;
         })
         .join('');
       empty = '팔 수 있는 카드가 없어요';
@@ -1576,7 +1696,7 @@ export class AppShell {
             <button class="hp-link" data-nav="home">홈</button>
             <span class="sm-purse"><span class="gr-gold">${pxIcon('gem', 15)} ${(this.save.gems ?? 0).toLocaleString()}</span><span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span></span>
           </div>
-          <div class="dk-decks" role="tablist" aria-label="할 일">${tab('buy', '선물과 보석')}${tab('sell', '카드 팔기')}<button class="st-move" data-act="openSaveRoom">기록 옮기기</button></div>
+          <div class="dk-decks" role="tablist" aria-label="할 일">${tab('buy', '선물과 보석')}${tab('sell', '카드 팔기')}</div>
           <div class="cf-altar is-sell"><img class="cf-seller" src="./assets/sprites/merchant.png" alt="떠돌이 상인" draggable="false" />${altar}</div>
           <p class="dk-status" role="status">${status}</p>
         </section>
@@ -1586,36 +1706,56 @@ export class AppShell {
         </section>
         <div class="dk-foot hm-go">${foot}</div>
       </div>
-      ${this.saveRoomOpen ? this.renderSaveRoom(note) : ''}
     `;
   }
 
-  /** Moving the save to another device, or starting over. */
-  private renderSaveRoom(note: string): string {
+  /** Sound, vibration, moving the save, about, starting over. */
+  private renderSettings(): string {
+    const page = this.settingsPage;
+    const row = (act: string, label: string, value = '') => `<button class="se-row" data-act="${act}"><b>${label}</b><span>${value}</span></button>`;
+    const note = this.toastMsg.replace(/^[^\p{L}\p{N}[]+/u, '');
+    let title = '설정';
+    let body = '';
+    let dock = '';
+    if (page === 'move') {
+      title = '저장 옮기기';
+      const ask = this.importAsk;
+      const sum = (s: SaveData) => `별 ${getTotalWorldStars(s).earned}개, 카드 ${(s.discoveredCards ?? []).length}종, 보석 ${(s.gems ?? 0).toLocaleString()}개`;
+      body = `<p class="cr-desc">${note || '이 기기에서 코드를 만들고, 새 기기에 붙여 넣으세요'}</p>`;
+      dock = ask
+        ? `<div class="sv-ask"><p>지금 기록: ${sum(this.save)}<br />불러올 기록: ${sum(ask)}<br />지금 기록은 사라져요</p><button data-act="cancelImport">취소</button><button class="is-danger" data-act="importBackupCode">바꾸기</button></div>`
+        : `<input id="backup-code-input" type="text" aria-label="옮기기 코드" placeholder="옮기기 코드" value="${this.exportedBackupCode}" />
+           <div class="hm-go"><button class="hp-go" data-act="exportBackupCode">코드 만들기</button><button class="hm-duel" data-act="importBackupCode">불러오기</button></div>`;
+    } else if (page === 'info') {
+      title = '게임 정보';
+      body = `<div class="se-text">
+        <p><b>카드 로드 ${APP_VERSION}</b></p>
+        <p><b>개인정보</b>이름, 연락처, 위치 같은 개인정보를 모으지 않아요. 게임 기록은 이 기기에 저장되고, 휴대폰 백업을 켜 두면 구글 계정에도 보관될 수 있어요.</p>
+        <p><b>기록 보관</b>앱을 지우면 기록도 사라질 수 있어요. 기기를 바꿀 때는 저장 옮기기를 써 주세요.</p>
+        <p><b>소환 확률</b>소환 화면의 확률 보기에서 카드마다 나올 확률을 볼 수 있어요.</p>
+        <p><b>글꼴</b>Pretendard, Noto Serif KR, Cinzel (SIL Open Font License)</p>
+      </div>`;
+    } else {
+      body = `<div class="se-list">
+        ${row('toggleSound', '소리', this.save.soundOn ? '켜짐' : '꺼짐')}
+        ${row('toggleVibrate', '진동', this.save.vibrateOff ? '꺼짐' : '켜짐')}
+        ${row('settingsMove', '저장 옮기기', '다른 기기로')}
+        ${row('settingsInfo', '게임 정보', APP_VERSION)}
+      </div>`;
+      dock = this.confirmResetSave
+        ? '<div class="sv-ask"><p>카드, 보석, 진행 기록이 모두 사라져요</p><button data-act="cancelResetSave">취소</button><button class="is-danger" data-act="confirmResetSave">모두 지우기</button></div>'
+        : '<button class="hp-link sv-reset" data-act="askResetSave">처음부터 다시 하기</button>';
+    }
     return `
-      <div class="modal-backdrop hero-pick card-room save-room el-light" role="dialog" aria-modal="true" aria-label="기록 옮기기">
+      <div class="modal-backdrop hero-pick card-room save-room el-light" role="dialog" aria-modal="true" aria-label="${title}">
         <div class="hp-scene" style="--tall:url('/assets/scenes/store_tall.png');--wide:url('/assets/scenes/store_wide.png')" aria-hidden="true"></div>
-        <div class="hp-top"><button class="hp-link" data-act="closeSaveRoom">닫기</button></div>
+        <div class="hp-top"><button class="hp-link" data-act="${page === 'main' ? 'closeSaveRoom' : 'settingsMain'}">${page === 'main' ? '닫기' : '뒤로'}</button></div>
         <div class="hp-figure">
           <i class="hp-light"></i>
           <img class="px-sprite" src="./assets/sprites/merchant.png" alt="" draggable="false" style="--nh:66" />
         </div>
-        <div class="hp-copy">
-          <h2 class="cr-name">기록 옮기기</h2>
-          <p class="cr-desc">${note || '이 기기에서 코드를 만들고, 새 기기에 붙여 넣으세요'}</p>
-        </div>
-        <div class="hp-dock">
-          <input id="backup-code-input" type="text" aria-label="옮기기 코드" placeholder="옮기기 코드" value="${this.exportedBackupCode}" />
-          <div class="hm-go">
-            <button class="hp-go" data-act="exportBackupCode">코드 만들기</button>
-            <button class="hm-duel" data-act="importBackupCode">불러오기</button>
-          </div>
-          ${
-            this.confirmResetSave
-              ? '<div class="sv-ask"><p>카드, 보석, 진행 기록이 모두 사라져요</p><button data-act="cancelResetSave">취소</button><button class="is-danger" data-act="confirmResetSave">모두 지우기</button></div>'
-              : '<button class="hp-link sv-reset" data-act="askResetSave">처음부터 다시 하기</button>'
-          }
-        </div>
+        <div class="hp-copy"><h2 class="cr-name">${title}</h2>${body}</div>
+        <div class="hp-dock">${dock}</div>
       </div>`;
   }
 
@@ -1798,6 +1938,7 @@ export class AppShell {
       cells = all
         .filter(c => fits(c) && getUnlockedSpareCount(this.save, c.id) > 0)
         .sort((a, b) => gradeOf(a.id) - gradeOf(b.id) || getUnlockedSpareCount(this.save, b.id) - getUnlockedSpareCount(this.save, a.id))
+        .slice(0, this.gridCap)
         .map(c => {
           const spare = getUnlockedSpareCount(this.save, c.id);
           const used = usedInSlots[c.id] ?? 0;
@@ -1850,7 +1991,8 @@ export class AppShell {
       empty = '조건에 맞는 특별 조합이 없어요';
     }
 
-    const readyRecipe = ARCANE_RECIPES.some(r => getRecipeStatus(this.save, r).canCraft);
+    if (this.craftTab === 'recipe') this.markRecipesSeen();
+    const readyRecipe = this.freshRecipes().length > 0;
     const tabs = ([['random', '3장 조합', false], ['recipe', '특별 조합', readyRecipe]] as const)
       .map(
         ([id, label, dot]) =>
@@ -2119,7 +2261,7 @@ export class AppShell {
         text: '',
         art: `<ul class="ru-tips">
           <li>${pxIcon('card', 30)}<p><b>덱은 ${MIN_DECK_SIZE}장에서 ${MAX_DECK_SIZE}장</b>같은 카드는 ${MAX_COPIES}장, 보스 카드는 1장까지</p></li>
-          <li>${pxIcon('skull', 30)}<p><b>카드가 다 떨어지면</b>차례마다 체력이 1씩 줄어요</p></li>
+          <li>${pxIcon('skull', 30)}<p><b>카드가 다 떨어지면</b>차례마다 체력이 점점 더 많이 줄어요</p></li>
           <li>${pxIcon('heart', 30)}<p><b>35턴이 지나면</b>체력이 덜 깎인 쪽이 이겨요</p></li>
           <li>${pxIcon('crown', 30)}<p><b>보스는 반쯤 다치면</b>분노해서 더 세져요</p></li>
         </ul>`,
@@ -2256,7 +2398,7 @@ export class AppShell {
         </div>
 
         <div class="hp-dock">
-          ${this.toastMsg ? `<p class="gr-toast" role="status">${this.toastMsg}</p>` : ''}
+          ${this.toastMsg ? `<p class="gr-toast" role="status">${this.toastMsg}</p>` : mid !== getActiveDeck(this.save).masterId ? `<button class="gr-use" data-act="useHero">${m.name.split(' ').pop()}${/[가-힣]/.test(m.name.slice(-1)) && (m.name.charCodeAt(m.name.length - 1) - 0xac00) % 28 && (m.name.charCodeAt(m.name.length - 1) - 0xac00) % 28 !== 8 ? '으로' : '로'} 싸우기</button>` : ''}
           <div class="gr-tabs" role="tablist">
             ${(['head', 'armor', 'weapon'] as const)
               .map(id => `<button role="tab" aria-selected="${id === slot}" class="${id === slot ? 'on' : ''}" data-eq-slot="${id}">${EQUIP_SLOT_LABELS[id].name}</button>`)
@@ -2310,7 +2452,7 @@ export class AppShell {
           ? `<span class="ms-boss" role="group" aria-label="받을 보스 고르기">${(['f_dragon', 'w_leviathan', 'g_treant', 'l_seraph', 'd_demon'] as const)
               .map(id => `<button class="${this.day7BossChoice === id ? 'on' : ''}" data-day7-boss="${id}" aria-pressed="${this.day7BossChoice === id}" aria-label="${getCard(id).name}">${pxElementIcon(getCard(id).el, 24)}</button>`)
               .join('')}</span>`
-          : '이레째에는 원하는 보스 카드를 골라 받아요');
+          : '7일째에는 원하는 보스 카드를 골라 받아요');
       box = `<div class="dk-grid">${ATTENDANCE_DAYS.map(
         (x, i) =>
           `<button class="dk-cell ${i < got ? 'is-out' : ''} is-have ${i === at ? 'is-picked' : ''}" data-day-pick="${i}" aria-pressed="${i === at}" aria-label="${x.day}일째, ${text(x)}${i < got ? ', 받음' : ''}">${art(x)}<small>${i < got ? '받음' : i === got && canAtt ? '<b class="wr-free">오늘</b>' : `${x.day}일째`}</small>${i === got && canAtt ? '<i class="hm-dot"></i>' : ''}</button>`
@@ -2360,6 +2502,7 @@ export class AppShell {
   /** v3.0 Module 6: Korean Game Industry Promotion Act Compliant Probability Disclosure Modal */
   private renderOddsModal(): string {
     if (!this.oddsModalOpen) return '';
+    if (this.shopTab !== 'gem') return this.renderPackOdds();
     const { rows } = getGemSummonOddsDisclosure(this.getCurrentGemBannerSpec());
     const name =
       this.gemBannerKind === 'standard'
@@ -2376,15 +2519,34 @@ export class AppShell {
         <div class="od-body">
           <h2 class="cr-name">${name} 확률</h2>
           <h3>카드 종류</h3>
-          ${table(['', 'N', 'R', 'SR', 'UR 보스'], [['보통', '60%', '30%', '8.5%', '1.5%'], ['10회째', '0%', '0%', '85%', '15%']])}
+          ${table(['', '흔한', '드문', '아주 드문', '보스'], [['1~9회째', '60%', '30%', '8.5%', '1.5%'], ['10회째', '0%', '0%', '85%', '15%']])}
           <h3>카드 등급</h3>
-          ${table(['', ...GRADES.map(g => GRADE_NAMES[g])], [['보통', '70%', '20%', '7%', '2.5%', '0.5%'], ['10회째', '0%', '0%', '70%', '25%', '5%']])}
+          ${table(['', ...GRADES.map(g => GRADE_NAMES[g])], [['1~9회째', '70%', '20%', '7%', '2.5%', '0.5%'], ['10회째', '0%', '0%', '70%', '25%', '5%']])}
           <p>보스 카드가 59번 연속 안 나오면 60번째에는 꼭 나와요. 보스 카드가 나오면 처음부터 다시 세요.</p>
           <h3>카드마다 나올 확률</h3>
-          ${table(['카드', '속성', '종류', '보통', '10회째'], rows.map(x => [x.name, x.elName, x.rarity, x.normalPct, x.tenSlotPct]))}
+          ${table(['카드', '속성', '종류', '1~9회째', '10회째'], rows.map(x => [x.name, x.elName, { N: '흔한', R: '드문', SR: '아주 드문', UR: '보스' }[x.rarity] ?? x.rarity, x.normalPct, x.tenSlotPct]))}
         </div>
       </div>
     `;
+  }
+
+  /** Odds of the gold card packs, from the same numbers openCardPack uses */
+  private renderPackOdds(): string {
+    const table = (head: string[], lines: string[][]) =>
+      `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${lines.map(l => `<tr>${l.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    const pct = (a: number[]) => a.map(x => `${+(x * 100).toFixed(1)}%`);
+    return `
+      <div class="modal-backdrop hero-pick odds-room" role="dialog" aria-modal="true" aria-label="카드팩 확률">
+        <div class="hp-top"><button class="hp-link" data-close-odds="1">닫기</button></div>
+        <div class="od-body">
+          <h2 class="cr-name">카드팩 확률</h2>
+          <h3>카드 종류</h3>
+          ${table(['', '흔한', '드문', '아주 드문', '보스'], PACK_KIND_ODDS)}
+          <h3>카드 등급</h3>
+          ${table(['', ...GRADES.map(g => GRADE_NAMES[g])], [['모험가, 속성 팩', ...pct(PACK_ODDS.basic)], ['왕실 소울 팩', ...pct(PACK_ODDS.royal)]])}
+          <p>마지막 한 장은 모험가와 속성 팩이면 고급 등급, 왕실 소울 팩이면 희귀 등급보다 낮게 나오지 않아요. 같은 종류 안에서는 모든 카드가 같은 확률로 나와요.</p>
+        </div>
+      </div>`;
   }
 
   private renderCraftRevealModal(): string {
@@ -2456,6 +2618,7 @@ export class AppShell {
       ${this.briefingStageId ? this.renderStageBriefingModal() : ''}
       ${this.equipModalOpen ? this.renderEquipModal() : ''}
       ${this.oddsModalOpen ? this.renderOddsModal() : ''}
+      ${this.saveRoomOpen ? this.renderSettings() : ''}
       ${this.craftReveal ? this.renderCraftRevealModal() : ''}
       ${this.mysteryModalCard ? renderMysteryCardModalHtml(getCard(this.mysteryModalCard.id), this.mysteryModalCard.codexNo) : ''}
       ${this.modalCardId ? renderCardDetailModalHtml(this.modalCardId, this.save.collection, this.save.lockedCards) : ''}
@@ -2472,6 +2635,15 @@ export class AppShell {
     const pathKey = this.root.querySelector<HTMLElement>('.rg-path')?.dataset.pathKey ?? '';
     if (pathKey && this.pathShown !== pathKey) this.showNextStone();
     this.pathShown = pathKey;
+    this.root.querySelectorAll<HTMLElement>('.deck-screen .dk-grid').forEach(grid => {
+      const shown = grid.childElementCount;
+      if (shown < this.gridCap) return;
+      grid.addEventListener('scroll', () => {
+        if (shown < this.gridCap || grid.scrollTop + grid.clientHeight < grid.scrollHeight - 500) return;
+        this.gridCap = shown + 60;
+        this.render();
+      }, { passive: true });
+    });
     this.bindEvents();
     this.bindHoloTilt();
     this.turnCard();
@@ -2545,6 +2717,8 @@ export class AppShell {
   }
 
   private launchGemSummon(count: 1 | 10) {
+    // Taps meant for the reveal that just closed must not buy again
+    if (performance.now() - this.revealClosedAt < 700) return;
     const spec = this.getCurrentGemBannerSpec();
     const res = executeGemSummon(this.save, spec, count);
     if (!res.ok || !res.cards) {
@@ -3045,6 +3219,7 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-close-pack]').forEach(el => {
       el.onclick = () => {
         this.packReveal = null;
+        this.revealClosedAt = performance.now();
         this.render();
       };
     });
@@ -3078,7 +3253,7 @@ export class AppShell {
         const cid = el.dataset.toggleLock!;
         const nowLocked = toggleCardLock(this.save, cid);
         sfx.play('click');
-        this.toastMsg = nowLocked ? '잠갔어요. 일괄 판매와 자동 조합에서 빠져요' : '잠금을 풀었어요';
+        this.toastMsg = nowLocked ? '잠갔어요. 한 번에 팔기와 자동으로 넣기에서 빠져요' : '잠금을 풀었어요';
         this.render();
       };
     });
@@ -3180,6 +3355,7 @@ export class AppShell {
         const set = new Set(this.save.unlockedEquip ?? []);
         set.add(def.id);
         this.save.unlockedEquip = Array.from(set);
+        recordMissionStat(this.save, 'engraves', 1);
         const mid = this.equipMasterId ?? getActiveDeck(this.save).masterId;
         if (!this.save.masterEquip) {
           this.save.masterEquip = {
@@ -3342,6 +3518,16 @@ export class AppShell {
       btn.onclick = () => {
         if ((btn as HTMLButtonElement).disabled) return;
         const cid = btn.dataset.sellCard!;
+        this.sellPick = cid;
+        // Great cards ask once more
+        if ((gradeOf(cid) >= 4 || getCard(cid).rarity === 'UR') && this.sellAsk !== cid) {
+          sfx.play('click');
+          this.sellAsk = cid;
+          this.toastMsg = '귀한 카드예요. 한 번 더 누르면 팔아요';
+          this.render();
+          return;
+        }
+        this.sellAsk = '';
         const res = sellSingleCardCopy(this.save, cid);
         if (!res.ok) {
           this.toastMsg = res.reason ?? '이 카드는 팔 수 없어요';
@@ -3360,7 +3546,7 @@ export class AppShell {
         const wasDiscovered = rDef ? isCardDiscovered(this.save, rDef.outputBaseId) : true;
         const res = executeArcaneRecipe(this.save, btn.dataset.craftRecipe!);
         if (!res.ok || !res.outputCardId) {
-          this.toastMsg = res.reason ?? '연성에 실패했습니다.';
+          this.toastMsg = res.reason ?? '만들지 못했어요';
           this.render();
           return;
         }
@@ -3511,10 +3697,18 @@ export class AppShell {
           this.toastMsg = '⚡ 모든 메뉴와 지역이 열렸어요';
           this.render();
         } else if (act === 'skipOnboarding') {
+          if (!this.skipAsk) {
+            this.skipAsk = true;
+            sfx.play('click');
+            this.toastMsg = '한 번 더 누르면 배우기를 건너뛰고 모든 메뉴를 열어요';
+            window.setTimeout(() => (this.skipAsk = false), 5000);
+            this.render();
+            return;
+          }
           sfx.play('summonSR');
           skipOnboardingUnlockAll(this.save);
           this.worldViewMode = 'world';
-          this.toastMsg = '⚡ 튜토리얼 스킵 완료! 모든 메뉴와 5대 속성 월드맵이 해금되었습니다.';
+          this.toastMsg = '모든 메뉴와 지역이 열렸어요';
           this.render();
         } else if (act === 'goGemShop') {
           const gate = getFeatureUnlockStatus(this.save, 'shop');
@@ -3532,6 +3726,7 @@ export class AppShell {
           sfx.play('click');
           this.navigate('store');
         } else if (act === 'openEquipModal') {
+          markVisited('equip');
           const gate = getFeatureUnlockStatus(this.save, 'equip');
           if (!gate.unlocked) {
             sfx.play('click');
@@ -3630,14 +3825,15 @@ export class AppShell {
           if (!this.bulkAsk) {
             sfx.play('click');
             this.bulkAsk = true;
-            this.toastMsg = '';
+            const plan = previewBulkSellDuplicates(this.save).items;
+            this.toastMsg = `${plan.slice(0, 3).map(x => `${getCard(x.cardId).name} ${x.sellCount}장`).join(', ')}${plan.length > 3 ? ` 등 ${plan.length}가지` : ''}를 팔아요`;
             this.render();
             return;
           }
           this.bulkAsk = false;
           const res = executeBulkSellDuplicates(this.save);
           if (!res.ok) {
-            this.toastMsg = res.reason ?? '일괄 판매할 카드가 없습니다.';
+            this.toastMsg = res.reason ?? '팔 카드가 없어요';
             sfx.play('click');
           } else {
             this.toastMsg = `${res.soldCards}장을 ${res.gainedGold.toLocaleString()}골드에 팔았어요`;
@@ -3653,6 +3849,8 @@ export class AppShell {
         } else if (act === 'openSaveRoom' || act === 'closeSaveRoom') {
           sfx.play('click');
           this.saveRoomOpen = act === 'openSaveRoom';
+          this.settingsPage = 'main';
+          this.importAsk = null;
           this.confirmResetSave = false;
           this.toastMsg = '';
           this.render();
@@ -3667,6 +3865,9 @@ export class AppShell {
         } else if (act === 'confirmResetSave') {
           sfx.play('summonRare');
           this.save = resetSaveData();
+          for (const key of [VISITED, SEEN_RECIPES, ISLE_SEEN_KEY, 'card_road_fights']) localStorage.removeItem(key);
+          resetHints();
+          sfx.buzzOn = true;
           this.confirmResetSave = false;
           this.saveRoomOpen = false;
           this.exportedBackupCode = '';
@@ -3680,19 +3881,55 @@ export class AppShell {
           this.render();
         } else if (act === 'exportBackupCode') {
           this.exportedBackupCode = exportVerifiedBackupCode(this.save);
-          navigator.clipboard?.writeText(this.exportedBackupCode).catch(() => {});
-          this.toastMsg = '코드를 만들어 복사했어요';
+          this.toastMsg = '코드를 만들었어요. 길게 눌러 복사해 주세요';
+          navigator.clipboard?.writeText(this.exportedBackupCode).then(() => {
+            this.toastMsg = '코드를 만들어 복사했어요';
+            this.render();
+          }, () => {});
           sfx.play('click');
+          this.render();
+        } else if (act === 'cancelImport') {
+          sfx.play('click');
+          this.importAsk = null;
+          this.render();
+        } else if (act === 'useHero') {
+          const id = this.equipMasterId!;
+          const at = this.save.decks.findIndex(d => d.masterId === id);
+          if (at >= 0) this.save.activeDeckIdx = at;
+          else getActiveDeck(this.save).masterId = id;
+          sfx.play('summonRare');
+          this.toastMsg = `이제 ${MASTERS[id].name.split(' ').pop()}의 덱으로 싸워요`;
+          persistSave(this.save);
+          this.render();
+        } else if (act === 'toggleVibrate') {
+          this.save.vibrateOff = !this.save.vibrateOff;
+          sfx.buzzOn = !this.save.vibrateOff;
+          sfx.buzz(40);
+          sfx.play('click');
+          persistSave(this.save);
+          this.render();
+        } else if (act === 'settingsMove' || act === 'settingsInfo' || act === 'settingsMain') {
+          sfx.play('click');
+          this.settingsPage = act === 'settingsMove' ? 'move' : act === 'settingsInfo' ? 'info' : 'main';
+          this.importAsk = null;
+          this.confirmResetSave = false;
+          this.toastMsg = '';
           this.render();
         } else if (act === 'importBackupCode') {
           const inp = this.root.querySelector<HTMLInputElement>('#backup-code-input');
           const raw = inp?.value ?? '';
-          const res = importVerifiedBackupCode(raw);
-          if (!res.ok || !res.data) {
+          const res = this.importAsk ? null : importVerifiedBackupCode(raw);
+          if (res && (!res.ok || !res.data)) {
             this.toastMsg = '코드가 맞지 않아요. 다시 확인해 주세요';
             sfx.play('click');
+          } else if (res) {
+            this.importAsk = normalizeLoadedSave(res.data!);
+            this.toastMsg = '';
+            sfx.play('click');
           } else {
-            this.save = normalizeLoadedSave(res.data);
+            this.save = this.importAsk!;
+            this.importAsk = null;
+            sfx.buzzOn = !this.save.vibrateOff;
             sfx.enabled = this.save.soundOn;
             bgm.enabled = this.save.soundOn;
             this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
@@ -3731,7 +3968,7 @@ export class AppShell {
             sfx.play('summonSR');
             persistSave(this.save);
           } else {
-            this.toastMsg = '이미 모든 편성 카드가 보유 최고 등급입니다.';
+            this.toastMsg = '이미 가장 좋은 등급이에요';
             sfx.play('click');
           }
           this.render();
@@ -3768,7 +4005,7 @@ export class AppShell {
           this.toastMsg = '덱을 새로 채웠어요';
           deck.cards = buildAutoDeck(
             this.save.collection,
-            this.elFilter === 'all' ? undefined : this.elFilter,
+            this.elFilter === 'all' ? MASTERS[deck.masterId].el : this.elFilter,
             this.tribeFilter === 'all' ? undefined : this.tribeFilter
           );
           persistSave(this.save);
@@ -3785,6 +4022,7 @@ export class AppShell {
             difficulty: this.skirmishDiff,
             guardian: st.guardian,
             enemySprite: st.sprite,
+            look: { el: st.el, quote: st.quote },
           });
         }
       };

@@ -682,7 +682,7 @@ function dealDamage(
   // Knight Tribe Synergy: front-row Knights take -1 combat damage!
   if (opts?.isCombat && slot < 3 && c.tribe === 'knight' && hasTribeSynergy(st, side, 'knight')) {
     amount = Math.max(0, amount - 1);
-    pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'knight', text: '기사단 결속: 앞열 피해 -1 경감!' });
+    pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'knight', text: '기사단 결속: 앞줄이 피해를 1 덜 받아요' });
     if (amount === 0) return { dealt: 0, over: 0 };
   }
 
@@ -712,7 +712,7 @@ function triggerBossPhase2(st: GameState, ev: GameEvent[] | null) {
   pushEv(ev, {
     kind: 'bossPhase2',
     bossName: B.name,
-    text: `오염된 봉인 폭주! 보스 공격력 +1 (→${B.masterAtk}) · 결계 +2 · 호위 정예 강림!`,
+    text: '공격력 +1, 보호막 +2, 호위가 나왔어요',
   });
 
   let spawned = 0;
@@ -803,7 +803,7 @@ function resolveDeaths(st: GameState, ev: GameEvent[] | null) {
             c.hp = Math.min(c.maxHp, fx.value ?? 3);
             c.poison = 0;
             c.burn = 0;
-            pushEv(ev, { kind: 'triggerTrap', side, cardId: deathTrap.cardId, text: `${def.name} 발동! 아군 부활!` });
+            pushEv(ev, { kind: 'triggerTrap', side, cardId: deathTrap.cardId, text: `${def.name} 발동! 되살아났어요` });
             pushEv(ev, { kind: 'revive', side, slot, cardId: c.cardId });
             continue;
           }
@@ -815,7 +815,7 @@ function resolveDeaths(st: GameState, ev: GameEvent[] | null) {
 
           if (fx.kind === 'vengeanceNova') {
             const val = fx.value ?? 2;
-            pushEv(ev, { kind: 'triggerTrap', side, cardId: deathTrap.cardId, text: `${def.name} 발동! 적 전체 ${val} 피해!` });
+            pushEv(ev, { kind: 'triggerTrap', side, cardId: deathTrap.cardId, text: `${def.name} 발동! 모든 적에게 ${val} 피해` });
             const OP = st.p[opp];
             for (let os = 0; os < 6; os++) {
               if (isOccupied(OP, os)) {
@@ -852,7 +852,7 @@ function resolveDeaths(st: GameState, ev: GameEvent[] | null) {
         if (c.tribe === 'undead' && st.p[side].board.some(u => u?.tribe === 'undead')) {
           healSlot(st, side, P.masterSlot, 1, ev);
           dealDamage(st, opp, st.p[opp].masterSlot, 1, ev, { isSpellOrPierce: true });
-          pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'undead', text: '언데드 군단: 영혼 흡수!' });
+          pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'undead', text: '언데드 결속: 영혼 흡수' });
         }
 
         // 4. Dark Land: Graveyard mana & burn trigger when owner's ally dies (capped at 2/turn)
@@ -888,8 +888,9 @@ function drawCards(st: GameState, side: 0 | 1, ev: GameEvent[] | null, exactCoun
     if (P.deck.length === 0) {
       // v3.0 Rule: Empty deck does NOT reshuffle grave! Attempted draw triggers Soul Exhaustion (-1 Master HP).
       if (st.turnNo >= 1) {
-        dealDamage(st, side, P.masterSlot, 1, ev, { ignoreShield: true });
-        pushEv(ev, { kind: 'deckOut', side, amount: 1 });
+        P.deckOuts = (P.deckOuts ?? 0) + 1;
+        dealDamage(st, side, P.masterSlot, P.deckOuts, ev, { ignoreShield: true });
+        pushEv(ev, { kind: 'deckOut', side, amount: P.deckOuts });
         resolveDeaths(st, ev);
       }
       break;
@@ -915,12 +916,12 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
   }
   if (st.terrain === 'border' && P.turns === 1) {
     P.mana = Math.min(RULES.maxMana, P.mana + 1);
-    pushEv(ev, { kind: 'terrainFx', terrain: 'border', text: '국경 가도: 첫 턴 소울 +1' });
+    pushEv(ev, { kind: 'terrainFx', terrain: 'border', text: '첫 차례 소울 +1' });
   }
   if (st.terrain === 'constellation') {
     P.mana = Math.min(RULES.maxMana, P.mana + 1);
     if (st.turnNo === 1) {
-      pushEv(ev, { kind: 'terrainFx', terrain: 'constellation', text: '성좌의 심판: 매 턴 소울 +1 · 전 생물 ATK +1' });
+      pushEv(ev, { kind: 'terrainFx', terrain: 'constellation', text: '차례마다 소울 +1, 모든 생물 공격력 +1' });
     }
   }
   st.terrainDarkTicks = 0;
@@ -970,7 +971,7 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
         healedAny = true;
       }
     }
-    if (healedAny) pushEv(ev, { kind: 'terrainFx', terrain: 'forest', text: '신록의 숨결: 전열 치유 +1' });
+    if (healedAny) pushEv(ev, { kind: 'terrainFx', terrain: 'forest', text: '숲의 숨결: 앞줄 체력 +1' });
   }
 
   // Spirit Tribe Synergy: heal all Spirits & own Master +1 HP at start of turn
@@ -980,7 +981,7 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
       if (c && c.tribe === 'spirit') healSlot(st, side, s, 1, ev);
     }
     healSlot(st, side, P.masterSlot, 1, ev);
-    pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'spirit', text: '정령 공명: 정령·마스터 HP +1 회복!' });
+    pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'spirit', text: '정령 결속: 체력 +1' });
   }
 
   // Creature upkeep
@@ -1000,7 +1001,7 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
       c.atk += 1;
       c.hp += 1;
       c.maxHp += 1;
-      pushEv(ev, { kind: 'buff', side, slot: s, text: '성장 +1/+1' });
+      pushEv(ev, { kind: 'buff', side, slot: s, text: '자랐어요 +1' });
     }
     if (hasSkill(c, 'regen') && c.hp > 0) {
       healSlot(st, side, s, 2, ev);
@@ -1033,7 +1034,7 @@ function endTurn(st: GameState, ev: GameEvent[] | null) {
       }
     }
     if (hitAny) {
-      pushEv(ev, { kind: 'terrainFx', terrain: 'fire', text: '용암 열기: 비화염 전열 1 피해!' });
+      pushEv(ev, { kind: 'terrainFx', terrain: 'fire', text: '용암 열기: 앞줄 1 피해' });
       resolveDeaths(st, ev);
       if (st.winner !== null) return;
     }
@@ -1158,7 +1159,7 @@ function doPlayCreature(
     if (!st.terrainWaterUsed[side]) {
       st.terrainWaterUsed[side] = true;
       cr.shield = true;
-      pushEv(ev, { kind: 'terrainFx', terrain: 'water', text: '혹한의 빙원: 첫 소환 보호막!' });
+      pushEv(ev, { kind: 'terrainFx', terrain: 'water', text: '얼음 땅: 처음 부른 생물에게 보호막' });
     }
   }
 
@@ -1168,11 +1169,11 @@ function doPlayCreature(
   // Tribe on-summon synergies!
   if (cr.tribe === 'beast' && hasTribeSynergy(st, side, 'beast')) {
     cr.sick = false;
-    pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'beast', text: '야수 무리: 야성 속공!' });
+    pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'beast', text: '야수 결속: 바로 공격' });
   }
   if (cr.tribe === 'dragon' && hasTribeSynergy(st, side, 'dragon')) {
     dealDamage(st, opp, st.p[opp].masterSlot, 2, ev, { isSpellOrPierce: true });
-    pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'dragon', text: '용족 공명: 용의 브레스 2 피해!' });
+    pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'dragon', text: '용족 결속: 2 피해' });
     resolveDeaths(st, ev);
     if (st.winner !== null) return;
   }
@@ -1184,7 +1185,7 @@ function doPlayCreature(
     const tfx = tDef.trapFx!;
     if (tfx.kind === 'damageSummoned') {
       const val = tfx.value ?? 3;
-      pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! 소환 생물 ${val} 피해!` });
+      pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! ${val} 피해` });
       dealDamage(st, side, slot, val, ev, { isSpellOrPierce: true });
     } else if (tfx.kind === 'weakenSummoned') {
       const val = tfx.value ?? 2;
@@ -1192,7 +1193,7 @@ function doPlayCreature(
       cr.frozen = true;
       cr.stunned = true;
       cr.sick = true;
-      pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! ATK -${val} & 빙결!` });
+      pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! 공격력 -${val}, 얼었어요` });
       pushEv(ev, { kind: 'freeze', side, slot });
     }
     resolveDeaths(st, ev);
@@ -1208,7 +1209,7 @@ function doPlayCreature(
       const unshielded = [0, 1, 2, 3, 4, 5].filter(s => s !== slot && P.board[s] !== null && !P.board[s]!.shield);
       for (const s of unshielded.slice(0, count)) {
         P.board[s]!.shield = true;
-        pushEv(ev, { kind: 'buff', side, slot: s, text: '성광 보호막' });
+        pushEv(ev, { kind: 'buff', side, slot: s, text: '보호막' });
       }
     };
 
@@ -1322,7 +1323,7 @@ function doPlayCreature(
       case 'tacticalRefresh':
         P.moveUsed = false;
         healSlot(st, side, P.masterSlot, fx.value, ev);
-        pushEv(ev, { kind: 'buff', side, slot, text: '기동 재충전' });
+        pushEv(ev, { kind: 'buff', side, slot, text: '한 번 더 옮기기' });
         break;
     }
 
@@ -1331,7 +1332,7 @@ function doPlayCreature(
       for (const s of [0, 1, 2]) {
         if (OP.board[s]) {
           OP.board[s]!.burn = Math.max(OP.board[s]!.burn, 2);
-          pushEv(ev, { kind: 'buff', side: opp, slot: s, text: '화상!' });
+          pushEv(ev, { kind: 'buff', side: opp, slot: s, text: '불탔어요' });
         }
       }
     }
@@ -1369,7 +1370,7 @@ function doPlaySpell(
     const tDef = getCard(counterTrap.cardId);
     const val = tDef.trapFx?.value ?? 2;
     pushEv(ev, { kind: 'castSpell', side, cardId, target, countered: true });
-    pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: counterTrap.cardId, text: `${tDef.name} 발동! 마법 무효화!` });
+    pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: counterTrap.cardId, text: `${tDef.name} 발동! 마법을 막았어요` });
     dealDamage(st, side, P.masterSlot, val, ev, { isSpellOrPierce: true });
     resolveDeaths(st, ev);
     return;
@@ -1513,7 +1514,7 @@ function doPlaySpell(
     const enemyUnits = [0, 1, 2, 3, 4, 5].filter(s => OP.board[s] !== null);
     const zapSlot = enemyUnits.length > 0 ? enemyUnits[Math.floor(nextRand(st) * enemyUnits.length)] : OP.masterSlot;
     dealDamage(st, opp, zapSlot, 2, ev, { isSpellOrPierce: true });
-    pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'arcane', text: '마도 공명: 비전 화살 2 피해!' });
+    pushEv(ev, { kind: 'tribeSynergy', side, tribe: 'arcane', text: '마도 결속: 2 피해' });
   }
 
   resolveDeaths(st, ev);
@@ -1539,13 +1540,13 @@ function doAttack(st: GameState, side: 0 | 1, from: number, to: number, ev: Game
     const tfx = tDef.trapFx!;
     if (tfx.kind === 'reflectAttack') {
       const atkVal = getEffectiveAtk(st, side, from);
-      pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! ${atkVal} 피해 반사!` });
+      pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! ${atkVal} 피해를 되돌려줬어요` });
       dealDamage(st, side, from, atkVal, ev, { isSpellOrPierce: true });
       resolveDeaths(st, ev);
       return;
     }
     if (tfx.kind === 'freezeNegate') {
-      pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! 공격 무효 & 빙결!` });
+      pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! 막고 얼렸어요` });
       if (A) {
         A.frozen = true;
         A.stunned = true;
@@ -1555,24 +1556,24 @@ function doAttack(st: GameState, side: 0 | 1, from: number, to: number, ev: Game
     }
     if (tfx.kind === 'damageAttacker') {
       const val = tfx.value ?? 4;
-      pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! 공격자 ${val} 피해!` });
+      pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! ${val} 피해` });
       dealDamage(st, side, from, val, ev, { isSpellOrPierce: true });
       resolveDeaths(st, ev);
       if (st.winner !== null || (!isMaster && P.board[from] !== A)) return;
     }
     if (tfx.kind === 'grantShield') {
-      pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! 수호 보호막!` });
+      pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! ${to === OP.masterSlot ? '체력 3 회복' : '보호막'}` });
       if (to === OP.masterSlot) {
         healSlot(st, opp, to, 3, ev);
       } else if (OP.board[to]) {
         OP.board[to]!.shield = true;
         OP.board[to]!.hp += tfx.value ?? 2;
         OP.board[to]!.maxHp += tfx.value ?? 2;
-        pushEv(ev, { kind: 'buff', side: opp, slot: to, text: '보호막/+2HP' });
+        pushEv(ev, { kind: 'buff', side: opp, slot: to, text: '보호막, 체력 +2' });
       }
     }
     if (tfx.kind === 'curseAttacker') {
-      pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! ATK -2 & 맹독!` });
+      pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! 공격력 -2, 중독` });
       if (A) {
         A.atk = Math.max(1, A.atk - (tfx.value ?? 2));
         A.poison = Math.max(A.poison, 3);
@@ -1701,7 +1702,7 @@ function doMasterSkill(
       c.hp += boost;
       c.maxHp += boost;
       c.shield = true;
-      pushEv(ev, { kind: 'buff', side, slot: target.slot, text: `+${boost}HP/보호막` });
+      pushEv(ev, { kind: 'buff', side, slot: target.slot, text: `체력 +${boost}, 보호막` });
     }
   } else if (P.masterId === 'nox' && target) {
     if (!isOccupied(P, target.slot)) {

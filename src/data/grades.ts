@@ -51,7 +51,7 @@ function retell(desc: string, from: number, to: number): string {
 function retellBonus(desc: string, atk: number, hp: number): string {
   if (/\+\d\/\+\d/.test(desc)) return desc.replace(/\+\d\/\+\d/, `+${atk}/+${hp}`);
   if (/공격력 \+\d, 체력 \+\d/.test(desc)) return desc.replace(/공격력 \+\d, 체력 \+\d/, `공격력 +${atk}, 체력 +${hp}`);
-  return desc.replace(/(ATK|HP) \+\d/, atk && hp ? `ATK +${atk}, HP +${hp}` : atk ? `ATK +${atk}` : `HP +${hp}`);
+  return desc.replace(/(공격력|체력) \+\d/, atk && hp ? `공격력 +${atk}, 체력 +${hp}` : atk ? `공격력 +${atk}` : `체력 +${hp}`);
 }
 
 export function gradeCard(base: CardDef, grade: Grade): CardDef {
@@ -127,17 +127,17 @@ export function gradeGains(base: CardDef, graded: CardDef): string[] {
   };
   add('공격력', base.atk, graded.atk);
   add('체력', base.hp, graded.hp);
-  add('강림 효과', base.onSummon?.value, graded.onSummon?.value);
+  add('나올 때 효과', base.onSummon?.value, graded.onSummon?.value);
   add('효과', base.spellFx?.value ?? base.trapFx?.value, graded.spellFx?.value ?? graded.trapFx?.value);
-  add('강화 공격력', base.spellFx?.atk, graded.spellFx?.atk);
-  add('강화 체력', base.spellFx?.hp, graded.spellFx?.hp);
-  add('지배 공격력', base.landFx?.allyAtkBonus, graded.landFx?.allyAtkBonus);
-  add('지배 체력', base.landFx?.allyHpBonus, graded.landFx?.allyHpBonus);
-  add('비용', base.cost, graded.cost);
+  add('더하는 공격력', base.spellFx?.atk, graded.spellFx?.atk);
+  add('더하는 체력', base.spellFx?.hp, graded.spellFx?.hp);
+  add('더하는 공격력', base.landFx?.allyAtkBonus, graded.landFx?.allyAtkBonus);
+  add('더하는 체력', base.landFx?.allyHpBonus, graded.landFx?.allyHpBonus);
+  add('소울', base.cost, graded.cost);
   const gained = (graded.skills ?? []).filter(s => !(base.skills ?? []).includes(s));
   if (gained.length) {
     const names: Record<string, string> = { regen: '재생', shield: '보호막', chivalry: '기사도', burn: '화상', frostbite: '서리한기', growth: '성장' };
-    out.push(`능력 추가: ${gained.map(s => names[s] ?? s).join(', ')}`);
+    out.push(`새 능력: ${gained.map(s => names[s] ?? s).join(', ')}`);
   }
   return out;
 }

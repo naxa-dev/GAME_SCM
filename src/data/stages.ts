@@ -170,11 +170,11 @@ export interface PackDef {
 }
 
 export const SHOP_PACKS: PackDef[] = [
-  { id: 'pack_basic', name: '모험가의 카드팩', desc: '모든 속성 카드 5장 (고급 등급 이상 1장 확정 · 일반~초희귀 수급)', price: 220, count: 5, guaranteedRarity: 'R' },
-  { id: 'pack_royal', name: '왕실 소울 팩', desc: '희귀 등급 이상 1장 확정! 고급·초희귀 획득에 유리한 왕실 팩', price: 650, count: 5, guaranteedRarity: 'SR' },
-  { id: 'pack_fire', name: '화염의 봉인 팩', desc: '화염·중립 카드 5장 (고급 이상 1장 확정 · 화염 덱 강화)', price: 300, count: 5, element: 'fire', guaranteedRarity: 'R' },
-  { id: 'pack_water', name: '빙결의 봉인 팩', desc: '냉기·중립 카드 5장 (고급 이상 1장 확정 · 냉기 덱 강화)', price: 300, count: 5, element: 'water', guaranteedRarity: 'R' },
-  { id: 'pack_forest', name: '세계수의 봉인 팩', desc: '대지·중립 카드 5장 (고급 이상 1장 확정 · 대지 덱 강화)', price: 300, count: 5, element: 'forest', guaranteedRarity: 'R' },
-  { id: 'pack_light', name: '성광의 봉인 팩', desc: '성광·중립 카드 5장 (고급 이상 1장 확정 · 성광 덱 강화)', price: 300, count: 5, element: 'light', guaranteedRarity: 'R' },
-  { id: 'pack_dark', name: '심연의 봉인 팩', desc: '어둠·중립 카드 5장 (고급 이상 1장 확정 · 어둠 덱 강화)', price: 300, count: 5, element: 'dark', guaranteedRarity: 'R' },
+  { id: 'pack_basic', name: '모험가의 카드팩', desc: '모든 속성 카드 5장. 고급 카드가 한 장은 꼭 나와요', price: 220, count: 5, guaranteedRarity: 'R' },
+  { id: 'pack_royal', name: '왕실 소울 팩', desc: '더 좋은 카드가 한 장은 꼭 나와요', price: 650, count: 5, guaranteedRarity: 'SR' },
+  { id: 'pack_fire', name: '화염의 봉인 팩', desc: '화염 카드와 무속성 카드 5장', price: 300, count: 5, element: 'fire', guaranteedRarity: 'R' },
+  { id: 'pack_water', name: '빙결의 봉인 팩', desc: '냉기 카드와 무속성 카드 5장', price: 300, count: 5, element: 'water', guaranteedRarity: 'R' },
+  { id: 'pack_forest', name: '세계수의 봉인 팩', desc: '대지 카드와 무속성 카드 5장', price: 300, count: 5, element: 'forest', guaranteedRarity: 'R' },
+  { id: 'pack_light', name: '성광의 봉인 팩', desc: '성광 카드와 무속성 카드 5장', price: 300, count: 5, element: 'light', guaranteedRarity: 'R' },
+  { id: 'pack_dark', name: '심연의 봉인 팩', desc: '어둠 카드와 무속성 카드 5장', price: 300, count: 5, element: 'dark', guaranteedRarity: 'R' },
 ];

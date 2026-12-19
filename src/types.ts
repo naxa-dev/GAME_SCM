@@ -226,6 +226,8 @@ export interface PlayerState {
   grave: string[];
   board: (CreatureInstance | null)[]; // length 6; masterSlot is always null here
   traps: TrapInstance[]; // max 2
+  /** Times this player had to draw from an empty deck; each hurts one more than the last */
+  deckOuts?: number;
   mana: number;
   maxMana: number;
   turns: number;
@@ -394,4 +396,11 @@ export interface SaveData {
   regionStarClaims?: string[];
   stageRewardPity?: number;
   seenVnScripts?: string[];
+  /** Won but not yet chosen reward cards: handed over at the next start if the app was closed */
+  pendingLoot?: string[];
+  vibrateOff?: boolean;
+  /** A boss's closing scene still to be shown */
+  pendingVn?: string;
+  /** Day of the last free duel that paid a card */
+  duelCardDay?: string;
 }
