@@ -384,7 +384,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     deck: BASE_ELEMENT_DECKS.light.map(id => (id === 'l_seraph' ? 'l_paladin' : id)),
     star3Rule: { kind: 'useMasterSkill', label: '주인공 기술 쓰고 이기기' },
     // The first real scare: a flyer is already up and hits the hero over the front row until it is dealt with
-    twist: { kind: 'guard', cardId: 'l_griffin', text: '성광 그리핀이 먼저 날아올라 있어요. 주인공 기술로 떨어뜨려 보세요' },
+    twist: { kind: 'guard', cardId: 'l_griffin', text: '성광 그리핀이 먼저 날아올라 있어요. 카인을 앞줄로 옮기면 화염참이 3 피해라 한 번에 떨어뜨려요' },
   },
   {
     id: 'border_4',

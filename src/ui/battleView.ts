@@ -1719,7 +1719,13 @@ export class BattleController {
             this.playerSkillUses++;
           }
           const m = MASTERS[ev.masterId];
-          const skill = ev.side === 1 && this.guardian ? '영혼 촛불' : m.skillName;
+          // A rival's move is named after the rival, so it never borrows my hero's (or a locked hero's) skill name
+          const rivalMove: Record<string, string> = { kain: '일격', sera: '가호', nox: '부름' };
+          const skill = ev.side === 1 && this.guardian
+            ? '영혼 촛불'
+            : ev.side === 1
+              ? `${this.state.p[1].name.split(' ').pop()}의 ${rivalMove[ev.masterId] ?? '기술'}`
+              : m.skillName;
           this.message = `${skill} 발동!`;
           this.pushLog(`${ev.side === 0 ? '아군' : '적'} 주인공 기술 ${skill}`);
           this.showCutin(skill, 'sac', 650);
@@ -1793,7 +1799,7 @@ export class BattleController {
             this.triggerShake('heavy');
             this.showTacticalCallout(ev.side, ev.slot, '격파!', 'weak');
           }
-          this.pushLog(`${def.name} 파괴`);
+          this.pushLog(`${ev.side === 0 ? '아군' : '적'} ${def.name} 파괴`);
           break;
         }
 
@@ -1835,9 +1841,11 @@ export class BattleController {
           if (ev.side === 0) this.playerUltUsed = true;
           sfx.play('summonUR');
           this.triggerShake('heavy');
-          this.message = `${m.ultName}!`;
-          this.pushLog(`${ev.side === 0 ? '아군' : '적'} 결전 기술 ${m.ultName}`);
-          this.showCutin(m.ultName, 'sac', 1100);
+          const rivalUlt: Record<string, string> = { kain: '결전의 일격', sera: '결전의 가호', nox: '결전의 부름' };
+          const ult = ev.side === 1 ? `${this.state.p[1].name.split(' ').pop()}의 ${rivalUlt[ev.masterId] ?? '결전 기술'}` : m.ultName;
+          this.message = `${ult}!`;
+          this.pushLog(`${ev.side === 0 ? '아군' : '적'} 결전 기술 ${ult}`);
+          this.showCutin(ult, 'sac', 1100);
           await this.delay(this.fastMode ? 260 : 520);
           break;
         }
@@ -2641,7 +2649,7 @@ export class BattleController {
     const byTurnJudge = this.state.p[0].hp > 0 && this.state.p[1].hp > 0;
     // A loss is only "close" when the rival was nearly down
     const foeLeft = this.state.p[1].hp / Math.max(1, this.state.p[1].maxHp);
-    const title = draw ? '비겼어요' : won ? '승리' : foeLeft <= 0.25 ? '아쉽게 졌어요' : foeLeft <= 0.6 ? '졌어요' : '이번엔 졌어요';
+    const title = draw ? '비겼어요' : won ? '이겼어요' : foeLeft <= 0.25 ? '아쉽게 졌어요' : foeLeft <= 0.6 ? '졌어요' : '이번엔 졌어요';
     const left = this.state.p.map(x => Math.round((x.hp / x.maxHp) * 100));
     const sub = byTurnJudge
       ? `시간이 다 되어 남은 체력으로 정했어요 (${left[0]}% 대 ${left[1]}%)`
@@ -2764,7 +2772,8 @@ export class BattleController {
         const c = getCard(P0.hand[idx]);
         return c.type === 'creature' && (c.tier ?? 1) === 1 && this.isCardPlayableNow(idx);
       });
-      const hint = !hasBoardUnit && hasPlayableLv1
+      // The summon hint is for the opening rounds; later an empty board is a choice, not a lesson still to learn
+      const hint = !hasBoardUnit && hasPlayableLv1 && getRoundNo(this.state.turnNo) <= 2
         ? '아래 생물 카드를 누르고 앞줄 초록 칸에 소환하세요'
         : canAnyUnitAtk
           ? '빛나는 내 생물을 적에게 끌어다 놓으면 공격해요'
@@ -2800,7 +2809,7 @@ export class BattleController {
         ${renderFaceHtml(m0.motif, m0.el)}
         <div>
           <p class="bt-name">${P0.name}</p>
-          <p class="hud-bar"><b>${p0Hp}</b>${(view.heavy || view.danger) && this.state.cur === 0 && this.state.winner === null ? `<small class="bt-threat" title="상대 생물이 지금 자리에서 내 주인공을 때리면 받을 수 있는 피해">최대 -${view.threat}</small>` : ''}</p>
+          <p class="hud-bar"><b>${p0Hp}</b>${(view.heavy || view.danger) && this.state.cur === 0 && this.state.winner === null ? `<small class="bt-threat" title="상대 생물이 지금 자리에서 내 주인공을 때리면 받을 수 있는 피해">위험 ${view.threat}</small>` : ''}</p>
           <i class="bt-hp" style="--v:${p0HpPct}%"></i>
           ${P0.ultUsed ? '' : `<i class="bt-ultbar ${ultimateProgress(P0) >= 1 ? 'is-full' : ''}" style="--v:${Math.round(ultimateProgress(P0) * 100)}%" title="결전 기술 ${MASTERS[P0.masterId].ultName}: 맞거나 상대 주인공을 때리면 차올라요"></i>`}
           <p class="bt-more"><span title="남은 덱">${pxIcon('card', 12)} ${P0.deck.length}</span>${P0.traps.map(t => `<button data-inspect-card="${t.cardId}" title="${getCard(t.cardId).name}">${pxIcon('lock', 12)} 함정</button>`).join('')}</p>

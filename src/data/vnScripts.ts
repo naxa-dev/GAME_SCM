@@ -75,7 +75,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'center',
         speakerName: '세라',
         speakerTitle: '성광의 사제',
-        text: '다섯 성역의 수호자를 정화해야 봉인을 다시 세울 수 있어요. 그런데… 사슴왕의 밀랍이 제 성광 카드를 굳혀 버렸어요. 당분간은 곁에서 길만 밝혀 드릴게요.',
+        text: '다섯 성역의 수호자를 정화해야 봉인을 다시 세울 수 있어요. 그런데… 사슴왕의 밀랍이 제 성광 기도를 굳혀 버렸어요. 겨우 건진 빛의 카드 몇 장은 카인 님께 맡길게요.',
       },
       {
         bg: 'neutral',
@@ -107,7 +107,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '수련 검객 루크',
         speakerTitle: '국경 자경단',
-        text: '카드 로드로 떠나실 소환사분들이군요! 발렌 대장님이 먼저 앞줄을 지키는 실력부터 보라고 하셨어요!',
+        text: '카드 로드로 떠나시는 소환사님이시군요! 발렌 대장님이 먼저 앞줄을 지키는 실력부터 보라고 하셨어요!',
       },
       {
         bg: 'drill',

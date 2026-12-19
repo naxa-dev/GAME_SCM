@@ -3087,3 +3087,11 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .bk-tabs { grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0 10px; }
   .screen.codex-screen { grid-template-columns: 200px minmax(0, 1fr); }
 }
+/* Round 7: long card names on the small attendance cards fold onto two lines instead of being cut */
+.ms-screen.is-attendance .tcg-name { white-space: normal; text-overflow: clip; line-height: 1.05; letter-spacing: -.04em; word-break: keep-all; }
+/* Round 7: on short landscape screens the gate notes use the whole right column, so rewards and odds show without hunting */
+@media (orientation: landscape) and (max-height: 599px) {
+  .brief-room .hp-copy { align-self: start; }
+  .brief-room .cr-notes { max-height: calc(100vh - 205px); }
+  .brief-room .hp-copy .cr-desc { display: none; }
+}

@@ -684,12 +684,12 @@ export function executeGemSummon(
     }
     const today = todayDateKey();
     if (save.dailyAds?.date && today < save.dailyAds.date) {
-      return { ok: false, reason: '시스템 시간이 과거로 변경되어 광고 소환을 이용할 수 없습니다.' };
+      return { ok: false, reason: '기기 시간이 과거로 바뀌어서 지금은 받을 수 없어요.' };
     }
     if (getRemainingDailyAdCount(save, 'freePull') <= 0) {
       return {
         ok: false,
-        reason: `오늘 ${DAILY_AD_LIMITS.freePull.label} 한도(${DAILY_AD_LIMITS.freePull.maxPerDay}회)를 모두 사용했습니다.`,
+        reason: `오늘 ${DAILY_AD_LIMITS.freePull.label} ${DAILY_AD_LIMITS.freePull.maxPerDay}번을 모두 받았어요.`,
       };
     }
   }
@@ -1290,7 +1290,7 @@ export function claimAttendanceToday(
   opts?: { chosenBossBaseId?: string }
 ): { ok: boolean; reward?: AttendanceDayDef; reason?: string } {
   if (!canClaimAttendanceToday(save)) {
-    return { ok: false, reason: '오늘 출석 보상을 이미 수령했습니다.' };
+    return { ok: false, reason: '오늘 출석 보상은 이미 받았어요.' };
   }
   const att = save.attendance ?? { daysClaimed: 0, lastClaimDate: '' };
   const slotIdx = att.daysClaimed % ATTENDANCE_DAYS.length;
@@ -1321,7 +1321,7 @@ export function claimMissionReward(save: SaveData, missionId: string): { ok: boo
   if (!def) return { ok: false, reason: '존재하지 않는 미션입니다.' };
   syncMissionPeriods(save);
   if (save.missions!.claimed.includes(missionId)) return { ok: false, reason: '이미 수령한 미션 보상입니다.' };
-  if (def.progressOf(save) < def.target) return { ok: false, reason: '아직 달성 조건을 충족하지 못했습니다.' };
+  if (def.progressOf(save) < def.target) return { ok: false, reason: '아직 조건을 채우지 못했어요.' };
 
   save.missions!.claimed.push(missionId);
   save.gems = (save.gems ?? 0) + def.rewardGems;
@@ -1371,12 +1371,12 @@ export function claimRewardedAd(
 } {
   const today = todayDateKey();
   if (save.dailyAds?.date && today < save.dailyAds.date) {
-    return { ok: false, reason: '시스템 시간이 과거로 변경되어 광고 보상을 이용할 수 없습니다.' };
+    return { ok: false, reason: '기기 시간이 과거로 바뀌어서 지금은 받을 수 없어요.' };
   }
   const ads = ensureFreshDailyAds(save);
   const max = DAILY_AD_LIMITS[placement].maxPerDay;
   if ((ads[placement] ?? 0) >= max) {
-    return { ok: false, reason: `오늘 ${DAILY_AD_LIMITS[placement].label} 한도(${max}회)를 모두 사용했습니다.`, remaining: 0 };
+    return { ok: false, reason: `오늘 ${DAILY_AD_LIMITS[placement].label} ${max}번을 모두 받았어요.`, remaining: 0 };
   }
 
   if (placement === 'freePull') {

@@ -555,6 +555,8 @@ export class AppShell {
     this.pendingSwapCardId = null;
     this.codexPage = 0;
     this.render();
+    // A prologue cut short (the app closed mid-scene) plays again the first time the road is opened
+    if (next === 'stages' && !this.save.clearedStages.length && !isOnboardingFullyUnlocked(this.save) && !hasSeenVn(this.save, 'prologue')) this.playVnScript('prologue');
   }
 
   /** Launches a World Map Story Stage (playing pre-battle VN on first visit, then Battle, then post-battle VN on first clear). */
