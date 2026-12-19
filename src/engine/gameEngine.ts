@@ -191,6 +191,30 @@ export function newGame(opts: {
     P.deck.push(swappedOut);
   }
 
+  // ...and a second small creature for the next turn, so the first two turns are a real exchange, not a wait
+  for (let i = 0; i < 2; i++) {
+    if (opts.players[i].noShuffle) continue;
+    const P = st.p[i];
+    const limit = 2 + P.manaBonus + (i === st.first ? 0 : st.secondFirstMana);
+    const isSmall = (id: string) => {
+      const c = getCard(id);
+      return c.type === 'creature' && (c.tier ?? 1) === 1 && c.cost <= limit;
+    };
+    if (P.hand.filter(isSmall).length >= 2) continue;
+    const deckIdx = P.deck.findIndex(isSmall);
+    if (deckIdx < 0) continue;
+    // Give back the costliest card that is not one of the small creatures
+    let worstIdx = -1;
+    P.hand.forEach((id, idx) => {
+      if (isSmall(id)) return;
+      if (worstIdx < 0 || getCard(id).cost > getCard(P.hand[worstIdx]).cost) worstIdx = idx;
+    });
+    if (worstIdx < 0) continue;
+    const swappedOut = P.hand[worstIdx];
+    P.hand[worstIdx] = P.deck.splice(deckIdx, 1)[0];
+    P.deck.push(swappedOut);
+  }
+
   const events: GameEvent[] = [];
   startTurn(st, events);
   return { state: st, events };

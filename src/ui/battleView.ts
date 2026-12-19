@@ -42,7 +42,7 @@ import type {
 } from '../types';
 import { playBossAttack, playFactionHit, type BossKind } from './bossFx';
 import { cardShortKind, cardTypeLabel, gradeClass, renderCardDetailModalHtml, renderCardFace } from './cardHtml';
-import { josa } from './josa';
+import { josa, josaRo } from './josa';
 import { playFx, preloadFx } from './fxSprites';
 import { StagGuardian } from './stagGuardian';
 import { applyTwist, changeOpeningHand } from '../engine/setup';
@@ -96,6 +96,8 @@ export interface BattleConfig {
   guardian?: StageDef['guardian'];
   enemySprite?: string;
   hasNextStage?: boolean;
+  /** Text on the gold button after a win, when it is not the next gate */
+  nextLabel?: string;
   onFinish: (result: BattleResultPayload) => BattleResultSummary;
   onPickRewardCard?: (cardId: string) => void;
   onNextStage?: () => void;
@@ -775,8 +777,8 @@ export class BattleController {
   }
 
   /** What the two sides could do to each other's master right now, read from the board only. */
-  private outlook(): { danger: boolean; chance: boolean } {
-    const none = { danger: false, chance: false };
+  private outlook(): { danger: boolean; chance: boolean; threat: number; heavy: boolean } {
+    const none = { danger: false, chance: false, threat: 0, heavy: false };
     if (this.state.winner !== null) return none;
     const [me, foe] = this.state.p;
     // Only attackers that can get past my creatures count
@@ -785,7 +787,9 @@ export class BattleController {
       if (!u || u.frozen || u.stunned) return sum;
       const free = i < 3 || hasSkill(u, 'ranged') || hasSkill(u, 'flying');
       return free && hits(i) ? sum + getEffectiveAtk(this.state, 1, i) * (hasSkill(u, 'double') ? 2 : 1) : sum;
-    }, hits(foe.masterSlot) ? foe.masterAtk : 0);
+    }, hits(foe.masterSlot) ? foe.masterAtk : 0)
+      // A boss blow already marked on my master's square lands on top of the attacks
+      + (this.state.bossIntent?.slots.includes(me.masterSlot) ? this.state.bossIntent.dmg ?? 0 : 0);
     let blow = 0;
     if (this.state.cur === 0 && !this.busy) {
       for (let i = 0; i < 6; i++) {
@@ -794,7 +798,10 @@ export class BattleController {
         if (!hit.shield) blow += hit.dmg;
       }
     }
-    return { danger: me.hp > 0 && threat >= me.hp, chance: blow >= foe.hp && foe.hp > 0 };
+    const danger = me.hp > 0 && threat >= me.hp;
+    // A big swing short of a loss: a third of what is left, and never less than 6
+    const heavy = !danger && me.hp > 0 && threat >= Math.max(6, Math.ceil(me.hp / 3));
+    return { danger, chance: blow >= foe.hp && foe.hp > 0, threat, heavy };
   }
 
   private setHeart(on: boolean) {
@@ -831,8 +838,12 @@ export class BattleController {
     pop.className = `float-pop ${cls}`;
     pop.textContent = text;
     pop.style.left = `${at.x}%`;
-    pop.style.top = `calc(${at.y}% - ${38 + stack * 15} * var(--u))`;
-    if (amount) pop.style.fontSize = `${Math.round(Math.min(44 + amount * (cls === 'super' ? 7 : 5), 92) * Math.max(0.9, Math.min(1.5, this.px / 2.1)))}px`;
+    const fontPx = amount
+      ? Math.round(Math.min(44 + amount * (cls === 'super' ? 7 : 5), 92) * Math.max(0.9, Math.min(1.5, this.px / 2.1)))
+      : cls === 'info' ? 17 : 34;
+    // Each number already on this unit pushes the next one up by its own height, so they stand in a column
+    pop.style.top = `calc(${at.y}% - 38 * var(--u) - ${Math.min(stack, 3) * Math.round(fontPx * 0.9)}px)`;
+    if (amount) pop.style.fontSize = `${fontPx}px`;
     this.floatLayer.appendChild(pop);
     setTimeout(() => {
       pop.remove();
@@ -2593,7 +2604,7 @@ export class BattleController {
     if (left <= 6) tips.push(`상대 체력이 ${left} 남았어요. 조금만 더 하면 이겨요!`);
     if (this.cfg.isBossStage) tips.push('빨간 칸은 다음 차례에 공격이 떨어지는 곳이에요. 주인공과 생물을 미리 옮겨 보세요');
     if (!this.playerHighTierSummoned) tips.push('바칠 생물이 없으면 소울을 더 내고 큰 생물을 빈 칸에 부를 수 있어요');
-    if (!this.state.p[0].ultUsed) tips.push(`주황 막대가 차면 결전 기술 '${m.ultName}'로 뒤집을 수 있어요`);
+    if (!this.state.p[0].ultUsed) tips.push(`주황 막대가 차면 결전 기술 ${josaRo(`'${m.ultName}'`)} 뒤집을 수 있어요`);
     if (!this.playerMasterSkillUsed) tips.push(`소울이 남으면 주인공 기술 '${m.skillName}'도 써 보세요`);
     if (this.playerAllyDeaths >= 5) tips.push('내 생물이 많이 쓰러졌어요. 튼튼한 생물을 앞줄에 세워 보세요');
     tips.push('상성이 좋은 상대를 노리면 1.5배로 때려요. 카드 오른쪽 위 속성을 보세요');
@@ -2688,7 +2699,7 @@ export class BattleController {
         <div class="hp-dock">
           ${loot}
           <div class="hm-go">
-            ${canNext ? '<button class="hp-go" data-act="nextStage">다음 관문</button>' : onward ? `<button class="hp-go" data-act="exit">${onward}</button>` : `<button class="hp-go" data-act="rematch">다시 싸우기${rs?.courage ? ` <span>체력 +${rs.courage}</span>` : ''}</button>`}
+            ${canNext ? `<button class="hp-go" data-act="nextStage">${this.cfg.nextLabel ?? '다음 관문'}</button>` : onward ? `<button class="hp-go" data-act="exit">${onward}</button>` : `<button class="hp-go" data-act="rematch">다시 싸우기${rs?.courage ? ` <span>체력 +${rs.courage}</span>` : ''}</button>`}
             ${canNext || onward ? '<button class="hm-duel" data-act="rematch">다시 싸우기</button>' : ''}
             ${onward ? '' : '<button class="hm-duel" data-act="exit">나가기</button>'}
           </div>
@@ -2778,7 +2789,7 @@ export class BattleController {
         ${renderFaceHtml(m0.motif, m0.el)}
         <div>
           <p class="bt-name">${P0.name}</p>
-          <p class="hud-bar"><b>${p0Hp}</b></p>
+          <p class="hud-bar"><b>${p0Hp}</b>${(view.heavy || view.danger) && this.state.cur === 0 && this.state.winner === null ? `<small class="bt-threat" title="상대 생물이 지금 자리에서 내 주인공을 때리면 받을 수 있는 피해">최대 -${view.threat}</small>` : ''}</p>
           <i class="bt-hp" style="--v:${p0HpPct}%"></i>
           ${P0.ultUsed ? '' : `<i class="bt-ultbar ${ultimateProgress(P0) >= 1 ? 'is-full' : ''}" style="--v:${Math.round(ultimateProgress(P0) * 100)}%" title="결전 기술 ${MASTERS[P0.masterId].ultName}: 맞거나 상대 주인공을 때리면 차올라요"></i>`}
           <p class="bt-more"><span title="남은 덱">${pxIcon('card', 12)} ${P0.deck.length}</span>${P0.traps.map(t => `<button data-inspect-card="${t.cardId}" title="${getCard(t.cardId).name}">${pxIcon('lock', 12)} 함정</button>`).join('')}</p>
@@ -2797,7 +2808,7 @@ export class BattleController {
       </div>
       <div class="bt-mid">
         <p class="scm-yellow-msg ${this.sel.kind === 'none' && tutoBannerHtml ? 'is-guide' : ''}" role="status">${this.sel.kind === 'none' && tutoBannerHtml ? tutoBannerHtml : this.sel.kind === 'none' && canEnd ? this.idleHint() : this.message}</p>
-        ${this.state.bossIntent && this.state.winner === null && this.sel.kind === 'none' ? `<p class="bt-alert is-warn">${BOSS_MOVE_TEXT[this.state.bossIntent.kind].name}: ${this.state.bossIntent.text}</p>` : view.chance && this.sel.kind === 'none' ? '<p class="bt-alert is-chance">지금 이길 수 있어요!</p>' : view.danger && this.state.cur === 0 && this.sel.kind === 'none' ? '<p class="bt-alert">위험! 다음 공격에 질 수 있어요</p>' : ''}
+        ${this.state.bossIntent && this.state.winner === null && this.sel.kind === 'none' ? `<p class="bt-alert is-warn">${BOSS_MOVE_TEXT[this.state.bossIntent.kind].name}: ${this.state.bossIntent.text}</p>` : view.chance && this.sel.kind === 'none' ? '<p class="bt-alert is-chance">지금 이길 수 있어요!</p>' : view.danger && this.state.cur === 0 && this.sel.kind === 'none' ? '<p class="bt-alert">위험! 다음 공격에 질 수 있어요</p>' : view.heavy && this.state.cur === 0 && this.sel.kind === 'none' && !this.busy ? `<p class="bt-alert is-heavy">조심! 상대 차례에 최대 ${view.threat} 피해를 받을 수 있어요</p>` : ''}
         ${landCard || tribePillsHtml ? `<p class="bt-state">${landCard ? `<button data-inspect-card="${landCard.id}">${pxElementIcon(landCard.el, 13)} ${landCard.name}</button>` : ''}${tribePillsHtml}</p>` : ''}
       </div>
 

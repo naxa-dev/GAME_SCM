@@ -1,4 +1,4 @@
-import { COLLECTIBLE_CARDS, getCard } from './cards';
+import { COLLECTIBLE_CARDS, getCard, MASTERS } from './cards';
 
 const cardCost = (id: string) => getCard(id).cost;
 import { AGAIN } from './midScenes';
@@ -351,7 +351,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     masterId: 'sera',
     el: 'forest',
     hp: 26,
-    difficulty: 'easy',
+    difficulty: 'normal',
     manaBonus: 0,
     quote: '활은 앞줄을 넘어와요. 차례마다 한 번, 자리를 공짜로 옮겨 보세요!',
     archetype: '원거리 견제 · 위치 기동',
@@ -381,6 +381,8 @@ const BORDER_STAGES: WorldStageDef[] = [
     firstClearGold: 160,
     deck: BASE_ELEMENT_DECKS.light.map(id => (id === 'l_seraph' ? 'l_paladin' : id)),
     star3Rule: { kind: 'useMasterSkill', label: '주인공 기술 쓰고 이기기' },
+    // The first real scare: a flyer is already up and hits the hero over the front row until it is dealt with
+    twist: { kind: 'guard', cardId: 'l_griffin', text: '성광 그리핀이 먼저 날아올라 있어요. 주인공 기술로 떨어뜨려 보세요' },
   },
   {
     id: 'border_4',
@@ -1068,8 +1070,11 @@ export function rollStageRewardChoices(
 ): { choices: string[]; pityTriggered: boolean } {
   const reg = getWorldRegion(stage.regionId);
   const odds = getStageBandOdds(stage);
+  // A land with no element of its own leans to the hero's element, so early picks fit the deck being built
+  const heroEl = MASTERS[save.decks?.[save.activeDeckIdx ?? 0]?.masterId ?? 'kain']?.el;
+  const openLand = reg.el === 'neutral' || reg.id === 'reg_constellation';
   const regionalPool = COLLECTIBLE_CARDS.filter(c =>
-    reg.el === 'neutral' || reg.id === 'reg_constellation' ? c.rarity !== 'UR' : c.el === reg.el && c.rarity !== 'UR'
+    openLand ? c.rarity !== 'UR' && (!heroEl || c.el === heroEl || c.el === 'neutral') : c.el === reg.el && c.rarity !== 'UR'
   );
   const offPool = COLLECTIBLE_CARDS.filter(c => c.el !== reg.el && c.rarity !== 'UR');
 

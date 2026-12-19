@@ -75,7 +75,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'center',
         speakerName: '세라',
         speakerTitle: '성광의 사제',
-        text: '백은 대성당의 종소리마저 불길하게 흔들리고 있어요. 다섯 성역의 수호자들을 정화해야만 봉인을 다시 세울 수 있습니다.',
+        text: '다섯 성역의 수호자를 정화해야 봉인을 다시 세울 수 있어요. 그런데… 사슴왕의 밀랍이 제 성광 카드를 굳혀 버렸어요. 당분간은 곁에서 길만 밝혀 드릴게요.',
       },
       {
         bg: 'neutral',
@@ -87,7 +87,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '녹스',
         speakerTitle: '심연의 소환사',
-        text: '검과 성광, 그리고 심연의 소울 카드라… 기묘한 동행이지만 나쁘지 않군. 자, 카드 로드의 첫 관문을 열어 보자고.',
+        text: '내 심연의 카드도 잠들어 버렸군. 카인, 당분간 싸움은 네 검이 맡아라. 수호자를 하나씩 풀어 줄 때마다 우리 카드도 깨어날 테니.',
       },
     ],
   },
@@ -99,7 +99,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
     chapterLabel: '국경 마을 1관문',
     lines: [
       {
-        bg: 'neutral',
+        bg: 'drill',
         actors: [
           { pos: 'left', sprite: 'kain', name: '카인', emotion: 'normal' },
           { pos: 'right', sprite: 'mercenary', name: '루크', emotion: 'smile', flip: true },
@@ -110,7 +110,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         text: '카드 로드로 떠나실 소환사분들이군요! 발렌 대장님이 먼저 앞줄을 지키는 실력부터 보라고 하셨어요!',
       },
       {
-        bg: 'neutral',
+        bg: 'drill',
         actors: [
           { pos: 'left', sprite: 'kain', name: '카인', emotion: 'smile' },
           { pos: 'right', sprite: 'mercenary', name: '루크', emotion: 'normal', flip: true },

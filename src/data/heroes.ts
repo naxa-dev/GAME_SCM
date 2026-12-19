@@ -20,3 +20,17 @@ export function openHeroes(save: Pick<SaveData, 'heroesUnlocked'>): HeroId[] {
 
 /** What a locked hero's face says */
 export const HERO_SOON = '곧 만나요';
+
+/** What a locked hero will play like, shown when the player taps the face */
+export const HERO_PREVIEW: Record<HeroId, string> = {
+  kain: '앞에 서서 직접 베는 주인공',
+  sera: '생물을 지키고 회복하며 오래 버티는 주인공',
+  nox: '영혼을 불러 바치고 큰 생물을 빨리 꺼내는 주인공',
+};
+
+/** Which update a locked hero arrives in, counted from the heroes still locked */
+export function heroArrival(id: HeroId): string {
+  const waiting = ALL_HEROES.filter(h => !RELEASED_HEROES.includes(h));
+  const n = waiting.indexOf(id);
+  return n <= 0 ? '다음 업데이트' : '그다음 업데이트';
+}

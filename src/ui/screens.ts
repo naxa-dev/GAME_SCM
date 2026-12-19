@@ -1,5 +1,5 @@
 import { pxElementIcon, pxIcon } from '../art/pixelIcons';
-import { josa } from './josa';
+import { josa, josaRo } from './josa';
 import { gearPicture, GRADE_RGB, heroPicture, setHeroLooks } from '../art/heroLook';
 import { bossScene, renderCharacterSpriteHtml, renderFaceHtml } from '../art/svgArt';
 import { SPRITE_HEIGHT } from '../art/spriteSizes';
@@ -47,7 +47,7 @@ import {
   weaponGradeOf,
   weaponGradeStep,
 } from '../data/equipment';
-import { HERO_SOON, isHeroOpen, openHeroes } from '../data/heroes';
+import { HERO_PREVIEW, HERO_SOON, heroArrival, isHeroOpen, openHeroes } from '../data/heroes';
 import { PACK_ODDS, baseId, Grade, GRADE_NAMES, gradeGains, gradeOf, GRADES, withGrade } from '../data/grades';
 import {
   MAX_COPIES,
@@ -679,6 +679,7 @@ export class AppShell {
     tutorialGuideStage?: 1 | 2;
     onWorldPostClearCheck?: (firstClearWon: boolean) => void;
     customNextStage?: () => void;
+    nextLabel?: string;
     customExit?: () => void;
     /** Today's Candle: a set hero and rule, its own reward */
     daily?: DailyCandle;
@@ -724,6 +725,7 @@ export class AppShell {
       guardian: opts.guardian ?? opts.stage?.guardian,
       enemySprite: opts.enemySprite ?? opts.stage?.sprite,
       hasNextStage: hasNext,
+      nextLabel: opts.nextLabel,
       onPickRewardCard: cardId => {
         delete this.save.pendingLoot;
         grantCardsToSave(this.save, [cardId]);
@@ -1328,6 +1330,12 @@ export class AppShell {
   }
 
   /** A hero not out yet: dimmed face with a lock, its name, and when it comes. Tapping it only says so. */
+  /** One line on a hero still to come: what they play like and when they arrive */
+  private lockedHeroLine(id: MasterDef['id']): string {
+    const name = MASTERS[id].name.split(' ').pop() ?? '';
+    return `${name}: ${HERO_PREVIEW[id]}. ${heroArrival(id)}에서 함께 싸워요`;
+  }
+
   private lockedHeroFace(id: MasterDef['id'], extraCls = ''): string {
     const hm = MASTERS[id];
     const name = hm.name.split(' ').pop() ?? hm.name;
@@ -1391,7 +1399,7 @@ export class AppShell {
               .join('')}
           </div>
           <button class="hp-go" data-act="confirmStarterMaster">${josa(name, '과', '와')} 시작하기</button>
-          <p class="hp-note">${this.lockedTap ? `${josa(MASTERS[this.lockedTap].name.split(' ').pop() ?? '', '은', '는')} 다음 업데이트에서 만나요` : openHeroes(this.save).length < 3 ? '다른 주인공은 업데이트로 하나씩 찾아와요' : '주인공은 나중에 언제든 바꿀 수 있어요'}</p>
+          <p class="hp-note">${this.lockedTap ? this.lockedHeroLine(this.lockedTap) : openHeroes(this.save).length < 3 ? '다른 주인공은 업데이트로 하나씩 찾아와요' : '주인공은 나중에 언제든 바꿀 수 있어요'}</p>
         </div>
       </div>
     `;
@@ -1837,10 +1845,10 @@ export class AppShell {
         <div class="hp-copy">
           <p class="dc-kicker">오늘의 촛불 · ${dc.ruleName}</p>
           <h2 class="cr-name">${rival}</h2>
-          <p class="cr-desc">오늘은 ${josa(name, '이', '가')} 나서요. ${dc.twist.text}. 덱은 그대로예요.</p>
+          <p class="cr-desc">${openHeroes(this.save).length > 1 ? `오늘은 ${josa(name, '이', '가')} 나서요. ` : ''}${dc.twist.text}. 덱은 그대로예요.</p>
           <p class="dc-pips" aria-label="연속 ${streak}일">${pips}</p>
           <p class="cr-desc dc-gift">${won ? `내일도 이기면 ${streak + 1}일 연속, ${nextStreakGift(streak + 1)}` : `이기면 보석 ${dailyGems(streak + 1)}개와 ${DAILY_REWARD.gold}골드${(streak + 1) % 7 === 0 || (streak + 1) % 3 === 0 ? `, 그리고 ${nextStreakGift(streak + 1)}` : `. ${nextStreakGift(streak + 1)}`}`}</p>
-          <p class="cr-desc dc-next">내일: ${tmr.ruleName} · ${tmrHero}, 상대 ${tmr.stage.name}</p>
+          <p class="cr-desc dc-next">내일: ${tmr.ruleName}${openHeroes(this.save).length > 1 ? ` · ${tmrHero}` : ''}, 상대 ${tmr.stage.name}</p>
         </div>
         <div class="hp-dock"><button class="hp-go" data-act="startDaily" ${won ? 'disabled' : ''}>${won ? '오늘은 촛불을 밝혔어요' : '도전하기'}</button></div>
       </div>`;
@@ -1858,7 +1866,12 @@ export class AppShell {
       enemySprite: tf.stage.sprite,
       look: { el: tf.stage.el, quote: tf.stage.quote },
       tower: tf,
-      customNextStage: () => this.startTowerFloor(),
+      // The next floor opens on its own briefing, so its rule is read before the fight
+      customNextStage: () => {
+        this.towerOpen = true;
+        this.navigate('home');
+      },
+      nextLabel: '다음 층',
       customExit: () => {
         this.towerOpen = true;
         this.navigate('home');
@@ -1892,7 +1905,7 @@ export class AppShell {
         <div class="hp-copy">
           <p class="dc-kicker">시련의 탑 · ${tf.floor}층 · ${tf.isGuardian ? '수호자 층' : tf.ruleName}</p>
           <h2 class="cr-name">${tf.stage.name}</h2>
-          <p class="cr-desc">${desc} 층마다 조금씩 강해져요. ${hero.name.split(' ').pop()} Lv.${lv}로 올라요.</p>
+          <p class="cr-desc">${desc} 층마다 조금씩 강해져요. ${hero.name.split(' ').pop()} ${josaRo(`Lv.${lv}`)} 올라요.</p>
           <p class="cr-desc dc-gift">처음 오르면 ${gift}</p>
         </div>
         <div class="hp-dock"><button class="hp-go" data-act="startTower">${tf.floor}층 오르기</button></div>
@@ -3170,7 +3183,7 @@ export class AppShell {
         sfx.play('click');
         const id = btn.dataset.lockedHero as MasterDef['id'];
         this.lockedTap = id;
-        if (!this.shouldShowWelcomeOnboarding()) this.toastMsg = `${josa(MASTERS[id].name.split(' ').pop() ?? '', '은', '는')} 다음 업데이트에서 만나요`;
+        if (!this.shouldShowWelcomeOnboarding()) this.toastMsg = this.lockedHeroLine(id);
         this.render();
       };
     });

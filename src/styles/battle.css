@@ -1497,3 +1497,19 @@
 .mode-mobile-landscape .stag-king { left: calc(-118 * var(--u)); top: calc(52 * var(--u)); width: calc(168 * var(--u)); height: calc(97 * var(--u)); }
 /* Round 5: with seven or eight cards on a phone, names wrap onto two short lines instead of being cut */
 .mode-portrait .scm-hand:is([data-count='7'], [data-count='8']) .tcg-name { white-space: normal; text-overflow: clip; font-size: 8px; line-height: 1.05; letter-spacing: -.04em; word-break: keep-all; padding: 1px; }
+
+/* Round 6: on tablets a seven-card hand is too narrow for the big name strip, and the card face already shows the name */
+@media (max-width: 1240px) {
+  .mode-desktop .scm-hand:is([data-count='7'], [data-count='8']) .pk-tag b { display: none; }
+  .mode-desktop .scm-hand:is([data-count='7'], [data-count='8']) .pk-tag { top: calc(var(--peek) - 52px); }
+}
+
+/* Round 6: on short landscape phones the tools stand in a column, so they never sit under the first hand card */
+.mode-mobile-landscape .bt-sys { grid-template-columns: auto; justify-content: start; }
+.mode-mobile-landscape .bt-sys > span:last-child { flex-direction: column; align-items: flex-start; }
+.mode-mobile-landscape .bt-sys button { min-height: 30px; }
+
+/* Round 6: how hard the rival's next turn could hit my master, before it happens */
+.bt-threat { display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(150, 18, 14, .88); color: #fff; font-size: 12px; font-weight: 800; vertical-align: middle; letter-spacing: -.02em; }
+.bt-alert.is-heavy { background: rgba(120, 22, 16, .9); font-size: 14.5px; animation: none; }
+.mode-portrait .bt-alert.is-heavy { padding: 4px 10px; font-size: 13px; }
