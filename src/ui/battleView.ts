@@ -2584,14 +2584,24 @@ export class BattleController {
 
   /** One piece of advice drawn from how this fight was lost */
   private lossTip(): string {
+    // Every tip that fits this loss, then the first one not shown last time, so advice changes
     const left = this.state.p[1].hp;
-    if (left <= 6) return `상대 체력이 ${left} 남았어요. 조금만 더 하면 이겨요!`;
-    if (this.playerAllyDeaths >= 5) return '내 생물이 많이 쓰러졌어요. 튼튼한 생물을 앞줄에 세워 보세요';
-    if (!this.playerHighTierSummoned) return '작은 생물을 바치고 큰 생물을 불러 보세요';
-    if (!this.state.p[0].ultUsed) return `주황 막대가 차면 결전 기술 '${MASTERS[this.state.p[0].masterId].ultName}'로 뒤집을 수 있어요`;
-    if (!this.playerMasterSkillUsed) return `소울이 남으면 주인공 기술 '${MASTERS[this.state.p[0].masterId].skillName}'도 써 보세요`;
-    return '덱 화면의 자동 완성으로 더 강한 카드를 넣어 보세요';
+    const m = MASTERS[this.state.p[0].masterId];
+    const tips: string[] = [];
+    if (left <= 6) tips.push(`상대 체력이 ${left} 남았어요. 조금만 더 하면 이겨요!`);
+    if (this.cfg.isBossStage) tips.push('빨간 칸은 다음 차례에 공격이 떨어지는 곳이에요. 주인공과 생물을 미리 옮겨 보세요');
+    if (!this.playerHighTierSummoned) tips.push('바칠 생물이 없으면 소울을 더 내고 큰 생물을 빈 칸에 부를 수 있어요');
+    if (!this.state.p[0].ultUsed) tips.push(`주황 막대가 차면 결전 기술 '${m.ultName}'로 뒤집을 수 있어요`);
+    if (!this.playerMasterSkillUsed) tips.push(`소울이 남으면 주인공 기술 '${m.skillName}'도 써 보세요`);
+    if (this.playerAllyDeaths >= 5) tips.push('내 생물이 많이 쓰러졌어요. 튼튼한 생물을 앞줄에 세워 보세요');
+    tips.push('상성이 좋은 상대를 노리면 1.5배로 때려요. 카드 오른쪽 위 속성을 보세요');
+    tips.push('덱 화면의 자동 완성으로 더 강한 카드를 넣어 보세요');
+    const last = localStorage.getItem('card_road_last_tip') ?? '';
+    const pick = tips.find(t => t !== last) ?? tips[0];
+    localStorage.setItem('card_road_last_tip', pick);
+    return pick;
   }
+
 
   /** What to aim for at this gate, in one line */
   private goalLine(): string {

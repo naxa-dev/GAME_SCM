@@ -55,8 +55,8 @@ export function towerFloor(floor: number): TowerFloor {
   const land = isGuardian ? LANDS[(f / 5 - 1) % LANDS.length] : LANDS[(f - 1) % LANDS.length];
   const gate = isGuardian ? 15 : RIVAL_GATES[Math.floor((f - 1) / LANDS.length) % RIVAL_GATES.length];
   const base = getWorldStage(`${land}_${gate}`)!;
-  // The rule shifts with each round of five lands, so a land and its rule only meet again 25 floors later
-  const rule = isGuardian ? FLOOR_RULES[0] : FLOOR_RULES[(f * 2 + Math.floor((f - 1) / LANDS.length)) % FLOOR_RULES.length];
+  // The first floors have no twist; after that the rule shifts with each round of five lands, so a land and its rule only meet again 25 floors later
+  const rule = isGuardian || f <= 4 ? FLOOR_RULES[0] : FLOOR_RULES[(f * 2 + Math.floor((f - 1) / LANDS.length)) % FLOOR_RULES.length];
   // Starts near the middle of a land and keeps climbing: health, card grades, then a sharper rival
   const stage: WorldStageDef = {
     ...base,
