@@ -1,6 +1,8 @@
-import { COLLECTIBLE_CARDS } from './cards';
+import { COLLECTIBLE_CARDS, getCard } from './cards';
+
+const cardCost = (id: string) => getCard(id).cost;
 import { AGAIN } from './midScenes';
-import { DeckKind, RIVAL_AT, gateDeck, GateTwist, gateTwist, KIND_TEXT, raiseDeck, tuneGate } from './gates';
+import { DeckKind, RIVAL_AT, gateDeck, GateTwist, gateTwist, KIND_TEXT, bandDeck, hardLifts, raiseDeck, tuneGate } from './gates';
 import { Grade, GRADES, withGrade } from './grades';
 import type {
   BattleTelemetry,
@@ -255,7 +257,9 @@ function build15StagesForElementRegion(cfg: {
     }
 
     const { hp, difficulty, manaBonus } = tune;
-    deck = raiseDeck(deck, tune.power);
+    // A hard rival's few hero-grade cards are paid for by the rest of its deck sitting a little lower
+    const lifts = difficulty === 'hard' ? hardLifts(no + tier * 3) : 0;
+    deck = bandDeck(raiseDeck(deck, Math.max(0, tune.power - lifts * 0.1)), difficulty, no + tier * 3, isBoss, cardCost);
     const rewardGold = ELEMENTAL_REWARD_GOLD[no - 1];
     const firstClearGold = ELEMENTAL_FIRST_GOLD[no - 1];
     const star3Rule = isBoss

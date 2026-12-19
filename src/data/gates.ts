@@ -1,5 +1,5 @@
 /** What makes one gate feel different from the next: the rival's deck, a small twist, and how far along the player is. */
-import { Grade, withGrade } from './grades';
+import { Grade, gradeOf, withGrade } from './grades';
 import type { ElementType } from '../types';
 
 export type DeckKind = 'rush' | 'wall' | 'trick';
@@ -42,6 +42,31 @@ export const RIVAL_AT = [0, 1, 2, 0, -1, 2, 0, 1, 2, -1, 1, 0, 2, 1, -1];
 /** Raises cards evenly through the deck: 0 = all common, 1 = all one grade up, 0.5 = every other card. */
 export function raiseDeck(deck: string[], power: number): string[] {
   return deck.map((id, i) => withGrade(id, Math.max(1, Math.min(5, 1 + Math.floor(power + ((i * 0.618034) % 1)))) as Grade));
+}
+
+/** Which grades each difficulty may field. Easy stays common/uncommon, normal tops out at rare. */
+export const GRADE_BAND: Record<'easy' | 'normal' | 'hard', [Grade, Grade]> = { easy: [1, 2], normal: [1, 3], hard: [1, 5] };
+
+/** How many of a hard rival's cards are lifted to hero grade: 1 at the first hard gate, up to 4. */
+export function hardLifts(step: number): number {
+  return step < 14 ? 0 : Math.min(4, 1 + Math.floor((step - 14) / 4));
+}
+
+/**
+ * Hard gates keep the deck's usual grades but lift its biggest cards (the ones the rival is built around)
+ * to hero grade, so the player meets 영웅 and, at the last guardians, 전설 cards. `cost` gives each card's price.
+ */
+export function bandDeck(deck: string[], difficulty: 'easy' | 'normal' | 'hard', step: number, boss: boolean, cost: (id: string) => number): string[] {
+  const [lo, hi] = GRADE_BAND[difficulty];
+  const out = deck.map(id => withGrade(id, Math.max(lo, Math.min(hi, gradeOf(id))) as Grade));
+  if (difficulty !== 'hard') return out;
+  const lifts = hardLifts(step);
+  const order = out.map((_id, i) => i).sort((a, b) => cost(out[b]) - cost(out[a]) || a - b);
+  order.slice(0, lifts).forEach((i, k) => {
+    const top = boss && step >= 24 && k === 0 ? 5 : 4;
+    out[i] = withGrade(out[i], Math.max(gradeOf(out[i]), top) as Grade);
+  });
+  return out;
 }
 
 /** Gates 1, 2, 5, 10 and 15 are plain fights; the others each bring one twist. */

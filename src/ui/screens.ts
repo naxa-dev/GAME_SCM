@@ -1264,6 +1264,10 @@ export class AppShell {
     const deck = getActiveDeck(this.save);
     const deckOk = validateDeck(deck.cards, this.save.collection).ok;
     const reg = getWorldRegion(st.regionId);
+    const foeGrades = st.deck.map(gradeOf);
+    const foeTop = Math.max(...foeGrades) as Grade;
+    const foeHigh = foeGrades.filter(g => g >= 4).length;
+    const foeCards = `${GRADE_NAMES[Math.min(...foeGrades) as Grade]}${foeTop > 1 ? `~${GRADE_NAMES[foeTop]}` : ''}${foeHigh ? `, 영웅 이상 ${foeHigh}장` : ''}`;
     const odds = getStageBandOdds(st)
       .map((pct, i) => (pct > 0 ? `${GRADE_NAMES[GRADES[i]]} ${pct}%` : ''))
       .filter(Boolean)
@@ -1304,6 +1308,7 @@ export class AppShell {
             <ul class="br-goals">${goals.map((text, i) => `<li class="${got[i] ? 'on' : ''}">${pxIcon('star', 13)} ${text}</li>`).join('')}</ul>
             ${gift}
             <p><b>보상</b> ${done ? Math.max(25, Math.round(st.rewardGold * 0.6)) : st.rewardGold + st.firstClearGold}골드, 카드 1장</p>
+            <p><b>상대 카드</b> ${foeCards}</p>
             <p><b>${ground.name}</b> ${ground.fullDesc}</p>
             <p><b>카드 등급</b> ${odds}${done ? '' : ', 처음엔 한 등급 높게'}. ${STAGE_REWARD_PITY_LIMIT}번 안에 희귀 이상이 꼭 나와요 (지금 ${this.save.stageRewardPity ?? 0}번)</p>
             ${st.nodeKind === 'boss' ? '<p><b>보스</b> 체력이 절반 아래로 떨어지면 화가 나서 지역마다 다른 힘을 쓰고 호위를 불러요</p>' : ''}
