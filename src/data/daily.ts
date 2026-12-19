@@ -3,6 +3,7 @@
  * The rival comes from a land the player has already reached, the hero is chosen for them,
  * and the day of the week sets the rule. Winning keeps a streak of days alive.
  */
+import { openHeroes } from './heroes';
 import { COLLECTIBLE_CARDS } from './cards';
 import type { GateTwist } from './gates';
 import { withGrade } from './grades';
@@ -28,7 +29,6 @@ const WEEK_RULES: { name: string; twist: GateTwist }[] = [
   { name: '번개 승부의 날', twist: { kind: 'quick', text: '짧은 승부! 둘 다 체력이 낮아요' } },
 ];
 
-const HEROES: MasterDef['id'][] = ['kain', 'sera', 'nox'];
 
 /** Small, stable hash so a date always gives the same fight */
 function hashDay(day: string): number {
@@ -56,7 +56,8 @@ export function dailyCandleFor(save: SaveData, day: string): DailyCandle {
     rule.twist.kind === 'trap' && stage.deck.length
       ? { ...rule.twist, cardId: stage.deck.find(id => id.includes('_trap')) ?? 'f_trap_mine' }
       : rule.twist;
-  return { day, hero: HEROES[(h >>> 8) % HEROES.length], stage, ruleName: rule.name, twist };
+  const heroes = openHeroes(save);
+  return { day, hero: heroes[(h >>> 8) % heroes.length], stage, ruleName: rule.name, twist };
 }
 
 export const DAILY_REWARD = { gems: 80, gold: 150 };

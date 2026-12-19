@@ -424,6 +424,8 @@ export interface SaveData {
   tutorialSeen: boolean;
   onboardingSkipped?: boolean;
   chosenStarterMaster?: MasterDef['id'];
+  /** Heroes opened beyond the released ones; missing on saves made before heroes were locked (all open) */
+  heroesUnlocked?: MasterDef['id'][];
   stageStars?: Record<string, [boolean, boolean, boolean]>;
   regionStarClaims?: string[];
   stageRewardPity?: number;

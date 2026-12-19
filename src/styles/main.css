@@ -3061,3 +3061,10 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 /* Round 4: tomorrow's candle, shown small under today's */
 .daily-room .dc-next { margin-top: 4px; font-size: 13px; opacity: .72; }
 .hm-today { margin: 4px 0 0; color: rgba(255, 255, 255, .82); font: 700 13.5px/1.35 var(--font-ui); text-shadow: 0 1px 3px rgba(0, 0, 0, .8); }
+
+/* A hero who comes in a later update: dimmed, with a lock and a small note under the name */
+.hp-face.is-locked { position: relative; cursor: default; color: #7d8398; }
+.hp-face.is-locked .face { opacity: .35; filter: grayscale(1) brightness(.7); }
+.hp-face.is-locked:hover .face { opacity: .45; }
+.hp-face .hp-lock { position: absolute; top: 22px; left: 50%; translate: -50% 0; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 8px; background: rgba(7, 8, 15, .78); color: #f6ce78; font-style: normal; pointer-events: none; }
+.hp-face span small { display: block; font-size: 10px; font-weight: 500; color: #f6ce78; opacity: .85; }

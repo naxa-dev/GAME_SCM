@@ -47,6 +47,7 @@ import {
   weaponGradeOf,
   weaponGradeStep,
 } from '../data/equipment';
+import { HERO_SOON, isHeroOpen, openHeroes } from '../data/heroes';
 import { PACK_ODDS, baseId, Grade, GRADE_NAMES, gradeGains, gradeOf, GRADES, withGrade } from '../data/grades';
 import {
   MAX_COPIES,
@@ -382,6 +383,8 @@ export class AppShell {
   /** Region and next gate last scrolled to, so the road only jumps when that changes */
   private pathShown = '';
   private pendingStarterMaster: MasterDef['id'] = 'kain';
+  /** The locked hero last tapped on the first-launch screen, to say when they come */
+  private lockedTap: MasterDef['id'] | null = null;
 
   private modalCardId: string | null = null;
   private mysteryModalCard: { id: string; codexNo: number } | null = null;
@@ -1324,6 +1327,13 @@ export class AppShell {
     `;
   }
 
+  /** A hero not out yet: dimmed face with a lock, its name, and when it comes. Tapping it only says so. */
+  private lockedHeroFace(id: MasterDef['id'], extraCls = ''): string {
+    const hm = MASTERS[id];
+    const name = hm.name.split(' ').pop() ?? hm.name;
+    return `<button class="hp-face is-locked el-${hm.el} ${extraCls}" data-locked-hero="${id}" aria-disabled="true" aria-label="${name}, ${HERO_SOON}">${renderFaceHtml(hm.motif, hm.el, undefined, true)}<i class="hp-lock">${pxIcon('lock', 14)}</i><span>${name}<small>${HERO_SOON}</small></span></button>`;
+  }
+
   /** First launch: full-screen hero select. The figure is the screen; controls sit on top of it. */
   private renderWelcomeOnboardingModal(): string {
     if (!this.shouldShowWelcomeOnboarding()) return '';
@@ -1375,12 +1385,13 @@ export class AppShell {
               .map(h => {
                 const hm = MASTERS[h.id];
                 const on = h.id === sel.id;
+                if (!isHeroOpen(this.save, h.id)) return this.lockedHeroFace(h.id);
                 return `<button class="hp-face el-${hm.el} ${on ? 'on' : ''}" data-pick-starter="${h.id}" role="tab" aria-selected="${on}">${renderFaceHtml(hm.motif, hm.el, undefined, true)}<span>${shortOf(hm.name)}</span></button>`;
               })
               .join('')}
           </div>
           <button class="hp-go" data-act="confirmStarterMaster">${josa(name, '과', '와')} 시작하기</button>
-          <p class="hp-note">주인공은 나중에 언제든 바꿀 수 있어요</p>
+          <p class="hp-note">${this.lockedTap ? `${josa(MASTERS[this.lockedTap].name.split(' ').pop() ?? '', '은', '는')} 다음 업데이트에서 만나요` : openHeroes(this.save).length < 3 ? '다른 주인공은 업데이트로 하나씩 찾아와요' : '주인공은 나중에 언제든 바꿀 수 있어요'}</p>
         </div>
       </div>
     `;
@@ -1532,6 +1543,7 @@ export class AppShell {
                     ${(Object.keys(MASTERS) as MasterDef['id'][])
                       .map(
                         id =>
+                          !isHeroOpen(this.save, id) ? this.lockedHeroFace(id) :
                           `<button class="hp-face el-${MASTERS[id].el} ${id === deck.masterId ? 'on' : ''}" data-pick-master="${id}" aria-pressed="${id === deck.masterId}">${renderFaceHtml(MASTERS[id].motif, MASTERS[id].el)}<span>${MASTERS[id].name.split(' ').pop()}</span></button>`
                       )
                       .join('')}
@@ -2584,7 +2596,7 @@ export class AppShell {
           ${figure}
           <div class="gr-heroes" role="group" aria-label="주인공 고르기">
             ${(Object.keys(MASTERS) as MasterDef['id'][])
-              .map(id => `<button class="hp-face el-${MASTERS[id].el} ${id === mid ? 'on' : ''}" data-eq-master="${id}" aria-label="${MASTERS[id].name}" aria-pressed="${id === mid}">${renderFaceHtml(MASTERS[id].motif, MASTERS[id].el)}</button>`)
+              .map(id => !isHeroOpen(this.save, id) ? this.lockedHeroFace(id) : `<button class="hp-face el-${MASTERS[id].el} ${id === mid ? 'on' : ''}" data-eq-master="${id}" aria-label="${MASTERS[id].name}" aria-pressed="${id === mid}">${renderFaceHtml(MASTERS[id].motif, MASTERS[id].el)}</button>`)
               .join('')}
           </div>
           <dl class="gr-stats">
@@ -3150,6 +3162,16 @@ export class AppShell {
         const vnId = btn.dataset.playVn!;
         sfx.play('click');
         this.playVnScript(vnId);
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-locked-hero]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        const id = btn.dataset.lockedHero as MasterDef['id'];
+        this.lockedTap = id;
+        if (!this.shouldShowWelcomeOnboarding()) this.toastMsg = `${josa(MASTERS[id].name.split(' ').pop() ?? '', '은', '는')} 다음 업데이트에서 만나요`;
+        this.render();
       };
     });
 

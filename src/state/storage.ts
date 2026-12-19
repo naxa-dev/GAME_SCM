@@ -1,3 +1,4 @@
+import { ALL_HEROES, RELEASED_HEROES } from '../data/heroes';
 import { CARD_MAP, COLLECTIBLE_CARDS, ELEMENTS, getCard } from '../data/cards';
 import {
   DEFAULT_EQUIP_RUNES,
@@ -70,9 +71,11 @@ export function createDefaultSave(): SaveData {
     lockedCards: [],
     decks: [
       { name: '적염 용기사단', masterId: 'kain', cards: STARTER_DECK.slice() },
-      { name: '성광 정령수호', masterId: 'sera', cards: STARTER_DECK_SPIRIT.slice() },
-      { name: '심연 언데드', masterId: 'nox', cards: STARTER_DECK_UNDEAD.slice() },
+      // Sera and Nox come in later updates; until then Kain leads these decks too
+      { name: '성광 정령수호', masterId: RELEASED_HEROES.includes('sera') ? 'sera' : 'kain', cards: STARTER_DECK_SPIRIT.slice() },
+      { name: '심연 언데드', masterId: RELEASED_HEROES.includes('nox') ? 'nox' : 'kain', cards: STARTER_DECK_UNDEAD.slice() },
     ],
+    heroesUnlocked: [],
     activeDeckIdx: 0,
     clearedStages: [],
     claimedMilestones: [],
@@ -238,6 +241,9 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     regionStarClaims: texts(parsed.regionStarClaims),
     stageRewardPity: typeof parsed.stageRewardPity === 'number' ? parsed.stageRewardPity : 0,
     seenVnScripts: texts(parsed.seenVnScripts),
+    heroesUnlocked: Array.isArray(parsed.heroesUnlocked)
+      ? parsed.heroesUnlocked.filter(id => ALL_HEROES.includes(id))
+      : undefined,
     titles: texts(parsed.titles),
     title: typeof parsed.title === 'string' ? parsed.title.replace(/[<>&"'`]/g, '').slice(0, 20) : undefined,
     dailyCandle:
