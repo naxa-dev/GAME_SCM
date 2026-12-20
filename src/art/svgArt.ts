@@ -25,9 +25,13 @@ const MOVING_BOSSES: Record<string, string[]> = {
   dragon: ['', '_2', '_3'], leviathan: [''], seraph: [''], demon: [''], treant: ['', '_3'],
 };
 
+/** Stage rivals with a full motion sheet (same order, cells of 160x96, feet at 78,88). Lancer and captain are also cards. */
+const MOVING_RIVALS = new Set(['leon', 'erin', 'chloe', 'gawain', 'morgan', 'draco', 'twins', 'captain', 'lancer']);
+
 /** Whether this creature has drawn frames for falling down */
 export function hasFall(motif: ArtMotif): boolean {
-  return (CHARACTER_FILES[motif] ?? '') in MOVING_BOSSES;
+  const file = CHARACTER_FILES[motif] ?? '';
+  return file in MOVING_BOSSES || MOVING_RIVALS.has(file);
 }
 
 export function preloadBossMoves() {
@@ -68,6 +72,8 @@ export function renderFieldUnitHtml(motif: ArtMotif, facingLeft: boolean, opts?:
   // A boss standing in as the rival master has a hero motif, so mark it here or its wide cells get squeezed
   if (MOVING_BOSSES[opts?.sprite ?? CHARACTER_FILES[motif] ?? ''])
     return `<div class="${cls.includes(' boss') ? cls : `${cls} boss`} moves" data-pose="idle" style="background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
+  if (MOVING_RIVALS.has(file))
+    return `<div class="${cls} wide moves" data-pose="idle" style="background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
   const moving = opts?.ownHero && isHero(file) ? heroMoveSheet(file) : null;
   const own = moving ?? (opts?.ownHero && isHero(file) ? heroSheet(file) : null);
   return `<div class="${cls}${moving ? ' moves' : ''}" data-pose="idle" style="background-image:url('${own?.url ?? `./assets/units/${file}.png`}')"></div><div class="unit-hit"></div>`;

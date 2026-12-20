@@ -1,4 +1,4 @@
-# 관문 상대 9명 동작 에셋 (아직 게임에 넣지 않음)
+# 관문 상대 9명 동작 에셋 (게임에 넣었음: `public/assets/units/`, `svgArt.ts`의 `MOVING_RIVALS`)
 
 `<이름>_moves.png`: leon, erin, chloe, gawain, morgan, draco, twins, captain, lancer
 - 가로 8 x 세로 4칸, 한 칸 160x96, 발 위치 (78, 88), 오른쪽을 봄

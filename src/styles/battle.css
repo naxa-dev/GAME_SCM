@@ -1538,6 +1538,9 @@
 .field-unit.moves[data-pose='fall'] { animation: moveFall .62s step-end both; }
 /* Boss cells are 240x155: 28 wider on each side and 5 taller than the still picture, so spread wings fit */
 .field-unit.boss.moves { left: calc(-28 * var(--u)); right: calc(-28 * var(--u)); top: calc(-5 * var(--u)); }
+/* Rival cells are 160x96 with feet at (78, 88): 18 wider on the left, 22 on the right, 4 taller. Mirrored when facing left so the feet stay put */
+.field-unit.wide.moves { left: calc(-18 * var(--u)); right: calc(-22 * var(--u)); top: calc(-4 * var(--u)); }
+.field-unit.wide.moves.flip { left: calc(-22 * var(--u)); right: calc(-18 * var(--u)); }
 .field-unit.boss.moves[data-pose='idle'] { animation-duration: 1.5s; }
 .field-unit.boss.moves[data-pose='fall'] { animation-duration: .85s; }
 .sd-body.anim-hit .field-unit.moves:not([data-pose='fall']) { animation: moveHurt .46s step-end, moveIdle 1.15s .46s step-end infinite alternate; }
