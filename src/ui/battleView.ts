@@ -7,7 +7,7 @@ import { bgm } from '../audio/bgm';
 import { hitSoundFor, sfx } from '../audio/sfx';
 import { getCard, MASTERS, SKILLS, TRIBES } from '../data/cards';
 import { baseId, GRADE_NAMES, gradeOf } from '../data/grades';
-import { TERRAIN_DEFS } from '../data/worldMap';
+import { TERRAIN_DEFS, star2RuleOf, type WorldStageDef } from '../data/worldMap';
 import {
   applyAction,
   canSlotAttack,
@@ -2673,8 +2673,10 @@ export class BattleController {
 
   /** What to aim for at this gate, in one line */
   private goalLine(): string {
-    const rule = (this.cfg.stage as { star3Rule?: { label: string } } | undefined)?.star3Rule;
-    return [this.cfg.twist?.text, rule ? `세 번째 별: ${rule.label}` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+    // World gates carry their two dares; daily, tower and free duels have none
+    const st = this.cfg.stage as Partial<WorldStageDef> | undefined;
+    const stars = st?.star3Rule && st.stageNo ? `별: ${star2RuleOf(st as WorldStageDef).label} · ${st.star3Rule.label}` : '';
+    return [this.cfg.twist?.text, stars].filter(Boolean).map(x => `<span>${x}</span>`).join('');
   }
 
   private renderResultModal(): string {

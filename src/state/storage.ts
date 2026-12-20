@@ -1073,9 +1073,9 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_weekly_craft3',
     category: 'weekly',
-    title: '세 번 조합하기',
-    desc: '이번 주에 카드 조합 세 번 하기',
-    target: 3,
+    title: '조합하기',
+    desc: '이번 주에 같은 카드 3장으로 조합 한 번 하기',
+    target: 1,
     rewardGems: 160,
     progressOf: s => {
       const ms = s.missions as MissionsRuntimeState | undefined;
@@ -1196,8 +1196,8 @@ export const MISSION_DEFS: MissionDef[] = [
     id: 'm_ach_craft30',
     category: 'achievement',
     title: '솜씨 좋은 손',
-    desc: '카드 조합 서른 번 하기',
-    target: 30,
+    desc: '카드 조합 열 번 하기',
+    target: 10,
     rewardGems: 250,
     progressOf: s => s.missions?.stats.crafts ?? 0,
   },

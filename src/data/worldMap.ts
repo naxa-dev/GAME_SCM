@@ -214,15 +214,18 @@ export function star2RuleOf(stage: { stageNo: number; nodeKind?: string; star3Ru
   return STAR2_ROTATION[0];
 }
 
-/** Each land's own warned blow, the same one its guardian uses, shown early on a few gates so the boss is not the first time */
+/** Each land's own warned blow, the same one its guardian uses, shown early on a few gates so the boss is not the first time.
+ * Only on gates without a twist (2, 5, 10), so each gate brings one special thing, not two. */
 const LAND_BLOW: Partial<Record<ElementType, BossMove>> = { forest: 'roots', fire: 'breath', water: 'tide', light: 'judgement', dark: 'harvest' };
-const BLOW_GATES: Record<number, number> = { 3: 2, 5: 2, 8: 2, 10: 3, 13: 3 };
+const BLOW_GATES: Record<number, number> = { 2: 2, 5: 2, 10: 2 };
 /** Blows that hit a whole row or column land one softer than the single-square ones */
 const WIDE_BLOWS: BossMove[] = ['tide', 'harvest', 'breath'];
 function gateBlow(el: ElementType, no: number): RivalBlow | undefined {
   const kind = LAND_BLOW[el];
   const base = BLOW_GATES[no];
   if (!kind || !base) return undefined;
+  // At 1 damage the tide still clears every small creature from the front row, too much on top of an elite
+  if (kind === 'tide' && no === 10) return undefined;
   // The tide sweeps the whole front row, the widest of all, so it lands softest
   return { kind, dmg: Math.max(1, base - (kind === 'tide' ? 2 : WIDE_BLOWS.includes(kind) ? 1 : 0)) };
 }

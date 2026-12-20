@@ -420,8 +420,8 @@ export function renderCardDetailModalHtml(cardId: string, owned?: Record<string,
   const locked = Boolean(lockedCards?.includes(cardId));
 
   const kind = cardTypeLabel(c);
-  const sacrifice = c.type === 'creature' && (c.tier ?? 1) > 1 ? `제물 ${(c.tier ?? 1) - 1}장 필요` : '';
-  const role = [ELEMENTS[c.el].name, c.tribe ? TRIBES[c.tribe].name : '', kind, sacrifice].filter(Boolean).join(', ');
+  // The kind already says how many offerings a big creature needs
+  const role = [ELEMENTS[c.el].name, c.tribe ? TRIBES[c.tribe].name : '', kind].filter(Boolean).join(', ');
 
   const notes = [
     ...(c.skills ?? []).map(sk => `<p><b>${SKILLS[sk].name}</b> ${SKILLS[sk].desc}</p>`),
