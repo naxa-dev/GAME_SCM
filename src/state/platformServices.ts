@@ -126,12 +126,15 @@ export async function copyBackupCodeToClipboard(code: string): Promise<boolean> 
 
 /**
  * AdMob ids for the Android app. Every rewarded placement shares one rewarded unit.
- * Development builds use Google's sample units, so no real ad is ever clicked while testing.
+ * Development and test builds (`npm run android`) use Google's sample unit, so no real ad is
+ * ever clicked while testing; only the release build (`npm run android:release`) shows real ads.
  */
+export const TEST_ADS = import.meta.env.DEV || import.meta.env.MODE === 'testads';
+
 export const ADMOB_IDS = {
   /** From AdMob, App settings: the id with "~". Android also reads it from AndroidManifest.xml. */
   appId: 'ca-app-pub-7090845684640158~9267429899',
-  rewarded: import.meta.env.DEV ? 'ca-app-pub-3940256099942544/5224354917' : 'ca-app-pub-7090845684640158/8361542338',
+  rewarded: TEST_ADS ? 'ca-app-pub-3940256099942544/5224354917' : 'ca-app-pub-7090845684640158/8361542338',
 } as const;
 
 export type RewardedAdPlacement = 'gems' | 'freePull' | 'doubleReward' | 'revive' | 'speedBoost';

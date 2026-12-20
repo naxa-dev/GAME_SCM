@@ -142,6 +142,7 @@ import {
   renderMysteryCardModalHtml,
 } from './cardHtml';
 import { DAILY_AD_LIMITS, speedBoostLeftMs, todayDateKey } from '../state/platformServices';
+import { adOutcomeNote, playRewardedAd } from '../state/ads';
 import { burstAt, loadFilms, playFilm, type ShowTier, TURN_DELAY } from './cinema';
 import { VnPlayer } from './vnPlayer';
 
@@ -727,7 +728,12 @@ export class AppShell {
       speedOpen: () => speedBoostLeftMs(this.save) > 0,
       speedAd: {
         left: () => getRemainingDailyAdCount(this.save, 'speedBoost'),
-        watch: () => claimRewardedAd(this.save, 'speedBoost').ok,
+        watch: async () => {
+          const outcome = await playRewardedAd();
+          if (outcome !== 'rewarded') return adOutcomeNote(outcome);
+          const res = claimRewardedAd(this.save, 'speedBoost');
+          return res.ok ? true : (res.reason ?? '오늘은 더 볼 수 없어요');
+        },
       },
       onPickRewardCard: cardId => {
         delete this.save.pendingLoot;
@@ -3794,9 +3800,23 @@ export class AppShell {
     });
 
     this.root.querySelectorAll<HTMLElement>('[data-claim-ad]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         if ((btn as HTMLButtonElement).disabled) return;
         const placement = btn.dataset.claimAd as RewardedAdPlacement;
+        if (getRemainingDailyAdCount(this.save, placement) <= 0) {
+          this.toastMsg = `오늘 ${DAILY_AD_LIMITS[placement].label} 한도를 모두 사용했습니다.`;
+          sfx.play('click');
+          this.render();
+          return;
+        }
+        (btn as HTMLButtonElement).disabled = true;
+        const outcome = await playRewardedAd();
+        if (outcome !== 'rewarded') {
+          this.toastMsg = adOutcomeNote(outcome);
+          sfx.play('click');
+          this.render();
+          return;
+        }
         const res = claimRewardedAd(this.save, placement);
         if (!res.ok) {
           this.toastMsg = res.reason ?? '오늘 보급 한도를 모두 사용했습니다.';

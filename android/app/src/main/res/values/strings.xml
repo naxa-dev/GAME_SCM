@@ -4,4 +4,5 @@
     <string name="title_activity_main">Soul Card Chronicle</string>
     <string name="package_name">com.naxa.cardroad</string>
     <string name="custom_url_scheme">com.naxa.cardroad</string>
+    <string name="admob_app_id">ca-app-pub-7090845684640158~9267429899</string>
 </resources>

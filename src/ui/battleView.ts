@@ -106,7 +106,7 @@ export interface BattleConfig {
   /** Whether double speed is open now (earned by an ad, or bought). Left out, it is always open. */
   speedOpen?: () => boolean;
   /** Watching an ad opens double speed for a while: uses left today, and the ad itself */
-  speedAd?: { left: () => number; watch: () => boolean };
+  speedAd?: { left: () => number; watch: () => Promise<true | string> };
 }
 
 type UiSelection =
@@ -163,6 +163,9 @@ export class BattleController {
   private fastMode = false;
   /** The offer to watch an ad for double speed is on screen */
   private speedAsk = false;
+  private speedAdPending = false;
+  /** Why the last ad gave no speed, shown in the offer */
+  private speedAdNote = '';
   private modalCardId: string | null = null;
   private message = '';
   private finishReported = false;
@@ -2902,10 +2905,13 @@ export class BattleController {
   private renderSpeedAsk(): string {
     if (!this.speedAsk) return '';
     const left = this.cfg.speedAd?.left() ?? 0;
-    const go = left > 0
-      ? `<button class="hp-go" data-act="speedAd">광고 보고 켜기</button>`
-      : `<button class="hp-go" disabled>내일 또 볼 수 있어요</button>`;
-    return `<div class="modal-backdrop bt-ask"><div><h2 class="cr-name">2배속</h2><p>광고를 보면 30분 동안 전투가 2배로 빨라져요<br><small>오늘 ${left}번 남았어요</small></p><div class="hm-go">${go}<button class="hm-duel" data-act="speedNo">닫기</button></div></div></div>`;
+    const go = this.speedAdPending
+      ? `<button class="hp-go" disabled>광고 불러오는 중…</button>`
+      : left > 0
+        ? `<button class="hp-go" data-act="speedAd">광고 보고 켜기</button>`
+        : `<button class="hp-go" disabled>내일 또 볼 수 있어요</button>`;
+    const note = this.speedAdNote ? `<br><small>${this.speedAdNote}</small>` : '';
+    return `<div class="modal-backdrop bt-ask"><div><h2 class="cr-name">2배속</h2><p>광고를 보면 30분 동안 전투가 2배로 빨라져요<br><small>오늘 ${left}번 남았어요</small>${note}</p><div class="hm-go">${go}<button class="hm-duel" data-act="speedNo">닫기</button></div></div></div>`;
   }
 
   private clampTooltipDock() {
@@ -3072,19 +3078,29 @@ export class BattleController {
           }
           this.render();
         } else if (act === 'speedAd') {
-          // Once earned, speed stays on for the rest of this battle even if the time runs out mid-fight
-          if (this.cfg.speedAd?.watch()) {
-            sfx.play('victory');
-            this.fastMode = true;
-            BattleController.quick = true;
-          } else {
-            sfx.play('click');
-          }
-          this.speedAsk = false;
+          if (this.speedAdPending || !this.cfg.speedAd) return;
+          this.speedAdPending = true;
           this.render();
+          void this.cfg.speedAd.watch().then(res => {
+            this.speedAdPending = false;
+            if (this.destroyed) return;
+            // Once earned, speed stays on for the rest of this battle even if the time runs out mid-fight
+            if (res === true) {
+              sfx.play('victory');
+              this.fastMode = true;
+              BattleController.quick = true;
+              this.speedAsk = false;
+            } else {
+              sfx.play('click');
+              this.speedAdNote = res;
+            }
+            this.render();
+          });
         } else if (act === 'speedNo') {
+          if (this.speedAdPending) return;
           sfx.play('click');
           this.speedAsk = false;
+          this.speedAdNote = '';
           this.render();
         } else if (act === 'deselect') {
           sfx.play('click');
