@@ -1015,7 +1015,7 @@ export class AppShell {
         </header>
 
         <section class="hm-stage" aria-label="출전 중인 주인공">
-          <h1 class="hm-logo">카드 로드</h1>
+          <h1 class="hm-logo">Soul Card Chronicle</h1>
           <div class="hm-ally l" aria-hidden="true">${renderCharacterSpriteHtml(leftCard.motif)}</div>
           <div class="hm-ally r" aria-hidden="true">${renderCharacterSpriteHtml(rightCard.motif, true)}</div>
           <i class="hp-light"></i>
@@ -1919,7 +1919,7 @@ export class AppShell {
     } else if (page === 'info') {
       title = '게임 정보';
       body = `<div class="se-text">
-        <p><b>카드 로드 ${APP_VERSION}</b></p>
+        <p><b>Soul Card Chronicle ${APP_VERSION}</b></p>
         <p><b>개인정보</b>이름, 연락처, 위치 같은 개인정보를 모으지 않아요. 게임 기록은 이 기기에 저장되고, 휴대폰 백업을 켜 두면 구글 계정에도 보관될 수 있어요.</p>
         <p><b>기록 보관</b>앱을 지우면 기록도 사라질 수 있어요. 기기를 바꿀 때는 저장 옮기기를 써 주세요.</p>
         <p><b>소환 확률</b>소환 화면의 확률 보기에서 카드마다 나올 확률을 볼 수 있어요.</p>

@@ -1,6 +1,6 @@
 {
-  "name": "카드 로드",
-  "short_name": "카드 로드",
+  "name": "Soul Card Chronicle",
+  "short_name": "Soul Card",
   "description": "2x3 전술 진형, 제물 소환, 함정과 랜드 마법이 어우러진 레트로 판타지 카드 배틀",
   "start_url": "./",
   "display": "standalone",
