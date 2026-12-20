@@ -267,6 +267,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
 .hm-stage { position: relative; min-height: 0; }
 .hm-logo { position: absolute; z-index: 4; left: 0; top: 16px; margin: 0; color: #fff; font: 900 34px/1.1 var(--font-serif); letter-spacing: .02em; text-shadow: 0 2px 14px rgba(0, 0, 0, .9); }
+/* The subtitle sits under the name, smaller, so the name stays the first thing read */
+.hm-logo small { display: block; margin-top: .18em; font-size: .46em; font-weight: 700; letter-spacing: .12em; opacity: .92; }
 .hm-hero {
   position: absolute;
   z-index: 2;
@@ -350,6 +352,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (orientation: landscape) and (min-height: 600px) {
   .screen.home-screen { padding-block: 18px 14px; }
   .hm-logo { font-size: 46px; }
+  /* Tall landscape: the side buttons start right under the name, so the subtitle sits beside it instead */
+  .hm-logo small { display: inline-block; margin: 0 0 0 .55em; vertical-align: .32em; }
   .hm-ally { --ally: calc(var(--px) - 2px); }
   .hm-side { top: 82px; }
   .hm-where { font-size: 18px; }
