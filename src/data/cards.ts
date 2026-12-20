@@ -61,7 +61,7 @@ export const MASTERS: Record<MasterDef['id'], MasterDef> = {
     atk: 2,
     skillName: '화염참',
     skillCost: 2,
-    skillDesc: '적 하나에게 화염 2 피해. 카인이 앞줄에 서 있으면 3 피해. 생물을 쓰러뜨리면 카인이 한 번 더 공격할 수 있어요.',
+    skillDesc: '적 하나에게 화염 2 피해. 카인이 앞줄에 서 있으면 3 피해. 생물을 쓰러뜨리면 카인이 한 번 더 공격할 수 있어요. 카인 차례에 적 생물이 쓰러질 때마다 불씨가 하나 쌓여요(최대 3). 불씨는 화염참 피해에 더해지고, 아무도 못 쓰러뜨린 차례가 끝나면 하나 꺼져요.',
     ultName: '홍염 일섬',
     ultDesc: '고른 적이 선 세로줄의 앞뒤 모두에게 화염 4 피해.',
     motif: 'master_kain',

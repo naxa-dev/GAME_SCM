@@ -2890,7 +2890,7 @@ export class BattleController {
         </div>
         ${!this.busy && this.sel.kind !== 'swap' && this.stuck() ? '<button class="bt-swap" data-act="startSwap">카드 바꾸기</button>' : ''}
         ${canUlt || this.sel.kind === 'ult' ? `<button class="bt-ult ${this.sel.kind === 'ult' ? 'on' : ''}" data-act="toggleUlt" title="${m0.ultDesc}">${this.sel.kind === 'ult' ? '취소' : m0.ultName}<small>결전</small></button>` : ''}
-        <button class="bt-sub ${this.sel.kind === 'skill' ? 'on' : ''}" data-act="toggleSkill" ${canSkill ? '' : 'disabled'} title="${m0.skillDesc}">${this.sel.kind === 'skill' ? '취소' : m0.skillName}<small>${pxIcon('mana', 11)} ${getEffectiveMasterSkillCost(P0)}</small></button>
+        <button class="bt-sub ${this.sel.kind === 'skill' ? 'on' : ''}" data-act="toggleSkill" ${canSkill ? '' : 'disabled'} title="${m0.skillDesc}">${this.sel.kind === 'skill' ? '취소' : m0.skillName}${(P0.embers ?? 0) > 0 ? ` <b class="bt-ember">불씨 ${P0.embers}</b>` : ''}<small>${pxIcon('mana', 11)} ${getEffectiveMasterSkillCost(P0)}</small></button>
         <button class="bt-main ${spent ? 'is-due' : ''}" data-act="endTurn" ${canEnd ? '' : 'disabled'}>${canEnd || this.state.cur === 0 ? '차례 끝내기' : '상대 차례'}</button>
       </div>
 

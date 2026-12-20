@@ -3107,3 +3107,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 #app:has(> .app-nav) > .screen { padding-bottom: 8px; }
 #app:has(.modal-backdrop) > .app-nav { filter: blur(14px) brightness(0.18); pointer-events: none; }
 .hm-go.is-pager:has(> :nth-child(3)) { grid-template-columns: auto minmax(0, 1fr) auto; }
+
+/* Kain's embers on the skill button */
+.bt-ember { color: #ffb347; font-weight: 700; margin-left: 4px; }

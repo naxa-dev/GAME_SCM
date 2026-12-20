@@ -235,6 +235,10 @@ export interface PlayerState {
   manaBonus: number;
   moveUsed: boolean;
   skillUsed: boolean;
+  /** Kain's embers: one for each rival creature felled on his turn, up to 3. The next flame slash spends them all */
+  embers?: number;
+  /** A rival creature fell on this player's turn, so the embers keep glowing */
+  emberKill?: boolean;
   /** The once-a-battle move has been spent */
   ultUsed?: boolean;
   /** Charge toward the once-a-battle move: hits taken count fully, hits on the rival hero count half */

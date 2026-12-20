@@ -27,6 +27,9 @@ export const RULES = {
   secondFirstMana: 1,
 };
 
+/** Most embers Kain can hold */
+export const EMBER_MAX = 3;
+
 export function overheatDamage(round: number): number {
   return round < RULES.overheatTurn ? 0 : 1 + Math.floor((round - RULES.overheatTurn) / 2);
 }
@@ -980,6 +983,16 @@ function resolveDeaths(st: GameState, ev: GameEvent[] | null) {
           dealDamage(st, side, P.masterSlot, 1, ev, { isSpellOrPierce: true });
         }
 
+        // 2.55 Kain's embers: a rival creature falling on Kain's turn feeds the flame
+        const K = st.p[opp];
+        if (st.cur === opp && K.masterId === 'kain') {
+          K.emberKill = true;
+          if ((K.embers ?? 0) < EMBER_MAX) {
+            K.embers = (K.embers ?? 0) + 1;
+            pushEv(ev, { kind: 'buff', side: opp, slot: K.masterSlot, text: `불씨 ${K.embers}` });
+          }
+        }
+
         // 2.6 Master Equipment: First Ally Death Soul Heal
         if ((P.equip?.firstAllyDeathHeal ?? 0) > 0 && !P.equipDeathHealUsed) {
           P.equipDeathHealUsed = true;
@@ -1163,6 +1176,12 @@ function endTurn(st: GameState, ev: GameEvent[] | null) {
   const side = st.cur;
   const opp: 0 | 1 = side === 0 ? 1 : 0;
   const P = st.p[side];
+
+  // Embers only last while the felling goes on: a turn without one lets one die out
+  if (P.masterId === 'kain') {
+    if (!P.emberKill && (P.embers ?? 0) > 0) P.embers! -= 1;
+    P.emberKill = false;
+  }
 
   // Fire Terrain (용암 열기): at end of turn, non-fire front-row creatures take 1 volcanic heat damage
   if (st.terrain === 'fire') {
@@ -1850,8 +1869,10 @@ function doMasterSkill(
     const isHero = target.slot === OP.masterSlot;
     const victim = isHero ? null : OP.board[target.slot];
     const dstEl = isHero ? 'neutral' : (victim?.el ?? 'neutral');
-    // Standing in the front row is a risk, and the blade pays it back
-    const base = (P.masterSlot < 3 ? 3 : 2) + pwrBonus;
+    // Standing in the front row is a risk, and the blade pays it back; every ember adds one more
+    const embers = P.embers ?? 0;
+    P.embers = 0;
+    const base = (P.masterSlot < 3 ? 3 : 2) + pwrBonus + embers;
     const d = elemDmg(base, 'fire', dstEl);
     dealDamage(st, opp, target.slot, d.dmg, ev, { superEff: d.superEff, isSpellOrPierce: true });
     resolveDeaths(st, ev);
