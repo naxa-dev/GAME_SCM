@@ -32,6 +32,7 @@ const MOVING_BOSSES: Record<string, string[]> = {
 const MOVING_RIVALS = new Set([
   'leon', 'erin', 'chloe', 'gawain', 'morgan', 'draco', 'twins', 'captain', 'lancer',
   'imp', 'wolf', 'mage', 'knight', 'phoenix', 'sprout', 'mushroom', 'archer', 'golem', 'beast', 'slime', 'crab', 'siren', 'glacier',
+  'wisp', 'cleric', 'griffin', 'paladin', 'valkyrie', 'bat', 'skeleton', 'assassin', 'vampire', 'reaper', 'mercenary', 'sellsword', 'token',
 ]);
 
 /** Whether this creature has drawn frames for falling down */
