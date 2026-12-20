@@ -393,22 +393,6 @@ export function recordEquipWin(save: SaveData, masterId: MasterDef['id']) {
   save.equipWins = wins;
 }
 
-/** Wearing all three pieces of one land adds that land's gift */
-export const SET_BONUS: Partial<Record<ElementType, GradeGain>> = {
-  fire: { add: { bonusAtk: 1 }, text: '주인공 공격력 +1' },
-  water: { add: { masterWard: 3 }, text: '처음 받는 피해 3 막기' },
-  forest: { add: { turnRegen: 1 }, text: '내 차례마다 체력 1 회복 (네 번까지)' },
-  light: { add: { skillPowerBonus: 1 }, text: '주인공 기술의 효과 +1' },
-  dark: { add: { onMasterHitLifesteal: 1 }, text: '주인공이 공격하면 체력 1 회복' },
-};
-
-export function setBonusOf(save: SaveData, masterId: MasterDef['id']): { el: ElementType; gain: GradeGain } | null {
-  const eq = getMasterEquippedIds(save, masterId);
-  const els = [eq.head, eq.armor, eq.weapon].map(id => getEquipDef(id).el);
-  const gain = els.every(e => e === els[0]) ? SET_BONUS[els[0]] : undefined;
-  return gain ? { el: els[0], gain } : null;
-}
-
 export function getMasterEquippedIds(
   save: SaveData,
   masterId: MasterDef['id']
@@ -464,8 +448,6 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
   }
 
   const gains = items.flatMap(it => equipGains(save, it));
-  const set = setBonusOf(save, masterId);
-  if (set) gains.push(set.gain);
   for (const g of gains) for (const [k, v] of Object.entries(g.add)) out[k as BonusNum] += v;
 
   out.firstTurnMana = Math.min(2, out.firstTurnMana);

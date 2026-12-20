@@ -21,7 +21,6 @@ export const RULES = {
   maxHand: 7,
   maxMana: 10,
   maxTraps: 2,
-  maxTurns: 35,
   /** From this round the candle burns low: each hero loses health at the start of their turn, more as it goes on */
   overheatTurn: 11,
   secondFirstMana: 1,
@@ -983,9 +982,9 @@ function resolveDeaths(st: GameState, ev: GameEvent[] | null) {
           dealDamage(st, side, P.masterSlot, 1, ev, { isSpellOrPierce: true });
         }
 
-        // 2.55 Kain's embers: a rival creature falling on Kain's turn feeds the flame
+        // 2.55 Kain's embers (the player's Kain only): a rival creature falling on his turn feeds the flame
         const K = st.p[opp];
-        if (st.cur === opp && K.masterId === 'kain') {
+        if (opp === 0 && st.cur === opp && K.masterId === 'kain') {
           K.emberKill = true;
           if ((K.embers ?? 0) < EMBER_MAX) {
             K.embers = (K.embers ?? 0) + 1;
@@ -1221,21 +1220,6 @@ function endTurn(st: GameState, ev: GameEvent[] | null) {
   }
 
   if (side === 1 && (st.isBossStage || st.rivalBlow)) bossTurnEnd(st, ev);
-
-  // End of Round 35 (after both players have taken 35 turns = 70 half-turns): judge by remaining HP%
-  if (st.turnNo >= RULES.maxTurns * 2) {
-    const r0 = st.p[0].hp / Math.max(1, st.p[0].maxHp);
-    const r1 = st.p[1].hp / Math.max(1, st.p[1].maxHp);
-    if (Math.abs(r0 - r1) > 1e-6) {
-      st.winner = r0 > r1 ? 0 : 1;
-    } else if (st.p[0].hp !== st.p[1].hp) {
-      st.winner = st.p[0].hp > st.p[1].hp ? 0 : 1;
-    } else {
-      st.winner = st.first === 0 ? 1 : 0;
-    }
-    pushEv(ev, { kind: 'win', winner: st.winner });
-    return;
-  }
 
   st.cur = opp;
   startTurn(st, ev);

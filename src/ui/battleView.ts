@@ -2138,8 +2138,8 @@ export class BattleController {
         this.showCutin('이미 같은 땅이에요', 'normal', 950);
       } else if (def.type === 'creature' && (def.tier ?? 1) >= 2) {
         this.message = def.tier === 2
-          ? 'Lv.2는 내 생물 하나를 바쳐야 나와요'
-          : 'Lv.3은 내 생물 둘이나 Lv.2 하나를 바쳐야 나와요';
+          ? '제물 1 생물은 내 생물 하나를 바쳐야 나와요'
+          : '제물 2 생물은 내 생물 둘이나, 제물 1 생물 하나를 바쳐야 나와요';
       } else if (def.type === 'trap') {
         this.message = '함정은 2장까지 놓을 수 있어요';
       } else {
@@ -2148,7 +2148,7 @@ export class BattleController {
     } else if (def.type === 'creature') {
       const soul = (def.tier ?? 1) >= 2 && this.canSoulSummon(def.cost, def.tier ?? 1) ? ` 빈 칸은 소울 +${soulSummonExtra(def.tier ?? 1)}` : '';
       if (def.tier === 2) this.message = `제물로 바칠 내 생물을 누르세요.${soul}`;
-      else if (def.tier === 3) this.message = `제물을 고르세요. Lv.2 하나 또는 생물 둘.${soul}`;
+      else if (def.tier === 3) this.message = `제물을 고르세요. 제물 1 생물 하나 또는 생물 둘.${soul}`;
       else this.message = '초록 칸을 눌러 소환하세요';
     } else if (def.type === 'trap') {
       this.message = '함정 놓기를 누르세요';
@@ -2634,7 +2634,7 @@ export class BattleController {
     return `
       <div class="bt-dock el-${c.el} ${gradeClass(c.id)}">
         <div class="bt-say">
-          <h3>${c.name}<small>${c.type === 'creature' ? `Lv.${c.tier ?? 1}` : cardTypeLabel(c)}</small></h3>
+          <h3>${c.name}<small>${cardTypeLabel(c)}</small></h3>
           <p>${c.desc}</p>
         </div>
         <div class="bt-links">

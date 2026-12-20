@@ -15,7 +15,6 @@ import {
   autoPickRandomCraft3,
   claimCollectionMilestone,
   COLLECTION_MILESTONES,
-  CRAFT_PITY_LIMIT,
   executeArcaneRecipe,
   executeBulkSellDuplicates,
   executeRandomCraft3,
@@ -42,8 +41,6 @@ import {
   ownsEquip,
   recordEquipWin,
   resolveMasterEquipBonus,
-  SET_BONUS,
-  setBonusOf,
   STAR_GEAR,
   upgradeEquip,
   upgradeNeed,
@@ -188,12 +185,6 @@ const LOBBY_ICONS = {
 };
 
 /** Rules text of a weapon with its grade bonuses already added in. */
-/** The hint shown under a land's gear: what wearing all three pieces adds */
-function SET_LINE(el: ElementType): string {
-  const g = SET_BONUS[el];
-  return g ? `같은 속성 세 부위를 다 끼면: ${g.text}` : '';
-}
-
 /** Where each region sits on map/world.png, in percent */
 const MAP_SPOTS: Record<string, [number, number]> = {
   reg_border: [51, 55],
@@ -1532,7 +1523,7 @@ export class AppShell {
       : this.toastMsg
         ? `${this.toastMsg.replace(/^[^\p{L}\p{N}[]+/u, '')}${this.deckBefore ? ' <button data-act="undoDeck">되돌리기</button>' : ''}`
         : check.ok
-          ? '누르면 넣고 빼요. 길게 누르면 자세히'
+          ? (check.hint ?? '누르면 넣고 빼요. 길게 누르면 자세히')
           : short > 0
             ? `${short}장 더 넣어 주세요`
             : check.reason;
@@ -1583,7 +1574,7 @@ export class AppShell {
                     </div>
                   </div>
                   <p>체력 <b>${activeMaster.hp + masterEq.bonusHp}</b>, 공격력 <b>${activeMaster.atk + masterEq.bonusAtk}</b>, ${activeMaster.skillName} (소울 ${effSkillCost})</p>
-                  <p>${(Object.keys(TYPE_NAMES) as (keyof typeof TYPE_NAMES)[]).filter(t => typeCounts[t]).map(t => `${TYPE_NAMES[t]} ${typeCounts[t]}`).join(', ') || '빈 덱'}${typeCounts.creature ? ` (${levels.map((n, k) => `Lv.${k + 1} ${n}`).join(', ')})` : ''}</p>
+                  <p>${(Object.keys(TYPE_NAMES) as (keyof typeof TYPE_NAMES)[]).filter(t => typeCounts[t]).map(t => `${TYPE_NAMES[t]} ${typeCounts[t]}`).join(', ') || '빈 덱'}${typeCounts.creature ? ` (${levels.map((n, k) => `${k ? `제물 ${k}` : '보통'} ${n}`).join(', ')})` : ''}</p>
                   ${Object.keys(tribeCounts).length ? `<p>${Object.entries(tribeCounts).sort((x, y) => y[1] - x[1]).map(([t, n]) => `${TRIBES[t as Tribe].name} ${n}`).join(', ')}</p>` : ''}
                 </div>`
               : ''
@@ -1630,7 +1621,6 @@ export class AppShell {
       [
         ['standard', '일반', 'star', freeTen],
         ['element', '속성', 'elem', false],
-        ['pickup', '보스', 'boss', false],
         ['gold', '카드팩', 'deck', false],
       ] as const
     )
@@ -2149,10 +2139,9 @@ export class AppShell {
 
     if (this.craftTab === 'random') {
       const pv = previewRandomCraft3(this.save, this.randomCraftSlots);
-      const left = CRAFT_PITY_LIMIT - (this.save.craftPityCount ?? 0);
       const n = this.randomCraftSlots.length;
       title = '3장 조합';
-      side = `<span class="cf-gauge" role="img" aria-label="등급 오르기 확정까지 ${left}번">${Array.from({ length: CRAFT_PITY_LIMIT }, (_, i) => `<i class="${i < CRAFT_PITY_LIMIT - left ? 'on' : ''}"></i>`).join('')}</span>${left > 1 ? `<b>${left}번</b> 안에 등급이 꼭 올라요` : '<b>이번에 등급이 꼭 올라요</b>'}`;
+      side = '같은 카드 3장이면 <b>한 등급 위</b> 카드 1장이 돼요';
       const top = pv.odds.length ? pv.odds[pv.odds.length - 1].grade : 0;
       altar =
         [0, 1, 2]
@@ -2165,33 +2154,30 @@ export class AppShell {
           .join('') +
         `<i class="cf-arrow" aria-hidden="true"></i>
         <span class="cf-result g${top} ${pv.canExecute ? 'is-live' : ''}" aria-label="나올 카드">${
-          pv.allSameBase && pv.fixedBaseId ? renderCardFace(getCard(pv.fixedBaseId)) : '<img src="./assets/cards/back.png" alt="" draggable="false" />'
-        }<b>?</b></span>`;
-      const bonus = pv.allLegend
-        ? '다른 전설 카드가 나와요'
-        : pv.allSameBase && pv.fixedBaseId
-          ? `${getCard(pv.fixedBaseId).name} 카드가 꼭 나와요`
-          : pv.allSameElement && pv.fixedElement
-            ? `${ELEMENTS[pv.fixedElement].name} 카드가 나와요`
-            : '어떤 카드가 나올지는 몰라요';
+          pv.canExecute && pv.fixedBaseId && top ? renderCardFace(getCard(withGrade(pv.fixedBaseId, top))) : '<img src="./assets/cards/back.png" alt="" draggable="false" /><b>?</b>'
+        }</span>`;
       status =
         said ||
-        (pv.odds.length
-          ? `<span class="cf-odds">${pv.odds.map(o => `<span class="g${o.grade}" style="flex-grow:${Math.max(o.pct, 16)}">${GRADE_NAMES[o.grade]} ${o.pct}%</span>`).join('')}</span>${pv.canExecute ? (pv.allSameGrade ? bonus : `등급이 섞이면 가장 낮은 등급을 따라가요. ${bonus}`) : this.save.gold < pv.goldCost ? '골드가 모자라요' : (pv.reason ?? '')}`
+        (pv.odds.length && pv.fixedBaseId
+          ? pv.canExecute
+            ? `${getCard(pv.fixedBaseId).name}: <b>${GRADE_NAMES[pv.minGrade]}</b> 3장 → <b>${GRADE_NAMES[top as Grade]}</b> 1장`
+            : this.save.gold < pv.goldCost
+              ? '골드가 모자라요'
+              : (pv.reason ?? '')
           : pv.validCount && pv.reason
             ? pv.reason
-            : '같은 등급 3장을 올리면 더 높은 등급이 나올 수 있어요');
+            : '남는 카드가 3장 이상인 카드를 누르세요');
       cells = all
-        .filter(c => fits(c) && getUnlockedSpareCount(this.save, c.id) > 0)
+        .filter(c => fits(c) && gradeOf(c.id) < 5 && getUnlockedSpareCount(this.save, c.id) >= 3)
         .sort((a, b) => gradeOf(a.id) - gradeOf(b.id) || getUnlockedSpareCount(this.save, b.id) - getUnlockedSpareCount(this.save, a.id))
         .slice(0, this.gridCap)
         .map(c => {
           const spare = getUnlockedSpareCount(this.save, c.id);
-          const used = usedInSlots[c.id] ?? 0;
-          return `<button class="dk-cell is-have ${used >= spare ? 'is-out' : ''}" data-rc-pick="${c.id}" data-hold-card="${c.id}" aria-label="${c.name}, 남는 카드 ${spare - used}장">${renderCardFace(c)}<small><b>${spare - used}</b>장 남음</small></button>`;
+          const on = this.randomCraftSlots[0] === c.id;
+          return `<button class="dk-cell is-have ${on ? 'is-picked' : ''}" data-rc-pick="${c.id}" data-hold-card="${c.id}" aria-label="${c.name}, 남는 카드 ${spare}장">${renderCardFace(c)}<small><b>${spare}</b>장 남음</small></button>`;
         })
         .join('');
-      empty = '조합할 수 있는 남는 카드가 없어요';
+      empty = '같은 카드가 3장 넘게 남으면 여기에 나와요';
       foot = `
         <button class="hp-go" data-act="execRandomCraft" ${pv.canExecute ? '' : 'disabled'}>${n === 3 ? `조합하기 ${pv.goldCost ? cost(pv.goldCost) : ''}` : `${3 - n}장 더 넣어 주세요`}</button>
         ${n === 3 ? '<button class="hm-duel" data-act="clearRandomCraft">비우기</button>' : '<button class="hm-duel" data-act="autoPickRandomCraft">자동으로 넣기</button>'}`;
@@ -2238,8 +2224,7 @@ export class AppShell {
     }
 
     if (this.craftTab === 'recipe') this.markRecipesSeen();
-    const readyRecipe = this.freshRecipes().length > 0;
-    const tabs = ([['random', '3장 조합', false], ['recipe', '특별 조합', readyRecipe]] as const)
+    const tabs = ([['random', '3장 조합', false]] as const)
       .map(
         ([id, label, dot]) =>
           `<button role="tab" aria-selected="${this.craftTab === id}" class="${this.craftTab === id ? 'on' : ''}" data-craft-tab="${id}">${label}${dot ? '<i class="hm-dot"></i>' : ''}</button>`
@@ -2472,8 +2457,8 @@ export class AppShell {
       },
       {
         title: '센 생물은 제물이 필요해요',
-        text: 'Lv.1은 소울만 있으면 나와요. Lv.2는 내 생물 하나, Lv.3은 둘을 바쳐요. Lv.2 하나로 Lv.3을 부를 수도 있어요. 바칠 생물이 없으면 소울을 더 내고 빈 칸에 불러요: Lv.2는 +2, Lv.3은 +4.',
-        art: `${stand(who('f_imp'), 13, 82, 'Lv.1')}${arrow(26, 68, -14)}${stand(who('f_knight'), 39, 72, 'Lv.2')}${arrow(53, 56, -14)}${stand(who('f_dragon'), 77, 78, 'Lv.3', 'is-giant')}`,
+        text: '보통 생물은 소울만 있으면 나와요. 카드에 \'제물 1\'이 적힌 생물은 내 생물 하나, \'제물 2\'는 둘을 바쳐요. \'제물 2\'는 \'제물 1\' 생물 하나만 바쳐도 돼요. 바칠 생물이 없으면 소울을 더 내고 빈 칸에 불러요: 제물 1은 +2, 제물 2는 +4.',
+        art: `${stand(who('f_imp'), 13, 82, '보통')}${arrow(26, 68, -14)}${stand(who('f_knight'), 39, 72, '제물 1')}${arrow(53, 56, -14)}${stand(who('f_dragon'), 77, 78, '제물 2', 'is-giant')}`,
       },
       {
         title: '약점을 때리면 1.5배',
@@ -2507,8 +2492,7 @@ export class AppShell {
         text: '',
         art: `<ul class="ru-tips">
           <li>${pxIcon('card', 30)}<p><b>덱은 ${DECK_SIZE}장</b>같은 카드는 ${MAX_COPIES}장, 보스 카드는 1장까지</p></li>
-          <li>${pxIcon('skull', 30)}<p><b>카드가 다 떨어지면</b>차례마다 체력이 점점 더 많이 줄어요</p></li>
-          <li>${pxIcon('heart', 30)}<p><b>35턴이 지나면</b>체력이 덜 깎인 쪽이 이겨요</p></li>
+          <li>${pxIcon('skull', 30)}<p><b>11라운드부터</b>촛불이 타들어 가 두 주인공의 체력이 점점 더 많이 줄어요</p></li>
           <li>${pxIcon('crown', 30)}<p><b>보스는 반쯤 다치면</b>분노해서 더 세져요</p></li>
         </ul>`,
       },
@@ -2614,16 +2598,13 @@ export class AppShell {
       : offers.length > 1
         ? `다음 <b style="color:${rgb(need.next)}">${GRADE_NAMES[need.next]}</b>: 하나를 골라요`
         : `다음 <b style="color:${rgb(need.next)}">${GRADE_NAMES[need.next]}</b>: ${offers[0].text}`;
-    const set = setBonusOf({ ...this.save, masterEquip: { ...(this.save.masterEquip ?? DEFAULT_MASTER_EQUIP), [mid]: trying } }, mid);
-    const setHint = SET_LINE(def.el);
     const gradeRow = owned(shownId)
       ? `<div class="gr-grade" style="--g:${rgb(grade)}">
           <p><b>${GRADE_NAMES[grade]}</b><span class="gr-pips" aria-hidden="true">${GRADES.map(g => `<i class="${g <= grade ? 'on' : ''}" style="--g:${rgb(g)}"></i>`).join('')}</span></p>
           <p>${nextLine}${need ? ` · 끼고 이긴 판 ${need.wins}/${need.need}` : ''}</p>
           ${offers.length > 1 && isWorn ? `<div class="gr-runes gr-picks" role="group" aria-label="강화 고르기">${offers.map((o, k) => `<button class="${k === pick ? 'on' : ''}" data-eq-pick="${k}" aria-pressed="${k === pick}">${o.text}</button>`).join('')}</div>` : ''}
-          ${set ? `<p class="gr-set">세트 효과: ${set.gain.text}</p>` : setHint ? `<p>${setHint}</p>` : ''}
         </div>`
-      : `<div class="gr-grade"><p>${equipSourceText(shownId)}</p>${setHint ? `<p>${setHint}</p>` : ''}</div>`;
+      : `<div class="gr-grade"><p>${equipSourceText(shownId)}</p></div>`;
 
     const picker = `<div class="gr-items" role="group" aria-label="${EQUIP_SLOT_LABELS[slot].name} 고르기">
           ${EQUIP_ITEMS.filter(it => it.slot === slot)
@@ -3768,15 +3749,10 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-rc-pick]').forEach(el => {
       el.onclick = () => {
         const cid = el.dataset.rcPick!;
-        if (this.randomCraftSlots.length >= 3) {
-          this.toastMsg = '세 자리가 다 찼어요. 위의 카드를 누르면 빠져요';
-          this.render();
-          return;
-        }
-        const already = this.randomCraftSlots.filter(x => x === cid).length;
-        if (already >= getUnlockedSpareCount(this.save, cid)) return;
+        // Only three of one card can be crafted, so one tap lays all three on the altar
+        if (getUnlockedSpareCount(this.save, cid) < 3) return;
         sfx.play('click');
-        this.randomCraftSlots.push(cid);
+        this.randomCraftSlots = [cid, cid, cid];
         this.toastMsg = '';
         this.render();
       };

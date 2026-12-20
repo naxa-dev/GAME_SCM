@@ -1,4 +1,4 @@
-import { COLLECTIBLE_CARDS, ELEMENTS, getCard } from './cards';
+import { COLLECTIBLE_CARDS, getCard } from './cards';
 import { baseId, Grade, GRADE_NAMES, gradeOf, GRADES, withGrade } from './grades';
 import { MAX_COPIES, SHOP_PACKS } from './stages';
 import {
@@ -27,204 +27,9 @@ export interface ArcaneRecipe {
   tagline: string;
 }
 
-/** 14 Soul Card Master inspired Arcane Synthesis Recipes across all 6 elements. */
-export const ARCANE_RECIPES: ArcaneRecipe[] = [
-  // 🔥 Fire
-  {
-    id: 'rec_phoenix',
-    name: '불사조 만들기',
-    el: 'fire',
-    ingredients: [
-      { baseCardId: 'f_imp', count: 1 },
-      { baseCardId: 'f_mage', count: 1 },
-    ],
-    goldCost: 60,
-    outputBaseId: 'f_phoenix',
-    outputGrade: 3,
-    tagline: '불씨와 비전 화염을 모아 희귀 불사조를 깨워요',
-  },
-  {
-    id: 'rec_bahamut',
-    name: '바하무트 만들기',
-    el: 'fire',
-    ingredients: [
-      { baseCardId: 'f_knight', count: 1 },
-      { baseCardId: 'f_phoenix', count: 1 },
-    ],
-    goldCost: 120,
-    outputBaseId: 'f_dragon',
-    outputGrade: 3,
-    tagline: '홍련의 창과 불사조의 날개로 고대 용왕을 만들어요',
-  },
+/** Special recipes are retired: boss cards come from beating bosses, and crafting is only the sure same-card step */
+export const ARCANE_RECIPES: ArcaneRecipe[] = [];
 
-  // ☾ Dark / Undead
-  {
-    id: 'rec_reaper',
-    name: '영혼 수확자 만들기',
-    el: 'dark',
-    ingredients: [
-      { baseCardId: 'd_skeleton', count: 1 },
-      { baseCardId: 'd_vampire', count: 1 },
-    ],
-    goldCost: 60,
-    outputBaseId: 'd_reaper',
-    outputGrade: 3,
-    tagline: '불사의 백골과 진홍의 피로 영혼 수확자를 불러요',
-  },
-  {
-    id: 'rec_lucifer',
-    name: '루시퍼 만들기',
-    el: 'dark',
-    ingredients: [
-      { baseCardId: 'd_reaper', count: 1 },
-      { baseCardId: 'd_skeleton', count: 1 },
-    ],
-    goldCost: 120,
-    outputBaseId: 'd_demon',
-    outputGrade: 3,
-    tagline: '사신과 백골 군단의 서약으로 타락 군주를 만들어요',
-  },
-
-  // ❄️ Water / Deep Sea
-  {
-    id: 'rec_lancer',
-    name: '해일 창기사 서약식',
-    el: 'water',
-    ingredients: [
-      { baseCardId: 'w_crab', count: 1 },
-      { baseCardId: 'w_siren', count: 1 },
-    ],
-    goldCost: 60,
-    outputBaseId: 'w_knight',
-    outputGrade: 3,
-    tagline: '빙갑 등딱지와 세이렌의 조류로 해일 창기사를 만들어요',
-  },
-  {
-    id: 'rec_leviathan',
-    name: '심연룡 레비아탄 해일식',
-    el: 'water',
-    ingredients: [
-      { baseCardId: 'w_knight', count: 1 },
-      { baseCardId: 'w_glacier', count: 1 },
-    ],
-    goldCost: 120,
-    outputBaseId: 'w_leviathan',
-    outputGrade: 3,
-    tagline: '해일 창과 만년설 거석을 바쳐 심해의 주인을 깨워요',
-  },
-
-  // ✦ Light / Heaven
-  {
-    id: 'rec_valkyrie',
-    name: '천상 발키리 임명식',
-    el: 'light',
-    ingredients: [
-      { baseCardId: 'l_cleric', count: 1 },
-      { baseCardId: 'l_griffin', count: 1 },
-    ],
-    goldCost: 60,
-    outputBaseId: 'l_valkyrie',
-    outputGrade: 3,
-    tagline: '신전의 기도와 황금 날개로 전장의 발키리를 만들어요',
-  },
-  {
-    id: 'rec_michael',
-    name: '대천사 미카엘 성역식',
-    el: 'light',
-    ingredients: [
-      { baseCardId: 'l_paladin', count: 1 },
-      { baseCardId: 'l_valkyrie', count: 1 },
-    ],
-    goldCost: 120,
-    outputBaseId: 'l_seraph',
-    outputGrade: 3,
-    tagline: '성기사와 발키리의 성광을 모아 대천사를 불러요',
-  },
-
-  // 🌿 Forest / Grove
-  {
-    id: 'rec_beast',
-    name: '야수 군주의 포효식',
-    el: 'forest',
-    ingredients: [
-      { baseCardId: 'g_sprout', count: 1 },
-      { baseCardId: 'g_shroom', count: 1 },
-    ],
-    goldCost: 60,
-    outputBaseId: 'g_beast',
-    outputGrade: 3,
-    tagline: '숲의 새싹과 포자의 야성을 모아 야수 군주를 부릅니다',
-  },
-  {
-    id: 'rec_treant',
-    name: '고대 세계수 각성식',
-    el: 'forest',
-    ingredients: [
-      { baseCardId: 'g_golem', count: 1 },
-      { baseCardId: 'g_beast', count: 1 },
-    ],
-    goldCost: 120,
-    outputBaseId: 'g_treant',
-    outputGrade: 3,
-    tagline: '수호 거석과 숲의 왕기가 하나로 뭉쳐 세계수가 깨어납니다',
-  },
-
-  // ◈ Tactical Spell & Trap Masterworks
-  {
-    id: 'rec_counter',
-    name: '절대 마법 무효화 비전',
-    el: 'water',
-    ingredients: [
-      { baseCardId: 'w_icebolt', count: 1 },
-      { baseCardId: 'w_trap_ice', count: 1 },
-    ],
-    goldCost: 50,
-    outputBaseId: 'w_trap_counter',
-    outputGrade: 3,
-    tagline: '냉기 창과 빙결 덫을 엮어 주문을 되받아치는 비전을 짭니다',
-  },
-  {
-    id: 'rec_mirror',
-    name: '성광의 거울 만들기',
-    el: 'light',
-    ingredients: [
-      { baseCardId: 'l_ray', count: 1 },
-      { baseCardId: 'l_wisp', count: 1 },
-    ],
-    goldCost: 50,
-    outputBaseId: 'l_trap_mirror',
-    outputGrade: 3,
-    tagline: '심판의 빛과 위습을 응축해 공격을 반사하는 거울을 빚습니다',
-  },
-  {
-    id: 'rec_destroy',
-    name: '사신의 선고 만들기',
-    el: 'dark',
-    ingredients: [
-      { baseCardId: 'd_drain', count: 1 },
-      { baseCardId: 'd_trap_curse', count: 1 },
-    ],
-    goldCost: 60,
-    outputBaseId: 'd_destroy',
-    outputGrade: 3,
-    tagline: '영혼 흡수와 저주로 강한 마법을 만들어요',
-  },
-  {
-    id: 'rec_nova',
-    name: '종말의 파동 만들기',
-    el: 'neutral',
-    ingredients: [
-      { baseCardId: 'n_merc', count: 1 },
-      { baseCardId: 'n_scroll', count: 1 },
-    ],
-    goldCost: 70,
-    outputBaseId: 'n_nova',
-    outputGrade: 3,
-    tagline: '고대의 두루마리에 전장의 마력을 불어넣어 광역 파동을 만들어요',
-  },
-];
-
-/** Gold cost when ascending 2 copies of grade G -> 1 copy of grade G+1 (3 spare copies is 0 G free!). */
 export const ASCENSION_GOLD_COST: Record<1 | 2 | 3 | 4, number> = {
   1: 35,
   2: 70,
@@ -742,8 +547,27 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
   const allSameBase = !allLegend && bases[0] === bases[1] && bases[1] === bases[2];
   const els = slotCardIds.map(id => getCard(id).el);
   const allSameElement = els[0] === els[1] && els[1] === els[2];
-  const pityGuaranteed = allSameGrade && minGrade < 5 && pityCount >= CRAFT_PITY_LIMIT - 1;
+  const pityGuaranteed = false;
   const goldCost = RANDOM_CRAFT_GOLD_COST[minGrade];
+
+  // Crafting is a sure step now: three of the same card at the same grade make that card one grade higher
+  if (!(allSameBase && allSameGrade) || minGrade >= 5) {
+    return {
+      validCount: true,
+      canExecute: false,
+      reason: minGrade >= 5 && allSameGrade ? '전설은 더 올릴 수 없어요' : '같은 카드, 같은 등급 3장을 올려 주세요',
+      minGrade,
+      allSameGrade,
+      allLegend,
+      allSameBase,
+      allSameElement,
+      pityCount,
+      pityGuaranteed: false,
+      goldCost,
+      odds: [],
+      bonuses: [],
+    };
+  }
 
   const odds: { grade: Grade; pct: number }[] = [];
   if (allLegend) {
@@ -751,11 +575,8 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
   } else if (pityGuaranteed) {
     odds.push({ grade: Math.min(5, minGrade + 1) as Grade, pct: 100 });
   } else if (allSameBase) {
-    // Three copies of one card always climb: spending three to get the same card back felt like a loss
-    const up = Math.min(5, minGrade + 1) as Grade;
-    const up2 = Math.min(5, minGrade + 2) as Grade;
-    if (up2 > up) odds.push({ grade: up, pct: 95 }, { grade: up2, pct: 5 });
-    else odds.push({ grade: up, pct: 100 });
+    // Three copies of one card always climb exactly one grade
+    odds.push({ grade: Math.min(5, minGrade + 1) as Grade, pct: 100 });
   } else if (allSameGrade) {
     if (minGrade <= 3) {
       odds.push(
@@ -775,10 +596,7 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
   }
 
   const bonuses: string[] = [];
-  if (pityGuaranteed) bonuses.push(`10회 천장 발동 · ${GRADE_NAMES[Math.min(5, minGrade + 1) as Grade]} 확정!`);
-  if (allLegend) bonuses.push('전설 3장 재조합 · 새로운 전설 카드 확정!');
-  if (allSameBase) bonuses.push(`같은 카드 세 장: ${getCard(bases[0]).name} 등급이 꼭 올라요`);
-  else if (allSameElement) bonuses.push(`${ELEMENTS[els[0]].name} 속성 출현 고정 보너스!`);
+  bonuses.push(`${getCard(bases[0]).name}: ${GRADE_NAMES[minGrade]} 3장 → ${GRADE_NAMES[(minGrade + 1) as Grade]} 1장`);
 
   const consumeDelta: Record<string, number> = {};
   for (const id of slotCardIds) consumeDelta[id] = (consumeDelta[id] ?? 0) - 1;
@@ -849,13 +667,13 @@ export function autoPickRandomCraft3(save: SaveData, elFilter: ElementType | 'al
     const bases = picks.map(baseId);
     if (bases[0] === bases[1] && bases[1] === bases[2]) {
       const minG = Math.min(...picks.map(gradeOf)) as Grade;
-      const outId = withGrade(bases[0], minG);
+      const outId = withGrade(bases[0], Math.min(5, minG + 1) as Grade);
       delta[outId] = (delta[outId] ?? 0) + 1;
     }
     return preservesPlayableDeck(save, delta);
   };
 
-  // 1. Prefer 3 copies of the exact same card & grade (activates BOTH Same-Card & Same-Grade bonus!)
+  // Only three copies of the exact same card and grade can be crafted
   for (const x of sparePool) {
     if (x.spare >= 3) {
       const cand = [x.id, x.id, x.id];
@@ -863,49 +681,6 @@ export function autoPickRandomCraft3(save: SaveData, elFilter: ElementType | 'al
     }
   }
 
-  // 2. Prefer 3 spare cards of the same grade & same element
-  for (const g of [1, 2, 3, 4] as const) {
-    const byEl = new Map<ElementType, string[]>();
-    for (const item of sparePool.filter(x => x.grade === g)) {
-      const arr = byEl.get(item.el) ?? [];
-      for (let i = 0; i < item.spare && arr.length < 3; i++) arr.push(item.id);
-      byEl.set(item.el, arr);
-      if (arr.length === 3 && isPickSafe(arr)) return arr;
-    }
-  }
-
-  // 3. Prefer any 3 spare cards of the same grade
-  for (const g of [1, 2, 3, 4] as const) {
-    const picks: string[] = [];
-    for (const item of sparePool.filter(x => x.grade === g)) {
-      for (let i = 0; i < item.spare && picks.length < 3; i++) picks.push(item.id);
-      if (picks.length === 3) {
-        if (isPickSafe(picks)) return picks;
-        break;
-      }
-    }
-  }
-
-  // 4. Same card in mixed grades comes after every same-grade trio: the result follows the lowest grade
-  const byBase = new Map<string, string[]>();
-  for (const item of sparePool) {
-    const arr = byBase.get(item.base) ?? [];
-    for (let i = 0; i < item.spare && arr.length < 3; i++) arr.push(item.id);
-    byBase.set(item.base, arr);
-    if (arr.length === 3 && isPickSafe(arr)) return arr;
-  }
-
-  // 5. Fallback: any 3 lowest-grade spare cards that keep playable deck intact
-  const flatSpares: string[] = [];
-  for (const item of sparePool) {
-    for (let i = 0; i < item.spare; i++) flatSpares.push(item.id);
-  }
-  if (flatSpares.length >= 3) {
-    for (let i = 0; i <= flatSpares.length - 3; i++) {
-      const cand = [flatSpares[i], flatSpares[i + 1], flatSpares[i + 2]];
-      if (isPickSafe(cand)) return cand;
-    }
-  }
   return [];
 }
 

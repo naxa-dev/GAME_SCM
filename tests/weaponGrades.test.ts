@@ -7,8 +7,6 @@ import {
   ownsEquip,
   recordEquipWin,
   resolveMasterEquipBonus,
-  setBonusOf,
-  STARTER_UNLOCKED_EQUIP,
   upgradeEquip,
   WINS_TO_GRADE,
 } from '../src/data/equipment';
@@ -59,16 +57,6 @@ describe('gear growth', () => {
     save.gold = 99999;
     expect(ownsEquip(save, 'eq_weapon_fire')).toBe(false);
     expect(upgradeEquip(save, 'eq_weapon_fire').ok).toBe(false);
-  });
-
-  it('gives a set bonus for three pieces of one land', () => {
-    const save = createDefaultSave();
-    expect(setBonusOf(save, 'kain')).toBeNull();
-    save.unlockedEquip = [...STARTER_UNLOCKED_EQUIP, 'eq_head_fire', 'eq_armor_fire', 'eq_weapon_fire'];
-    save.masterEquip!.kain = { head: 'eq_head_fire', armor: 'eq_armor_fire', weapon: 'eq_weapon_fire' };
-    const before = resolveMasterEquipBonus({ ...save, masterEquip: { ...save.masterEquip!, kain: { ...save.masterEquip!.kain, head: 'eq_head_iron' } } }, 'kain');
-    expect(setBonusOf(save, 'kain')?.el).toBe('fire');
-    expect(resolveMasterEquipBonus(save, 'kain').bonusAtk).toBeGreaterThan(before.bonusAtk);
   });
 
   it('old saves keep grades and get gear they already earned by stars', () => {

@@ -19,9 +19,9 @@ function gradeGems(cardId: string): string {
 
 export function cardTypeLabel(c: CardDef): string {
   if (c.type === 'creature') {
-    if (c.tier === 3) return 'Lv.3, 제물 둘';
-    if (c.tier === 2) return 'Lv.2, 제물 하나';
-    return 'Lv.1 생물';
+    if (c.tier === 3) return '생물, 제물 둘';
+    if (c.tier === 2) return '생물, 제물 하나';
+    return '생물';
   }
   if (c.type === 'spell') return '마법';
   if (c.type === 'trap') return '함정';
@@ -32,7 +32,7 @@ export function cardShortKind(c: CardDef): string {
   if (c.type === 'spell') return '마법';
   if (c.type === 'trap') return '함정';
   if (c.type === 'land') return '땅';
-  return `Lv.${c.tier ?? 1}`;
+  return (c.tier ?? 1) >= 2 ? `제물 ${(c.tier ?? 1) - 1}` : '생물';
 }
 
 /**
@@ -77,7 +77,7 @@ export function renderCardFace(c: CardDef, opts?: CardFaceOpts): string {
 
   const leftTierTag =
     c.type === 'creature' && (c.tier ?? 1) >= 2
-      ? `<span class="tcg-tier">Lv.${c.tier}</span>`
+      ? `<span class="tcg-tier" title="내 생물 ${(c.tier ?? 1) - 1}마리를 바쳐야 나와요">제물 ${(c.tier ?? 1) - 1}</span>`
       : '';
   const rightKindTag =
     c.type !== 'creature'
@@ -378,7 +378,7 @@ function buildMysterySourceClues(c: CardDef): {
 /** A card not found yet: says what it is and where to look, never its name. */
 export function renderMysteryCardModalHtml(c: CardDef, codexNo: number): string {
   const clues = buildMysterySourceClues(c);
-  const kind = c.type === 'creature' ? `Lv.${c.tier ?? 1} 생물` : cardTypeLabel(c);
+  const kind = cardTypeLabel(c);
   const row = (label: string, text?: string) => (text ? `<p><b>${label}</b> ${text}</p>` : '');
   return `
     <div class="modal-backdrop hero-pick card-room el-${c.el}" role="dialog" aria-modal="true" aria-label="아직 못 찾은 카드 ${codexNo}번">
@@ -419,7 +419,7 @@ export function renderCardDetailModalHtml(cardId: string, owned?: Record<string,
   const have = owned?.[cardId] ?? 0;
   const locked = Boolean(lockedCards?.includes(cardId));
 
-  const kind = c.type === 'creature' ? `Lv.${c.tier ?? 1} 생물` : cardTypeLabel(c);
+  const kind = cardTypeLabel(c);
   const sacrifice = c.type === 'creature' && (c.tier ?? 1) > 1 ? `제물 ${(c.tier ?? 1) - 1}장 필요` : '';
   const role = [ELEMENTS[c.el].name, c.tribe ? TRIBES[c.tribe].name : '', kind, sacrifice].filter(Boolean).join(', ');
 

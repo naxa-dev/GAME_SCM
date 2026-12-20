@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ELEMENT_ORDER, getCard } from '../src/data/cards';
 import {
-  ARCANE_RECIPES,
   COLLECTION_MILESTONES,
-  CRAFT_PITY_LIMIT,
-  executeArcaneRecipe,
   executeGradeAscension,
   executeRandomCraft3,
   getCardSellPrice,
@@ -33,13 +30,11 @@ import {
   createDefaultSave,
   GemBannerSpec,
   getGemSummonOddsDisclosure,
-  isCardDiscovered,
   normalizeLoadedSave,
   openCardPack,
   PICKUP_UR_BOSSES,
   resetSaveData,
   syncMissionPeriods,
-  toggleCardLock,
 } from '../src/state/storage';
 
 describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Combat Engine Edge Cases', () => {
@@ -162,45 +157,6 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
         expect(executeGradeAscension(save, id, 'gold2').ok).toBe(false);
       }
     }
-  });
-
-  it('triggers 3-card synthesis pity on the 10th attempt (pityCount === 9) and enforces lock/discovery/mission on Arcane Recipes', () => {
-    const save = createDefaultSave();
-    save.gold = 5000;
-    save.collection['f_imp'] = 10;
-
-    // 9 consecutive non-upgrades -> next (10th) attempt guarantees G+1!
-    save.craftPityCount = CRAFT_PITY_LIMIT - 1; // 9
-    const prev10th = previewRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp']);
-    expect(prev10th.pityGuaranteed).toBe(true);
-    expect(prev10th.odds).toEqual([{ grade: 2, pct: 100 }]);
-    const exec10th = executeRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp'], () => 0.01);
-    expect(exec10th.ok).toBe(true);
-    expect(exec10th.outputCardId).toBe('f_imp~2');
-    expect(save.craftPityCount).toBe(0);
-
-    // Arcane Recipe respects ★ card locks, unlocks undiscovered Codex entry, and increments crafts mission stat
-    const luciferRecipe = ARCANE_RECIPES.find(r => r.outputBaseId === 'd_demon')!;
-    expect(luciferRecipe).toBeDefined();
-    expect(isCardDiscovered(save, 'd_demon')).toBe(false);
-    for (const ing of luciferRecipe.ingredients) {
-      save.collection[ing.baseCardId] = (save.collection[ing.baseCardId] ?? 0) + ing.count + 3;
-    }
-
-    // Lock the base ingredient -> recipe must refuse to consume locked copies if unlocked spares are insufficient
-    const firstIng = luciferRecipe.ingredients[0].baseCardId;
-    save.collection[firstIng] = 3; // if locked, 0 unlocked copies available
-    for (const d of save.decks) d.cards = d.cards.filter(c => c !== firstIng);
-    toggleCardLock(save, firstIng);
-    expect(executeArcaneRecipe(save, luciferRecipe.id).ok).toBe(false);
-
-    // Unlock and craft -> discovers d_demon and increments mission crafts stat!
-    toggleCardLock(save, firstIng);
-    const craftsBefore = save.missions?.stats.crafts ?? 0;
-    const crafted = executeArcaneRecipe(save, luciferRecipe.id);
-    expect(crafted.ok).toBe(true);
-    expect(isCardDiscovered(save, 'd_demon')).toBe(true);
-    expect(save.missions?.stats.crafts).toBe(craftsBefore + 1);
   });
 
   it('supports cyclic Week-2+ attendance, blocks system clock rollback exploits, and wires Claim-All / Rewarded Ads / Reset', () => {

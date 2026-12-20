@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { COLLECTIBLE_CARDS } from '../src/data/cards';
 import {
-  ARCANE_RECIPES,
   claimCollectionMilestone,
   COLLECTION_MILESTONES,
-  executeArcaneRecipe,
   executeGradeAscension,
   getAscensionStatus,
   getCardSourceGuide,
-  getRecipeStatus,
 } from '../src/data/crafting';
 import { STARTER_DECK } from '../src/data/stages';
 import { STORY_CHAPTERS } from '../src/data/story';
@@ -190,19 +187,6 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
     const save = createDefaultSave();
     save.gold = 1000;
 
-    // 1. Deck protection blocks recipe when all owned copies of f_mage are locked in Deck 1
-    const phoenixRecipe = ARCANE_RECIPES.find(r => r.id === 'rec_phoenix')!;
-    expect(getRecipeStatus(save, phoenixRecipe).canCraft).toBe(false);
-
-    // Grant 1 spare f_mage -> now rec_phoenix (f_imp spare 1 + f_mage spare 1 + 60G -> f_phoenix~3) succeeds!
-    save.collection['f_mage'] = (save.collection['f_mage'] ?? 0) + 1;
-    expect(getRecipeStatus(save, phoenixRecipe).canCraft).toBe(true);
-    const craftRes = executeArcaneRecipe(save, 'rec_phoenix');
-    expect(craftRes.ok).toBe(true);
-    expect(craftRes.outputCardId).toBe('f_phoenix~3');
-    expect(save.collection['f_phoenix~3']).toBe(1);
-    for (const d of save.decks) expect(validateDeck(d.cards, save.collection).ok).toBe(true);
-
     // 2. Grade Ascension with safe 1-copy in-place deck auto-upgrade (f_wolf: 3 owned, 2 in Deck 1 & Deck 3 -> 1 upgraded in-place!)
     const wolfSt = getAscensionStatus(save, 'f_wolf')!;
     expect(wolfSt.canGold2).toBe(true);
@@ -238,7 +222,7 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
     // Card acquisition source guide links recipes & booster packs
     const dragonGuide = getCardSourceGuide('f_dragon');
     expect(dragonGuide.packNames.length).toBeGreaterThan(0);
-    expect(dragonGuide.craftRecipe?.id).toBe('rec_bahamut');
+    expect(dragonGuide.craftRecipe).toBeUndefined();
 
     // Story Chronicle architecture check
     expect(STORY_CHAPTERS.length).toBeGreaterThanOrEqual(3);

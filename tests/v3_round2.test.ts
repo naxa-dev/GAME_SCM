@@ -4,7 +4,7 @@ import { STARTER_DECK } from '../src/data/stages';
 import { applyAction, getRoundNo, newGame, RULES } from '../src/engine/gameEngine';
 
 describe('v3.0 Round 2 — Round-Aligned Overheat/Judgment, Overheat Death Guard, Constellation Log, Boss Phase 2 AI', () => {
-  it('triggers overheat at actual UI Round 28 (turnNo >= 55) and fair judgment after both sides finish Round 35 (turnNo >= 70)', () => {
+  it('triggers overheat at actual UI Round 28 (turnNo >= 55) for both sides in the same round', () => {
     const { state } = newGame({
       players: [
         { name: 'P0', masterId: 'kain', deck: STARTER_DECK, noShuffle: true },
@@ -39,22 +39,6 @@ describe('v3.0 Round 2 — Round-Aligned Overheat/Judgment, Overheat Death Guard
     expect(ev28b.some(e => e.kind === 'collapse' && e.side === 1 && e.amount === 1)).toBe(true);
     expect(state.p[1].hp).toBe(p1HpBeforeOverheat - 1);
 
-    // At turnNo 69 (Round 35 P0), ending turn does NOT prematurely finish the match -> gives P1 their 35th turn!
-    state.turnNo = 69;
-    state.cur = 0;
-    state.p[0].hp = 24;
-    state.p[0].maxHp = 30; // 80%
-    state.p[1].hp = 16;
-    state.p[1].maxHp = 32; // 50%
-    applyAction(state, { type: 'endTurn' });
-    expect(state.turnNo).toBe(70);
-    expect(state.cur).toBe(1);
-    expect(state.winner).toBeNull();
-
-    // After P1 finishes Round 35 (turnNo 70), ending turn resolves winner by HP% ratio
-    const evEnd = applyAction(state, { type: 'endTurn' });
-    expect(state.winner).toBe(0);
-    expect(evEnd.some(e => e.kind === 'win' && e.winner === 0)).toBe(true);
   });
 
   it('prevents 0-HP Master from being revived by startTurnMasterHeal Land after fatal first-round Overheat', () => {

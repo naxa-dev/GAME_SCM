@@ -441,7 +441,7 @@ export function deckRoomFor(cards: string[], collection: Record<string, number>,
   return Math.max(0, Math.min(unused, copies, mythics));
 }
 
-export function validateDeck(cards: string[], collection: Record<string, number>): { ok: boolean; reason?: string } {
+export function validateDeck(cards: string[], collection: Record<string, number>): { ok: boolean; reason?: string; hint?: string } {
   if (cards.length !== DECK_SIZE) {
     return { ok: false, reason: `덱은 ${DECK_SIZE}장이에요 (지금 ${cards.length}장)` };
   }
@@ -475,10 +475,8 @@ export function validateDeck(cards: string[], collection: Record<string, number>
     }
     if (def.type === 'creature' && (def.tier ?? 1) === 1) lv1Count++;
   }
-  if (lv1Count < 4) {
-    return { ok: false, reason: 'Lv.1 생물을 4장 이상 넣어 주세요' };
-  }
-  return { ok: true };
+  // Few cheap creatures only makes the opening slow; it is a hint, never a wall
+  return { ok: true, hint: lv1Count < 4 ? `제물 없이 나오는 생물이 ${lv1Count}장뿐이라 초반이 느릴 수 있어요` : undefined };
 }
 
 export function buildAutoDeck(collection: Record<string, number>, preferEl?: ElementType, preferTribe?: Tribe): string[] {
@@ -1003,7 +1001,7 @@ const HERO_NAME: Record<'kain' | 'sera' | 'nox', string> = { kain: '카인', ser
 export const MISSION_DEFS: MissionDef[] = [
   daily('m_daily_skill3', '주인공 기술 세 번', '전투에서 주인공 기술을 세 번 쓰기', 3, 50, 'skills'),
   daily('m_daily_ult1', '결전 기술', '주황 막대를 채워 결전 기술을 한 번 쓰기', 1, 60, 'ults'),
-  daily('m_daily_sac2', '제물 소환 두 번', '생물을 제물로 바쳐 Lv.2 이상을 두 번 부르기', 2, 50, 'sacs'),
+  daily('m_daily_sac2', '제물 소환 두 번', '생물을 바쳐 제물 생물을 두 번 부르기', 2, 50, 'sacs'),
   daily('m_daily_spell3', '마법 세 번', '전투에서 마법 카드를 세 번 쓰기', 3, 40, 'spells'),
   daily('m_daily_star3', '별 셋', '관문 하나를 별 세 개로 이기기', 1, 60, 'stars3'),
   daily('m_daily_candle', '오늘의 촛불', '오늘의 촛불 전투에서 이기기', 1, 60, 'candle'),

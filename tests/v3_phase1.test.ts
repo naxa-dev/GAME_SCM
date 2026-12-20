@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   autoPickRandomCraft3,
-  CRAFT_PITY_LIMIT,
   executeBulkSellDuplicates,
   executeRandomCraft3,
   previewBulkSellDuplicates,
@@ -67,8 +66,7 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     expect(urCheck.reason).toContain('보스');
   });
 
-  it('stops drawing on an empty deck without grave reshuffle and resolves Turn 35 by HP% ratio', () => {
-    expect(RULES.maxTurns).toBe(35);
+  it('stops drawing on an empty deck without grave reshuffle and ends a long game by the candle overheat alone', () => {
     expect(RULES.overheatTurn).toBe(11);
 
     const { state } = newGame({
@@ -95,15 +93,12 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     expect(state.p[1].grave.length).toBe(3);
     expect(state.p[1].hp).toBe(p1HpBefore);
 
-    // Jump to end of Round 35 (70 half-turns) and verify HP% ratio judgment win (e.g. 20/30 = 66.7% beats 16/32 = 50.0%)
-    state.turnNo = RULES.maxTurns * 2;
+    // Deep into the overheat the burn alone ends the game: no judge by HP ratio is needed
+    state.turnNo = 60;
     state.cur = 1;
-    state.p[0].hp = 20;
-    state.p[0].maxHp = 30;
-    state.p[1].hp = 16;
-    state.p[1].maxHp = 32;
+    state.p[0].hp = 3;
     applyAction(state, { type: 'endTurn' });
-    expect(state.winner).toBe(0);
+    expect(state.winner).toBe(1);
   });
 
   it('applies Master 3-slot equipment and grade gains into combat', () => {
@@ -159,47 +154,28 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     expect(isCardDiscovered(save, 'd_demon')).toBe(true);
   });
 
-  it('executes 3-card random synthesis (55/40/5%, 10-try pity, same-card lock, same-element lock) & safe bulk sell', () => {
+  it('crafts three of one card into one grade higher & safe bulk sell', () => {
     const save = createDefaultSave();
     save.gold = 2000;
     // Give 6 spare copies of f_wolf~1 (Deck 1 uses 2 copies, so 8 total -> 6 spare)
     save.collection['f_wolf'] = 8;
 
-    // 3x exact same card -> activates Same-Grade (55/40/5%) AND Same-Card lock (f_wolf)!
+    // Three of the same card at the same grade always become that card one grade higher
     const prevSame = previewRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf']);
     expect(prevSame.canExecute).toBe(true);
     expect(prevSame.fixedBaseId).toBe('f_wolf');
-    // Same card x3 always climbs at least one grade
-    expect(prevSame.odds).toEqual([
-      { grade: 2, pct: 95 },
-      { grade: 3, pct: 5 },
-    ]);
+    expect(prevSame.odds).toEqual([{ grade: 2, pct: 100 }]);
+    const res = executeRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf'], () => 0.99);
+    expect(res.ok).toBe(true);
+    expect(res.outputCardId).toBe('f_wolf~2');
 
-    // Roll 0.98 (98%) -> hits +2 grade jump (g3 Rare) of the locked species `f_wolf`!
-    const resJump = executeRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf'], () => 0.98);
-    expect(resJump.ok).toBe(true);
-    expect(resJump.outputCardId).toBe('f_wolf~3');
-    expect(save.craftPityCount).toBe(0);
-
-    // 10-try pity guarantee: when craftPityCount === 10, same-grade synthesis guarantees 100% G+1!
-    save.craftPityCount = CRAFT_PITY_LIMIT;
-    const prevPity = previewRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf']);
-    expect(prevPity.pityGuaranteed).toBe(true);
-    expect(prevPity.odds).toEqual([{ grade: 2, pct: 100 }]);
-    const resPity = executeRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf'], () => 0.01);
-    expect(resPity.outputCardId).toBe('f_wolf~2');
-    expect(save.craftPityCount).toBe(0);
-
-    // Mixed trio never returns one of its own inputs
+    // Mixed cards or mixed grades are refused
     save.collection['n_merc'] = 6;
     save.collection['f_imp'] = 6;
     save.collection['w_slime'] = 6;
-    for (let i = 0; i < 6; i++) {
-      const r = executeRandomCraft3(save, ['n_merc', 'f_imp', 'w_slime'], () => (i + 0.5) / 6);
-      if (!r.ok) break;
-      expect(['n_merc', 'f_imp', 'w_slime']).not.toContain(r.outputCardId!.split('~')[0]);
-      save.collection['n_merc'] = 6; save.collection['f_imp'] = 6; save.collection['w_slime'] = 6;
-    }
+    expect(previewRandomCraft3(save, ['n_merc', 'f_imp', 'w_slime']).canExecute).toBe(false);
+    save.collection['f_wolf~2'] = 2;
+    expect(previewRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf~2']).canExecute).toBe(false);
 
     // Auto-pick selects 3 valid unlocked spares without breaking any saved deck
     save.collection['n_merc'] = 6;
