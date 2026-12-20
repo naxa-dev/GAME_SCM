@@ -1554,3 +1554,13 @@
    Shrink him from the feet until the head clears it (the stag only once he takes his true form). */
 .mode-desktop .opp-cell .sd-unit.is-master.is-boss:not(.is-stag) .sd-body,
 .mode-desktop .opp-cell .sd-unit.is-stag:has(.is-true) .sd-body { scale: .74; }
+/* Some boss cells run their fire or wing tips right to the cell edge; fade the last few pixels so they never end in a hard straight line */
+.field-unit.boss.moves {
+  -webkit-mask-image: linear-gradient(to right, #000 91%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 6%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, #000 91%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 6%);
+  mask-composite: intersect;
+}
+/* Bahamut's wounded looks are drawn close to his first one; the lava glows harder as he weakens so the change reads */
+.field-unit:where(.boss.moves[style*='dragon_2_moves']) { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)) drop-shadow(0 0 calc(3 * var(--u)) rgba(255, 120, 30, .55)) saturate(1.1); }
+.field-unit:where(.boss.moves[style*='dragon_3_moves']) { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)) drop-shadow(0 0 calc(5 * var(--u)) rgba(255, 86, 20, .85)) saturate(1.25) brightness(1.06); }
