@@ -1,4 +1,4 @@
-import { addHeroLevelBonus, heroLevel } from './heroLevel';
+import { addHeroLevelBonus, heroLevel, heroPerkPicks } from './heroLevel';
 import type { Grade } from './grades';
 import type { ElementType, EquipSlot, MasterDef, MasterEquipBonus, Rarity, SaveData } from '../types';
 
@@ -427,7 +427,7 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
     weaponId: eq.weapon,
     weaponGrade,
   };
-  addHeroLevelBonus(out, heroLevel(save, masterId));
+  addHeroLevelBonus(out, heroLevel(save, masterId), heroPerkPicks(save, masterId));
 
   for (const it of items) {
     out.bonusHp += it.bonusHp ?? 0;

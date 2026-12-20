@@ -132,6 +132,15 @@ describe('v4 long goals: hero levels and the trial tower', () => {
     expect(now.bonusHp).toBe(base.bonusHp + 3);
     expect(now.skillPowerBonus).toBe(base.skillPowerBonus + 1);
     expect(heroLevel(save, 'sera')).toBe(1);
+    const { perkToPick, setHeroPerk } = await import('../src/data/heroLevel');
+    expect(perkToPick(save, 'kain')).toBe(0);
+    setHeroPerk(save, 'kain', 0, 1);
+    expect(perkToPick(save, 'kain')).toBe(-1);
+    const picked = resolveMasterEquipBonus(save, 'kain');
+    expect(picked.skillPowerBonus).toBe(base.skillPowerBonus);
+    expect(picked.bonusHp).toBe(base.bonusHp + 7);
+    setHeroPerk(save, 'kain', 1, 1);
+    expect(save.heroPerks?.kain?.[1] ?? null).toBe(null);
   });
 
   it('tower floors grow stronger, every fifth is a guardian, rewards come once', async () => {

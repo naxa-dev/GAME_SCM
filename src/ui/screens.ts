@@ -8,7 +8,7 @@ import { bgm } from '../audio/bgm';
 import { sfx } from '../audio/sfx';
 import { withoutLookalikes } from '../engine/setup';
 import { DAILY_REWARD, dailyCandleFor, dailyGems, liveStreak, nextDay, nextStreakGift, winDailyCandle, type DailyCandle } from '../data/daily';
-import { grantHeroXp, heroLevel } from '../data/heroLevel';
+import { HERO_PERKS, grantHeroXp, heroLevel, heroPerkPicks, perkToPick, setHeroPerk } from '../data/heroLevel';
 import { clearTowerFloor, isTowerOpen, nextTowerFloor, towerBest, towerFloor, towerReward, type TowerFloor } from '../data/tower';
 import { COLLECTIBLE_CARDS, ELEMENT_ORDER, ELEMENTS, getCard, MASTERS, TRIBES } from '../data/cards';
 import {
@@ -298,6 +298,8 @@ export class AppShell {
   private screen: ScreenId = 'home';
   private dailyOpen = false;
   private towerOpen = false;
+  /** The level-gift room: which hero, which marked level, what is chosen now, and whether it was opened to look back */
+  private perkRoom: { hero: MasterDef['id']; slot: number; pick: 0 | 1 | null; review: boolean } | null = null;
   private battle: BattleController | null = null;
   private activeVn: VnPlayer | null = null;
 
@@ -1559,7 +1561,11 @@ export class AppShell {
                       ${curve.map((n, k) => `<span><i style="height:${Math.round((n / peak) * 34)}px"></i>${k + 1}${k === 5 ? '+' : ''}</span>`).join('')}
                     </div>
                   </div>
-                  <p>체력 <b>${activeMaster.hp + masterEq.bonusHp}</b>, 공격력 <b>${activeMaster.atk + masterEq.bonusAtk}</b>, ${activeMaster.skillName} (소울 ${effSkillCost})</p>
+                  <p>체력 <b>${activeMaster.hp + masterEq.bonusHp}</b>, 공격력 <b>${activeMaster.atk + masterEq.bonusAtk}</b>, ${activeMaster.skillName} (소울 ${effSkillCost})${
+                    heroLevel(this.save, deck.masterId) >= HERO_PERKS[0].level
+                      ? ` <button class="hp-link" data-act="openPerks">Lv.${heroLevel(this.save, deck.masterId)} 특전</button>`
+                      : ` <span>Lv.${HERO_PERKS[0].level}에 첫 특전</span>`
+                  }</p>
                   <p>${(Object.keys(TYPE_NAMES) as (keyof typeof TYPE_NAMES)[]).filter(t => typeCounts[t]).map(t => `${TYPE_NAMES[t]} ${typeCounts[t]}`).join(', ') || '빈 덱'}${typeCounts.creature ? ` (${levels.map((n, k) => `${k ? `제물 ${k}` : '보통'} ${n}`).join(', ')})` : ''}</p>
                   ${Object.keys(tribeCounts).length ? `<p>${Object.entries(tribeCounts).sort((x, y) => y[1] - x[1]).map(([t, n]) => `${TRIBES[t as Tribe].name} ${n}`).join(', ')}</p>` : ''}
                 </div>`
@@ -1902,6 +1908,54 @@ export class AppShell {
         this.navigate('home');
       },
     });
+  }
+
+  /** Opens the gift room by itself when the hero going out has reached a level whose gift is not picked yet */
+  private perkDue(): boolean {
+    if (this.perkRoom) return true;
+    if (this.dailyOpen || this.towerOpen) return false;
+    const hero = getActiveDeck(this.save).masterId;
+    const slot = perkToPick(this.save, hero);
+    if (slot < 0) return false;
+    this.perkRoom = { hero, slot, pick: null, review: false };
+    return true;
+  }
+
+  private renderPerkRoom(): string {
+    const r = this.perkRoom!;
+    const m = MASTERS[r.hero];
+    const name = m.name.split(' ').pop() ?? m.name;
+    const lv = heroLevel(this.save, r.hero);
+    const picks = heroPerkPicks(this.save, r.hero);
+    const perk = HERO_PERKS[r.slot];
+    const cur = r.pick ?? picks[r.slot];
+    const reached = HERO_PERKS.map((p, i) => ({ p, i })).filter(x => x.p.level <= lv);
+    const tabs = r.review && reached.length > 1
+      ? `<div class="du-levels pk-tabs" role="tablist" aria-label="특전 레벨" style="grid-template-columns:repeat(${reached.length},1fr)">${reached
+          .map(x => `<button role="tab" class="${x.i === r.slot ? 'on' : ''}" aria-selected="${x.i === r.slot}" data-perk-slot="${x.i}">Lv.${x.p.level}</button>`)
+          .join('')}</div>`
+      : '';
+    const opts = perk.options
+      .map((o, k) => `<button class="pk-opt ${cur === k ? 'on' : ''}" data-perk-pick="${k}" aria-pressed="${cur === k}"><small>${k ? '버티기' : '공격'}</small>${o.text}</button>`)
+      .join('');
+    const go = r.review
+      ? '<button class="hp-go" data-act="closePerk">확인</button>'
+      : `<button class="hp-go" data-act="confirmPerk" ${cur === null ? 'disabled' : ''}>${cur === null ? '하나를 골라요' : '고르기'}</button>`;
+    return `
+      <div class="modal-backdrop hero-pick card-room brief-room perk-room el-${m.el}" role="dialog" aria-modal="true" aria-label="${name} 특전">
+        <div class="hp-scene" style="--tall:url('/assets/scenes/${m.el}_tall.png');--wide:url('/assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-top"><span></span></div>
+        <div class="hp-figure" aria-hidden="true">
+          <i class="hp-light"></i><i class="hp-shadow"></i>
+          ${renderCharacterSpriteHtml(m.motif, false, true)}
+        </div>
+        <div class="hp-copy">
+          <p class="dc-kicker">${name} Lv.${lv} · 레벨 ${perk.level} 특전</p>
+          <h2 class="cr-name">${r.review ? '특전 바꾸기' : '특전 하나 고르기'}</h2>
+          <p class="cr-desc">${r.review ? '누르면 바로 바뀌어요' : '고른 특전은 나중에 덱 화면에서 바꿀 수 있어요'}</p>
+        </div>
+        <div class="hp-dock">${tabs}<div class="pk-opts" role="group" aria-label="특전">${opts}</div><div class="hm-go">${go}</div></div>
+      </div>`;
   }
 
   private renderTower(): string {
@@ -2872,10 +2926,10 @@ export class AppShell {
 
     let html = '';
     switch (this.screen) {
-      case 'home': html = this.missionModalOpen ? this.renderMissionModal() : this.dailyOpen ? this.renderHome() + this.renderDaily() : this.towerOpen ? this.renderHome() + this.renderTower() : this.renderHome(); break;
+      case 'home': html = this.missionModalOpen ? this.renderMissionModal() : this.perkDue() ? this.renderHome() + this.renderPerkRoom() : this.dailyOpen ? this.renderHome() + this.renderDaily() : this.towerOpen ? this.renderHome() + this.renderTower() : this.renderHome(); break;
       case 'stages': html = this.renderStages(); break;
       case 'skirmish': html = this.renderSkirmish(); break;
-      case 'deck': html = this.renderDeck(); break;
+      case 'deck': html = this.renderDeck() + (this.perkRoom ? this.renderPerkRoom() : ''); break;
       case 'craft': html = this.renderCraft(); break;
       case 'shop': html = this.renderShop(); break;
       case 'store': html = this.renderStore(); break;
@@ -3257,6 +3311,29 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.skirmishStageIdx = Number(btn.dataset.pickRival);
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-perk-pick]').forEach(btn => {
+      btn.onclick = () => {
+        const r = this.perkRoom;
+        if (!r) return;
+        sfx.play('click');
+        const pick = Number(btn.dataset.perkPick) as 0 | 1;
+        if (r.review) {
+          setHeroPerk(this.save, r.hero, r.slot, pick);
+          persistSave(this.save);
+        } else r.pick = pick;
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-perk-slot]').forEach(btn => {
+      btn.onclick = () => {
+        if (!this.perkRoom) return;
+        sfx.play('click');
+        this.perkRoom = { ...this.perkRoom, slot: Number(btn.dataset.perkSlot), pick: null };
         this.render();
       };
     });
@@ -4332,6 +4409,25 @@ export class AppShell {
         } else if (act === 'toggleDeckFilter') {
           sfx.play('click');
           this.deckFilterOpen = !this.deckFilterOpen;
+          this.render();
+        } else if (act === 'confirmPerk') {
+          const r = this.perkRoom;
+          if (!r || r.pick === null) return;
+          sfx.play('click');
+          setHeroPerk(this.save, r.hero, r.slot, r.pick);
+          persistSave(this.save);
+          this.perkRoom = null;
+          this.render();
+        } else if (act === 'closePerk') {
+          sfx.play('click');
+          this.perkRoom = null;
+          this.render();
+        } else if (act === 'openPerks') {
+          sfx.play('click');
+          const hero = getActiveDeck(this.save).masterId;
+          const lv = heroLevel(this.save, hero);
+          const last = HERO_PERKS.reduce((a, p, i) => (p.level <= lv ? i : a), 0);
+          this.perkRoom = { hero, slot: last, pick: null, review: true };
           this.render();
         } else if (act === 'toggleDeckInfo') {
           sfx.play('click');

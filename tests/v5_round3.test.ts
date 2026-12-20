@@ -33,13 +33,18 @@ describe('round 3', () => {
     expect(towerFloor(6).stage.difficulty).toBe('hard');
   });
 
-  it('hero levels reach 15 with two late perks', () => {
+  it('hero levels reach 15, and each marked level gives the gift the player picked', () => {
     expect(HERO_MAX_LEVEL).toBe(15);
-    const out = { bonusHp: 0, skillPowerBonus: 0, firstTurnMana: 0, masterWard: 0, bonusAtk: 0, turnRegen: 0 } as any;
-    addHeroLevelBonus(out, 15);
-    expect(out.bonusAtk).toBe(1);
-    expect(out.turnRegen).toBe(1);
-    expect(out.bonusHp).toBe(14);
+    const blank = () => ({ bonusHp: 0, skillPowerBonus: 0, firstTurnMana: 0, masterWard: 0, bonusAtk: 0, turnRegen: 0, thornsReflect: 0, firstAllyDeathHeal: 0 }) as any;
+    const attack = blank();
+    addHeroLevelBonus(attack, 15);
+    expect(attack).toMatchObject({ bonusHp: 14, skillPowerBonus: 2, firstTurnMana: 1, bonusAtk: 1, thornsReflect: 1, turnRegen: 0 });
+    const endure = blank();
+    addHeroLevelBonus(endure, 15, [1, 1, 1, 1, 1]);
+    expect(endure).toMatchObject({ bonusHp: 23, skillPowerBonus: 0, masterWard: 3, firstAllyDeathHeal: 3, turnRegen: 1 });
+    const early = blank();
+    addHeroLevelBonus(early, 6, [1, 1, 1, 1, 1]);
+    expect(early).toMatchObject({ bonusHp: 9, masterWard: 0 });
   });
 
   it('a big creature can be called onto an empty tile for extra souls', () => {

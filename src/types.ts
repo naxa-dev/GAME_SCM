@@ -456,6 +456,8 @@ export interface SaveData {
   dailyCandle?: { lastWonDay: string; streak: number; best: number; total: number };
   /** Experience each hero has earned; levels come from it */
   heroXp?: Partial<Record<'kain' | 'sera' | 'nox', number>>;
+  /** Which of the two level gifts each hero took, by marked level (null: not picked yet) */
+  heroPerks?: Partial<Record<'kain' | 'sera' | 'nox', (0 | 1 | null)[]>>;
   /** Trial Tower: the highest floor cleared */
   tower?: { best: number };
   /** Title chosen to show under the hero's name on the home screen */

@@ -287,6 +287,14 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
       parsed.heroXp && typeof parsed.heroXp === 'object'
         ? { kain: count(parsed.heroXp.kain, 0), sera: count(parsed.heroXp.sera, 0), nox: count(parsed.heroXp.nox, 0) }
         : undefined,
+    heroPerks:
+      parsed.heroPerks && typeof parsed.heroPerks === 'object'
+        ? Object.fromEntries(
+            (['kain', 'sera', 'nox'] as const)
+              .filter(h => Array.isArray(parsed.heroPerks?.[h]))
+              .map(h => [h, (parsed.heroPerks![h] as unknown[]).slice(0, 8).map(v => (v === 0 || v === 1 ? v : null))])
+          )
+        : undefined,
     tower: parsed.tower && typeof parsed.tower === 'object' ? { best: Math.min(999, count(parsed.tower.best, 0)) } : undefined,
   };
   syncMissionPeriods(merged);
