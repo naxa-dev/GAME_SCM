@@ -41,6 +41,7 @@
 - 생물과 관문 상대: 칸 하나가 160×96이고, 발 위치는 (78, 88)이에요. 오른쪽을 봐요. `public/assets/units/<이름>_moves.png`에 두고 `src/art/svgArt.ts`의 `MOVING_RIVALS`에 이름을 더해요.
 - 보스: 칸 하나가 240×155예요. `src/art/svgArt.ts`의 `MOVING_BOSSES`에 이름을 더해요.
 - 만드는 방법은 `SCM_ART` 폴더의 `mob`, `elite`, `mv` 안 `build.py`에 있어요.
+- 넣은 뒤에는 PNG를 손실 없이 압축해요 (`oxipng -o 3 --strip safe`). 그림은 그대로이고 크기는 절반쯤 줄어요.
 
 ## 소리
 - **[소리] 클릭 소리 나누기:** 같은 클릭 소리를 115곳에서 써요. 버튼 종류별로 소리를 나누기.

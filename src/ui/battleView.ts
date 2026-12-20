@@ -3120,8 +3120,3 @@ export class BattleController {
     });
   }
 }
-
-export function formatCardQuickLine(cardId: string): string {
-  const c = getCard(cardId);
-  return `${c.name} (${cardTypeLabel(c)} · 비용 ${c.cost}) — ${c.desc}`;
-}

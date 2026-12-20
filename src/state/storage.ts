@@ -531,17 +531,6 @@ export function openCardPack(pack: PackDef, rng: () => number = Math.random): st
   return results.map((id, i) => withGrade(id, rollGrade(odds, rng, i === results.length - 1 ? (isRoyal ? 3 : 2) : 1)));
 }
 
-/** Opens a Gold Booster Pack and immediately grants & discovers all pulled cards into the save. */
-export function openAndGrantCardPack(
-  save: SaveData,
-  pack: PackDef,
-  rng: () => number = Math.random
-): { cards: string[]; newCards: string[]; newlyDiscovered: string[] } {
-  const cards = openCardPack(pack, rng);
-  const granted = grantCardsToSave(save, cards);
-  return { cards, newCards: granted.newCards, newlyDiscovered: granted.newlyDiscovered };
-}
-
 export function grantCardsToSave(
   save: SaveData,
   cardIds: string[]

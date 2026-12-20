@@ -107,19 +107,6 @@ export function importVerifiedBackupCode(code: string): { ok: boolean; data?: Pa
   }
 }
 
-/** Attempts to copy a backup string to clipboard without throwing on restricted browser contexts. */
-export async function copyBackupCodeToClipboard(code: string): Promise<boolean> {
-  try {
-    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(code);
-      return true;
-    }
-  } catch {
-    // Fall through to false when clipboard permission is unavailable
-  }
-  return false;
-}
-
 // =========================================================================
 // CAPACITOR NATIVE PLUGIN INTERFACES (AdMob · Google Play Billing · Play Games Cloud)
 // =========================================================================

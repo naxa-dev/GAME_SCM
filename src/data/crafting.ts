@@ -653,10 +653,6 @@ export function getCardSourceGuide(cardId: string): CardSourceGuide {
   };
 }
 
-export function elementLabelOf(el: ElementType): string {
-  return ELEMENTS[el].name;
-}
-
 // =========================================================================
 // v3.0 3-CARD RANDOM SYNTHESIS (55/40/5% · Mixed 80/20% · 10-Try Pity · Same-Card & Same-Element Lock!)
 // =========================================================================

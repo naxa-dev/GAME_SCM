@@ -190,9 +190,6 @@ export function heroSheet(id: HeroId, look = looks.get(id)): HeroPicture | null 
   });
 }
 
-/** Does this hero have a full motion sheet? */
-export const heroMoves = (id: string): boolean => isHero(id) && atlas.has(`${id}_moves`);
-
 /** The motion sheet, dressed: the back ornament follows the body, the hat the head, the emblem stays on the floor. */
 export function heroMoveSheet(id: HeroId, look = looks.get(id)): HeroPicture | null {
   const sheet = atlas.get(`${id}_moves`);
