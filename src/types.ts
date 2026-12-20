@@ -150,6 +150,8 @@ export interface MasterDef {
   skillName: string;
   skillCost: number;
   skillDesc: string;
+  /** One short line for the first screen; the full text lives in the details and the battle */
+  skillShort?: string;
   /** Once-a-battle move, opened after losing half of the hero's health */
   ultName: string;
   ultDesc: string;

@@ -241,7 +241,6 @@ const markVisited = (menu: string) => visitedMenus().includes(menu) || localStor
 /** Menus that open during the first land */
 const NEW_DOORS = [['deck', '덱'], ['equip', '꾸미기'], ['shop', '소환과 상점'], ['missions', '미션'], ['craft', '조합'], ['skirmish', '자유 대전']] as const;
 const APP_VERSION = '0.2.0';
-const SEEN_RECIPES = 'card_road_seen_recipes';
 
 /** Gates passed and stars earned, as two large figures with bars */
 const regionStats = (done: number, total: number, stars: { earned: number; max: number }) => `
@@ -924,23 +923,6 @@ export class AppShell {
     });
   }
 
-  /** Special recipes that became possible since the player last looked: the only reason for a red dot on craft */
-  private freshRecipes(): string[] {
-    const ready = ARCANE_RECIPES.filter(r => getRecipeStatus(this.save, r).canCraft).map(r => r.id);
-    let seen: string[] = [];
-    try {
-      seen = JSON.parse(localStorage.getItem(SEEN_RECIPES) ?? '[]') as string[];
-    } catch {
-      /* unreadable: treat all as new */
-    }
-    return ready.filter(id => !seen.includes(id));
-  }
-
-  private markRecipesSeen() {
-    const ready = ARCANE_RECIPES.filter(r => getRecipeStatus(this.save, r).canCraft).map(r => r.id);
-    localStorage.setItem(SEEN_RECIPES, JSON.stringify(ready));
-  }
-
   private renderHome(): string {
     const deck = getActiveDeck(this.save);
     const m = MASTERS[deck.masterId];
@@ -962,13 +944,15 @@ export class AppShell {
     const isNew = (menu: string, open: boolean) => open && !fullyUnlocked && !visitedMenus().includes(menu);
     const hasMissionDot = missionUnlocked && hasClaimableMissionOrAttendance(this.save);
     const hasWorldChestDot = hasClaimableRegionStarChest(this.save);
-    // The bottom row lights two menus at most, the ones that matter most, so a dot still means "go here"
+    // One red dot for rewards waiting, on the one place that matters most, so a dot still means "go here".
+    // Menus that just opened during the first gates keep their own dot until visited.
+    const rewardSpot = hasMissionDot ? 'mission' : hasMilestoneDot ? 'collection' : canSummon ? 'shop' : '';
     const navDots = (
       [
-        ['shop', canSummon],
-        ['craft', craftUnlocked && (this.freshRecipes().length > 0 || isNew('craft', craftUnlocked))],
+        ['shop', rewardSpot === 'shop' || isNew('shop', shopUnlocked)],
+        ['craft', isNew('craft', craftUnlocked)],
         ['deck', isNew('deck', deckUnlocked)],
-        ['collection', hasMilestoneDot],
+        ['collection', rewardSpot === 'collection'],
       ] as const
     )
       .filter(([, on]) => on)
@@ -1040,9 +1024,7 @@ export class AppShell {
             <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal">
               <span>${pxIcon(equipUnlocked ? 'crown' : 'lock', 24)}${isNew('equip', equipUnlocked) ? '<i class="hm-dot"></i>' : ''}</span>꾸미기
             </button>
-            ${skirmishUnlocked ? `<button data-act="openDaily"><span><img class="hm-candle" src="./assets/ui/daily_candle.png" alt="" draggable="false" />${this.save.dailyCandle?.lastWonDay === todayDateKey() ? '' : '<i class="hm-dot"></i>'}</span>촛불</button>` : ''}
-            ${isTowerOpen(this.save) ? `<button data-act="openTower"><span><img class="hm-candle" src="./assets/ui/tower.png" alt="" draggable="false" /></span>탑</button>` : ''}
-            <button data-nav="guide"><span>${pxIcon('scroll', 24)}</span>규칙</button>
+            ${skirmishUnlocked ? `<button data-act="openChallenge"><span><img class="hm-candle" src="./assets/ui/daily_candle.png" alt="" draggable="false" /></span>도전</button>` : ''}
           </div>
         </section>
 
@@ -1374,8 +1356,7 @@ export class AppShell {
         <div class="hp-scene" style="--tall:url('/assets/scenes/${m.el}_tall.png');--wide:url('/assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
 
         <div class="hp-top">
-          <button class="hp-link" data-play-vn="prologue">서막 보기</button>
-          <button class="hp-link" data-act="skipWithStarterMaster">튜토리얼 건너뛰기</button>
+          <span></span>
         </div>
 
         <div class="hp-figure" aria-hidden="true">
@@ -1389,9 +1370,10 @@ export class AppShell {
           <p class="hp-role">${role}</p>
           <h2 class="hp-name">${name}</h2>
           <p class="hp-line">${sel.line}</p>
-          <p class="hp-skill"><b>${pxElementIcon(m.el, 15)} ${m.skillName}</b> ${m.skillDesc.replace(/\)(?=[가-힣])/g, ')&#8288;')}</p>
+          <p class="hp-skill"><b>${pxElementIcon(m.el, 15)} ${m.skillName}</b> ${m.skillShort ?? m.skillDesc}</p>
           <details class="hp-more">
             <summary>능력치와 덱</summary>
+            ${m.skillShort ? `<p class="hp-skill-full">${m.skillDesc.replace(/\)(?=[가-힣])/g, ')&#8288;')}</p>` : ''}
             <dl>
               <div><dt>체력</dt><dd>${m.hp}</dd></div>
               <div><dt>공격력</dt><dd>${m.atk}</dd></div>
@@ -1412,6 +1394,7 @@ export class AppShell {
               .join('')}
           </div>
           <button class="hp-go" data-act="confirmStarterMaster">${josa(name, '과', '와')} 시작하기</button>
+          <div class="hp-links"><button class="hp-link" data-play-vn="prologue">서막 보기</button><button class="hp-link" data-act="skipWithStarterMaster">튜토리얼 건너뛰기</button></div>
           <p class="hp-note">${this.lockedTap ? this.lockedHeroLine(this.lockedTap) : openHeroes(this.save).length < 3 ? '세라와 녹스는 봉인되어 있어요. 길을 가다 보면 풀려요' : '주인공은 나중에 언제든 바꿀 수 있어요'}</p>
         </div>
       </div>
@@ -1849,6 +1832,14 @@ export class AppShell {
   }
 
   /** Today's Candle: one fight a day with a set hero and rule; winning days in a row keeps the streak */
+  /** Today's candle and the tower share one door on the home screen; these tabs move between them */
+  private challengeTabs(on: 'daily' | 'tower'): string {
+    if (!isTowerOpen(this.save)) return '<span></span>';
+    const tab = (id: 'daily' | 'tower', label: string) =>
+      `<button role="tab" aria-selected="${on === id}" class="${on === id ? 'on' : ''}" data-act="${id === 'daily' ? 'openDaily' : 'openTower'}">${label}</button>`;
+    return `<div class="dk-decks" role="tablist" aria-label="도전">${tab('daily', '오늘의 촛불')}${tab('tower', '시련의 탑')}</div>`;
+  }
+
   private renderDaily(): string {
     const today = todayDateKey();
     const dc = dailyCandleFor(this.save, today);
@@ -1863,7 +1854,7 @@ export class AppShell {
     return `
       <div class="modal-backdrop hero-pick card-room daily-room el-${hero.el}" role="dialog" aria-modal="true" aria-label="오늘의 촛불">
         <div class="hp-scene" style="--tall:url('/assets/scenes/${dc.stage.el}_tall.png');--wide:url('/assets/scenes/${dc.stage.el}_wide.png')" aria-hidden="true"></div>
-        <div class="hp-top"><span></span><span class="dc-streak-n">연속 ${streak}일</span></div>
+        <div class="hp-top">${this.challengeTabs('daily')}<span class="dc-streak-n">연속 ${streak}일</span></div>
         <div class="hp-figure">
           <i class="hp-light"></i>
           ${
@@ -1928,7 +1919,7 @@ export class AppShell {
     return `
       <div class="modal-backdrop hero-pick card-room brief-room tower-room el-${tf.stage.el} ${(SPRITE_HEIGHT[tf.stage.sprite ?? ''] ?? 54) > 70 ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="시련의 탑">
         <div class="hp-scene" style="--tall:url('/assets/scenes/${tf.stage.el}_tall.png');--wide:url('/assets/scenes/${tf.stage.el}_wide.png')" aria-hidden="true"></div>
-        <div class="hp-top"><span></span><span class="dc-streak-n">최고 ${best}층</span></div>
+        <div class="hp-top">${this.challengeTabs('tower')}<span class="dc-streak-n">최고 ${best}층</span></div>
         <div class="hp-figure">
           <i class="hp-light"></i><i class="hp-shadow"></i>
           <img class="px-sprite" src="./assets/sprites/${tf.stage.sprite}.png" alt="" draggable="false" style="--nh:${SPRITE_HEIGHT[tf.stage.sprite ?? ''] ?? 54};--sp-flip:-1" />
@@ -1975,6 +1966,7 @@ export class AppShell {
         ${this.save.soundOn ? row('cycleMusicVol', '배경 음악 크기', `${Math.round((this.save.musicVol ?? 1) * 100)}%`) : ''}
         ${this.save.soundOn ? row('cycleSfxVol', '효과음 크기', `${Math.round((this.save.sfxVol ?? 1) * 100)}%`) : ''}
         ${row('toggleVibrate', '진동', this.save.vibrateOff ? '꺼짐' : '켜짐')}
+        ${row('settingsGuide', '게임 규칙', '그림으로 보기')}
         ${row('settingsMove', '저장 옮기기', '다른 기기로')}
         ${row('settingsInfo', '게임 정보', APP_VERSION)}
       </div>`;
@@ -2223,7 +2215,6 @@ export class AppShell {
       empty = '조건에 맞는 특별 조합이 없어요';
     }
 
-    if (this.craftTab === 'recipe') this.markRecipesSeen();
     const tabs = ([['random', '3장 조합', false]] as const)
       .map(
         ([id, label, dot]) =>
@@ -4072,9 +4063,18 @@ export class AppShell {
           this.equipTry = null;
           this.equipModalOpen = true;
           this.render();
+        } else if (act === 'openChallenge') {
+          // The candle first while today's is still unlit, otherwise the tower
+          sfx.play('click');
+          this.toastMsg = '';
+          const lit = this.save.dailyCandle?.lastWonDay === todayDateKey();
+          this.dailyOpen = !lit || !isTowerOpen(this.save);
+          this.towerOpen = !this.dailyOpen;
+          this.render();
         } else if (act === 'openDaily') {
           sfx.play('click');
           this.toastMsg = '';
+          this.towerOpen = false;
           this.dailyOpen = true;
           this.render();
         } else if (act === 'closeDaily') {
@@ -4083,6 +4083,7 @@ export class AppShell {
           this.render();
         } else if (act === 'openTower') {
           sfx.play('click');
+          this.dailyOpen = false;
           this.towerOpen = true;
           this.render();
         } else if (act === 'closeTower') {
@@ -4237,7 +4238,7 @@ export class AppShell {
         } else if (act === 'confirmResetSave') {
           sfx.play('summonRare');
           this.save = resetSaveData();
-          for (const key of [VISITED, SEEN_RECIPES, ISLE_SEEN_KEY, 'card_road_fights']) localStorage.removeItem(key);
+          for (const key of [VISITED, 'card_road_seen_recipes', ISLE_SEEN_KEY, 'card_road_fights']) localStorage.removeItem(key);
           resetHints();
           sfx.buzzOn = true;
           this.confirmResetSave = false;
@@ -4280,6 +4281,12 @@ export class AppShell {
           sfx.play('click');
           persistSave(this.save);
           this.render();
+        } else if (act === 'settingsGuide') {
+          sfx.play('click');
+          this.saveRoomOpen = false;
+          this.settingsPage = 'main';
+          this.rulePage = 0;
+          this.navigate('guide');
         } else if (act === 'settingsMove' || act === 'settingsInfo' || act === 'settingsMain') {
           sfx.play('click');
           this.settingsPage = act === 'settingsMove' ? 'move' : act === 'settingsInfo' ? 'info' : 'main';
