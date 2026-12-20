@@ -89,6 +89,30 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerTitle: '심연의 소환사',
         text: '내 심연의 카드도 잠들어 버렸군. 카인, 당분간 싸움은 네 검이 맡아라. 밀랍이 녹는 날이 오면, 그때는 우리도 나란히 서겠다.',
       },
+      {
+        bg: 'neutral',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'normal' },
+          { pos: 'center', sprite: 'sera', name: '세라', emotion: 'normal' },
+          { pos: 'right', sprite: 'nox', name: '녹스', emotion: 'normal', flip: true },
+        ],
+        speakerSlot: 'left',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '십 년 전, 내 스승 이리스도 사슴왕을 막겠다며 이 길로 떠났어. 그리고 돌아오지 못했지.',
+      },
+      {
+        bg: 'neutral',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'angry' },
+          { pos: 'center', sprite: 'sera', name: '세라', emotion: 'angry' },
+          { pos: 'right', sprite: 'nox', name: '녹스', emotion: 'angry', flip: true },
+        ],
+        speakerSlot: 'left',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '스승님이 남긴 이 붉은 검으로, 이번엔 내가 끝까지 간다. 스승님이 어디서 멈췄는지 내 눈으로 볼 거야.',
+      },
     ],
   },
 
@@ -130,7 +154,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
       {
         bg: 'neutral',
         actors: [
-          { pos: 'left', sprite: 'sera', name: '세라', emotion: 'normal' },
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'normal' },
           { pos: 'right', sprite: 'captain', name: '발렌', emotion: 'angry', flip: true },
         ],
         speakerSlot: 'right',
@@ -142,13 +166,24 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
       {
         bg: 'neutral',
         actors: [
-          { pos: 'left', sprite: 'sera', name: '세라', emotion: 'angry' },
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'shock' },
+          { pos: 'right', sprite: 'captain', name: '발렌', emotion: 'normal', flip: true },
+        ],
+        speakerSlot: 'right',
+        speakerName: '백전노장 대장 발렌',
+        speakerTitle: '국경 수비대장',
+        text: '그 붉은 검… 이리스의 것이군. 십 년 전 그 사람도 이 성문 앞에서 지금 너와 같은 눈을 하고 있었지.',
+      },
+      {
+        bg: 'neutral',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'angry' },
           { pos: 'right', sprite: 'captain', name: '발렌', emotion: 'normal', flip: true },
         ],
         speakerSlot: 'left',
-        speakerName: '세라',
-        speakerTitle: '성광의 사제',
-        text: '물러서지 않겠어요, 발렌 대장님. 우리의 소울 카드로 증명해 보이겠습니다!',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '스승님을 아세요? 그럼 더 물러설 수 없어요. 제 카드로 증명할게요, 대장님!',
       },
     ],
   },
@@ -178,6 +213,17 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerName: '녹스',
         speakerTitle: '심연의 소환사',
         text: '어느 성역부터 정화할지는 우리 선택에 달렸군. 준비를 단단히 갖추고 출발하자.',
+      },
+      {
+        bg: 'neutral',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'smile' },
+          { pos: 'right', sprite: 'nox', name: '녹스', emotion: 'normal', flip: true },
+        ],
+        speakerSlot: 'left',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '스승님이 어느 성역으로 갔는지는 몰라. 그러니 다섯 곳을 모두 가 보면 돼.',
       },
     ],
   },
@@ -339,6 +385,28 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerName: '고대 세계수',
         speakerTitle: '정화된 대지 수호자',
         text: '고맙구나, 젊은 소환사들이여. 내 영혼을 소울 카드에 담아 너희의 방패가 되리라. 부디 이 땅의 어둠을 모두 걷어 다오.',
+      },
+      {
+        bg: 'forest',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'normal' },
+          { pos: 'right', sprite: 'treant', name: '고대 세계수', emotion: 'normal', isBoss: true, flip: true },
+        ],
+        speakerSlot: 'right',
+        speakerName: '고대 세계수',
+        speakerTitle: '고대 수림의 수호자',
+        text: '붉은 검이로구나. 오래전 같은 검을 든 소환사가 내 그늘에서 쉬어 갔지. 사슴왕에게 간다며 웃던 아이였다.',
+      },
+      {
+        bg: 'forest',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'smile' },
+          { pos: 'right', sprite: 'treant', name: '고대 세계수', emotion: 'smile', isBoss: true, flip: true },
+        ],
+        speakerSlot: 'left',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '스승님이에요. 웃으면서 갔다니, 정말 스승님답네요. 그 길, 제가 이어서 갈게요.',
       },
     ],
   },
@@ -502,6 +570,28 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerTitle: '적염의 검사',
         text: '든든하군요, 바하무트님! 뜨거운 불꽃의 맹약으로 사슴왕의 봉인까지 함께 돌파합시다!',
       },
+      {
+        bg: 'fire',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'normal' },
+          { pos: 'right', sprite: 'dragon', name: '염제 바하무트', emotion: 'normal', isBoss: true, flip: true },
+        ],
+        speakerSlot: 'right',
+        speakerName: '염제 바하무트',
+        speakerTitle: '용암 화구의 수호자',
+        text: '네 불씨는 낯이 익다. 이리스라는 소환사가 내게 불 다루는 법을 배우러 왔었지. 네 불은 그 아이를 닮았다.',
+      },
+      {
+        bg: 'fire',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'smile' },
+          { pos: 'right', sprite: 'dragon', name: '염제 바하무트', emotion: 'smile', isBoss: true, flip: true },
+        ],
+        speakerSlot: 'left',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '스승님 불을 닮았다니, 그보다 좋은 말은 없네요.',
+      },
     ],
   },
 
@@ -543,6 +633,17 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerName: '세라',
         speakerTitle: '성광의 사제',
         text: '얼음 방패로 첫 공세를 받아내고 빈틈을 찌르죠. 만년설 요새의 봉쇄선을 돌파합니다!',
+      },
+      {
+        bg: 'water',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'normal' },
+          { pos: 'right', sprite: 'sera', name: '세라', emotion: 'normal', flip: true },
+        ],
+        speakerSlot: 'left',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '춥다고 불을 끌 순 없지. 첫 생물이 얼음 방패를 받으니, 처음 낼 카드를 잘 고르자.',
       },
     ],
   },
@@ -662,6 +763,28 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerName: '심연룡 레비아탄',
         speakerTitle: '정화된 냉기 수호자',
         text: '맑은 빙해의 정신이 돌아왔도다. 사슴왕의 왕좌로 향하는 길에 내 해일의 힘을 보태리라.',
+      },
+      {
+        bg: 'water',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'normal' },
+          { pos: 'right', sprite: 'chloe', name: '클로에', emotion: 'normal', flip: true },
+        ],
+        speakerSlot: 'right',
+        speakerName: '클로에',
+        speakerTitle: '빙결술사',
+        text: '얼음 아래 잠든 소환사들의 얼굴을 모두 살펴봤어요. 붉은 검을 든 분은… 없었어요.',
+      },
+      {
+        bg: 'water',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'normal' },
+          { pos: 'right', sprite: 'chloe', name: '클로에', emotion: 'smile', flip: true },
+        ],
+        speakerSlot: 'left',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '그럼 스승님은 여기서 멈추지 않았다는 거네. 더 앞으로 갔어.',
       },
     ],
   },
@@ -824,7 +947,29 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerName: '세라',
         speakerTitle: '성광의 사제',
         text: '네, 미카엘님! 이제 백은의 종탑에서도 진정한 구원의 빛이 울려 퍼질 거예요.',
+      },      {
+        bg: 'light',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'normal' },
+          { pos: 'right', sprite: 'seraph', name: '대천사 미카엘', emotion: 'normal', isBoss: true, flip: true },
+        ],
+        speakerSlot: 'right',
+        speakerName: '대천사 미카엘',
+        speakerTitle: '백은 대성당의 수호자',
+        text: '붉은 검의 소환사여. 십 년 전 장부에서 지운 이름 가운데 이리스가 있었다. 홀로 사슴왕에게 맞선 그를, 우리가 성좌에 내주었다.',
       },
+      {
+        bg: 'light',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'angry' },
+          { pos: 'right', sprite: 'seraph', name: '대천사 미카엘', emotion: 'normal', isBoss: true, flip: true },
+        ],
+        speakerSlot: 'left',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '스승님을 내준 게 당신들이었군요. …지금 검을 휘두르면 사슴왕만 웃겠죠. 갚는 건 사슴왕한테 하겠어요.',
+      },
+
       {
         bg: 'light',
         actors: [{ pos: 'center', sprite: 'sera', name: '세라', emotion: 'shock' }],
@@ -1023,7 +1168,29 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerName: '녹스',
         speakerTitle: '심연의 소환사',
         text: '그래, 이제는 혼자 짊어지지 마. 사슴왕과의 싸움은 우리가 함께 끝낸다!',
+      },      {
+        bg: 'dark',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'normal' },
+          { pos: 'right', sprite: 'demon', name: '마왕 루시퍼', emotion: 'normal', isBoss: true, flip: true },
+        ],
+        speakerSlot: 'right',
+        speakerName: '마왕 루시퍼',
+        speakerTitle: '망자의 계곡의 수호자',
+        text: '붉은 검을 든 자여. 사슴왕의 뿔 위 촛불은 바쳐진 소환사들의 영혼이다. 네가 찾는 불꽃도 아직 거기서 타고 있을 것이다.',
       },
+      {
+        bg: 'dark',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'angry' },
+          { pos: 'right', sprite: 'demon', name: '마왕 루시퍼', emotion: 'normal', isBoss: true, flip: true },
+        ],
+        speakerSlot: 'left',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '아직 꺼지지 않았다는 거네요. 그럼 데리러 가면 돼요.',
+      },
+
       {
         bg: 'dark',
         actors: [{ pos: 'center', sprite: 'nox', name: '녹스', emotion: 'shock' }],
@@ -1113,7 +1280,29 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerTitle: '영혼 포식자의 군주',
         text: '다섯 수호자를 모두 데리고 여기까지 오다니! 허나 내 뿔 위의 수천 촛불이 타오르는 한, 죽음조차 나를 가둘 수 없다!',
         fx: 'bossEntrance',
+      },      {
+        bg: 'b_stag',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'shock' },
+          { pos: 'right', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true, flip: true },
+        ],
+        speakerSlot: 'right',
+        speakerName: '촛불 사슴왕',
+        speakerTitle: '영혼 포식자의 군주',
+        text: '그 붉은 검… 기억난다. 십 년 전 내 뿔에 촛불 하나를 더 밝혀 준 소환사가 들고 있던 검이지.',
       },
+      {
+        bg: 'b_stag',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'angry' },
+          { pos: 'right', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true, flip: true },
+        ],
+        speakerSlot: 'left',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '그 촛불, 오늘 돌려받으러 왔어.',
+      },
+
       {
         bg: 'b_stag',
         actors: [
@@ -1143,8 +1332,56 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         ],
         speakerSlot: 'narrator',
         speakerName: '연대기 기록',
-        text: '사슴왕의 뿔을 장식하던 수천 개의 촛불이 일제히 은빛 반딧불이가 되어 밤하늘의 새로운 성좌로 피어올랐다.',
+        text: '사슴왕의 뿔을 장식하던 수천 개의 촛불이 일제히 은빛 반딧불이가 되어 밤하늘로 피어올랐다.',
         fx: 'flash',
+      },
+      {
+        bg: 'light',
+        actors: [
+          { pos: 'center', sprite: 'kain', name: '카인', emotion: 'shock' },
+        ],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '그 가운데 붉은 불빛 하나가 내려와, 카인의 검 끝에 잠시 머물렀다.',
+      },
+      {
+        bg: 'light',
+        actors: [
+          { pos: 'center', sprite: 'kain', name: '카인', emotion: 'shock' },
+        ],
+        speakerSlot: 'left',
+        speakerName: '이리스의 목소리',
+        speakerTitle: '적염의 소환사',
+        text: '많이 컸구나, 카인. 내가 멈춘 곳을 지나 여기까지 왔네.',
+      },
+      {
+        bg: 'light',
+        actors: [
+          { pos: 'center', sprite: 'kain', name: '카인', emotion: 'smile' },
+        ],
+        speakerSlot: 'center',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '스승님… 늦어서 미안해요. 이제 쉬셔도 돼요.',
+      },
+      {
+        bg: 'light',
+        actors: [
+          { pos: 'center', sprite: 'kain', name: '카인', emotion: 'smile' },
+        ],
+        speakerSlot: 'left',
+        speakerName: '이리스의 목소리',
+        speakerTitle: '적염의 소환사',
+        text: '불씨는 네게 두고 갈게. 꺼뜨리지 말고, 다음에 오는 사람의 길을 밝혀 줘.',
+      },
+      {
+        bg: 'light',
+        actors: [
+          { pos: 'center', sprite: 'kain', name: '카인', emotion: 'normal' },
+        ],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '붉은 불빛은 별들 사이로 올라갔다. 카인의 검에는 작은 불씨 하나가 남았다.',
       },
       {
         bg: 'light',
@@ -1156,7 +1393,42 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'center',
         speakerName: '세라',
         speakerTitle: '성광의 사제',
-        text: '거짓 희생 없는 진정한 평화가 찾아왔어요. 함께 걸어온 카드 로드 덕분입니다!',
+        text: '이제 대성당은 누구도 바치지 않아요. 장부에서 지운 이름들도 모두 다시 적을 거예요.',
+      },
+      {
+        bg: 'light',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'smile' },
+          { pos: 'center', sprite: 'sera', name: '세라', emotion: 'smile' },
+          { pos: 'right', sprite: 'nox', name: '녹스', emotion: 'smile', flip: true },
+        ],
+        speakerSlot: 'right',
+        speakerName: '녹스',
+        speakerTitle: '심연의 소환사',
+        text: '루시퍼도 이제 눈을 감고 잘 수 있겠군. 천 년 만에.',
+      },
+      {
+        bg: 'light',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'smile' },
+          { pos: 'center', sprite: 'sera', name: '세라', emotion: 'smile' },
+          { pos: 'right', sprite: 'nox', name: '녹스', emotion: 'smile', flip: true },
+        ],
+        speakerSlot: 'left',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '자, 돌아가자. 발렌 대장님한테 스승님 이야기를 해 드려야지.',
+      },
+      {
+        bg: 'light',
+        actors: [
+          { pos: 'left', sprite: 'kain', name: '카인', emotion: 'smile' },
+          { pos: 'center', sprite: 'sera', name: '세라', emotion: 'smile' },
+          { pos: 'right', sprite: 'nox', name: '녹스', emotion: 'smile', flip: true },
+        ],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '그날 밤 카드 로드 위로 새 별자리 하나가 떴다. 사람들은 그것을 촛불의 봉인이라 불렀다.',
       },
     ],
   },
