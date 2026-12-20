@@ -35,30 +35,21 @@ import { renderMysteryCardHtml } from '../src/ui/cardHtml';
 import { getCard } from '../src/data/cards';
 
 describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-Slot Equip, ? Mystery Seal, 3-Card Random Craft & Sell, Gem Sanctum', () => {
-  it('validates variable 20~30 card decks, max 1 Mythic (g5) per species, and max 1 innate UR per species', () => {
+  it('validates 24-card decks, max 1 Mythic (g5) per species, and max 1 innate UR per species', () => {
     const save = createDefaultSave();
-    // 20-card slim deck is valid
-    const slim20 = STARTER_DECK.slice(0, 20);
-    expect(validateDeck(slim20, save.collection).ok).toBe(true);
-
-    // 19-card deck is rejected
-    expect(validateDeck(STARTER_DECK.slice(0, 19), save.collection).ok).toBe(false);
-
-    // Grant extra cards not in STARTER_DECK to build a valid 30-card thick deck
-    const extra = ['w_slime', 'w_slime', 'g_sprout', 'g_sprout', 'd_bat', 'd_bat'];
-    for (const id of extra) save.collection[id] = Math.max(3, save.collection[id] ?? 0);
-    const thick30 = [...STARTER_DECK, ...extra];
-    expect(thick30.length).toBe(30);
-    expect(validateDeck(thick30, save.collection).ok).toBe(true);
-    expect(validateDeck([...thick30, 'w_slime'], save.collection).ok).toBe(false);
+    // Exactly 24 cards: one fewer or one more is rejected
+    expect(validateDeck(STARTER_DECK.slice(), save.collection).ok).toBe(true);
+    expect(validateDeck(STARTER_DECK.slice(0, 23), save.collection).ok).toBe(false);
+    save.collection.w_slime = 3;
+    expect(validateDeck([...STARTER_DECK, 'w_slime'], save.collection).ok).toBe(false);
 
     // Multiple g5 Mythics of DIFFERENT species are allowed, but 2 g5 of the SAME species are rejected!
     save.collection['f_wolf~5'] = 2;
     save.collection['f_imp~5'] = 1;
-    const twoDiffMythics = ['f_wolf~5', 'f_imp~5', ...STARTER_DECK.slice(4, 22)];
+    const twoDiffMythics = ['f_wolf~5', 'f_imp~5', 'f_imp', 'f_wolf', ...STARTER_DECK.slice(4)];
     expect(validateDeck(twoDiffMythics, save.collection).ok).toBe(true);
 
-    const twoSameMythics = ['f_wolf~5', 'f_wolf~5', ...STARTER_DECK.slice(4, 22)];
+    const twoSameMythics = ['f_wolf~5', 'f_wolf~5', 'f_imp', 'f_imp', ...STARTER_DECK.slice(4)];
     const sameMythicCheck = validateDeck(twoSameMythics, save.collection);
     expect(sameMythicCheck.ok).toBe(false);
     expect(sameMythicCheck.reason).toContain('전설');
@@ -70,15 +61,15 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
 
     // Innate UR boss cannot exceed 1 copy per species
     save.collection['f_dragon'] = 2;
-    const twoSameUr = ['f_dragon', 'f_dragon', ...STARTER_DECK.slice(0, 18)];
+    const twoSameUr = ['f_dragon', 'f_dragon', ...STARTER_DECK.filter(id => id !== 'f_dragon').slice(0, 22)];
     const urCheck = validateDeck(twoSameUr, save.collection);
     expect(urCheck.ok).toBe(false);
     expect(urCheck.reason).toContain('보스');
   });
 
-  it('inflicts -1 Master HP on empty-deck draw without grave reshuffle and resolves Turn 35 by HP% ratio', () => {
+  it('stops drawing on an empty deck without grave reshuffle and resolves Turn 35 by HP% ratio', () => {
     expect(RULES.maxTurns).toBe(35);
-    expect(RULES.overheatTurn).toBe(14);
+    expect(RULES.overheatTurn).toBe(11);
 
     const { state } = newGame({
       players: [
@@ -98,10 +89,11 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     const p1HpBefore = state.p[1].hp;
 
     const evs = applyAction(state, { type: 'endTurn' });
-    expect(evs.some(e => e.kind === 'deckOut' && e.side === 1 && e.amount === 1)).toBe(true);
+    // An empty deck only stops drawing: no damage, no reshuffle
+    expect(evs.some(e => e.kind === 'draw' && e.side === 1)).toBe(false);
     expect(state.p[1].deck.length).toBe(0);
     expect(state.p[1].grave.length).toBe(3);
-    expect(state.p[1].hp).toBe(p1HpBefore - 1);
+    expect(state.p[1].hp).toBe(p1HpBefore);
 
     // Jump to end of Round 35 (70 half-turns) and verify HP% ratio judgment win (e.g. 20/30 = 66.7% beats 16/32 = 50.0%)
     state.turnNo = RULES.maxTurns * 2;
@@ -114,27 +106,25 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     expect(state.winner).toBe(0);
   });
 
-  it('applies Master 3-slot equipment and custom stat runes into combat', () => {
+  it('applies Master 3-slot equipment and grade gains into combat', () => {
     const save = createDefaultSave();
     save.masterEquip = {
       kain: { head: 'eq_head_light', armor: 'eq_armor_fire', weapon: 'eq_weapon_fire' },
       sera: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
       nox: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
     };
-    save.equipRunes = {
-      eq_head_light: 'rune_mana', // +1 firstTurnMana
-      eq_armor_fire: 'rune_hp',   // +3 HP
-      eq_weapon_fire: 'rune_vamp', // +1 lifesteal on master hit
-    };
+    // The circlet grown to grade 4 with the second gain picked: +1 then +2 health, then first-turn soul +1
+    save.weaponGrades = { eq_head_light: 4 };
+    save.equipPicks = { eq_head_light: [1, 0] };
 
     const bonus = resolveMasterEquipBonus(save, 'kain');
-    // eq_head_light (+3 HP, skillCostDiscount 1) + eq_armor_fire (+5 HP, thorns 1) + eq_weapon_fire (+2 ATK, burn 2) + runes (+3 HP, +1 firstTurnMana, +1 lifesteal)
-    expect(bonus.bonusHp).toBe(11);
+    // eq_head_light (+6 HP, skillCostDiscount 1) + eq_armor_fire (+8 HP) + eq_weapon_fire (+3 HP, +2 ATK, burn 2) + grades (+3 HP, +1 firstTurnMana)
+    expect(bonus.bonusHp).toBe(20);
     expect(bonus.bonusAtk).toBe(2);
     expect(bonus.firstTurnMana).toBe(1);
     expect(bonus.skillCostDiscount).toBe(1);
     expect(bonus.onMasterHitBurn).toBe(2);
-    expect(bonus.onMasterHitLifesteal).toBe(1);
+    expect(bonus.onMasterHitLifesteal).toBe(0);
 
     const { state } = newGame({
       players: [
@@ -145,8 +135,8 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
       first: 0,
     });
 
-    // Base Kain HP 30 + 11 = 41; Base Kain ATK 2 + 2 = 4; First player turn 1 base mana 1 + rune 1 = 2; Skill cost 2 - 1 = 1
-    expect(state.p[0].maxHp).toBe(41);
+    // Base Kain HP 30 + 20 = 50; Base Kain ATK 2 + 2 = 4; First player turn 1 base mana 1 + grade gain 1 = 2; Skill cost 2 - 1 = 1
+    expect(state.p[0].maxHp).toBe(50);
     expect(state.p[0].masterAtk).toBe(4);
     expect(state.p[0].mana).toBe(2);
     expect(getEffectiveMasterSkillCost(state.p[0])).toBe(1);

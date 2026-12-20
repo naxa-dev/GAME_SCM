@@ -32,12 +32,9 @@ import {
 } from '../data/crafting';
 import {
   DEFAULT_MASTER_EQUIP,
-  ENGRAVE_GOLD_COST,
-  EQUIP_CUSTOM_RUNES,
   EQUIP_ITEMS,
   EQUIP_SLOT_LABELS,
   getEquipDef,
-  getEquipRuneId,
   getMasterEquippedIds,
   equipGainsText,
   equipGradeOf,
@@ -52,14 +49,13 @@ import {
   upgradeNeed,
 } from '../data/equipment';
 import { equipSourceText } from '../data/gearSources';
-import { HERO_PREVIEW, HERO_SOON, heroArrival, isHeroOpen, openHeroes } from '../data/heroes';
+import { HERO_PREVIEW, HERO_SEALS, HERO_SOON, isHeroOpen, openHeroes, sealProgress } from '../data/heroes';
 import { PACK_ODDS, baseId, Grade, GRADE_NAMES, gradeGains, gradeOf, GRADES, withGrade } from '../data/grades';
 import {
+  DECK_SIZE,
   MAX_COPIES,
-  MAX_DECK_SIZE,
   MAX_MYTHIC_PER_CARD,
   MAX_UR_PER_CARD,
-  MIN_DECK_SIZE,
   SHOP_PACKS,
   STAGES,
 } from '../data/stages';
@@ -125,6 +121,7 @@ import {
   normalizeLoadedSave,
   openCardPack,
   persistSave,
+  unsealHeroes,
   PICKUP_UR_BOSSES,
   recordMissionStat,
   recordStageStars,
@@ -137,7 +134,7 @@ import {
   deckRoomFor,
   validateDeck,
 } from '../state/storage';
-import type { CardDef, CardType, ElementType, EquipCustomRuneId, EquipSlot, MasterDef, SaveData, StageDef, Tribe } from '../types';
+import type { CardDef, CardType, ElementType, EquipSlot, MasterDef, SaveData, StageDef, Tribe } from '../types';
 import { BattleController, resetHints, type BattleResultSummary } from './battleView';
 import {
   renderCardDetailModalHtml,
@@ -187,14 +184,6 @@ const LOBBY_ICONS = {
   guide: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H7a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7z"/><polyline points="14 2 14 7 19 7"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>`,
   story: `<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H11v17H4.5A2.5 2.5 0 0 0 2 22.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H13v17h6.5a2.5 2.5 0 0 1 2.5 2.5z"/></svg>`,
   chest: `<svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="15" height="10" rx="2"/><path d="M2.5 9.5h15"/><path d="M4 7l2-3.5h8L16 7"/><rect x="8.5" y="8.2" width="3" height="3.2" rx="0.6"/></svg>`,
-};
-
-const RUNE_TEXT: Record<EquipCustomRuneId, string> = {
-  rune_hp: '체력 +3',
-  rune_atk: '공격력 +1',
-  rune_mana: '첫 차례 소울 +1',
-  rune_regen: '차례마다 체력 +1',
-  rune_vamp: '공격하면 체력 +1',
 };
 
 /** Rules text of a weapon with its grade bonuses already added in. */
@@ -252,7 +241,7 @@ const PACK_KIND_ODDS = [
   ['왕실 소울 팩', '52%', '36%', '11.2%', '0.8%'],
   ['그 팩의 마지막 한 장', '0%', '0%', '94%', '6%'],
 ];
-const SPENDS = '[data-buy-pack], [data-reopen-pack], [data-upgrade-equip], [data-engrave-equip], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad], [data-buy-product], [data-trade-gold]';
+const SPENDS = '[data-buy-pack], [data-reopen-pack], [data-upgrade-equip], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad], [data-buy-product], [data-trade-gold]';
 const VISITED = 'card_road_visited';
 const visitedMenus = (): string => localStorage.getItem(VISITED) ?? '';
 const markVisited = (menu: string) => visitedMenus().includes(menu) || localStorage.setItem(VISITED, `${visitedMenus()} ${menu}`);
@@ -344,7 +333,7 @@ export class AppShell {
   private shopTab: 'gem' | 'gold' = 'gem';
   private storeTab: 'buy' | 'sell' = 'buy';
   private packPick = 'pack_basic';
-  private warePick = 'gift';
+  private warePick = '';
   /** Paid item or trade waiting for its second tap */
   private buyAsk = '';
   private saveRoomOpen = false;
@@ -365,11 +354,12 @@ export class AppShell {
   private equipTry: string | null = null;
   /** Which of the two grade-4/5 gains the player has tapped */
   private equipPick: 0 | 1 = 0;
-  private equipRuneOpen = false;
 
   // v3.0 Missions & 7-Day Attendance Modal
   private missionModalOpen = false;
-  private missionSubTab: 'attendance' | 'missions' = 'attendance';
+  private missionSubTab: 'attendance' | 'gifts' | 'missions' = 'attendance';
+  /** The free gift picked on the board's gift tab */
+  private giftPick: 'gift' | 'pull' = 'gift';
   private day7BossChoice = 'd_demon';
   /** Day looked at on the gift board; null follows today */
   private dayPick: number | null = null;
@@ -823,6 +813,7 @@ export class AppShell {
             let unlockedEquipName: string | undefined;
             let bossBonusGems: number | undefined;
 
+            const freed = firstClear ? unsealHeroes(this.save) : [];
             if (firstClear && ws.nodeKind === 'boss') {
               if (ws.bossRewardCardId) {
                 grantCardsToSave(this.save, [ws.bossRewardCardId]);
@@ -853,7 +844,13 @@ export class AppShell {
               bossJoinCardId,
               unlockedEquipName,
               bossBonusGems,
-              unlocked: [opened.length ? `새로 열렸어요: ${opened.join(', ')}` : '', lands].filter(Boolean).join('<br />'),
+              unlocked: [
+                ...freed.map(id => `${MASTERS[id].name.split(' ').pop()}의 봉인이 풀렸어요! 이제 함께 싸워요`),
+                opened.length ? `새로 열렸어요: ${opened.join(', ')}` : '',
+                lands,
+              ]
+                .filter(Boolean)
+                .join('<br />'),
               onward: ws.nodeKind === 'boss' ? (ws.regionId === 'reg_constellation' ? '지도로' : '다음 지역 고르기') : undefined,
             };
           }
@@ -968,9 +965,6 @@ export class AppShell {
     const canSummon =
       shopUnlocked &&
       Boolean(this.save.freeTenPullAvailable);
-    const freeGifts = getRemainingDailyAdCount(this.save, 'gems') + getRemainingDailyAdCount(this.save, 'freePull');
-    // Lit once a day, not once for every gift
-    const freshGifts = freeGifts >= DAILY_AD_LIMITS.gems.maxPerDay + DAILY_AD_LIMITS.freePull.maxPerDay;
     const hasMilestoneDot = hasClaimableMilestone(this.save);
     const isNew = (menu: string, open: boolean) => open && !fullyUnlocked && !visitedMenus().includes(menu);
     const hasMissionDot = missionUnlocked && hasClaimableMissionOrAttendance(this.save);
@@ -982,7 +976,6 @@ export class AppShell {
         ['craft', craftUnlocked && (this.freshRecipes().length > 0 || isNew('craft', craftUnlocked))],
         ['deck', isNew('deck', deckUnlocked)],
         ['collection', hasMilestoneDot],
-        ['store', shopUnlocked && freshGifts],
       ] as const
     )
       .filter(([, on]) => on)
@@ -1353,17 +1346,19 @@ export class AppShell {
     `;
   }
 
-  /** A hero not out yet: dimmed face with a lock, its name, and when it comes. Tapping it only says so. */
-  /** One line on a hero still to come: what they play like and when they arrive */
+  /** One line on a sealed hero: what they play like and where the seal breaks */
   private lockedHeroLine(id: MasterDef['id']): string {
     const name = MASTERS[id].name.split(' ').pop() ?? '';
-    return `${name}: ${HERO_PREVIEW[id]}. ${heroArrival(id)}에서 함께 싸워요`;
+    const seal = HERO_SEALS[id];
+    return seal
+      ? `${name}: ${HERO_PREVIEW[id]}. ${seal.land}의 수호자를 정화하면 봉인이 풀려요 (${sealProgress(this.save, id)}/15관문)`
+      : `${name}: ${HERO_PREVIEW[id]}`;
   }
 
   private lockedHeroFace(id: MasterDef['id'], extraCls = ''): string {
     const hm = MASTERS[id];
     const name = hm.name.split(' ').pop() ?? hm.name;
-    return `<button class="hp-face is-locked el-${hm.el} ${extraCls}" data-locked-hero="${id}" aria-disabled="true" aria-label="${name}, ${HERO_SOON}">${renderFaceHtml(hm.motif, hm.el, undefined, true)}<i class="hp-lock">${pxIcon('lock', 14)}</i><span>${name}<small>${HERO_SOON}</small></span></button>`;
+    return `<button class="hp-face is-locked el-${hm.el} ${extraCls}" data-locked-hero="${id}" aria-disabled="true" aria-label="${name}, ${HERO_SOON}">${renderFaceHtml(hm.motif, hm.el, undefined, true)}<i class="hp-lock">${pxIcon('lock', 14)}</i><span>${name}<small>${HERO_SEALS[id] && sealProgress(this.save, id) ? `${sealProgress(this.save, id)}/15` : HERO_SOON}</small></span></button>`;
   }
 
   /** First launch: full-screen hero select. The figure is the screen; controls sit on top of it. */
@@ -1423,7 +1418,7 @@ export class AppShell {
               .join('')}
           </div>
           <button class="hp-go" data-act="confirmStarterMaster">${josa(name, '과', '와')} 시작하기</button>
-          <p class="hp-note">${this.lockedTap ? this.lockedHeroLine(this.lockedTap) : openHeroes(this.save).length < 3 ? '다른 주인공은 업데이트로 하나씩 찾아와요' : '주인공은 나중에 언제든 바꿀 수 있어요'}</p>
+          <p class="hp-note">${this.lockedTap ? this.lockedHeroLine(this.lockedTap) : openHeroes(this.save).length < 3 ? '세라와 녹스는 봉인되어 있어요. 길을 가다 보면 풀려요' : '주인공은 나중에 언제든 바꿀 수 있어요'}</p>
         </div>
       </div>
     `;
@@ -1500,7 +1495,7 @@ export class AppShell {
       }
     }
     const peak = Math.max(1, ...curve);
-    const short = MIN_DECK_SIZE - deck.cards.length;
+    const short = DECK_SIZE - deck.cards.length;
 
     const swapIn = this.pendingSwapCardId;
     const canSwapOut = (outId: string) => swapIn !== null && canReplaceDeckCardWith(deck.cards, outId, swapIn);
@@ -1563,7 +1558,7 @@ export class AppShell {
                 .join('')}
             </div>
             <h2>${deck.name}</h2>
-            <p class="dk-count ${check.ok ? '' : 'is-bad'}"><b>${deck.cards.length}</b> / ${MAX_DECK_SIZE}장</p>
+            <p class="dk-count ${check.ok ? '' : 'is-bad'}"><b>${deck.cards.length}</b> / ${DECK_SIZE}장</p>
           </div>
 
           <p class="dk-status ${check.ok && !swapIn ? '' : 'is-bad'}" role="status">${status}</p>
@@ -1761,13 +1756,8 @@ export class AppShell {
     let foot = '';
 
     if (this.storeTab === 'buy') {
-      const gemsLeft = getRemainingDailyAdCount(this.save, 'gems');
-      const pullLeft = getRemainingDailyAdCount(this.save, 'freePull');
-      const premium = hasPremium(this.save);
       const PRODUCT_ART: Record<string, string> = { cr_starter: 'pack_royal', cr_gems_300: 'shop_gem1', cr_gems_1000: 'shop_gem2', cr_gems_3200: 'shop_gem3', cr_premium: 'shop_pass' };
       const wares = [
-        { id: 'gift', art: 'shop_gift', tag: gemsLeft ? '무료' : '내일 또', name: '오늘의 보석', desc: gemsLeft ? '보석 100개를 드려요. 하루에 한 번 받아요' : '오늘은 받았어요. 내일 또 드려요', dot: gemsLeft > 0 },
-        { id: 'pull', art: 'pack_star', tag: pullLeft ? '무료' : '내일 또', name: '오늘의 카드', desc: `카드 1장을 드려요. 오늘 ${pullLeft}번 남았어요`, dot: pullLeft > 0 },
         ...productsOnSale(this.save).map(p => ({
           id: p.sku,
           art: PRODUCT_ART[p.sku],
@@ -1791,12 +1781,11 @@ export class AppShell {
         })),
       ];
       const ware = wares.find(w => w.id === this.warePick) ?? wares[0];
-      const free = ware.id === 'gift' ? gemsLeft : ware.id === 'pull' ? pullLeft : -1;
       const product = productsOnSale(this.save).find(p => p.sku === ware.id);
       const trade = ware.id.startsWith('gold') ? GOLD_TRADES[Number(ware.id.slice(4))] : undefined;
       const art = (w: (typeof wares)[number]) => `<span class="wr"><img src="./assets/ui/${w.art}.png" alt="" draggable="false" /></span>`;
       altar = `${art(ware)}<p class="cf-note"><b>${ware.name}</b>${ware.desc}</p>`;
-      status = note || (product ? '결제는 스토어 화면에서 한 번 더 확인해요' : trade ? '바꾼 골드는 카드팩과 강화에 써요' : premium ? '프리미엄 패스: 광고 없이 받아요' : '선물은 날마다 새로 드려요');
+      status = note || (product ? '결제는 스토어 화면에서 한 번 더 확인해요' : '바꾼 골드는 카드팩과 강화에 써요');
       cells = wares
         .map(
           w =>
@@ -1808,7 +1797,7 @@ export class AppShell {
         ? `<button class="hp-go" data-buy-product="${product.sku}">${asking ? '한 번 더 누르면 사요' : '사기'} <span>${won(product.price)}</span></button>`
         : trade
           ? `<button class="hp-go" data-trade-gold="${ware.id.slice(4)}" ${(this.save.gems ?? 0) < trade.gems ? 'disabled' : ''}>${(this.save.gems ?? 0) < trade.gems ? '보석이 모자라요' : asking ? '한 번 더 누르면 바꿔요' : '바꾸기'} <span>${pxIcon('gem', 15)} ${trade.gems}</span></button>`
-          : `<button class="hp-go" data-claim-ad="${ware.id === 'gift' ? 'gems' : 'freePull'}" ${free ? '' : 'disabled'}>${free ? (premium ? '바로 받기' : '무료로 받기') : '내일 또 받을 수 있어요'}</button>`;
+          : '';
     } else {
       const fits = (c: CardDef) =>
         (this.elFilter === 'all' || c.el === this.elFilter) &&
@@ -2513,7 +2502,7 @@ export class AppShell {
         title: '알아 두면 좋아요',
         text: '',
         art: `<ul class="ru-tips">
-          <li>${pxIcon('card', 30)}<p><b>덱은 ${MIN_DECK_SIZE}장에서 ${MAX_DECK_SIZE}장</b>같은 카드는 ${MAX_COPIES}장, 보스 카드는 1장까지</p></li>
+          <li>${pxIcon('card', 30)}<p><b>덱은 ${DECK_SIZE}장</b>같은 카드는 ${MAX_COPIES}장, 보스 카드는 1장까지</p></li>
           <li>${pxIcon('skull', 30)}<p><b>카드가 다 떨어지면</b>차례마다 체력이 점점 더 많이 줄어요</p></li>
           <li>${pxIcon('heart', 30)}<p><b>35턴이 지나면</b>체력이 덜 깎인 쪽이 이겨요</p></li>
           <li>${pxIcon('crown', 30)}<p><b>보스는 반쯤 다치면</b>분노해서 더 세져요</p></li>
@@ -2598,7 +2587,6 @@ export class AppShell {
       ? `<img class="px-sprite" src="${pic.url}" alt="" draggable="false" style="--nh:${pic.height};translate:0 ${(pic.below * 100).toFixed(2)}%" />`
       : renderCharacterSpriteHtml(m.motif);
 
-    const runeId = getEquipRuneId(this.save, shownId);
     const isWorn = worn[slot] === shownId;
     const need = upgradeNeed(this.save, shownId);
     const gold = this.save.gold;
@@ -2632,16 +2620,7 @@ export class AppShell {
         </div>`
       : `<div class="gr-grade"><p>${equipSourceText(shownId)}</p>${setHint ? `<p>${setHint}</p>` : ''}</div>`;
 
-    const picker = this.equipRuneOpen
-      ? `<div class="gr-runes" role="group" aria-label="각인 고르기">
-          ${(Object.keys(EQUIP_CUSTOM_RUNES) as EquipCustomRuneId[])
-            .map(
-              id =>
-                `<button class="${id === runeId ? 'on' : ''}" data-engrave-equip="${shownId}" data-engrave-rune="${id}" ${id === runeId || gold < ENGRAVE_GOLD_COST ? 'disabled' : ''}>${RUNE_TEXT[id]}</button>`
-            )
-            .join('')}
-        </div>`
-      : `<div class="gr-items" role="group" aria-label="${EQUIP_SLOT_LABELS[slot].name} 고르기">
+    const picker = `<div class="gr-items" role="group" aria-label="${EQUIP_SLOT_LABELS[slot].name} 고르기">
           ${EQUIP_ITEMS.filter(it => it.slot === slot)
             .map(it => {
               const g = equipGradeOf(this.save, it.id);
@@ -2695,7 +2674,6 @@ export class AppShell {
           ${picker}
           <div class="hm-go">
             ${main}
-            <button class="hm-duel" data-toggle-runes="1" ${owned(shownId) ? '' : 'disabled'} aria-expanded="${this.equipRuneOpen}">${this.equipRuneOpen ? '목록 보기' : '각인'}<small>${this.equipRuneOpen ? `바꾸기 ${ENGRAVE_GOLD_COST}골드` : RUNE_TEXT[runeId]}</small></button>
           </div>
         </div>
       </div>
@@ -2747,6 +2725,23 @@ export class AppShell {
           `<button class="dk-cell ${i < got ? 'is-out' : ''} is-have ${i === at ? 'is-picked' : ''}" data-day-pick="${i}" aria-pressed="${i === at}" aria-label="${x.day}일째, ${text(x)}${i < got ? ', 받음' : ''}">${art(x)}<small>${i < got ? '받음' : i === got && canAtt ? '<b class="wr-free">오늘</b>' : `${x.day}일째`}</small>${i === got && canAtt ? '<i class="hm-dot"></i>' : ''}</button>`
       ).join('')}</div>`;
       foot = `<button class="hp-go" data-act="claimAttendance" ${canAtt ? '' : 'disabled'}>${canAtt ? `${got + 1}일째 선물 받기` : '내일 또 만나요'}</button>`;
+    } else if (this.missionSubTab === 'gifts') {
+      const premium = hasPremium(this.save);
+      const gifts = [
+        { id: 'gift' as const, art: 'shop_gift', ad: 'gems', left: getRemainingDailyAdCount(this.save, 'gems'), name: '오늘의 보석', desc: '보석 100개를 드려요. 하루에 한 번 받아요' },
+        { id: 'pull' as const, art: 'pack_star', ad: 'freePull', left: getRemainingDailyAdCount(this.save, 'freePull'), name: '오늘의 카드', desc: `카드 1장을 드려요. 하루에 ${DAILY_AD_LIMITS.freePull.maxPerDay}번 받아요` },
+      ];
+      const g = gifts.find(x => x.id === this.giftPick) ?? gifts[0];
+      const art = (x: (typeof gifts)[number]) => `<span class="wr"><img src="./assets/ui/${x.art}.png" alt="" draggable="false" /></span>`;
+      altar = `${art(g)}<p class="cf-note"><b>${g.name}</b>${g.left ? g.desc : '오늘은 다 받았어요. 내일 또 드려요'}</p>`;
+      status = note || (premium ? '프리미엄 패스: 광고 없이 바로 받아요' : '선물은 날마다 새로 드려요');
+      box = `<div class="dk-grid">${gifts
+        .map(
+          x =>
+            `<button class="dk-cell is-have ${x.left ? '' : 'is-out'} ${x.id === g.id ? 'is-picked' : ''}" data-gift-pick="${x.id}" aria-pressed="${x.id === g.id}" aria-label="${x.name}">${art(x)}<small>${x.left ? `<b class="wr-free">${x.left}번 남음</b>` : '내일 또'}</small>${x.left ? '<i class="hm-dot"></i>' : ''}</button>`
+        )
+        .join('')}</div>`;
+      foot = `<button class="hp-go" data-claim-ad="${g.ad}" ${g.left ? '' : 'disabled'}>${g.left ? (premium ? '바로 받기' : '무료로 받기') : '내일 또 받을 수 있어요'}</button>`;
     } else {
       const doneCount = shown.filter(m => claimed.has(m.id)).length;
       altar = `<dl class="rg-stats ms-stats"><div><dt>끝낸 미션</dt><dd><b>${doneCount}</b> / ${shown.length}</dd><i style="--v:${(doneCount / shown.length) * 100}%"></i></div><div class="is-star"><dt>받을 보석</dt><dd>${pxIcon('gem', 18)}<b>${ready.reduce((n, m) => n + m.rewardGems, 0)}</b></dd><i style="--v:${ready.length ? 100 : 0}%"></i></div></dl>`;
@@ -2768,21 +2763,21 @@ export class AppShell {
       foot = `<button class="hp-go" data-act="claimAllMissions" ${ready.length ? '' : 'disabled'}>${ready.length ? `모두 받기 <span>${pxIcon('gem', 15)} ${ready.reduce((n, m) => n + m.rewardGems, 0)}</span>` : '아직 받을 게 없어요'}</button>`;
     }
 
-    const tab = (id: 'attendance' | 'missions', label: string, dot: boolean) =>
+    const tab = (id: 'attendance' | 'gifts' | 'missions', label: string, dot: boolean) =>
       `<button role="tab" aria-selected="${this.missionSubTab === id}" class="${this.missionSubTab === id ? 'on' : ''}" data-mission-tab="${id}">${label}${dot ? '<i class="hm-dot"></i>' : ''}</button>`;
     return `
-      <div class="screen deck-screen cf-screen ms-screen is-${this.missionSubTab} el-neutral">
+      <div class="screen deck-screen cf-screen ms-screen is-${this.missionSubTab === 'gifts' ? 'attendance is-gifts' : this.missionSubTab} el-neutral">
         <div class="hp-scene" style="--tall:url('/assets/scenes/guild_tall.png');--wide:url('/assets/scenes/guild_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="미션">
           <div class="hp-top">
             <button class="hp-link" data-close-mission="1">홈</button>
             <span class="sm-purse"><span class="gr-gold">${pxIcon('gem', 15)} ${(this.save.gems ?? 0).toLocaleString()}</span><span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span></span>
           </div>
-          <div class="dk-decks" role="tablist" aria-label="할 일">${tab('attendance', '출석 선물', canAtt)}${tab('missions', '미션', ready.length > 0)}</div>
+          <div class="dk-decks" role="tablist" aria-label="할 일">${tab('attendance', '출석', canAtt)}${tab('gifts', '무료 선물', getRemainingDailyAdCount(this.save, 'gems') > 0)}${tab('missions', '미션', ready.length > 0)}</div>
           <div class="cf-altar is-sell">${altar}</div>
           <p class="dk-status" role="status">${status}</p>
         </section>
-        <section class="dk-box" aria-label="${this.missionSubTab === 'attendance' ? '이레 동안의 선물' : '미션 목록'}">${box}</section>
+        <section class="dk-box" aria-label="${this.missionSubTab === 'attendance' ? '이레 동안의 선물' : this.missionSubTab === 'gifts' ? '무료 선물' : '미션 목록'}">${box}</section>
         <div class="dk-foot hm-go">${foot}</div>
       </div>
     `;
@@ -3327,7 +3322,7 @@ export class AppShell {
         const room = deckRoomFor(deck.cards, this.save.collection, id);
         const spare = (this.save.collection[id] ?? 0) > deck.cards.filter(x => x === id).length;
         this.deckLastAdded = null;
-        if (room > 0 && deck.cards.length < MAX_DECK_SIZE) {
+        if (room > 0 && deck.cards.length < DECK_SIZE) {
           sfx.play('click');
           deck.cards.push(id);
           this.deckLastAdded = id;
@@ -3619,7 +3614,6 @@ export class AppShell {
         sfx.play('click');
         this.equipSlotTab = btn.dataset.eqSlot as EquipSlot;
         this.equipTry = null;
-        this.equipRuneOpen = false;
         this.toastMsg = '';
         this.render();
       };
@@ -3664,15 +3658,6 @@ export class AppShell {
       };
     });
 
-    this.root.querySelectorAll<HTMLElement>('[data-toggle-runes]').forEach(btn => {
-      btn.onclick = () => {
-        sfx.play('click');
-        this.equipRuneOpen = !this.equipRuneOpen;
-        this.toastMsg = '';
-        this.render();
-      };
-    });
-
     this.root.querySelectorAll<HTMLElement>('[data-upgrade-equip]').forEach(btn => {
       btn.onclick = () => {
         if ((btn as HTMLButtonElement).disabled) return;
@@ -3690,23 +3675,6 @@ export class AppShell {
       };
     });
 
-    this.root.querySelectorAll<HTMLElement>('[data-engrave-equip]').forEach(btn => {
-      btn.onclick = () => {
-        if ((btn as HTMLButtonElement).disabled) return;
-        const eqId = btn.dataset.engraveEquip!;
-        const runeId = btn.dataset.engraveRune as EquipCustomRuneId;
-        if (getEquipRuneId(this.save, eqId) === runeId) return;
-        if (this.save.gold < ENGRAVE_GOLD_COST) return;
-        this.save.gold -= ENGRAVE_GOLD_COST;
-        this.save.equipRunes = { ...(this.save.equipRunes ?? {}), [eqId]: runeId };
-        recordMissionStat(this.save, 'engraves', 1);
-        this.toastMsg = `각인을 바꿨어요: ${RUNE_TEXT[runeId]}`;
-        sfx.play('summonRare');
-        persistSave(this.save);
-        this.render();
-      };
-    });
-
     this.root.querySelectorAll<HTMLElement>('[data-day7-boss]').forEach(btn => {
       btn.onclick = () => {
         sfx.play('click');
@@ -3718,7 +3686,7 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-mission-tab]').forEach(btn => {
       btn.onclick = () => {
         sfx.play('click');
-        this.missionSubTab = btn.dataset.missionTab as 'attendance' | 'missions';
+        this.missionSubTab = btn.dataset.missionTab as 'attendance' | 'gifts' | 'missions';
         this.toastMsg = '';
         this.render();
       };
@@ -3874,7 +3842,7 @@ export class AppShell {
         sfx.play('victory');
         const parts = [got.gems ? `보석 ${got.gems.toLocaleString()}개` : '', got.gold ? `골드 ${got.gold.toLocaleString()}` : '', got.cardId ? `${getCard(got.cardId).name} (${GRADE_NAMES[gradeOf(got.cardId)]})` : ''].filter(Boolean);
         this.toastMsg = parts.length ? `${parts.join(', ')}를 받았어요` : '프리미엄 패스가 열렸어요';
-        this.warePick = 'gift';
+        this.warePick = '';
         this.render();
       };
     });
@@ -3893,6 +3861,15 @@ export class AppShell {
         const res = tradeGemsForGold(this.save, Number(btn.dataset.tradeGold));
         this.toastMsg = res.ok ? `골드 ${res.gold?.toLocaleString()}을 받았어요` : res.reason ?? '바꾸지 못했어요';
         sfx.play(res.ok ? 'victory' : 'click');
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-gift-pick]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        this.giftPick = btn.dataset.giftPick === 'pull' ? 'pull' : 'gift';
+        this.toastMsg = '';
         this.render();
       };
     });
@@ -4091,7 +4068,6 @@ export class AppShell {
           this.toastMsg = '';
           this.equipMasterId = getActiveDeck(this.save).masterId;
           this.equipTry = null;
-          this.equipRuneOpen = false;
           this.equipModalOpen = true;
           this.render();
         } else if (act === 'openDaily') {
@@ -4140,7 +4116,11 @@ export class AppShell {
             return;
           }
           sfx.play('click');
-          this.missionSubTab = canClaimAttendanceToday(this.save) ? 'attendance' : 'missions';
+          this.missionSubTab = canClaimAttendanceToday(this.save)
+            ? 'attendance'
+            : getRemainingDailyAdCount(this.save, 'gems') + getRemainingDailyAdCount(this.save, 'freePull') > 0
+              ? 'gifts'
+              : 'missions';
           this.missionModalOpen = true;
           this.dayPick = null;
           this.toastMsg = '';

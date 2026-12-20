@@ -1839,14 +1839,6 @@ export class BattleController {
           break;
         }
 
-        case 'deckOut': {
-          const mSlot = this.state.p[ev.side].masterSlot;
-          this.triggerShake('sm');
-          this.showTacticalCallout(ev.side, mSlot, `카드가 없어요 -${ev.amount}`, 'undead');
-          this.pushLog(`${ev.side === 0 ? '아군' : '적'} 카드가 없어 체력 -${ev.amount}`);
-          break;
-        }
-
         case 'collapse': {
           const mSlot = this.state.p[ev.side].masterSlot;
           this.showTacticalCallout(ev.side, mSlot, `촛불이 타들어 가요 -${ev.amount}`, 'fire');

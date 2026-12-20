@@ -111,13 +111,11 @@ export function importVerifiedBackupCode(code: string): { ok: boolean; data?: Pa
 // CAPACITOR NATIVE PLUGIN INTERFACES (AdMob · Google Play Billing · Play Games Cloud)
 // =========================================================================
 
-export type RewardedAdPlacement = 'gems' | 'freePull' | 'doubleReward' | 'revive';
+export type RewardedAdPlacement = 'gems' | 'freePull';
 
 export const DAILY_AD_LIMITS: Record<RewardedAdPlacement, { maxPerDay: number; label: string; rewardDesc: string }> = {
   gems: { maxPerDay: 1, label: '무료 보석 충전', rewardDesc: '하루 한 번 보석 100개' },
   freePull: { maxPerDay: 3, label: '무료 성좌 단차 소환', rewardDesc: '일반 소환 1회 즉시 제공' },
-  doubleReward: { maxPerDay: 5, label: '전투 승리 보상 2배', rewardDesc: '스테이지 클리어 골드 2배' },
-  revive: { maxPerDay: 2, label: '패배 시 영혼 부활', rewardDesc: '해당 전투 마스터 체력 회복 후 속행' },
 };
 
 /**
@@ -150,7 +148,7 @@ export function ensureFreshDailyAds(
   const today = todayDateKey(now);
   const cur = save.dailyAds;
   if (!cur || !cur.date || today > cur.date) {
-    const fresh = { date: today, gems: 0, freePull: 0, doubleReward: 0, revive: 0 };
+    const fresh = { date: today, gems: 0, freePull: 0 };
     save.dailyAds = fresh;
     return fresh;
   }

@@ -23,7 +23,7 @@ export const RULES = {
   maxTraps: 2,
   maxTurns: 35,
   /** From this round the candle burns low: each hero loses health at the start of their turn, more as it goes on */
-  overheatTurn: 14,
+  overheatTurn: 11,
   secondFirstMana: 1,
 };
 
@@ -1030,16 +1030,8 @@ function drawCards(st: GameState, side: 0 | 1, ev: GameEvent[] | null, exactCoun
   let drawn = 0;
   const targetCount = exactCount ?? Math.max(0, P.handSize - P.hand.length);
   while (drawn < targetCount && P.hand.length < RULES.maxHand) {
-    if (P.deck.length === 0) {
-      // v3.0 Rule: Empty deck does NOT reshuffle grave! Attempted draw triggers Soul Exhaustion (-1 Master HP).
-      if (st.turnNo >= 1) {
-        P.deckOuts = (P.deckOuts ?? 0) + 1;
-        dealDamage(st, side, P.masterSlot, P.deckOuts, ev, { ignoreShield: true });
-        pushEv(ev, { kind: 'deckOut', side, amount: P.deckOuts });
-        resolveDeaths(st, ev);
-      }
-      break;
-    }
+    // An empty deck simply stops drawing; the burning candle is the one clock that ends long fights
+    if (P.deck.length === 0) break;
     P.hand.push(P.deck.shift()!);
     drawn++;
   }

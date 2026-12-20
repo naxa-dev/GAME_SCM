@@ -237,7 +237,7 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
 
     // Claim-All Missions claims ready daily summon mission in one call
     // A day whose three daily missions include "summon or craft once"
-    const batch = claimAllReadyMissions(fresh, new Date(2026, 11, 22));
+    const batch = claimAllReadyMissions(fresh, new Date(2026, 11, 18));
     expect(batch.count).toBeGreaterThanOrEqual(1);
     expect(batch.totalGems).toBeGreaterThan(0);
   });
@@ -252,7 +252,8 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
       sera: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
       nox: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
     };
-    defSave.equipRunes = { eq_head_fire: 'rune_mana', eq_armor_leather: 'rune_mana', eq_weapon_water: 'rune_mana' };
+    defSave.weaponGrades = { eq_head_fire: 4, eq_armor_leather: 4, eq_weapon_water: 4 };
+    defSave.equipPicks = { eq_head_fire: [1, 0], eq_armor_leather: [1, 0], eq_weapon_water: [1, 0] };
     expect(resolveMasterEquipBonus(defSave, 'kain').firstTurnMana).toBeLessThanOrEqual(2);
 
     // 2. Dragon 2+ breath killing 1-HP enemy Master on non-onSummon dragon (`f_phoenix`) immediately ends match!

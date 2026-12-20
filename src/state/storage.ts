@@ -1,7 +1,6 @@
-import { ALL_HEROES, RELEASED_HEROES } from '../data/heroes';
+import { ALL_HEROES, HERO_SEALS, RELEASED_HEROES } from '../data/heroes';
 import { CARD_MAP, COLLECTIBLE_CARDS, ELEMENTS, getCard } from '../data/cards';
 import {
-  DEFAULT_EQUIP_RUNES,
   DEFAULT_MASTER_EQUIP,
   STARTER_UNLOCKED_EQUIP,
   STAR_GEAR,
@@ -11,10 +10,8 @@ import { baseId, Grade, gradeOf, GRADES, PACK_ODDS, rollGrade, withGrade } from 
 import {
   DECK_SIZE,
   MAX_COPIES,
-  MAX_DECK_SIZE,
   MAX_MYTHIC_PER_CARD,
   MAX_UR_PER_CARD,
-  MIN_DECK_SIZE,
   PackDef,
   STARTER_COLLECTION,
   STARTER_DECK,
@@ -85,7 +82,7 @@ export function createDefaultSave(): SaveData {
     lockedCards: [],
     decks: [
       { name: '적염 용기사단', masterId: 'kain', cards: STARTER_DECK.slice() },
-      // Sera and Nox come in later updates; until then Kain leads these decks too
+      // Sera and Nox are sealed until their land's guardian falls; until then Kain leads these decks too
       allOut
         ? { name: '성광 정령수호', masterId: 'sera', cards: STARTER_DECK_SPIRIT.slice() }
         : { name: '두 번째 덱', masterId: 'kain', cards: STARTER_DECK.slice() },
@@ -103,7 +100,6 @@ export function createDefaultSave(): SaveData {
       nox: { ...DEFAULT_MASTER_EQUIP.nox },
     },
     unlockedEquip: [...STARTER_UNLOCKED_EQUIP],
-    equipRunes: { ...DEFAULT_EQUIP_RUNES },
     missions: {
       stats: { battles: 0, wins: 0, summons: 0, crafts: 0, engraves: 0 },
       claimed: [],
@@ -118,8 +114,6 @@ export function createDefaultSave(): SaveData {
       date: todayDateKey(),
       gems: 0,
       freePull: 0,
-      doubleReward: 0,
-      revive: 0,
     },
     wins: 0,
     losses: 0,
@@ -189,7 +183,7 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
   const dailyAds =
     rawAds && rawAds.date && (rawAds.date === today || today < rawAds.date)
       ? { ...def.dailyAds!, ...rawAds }
-      : { date: today, gems: 0, freePull: 0, doubleReward: 0, revive: 0 };
+      : { date: today, gems: 0, freePull: 0 };
 
   const wins = typeof parsed.wins === 'number' && Number.isFinite(parsed.wins) ? Math.max(0, Math.floor(parsed.wins)) : 0;
   const losses = typeof parsed.losses === 'number' && Number.isFinite(parsed.losses) ? Math.max(0, Math.floor(parsed.losses)) : 0;
@@ -254,7 +248,6 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
         ...earnedGear(parsed),
       ])
     ),
-    equipRunes: { ...DEFAULT_EQUIP_RUNES, ...(parsed.equipRunes ?? {}) },
     weaponGrades: Object.fromEntries(
       Object.entries(parsed.weaponGrades ?? {}).filter(([, g]) => GRADES.includes(g))
     ),
@@ -297,6 +290,8 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     tower: parsed.tower && typeof parsed.tower === 'object' ? { best: Math.min(999, count(parsed.tower.best, 0)) } : undefined,
   };
   syncMissionPeriods(merged);
+  // Decks are exactly DECK_SIZE now; decks made under the older 20 to 30 rule are trimmed or filled once
+  merged.decks = merged.decks.map(d => ({ ...d, cards: fitDeckSize(d.cards, merged.collection) }));
   stampSaveChecksum(merged);
   return merged;
 }
@@ -310,6 +305,7 @@ export function loadSave(): SaveData {
       if (!parsed || typeof parsed !== 'object' || !parsed.collection) return null;
       if (!verifySaveChecksum(parsed).valid) console.warn('[CARD ROAD] Save checksum mismatch detected; re-normalizing state.');
       const save = normalizeLoadedSave(parsed);
+      unsealHeroes(save);
       if (key === STORAGE_KEY) localStorage.setItem(GOOD_KEY, raw);
       return save;
     } catch {
@@ -325,6 +321,35 @@ export function loadSave(): SaveData {
   const back = read(GOOD_KEY);
   loadReport.note = back ? '저장이 망가져서 지난번 기록으로 되돌렸어요' : '저장을 읽지 못해 처음부터 시작해요';
   return back ?? createDefaultSave();
+}
+
+const HERO_DECKS: Partial<Record<MasterDef['id'], { name: string; cards: string[] }>> = {
+  sera: { name: '성광 정령수호', cards: STARTER_DECK_SPIRIT },
+  nox: { name: '심연 언데드', cards: STARTER_DECK_UNDEAD },
+};
+
+/**
+ * Frees every hero whose sealing guardian has been cleared. A freed hero brings the cards of their own
+ * starting deck, and takes over the spare deck slot (2 for Sera, 3 for Nox) when the player never changed it.
+ * Returns the heroes freed just now.
+ */
+export function unsealHeroes(save: SaveData): MasterDef['id'][] {
+  if (!save.heroesUnlocked) return [];
+  const freed: MasterDef['id'][] = [];
+  for (const id of ALL_HEROES) {
+    const seal = HERO_SEALS[id];
+    if (!seal || save.heroesUnlocked.includes(id) || !save.clearedStages.includes(seal.stageId)) continue;
+    save.heroesUnlocked = [...save.heroesUnlocked, id];
+    const deck = HERO_DECKS[id]!;
+    for (const c of deck.cards) save.collection[c] = (save.collection[c] ?? 0) + 1;
+    recordDiscoveredCards(save, deck.cards);
+    const slot = id === 'sera' ? 1 : 2;
+    const spare = save.decks[slot];
+    if (spare && spare.masterId === 'kain' && spare.cards.join() === STARTER_DECK.join())
+      save.decks[slot] = { name: deck.name, masterId: id, cards: deck.cards.slice() };
+    freed.push(id);
+  }
+  return freed;
 }
 
 export function persistSave(save: SaveData) {
@@ -392,8 +417,18 @@ export function recordDiscoveredCards(save: SaveData, cardIds: string[]): string
 }
 
 // =========================================================================
-// v3.0 VARIABLE DECK VALIDATION (20~30 Cards, Same<=3, Same-Card g5<=1, UR<=1)
+// v3.0 VARIABLE DECK VALIDATION (24 Cards, Same<=3, Same-Card g5<=1, UR<=1)
 // =========================================================================
+
+/** Cuts a deck to DECK_SIZE, or fills it with owned cards, small creatures first */
+export function fitDeckSize(cards: string[], collection: Record<string, number>): string[] {
+  const out = cards.slice(0, DECK_SIZE);
+  const owned = Object.keys(collection)
+    .filter(id => CARD_MAP[baseId(id)])
+    .sort((a, b) => (getCard(a).type === 'creature' ? getCard(a).cost : 99) - (getCard(b).type === 'creature' ? getCard(b).cost : 99));
+  for (const id of owned) while (out.length < DECK_SIZE && deckRoomFor(out, collection, id) > 0) out.push(id);
+  return out;
+}
 
 /** How many more copies of this exact card a deck could take, ignoring the deck's size limit. */
 export function deckRoomFor(cards: string[], collection: Record<string, number>, id: string): number {
@@ -407,11 +442,8 @@ export function deckRoomFor(cards: string[], collection: Record<string, number>,
 }
 
 export function validateDeck(cards: string[], collection: Record<string, number>): { ok: boolean; reason?: string } {
-  if (cards.length < MIN_DECK_SIZE || cards.length > MAX_DECK_SIZE) {
-    return {
-      ok: false,
-      reason: `덱은 ${MIN_DECK_SIZE}장에서 ${MAX_DECK_SIZE}장까지예요 (지금 ${cards.length}장)`,
-    };
+  if (cards.length !== DECK_SIZE) {
+    return { ok: false, reason: `덱은 ${DECK_SIZE}장이에요 (지금 ${cards.length}장)` };
   }
   const counts: Record<string, number> = {};
   const perCard: Record<string, number> = {};
@@ -945,13 +977,10 @@ export function todaysDailyIds(now: Date = new Date()): string[] {
   for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
   h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
   h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0;
-  // One easy fight mission always; two more change every day
+  // One easy fight mission and today's candle always, so the day's to-do sits on one board; the third changes every day
   const first = h % 2 === 0 ? 'm_daily_battle1' : 'm_daily_win1';
-  const rest = DAILY_POOL_IDS.filter(id => id !== 'm_daily_battle1' && id !== 'm_daily_win1');
-  const a = rest[h % rest.length];
-  const others = rest.filter(id => id !== a);
-  const b = others[Math.floor(h / rest.length) % others.length];
-  return [first, a, b];
+  const rest = DAILY_POOL_IDS.filter(id => id !== 'm_daily_battle1' && id !== 'm_daily_win1' && id !== 'm_daily_candle');
+  return [first, 'm_daily_candle', rest[h % rest.length]];
 }
 
 /** Missions shown and claimable now: today's daily three, plus weekly and one-time ones */
@@ -1070,7 +1099,7 @@ export const MISSION_DEFS: MissionDef[] = [
     id: 'm_ach_equip',
     category: 'achievement',
     title: '꾸미기 해 보기',
-    desc: '꾸미기를 강화하거나 각인을 바꿔 보기',
+    desc: '꾸미기를 강화해 보기',
     target: 1,
     rewardGems: 120,
     progressOf: s => s.missions?.stats.engraves ?? 0,
@@ -1413,6 +1442,8 @@ export function claimRewardedAd(
 export function hasClaimableMissionOrAttendance(save: SaveData): boolean {
   if (syncMissionPeriods(save)) persistSave(save);
   if (canClaimAttendanceToday(save)) return true;
+  // The free gems wait on the board too; lit once a day, not once for every free card
+  if (getRemainingDailyAdCount(save, 'gems') > 0) return true;
   const claimed = new Set(save.missions?.claimed ?? []);
   return activeMissionDefs().some(m => !claimed.has(m.id) && m.progressOf(save) >= m.target);
 }

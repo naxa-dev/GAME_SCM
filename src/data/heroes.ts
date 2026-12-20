@@ -19,7 +19,24 @@ export function openHeroes(save: Pick<SaveData, 'heroesUnlocked'>): HeroId[] {
 }
 
 /** What a locked hero's face says */
-export const HERO_SOON = '곧 만나요';
+export const HERO_SOON = '봉인됨';
+
+/**
+ * Sera and Nox are sealed inside a land's guardian. Purifying that guardian (its first clear) frees them.
+ * The seal shows how far the player has walked through that land.
+ */
+export const HERO_SEALS: Partial<Record<HeroId, { region: string; stageId: string; land: string }>> = {
+  sera: { region: 'reg_light', stageId: 'light_15', land: '백은 대성당' },
+  nox: { region: 'reg_dark', stageId: 'dark_15', land: '망자의 계곡' },
+};
+
+/** Gates cleared in the sealing land, out of 15 */
+export function sealProgress(save: Pick<SaveData, 'clearedStages'>, id: HeroId): number {
+  const seal = HERO_SEALS[id];
+  if (!seal) return 0;
+  const prefix = seal.stageId.split('_')[0] + '_';
+  return save.clearedStages.filter(st => st.startsWith(prefix)).length;
+}
 
 /** What a locked hero will play like, shown when the player taps the face */
 export const HERO_PREVIEW: Record<HeroId, string> = {
@@ -27,10 +44,3 @@ export const HERO_PREVIEW: Record<HeroId, string> = {
   sera: '생물을 지키고 회복하며 오래 버티는 주인공',
   nox: '영혼을 불러 바치고 큰 생물을 빨리 꺼내는 주인공',
 };
-
-/** Which update a locked hero arrives in, counted from the heroes still locked */
-export function heroArrival(id: HeroId): string {
-  const waiting = ALL_HEROES.filter(h => !RELEASED_HEROES.includes(h));
-  const n = waiting.indexOf(id);
-  return n <= 0 ? '다음 업데이트' : '그다음 업데이트';
-}

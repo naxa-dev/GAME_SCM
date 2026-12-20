@@ -1,6 +1,6 @@
 import { addHeroLevelBonus, heroLevel } from './heroLevel';
 import type { Grade } from './grades';
-import type { ElementType, EquipCustomRuneId, EquipSlot, MasterDef, MasterEquipBonus, Rarity, SaveData } from '../types';
+import type { ElementType, EquipSlot, MasterDef, MasterEquipBonus, Rarity, SaveData } from '../types';
 
 export interface EquipItemDef {
   id: string;
@@ -27,58 +27,10 @@ export interface EquipItemDef {
   onMasterHitLifesteal?: number;
 }
 
-export interface EquipCustomRuneDef {
-  id: EquipCustomRuneId;
-  name: string;
-  shortLabel: string;
-  desc: string;
-  color: string;
-}
-
-export const ENGRAVE_GOLD_COST = 40;
-
 export const EQUIP_SLOT_LABELS: Record<EquipSlot, { name: string; sub: string }> = {
   head: { name: '모자', sub: '왕관 · 뿔 · 화관' },
   armor: { name: '등 장식', sub: '날개 · 망토' },
   weapon: { name: '발밑 문양', sub: '소환진' },
-};
-
-export const EQUIP_CUSTOM_RUNES: Record<EquipCustomRuneId, EquipCustomRuneDef> = {
-  rune_hp: {
-    id: 'rune_hp',
-    name: '수호 각인',
-    shortLabel: 'HP +3',
-    desc: '체력 +3',
-    color: '#62cf88',
-  },
-  rune_atk: {
-    id: 'rune_atk',
-    name: '맹공 각인',
-    shortLabel: 'ATK +1',
-    desc: '공격력 +1',
-    color: '#f0824a',
-  },
-  rune_mana: {
-    id: 'rune_mana',
-    name: '마도 각인',
-    shortLabel: '첫턴 소울+1',
-    desc: '첫 차례에 소울 +1 (모두 더해 2까지)',
-    color: '#55aef8',
-  },
-  rune_regen: {
-    id: 'rune_regen',
-    name: '재생 각인',
-    shortLabel: '턴당 재생+1',
-    desc: '내 차례마다 체력 1 회복 (네 번까지)',
-    color: '#86e26b',
-  },
-  rune_vamp: {
-    id: 'rune_vamp',
-    name: '흡혈 각인',
-    shortLabel: '공격 흡혈+1',
-    desc: '주인공이 공격하면 체력 1 회복',
-    color: '#d484ff',
-  },
 };
 
 export const EQUIP_ITEMS: EquipItemDef[] = [
@@ -89,9 +41,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '수련생의 철제 서클릿',
     el: 'neutral',
     rarity: 'N',
-    desc: '체력 +2',
+    desc: '체력 +5',
     auraColor: '#c2bcd6',
-    bonusHp: 2,
+    bonusHp: 5,
   },
   {
     id: 'eq_head_fire',
@@ -99,9 +51,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '적염 용각 투구',
     el: 'fire',
     rarity: 'SR',
-    desc: '체력 +3, 주인공 기술의 효과 +1',
+    desc: '체력 +6, 주인공 기술의 효과 +1',
     auraColor: '#ff7042',
-    bonusHp: 3,
+    bonusHp: 6,
     skillPowerBonus: 1,
   },
   {
@@ -110,9 +62,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '빙결 성좌의 티아라',
     el: 'water',
     rarity: 'R',
-    desc: '체력 +3, 처음 받는 피해 2를 막아요',
+    desc: '체력 +6, 처음 받는 피해 2를 막아요',
     auraColor: '#58c4ff',
-    bonusHp: 3,
+    bonusHp: 6,
     masterWard: 2,
   },
   {
@@ -121,9 +73,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '세계수의 가시 화관',
     el: 'forest',
     rarity: 'R',
-    desc: '체력 +4, 내 차례마다 체력 1 회복 (네 번까지)',
+    desc: '체력 +7, 내 차례마다 체력 1 회복 (네 번까지)',
     auraColor: '#76db58',
-    bonusHp: 4,
+    bonusHp: 7,
     turnRegen: 1,
   },
   {
@@ -132,9 +84,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '백은 성광의 후광관',
     el: 'light',
     rarity: 'SR',
-    desc: '체력 +3, 주인공 기술에 드는 소울 -1',
+    desc: '체력 +6, 주인공 기술에 드는 소울 -1',
     auraColor: '#ffe074',
-    bonusHp: 3,
+    bonusHp: 6,
     skillCostDiscount: 1,
   },
   {
@@ -143,9 +95,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '심연 사령의 해골관',
     el: 'dark',
     rarity: 'UR',
-    desc: '체력 +6, 내 생물이 처음 쓰러질 때 체력 4 회복',
+    desc: '체력 +9, 내 생물이 처음 쓰러질 때 체력 4 회복',
     auraColor: '#c474ff',
-    bonusHp: 6,
+    bonusHp: 9,
     firstAllyDeathHeal: 4,
   },
 
@@ -156,9 +108,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '여행자의 낡은 망토',
     el: 'neutral',
     rarity: 'N',
-    desc: '체력 +3',
+    desc: '체력 +6',
     auraColor: '#b5ad9e',
-    bonusHp: 3,
+    bonusHp: 6,
   },
   {
     id: 'eq_armor_fire',
@@ -166,9 +118,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '홍련의 용 날개',
     el: 'fire',
     rarity: 'SR',
-    desc: '체력 +5, 주인공을 때린 적에게 2 피해',
+    desc: '체력 +8, 주인공을 때린 적에게 2 피해',
     auraColor: '#ff6638',
-    bonusHp: 5,
+    bonusHp: 8,
     thornsReflect: 2,
   },
   {
@@ -177,9 +129,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '만년설 얼음 날개',
     el: 'water',
     rarity: 'R',
-    desc: '체력 +5, 주인공이 받는 피해 -1',
+    desc: '체력 +8, 주인공이 받는 피해 -1',
     auraColor: '#4eb8ff',
-    bonusHp: 5,
+    bonusHp: 8,
     armorDamageReduct: 1,
   },
   {
@@ -188,9 +140,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '고대수 잎사귀 날개',
     el: 'forest',
     rarity: 'R',
-    desc: '체력 +6, 내 차례마다 체력 1 회복 (네 번까지)',
+    desc: '체력 +9, 내 차례마다 체력 1 회복 (네 번까지)',
     auraColor: '#6ad452',
-    bonusHp: 6,
+    bonusHp: 9,
     turnRegen: 1,
   },
   {
@@ -199,9 +151,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '천상의 빛 날개',
     el: 'light',
     rarity: 'SR',
-    desc: '체력 +6, 처음 부르는 내 생물이 보호막을 받아요',
+    desc: '체력 +9, 처음 부르는 내 생물이 보호막을 받아요',
     auraColor: '#ffd968',
-    bonusHp: 6,
+    bonusHp: 9,
     firstSummonShield: true,
   },
   {
@@ -210,9 +162,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '칠흑 군주의 박쥐 날개',
     el: 'dark',
     rarity: 'UR',
-    desc: '체력 +9, 처음 받는 피해 3을 막아요',
+    desc: '체력 +12, 처음 받는 피해 3을 막아요',
     auraColor: '#b366ff',
-    bonusHp: 9,
+    bonusHp: 12,
     masterWard: 3,
   },
 
@@ -223,9 +175,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '수련생의 소환진',
     el: 'neutral',
     rarity: 'N',
-    desc: '공격력 +1',
+    desc: '공격력 +2',
     auraColor: '#d4dce8',
-    bonusAtk: 1,
+    bonusAtk: 2,
   },
   {
     id: 'eq_weapon_fire',
@@ -233,7 +185,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '홍련의 불꽃 문양',
     el: 'fire',
     rarity: 'SR',
-    desc: '공격력 +2, 주인공이 때린 적을 불태워요',
+    bonusHp: 3,
+    desc: '체력 +3, 공격력 +2, 주인공이 때린 적을 불태워요',
     auraColor: '#ff6433',
     bonusAtk: 2,
     onMasterHitBurn: 2,
@@ -244,7 +197,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '해일의 서리 문양',
     el: 'water',
     rarity: 'R',
-    desc: '공격력 +1, 주인공이 때린 적을 얼려요',
+    bonusHp: 3,
+    desc: '체력 +3, 공격력 +1, 주인공이 때린 적을 얼려요',
     auraColor: '#54c8ff',
     bonusAtk: 1,
     onMasterHitFreeze: true,
@@ -255,9 +209,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '세계수의 독초 문양',
     el: 'forest',
     rarity: 'R',
-    desc: '체력 +1, 공격력 +1, 주인공이 때린 적을 중독시켜요',
+    desc: '체력 +4, 공격력 +1, 주인공이 때린 적을 중독시켜요',
     auraColor: '#72e056',
-    bonusHp: 1,
+    bonusHp: 4,
     bonusAtk: 1,
     onMasterHitPoison: 3,
   },
@@ -267,9 +221,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '성광의 별 문양',
     el: 'light',
     rarity: 'SR',
-    desc: '체력 +2, 공격력 +2, 주인공이 공격하면 체력 1 회복',
+    desc: '체력 +5, 공격력 +2, 주인공이 공격하면 체력 1 회복',
     auraColor: '#ffe27a',
-    bonusHp: 2,
+    bonusHp: 5,
     bonusAtk: 2,
     onMasterHitLifesteal: 1,
   },
@@ -279,7 +233,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '영혼 수확의 문양',
     el: 'dark',
     rarity: 'UR',
-    desc: '공격력 +2, 주인공이 공격하면 체력 2 회복',
+    bonusHp: 3,
+    desc: '체력 +3, 공격력 +2, 주인공이 공격하면 체력 2 회복',
     auraColor: '#ca78ff',
     bonusAtk: 2,
     onMasterHitLifesteal: 2,
@@ -302,12 +257,6 @@ export const DEFAULT_MASTER_EQUIP: Record<MasterDef['id'], { head: string; armor
   kain: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
   sera: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
   nox: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
-};
-
-export const DEFAULT_EQUIP_RUNES: Record<string, EquipCustomRuneId> = {
-  eq_head_iron: 'rune_hp',
-  eq_armor_leather: 'rune_hp',
-  eq_weapon_steel: 'rune_atk',
 };
 
 // =========================================================================
@@ -468,10 +417,6 @@ export function getMasterEquippedIds(
   return map[masterId] ?? DEFAULT_MASTER_EQUIP[masterId];
 }
 
-export function getEquipRuneId(save: SaveData, equipId: string): EquipCustomRuneId {
-  return save.equipRunes?.[equipId] ?? DEFAULT_EQUIP_RUNES[equipId] ?? 'rune_hp';
-}
-
 export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id']): MasterEquipBonus {
   const eq = getMasterEquippedIds(save, masterId);
   const weaponGrade = equipGradeOf(save, eq.weapon);
@@ -516,13 +461,6 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
     out.onMasterHitPoison = Math.max(out.onMasterHitPoison, it.onMasterHitPoison ?? 0);
     out.onMasterHitLifesteal += it.onMasterHitLifesteal ?? 0;
 
-    // Apply player's custom engraved rune on this piece!
-    const rune = getEquipRuneId(save, it.id);
-    if (rune === 'rune_hp') out.bonusHp += 3;
-    else if (rune === 'rune_atk') out.bonusAtk += 1;
-    else if (rune === 'rune_mana') out.firstTurnMana += 1;
-    else if (rune === 'rune_regen') out.turnRegen += 1;
-    else if (rune === 'rune_vamp') out.onMasterHitLifesteal += 1;
   }
 
   const gains = items.flatMap(it => equipGains(save, it));

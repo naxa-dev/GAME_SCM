@@ -80,3 +80,22 @@ describe('gear growth', () => {
     expect(back.unlockedEquip).toContain('eq_armor_fire');
   });
 });
+
+import { isHeroOpen, sealProgress } from '../src/data/heroes';
+import { unsealHeroes } from '../src/state/storage';
+
+describe('hero seals', () => {
+  it('frees Sera when the light guardian falls, with her deck', () => {
+    const save = createDefaultSave();
+    expect(isHeroOpen(save, 'sera')).toBe(false);
+    save.clearedStages = ['light_1', 'light_2'];
+    expect(sealProgress(save, 'sera')).toBe(2);
+    expect(unsealHeroes(save)).toEqual([]);
+    save.clearedStages.push('light_15');
+    expect(unsealHeroes(save)).toEqual(['sera']);
+    expect(isHeroOpen(save, 'sera')).toBe(true);
+    expect(isHeroOpen(save, 'nox')).toBe(false);
+    expect(save.decks[1].masterId).toBe('sera');
+    expect(unsealHeroes(save)).toEqual([]);
+  });
+});

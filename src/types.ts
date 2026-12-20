@@ -190,7 +190,6 @@ export interface ActiveLand {
 
 export type EquipSlot = 'head' | 'armor' | 'weapon';
 
-export type EquipCustomRuneId = 'rune_hp' | 'rune_atk' | 'rune_mana' | 'rune_regen' | 'rune_vamp';
 
 export interface MasterEquipBonus {
   bonusHp: number;
@@ -230,7 +229,6 @@ export interface PlayerState {
   board: (CreatureInstance | null)[]; // length 6; masterSlot is always null here
   traps: TrapInstance[]; // max 2
   /** Times this player had to draw from an empty deck; each hurts one more than the last */
-  deckOuts?: number;
   mana: number;
   maxMana: number;
   turns: number;
@@ -318,7 +316,6 @@ export type GameEvent =
   | { kind: 'revive'; side: 0 | 1; slot: number; cardId: string }
   | { kind: 'death'; side: 0 | 1; slot: number; cardId: string; ephemeral?: boolean }
   | { kind: 'collapse'; side: 0 | 1; amount: number }
-  | { kind: 'deckOut'; side: 0 | 1; amount: number }
   | { kind: 'terrainFx'; terrain: TerrainId; text: string }
   | { kind: 'bossPhase2'; bossName: string; text: string }
   | { kind: 'masterUltimate'; side: 0 | 1; masterId: MasterDef['id']; target?: { side: 0 | 1; slot: number } | null }
@@ -413,7 +410,6 @@ export interface SaveData {
   claimedMilestones?: string[];
   masterEquip?: Record<MasterDef['id'], { head: string; armor: string; weapon: string }>;
   unlockedEquip?: string[];
-  equipRunes?: Record<string, EquipCustomRuneId>;
   weaponGrades?: Record<string, 1 | 2 | 3 | 4 | 5>;
   /** Battles won with each gear piece worn */
   equipWins?: Record<string, number>;
@@ -421,7 +417,7 @@ export interface SaveData {
   equipPicks?: Record<string, number[]>;
   missions?: { stats: Record<string, number>; claimed: string[] };
   attendance?: { daysClaimed: number; lastClaimDate: string };
-  dailyAds?: { date: string; gems: number; freePull: number; doubleReward: number; revive: number };
+  dailyAds?: { date: string; gems: number; freePull: number };
   /** Paid products already handed over (store ids). One-time ones are never granted twice */
   purchases?: string[];
   saveChecksum?: string;
