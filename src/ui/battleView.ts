@@ -2575,7 +2575,7 @@ export class BattleController {
     const playable = this.isCardPlayableNow(idx);
     const selected = this.sel.kind === 'hand' && this.sel.handIdx === idx;
     return `
-      <div class="peek-card ${c.name.length >= 8 ? 'name-xl' : c.name.length >= 7 ? 'name-l' : ''} ${gradeClass(c.id)} ${playable ? 'playable' : ''} ${selected ? 'selected' : ''}" data-hand-idx="${idx}">
+      <div class="peek-card ${c.name.length >= 8 ? 'name-xl' : c.name.length >= 7 ? 'name-l' : ''} ${gradeClass(c.id)} ${playable ? 'playable' : ''} ${selected ? 'selected' : ''}" data-hand-idx="${idx}" style="--k:${idx - (this.state.p[0].hand.length - 1) / 2}">
         ${renderCardFace(c)}
         <p class="pk-tag"><b>${c.name}</b>${c.type === 'creature' ? `<span>${pxIcon('sword', 12)}${c.atk} ${pxIcon('heart', 12)}${c.hp}</span>` : `<span>${cardShortKind(c)}</span>`}</p>
       </div>

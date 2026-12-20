@@ -1570,3 +1570,26 @@
 /* Bahamut's wounded looks are drawn close to his first one; the lava glows harder as he weakens so the change reads */
 .field-unit:where(.boss.moves[style*='dragon_2_moves']) { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)) drop-shadow(0 0 calc(3 * var(--u)) rgba(255, 120, 30, .55)) saturate(1.1); }
 .field-unit:where(.boss.moves[style*='dragon_3_moves']) { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .55)) drop-shadow(0 0 calc(5 * var(--u)) rgba(255, 86, 20, .85)) saturate(1.25) brightness(1.06); }
+
+/* The hand on phones is held as a fan: cards tilt out from the middle and overlap more as the hand grows,
+   so a full hand keeps cards big enough to read instead of shrinking into a thin row */
+.scm-battle:is(.mode-portrait, .mode-mobile-landscape) .scm-hand .peek-card {
+  --rot: calc(var(--k, 0) * 3.5deg);
+  --dip: calc(var(--k, 0) * var(--k, 0) * 1.8px);
+  margin: 0 calc(var(--cw) * var(--lap, 0) * -.5);
+  transform: translateY(calc(max(0px, calc(var(--cw) * 1.37 - var(--peek) + var(--lift, 0px))) + var(--dip))) rotate(var(--rot));
+  transform-origin: 50% 100%;
+}
+.scm-battle:is(.mode-portrait, .mode-mobile-landscape) .scm-hand .peek-card:is(:first-child, :last-child) { --lift: 0px; }
+.scm-battle:is(.mode-portrait, .mode-mobile-landscape) .scm-hand[data-count='5'] { --lap: .12; }
+.scm-battle:is(.mode-portrait, .mode-mobile-landscape) .scm-hand[data-count='6'] { --lap: .2; }
+.scm-battle:is(.mode-portrait, .mode-mobile-landscape) .scm-hand[data-count='7'] { --lap: .28; }
+.scm-battle:is(.mode-portrait, .mode-mobile-landscape) .scm-hand[data-count='8'] { --lap: .32; }
+.scm-battle.mode-portrait .scm-hand[data-count='6'] { --cw: 66px; gap: 0; }
+.scm-battle.mode-portrait .scm-hand[data-count='7'] { --cw: min(62px, calc((100vw - 24px) / 5.4)); gap: 0; }
+.scm-battle.mode-portrait .scm-hand[data-count='8'] { --cw: min(58px, calc((100vw - 24px) / 5.9)); gap: 0; }
+.scm-battle.mode-mobile-landscape .scm-hand:is([data-count='6'], [data-count='7'], [data-count='8']) { gap: 0; }
+.scm-battle:is(.mode-portrait, .mode-mobile-landscape) .scm-hand .peek-card.selected { transform: translateY(-4px) rotate(0deg); }
+@media (hover: hover) {
+  .scm-battle:is(.mode-portrait, .mode-mobile-landscape):not(.picking) .scm-hand .peek-card:hover { transform: translateY(-6px) rotate(0deg) scale(var(--up, 1.2)); }
+}
