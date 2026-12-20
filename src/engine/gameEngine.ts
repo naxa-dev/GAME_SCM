@@ -1164,7 +1164,7 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
   // The opening hand covers the first turn; after that two cards a turn, so keeping cards is a real choice
   if (P.turns > 1) drawCards(st, side, ev, RULES.drawPerTurn);
 
-  if (side === 1 && st.isBossStage) bossTurnStart(st, ev);
+  if (side === 1 && (st.isBossStage || st.rivalBlow)) bossTurnStart(st, ev);
 }
 
 function endTurn(st: GameState, ev: GameEvent[] | null) {
@@ -1209,7 +1209,7 @@ function endTurn(st: GameState, ev: GameEvent[] | null) {
     if (P.board[s]) P.board[s]!.stunned = false;
   }
 
-  if (side === 1 && st.isBossStage) bossTurnEnd(st, ev);
+  if (side === 1 && (st.isBossStage || st.rivalBlow)) bossTurnEnd(st, ev);
 
   // End of Round 35 (after both players have taken 35 turns = 70 half-turns): judge by remaining HP%
   if (st.turnNo >= RULES.maxTurns * 2) {
@@ -1970,11 +1970,12 @@ export const BOSS_MOVE_TEXT: Record<BossMove, { name: string; warn: string; hit:
   breath: { name: '용의 숨결', warn: '다음 차례에 빨간 세로줄에 불을 뿜어요 (앞뒤 모두 {d} 피해, 약점이면 더 아파요)', hit: '용의 숨결!' },
   tide: { name: '해일', warn: '다음 차례에 해일이 앞줄을 덮쳐요 (앞줄 모두 {d} 피해). 뒷줄로 물러나세요', hit: '해일!' },
   judgement: { name: '심판의 빛', warn: '다음 차례에 빨간 칸에 빛이 떨어져요 ({d} 피해). 비켜 서세요', hit: '심판의 빛!' },
+  volley: { name: '화살비', warn: '다음 차례에 빨간 칸에 화살이 쏟아져요 ({d} 피해). 비켜 서세요', hit: '화살비!' },
   harvest: { name: '영혼 수확', warn: '다음 차례에 빨간 세로줄의 생명을 빨아들여요 ({d} 피해, 그만큼 회복)', hit: '영혼 수확!' },
 };
 
 /** How hard each warned blow lands; an angry boss hits one harder */
-const BOSS_MOVE_DMG: Record<BossMove, number> = { charge: 3, roots: 2, breath: 3, tide: 3, judgement: 5, harvest: 3 };
+const BOSS_MOVE_DMG: Record<BossMove, number> = { charge: 3, roots: 2, breath: 3, tide: 3, judgement: 5, harvest: 3, volley: 2 };
 function bossBlow(st: GameState, kind: BossMove): number {
   return BOSS_MOVE_DMG[kind] + (st.bossPhase2Triggered ? 1 : 0);
 }
@@ -2010,6 +2011,7 @@ function pickBossSlots(st: GameState, move: BossMove): number[] {
     case 'tide':
       return [0, 1, 2];
     case 'judgement':
+    case 'volley':
       return best([0, 1, 2, 3, 4, 5].filter(s => isOccupied(P, s)).map(s => [s]));
   }
 }
@@ -2040,7 +2042,8 @@ function bossTurnStart(st: GameState, ev: GameEvent[] | null) {
         break;
       }
       case 'judgement':
-        dealDamage(st, 0, s, blow('judgement'), ev, { isSpellOrPierce: true });
+      case 'volley':
+        dealDamage(st, 0, s, blow(intent.kind), ev, { isSpellOrPierce: true });
         break;
       case 'roots': {
         dealDamage(st, 0, s, blow('roots'), ev, { isSpellOrPierce: true });
@@ -2062,15 +2065,18 @@ function bossTurnStart(st: GameState, ev: GameEvent[] | null) {
 
 function bossTurnEnd(st: GameState, ev: GameEvent[] | null) {
   if (st.winner !== null) return;
-  const moves = BOSS_MOVES[st.terrain ?? 'border'];
+  const rival = !st.isBossStage ? st.rivalBlow : null;
+  const moves = rival ? [rival.kind] : BOSS_MOVES[st.terrain ?? 'border'];
   if (!moves) return;
   const turns = st.bossTurns ?? 0;
+  // A rival warns on its 2nd, 5th, 8th... turn, so the blow lands every third turn
+  if (rival && turns % 3 !== 2) return;
   // Every other turn at first; every turn once the boss is angry
-  if (!st.bossPhase2Triggered && turns % 2 === 1) return;
+  if (!rival && !st.bossPhase2Triggered && turns % 2 === 1) return;
   const kind = moves[Math.floor(turns / (st.bossPhase2Triggered ? 1 : 2)) % moves.length];
   const slots = pickBossSlots(st, kind);
   if (!slots.length) return;
-  const dmg = bossBlow(st, kind);
+  const dmg = rival ? rival.dmg : bossBlow(st, kind);
   const warn = BOSS_MOVE_TEXT[kind].warn.replace('{d}', String(dmg));
   st.bossIntent = { kind, slots, text: warn, dmg };
   pushEv(ev, { kind: 'bossIntent', name: st.p[1].name, text: warn, slots: slots.slice() });

@@ -272,12 +272,16 @@ export interface GameState {
   bossHealLeft?: number;
   /** Boss turns taken, for the rhythm of its warned blows */
   bossTurns?: number;
+  /** Non-boss rival with one warned blow of its own (early gates) */
+  rivalBlow?: RivalBlow | null;
   terrainWaterUsed?: [boolean, boolean];
   terrainDarkTicks?: number;
   landDeathTicks?: number;
 }
 
-export type BossMove = 'charge' | 'roots' | 'breath' | 'tide' | 'judgement' | 'harvest';
+export type BossMove = 'charge' | 'roots' | 'breath' | 'tide' | 'judgement' | 'harvest' | 'volley';
+/** A warned blow an ordinary rival uses now and then: a small taste of what the guardians do */
+export interface RivalBlow { kind: BossMove; dmg: number }
 
 export type Action =
   | { type: 'playCreature'; handIdx: number; slot: number; sacrifices?: number[] }

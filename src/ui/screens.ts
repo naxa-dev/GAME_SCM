@@ -721,6 +721,7 @@ export class AppShell {
       stage: opts.stage,
       look: opts.look,
       twist: opts.daily?.twist ?? opts.tower?.twist ?? ws?.twist,
+      rivalBlow: opts.daily || opts.tower ? undefined : ws?.rivalBlow,
       terrain: opts.daily?.stage.terrain ?? opts.tower?.stage.terrain ?? ws?.terrain,
       isBossStage: ws?.nodeKind === 'boss' || Boolean(opts.guardian) || Boolean(opts.tower?.isGuardian),
       tutorialGuideStage: opts.tutorialGuideStage,

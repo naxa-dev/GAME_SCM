@@ -39,6 +39,7 @@ import type {
   GameState,
   MasterDef,
   MasterEquipBonus,
+  RivalBlow,
   StageDef,
   TerrainId,
 } from '../types';
@@ -92,6 +93,8 @@ export interface BattleConfig {
   /** Free duel: the rival's land and words, without the story's rewards */
   look?: { el: ElementType; quote: string };
   twist?: GateTwist;
+  /** An ordinary rival's own warned blow (early gates) */
+  rivalBlow?: RivalBlow;
   terrain?: TerrainId;
   isBossStage?: boolean;
   tutorialGuideStage?: 1 | 2;
@@ -243,6 +246,7 @@ export class BattleController {
       isBossStage: cfg.isBossStage,
     });
     applyTwist(state, cfg.twist);
+    if (cfg.rivalBlow && !cfg.isBossStage) state.rivalBlow = cfg.rivalBlow;
     this.state = state;
     for (const ev of events) {
       if (ev.kind === 'terrainFx') {
@@ -2655,7 +2659,7 @@ export class BattleController {
     const m = MASTERS[this.state.p[0].masterId];
     const tips: string[] = [];
     if (left <= 6) tips.push(`상대 체력이 ${left} 남았어요. 조금만 더 하면 이겨요!`);
-    if (this.cfg.isBossStage) tips.push('빨간 칸은 다음 차례에 공격이 떨어지는 곳이에요. 주인공과 생물을 미리 옮겨 보세요');
+    if (this.cfg.isBossStage || this.cfg.rivalBlow) tips.push('빨간 칸은 다음 차례에 공격이 떨어지는 곳이에요. 주인공과 생물을 미리 옮겨 보세요');
     if (!this.playerHighTierSummoned) tips.push('바칠 생물이 없으면 소울을 더 내고 큰 생물을 빈 칸에 부를 수 있어요');
     if (!this.state.p[0].ultUsed) tips.push(`주황 막대가 차면 결전 기술 ${josaRo(`'${m.ultName}'`)} 뒤집을 수 있어요`);
     if (!this.playerMasterSkillUsed) tips.push(`소울이 남으면 주인공 기술 '${m.skillName}'도 써 보세요`);
@@ -2807,7 +2811,10 @@ export class BattleController {
         return c.type === 'creature' && (c.tier ?? 1) === 1 && this.isCardPlayableNow(idx);
       });
       // The summon hint is for the opening rounds; later an empty board is a choice, not a lesson still to learn
-      const hint = !hasBoardUnit && hasPlayableLv1 && getRoundNo(this.state.turnNo) <= 2
+      const inRed = this.state.bossIntent?.slots.some(s => s === P0.masterSlot || P0.board[s]);
+      const hint = inRed && !P0.moveUsed
+        ? '빨간 칸에 있는 생물이나 주인공을 다른 칸으로 옮겨 피하세요'
+        : !hasBoardUnit && hasPlayableLv1 && getRoundNo(this.state.turnNo) <= 2
         ? '아래 생물 카드를 누르고 앞줄 초록 칸에 소환하세요'
         : canAnyUnitAtk
           ? '빛나는 내 생물을 적에게 끌어다 놓으면 공격해요'

@@ -5,6 +5,7 @@ import { AGAIN } from './midScenes';
 import { DeckKind, RIVAL_AT, gateDeck, GateTwist, gateTwist, KIND_TEXT, bandDeck, hardLifts, raiseDeck, tuneGate } from './gates';
 import { Grade, GRADES, withGrade } from './grades';
 import type {
+  RivalBlow,
   BattleTelemetry,
   ElementType,
   MasterDef,
@@ -81,6 +82,8 @@ export interface WorldStageDef extends StageDef {
   terrain: TerrainId;
   star3Rule: Star3Rule;
   twist?: GateTwist;
+  /** A warned blow this rival uses every third turn, a small taste of the guardians' red tiles */
+  rivalBlow?: RivalBlow;
   preVnId?: string;
   postVnId?: string;
   bossRewardCardId?: string;
@@ -361,6 +364,8 @@ const BORDER_STAGES: WorldStageDef[] = [
     star3Rule: { kind: 'maxAllyDeaths', count: 2, label: '내 생물을 2마리까지만 잃기' },
     // A sentry is already posted in front, so the hero cannot walk straight to the rival on turn one
     twist: { kind: 'guard', cardId: 'g_shroom', text: '독포자 버섯이 앞줄을 지키고 있어요. 먼저 치워야 주인공에게 닿아요' },
+    // Rin warns before each volley; standing still in the red tile costs 3, stepping aside costs nothing
+    rivalBlow: { kind: 'volley', dmg: 3 },
   },
   {
     id: 'border_3',

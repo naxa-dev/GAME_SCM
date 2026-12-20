@@ -1,3 +1,4 @@
+import type { RivalBlow } from '../types';
 /**
  * Development only: http://localhost:5173/?boss=dragon opens a battle with that boss ready to act,
  * so its arrival, backdrop and attack can be checked without playing up to it.
@@ -71,6 +72,7 @@ export async function openStage(root: HTMLElement, stageId: string, hero: string
     difficulty: st.difficulty,
     stage: st,
     twist: st.twist,
+    rivalBlow: (st as { rivalBlow?: RivalBlow }).rivalBlow,
     terrain: st.terrain,
     isBossStage: st.nodeKind === 'boss' || Boolean(st.guardian),
     guardian: st.guardian,
