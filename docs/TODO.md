@@ -42,7 +42,7 @@
 1. 주인공 3명: kain, sera, nox (+ 각 `_alt`)
 2. 보스 6명: stag(사슴왕), treant(+_1, _3), dragon(+_2, _3), leviathan, seraph, demon
 3. ~~관문 상대(정예): gawain, morgan, leon, erin, chloe, draco, twins, captain, lancer~~ 완료: 게임에 넣었어요 (`MOVING_RIVALS`, 160×96 칸). lancer, captain은 카드로 나올 때도 움직여요.
-4. 자주 나오는 생물: imp, wolf, mage, knight, phoenix, sprout, mushroom, archer, golem, beast, slime, crab, siren, glacier
+4. ~~자주 나오는 생물: imp, wolf, mage, knight, phoenix, sprout, mushroom, archer, golem, beast, slime, crab, siren, glacier~~ 완료: 게임에 넣었어요 (`MOVING_RIVALS`, 160×96 칸).
 5. 나머지 생물: wisp, cleric, griffin, paladin, valkyrie, bat, skeleton, assassin, vampire, reaper, mercenary, sellsword, token
 
 ## 소리

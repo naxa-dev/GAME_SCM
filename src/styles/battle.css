@@ -1546,7 +1546,8 @@
 .field-unit.boss.moves[data-pose='idle'] { animation-duration: 1.5s; }
 .field-unit.boss.moves[data-pose='fall'] { animation-duration: .85s; }
 .sd-body.anim-hit .field-unit.moves:not([data-pose='fall']) { animation: moveHurt .46s step-end, moveIdle 1.15s .46s step-end infinite alternate; }
-.sd-body.idle-ground:has(.moves):not([class*='anim-']) { animation: none; }
+/* Drawn frames already breathe (and the phoenix already hovers), so the old whole-body bob stops */
+.sd-body:is(.idle-ground, .idle-float):has(.moves):not([class*='anim-']) { animation: none; }
 @keyframes moveIdle { 0.0% { background-position: 0.0% 0.0%; } 12.5% { background-position: 14.286% 0.0%; } 25.0% { background-position: 28.571% 0.0%; } 37.5% { background-position: 42.857% 0.0%; } 50.0% { background-position: 57.143% 0.0%; } 62.5% { background-position: 71.429% 0.0%; } 75.0% { background-position: 85.714% 0.0%; } 87.5% { background-position: 100.0% 0.0%; } 100% { background-position: 100.0% 0.0%; } }
 @keyframes moveWind { 0% { background-position: 0.0% 33.333%; } 16% { background-position: 14.286% 33.333%; } 32% { background-position: 28.571% 33.333%; } 50% { background-position: 42.857% 33.333%; } 68% { background-position: 57.143% 33.333%; } 100% { background-position: 57.143% 33.333%; } }
 @keyframes moveBack { 0.0% { background-position: 71.429% 33.333%; } 33.33% { background-position: 85.714% 33.333%; } 66.67% { background-position: 100.0% 33.333%; } 100% { background-position: 100.0% 33.333%; } }

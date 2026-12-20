@@ -25,8 +25,14 @@ const MOVING_BOSSES: Record<string, string[]> = {
   dragon: ['', '_2', '_3'], leviathan: [''], seraph: [''], demon: [''], treant: ['', '_3'],
 };
 
-/** Stage rivals with a full motion sheet (same order, cells of 160x96, feet at 78,88). Lancer and captain are also cards. */
-const MOVING_RIVALS = new Set(['leon', 'erin', 'chloe', 'gawain', 'morgan', 'draco', 'twins', 'captain', 'lancer']);
+/**
+ * Rivals and creatures with a full motion sheet (same order, cells of 160x96, feet at 78,88).
+ * Lancer and captain are both rivals and cards.
+ */
+const MOVING_RIVALS = new Set([
+  'leon', 'erin', 'chloe', 'gawain', 'morgan', 'draco', 'twins', 'captain', 'lancer',
+  'imp', 'wolf', 'mage', 'knight', 'phoenix', 'sprout', 'mushroom', 'archer', 'golem', 'beast', 'slime', 'crab', 'siren', 'glacier',
+]);
 
 /** Whether this creature has drawn frames for falling down */
 export function hasFall(motif: ArtMotif): boolean {

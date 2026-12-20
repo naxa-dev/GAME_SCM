@@ -1,4 +1,4 @@
-# 자주 나오는 생물 14종 동작 에셋 (아직 게임에 넣지 않음)
+# 자주 나오는 생물 14종 동작 에셋 (게임에 넣었음: `public/assets/units/`, `svgArt.ts`의 `MOVING_RIVALS`)
 
 `<이름>_moves.png`: imp, wolf, mage, knight, phoenix, sprout, mushroom, archer, golem, beast, slime, crab, siren, glacier
 - 가로 8 x 세로 4칸, 한 칸 160x96, 발 위치 (78, 88), 오른쪽을 봄. `art/rivals`와 같은 형식
