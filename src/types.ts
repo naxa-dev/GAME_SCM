@@ -413,7 +413,9 @@ export interface SaveData {
   weaponGrades?: Record<string, 1 | 2 | 3 | 4 | 5>;
   missions?: { stats: Record<string, number>; claimed: string[] };
   attendance?: { daysClaimed: number; lastClaimDate: string };
-  dailyAds?: { date: string; gems: number; freePull: number; doubleReward: number; revive: number };
+  dailyAds?: { date: string; gems: number; freePull: number; doubleReward: number; revive: number; speedBoost: number };
+  /** Battle double speed is open until this time (ms since epoch), earned by watching an ad */
+  speedBoostUntil?: number;
   saveChecksum?: string;
   wins: number;
   losses: number;

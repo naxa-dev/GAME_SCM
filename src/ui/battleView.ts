@@ -103,6 +103,10 @@ export interface BattleConfig {
   onRematch?: () => void;
   onGoShop?: () => void;
   onExit: () => void;
+  /** Whether double speed is open now (earned by an ad, or bought). Left out, it is always open. */
+  speedOpen?: () => boolean;
+  /** Watching an ad opens double speed for a while: uses left today, and the ad itself */
+  speedAd?: { left: () => number; watch: () => boolean };
 }
 
 type UiSelection =
@@ -154,9 +158,11 @@ export class BattleController {
   private busy = false;
   private denyCell: string | null = null;
   private destroyed = false;
-  /** Double speed: off unless asked for, remembered until the game is closed. Planned as a paid extra at release. */
+  /** Double speed: off unless asked for, remembered until the game is closed, and only while it is open. */
   private static quick = false;
-  private fastMode = BattleController.quick;
+  private fastMode = false;
+  /** The offer to watch an ad for double speed is on screen */
+  private speedAsk = false;
   private modalCardId: string | null = null;
   private message = '';
   private finishReported = false;
@@ -219,6 +225,7 @@ export class BattleController {
   constructor(root: HTMLElement, cfg: BattleConfig) {
     this.root = root;
     this.cfg = cfg;
+    this.fastMode = BattleController.quick && this.speedIsOpen();
     // Test rig only; not part of a release build
     if (import.meta.env.DEV) (window as unknown as { bt: BattleController }).bt = this;
     this.layoutMode = detectLayoutMode();
@@ -2743,7 +2750,7 @@ export class BattleController {
 
     const picking = this.sel.kind === 'hand' || this.sel.kind === 'unit';
     const activeShakes = ['shake', 'shake-sm', 'shake-md', 'shake-heavy'].filter(c => this.battleShell.classList.contains(c));
-    this.battleShell.className = `scm-battle mode-${this.layoutMode} ${activeThemeEl ? `land-${activeThemeEl}` : ''} ${picking ? 'picking' : ''} ${this.sel.kind === 'unit' ? 'picking-unit' : ''} ${this.sceneName.startsWith('b_') ? 'scene-boss' : ''} ${this.state.winner !== null && this.finishReported && !this.busy ? 'ended' : ''} ${this.modalCardId || this.confirmExit ? 'modal-open' : ''} ${activeShakes.join(' ')}`.trim();
+    this.battleShell.className = `scm-battle mode-${this.layoutMode} ${activeThemeEl ? `land-${activeThemeEl}` : ''} ${picking ? 'picking' : ''} ${this.sel.kind === 'unit' ? 'picking-unit' : ''} ${this.sceneName.startsWith('b_') ? 'scene-boss' : ''} ${this.state.winner !== null && this.finishReported && !this.busy ? 'ended' : ''} ${this.modalCardId || this.confirmExit || this.speedAsk ? 'modal-open' : ''} ${activeShakes.join(' ')}`.trim();
     this.setScene(this.currentScene());
     bgm.play(this.guardian ? 'stag' : this.sceneName.startsWith('b_') ? 'boss' : 'battle');
     this.guardian?.setHp(this.shownHp(1, P1.masterSlot, P1.hp), P1.maxHp);
@@ -2875,6 +2882,7 @@ export class BattleController {
           ? `<div class="modal-backdrop bt-ask"><div><h2 class="cr-name">전투를 그만둘까요?</h2><p>이번 전투의 보상은 받지 못해요</p><div class="hm-go"><button class="hp-go" data-act="stay">계속 싸우기</button><button class="hm-duel" data-act="exit">그만두기</button></div></div></div>`
           : ''
       }
+      ${this.renderSpeedAsk()}
     `;
 
     if (this.guardian) {
@@ -2885,6 +2893,19 @@ export class BattleController {
     this.drawAim();
     this.clampTooltipDock();
     this.bindEvents();
+  }
+
+  private speedIsOpen(): boolean {
+    return !this.cfg.speedOpen || this.cfg.speedOpen();
+  }
+
+  private renderSpeedAsk(): string {
+    if (!this.speedAsk) return '';
+    const left = this.cfg.speedAd?.left() ?? 0;
+    const go = left > 0
+      ? `<button class="hp-go" data-act="speedAd">광고 보고 켜기</button>`
+      : `<button class="hp-go" disabled>내일 또 볼 수 있어요</button>`;
+    return `<div class="modal-backdrop bt-ask"><div><h2 class="cr-name">2배속</h2><p>광고를 보면 30분 동안 전투가 2배로 빨라져요<br><small>오늘 ${left}번 남았어요</small></p><div class="hm-go">${go}<button class="hm-duel" data-act="speedNo">닫기</button></div></div></div>`;
   }
 
   private clampTooltipDock() {
@@ -3043,8 +3064,27 @@ export class BattleController {
           this.render();
         } else if (act === 'speed') {
           sfx.play('click');
-          this.fastMode = !this.fastMode;
-          BattleController.quick = this.fastMode;
+          if (this.fastMode || this.speedIsOpen()) {
+            this.fastMode = !this.fastMode;
+            BattleController.quick = this.fastMode;
+          } else {
+            this.speedAsk = true;
+          }
+          this.render();
+        } else if (act === 'speedAd') {
+          // Once earned, speed stays on for the rest of this battle even if the time runs out mid-fight
+          if (this.cfg.speedAd?.watch()) {
+            sfx.play('victory');
+            this.fastMode = true;
+            BattleController.quick = true;
+          } else {
+            sfx.play('click');
+          }
+          this.speedAsk = false;
+          this.render();
+        } else if (act === 'speedNo') {
+          sfx.play('click');
+          this.speedAsk = false;
           this.render();
         } else if (act === 'deselect') {
           sfx.play('click');

@@ -141,7 +141,7 @@ import {
   renderCardMiniHtml,
   renderMysteryCardModalHtml,
 } from './cardHtml';
-import { DAILY_AD_LIMITS, todayDateKey } from '../state/platformServices';
+import { DAILY_AD_LIMITS, speedBoostLeftMs, todayDateKey } from '../state/platformServices';
 import { burstAt, loadFilms, playFilm, type ShowTier, TURN_DELAY } from './cinema';
 import { VnPlayer } from './vnPlayer';
 
@@ -724,6 +724,11 @@ export class AppShell {
       guardian: opts.guardian ?? opts.stage?.guardian,
       enemySprite: opts.enemySprite ?? opts.stage?.sprite,
       hasNextStage: hasNext,
+      speedOpen: () => speedBoostLeftMs(this.save) > 0,
+      speedAd: {
+        left: () => getRemainingDailyAdCount(this.save, 'speedBoost'),
+        watch: () => claimRewardedAd(this.save, 'speedBoost').ok,
+      },
       onPickRewardCard: cardId => {
         delete this.save.pendingLoot;
         grantCardsToSave(this.save, [cardId]);
