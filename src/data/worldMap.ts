@@ -386,7 +386,13 @@ const BORDER_STAGES: WorldStageDef[] = [
     archetype: '성광 치유 · 보호막 기초',
     rewardGold: 100,
     firstClearGold: 160,
-    deck: BASE_ELEMENT_DECKS.light.map(id => (id === 'l_seraph' ? 'l_paladin' : id)),
+    // An apprentice's deck: flyers that chip at the hero from the start instead of a late wall of knights
+    // (the full light deck had 3 paladins, 2 valkyries and the healing temple, so fights dragged on and then fell at once)
+    deck: [
+      'l_wisp', 'l_wisp', 'l_wisp', 'l_cleric', 'l_cleric', 'l_griffin', 'l_griffin', 'l_griffin', 'l_griffin',
+      'n_merc', 'n_merc', 'n_merc', 'n_merc', 'l_paladin', 'l_valkyrie',
+      'l_ray', 'l_ray', 'l_ray', 'l_bless', 'l_bless', 'l_trap_mirror', 'l_trap_mirror', 'l_trap_revive', 'n_scroll',
+    ],
     star3Rule: { kind: 'useMasterSkill', label: '주인공 기술 쓰고 이기기' },
     // The first real scare: a flyer is already up and hits the hero over the front row until it is dealt with
     twist: { kind: 'guard', cardId: 'l_griffin', text: '성광 그리핀이 먼저 날아올라 있어요. 카인을 앞줄로 옮기면 화염참이 3 피해라 한 번에 떨어뜨려요' },
