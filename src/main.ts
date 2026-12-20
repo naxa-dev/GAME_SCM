@@ -3,6 +3,7 @@ import '@fontsource-variable/noto-serif-kr/wght.css';
 import '@fontsource/cinzel/latin-700.css';
 import '@fontsource/cinzel/latin-900.css';
 import './styles/tokens.css';
+import './styles/titleFonts.css';
 import './styles/main.css';
 import './styles/battle.css';
 import './native';

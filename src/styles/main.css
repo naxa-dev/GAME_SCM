@@ -266,9 +266,11 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .hm-wallet .hm-sound { min-width: 40px; justify-content: center; opacity: .85; }
 
 .hm-stage { position: relative; min-height: 0; }
-.hm-logo { position: absolute; z-index: 4; left: 0; top: 16px; margin: 0; color: #fff; font: 900 34px/1.1 var(--font-serif); letter-spacing: .02em; text-shadow: 0 2px 14px rgba(0, 0, 0, .9); }
+.hm-logo { position: absolute; z-index: 4; left: 0; top: 12px; margin: 0; color: #fff; font: 400 38px/1.1 'Song Myung', var(--font-serif); letter-spacing: .02em; text-shadow: 0 2px 14px rgba(0, 0, 0, .9); }
+/* A small gothic-hand English name sits over the Korean one, like a crest */
+.hm-logo-en { display: block; margin-bottom: .04em; font: 400 .5em/1 'UnifrakturMaguntia', var(--font-serif); letter-spacing: .03em; opacity: .9; }
 /* The subtitle sits under the name, smaller, so the name stays the first thing read */
-.hm-logo small { display: block; margin-top: .18em; font-size: .46em; font-weight: 700; letter-spacing: .12em; opacity: .92; }
+.hm-logo small { display: block; margin-top: .18em; font-size: .46em; font-weight: 400; letter-spacing: .12em; opacity: .92; }
 .hm-hero {
   position: absolute;
   z-index: 2;
@@ -330,7 +332,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
 @media (max-height: 740px) and (orientation: portrait) {
   .screen.home-screen { --n: 3; }
-  .hm-logo { font-size: 28px; }
+  .hm-logo { font-size: 32px; }
   .hm-next { font-size: 27px; }
 }
 @media (max-height: 620px) and (orientation: portrait) { .screen.home-screen, .modal-backdrop.gear-room { --n: 3; } }
@@ -366,6 +368,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (max-height: 500px) and (orientation: landscape) {
   .screen { padding: 10px 14px; gap: 9px; }
   .hm-logo { font-size: 24px; top: 4px; }
+  .hm-logo-en { display: none; }
   .hm-next { font-size: 26px; }
   .hm-go { margin-top: 10px; }
   .hm-go .hp-go, .hm-duel { min-height: 48px; }

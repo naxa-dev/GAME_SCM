@@ -1033,7 +1033,7 @@ export class AppShell {
         </header>
 
         <section class="hm-stage" aria-label="출전 중인 주인공">
-          <h1 class="hm-logo">카드 로드<small>촛불의 봉인</small></h1>
+          <h1 class="hm-logo"><span class="hm-logo-en" lang="en">Card Road</span>카드 로드<small>촛불의 봉인</small></h1>
           <div class="hm-ally l" aria-hidden="true">${renderCharacterSpriteHtml(leftCard.motif)}</div>
           <div class="hm-ally r" aria-hidden="true">${renderCharacterSpriteHtml(rightCard.motif, true)}</div>
           <i class="hp-light"></i>
