@@ -33,8 +33,8 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
   if (kind === 'dragon' || kind === 'stag') {
     const soul = kind === 'stag';
     // Measured on the sheets: the dragon's jaw, the king's lowered antlers
-    const mx = dir * (soul ? 40 : 13);
-    const my = soul ? -20 : -43;
+    const mx = dir * (soul ? 40 : 35);
+    const my = soul ? -20 : -60;
     // The drawn fireball flies down-left; turn it towards the target in eighths
     const turn = Math.round(((Math.atan2(b.y - 14 * s - (a.y + my * 2.2 * s), b.x - (a.x + mx * 2.2 * s)) * 180) / Math.PI - 135) / 45) * 45;
     for (let i = 0; i < 11; i++) {

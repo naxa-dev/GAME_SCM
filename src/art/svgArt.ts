@@ -20,6 +20,21 @@ const BOSS_MOTIFS: Partial<Record<ArtMotif, string>> = {
   dragon: 'b_dragon', leviathan: 'b_leviathan', treant: 'b_treant', seraph: 'b_seraph', demon: 'b_demon',
 };
 
+/** Bosses with a full motion sheet (same order as src/art/moves.ts, cells of 240x155), one per look. */
+const MOVING_BOSSES: Record<string, string[]> = {
+  dragon: ['', '_2', '_3'], leviathan: [''], seraph: [''], demon: [''], treant: ['', '_3'],
+};
+
+/** Whether this creature has drawn frames for falling down */
+export function hasFall(motif: ArtMotif): boolean {
+  return (CHARACTER_FILES[motif] ?? '') in MOVING_BOSSES;
+}
+
+export function preloadBossMoves() {
+  for (const [name, looks] of Object.entries(MOVING_BOSSES))
+    for (const look of looks) new Image().src = `./assets/units/${name}${look}_moves.png`;
+}
+
 export function bossScene(motif: ArtMotif): string | null {
   return BOSS_MOTIFS[motif] ?? null;
 }
@@ -50,6 +65,8 @@ export function renderFaceHtml(motif: ArtMotif, el: ElementType, sprite?: string
 export function renderFieldUnitHtml(motif: ArtMotif, facingLeft: boolean, opts?: { rivalColors?: boolean; look?: string; sprite?: string; ownHero?: boolean }): string {
   const file = `${opts?.sprite ?? CHARACTER_FILES[motif] ?? 'kain'}${opts?.rivalColors ? '_alt' : ''}${opts?.look ?? ''}`;
   const cls = `field-unit${facingLeft ? ' flip' : ''}${BOSS_MOTIFS[motif] ? ` boss boss-${motif}` : ''}`;
+  if (MOVING_BOSSES[opts?.sprite ?? CHARACTER_FILES[motif] ?? ''])
+    return `<div class="${cls} moves" data-pose="idle" style="background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
   const moving = opts?.ownHero && isHero(file) ? heroMoveSheet(file) : null;
   const own = moving ?? (opts?.ownHero && isHero(file) ? heroSheet(file) : null);
   return `<div class="${cls}${moving ? ' moves' : ''}" data-pose="idle" style="background-image:url('${own?.url ?? `./assets/units/${file}.png`}')"></div><div class="unit-hit"></div>`;

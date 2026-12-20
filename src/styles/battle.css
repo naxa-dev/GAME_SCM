@@ -413,6 +413,7 @@
 .opp-cell .scm-overhead { border-color: rgba(67, 203, 184, 0.68); }
 .scm-overhead.master-oh { background: rgba(28, 22, 48, 0.90); }
 .sd-unit:has(.striking) .scm-overhead { visibility: hidden; }
+.sd-unit:has([data-pose='fall']) .scm-overhead { visibility: hidden; }
 .tag-lead {
   position: absolute;
   left: 50%;
@@ -1510,6 +1511,10 @@
 .field-unit.moves[data-pose='strike'] { background-position: 0 66.667%; animation: moveStrike .2s step-end both; }
 .field-unit.moves[data-pose='back'] { background-position: 0 0; animation: moveBack .24s step-end, moveIdle 1.15s .24s step-end infinite alternate; }
 .field-unit.moves[data-pose='fall'] { animation: moveFall .62s step-end both; }
+/* Boss cells are 240x155: 28 wider on each side and 5 taller than the still picture, so spread wings fit */
+.field-unit.boss.moves { left: calc(-28 * var(--u)); right: calc(-28 * var(--u)); top: calc(-5 * var(--u)); }
+.field-unit.boss.moves[data-pose='idle'] { animation-duration: 1.5s; }
+.field-unit.boss.moves[data-pose='fall'] { animation-duration: .85s; }
 .sd-body.anim-hit .field-unit.moves:not([data-pose='fall']) { animation: moveHurt .46s step-end, moveIdle 1.15s .46s step-end infinite alternate; }
 .sd-body.idle-ground:has(.moves):not([class*='anim-']) { animation: none; }
 @keyframes moveIdle { 0.0% { background-position: 0.0% 0.0%; } 12.5% { background-position: 14.286% 0.0%; } 25.0% { background-position: 28.571% 0.0%; } 37.5% { background-position: 42.857% 0.0%; } 50.0% { background-position: 57.143% 0.0%; } 62.5% { background-position: 71.429% 0.0%; } 75.0% { background-position: 85.714% 0.0%; } 87.5% { background-position: 100.0% 0.0%; } 100% { background-position: 100.0% 0.0%; } }

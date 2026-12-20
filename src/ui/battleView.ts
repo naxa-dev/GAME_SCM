@@ -1,7 +1,7 @@
 import { chooseAiAction } from '../ai/aiPlayer';
 import { pxElementIcon, pxIcon, pxSkillIcon } from '../art/pixelIcons';
 import { factionOf, type Faction } from '../art/factions';
-import { bossLook, bossScene, renderCharacterSpriteHtml, renderFaceHtml, renderFieldUnitHtml } from '../art/svgArt';
+import { bossLook, bossScene, hasFall, preloadBossMoves, renderCharacterSpriteHtml, renderFaceHtml, renderFieldUnitHtml } from '../art/svgArt';
 import { SPRITE_HEIGHT } from '../art/spriteSizes';
 import { bgm } from '../audio/bgm';
 import { hitSoundFor, sfx } from '../audio/sfx';
@@ -189,6 +189,8 @@ export class BattleController {
   private lastAttacker = '생물';
   /** A boss or Phase-2 guard stays off the board until its arrival has played. */
   private arriving = new Set<string>();
+  /** Bosses already off the board by the rules, still shown until they have fallen down */
+  private dying = new Map<string, NonNullable<GameState['p'][0]['board'][0]>>();
   private shakeTimer: number | null = null;
   private confirmExit = false;
   private kingTurn = -1;
@@ -256,6 +258,7 @@ export class BattleController {
     this.floatLayer.className = 'float-layer';
     this.battleShell.appendChild(this.floatLayer);
     preloadFx();
+    preloadBossMoves();
     this.vfx = new PixelVfxLayer(this.battleShell);
     if (cfg.guardian === 'stag') this.guardian = new StagGuardian();
     this.measureBoard();
@@ -1772,6 +1775,13 @@ export class BattleController {
           const def = getCard(ev.cardId);
           if (ev.side === 0 && !def.tokenOnly && !ev.ephemeral) this.playerAllyDeaths++;
           const pos = this.isoPos(ev.side, ev.slot);
+          // Bosses with drawn frames go down first, then dissolve
+          if (this.windTime(ev.side, ev.slot) && ev.slot !== this.state.p[ev.side].masterSlot) {
+            this.setPose(ev.side, ev.slot, 'fall');
+            await this.delay(900);
+            if (this.dying.delete(this.arrivalKey(ev.side, ev.slot))) this.getCellEl(ev.side, ev.slot)?.querySelector('.sd-unit')?.remove();
+            else this.setPose(ev.side, ev.slot, 'idle');
+          }
           this.vfx.spawnDeathDissolve(pos.x, pos.y, def.el);
           sfx.play('kill');
           if ((def.tier ?? 1) >= 2) {
@@ -1919,7 +1929,7 @@ export class BattleController {
     if (this.destroyed) return;
     this.holdDamage(events);
 
-    this.hideArrivals(events);
+    this.hideArrivals(events, before);
     this.render();
     const ending = events.filter(e => e.kind === 'win');
     await this.handleEvents(events.filter(e => e.kind !== 'win'));
@@ -1967,7 +1977,7 @@ export class BattleController {
         if (this.destroyed) return;
       }
       this.holdDamage(events);
-      this.hideArrivals(events);
+      this.hideArrivals(events, before);
       this.render();
       const ending = events.filter(e => e.kind === 'win');
       await this.handleEvents(events.filter(e => e.kind !== 'win'));
@@ -1980,9 +1990,10 @@ export class BattleController {
     }
 
     if (!this.destroyed && this.state.winner === null && this.state.cur === 1) {
+      const before = structuredClone(this.state);
       const endEvs = applyAction(this.state, { type: 'endTurn' }, true);
       this.holdDamage(endEvs);
-      this.hideArrivals(endEvs);
+      this.hideArrivals(endEvs, before);
       this.render();
       await this.handleEvents(endEvs);
       this.pending.clear();
@@ -2005,8 +2016,13 @@ export class BattleController {
     return c.type === 'creature' && (c.tier ?? 1) === 1;
   }
 
-  private hideArrivals(events: GameEvent[]) {
+  private hideArrivals(events: GameEvent[], before: GameState) {
     this.arriving.clear();
+    this.dying.clear();
+    for (const e of events) {
+      const unit = e.kind === 'death' ? before.p[e.side].board[e.slot] : null;
+      if (e.kind === 'death' && unit && !this.state.p[e.side].board[e.slot] && hasFall(getCard(unit.cardId).motif)) this.dying.set(this.arrivalKey(e.side, e.slot), unit);
+    }
     const hasBossPhase2 = events.some(e => e.kind === 'bossPhase2');
     for (const e of events) {
       if (e.kind !== 'summon') continue;
@@ -2289,7 +2305,7 @@ export class BattleController {
 
   private renderIsoCell(side: 0 | 1, slot: number): string {
     const P = this.state.p[side];
-    const unit = this.arriving.has(this.arrivalKey(side, slot)) ? null : P.board[slot];
+    const unit = this.arriving.has(this.arrivalKey(side, slot)) ? null : P.board[slot] ?? this.dying.get(this.arrivalKey(side, slot)) ?? null;
     const isMaster = slot === P.masterSlot;
     const { x, y } = this.isoPos(side, slot);
     // The rival hero stands out over the creatures in front of it; a giant boss instead sees through them
