@@ -3099,3 +3099,11 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .brief-room .cr-notes { max-height: calc(100vh - 205px); }
   .brief-room .hp-copy .cr-desc { display: none; }
 }
+
+/* Menu row under every menu screen: home and the other menus sit under the thumb, not in the top corner */
+.app-nav { flex: none; position: relative; z-index: 3; grid-template-columns: repeat(6, 1fr); align-self: center; width: min(620px, 100%); margin: 0; padding: 0 6px env(safe-area-inset-bottom); background: #07080f; }
+.app-nav button.on { color: #ffd77a; }
+.app-nav button.is-locked { opacity: .45; }
+#app:has(> .app-nav) > .screen { padding-bottom: 8px; }
+#app:has(.modal-backdrop) > .app-nav { filter: blur(14px) brightness(0.18); pointer-events: none; }
+.hm-go.is-pager:has(> :nth-child(3)) { grid-template-columns: auto minmax(0, 1fr) auto; }

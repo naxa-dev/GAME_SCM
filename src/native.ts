@@ -19,6 +19,8 @@ const STEPS = [
   '[data-act="settingsMain"]',
   '[data-act="closeSaveRoom"]',
   '[data-act="cancelQuickSwap"]',
+  '[data-act="closeDaily"]',
+  '[data-act="closeTower"]',
   '[data-act="backToWorldMap"]',
   'button[data-nav="home"]',
 ];

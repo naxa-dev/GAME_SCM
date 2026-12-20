@@ -170,6 +170,7 @@ const ELEMENT_COVER: Record<Exclude<ElementType, 'neutral'>, string> = {
 };
 
 const LOBBY_ICONS = {
+  home: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/><path d="M10 20v-5h4v5"/></svg>`,
   store: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4z"/><path d="M8.5 11V6.5a3.5 3.5 0 0 1 7 0V11"/></svg>`,
   soundOn: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
   soundOff: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`,
@@ -296,6 +297,7 @@ function canReplaceDeckCardWith(deckCards: string[], outId: string, inId: string
   return true;
 }
 
+const APP_NAV_SCREENS: string[] = ['stages', 'deck', 'craft', 'shop', 'store', 'collection'];
 type ScreenId = 'home' | 'stages' | 'skirmish' | 'deck' | 'craft' | 'shop' | 'store' | 'collection' | 'guide' | 'battle';
 
 export class AppShell {
@@ -1149,7 +1151,7 @@ export class AppShell {
     return `
       <div class="screen wm-screen el-${sel.el}">
         <div class="hp-top">
-          <button class="hp-link" data-nav="home">홈</button>
+          <span></span>
           <span class="gr-gold">${pxIcon('star', 15)} ${stars.earned} / ${stars.max}</span>
         </div>
         <div class="wm-map">
@@ -1247,7 +1249,7 @@ export class AppShell {
 
         <section class="dk-mine" aria-label="${reg.name}">
           <div class="hp-top">
-            <button class="hp-link" data-act="backToWorldMap">지도</button>
+            <span></span>
             <span>${isOnboardingFullyUnlocked(this.save) ? '' : '<button class="hp-link" data-act="skipOnboarding">튜토리얼 건너뛰기</button>'}</span>
           </div>
           <div class="dk-title">
@@ -1267,7 +1269,7 @@ export class AppShell {
 
         <div class="dk-foot hm-go">
           <button class="hp-go" data-open-briefing="${(next ?? boss).id}">${next ? `${next.stageNo}관문 도전` : '보스와 다시 싸우기'}</button>
-          ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? '<button class="hm-duel" data-nav="deck">덱 바꾸기</button>' : ''}
+          <button class="hm-duel" data-act="backToWorldMap">지도</button>
         </div>
       </div>
     `;
@@ -1305,7 +1307,7 @@ export class AppShell {
       <div class="modal-backdrop hero-pick card-room brief-room el-${st.el} ${giant ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="${st.stageNo}관문 ${st.name}">
         <div class="hp-scene" style="--tall:url('/assets/map/${landOf(reg)}.png');--wide:url('/assets/scenes/${reg.sceneKey}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
-          <button class="hp-link" data-close-briefing="1">닫기</button>
+          <span></span>
           <span>
             ${st.preVnId ? `<button class="hp-link" data-play-vn="${st.preVnId}">이야기 보기</button>` : ''}
             ${st.postVnId && done ? `<button class="hp-link" data-play-vn="${st.postVnId}">뒷이야기</button>` : ''}
@@ -1340,6 +1342,7 @@ export class AppShell {
           <div class="hm-go">
             <button class="hp-go" data-launch-world-stage="${st.id}" ${deckOk ? '' : 'disabled'}>${deckOk ? '싸우기' : '덱을 먼저 채워 주세요'}</button>
             ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? `<button class="hm-duel" data-nav="deck">덱 바꾸기<small>${deck.name}</small></button>` : ''}
+            <button class="hm-duel" data-close-briefing="1">닫기</button>
           </div>
         </div>
       </div>
@@ -1437,7 +1440,7 @@ export class AppShell {
       <div class="modal-backdrop hero-pick card-room brief-room duel-room el-${foe.el} ${giant ? 'is-giant' : ''}">
         <div class="hp-scene" style="--tall:url('/assets/scenes/${scene}_tall.png');--wide:url('/assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
-          <button class="hp-link" data-nav="home">홈</button>
+          <span></span>
           <span class="sm-purse"><span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span></span>
         </div>
         <div class="hp-figure">
@@ -1465,6 +1468,7 @@ export class AppShell {
           <div class="hm-go">
             <button class="hp-go" data-act="startSkirmish" ${deckOk ? '' : 'disabled'}>${deckOk ? `싸우기 <span class="du-win">이기면 ${pxIcon('gold', 15)} ${gold}</span>` : '덱을 먼저 채워 주세요'}</button>
             <button class="hm-duel ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? '' : 'is-locked'}" data-nav="deck">덱 바꾸기<small>${deck.name}</small></button>
+            <button class="hm-duel" data-nav="home">닫기</button>
           </div>
         </div>
       </div>
@@ -1539,7 +1543,7 @@ export class AppShell {
 
         <section class="dk-mine" aria-label="내 덱">
           <div class="hp-top">
-            <button class="hp-link" data-nav="home">홈</button>
+            <span></span>
             ${canUpgrade ? '<button class="hp-link" data-act="upgradeDeckGrades">좋은 등급으로 바꾸기</button>' : ''}
           </div>
 
@@ -1735,7 +1739,7 @@ export class AppShell {
       <div class="screen sm-screen el-${el} is-${tab}">
         <div class="hp-scene" style="--tall:url('/assets/scenes/${scene}_tall.png');--wide:url('/assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
-          <button class="hp-link" data-nav="home">홈</button>
+          <span></span>
           <span class="sm-purse"><span class="gr-gold">${pxIcon('gem', 15)} ${gems.toLocaleString()}</span><span class="gr-gold">${pxIcon('gold', 15)} ${gold.toLocaleString()}</span></span>
         </div>
         ${body}
@@ -1838,7 +1842,7 @@ export class AppShell {
         <div class="hp-scene" style="--tall:url('/assets/scenes/store_tall.png');--wide:url('/assets/scenes/store_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="상점">
           <div class="hp-top">
-            <button class="hp-link" data-nav="home">홈</button>
+            <span></span>
             <span class="sm-purse"><span class="gr-gold">${pxIcon('gem', 15)} ${(this.save.gems ?? 0).toLocaleString()}</span><span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span></span>
           </div>
           <div class="dk-decks" role="tablist" aria-label="할 일">${tab('buy', '선물과 보석')}${tab('sell', '카드 팔기')}</div>
@@ -1869,7 +1873,7 @@ export class AppShell {
     return `
       <div class="modal-backdrop hero-pick card-room daily-room el-${hero.el}" role="dialog" aria-modal="true" aria-label="오늘의 촛불">
         <div class="hp-scene" style="--tall:url('/assets/scenes/${dc.stage.el}_tall.png');--wide:url('/assets/scenes/${dc.stage.el}_wide.png')" aria-hidden="true"></div>
-        <div class="hp-top"><button class="hp-link" data-act="closeDaily">닫기</button><span class="dc-streak-n">연속 ${streak}일</span></div>
+        <div class="hp-top"><span></span><span class="dc-streak-n">연속 ${streak}일</span></div>
         <div class="hp-figure">
           <i class="hp-light"></i>
           ${
@@ -1887,7 +1891,7 @@ export class AppShell {
           <p class="cr-desc dc-gift">${won ? `내일도 이기면 ${streak + 1}일 연속, ${nextStreakGift(streak + 1)}` : `이기면 보석 ${dailyGems(streak + 1)}개와 ${DAILY_REWARD.gold}골드${(streak + 1) % 7 === 0 || (streak + 1) % 3 === 0 ? `, 그리고 ${nextStreakGift(streak + 1)}` : `. ${nextStreakGift(streak + 1)}`}`}</p>
           <p class="cr-desc dc-next">내일: ${tmr.ruleName}${openHeroes(this.save).length > 1 ? ` · ${tmrHero}` : ''}, 상대 ${tmr.stage.name}</p>
         </div>
-        <div class="hp-dock"><button class="hp-go" data-act="startDaily" ${won ? 'disabled' : ''}>${won ? '오늘은 촛불을 밝혔어요' : '도전하기'}</button></div>
+        <div class="hp-dock"><div class="hm-go"><button class="hp-go" data-act="startDaily" ${won ? 'disabled' : ''}>${won ? '오늘은 촛불을 밝혔어요' : '도전하기'}</button><button class="hm-duel" data-act="closeDaily">닫기</button></div></div>
       </div>`;
   }
 
@@ -1934,7 +1938,7 @@ export class AppShell {
     return `
       <div class="modal-backdrop hero-pick card-room brief-room tower-room el-${tf.stage.el} ${(SPRITE_HEIGHT[tf.stage.sprite ?? ''] ?? 54) > 70 ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="시련의 탑">
         <div class="hp-scene" style="--tall:url('/assets/scenes/${tf.stage.el}_tall.png');--wide:url('/assets/scenes/${tf.stage.el}_wide.png')" aria-hidden="true"></div>
-        <div class="hp-top"><button class="hp-link" data-act="closeTower">닫기</button><span class="dc-streak-n">최고 ${best}층</span></div>
+        <div class="hp-top"><span></span><span class="dc-streak-n">최고 ${best}층</span></div>
         <div class="hp-figure">
           <i class="hp-light"></i><i class="hp-shadow"></i>
           <img class="px-sprite" src="./assets/sprites/${tf.stage.sprite}.png" alt="" draggable="false" style="--nh:${SPRITE_HEIGHT[tf.stage.sprite ?? ''] ?? 54};--sp-flip:-1" />
@@ -1945,7 +1949,7 @@ export class AppShell {
           <p class="cr-desc">${desc} 층마다 조금씩 강해져요. ${hero.name.split(' ').pop()} ${josaRo(`Lv.${lv}`)} 올라요.</p>
           <p class="cr-desc dc-gift">처음 오르면 ${gift}</p>
         </div>
-        <div class="hp-dock"><button class="hp-go" data-act="startTower">${tf.floor}층 오르기</button></div>
+        <div class="hp-dock"><div class="hm-go"><button class="hp-go" data-act="startTower">${tf.floor}층 오르기</button><button class="hm-duel" data-act="closeTower">닫기</button></div></div>
       </div>`;
   }
 
@@ -2247,7 +2251,7 @@ export class AppShell {
         <div class="hp-scene" style="--tall:url('/assets/scenes/altar_tall.png');--wide:url('/assets/scenes/altar_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="${title}">
           <div class="hp-top">
-            <button class="hp-link" data-nav="home">홈</button>
+            <span></span>
             <span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span>
           </div>
           <div class="dk-decks" role="tablist" aria-label="할 일">${tabs}</div>
@@ -2395,7 +2399,7 @@ export class AppShell {
 
         <section class="dk-mine" aria-label="모은 정도">
           <div class="hp-top">
-            <button class="hp-link" data-nav="home">홈</button>
+            <span></span>
             <span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span>
           </div>
           ${
@@ -2517,7 +2521,7 @@ export class AppShell {
       <div class="screen sm-screen ru-screen el-light">
         <div class="hp-scene" style="--tall:url('/assets/scenes/drill_tall.png');--wide:url('/assets/scenes/drill_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
-          <button class="hp-link" data-nav="home">홈</button>
+          <span></span>
           <span class="op-count">${at + 1} / ${pages.length}</span>
         </div>
         <div class="hp-figure ru-figure"><div class="ru-art">${pg.art}</div></div>
@@ -2530,6 +2534,7 @@ export class AppShell {
           <div class="hm-go is-pager">
             <button class="hm-duel" ${at ? `data-rule-page="${at - 1}"` : 'disabled'}>이전</button>
             ${last ? '<button class="hp-go" data-nav="stages">싸우러 가기</button>' : `<button class="hp-go" data-rule-page="${at + 1}">다음</button>`}
+            <button class="hm-duel" data-nav="home">닫기</button>
           </div>
         </div>
       </div>
@@ -2638,7 +2643,7 @@ export class AppShell {
       <div class="modal-backdrop hero-pick gear-room el-${m.el}" role="dialog" aria-modal="true" aria-label="꾸미기">
         <div class="hp-scene" style="--tall:url('/assets/scenes/${m.el}_tall.png');--wide:url('/assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
-          <button class="hp-link" data-close-equip="1">닫기</button>
+          <span></span>
           <span class="gr-gold">${pxIcon('gold', 15)} ${gold.toLocaleString()}</span>
         </div>
 
@@ -2674,6 +2679,7 @@ export class AppShell {
           ${picker}
           <div class="hm-go">
             ${main}
+            <button class="hm-duel" data-close-equip="1">닫기</button>
           </div>
         </div>
       </div>
@@ -2770,7 +2776,7 @@ export class AppShell {
         <div class="hp-scene" style="--tall:url('/assets/scenes/guild_tall.png');--wide:url('/assets/scenes/guild_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="미션">
           <div class="hp-top">
-            <button class="hp-link" data-close-mission="1">홈</button>
+            <span></span>
             <span class="sm-purse"><span class="gr-gold">${pxIcon('gem', 15)} ${(this.save.gems ?? 0).toLocaleString()}</span><span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span></span>
           </div>
           <div class="dk-decks" role="tablist" aria-label="할 일">${tab('attendance', '출석', canAtt)}${tab('gifts', '무료 선물', getRemainingDailyAdCount(this.save, 'gems') > 0)}${tab('missions', '미션', ready.length > 0)}</div>
@@ -2778,7 +2784,7 @@ export class AppShell {
           <p class="dk-status" role="status">${status}</p>
         </section>
         <section class="dk-box" aria-label="${this.missionSubTab === 'attendance' ? '이레 동안의 선물' : this.missionSubTab === 'gifts' ? '무료 선물' : '미션 목록'}">${box}</section>
-        <div class="dk-foot hm-go">${foot}</div>
+        <div class="dk-foot hm-go">${foot}<button class="hm-duel" data-close-mission="1">닫기</button></div>
       </div>
     `;
   }
@@ -2866,6 +2872,25 @@ export class AppShell {
     `;
   }
 
+  /** The menu row kept at the bottom of every menu screen, so going home or elsewhere is one thumb tap */
+  private renderAppNav(): string {
+    const open = (f: 'deck' | 'craft' | 'shop') => getFeatureUnlockStatus(this.save, f).unlocked;
+    const items: [ScreenId, string, boolean][] = [
+      ['home', '홈', true],
+      ['deck', '덱', open('deck')],
+      ['craft', '조합', open('craft')],
+      ['shop', '소환', open('shop')],
+      ['store', '상점', open('shop')],
+      ['collection', '도감', true],
+    ];
+    return `<nav class="hm-nav app-nav" aria-label="메뉴">${items
+      .map(
+        ([nav, label, ok]) =>
+          `<button class="${ok ? '' : 'is-locked'} ${nav === this.screen ? 'on' : ''}" data-nav="${nav}"${nav === this.screen ? ' aria-current="page"' : ''}${ok ? '' : ` aria-label="${label}, 잠김"`}><span>${LOBBY_ICONS[nav as keyof typeof LOBBY_ICONS]}${ok ? '' : pxIcon('lock', 10, 'hm-lock')}</span>${label}</button>`
+      )
+      .join('')}</nav>`;
+  }
+
   public render() {
     setHeroLooks(this.save);
     if (this.screen === 'battle') return;
@@ -2898,6 +2923,7 @@ export class AppShell {
     bgm.play('home');
     this.root.innerHTML = `
       ${html}
+      ${APP_NAV_SCREENS.includes(this.screen) ? this.renderAppNav() : ''}
       ${this.renderWelcomeOnboardingModal()}
       ${this.briefingStageId ? this.renderStageBriefingModal() : ''}
       ${this.equipModalOpen ? this.renderEquipModal() : ''}
