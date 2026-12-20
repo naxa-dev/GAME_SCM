@@ -129,8 +129,8 @@ export async function copyBackupCodeToClipboard(code: string): Promise<boolean> 
  * Development builds use Google's sample units, so no real ad is ever clicked while testing.
  */
 export const ADMOB_IDS = {
-  /** From AdMob, App settings: the id with "~". Still to be filled in. */
-  appId: '',
+  /** From AdMob, App settings: the id with "~". Android also reads it from AndroidManifest.xml. */
+  appId: 'ca-app-pub-7090845684640158~9267429899',
   rewarded: import.meta.env.DEV ? 'ca-app-pub-3940256099942544/5224354917' : 'ca-app-pub-7090845684640158/8361542338',
 } as const;
 
