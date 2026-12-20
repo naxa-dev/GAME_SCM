@@ -511,7 +511,9 @@
 .stag-king .stag-true { position: absolute; left: 5.97%; top: -41.47%; width: 137.31%; height: 165.52%; transform-origin: 50% 97.9%; visibility: hidden; }
 .stag-king.is-true .stag-true { visibility: visible; }
 .stag-king.is-true canvas:not(.stag-true) { visibility: hidden; }
-.sd-unit.is-stag:has(.is-true) :is(.scm-overhead, .sd-shadow) { translate: 0 calc(26 * var(--u)); }
+.sd-unit.is-stag:has(.is-true) .sd-shadow { translate: 0 calc(26 * var(--u)); }
+/* His name sits just under the robe; the 26 above was for the old, taller true-form picture */
+.sd-unit.is-stag:has(.is-true) .scm-overhead { translate: 0 calc(2 * var(--u)); }
 .is-stag .sd-shadow { width: calc(92 * var(--u)); margin-left: calc(-44 * var(--u)); }
 .is-stag .unit-hit  { width: calc(84 * var(--u)); margin-left: calc(-42 * var(--u)); }
 
