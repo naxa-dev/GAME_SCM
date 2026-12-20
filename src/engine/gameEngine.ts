@@ -26,8 +26,18 @@ export const RULES = {
   secondFirstMana: 1,
 };
 
-/** Most embers Kain can hold */
+/** Most of a hero's own marks (Kain's embers, Sera's light, Nox's soul flames) held at once */
 export const EMBER_MAX = 3;
+/** What each hero's marks are called */
+export const MARK_NAME: Record<string, string> = { kain: '불씨', sera: '빛', nox: '혼불' };
+
+/** The player's hero gains one mark, up to the most */
+function gainMark(st: GameState, side: 0 | 1, ev: GameEvent[] | null) {
+  const P = st.p[side];
+  if ((P.embers ?? 0) >= EMBER_MAX) return;
+  P.embers = (P.embers ?? 0) + 1;
+  pushEv(ev, { kind: 'buff', side, slot: P.masterSlot, text: `${MARK_NAME[P.masterId]} ${P.embers}` });
+}
 
 export function overheatDamage(round: number): number {
   return round < RULES.overheatTurn ? 0 : 1 + Math.floor((round - RULES.overheatTurn) / 2);
@@ -785,6 +795,8 @@ function dealDamage(
   if (c.shield && !opts?.ignoreShield) {
     c.shield = false;
     pushEv(ev, { kind: 'shieldBlock', side, slot });
+    // Sera's light (the player's Sera only): every shield that breaks on her side gathers a light
+    if (side === 0 && P.masterId === 'sera') gainMark(st, side, ev);
     return { dealt: 0, over: 0 };
   }
 
@@ -938,6 +950,7 @@ function resolveDeaths(st: GameState, ev: GameEvent[] | null) {
           c.poison = 0;
           c.burn = 0;
           pushEv(ev, { kind: 'revive', side, slot, cardId: c.cardId });
+          if (side === 0 && P.masterId === 'nox') gainMark(st, side, ev);
           continue;
         }
 
@@ -986,11 +999,10 @@ function resolveDeaths(st: GameState, ev: GameEvent[] | null) {
         const K = st.p[opp];
         if (opp === 0 && st.cur === opp && K.masterId === 'kain') {
           K.emberKill = true;
-          if ((K.embers ?? 0) < EMBER_MAX) {
-            K.embers = (K.embers ?? 0) + 1;
-            pushEv(ev, { kind: 'buff', side: opp, slot: K.masterSlot, text: `불씨 ${K.embers}` });
-          }
+          gainMark(st, opp, ev);
         }
+        // Nox's soul flames (the player's Nox only): each of his own creatures that falls leaves one behind
+        if (side === 0 && P.masterId === 'nox') gainMark(st, side, ev);
 
         // 2.6 Master Equipment: First Ally Death Soul Heal
         if ((P.equip?.firstAllyDeathHeal ?? 0) > 0 && !P.equipDeathHealUsed) {
@@ -1865,8 +1877,17 @@ function doMasterSkill(
       pushEv(ev, { kind: 'buff', side, slot: P.masterSlot, text: '한 번 더 공격' });
     }
   } else if (P.masterId === 'sera' && target) {
+    // Gathered light bursts: one more healing or health for each, and one damage to the rival hero for each
+    const light = P.embers ?? 0;
+    P.embers = 0;
+    if (light > 0) {
+      const opp: 0 | 1 = side === 0 ? 1 : 0;
+      dealDamage(st, opp, st.p[opp].masterSlot, light, ev, { isSpellOrPierce: true });
+      resolveDeaths(st, ev);
+      if (st.winner !== null) return;
+    }
     if (target.slot === P.masterSlot) {
-      healSlot(st, side, P.masterSlot, 3 + pwrBonus, ev);
+      healSlot(st, side, P.masterSlot, 3 + pwrBonus + light, ev);
       for (const n of neighbors(P.masterSlot)) {
         const c = P.board[n];
         if (c && !c.shield) {
@@ -1876,7 +1897,7 @@ function doMasterSkill(
       }
     } else if (P.board[target.slot]) {
       const c = P.board[target.slot]!;
-      const boost = 2 + pwrBonus;
+      const boost = 2 + pwrBonus + light;
       c.hp += boost;
       c.maxHp += boost;
       c.atk += 1;
@@ -1887,10 +1908,13 @@ function doMasterSkill(
   } else if (P.masterId === 'nox' && target) {
     if (!isOccupied(P, target.slot)) {
       const tok = createCreature(st, 'tok_soul', side);
-      if (pwrBonus > 0) {
-        tok.atk += pwrBonus;
-        tok.hp += pwrBonus;
-        tok.maxHp += pwrBonus;
+      // Each soul flame makes the called soul one stronger
+      const grow = pwrBonus + (P.embers ?? 0);
+      P.embers = 0;
+      if (grow > 0) {
+        tok.atk += grow;
+        tok.hp += grow;
+        tok.maxHp += grow;
       }
       P.board[target.slot] = tok;
       pushEv(ev, { kind: 'summon', side, slot: target.slot, cardId: 'tok_soul', sacrificed: [] });

@@ -237,7 +237,7 @@ export interface PlayerState {
   manaBonus: number;
   moveUsed: boolean;
   skillUsed: boolean;
-  /** Kain's embers: one for each rival creature felled on his turn, up to 3. The next flame slash spends them all */
+  /** The player's hero marks, up to 3, spent by the next hero skill: Kain's embers (a rival felled on his turn), Sera's light (a shield broken on her side), Nox's soul flames (one of his creatures falling) */
   embers?: number;
   /** A rival creature fell on this player's turn, so the embers keep glowing */
   emberKill?: boolean;

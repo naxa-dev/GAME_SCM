@@ -22,26 +22,26 @@ export const STARTER_DECK: string[] = [
 ];
 
 export const STARTER_DECK_SPIRIT: string[] = [
-  // 세라 · 성광/냉기 정령·기사 수호 덱 (24장)
-  'l_wisp', 'l_wisp', 'l_wisp', 'l_cleric', 'l_cleric', 'l_griffin',
-  'w_slime', 'w_slime', 'w_crab', 'l_seraph', 'g_sprout', 'g_sprout',
-  // Lv.2 제물 생물 (4장)
+  // 세라 · 보호막을 많이 만들어 빛을 모으는 수호 덱 (24장)
+  'l_wisp', 'l_wisp', 'l_wisp', 'l_cleric', 'l_cleric', 'l_griffin', 'l_griffin',
+  'w_slime', 'w_crab', 'w_crab', 'l_seraph',
+  // 제물 하나 생물 (4장)
   'l_paladin', 'l_paladin', 'l_valkyrie', 'n_captain',
-  // 마법 / 함정 / 랜드 (8장)
-  'l_ray', 'l_ray', 'w_icebolt', 'w_icebolt', 'g_bloom',
-  'l_trap_mirror', 'w_trap_ice', 'l_land',
+  // 마법 / 함정 / 랜드 (9장)
+  'l_ray', 'l_ray', 'w_icebolt', 'g_bloom', 'l_bless',
+  'g_trap_bark', 'g_trap_bark', 'l_trap_mirror', 'l_land',
 ];
 
 export const STARTER_DECK_UNDEAD: string[] = [
-  // 녹스 · 심연 언데드·야수 제물 덱 (24장)
+  // 녹스 · 쓰러지고 되살아나며 혼불을 쌓는 어둠 덱 (24장)
   'd_bat', 'd_bat', 'd_bat', 'd_skeleton', 'd_skeleton', 'd_skeleton',
-  'd_assassin', 'd_assassin', 'n_merc', 'n_merc', 'g_shroom', 'f_imp',
-  // Lv.2 제물 생물 (5장): 어둠 위주로, 녹스와 닮은 뱀파이어는 한 장만
-  'd_vampire', 'd_reaper', 'd_reaper', 'f_knight', 'n_captain',
-  // Lv.3 에이스 (1장)
-  'f_dragon',
-  // 마법 / 함정 / 랜드 (6장)
-  'd_drain', 'd_drain', 'f_fireball', 'd_trap_curse', 'f_trap_mine', 'd_land',
+  'd_assassin', 'd_assassin', 'n_merc', 'n_merc', 'g_shroom',
+  // 제물 하나 생물 (5장)
+  'd_vampire', 'd_vampire', 'd_reaper', 'd_reaper', 'n_captain',
+  // 제물 둘 생물 (1장): 녹스를 풀어 준 루시퍼의 힘
+  'd_demon',
+  // 마법 / 함정 / 랜드 (7장)
+  'd_drain', 'd_drain', 'n_elixir', 'n_scroll', 'd_trap_curse', 'd_trap_abyss', 'd_land',
 ];
 
 export const STARTER_COLLECTION: Record<string, number> = {
