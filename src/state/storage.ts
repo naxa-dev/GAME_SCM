@@ -4,6 +4,8 @@ import {
   DEFAULT_EQUIP_RUNES,
   DEFAULT_MASTER_EQUIP,
   STARTER_UNLOCKED_EQUIP,
+  STAR_GEAR,
+  TOWER_GEAR,
 } from '../data/equipment';
 import { baseId, Grade, gradeOf, GRADES, PACK_ODDS, rollGrade, withGrade } from '../data/grades';
 import {
@@ -166,6 +168,13 @@ function sanitizeDeckCards(rawCards: unknown): string[] {
   return clean;
 }
 
+/** Gear a save already earned under rules added later: three stars on a gate, or a tower floor passed */
+function earnedGear(parsed: Partial<SaveData>): string[] {
+  const stars = Object.entries(STAR_GEAR).filter(([st]) => parsed.stageStars?.[st]?.every(Boolean)).map(([, id]) => id);
+  const tower = Object.entries(TOWER_GEAR).filter(([f]) => (parsed.tower?.best ?? 0) >= Number(f)).map(([, id]) => id);
+  return [...stars, ...tower];
+}
+
 export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
   const def = createDefaultSave();
   const collection = sanitizeCollection(parsed.collection, def.collection);
@@ -239,11 +248,21 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
       nox: { ...DEFAULT_MASTER_EQUIP.nox, ...(parsed.masterEquip?.nox ?? {}) },
     },
     unlockedEquip: Array.from(
-      new Set([...STARTER_UNLOCKED_EQUIP, ...(Array.isArray(parsed.unlockedEquip) ? parsed.unlockedEquip : [])])
+      new Set([
+        ...STARTER_UNLOCKED_EQUIP,
+        ...(Array.isArray(parsed.unlockedEquip) ? parsed.unlockedEquip : []),
+        ...earnedGear(parsed),
+      ])
     ),
     equipRunes: { ...DEFAULT_EQUIP_RUNES, ...(parsed.equipRunes ?? {}) },
     weaponGrades: Object.fromEntries(
       Object.entries(parsed.weaponGrades ?? {}).filter(([, g]) => GRADES.includes(g))
+    ),
+    equipWins: Object.fromEntries(
+      Object.entries(parsed.equipWins ?? {}).filter(([, n]) => Number.isFinite(n) && n >= 0)
+    ),
+    equipPicks: Object.fromEntries(
+      Object.entries(parsed.equipPicks ?? {}).filter(([, p]) => Array.isArray(p)).map(([id, p]) => [id, p.map(x => (x === 1 ? 1 : 0))])
     ),
     missions,
     attendance: parsed.attendance
@@ -1051,7 +1070,7 @@ export const MISSION_DEFS: MissionDef[] = [
     id: 'm_ach_equip',
     category: 'achievement',
     title: '꾸미기 해 보기',
-    desc: '꾸미기를 사거나 각인을 바꿔 보기',
+    desc: '꾸미기를 강화하거나 각인을 바꿔 보기',
     target: 1,
     rewardGems: 120,
     progressOf: s => s.missions?.stats.engraves ?? 0,

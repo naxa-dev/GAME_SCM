@@ -415,6 +415,10 @@ export interface SaveData {
   unlockedEquip?: string[];
   equipRunes?: Record<string, EquipCustomRuneId>;
   weaponGrades?: Record<string, 1 | 2 | 3 | 4 | 5>;
+  /** Battles won with each gear piece worn */
+  equipWins?: Record<string, number>;
+  /** Gain kept at grade 4 and grade 5 of each piece: 0 or 1 */
+  equipPicks?: Record<string, number[]>;
   missions?: { stats: Record<string, number>; claimed: string[] };
   attendance?: { daysClaimed: number; lastClaimDate: string };
   dailyAds?: { date: string; gems: number; freePull: number; doubleReward: number; revive: number };

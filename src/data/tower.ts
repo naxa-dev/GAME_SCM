@@ -4,6 +4,7 @@
  * so there is always one more floor to aim for after the story ends.
  */
 import { COLLECTIBLE_CARDS } from './cards';
+import { TOWER_GEAR } from './equipment';
 import { raiseDeck, type GateTwist } from './gates';
 import { withGrade } from './grades';
 import { getWorldStage, isOnboardingFullyUnlocked, type WorldStageDef } from './worldMap';
@@ -72,13 +73,14 @@ export function towerFloor(floor: number): TowerFloor {
   return { floor: f, stage, isGuardian, ruleName: rule.name, twist: rule.twist };
 }
 
-export function towerReward(floor: number): { gems: number; gold: number; cardId?: string; title?: string } {
+export function towerReward(floor: number): { gems: number; gold: number; cardId?: string; title?: string; equipId?: string } {
   const tf = towerFloor(floor);
   const pool = COLLECTIBLE_CARDS.filter(c => c.el === tf.stage.el && c.type === 'creature' && c.rarity !== 'UR');
   return {
     gems: Math.min(80, 20 + 2 * floor),
     gold: 100 + 5 * floor,
     cardId: tf.isGuardian && pool.length ? withGrade(pool[floor % pool.length].id, floor >= 20 ? 4 : 3) : undefined,
+    equipId: TOWER_GEAR[floor],
     title: floor === 10 ? '탑을 오르는 자' : floor === 25 ? '구름 위의 결투가' : floor === 50 ? '하늘 끝 정복자' : undefined,
   };
 }
@@ -90,6 +92,7 @@ export function clearTowerFloor(save: SaveData, floor: number): ReturnType<typeo
   const r = towerReward(floor);
   save.gems = (save.gems ?? 0) + r.gems;
   save.gold += r.gold;
+  if (r.equipId && !save.unlockedEquip?.includes(r.equipId)) save.unlockedEquip = [...(save.unlockedEquip ?? []), r.equipId];
   if (r.title) {
     save.titles = Array.from(new Set([...(save.titles ?? []), r.title]));
     if (!save.title) save.title = r.title;

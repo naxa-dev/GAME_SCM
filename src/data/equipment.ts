@@ -8,7 +8,6 @@ export interface EquipItemDef {
   name: string;
   el: ElementType;
   rarity: Rarity;
-  unlockGold: number;
   desc: string;
   auraColor: string;
   // Base stats & passive modifiers
@@ -90,7 +89,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '수련생의 철제 서클릿',
     el: 'neutral',
     rarity: 'N',
-    unlockGold: 0,
     desc: '체력 +2',
     auraColor: '#c2bcd6',
     bonusHp: 2,
@@ -101,7 +99,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '적염 용각 투구',
     el: 'fire',
     rarity: 'SR',
-    unlockGold: 160,
     desc: '체력 +3, 주인공 기술의 효과 +1',
     auraColor: '#ff7042',
     bonusHp: 3,
@@ -113,7 +110,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '빙결 성좌의 티아라',
     el: 'water',
     rarity: 'R',
-    unlockGold: 120,
     desc: '체력 +3, 처음 받는 피해 2를 막아요',
     auraColor: '#58c4ff',
     bonusHp: 3,
@@ -125,7 +121,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '세계수의 가시 화관',
     el: 'forest',
     rarity: 'R',
-    unlockGold: 120,
     desc: '체력 +4, 내 차례마다 체력 1 회복 (네 번까지)',
     auraColor: '#76db58',
     bonusHp: 4,
@@ -137,7 +132,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '백은 성광의 후광관',
     el: 'light',
     rarity: 'SR',
-    unlockGold: 180,
     desc: '체력 +3, 주인공 기술에 드는 소울 -1',
     auraColor: '#ffe074',
     bonusHp: 3,
@@ -149,7 +143,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '심연 사령의 해골관',
     el: 'dark',
     rarity: 'UR',
-    unlockGold: 240,
     desc: '체력 +6, 내 생물이 처음 쓰러질 때 체력 4 회복',
     auraColor: '#c474ff',
     bonusHp: 6,
@@ -163,7 +156,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '여행자의 낡은 망토',
     el: 'neutral',
     rarity: 'N',
-    unlockGold: 0,
     desc: '체력 +3',
     auraColor: '#b5ad9e',
     bonusHp: 3,
@@ -174,7 +166,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '홍련의 용 날개',
     el: 'fire',
     rarity: 'SR',
-    unlockGold: 160,
     desc: '체력 +5, 주인공을 때린 적에게 2 피해',
     auraColor: '#ff6638',
     bonusHp: 5,
@@ -186,7 +177,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '만년설 얼음 날개',
     el: 'water',
     rarity: 'R',
-    unlockGold: 130,
     desc: '체력 +5, 주인공이 받는 피해 -1',
     auraColor: '#4eb8ff',
     bonusHp: 5,
@@ -198,7 +188,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '고대수 잎사귀 날개',
     el: 'forest',
     rarity: 'R',
-    unlockGold: 130,
     desc: '체력 +6, 내 차례마다 체력 1 회복 (네 번까지)',
     auraColor: '#6ad452',
     bonusHp: 6,
@@ -210,7 +199,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '천상의 빛 날개',
     el: 'light',
     rarity: 'SR',
-    unlockGold: 180,
     desc: '체력 +6, 처음 부르는 내 생물이 보호막을 받아요',
     auraColor: '#ffd968',
     bonusHp: 6,
@@ -222,7 +210,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '칠흑 군주의 박쥐 날개',
     el: 'dark',
     rarity: 'UR',
-    unlockGold: 240,
     desc: '체력 +9, 처음 받는 피해 3을 막아요',
     auraColor: '#b366ff',
     bonusHp: 9,
@@ -236,7 +223,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '수련생의 소환진',
     el: 'neutral',
     rarity: 'N',
-    unlockGold: 0,
     desc: '공격력 +1',
     auraColor: '#d4dce8',
     bonusAtk: 1,
@@ -247,7 +233,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '홍련의 불꽃 문양',
     el: 'fire',
     rarity: 'SR',
-    unlockGold: 170,
     desc: '공격력 +2, 주인공이 때린 적을 불태워요',
     auraColor: '#ff6433',
     bonusAtk: 2,
@@ -259,7 +244,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '해일의 서리 문양',
     el: 'water',
     rarity: 'R',
-    unlockGold: 130,
     desc: '공격력 +1, 주인공이 때린 적을 얼려요',
     auraColor: '#54c8ff',
     bonusAtk: 1,
@@ -271,7 +255,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '세계수의 독초 문양',
     el: 'forest',
     rarity: 'R',
-    unlockGold: 130,
     desc: '체력 +1, 공격력 +1, 주인공이 때린 적을 중독시켜요',
     auraColor: '#72e056',
     bonusHp: 1,
@@ -284,7 +267,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '성광의 별 문양',
     el: 'light',
     rarity: 'SR',
-    unlockGold: 180,
     desc: '체력 +2, 공격력 +2, 주인공이 공격하면 체력 1 회복',
     auraColor: '#ffe27a',
     bonusHp: 2,
@@ -297,7 +279,6 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '영혼 수확의 문양',
     el: 'dark',
     rarity: 'UR',
-    unlockGold: 250,
     desc: '공격력 +2, 주인공이 공격하면 체력 2 회복',
     auraColor: '#ca78ff',
     bonusAtk: 2,
@@ -330,53 +311,153 @@ export const DEFAULT_EQUIP_RUNES: Record<string, EquipCustomRuneId> = {
 };
 
 // =========================================================================
-// EMBLEM GRADES: the same five steps as the cards. The emblem is the 'weapon' slot in save data.
+// GEAR GROWTH: every piece climbs the same five grades as the cards.
+// Wins with the piece worn fill its growth; gold can pay for the wins still missing.
+// Grades 4 and 5 each offer two gains and the player keeps one.
+// Grades are saved in `weaponGrades` for every slot: the name is older than head and armor grades.
 // =========================================================================
 
-/** Gold to reach each grade. index = grade - 1 */
-export const WEAPON_GRADE_COST = [0, 80, 160, 300, 500];
+/** Where the pieces that are not given at the start are won, besides the guardians' first-clear rewards */
+export const STAR_GEAR: Record<string, string> = {
+  border_5: 'eq_armor_fire',
+  forest_15: 'eq_weapon_forest',
+  fire_15: 'eq_head_fire',
+  water_15: 'eq_weapon_water',
+  light_15: 'eq_armor_light',
+  dark_15: 'eq_weapon_dark',
+  star_5: 'eq_weapon_light',
+};
+export const TOWER_GEAR: Record<number, string> = { 10: 'eq_head_forest' };
 
-export function weaponGradeOf(save: SaveData, equipId: string): Grade {
+/** Wins worn, counted from the start, needed to reach each grade. index = grade - 1 */
+export const WINS_TO_GRADE = [0, 3, 9, 19, 34];
+/** Gold for each win still missing when the player pays instead of waiting */
+export const GOLD_PER_MISSING_WIN = 25;
+
+type BonusNum = 'bonusHp' | 'bonusAtk' | 'firstTurnMana' | 'masterWard' | 'thornsReflect' | 'firstAllyDeathHeal' | 'onMasterHitBurn' | 'onMasterHitPoison' | 'onMasterHitLifesteal' | 'turnRegen' | 'skillPowerBonus';
+export type GradeGain = { add: Partial<Record<BonusNum, number>>; text: string };
+
+export function ownsEquip(save: SaveData, id: string): boolean {
+  return STARTER_UNLOCKED_EQUIP.includes(id) || Boolean(save.unlockedEquip?.includes(id));
+}
+
+export function equipGradeOf(save: SaveData, equipId: string): Grade {
   return save.weaponGrades?.[equipId] ?? 1;
 }
 
-/** What one grade adds on top of the grade below it. */
-export function weaponGradeStep(def: EquipItemDef, grade: Grade): { add: Partial<EquipItemDef>; text: string } {
-  if (grade === 2) return { add: { bonusHp: 2 }, text: '체력 +2' };
-  if (grade === 3) return { add: { bonusAtk: 1 }, text: '공격력 +1' };
-  if (grade === 5) return { add: { bonusAtk: 1, bonusHp: 3 }, text: '공격력 +1, 체력 +3' };
-  if (grade === 4) {
-    if (def.onMasterHitBurn) return { add: { onMasterHitBurn: 1 }, text: '화상이 한 차례 더' };
-    if (def.onMasterHitPoison) return { add: { onMasterHitPoison: 1 }, text: '중독이 한 차례 더' };
-    if (def.onMasterHitLifesteal) return { add: { onMasterHitLifesteal: 1 }, text: '공격할 때 회복 +1' };
-    if (def.onMasterHitFreeze) return { add: { masterWard: 2 }, text: '처음 받는 피해 2 막기' };
-    return { add: { bonusHp: 3 }, text: '체력 +3' };
-  }
-  return { add: {}, text: '' };
+export function equipWinsOf(save: SaveData, equipId: string): number {
+  return save.equipWins?.[equipId] ?? 0;
 }
 
-/** A weapon with every grade bonus up to `grade` added in. */
-export function gradeWeapon(def: EquipItemDef, grade: Grade): EquipItemDef {
-  const out = { ...def };
+/** The gain picked at grade 4 (index 0) and grade 5 (index 1); the first offer when none was picked */
+export function equipPickOf(save: SaveData, equipId: string, grade: 4 | 5): 0 | 1 {
+  return save.equipPicks?.[equipId]?.[grade - 4] === 1 ? 1 : 0;
+}
+
+/** What reaching `grade` offers. One gain for grades 2 and 3, two to choose from for 4 and 5. */
+export function gradeOffers(def: EquipItemDef, grade: Grade): GradeGain[] {
+  const w = def.slot === 'weapon';
+  if (grade === 2) return [w ? { add: { bonusHp: 2 }, text: '체력 +2' } : { add: { bonusHp: 1 }, text: '체력 +1' }];
+  if (grade === 3) return [w ? { add: { bonusAtk: 1 }, text: '공격력 +1' } : { add: { bonusHp: 2 }, text: '체력 +2' }];
+  if (grade === 4) return [traitGain(def), { add: { firstTurnMana: 1 }, text: '첫 차례 소울 +1' }];
+  if (grade === 5)
+    return [
+      w ? { add: { bonusAtk: 1, bonusHp: 3 }, text: '공격력 +1, 체력 +3' } : { add: { bonusHp: 4 }, text: '체력 +4' },
+      { add: { masterWard: 3 }, text: '처음 받는 피해 3 막기' },
+    ];
+  return [];
+}
+
+/** Grade 4's first offer makes the piece's own trait stronger, or adds health when its trait cannot grow safely */
+function traitGain(def: EquipItemDef): GradeGain {
+  if (def.onMasterHitBurn) return { add: { onMasterHitBurn: 1 }, text: '화상이 한 차례 더' };
+  if (def.onMasterHitPoison) return { add: { onMasterHitPoison: 1 }, text: '중독이 한 차례 더' };
+  if (def.onMasterHitLifesteal) return { add: { onMasterHitLifesteal: 1 }, text: '공격할 때 회복 +1' };
+  if (def.onMasterHitFreeze) return { add: { masterWard: 2 }, text: '처음 받는 피해 2 막기' };
+  if (def.thornsReflect) return { add: { thornsReflect: 1 }, text: '때린 적에게 주는 피해 +1' };
+  if (def.masterWard) return { add: { masterWard: 2 }, text: '막는 피해 +2' };
+  if (def.firstAllyDeathHeal) return { add: { firstAllyDeathHeal: 2 }, text: '생물이 쓰러질 때 회복 +2' };
+  return { add: { bonusHp: 3 }, text: '체력 +3' };
+}
+
+/** Every gain the piece holds at its current grade, with the player's picks */
+export function equipGains(save: SaveData, def: EquipItemDef): GradeGain[] {
+  const grade = equipGradeOf(save, def.id);
+  const out: GradeGain[] = [];
   for (let g = 2; g <= grade; g++) {
-    const { add } = weaponGradeStep(def, g as Grade);
-    for (const key of Object.keys(add) as (keyof EquipItemDef)[]) {
-      (out as unknown as Record<string, number>)[key] = ((out[key] as number | undefined) ?? 0) + (add[key] as number);
-    }
+    const offers = gradeOffers(def, g as Grade);
+    out.push(offers[g >= 4 ? equipPickOf(save, def.id, g as 4 | 5) : 0]);
   }
   return out;
 }
 
-export function upgradeWeapon(save: SaveData, equipId: string): { ok: boolean; grade: Grade; cost: number } {
-  const def = getEquipDef(equipId);
-  const grade = weaponGradeOf(save, equipId);
-  const cost = WEAPON_GRADE_COST[grade] ?? 0;
-  const owned = def.unlockGold === 0 || Boolean(save.unlockedEquip?.includes(equipId));
-  if (def.slot !== 'weapon' || !owned || grade >= 5 || save.gold < cost) return { ok: false, grade, cost };
-  save.gold -= cost;
-  const next = (grade + 1) as Grade;
-  save.weaponGrades = { ...(save.weaponGrades ?? {}), [equipId]: next };
-  return { ok: true, grade: next, cost };
+const GAIN_WORDS: Record<BonusNum, string> = {
+  bonusHp: '체력',
+  bonusAtk: '공격력',
+  firstTurnMana: '첫 차례 소울',
+  masterWard: '처음 막는 피해',
+  thornsReflect: '때린 적에게 피해',
+  firstAllyDeathHeal: '생물이 쓰러질 때 회복',
+  onMasterHitBurn: '화상 차례',
+  onMasterHitPoison: '중독 차례',
+  onMasterHitLifesteal: '공격할 때 회복',
+  turnRegen: '차례마다 회복',
+  skillPowerBonus: '기술 효과',
+};
+
+/** All of a piece's grade gains added up, in words: '체력 +3, 첫 차례 소울 +1' */
+export function equipGainsText(save: SaveData, def: EquipItemDef): string {
+  const sum: Partial<Record<BonusNum, number>> = {};
+  for (const g of equipGains(save, def)) for (const [k, v] of Object.entries(g.add)) sum[k as BonusNum] = (sum[k as BonusNum] ?? 0) + v;
+  return (Object.entries(sum) as [BonusNum, number][]).map(([k, v]) => `${GAIN_WORDS[k]} +${v}`).join(', ');
+}
+
+/** What the next grade needs: wins still missing and the gold that would pay for them */
+export function upgradeNeed(save: SaveData, equipId: string): { next: Grade; wins: number; need: number; gold: number } | null {
+  const grade = equipGradeOf(save, equipId);
+  if (grade >= 5) return null;
+  const need = WINS_TO_GRADE[grade];
+  const wins = Math.min(need, equipWinsOf(save, equipId));
+  return { next: (grade + 1) as Grade, wins, need, gold: (need - wins) * GOLD_PER_MISSING_WIN };
+}
+
+export function upgradeEquip(save: SaveData, equipId: string, pick: 0 | 1 = 0): { ok: boolean; grade: Grade; gold: number } {
+  const grade = equipGradeOf(save, equipId);
+  const n = upgradeNeed(save, equipId);
+  if (!n || !ownsEquip(save, equipId) || save.gold < n.gold) return { ok: false, grade, gold: n?.gold ?? 0 };
+  save.gold -= n.gold;
+  save.weaponGrades = { ...(save.weaponGrades ?? {}), [equipId]: n.next };
+  save.equipWins = { ...(save.equipWins ?? {}), [equipId]: Math.max(equipWinsOf(save, equipId), n.need) };
+  if (n.next >= 4) {
+    const picks = [...(save.equipPicks?.[equipId] ?? [0, 0])];
+    picks[n.next - 4] = pick;
+    save.equipPicks = { ...(save.equipPicks ?? {}), [equipId]: picks };
+  }
+  return { ok: true, grade: n.next, gold: n.gold };
+}
+
+/** A won battle grows each piece the hero wore */
+export function recordEquipWin(save: SaveData, masterId: MasterDef['id']) {
+  const eq = getMasterEquippedIds(save, masterId);
+  const wins = { ...(save.equipWins ?? {}) };
+  for (const id of [eq.head, eq.armor, eq.weapon]) wins[id] = Math.min(WINS_TO_GRADE[4], (wins[id] ?? 0) + 1);
+  save.equipWins = wins;
+}
+
+/** Wearing all three pieces of one land adds that land's gift */
+export const SET_BONUS: Partial<Record<ElementType, GradeGain>> = {
+  fire: { add: { bonusAtk: 1 }, text: '주인공 공격력 +1' },
+  water: { add: { masterWard: 3 }, text: '처음 받는 피해 3 막기' },
+  forest: { add: { turnRegen: 1 }, text: '내 차례마다 체력 1 회복 (네 번까지)' },
+  light: { add: { skillPowerBonus: 1 }, text: '주인공 기술의 효과 +1' },
+  dark: { add: { onMasterHitLifesteal: 1 }, text: '주인공이 공격하면 체력 1 회복' },
+};
+
+export function setBonusOf(save: SaveData, masterId: MasterDef['id']): { el: ElementType; gain: GradeGain } | null {
+  const eq = getMasterEquippedIds(save, masterId);
+  const els = [eq.head, eq.armor, eq.weapon].map(id => getEquipDef(id).el);
+  const gain = els.every(e => e === els[0]) ? SET_BONUS[els[0]] : undefined;
+  return gain ? { el: els[0], gain } : null;
 }
 
 export function getMasterEquippedIds(
@@ -393,8 +474,8 @@ export function getEquipRuneId(save: SaveData, equipId: string): EquipCustomRune
 
 export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id']): MasterEquipBonus {
   const eq = getMasterEquippedIds(save, masterId);
-  const weaponGrade = weaponGradeOf(save, eq.weapon);
-  const items = [getEquipDef(eq.head), getEquipDef(eq.armor), gradeWeapon(getEquipDef(eq.weapon), weaponGrade)];
+  const weaponGrade = equipGradeOf(save, eq.weapon);
+  const items = [getEquipDef(eq.head), getEquipDef(eq.armor), getEquipDef(eq.weapon)];
 
   const out: MasterEquipBonus = {
     bonusHp: 0,
@@ -443,6 +524,11 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
     else if (rune === 'rune_regen') out.turnRegen += 1;
     else if (rune === 'rune_vamp') out.onMasterHitLifesteal += 1;
   }
+
+  const gains = items.flatMap(it => equipGains(save, it));
+  const set = setBonusOf(save, masterId);
+  if (set) gains.push(set.gain);
+  for (const g of gains) for (const [k, v] of Object.entries(g.add)) out[k as BonusNum] += v;
 
   out.firstTurnMana = Math.min(2, out.firstTurnMana);
   return out;

@@ -36,17 +36,22 @@ import {
   EQUIP_CUSTOM_RUNES,
   EQUIP_ITEMS,
   EQUIP_SLOT_LABELS,
-  EquipItemDef,
   getEquipDef,
   getEquipRuneId,
   getMasterEquippedIds,
-  gradeWeapon,
+  equipGainsText,
+  equipGradeOf,
+  gradeOffers,
+  ownsEquip,
+  recordEquipWin,
   resolveMasterEquipBonus,
-  upgradeWeapon,
-  WEAPON_GRADE_COST,
-  weaponGradeOf,
-  weaponGradeStep,
+  SET_BONUS,
+  setBonusOf,
+  STAR_GEAR,
+  upgradeEquip,
+  upgradeNeed,
 } from '../data/equipment';
+import { equipSourceText } from '../data/gearSources';
 import { HERO_PREVIEW, HERO_SOON, heroArrival, isHeroOpen, openHeroes } from '../data/heroes';
 import { PACK_ODDS, baseId, Grade, GRADE_NAMES, gradeGains, gradeOf, GRADES, withGrade } from '../data/grades';
 import {
@@ -193,18 +198,10 @@ const RUNE_TEXT: Record<EquipCustomRuneId, string> = {
 };
 
 /** Rules text of a weapon with its grade bonuses already added in. */
-function describeWeapon(w: EquipItemDef): string {
-  return [
-    w.bonusHp ? `체력 +${w.bonusHp}` : '',
-    w.bonusAtk ? `공격력 +${w.bonusAtk}` : '',
-    w.onMasterHitBurn ? `때린 적을 ${w.onMasterHitBurn} 차례 불태워요` : '',
-    w.onMasterHitFreeze ? '때린 적을 얼려요' : '',
-    w.onMasterHitPoison ? `때린 적을 ${w.onMasterHitPoison} 차례 중독시켜요` : '',
-    w.onMasterHitLifesteal ? `공격하면 체력 ${w.onMasterHitLifesteal} 회복` : '',
-    w.masterWard ? `처음 받는 피해 ${w.masterWard}까지 막아요` : '',
-  ]
-    .filter(Boolean)
-    .join(', ');
+/** The hint shown under a land's gear: what wearing all three pieces adds */
+function SET_LINE(el: ElementType): string {
+  const g = SET_BONUS[el];
+  return g ? `같은 속성 세 부위를 다 끼면: ${g.text}` : '';
 }
 
 /** Where each region sits on map/world.png, in percent */
@@ -255,7 +252,7 @@ const PACK_KIND_ODDS = [
   ['왕실 소울 팩', '52%', '36%', '11.2%', '0.8%'],
   ['그 팩의 마지막 한 장', '0%', '0%', '94%', '6%'],
 ];
-const SPENDS = '[data-buy-pack], [data-reopen-pack], [data-unlock-equip], [data-upgrade-weapon], [data-engrave-equip], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad], [data-buy-product], [data-trade-gold]';
+const SPENDS = '[data-buy-pack], [data-reopen-pack], [data-upgrade-equip], [data-engrave-equip], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad], [data-buy-product], [data-trade-gold]';
 const VISITED = 'card_road_visited';
 const visitedMenus = (): string => localStorage.getItem(VISITED) ?? '';
 const markVisited = (menu: string) => visitedMenus().includes(menu) || localStorage.setItem(VISITED, `${visitedMenus()} ${menu}`);
@@ -366,6 +363,8 @@ export class AppShell {
   private equipSlotTab: EquipSlot = 'head';
   /** Piece being tried on; null shows what is worn */
   private equipTry: string | null = null;
+  /** Which of the two grade-4/5 gains the player has tapped */
+  private equipPick: 0 | 1 = 0;
   private equipRuneOpen = false;
 
   // v3.0 Missions & 7-Day Attendance Modal
@@ -764,7 +763,7 @@ export class AppShell {
             bossBonusGems: got?.gems,
             bossJoinCardId: got?.cardId,
             unlocked: won
-              ? `시련의 탑 ${opts.tower.floor}층을 올랐어요${got?.title ? `. 칭호 '${got.title}'를 얻었어요` : ''}`
+              ? `시련의 탑 ${opts.tower.floor}층을 올랐어요${got?.title ? `. 칭호 '${got.title}'를 얻었어요` : ''}${got?.equipId ? `. ${josa(getEquipDef(got.equipId).name, '을', '를')} 얻었어요` : ''}`
               : `${opts.tower.floor}층은 다음에 다시 올라요`,
           };
         }
@@ -812,7 +811,10 @@ export class AppShell {
             this.save.gold += rewardGold;
 
             const earnedNow = evaluateStageStars(ws, true, telemetry);
-            recordStageStars(this.save, ws.id, earnedNow);
+            const allStars = recordStageStars(this.save, ws.id, earnedNow).every(Boolean);
+            const starGear = STAR_GEAR[ws.id];
+            const starGearNew = Boolean(allStars && starGear && !ownsEquip(this.save, starGear));
+            if (starGearNew) this.save.unlockedEquip = [...(this.save.unlockedEquip ?? []), starGear];
             if (earnedNow.every(Boolean)) recordDailyStat(this.save, 'stars3', 1);
 
             const loot = rollStageRewardChoices(this.save, ws, firstClear);
@@ -838,6 +840,7 @@ export class AppShell {
               }
             }
 
+            if (starGearNew) unlockedEquipName = [unlockedEquipName, getEquipDef(starGear).name].filter(Boolean).join(', ');
             opts.onWorldPostClearCheck?.(firstClear);
             persistSave(this.save);
             return {
@@ -886,6 +889,7 @@ export class AppShell {
         if (!fin.draw) {
           const big = Boolean(opts.tower || (ws && ws.nodeKind !== 'normal') || opts.guardian);
           const grow = grantHeroXp(this.save, hero, fin.won, big);
+          if (fin.won) recordEquipWin(this.save, hero);
           if (grow) out.unlocked = [out.unlocked, grow].filter(Boolean).join('<br />');
           persistSave(this.save);
         }
@@ -1301,6 +1305,8 @@ export class AppShell {
       !done && st.bossRewardCardId
         ? `<p><b>처음 이기면</b> ${getCard(st.bossRewardCardId).name} (${GRADE_NAMES[gradeOf(st.bossRewardCardId)]})${st.bossRewardEquipId ? `, ${getEquipDef(st.bossRewardEquipId).name}` : ''}${st.bossRewardGems ? `, 보석 ${st.bossRewardGems}개` : ''}</p>`
         : '';
+    const starGear = STAR_GEAR[st.id];
+    const starGift = starGear && !ownsEquip(this.save, starGear) ? `<p><b>별 3개로 이기면</b> ${getEquipDef(starGear).name}</p>` : '';
 
     return `
       <div class="modal-backdrop hero-pick card-room brief-room el-${st.el} ${giant ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="${st.stageNo}관문 ${st.name}">
@@ -1328,7 +1334,7 @@ export class AppShell {
             ${this.courage(st.id) ? `<p class="br-twist">다시 도전하는 용기로 체력 +${this.courage(st.id)}</p>` : ''}
             ${st.twist ? `<p class="br-twist">${st.twist.text}</p>` : ''}
             <ul class="br-goals">${goals.map((text, i) => `<li class="${got[i] ? 'on' : ''}">${pxIcon('star', 13)} ${text}</li>`).join('')}</ul>
-            ${gift}
+            ${gift}${starGift}
             <p><b>보상</b> ${done ? Math.max(25, Math.round(st.rewardGold * 0.6)) : st.rewardGold + st.firstClearGold}골드, 카드 1장</p>
             <p><b>상대 카드</b> ${foeCards}</p>
             <p><b>${ground.name}</b> ${ground.fullDesc}</p>
@@ -2572,8 +2578,8 @@ export class AppShell {
     const worn = getMasterEquippedIds(this.save, mid);
     const shownId = this.equipTry ?? worn[slot];
     const def = getEquipDef(shownId);
-    const owned = (id: string) => getEquipDef(id).unlockGold === 0 || Boolean(this.save.unlockedEquip?.includes(id));
-    const grade = slot === 'weapon' ? weaponGradeOf(this.save, shownId) : 1;
+    const owned = (id: string) => ownsEquip(this.save, id);
+    const grade = equipGradeOf(this.save, shownId);
     const rgb = (g: Grade) => `rgb(${GRADE_RGB[g].join(' ')})`;
 
     // Numbers now, and what they would become with the piece being tried on
@@ -2586,7 +2592,7 @@ export class AppShell {
     const stat = (label: string, base: number, a: number, b: number) =>
       `<div><dt>${label}</dt><dd>${base + b}${b === a ? '' : `<em class="${b > a ? 'up' : 'down'}">${b > a ? '+' : ''}${b - a}</em>`}</dd></div>`;
 
-    const look = { ...trying, grade: weaponGradeOf(this.save, trying.weapon) };
+    const look = { ...trying, grade: equipGradeOf(this.save, trying.weapon) };
     const pic = heroPicture(mid, look);
     const figure = pic
       ? `<img class="px-sprite" src="${pic.url}" alt="" draggable="false" style="--nh:${pic.height};translate:0 ${(pic.below * 100).toFixed(2)}%" />`
@@ -2594,25 +2600,37 @@ export class AppShell {
 
     const runeId = getEquipRuneId(this.save, shownId);
     const isWorn = worn[slot] === shownId;
-    const nextGrade = (grade + 1) as Grade;
-    const upCost = WEAPON_GRADE_COST[grade] ?? 0;
+    const need = upgradeNeed(this.save, shownId);
     const gold = this.save.gold;
     const price = (n: number) => `${pxIcon('gold', 15)} ${n}`;
     const main = !owned(shownId)
-      ? `<button class="hp-go" data-unlock-equip="${shownId}" ${gold < def.unlockGold ? 'disabled' : ''}>${gold < def.unlockGold ? '골드가 부족해요' : '사서 쓰기'} <span>${price(def.unlockGold)}</span></button>`
+      ? `<button class="hp-go" disabled>아직 없어요</button>`
       : !isWorn
         ? `<button class="hp-go" data-equip-item="${shownId}">쓰기</button>`
-        : slot === 'weapon' && grade < 5
-          ? `<button class="hp-go" data-upgrade-weapon="${shownId}" ${gold < upCost ? 'disabled' : ''}>${gold < upCost ? '골드가 부족해요' : `${GRADE_NAMES[nextGrade]}${/[귀설]$/.test(GRADE_NAMES[nextGrade]) ? '로' : '으로'} 강화`} <span>${price(upCost)}</span></button>`
+        : need
+          ? need.gold === 0
+            ? `<button class="hp-go" data-upgrade-equip="${shownId}">${GRADE_NAMES[need.next]}${/[귀설]$/.test(GRADE_NAMES[need.next]) ? '로' : '으로'} 강화</button>`
+            : `<button class="hp-go" data-upgrade-equip="${shownId}" ${gold < need.gold ? 'disabled' : ''}>${gold < need.gold ? '골드가 부족해요' : '골드로 바로 강화'} <span>${price(need.gold)}</span></button>`
           : `<button class="hp-go" disabled>쓰고 있어요</button>`;
 
-    const gradeRow =
-      slot === 'weapon'
-        ? `<div class="gr-grade" style="--g:${rgb(grade)}">
-            <p><b>${GRADE_NAMES[grade]}</b><span class="gr-pips" aria-hidden="true">${GRADES.map(g => `<i class="${g <= grade ? 'on' : ''}" style="--g:${rgb(g)}"></i>`).join('')}</span></p>
-            <p>${grade < 5 ? `다음 <b style="color:${rgb(nextGrade)}">${GRADE_NAMES[nextGrade]}</b>: ${weaponGradeStep(def, nextGrade).text}` : '가장 높은 등급이에요'}</p>
-          </div>`
-        : '';
+    // Grades 4 and 5 offer two gains; the player taps one before upgrading
+    const offers = need ? gradeOffers(def, need.next) : [];
+    const pick = offers.length > 1 ? this.equipPick : 0;
+    const nextLine = !need
+      ? '가장 높은 등급이에요'
+      : offers.length > 1
+        ? `다음 <b style="color:${rgb(need.next)}">${GRADE_NAMES[need.next]}</b>: 하나를 골라요`
+        : `다음 <b style="color:${rgb(need.next)}">${GRADE_NAMES[need.next]}</b>: ${offers[0].text}`;
+    const set = setBonusOf({ ...this.save, masterEquip: { ...(this.save.masterEquip ?? DEFAULT_MASTER_EQUIP), [mid]: trying } }, mid);
+    const setHint = SET_LINE(def.el);
+    const gradeRow = owned(shownId)
+      ? `<div class="gr-grade" style="--g:${rgb(grade)}">
+          <p><b>${GRADE_NAMES[grade]}</b><span class="gr-pips" aria-hidden="true">${GRADES.map(g => `<i class="${g <= grade ? 'on' : ''}" style="--g:${rgb(g)}"></i>`).join('')}</span></p>
+          <p>${nextLine}${need ? ` · 끼고 이긴 판 ${need.wins}/${need.need}` : ''}</p>
+          ${offers.length > 1 && isWorn ? `<div class="gr-runes gr-picks" role="group" aria-label="강화 고르기">${offers.map((o, k) => `<button class="${k === pick ? 'on' : ''}" data-eq-pick="${k}" aria-pressed="${k === pick}">${o.text}</button>`).join('')}</div>` : ''}
+          ${set ? `<p class="gr-set">세트 효과: ${set.gain.text}</p>` : setHint ? `<p>${setHint}</p>` : ''}
+        </div>`
+      : `<div class="gr-grade"><p>${equipSourceText(shownId)}</p>${setHint ? `<p>${setHint}</p>` : ''}</div>`;
 
     const picker = this.equipRuneOpen
       ? `<div class="gr-runes" role="group" aria-label="각인 고르기">
@@ -2626,12 +2644,12 @@ export class AppShell {
       : `<div class="gr-items" role="group" aria-label="${EQUIP_SLOT_LABELS[slot].name} 고르기">
           ${EQUIP_ITEMS.filter(it => it.slot === slot)
             .map(it => {
-              const g = slot === 'weapon' ? weaponGradeOf(this.save, it.id) : 1;
-              const art = gearPicture(mid, it.id, slot, g);
+              const g = equipGradeOf(this.save, it.id);
+              const art = gearPicture(mid, it.id, slot, slot === 'weapon' ? g : 1);
               const have = owned(it.id);
-              return `<button class="el-${it.el} ${it.id === shownId ? 'on' : ''} ${have ? '' : 'is-unowned'}" ${g > 1 ? `style="--g:${rgb(g)}"` : ''} data-try-gear="${it.id}" aria-label="${it.name}${have ? '' : `, ${it.unlockGold}골드`}" aria-pressed="${it.id === shownId}">
+              return `<button class="el-${it.el} ${it.id === shownId ? 'on' : ''} ${have ? '' : 'is-unowned'}" ${g > 1 ? `style="--g:${rgb(g)}"` : ''} data-try-gear="${it.id}" aria-label="${it.name}${have ? '' : ', 아직 없어요'}" aria-pressed="${it.id === shownId}">
                 <span>${art ? `<img src="${art.url}" alt="" draggable="false" />` : pxElementIcon(it.el, 20)}</span>
-                <small>${worn[slot] === it.id ? '사용 중' : have ? (g > 1 ? GRADE_NAMES[g] : '보유') : `${it.unlockGold}`}</small>
+                <small>${worn[slot] === it.id ? '사용 중' : have ? (g > 1 ? GRADE_NAMES[g] : '보유') : '잠김'}</small>
               </button>`;
             })
             .join('')}
@@ -2662,7 +2680,8 @@ export class AppShell {
 
         <div class="hp-copy">
           <h2 class="gr-name">${def.name}</h2>
-          <p class="gr-desc">${(slot === 'weapon' ? describeWeapon(gradeWeapon(def, grade)) : def.desc).replace(/마스터 최대 HP|최대 HP/g, '체력').replace(/마스터 공격력|마스터 직접 공격력/g, '공격력')}</p>
+          <p class="gr-desc">${def.desc.replace(/마스터 최대 HP|최대 HP/g, '체력').replace(/마스터 공격력|마스터 직접 공격력/g, '공격력')}</p>
+          ${owned(shownId) && equipGainsText(this.save, def) ? `<p class="gr-desc">강화: ${equipGainsText(this.save, def)}</p>` : ''}
           ${gradeRow}
         </div>
 
@@ -3627,31 +3646,10 @@ export class AppShell {
       };
     });
 
-    this.root.querySelectorAll<HTMLElement>('[data-unlock-equip]').forEach(btn => {
+    this.root.querySelectorAll<HTMLElement>('[data-eq-pick]').forEach(btn => {
       btn.onclick = () => {
-        if ((btn as HTMLButtonElement).disabled) return;
-        const eqId = btn.dataset.unlockEquip!;
-        const def = getEquipDef(eqId);
-        if (this.save.gold < def.unlockGold) return;
-        this.save.gold -= def.unlockGold;
-        const set = new Set(this.save.unlockedEquip ?? []);
-        set.add(def.id);
-        this.save.unlockedEquip = Array.from(set);
-        recordMissionStat(this.save, 'engraves', 1);
-        const mid = this.equipMasterId ?? getActiveDeck(this.save).masterId;
-        if (!this.save.masterEquip) {
-          this.save.masterEquip = {
-            kain: getMasterEquippedIds(this.save, 'kain'),
-            sera: getMasterEquippedIds(this.save, 'sera'),
-            nox: getMasterEquippedIds(this.save, 'nox'),
-          };
-        }
-        this.save.masterEquip[mid] = { ...getMasterEquippedIds(this.save, mid), [def.slot]: def.id };
-        recordMissionStat(this.save, 'engraves', 1);
-        this.equipTry = null;
-        this.toastMsg = `${josa(def.name, '을', '를')} 샀어요`;
-        sfx.play('summonSR');
-        persistSave(this.save);
+        sfx.play('click');
+        this.equipPick = btn.dataset.eqPick === '1' ? 1 : 0;
         this.render();
       };
     });
@@ -3660,6 +3658,7 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.equipTry = btn.dataset.tryGear!;
+        this.equipPick = 0;
         this.toastMsg = '';
         this.render();
       };
@@ -3674,12 +3673,17 @@ export class AppShell {
       };
     });
 
-    this.root.querySelectorAll<HTMLElement>('[data-upgrade-weapon]').forEach(btn => {
+    this.root.querySelectorAll<HTMLElement>('[data-upgrade-equip]').forEach(btn => {
       btn.onclick = () => {
-        const id = btn.dataset.upgradeWeapon!;
-        const res = upgradeWeapon(this.save, id);
+        if ((btn as HTMLButtonElement).disabled) return;
+        const id = btn.dataset.upgradeEquip!;
+        const offers = gradeOffers(getEquipDef(id), (equipGradeOf(this.save, id) + 1) as Grade);
+        const pick = offers.length > 1 ? this.equipPick : 0;
+        const res = upgradeEquip(this.save, id, pick);
         if (!res.ok) return;
-        this.toastMsg = `${GRADE_NAMES[res.grade]} 등급이 됐어요: ${weaponGradeStep(getEquipDef(id), res.grade).text}`;
+        recordMissionStat(this.save, 'engraves', 1);
+        this.equipPick = 0;
+        this.toastMsg = `${GRADE_NAMES[res.grade]} 등급이 됐어요: ${offers[pick].text}`;
         sfx.play(res.grade >= 4 ? 'summonSR' : 'summonRare');
         persistSave(this.save);
         this.render();

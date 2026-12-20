@@ -1,4 +1,4 @@
-import { EQUIP_ITEMS, getMasterEquippedIds, weaponGradeOf } from '../data/equipment';
+import { EQUIP_ITEMS, getMasterEquippedIds, equipGradeOf } from '../data/equipment';
 import type { Grade } from '../data/grades';
 import { HERO_MOVES, MOVE_COLS, MOVE_ROWS } from './moves';
 import type { ElementType, EquipSlot, MasterDef, SaveData } from '../types';
@@ -78,7 +78,7 @@ const ready = (id: HeroId) => atlas.has(id) && atlas.has('floor');
 export function setHeroLooks(save: SaveData): void {
   for (const id of HEROES) {
     const eq = getMasterEquippedIds(save, id);
-    looks.set(id, { ...eq, grade: weaponGradeOf(save, eq.weapon) });
+    looks.set(id, { ...eq, grade: equipGradeOf(save, eq.weapon) });
   }
 }
 
