@@ -120,37 +120,12 @@ export const DAILY_AD_LIMITS: Record<RewardedAdPlacement, { maxPerDay: number; l
   revive: { maxPerDay: 2, label: '패배 시 영혼 부활', rewardDesc: '해당 전투 마스터 체력 회복 후 속행' },
 };
 
-export interface GemProductSlot {
-  sku: string;
-  name: string;
-  gems: number;
-  bonusLabel: string;
-  priceDisplay: string;
-}
-
-export const GEM_STORE_CATALOG: GemProductSlot[] = [
-  { sku: 'cr_gems_300', name: '성좌의 파편 꾸러미', gems: 300, bonusLabel: '첫 구매 +300 보석', priceDisplay: '스토어 연동 예정' },
-  { sku: 'cr_gems_1000', name: '심연 소환사의 보석함', gems: 1000, bonusLabel: '+150 보석 보너스', priceDisplay: '스토어 연동 예정' },
-  { sku: 'cr_gems_3200', name: '고대 수호자의 성궤', gems: 3200, bonusLabel: '+600 보석 보너스', priceDisplay: '스토어 연동 예정' },
-  { sku: 'cr_pass_monthly', name: '30일 성좌의 축복 월정액', gems: 300, bonusLabel: '매일 보석 80개 지급', priceDisplay: '스토어 연동 예정' },
-];
-
-export interface CapacitorPlatformBridge {
-  readonly isNativeCapacitor: boolean;
-  readonly admobReady: boolean;
-  readonly billingReady: boolean;
-  readonly cloudSaveReady: boolean;
-}
-
-export function getPlatformStatus(): CapacitorPlatformBridge {
-  const cap = typeof window !== 'undefined' ? (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor : undefined;
-  const isNative = Boolean(cap?.isNativePlatform?.());
-  return {
-    isNativeCapacitor: isNative,
-    admobReady: isNative,
-    billingReady: isNative,
-    cloudSaveReady: isNative,
-  };
+/**
+ * Plays a rewarded ad and says whether it was watched to the end. Premium pass owners never call this.
+ * shortcut: AdMob is not connected yet, so every free reward is handed over without an ad; connect it here.
+ */
+export async function showRewardedAd(_placement: RewardedAdPlacement): Promise<boolean> {
+  return true;
 }
 
 export function todayDateKey(d: Date = new Date()): string {

@@ -418,6 +418,8 @@ export interface SaveData {
   missions?: { stats: Record<string, number>; claimed: string[] };
   attendance?: { daysClaimed: number; lastClaimDate: string };
   dailyAds?: { date: string; gems: number; freePull: number; doubleReward: number; revive: number };
+  /** Paid products already handed over (store ids). One-time ones are never granted twice */
+  purchases?: string[];
   saveChecksum?: string;
   wins: number;
   losses: number;

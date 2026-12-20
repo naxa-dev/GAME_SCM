@@ -84,9 +84,9 @@ import {
 } from '../data/worldMap';
 import {
   exportVerifiedBackupCode,
-  GEM_STORE_CATALOG,
   getRemainingDailyAdCount,
   importVerifiedBackupCode,
+  showRewardedAd,
   type RewardedAdPlacement,
 } from '../state/platformServices';
 import {
@@ -144,6 +144,7 @@ import {
 import { DAILY_AD_LIMITS, todayDateKey } from '../state/platformServices';
 import { burstAt, loadFilms, playFilm, type ShowTier, TURN_DELAY } from './cinema';
 import { VnPlayer } from './vnPlayer';
+import { GOLD_TRADES, grantProduct, hasPremium, productsOnSale, requestPayment, tradeGemsForGold, won } from '../state/shop';
 
 /** Representative monster & backdrop card shown on the front of each sealed foil booster pack. */
 const PACK_COVER: Record<string, string> = {
@@ -254,7 +255,7 @@ const PACK_KIND_ODDS = [
   ['왕실 소울 팩', '52%', '36%', '11.2%', '0.8%'],
   ['그 팩의 마지막 한 장', '0%', '0%', '94%', '6%'],
 ];
-const SPENDS = '[data-buy-pack], [data-reopen-pack], [data-unlock-equip], [data-upgrade-weapon], [data-engrave-equip], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad]';
+const SPENDS = '[data-buy-pack], [data-reopen-pack], [data-unlock-equip], [data-upgrade-weapon], [data-engrave-equip], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad], [data-buy-product], [data-trade-gold]';
 const VISITED = 'card_road_visited';
 const visitedMenus = (): string => localStorage.getItem(VISITED) ?? '';
 const markVisited = (menu: string) => visitedMenus().includes(menu) || localStorage.setItem(VISITED, `${visitedMenus()} ${menu}`);
@@ -347,6 +348,8 @@ export class AppShell {
   private storeTab: 'buy' | 'sell' = 'buy';
   private packPick = 'pack_basic';
   private warePick = 'gift';
+  /** Paid item or trade waiting for its second tap */
+  private buyAsk = '';
   private saveRoomOpen = false;
   /** Card already turned over, so a re-render does not play it again */
   private flipShown = '';
@@ -722,6 +725,7 @@ export class AppShell {
       look: opts.look,
       twist: opts.daily?.twist ?? opts.tower?.twist ?? ws?.twist,
       rivalBlow: opts.daily || opts.tower ? undefined : ws?.rivalBlow,
+      alwaysFast: hasPremium(this.save),
       terrain: opts.daily?.stage.terrain ?? opts.tower?.stage.terrain ?? ws?.terrain,
       isBossStage: ws?.nodeKind === 'boss' || Boolean(opts.guardian) || Boolean(opts.tower?.isGuardian),
       tutorialGuideStage: opts.tutorialGuideStage,
@@ -1753,33 +1757,52 @@ export class AppShell {
     if (this.storeTab === 'buy') {
       const gemsLeft = getRemainingDailyAdCount(this.save, 'gems');
       const pullLeft = getRemainingDailyAdCount(this.save, 'freePull');
+      const premium = hasPremium(this.save);
+      const PRODUCT_ART: Record<string, string> = { cr_starter: 'pack_royal', cr_gems_300: 'shop_gem1', cr_gems_1000: 'shop_gem2', cr_gems_3200: 'shop_gem3', cr_premium: 'shop_pass' };
       const wares = [
         { id: 'gift', art: 'shop_gift', tag: gemsLeft ? '무료' : '내일 또', name: '오늘의 보석', desc: gemsLeft ? '보석 100개를 드려요. 하루에 한 번 받아요' : '오늘은 받았어요. 내일 또 드려요', dot: gemsLeft > 0 },
         { id: 'pull', art: 'pack_star', tag: pullLeft ? '무료' : '내일 또', name: '오늘의 카드', desc: `카드 1장을 드려요. 오늘 ${pullLeft}번 남았어요`, dot: pullLeft > 0 },
-        ...GEM_STORE_CATALOG.map((sku, i) => ({
-          id: sku.sku,
-          art: i === 3 ? 'shop_pass' : `shop_gem${i + 1}`,
-          tag: i === 3 ? '30일 패스' : `${sku.gems.toLocaleString()}개`,
-          name: i === 3 ? '30일 보석 패스' : `보석 ${sku.gems.toLocaleString()}개`,
-          desc: i === 3 ? `바로 보석 ${sku.gems}개, 그리고 매일 보석 80개` : sku.bonusLabel.replace(/^\+(\d+) 보석 보너스/, '덤으로 $1개 더').replace(/첫 구매 \+(\d+) 보석/, '첫 구매면 $1개 더'),
+        ...productsOnSale(this.save).map(p => ({
+          id: p.sku,
+          art: PRODUCT_ART[p.sku],
+          tag: p.kind === 'starter' ? '1회 한정' : p.kind === 'pass' ? '영구' : won(p.price),
+          name: p.name,
+          desc:
+            p.kind === 'starter'
+              ? `보석 ${p.gems}개, 골드 ${p.gold?.toLocaleString()}, 희귀 이상 카드 1장. 한 번만 살 수 있어요`
+              : p.kind === 'pass'
+                ? '무료 보상을 광고 없이 받고, 전투가 늘 2배속으로 시작해요. 한 번 사면 계속 써요'
+                : `보석 ${p.gems?.toLocaleString()}개를 바로 드려요`,
+          dot: false,
+        })),
+        ...GOLD_TRADES.map((t, i) => ({
+          id: `gold${i}`,
+          art: 'shop_gold',
+          tag: `${t.gold.toLocaleString()}골드`,
+          name: `골드 ${t.gold.toLocaleString()}`,
+          desc: `보석 ${t.gems}개를 골드 ${t.gold.toLocaleString()}으로 바꿔요`,
           dot: false,
         })),
       ];
       const ware = wares.find(w => w.id === this.warePick) ?? wares[0];
       const free = ware.id === 'gift' ? gemsLeft : ware.id === 'pull' ? pullLeft : -1;
+      const product = productsOnSale(this.save).find(p => p.sku === ware.id);
+      const trade = ware.id.startsWith('gold') ? GOLD_TRADES[Number(ware.id.slice(4))] : undefined;
       const art = (w: (typeof wares)[number]) => `<span class="wr"><img src="./assets/ui/${w.art}.png" alt="" draggable="false" /></span>`;
       altar = `${art(ware)}<p class="cf-note"><b>${ware.name}</b>${ware.desc}</p>`;
-      status = note || (free < 0 ? '보석 상품은 준비 중이에요' : '선물은 날마다 새로 드려요');
+      status = note || (product ? '결제는 스토어 화면에서 한 번 더 확인해요' : trade ? '바꾼 골드는 카드팩과 강화에 써요' : premium ? '프리미엄 패스: 광고 없이 받아요' : '선물은 날마다 새로 드려요');
       cells = wares
         .map(
           w =>
             `<button class="dk-cell is-have ${w.id === ware.id ? 'is-picked' : ''}" data-ware="${w.id}" aria-pressed="${w.id === ware.id}" aria-label="${w.name}">${art(w)}<small>${w.dot ? `<b class="wr-free">${w.tag}</b>` : w.tag}</small>${w.dot ? '<i class="hm-dot"></i>' : ''}</button>`
         )
         .join('');
-      foot =
-        free < 0
-          ? '<button class="hp-go" disabled>곧 열려요</button>'
-          : `<button class="hp-go" data-claim-ad="${ware.id === 'gift' ? 'gems' : 'freePull'}" ${free ? '' : 'disabled'}>${free ? '무료로 받기' : '내일 또 받을 수 있어요'}</button>`;
+      const asking = this.buyAsk === ware.id;
+      foot = product
+        ? `<button class="hp-go" data-buy-product="${product.sku}">${asking ? '한 번 더 누르면 사요' : '사기'} <span>${won(product.price)}</span></button>`
+        : trade
+          ? `<button class="hp-go" data-trade-gold="${ware.id.slice(4)}" ${(this.save.gems ?? 0) < trade.gems ? 'disabled' : ''}>${(this.save.gems ?? 0) < trade.gems ? '보석이 모자라요' : asking ? '한 번 더 누르면 바꿔요' : '바꾸기'} <span>${pxIcon('gem', 15)} ${trade.gems}</span></button>`
+          : `<button class="hp-go" data-claim-ad="${ware.id === 'gift' ? 'gems' : 'freePull'}" ${free ? '' : 'disabled'}>${free ? (premium ? '바로 받기' : '무료로 받기') : '내일 또 받을 수 있어요'}</button>`;
     } else {
       const fits = (c: CardDef) =>
         (this.elFilter === 'all' || c.el === this.elFilter) &&
@@ -3457,6 +3480,7 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.warePick = btn.dataset.ware!;
+        this.buyAsk = '';
         this.toastMsg = '';
         this.render();
       };
@@ -3820,10 +3844,65 @@ export class AppShell {
       };
     });
 
-    this.root.querySelectorAll<HTMLElement>('[data-claim-ad]').forEach(btn => {
+    this.root.querySelectorAll<HTMLElement>('[data-buy-product]').forEach(btn => {
+      btn.onclick = async () => {
+        const sku = btn.dataset.buyProduct!;
+        if (this.buyAsk !== sku) {
+          this.buyAsk = sku;
+          sfx.play('click');
+          this.render();
+          return;
+        }
+        this.buyAsk = '';
+        (btn as HTMLButtonElement).disabled = true;
+        const pay = await requestPayment(sku);
+        if (!pay.paid) {
+          this.toastMsg = pay.reason ?? '결제가 취소됐어요';
+          this.render();
+          return;
+        }
+        const got = grantProduct(this.save, sku);
+        if (!got.ok) {
+          this.toastMsg = got.reason ?? '받지 못했어요';
+          this.render();
+          return;
+        }
+        sfx.play('victory');
+        const parts = [got.gems ? `보석 ${got.gems.toLocaleString()}개` : '', got.gold ? `골드 ${got.gold.toLocaleString()}` : '', got.cardId ? `${getCard(got.cardId).name} (${GRADE_NAMES[gradeOf(got.cardId)]})` : ''].filter(Boolean);
+        this.toastMsg = parts.length ? `${parts.join(', ')}를 받았어요` : '프리미엄 패스가 열렸어요';
+        this.warePick = 'gift';
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-trade-gold]').forEach(btn => {
       btn.onclick = () => {
         if ((btn as HTMLButtonElement).disabled) return;
+        const id = `gold${btn.dataset.tradeGold}`;
+        if (this.buyAsk !== id) {
+          this.buyAsk = id;
+          sfx.play('click');
+          this.render();
+          return;
+        }
+        this.buyAsk = '';
+        const res = tradeGemsForGold(this.save, Number(btn.dataset.tradeGold));
+        this.toastMsg = res.ok ? `골드 ${res.gold?.toLocaleString()}을 받았어요` : res.reason ?? '바꾸지 못했어요';
+        sfx.play(res.ok ? 'victory' : 'click');
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-claim-ad]').forEach(btn => {
+      btn.onclick = async () => {
+        if ((btn as HTMLButtonElement).disabled) return;
         const placement = btn.dataset.claimAd as RewardedAdPlacement;
+        // The premium pass skips the ad
+        if (!hasPremium(this.save) && !(await showRewardedAd(placement))) {
+          this.toastMsg = '광고를 끝까지 보면 받을 수 있어요';
+          this.render();
+          return;
+        }
         const res = claimRewardedAd(this.save, placement);
         if (!res.ok) {
           this.toastMsg = res.reason ?? '오늘 보급 한도를 모두 사용했습니다.';

@@ -95,6 +95,8 @@ export interface BattleConfig {
   twist?: GateTwist;
   /** An ordinary rival's own warned blow (early gates) */
   rivalBlow?: RivalBlow;
+  /** Premium pass: every fight starts at double speed */
+  alwaysFast?: boolean;
   terrain?: TerrainId;
   isBossStage?: boolean;
   tutorialGuideStage?: 1 | 2;
@@ -226,6 +228,7 @@ export class BattleController {
   constructor(root: HTMLElement, cfg: BattleConfig) {
     this.root = root;
     this.cfg = cfg;
+    if (cfg.alwaysFast) this.fastMode = true;
     // Test rig only; not part of a release build
     if (import.meta.env.DEV) (window as unknown as { bt: BattleController }).bt = this;
     this.layoutMode = detectLayoutMode();
