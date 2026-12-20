@@ -338,7 +338,8 @@ export type Star3Rule =
   | { kind: 'maxAllyDeaths'; count: number; label: string }
   | { kind: 'noSpells'; label: string }
   | { kind: 'useMasterSkill'; label: string }
-  | { kind: 'summonHighTier'; label: string };
+  | { kind: 'summonHighTier'; label: string }
+  | { kind: 'felled'; count: number; label: string };
 
 export interface BattleTelemetry {
   roundsElapsed: number;
@@ -348,6 +349,8 @@ export interface BattleTelemetry {
   playerAllyDeaths: number;
   playerMasterSkillUsed: boolean;
   playerHighTierSummoned: boolean;
+  /** Rival creatures that fell (tokens not counted) */
+  playerFoesFelled?: number;
   /** Counted for daily missions */
   playerSkillUses?: number;
   playerUltUsed?: boolean;

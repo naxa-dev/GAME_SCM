@@ -1,3 +1,4 @@
+import { BOSS_MOVE_TEXT } from '../engine/gameEngine';
 import { pxElementIcon, pxIcon } from '../art/pixelIcons';
 import { josa, josaRo } from './josa';
 import { gearPicture, GRADE_RGB, heroPicture, setHeroLooks } from '../art/heroLook';
@@ -60,6 +61,7 @@ import { getVnScript } from '../data/vnScripts';
 import {
   ELEMENTAL_BOSS_STAGE_IDS,
   evaluateStageStars,
+  star2RuleOf,
   getFeatureUnlockStatus,
   getNextWorldStageInRegion,
   getRegionEarnedStars,
@@ -830,7 +832,7 @@ export class AppShell {
               rewardGold,
               firstClearBonus,
               starsEarned: earnedNow,
-              starLabels: ['이기기', '체력 절반 이상 남기기', ws.star3Rule.label],
+              starLabels: ['이기기', star2RuleOf(ws).label, ws.star3Rule.label],
               rewardChoices: loot.choices,
               pityTriggered: loot.pityTriggered,
               bossJoinCardId,
@@ -1268,7 +1270,7 @@ export class AppShell {
       .join(', ');
     const giant = (SPRITE_HEIGHT[st.guardian ? 'stag' : (st.sprite ?? '')] ?? 54) > 70;
     const kind = st.nodeKind === 'boss' ? ', 보스' : st.nodeKind === 'elite' ? ', 정예' : '';
-    const goals = ['이기기', '체력을 절반 이상 남기고 이기기', st.star3Rule.label];
+    const goals = ['이기기', star2RuleOf(st).label, st.star3Rule.label];
     const gift =
       !done && st.bossRewardCardId
         ? `<p><b>처음 이기면</b> ${getCard(st.bossRewardCardId).name} (${GRADE_NAMES[gradeOf(st.bossRewardCardId)]})${st.bossRewardEquipId ? `, ${getEquipDef(st.bossRewardEquipId).name}` : ''}${st.bossRewardGems ? `, 보석 ${st.bossRewardGems}개` : ''}</p>`
@@ -1301,6 +1303,7 @@ export class AppShell {
           <div class="cr-notes">
             ${this.courage(st.id) ? `<p class="br-twist">다시 도전하는 용기로 체력 +${this.courage(st.id)}</p>` : ''}
             ${st.twist ? `<p class="br-twist">${st.twist.text}</p>` : ''}
+            ${st.rivalBlow ? `<p class="br-twist">세 차례마다 ${josa(BOSS_MOVE_TEXT[st.rivalBlow.kind].name, '을', '를')} 예고하고 써요 (${st.rivalBlow.dmg} 피해). 빨간 칸을 피하세요</p>` : ''}
             <ul class="br-goals">${goals.map((text, i) => `<li class="${got[i] ? 'on' : ''}">${pxIcon('star', 13)} ${text}</li>`).join('')}</ul>
             ${gift}${starGift}
             <p><b>보상</b> ${done ? Math.max(25, Math.round(st.rewardGold * 0.6)) : st.rewardGold + st.firstClearGold}골드, 카드 1장</p>

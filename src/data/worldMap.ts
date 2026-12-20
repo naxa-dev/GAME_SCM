@@ -6,6 +6,7 @@ import { DeckKind, RIVAL_AT, gateDeck, GateTwist, gateTwist, KIND_TEXT, bandDeck
 import { Grade, GRADES, withGrade } from './grades';
 import type {
   RivalBlow,
+  BossMove,
   BattleTelemetry,
   ElementType,
   MasterDef,
@@ -81,6 +82,8 @@ export interface WorldStageDef extends StageDef {
   nodeKind: 'normal' | 'elite' | 'boss';
   terrain: TerrainId;
   star3Rule: Star3Rule;
+  /** Left out, the gate takes one from the second-star rotation */
+  star2Rule?: Star3Rule;
   twist?: GateTwist;
   /** A warned blow this rival uses every third turn, a small taste of the guardians' red tiles */
   rivalBlow?: RivalBlow;
@@ -192,6 +195,48 @@ const STAR3_ROTATION: Star3Rule[] = [
   { kind: 'summonHighTier', label: '제물 소환하고 이기기' },
 ];
 
+/** The second star is a gate's own small dare too, never the same kind as its third star */
+const STAR2_ROTATION: Star3Rule[] = [
+  { kind: 'felled', count: 4, label: '적 생물 4마리 쓰러뜨리기' },
+  { kind: 'summonHighTier', label: '제물 소환하고 이기기' },
+  { kind: 'maxAllyDeaths', count: 2, label: '내 생물을 2마리까지만 잃기' },
+  { kind: 'useMasterSkill', label: '주인공 기술 쓰고 이기기' },
+  { kind: 'maxRounds', turns: 9, label: '9턴 안에 이기기' },
+];
+
+export function star2RuleOf(stage: { stageNo: number; nodeKind?: string; star3Rule: Star3Rule; star2Rule?: Star3Rule }): Star3Rule {
+  if (stage.star2Rule) return stage.star2Rule;
+  if (stage.nodeKind === 'boss') return { kind: 'felled', count: 5, label: '적 생물 5마리 쓰러뜨리기' };
+  for (let k = 0; k < STAR2_ROTATION.length; k++) {
+    const r = STAR2_ROTATION[(stage.stageNo + k) % STAR2_ROTATION.length];
+    if (r.kind !== stage.star3Rule.kind) return r;
+  }
+  return STAR2_ROTATION[0];
+}
+
+/** Each land's own warned blow, the same one its guardian uses, shown early on a few gates so the boss is not the first time */
+const LAND_BLOW: Partial<Record<ElementType, BossMove>> = { forest: 'roots', fire: 'breath', water: 'tide', light: 'judgement', dark: 'harvest' };
+const BLOW_GATES: Record<number, number> = { 3: 2, 5: 2, 8: 2, 10: 3, 13: 3 };
+/** Blows that hit a whole row or column land one softer than the single-square ones */
+const WIDE_BLOWS: BossMove[] = ['tide', 'harvest', 'breath'];
+function gateBlow(el: ElementType, no: number): RivalBlow | undefined {
+  const kind = LAND_BLOW[el];
+  const base = BLOW_GATES[no];
+  if (!kind || !base) return undefined;
+  // The tide sweeps the whole front row, the widest of all, so it lands softest
+  return { kind, dmg: Math.max(1, base - (kind === 'tide' ? 2 : WIDE_BLOWS.includes(kind) ? 1 : 0)) };
+}
+
+function meetsRule(r: Star3Rule, tel: BattleTelemetry): boolean {
+  if (r.kind === 'maxRounds') return tel.roundsElapsed <= r.turns;
+  if (r.kind === 'maxAllyDeaths') return tel.playerAllyDeaths <= r.count;
+  if (r.kind === 'noSpells') return tel.playerSpellsCast <= 1;
+  if (r.kind === 'useMasterSkill') return tel.playerMasterSkillUsed;
+  if (r.kind === 'summonHighTier') return tel.playerHighTierSummoned;
+  if (r.kind === 'felled') return (tel.playerFoesFelled ?? 0) >= r.count;
+  return false;
+}
+
 const ELEMENTAL_REWARD_GOLD = [35, 39, 43, 47, 55, 55, 59, 63, 67, 76, 76, 81, 86, 92, 130] as const;
 const ELEMENTAL_FIRST_GOLD = [60, 68, 76, 84, 110, 110, 118, 126, 134, 160, 160, 170, 180, 190, 260] as const;
 
@@ -294,6 +339,7 @@ function build15StagesForElementRegion(cfg: {
       deck,
       star3Rule,
       twist: gateTwist(cfg.el, no),
+      rivalBlow: isBoss ? undefined : gateBlow(cfg.el, no),
       preVnId,
       postVnId,
       bossRewardCardId: isBoss ? cfg.boss15.rewardCardId : undefined,
@@ -993,16 +1039,7 @@ export function evaluateStageStars(
   tel: BattleTelemetry
 ): [boolean, boolean, boolean] {
   if (!won) return [false, false, false];
-  const star1 = true;
-  const star2 = tel.playerHp * 2 >= tel.playerMaxHp;
-  let star3 = false;
-  const r = stage.star3Rule;
-  if (r.kind === 'maxRounds') star3 = tel.roundsElapsed <= r.turns;
-  else if (r.kind === 'maxAllyDeaths') star3 = tel.playerAllyDeaths <= r.count;
-  else if (r.kind === 'noSpells') star3 = tel.playerSpellsCast <= 1;
-  else if (r.kind === 'useMasterSkill') star3 = tel.playerMasterSkillUsed;
-  else if (r.kind === 'summonHighTier') star3 = tel.playerHighTierSummoned;
-  return [star1, star2, star3];
+  return [true, meetsRule(star2RuleOf(stage), tel), meetsRule(stage.star3Rule, tel)];
 }
 
 export function getStageStarArray(save: SaveData, stageId: string): [boolean, boolean, boolean] {

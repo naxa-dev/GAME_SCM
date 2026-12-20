@@ -186,6 +186,7 @@ export class BattleController {
   private playerUltUsed = false;
   private playerSacSummons = 0;
   private playerHighTierSummoned = false;
+  private playerFoesFelled = 0;
   private layoutMode: LayoutMode = 'portrait';
   private onResizeBound: () => void;
   private battleLog: string[] = [];
@@ -1809,6 +1810,7 @@ export class BattleController {
         case 'death': {
           const def = getCard(ev.cardId);
           if (ev.side === 0 && !def.tokenOnly && !ev.ephemeral) this.playerAllyDeaths++;
+          if (ev.side === 1 && !def.tokenOnly && !ev.ephemeral && ev.slot !== this.state.p[1].masterSlot) this.playerFoesFelled++;
           const pos = this.isoPos(ev.side, ev.slot);
           // Bosses with drawn frames go down first, then dissolve
           if (this.windTime(ev.side, ev.slot) && ev.slot !== this.state.p[ev.side].masterSlot) {
@@ -1934,6 +1936,7 @@ export class BattleController {
                 playerSacSummons: this.playerSacSummons,
                 playerMaster: this.cfg.playerMaster,
                 playerHighTierSummoned: this.playerHighTierSummoned,
+                playerFoesFelled: this.playerFoesFelled,
               },
             });
           }
