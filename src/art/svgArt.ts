@@ -65,8 +65,9 @@ export function renderFaceHtml(motif: ArtMotif, el: ElementType, sprite?: string
 export function renderFieldUnitHtml(motif: ArtMotif, facingLeft: boolean, opts?: { rivalColors?: boolean; look?: string; sprite?: string; ownHero?: boolean }): string {
   const file = `${opts?.sprite ?? CHARACTER_FILES[motif] ?? 'kain'}${opts?.rivalColors ? '_alt' : ''}${opts?.look ?? ''}`;
   const cls = `field-unit${facingLeft ? ' flip' : ''}${BOSS_MOTIFS[motif] ? ` boss boss-${motif}` : ''}`;
+  // A boss standing in as the rival master has a hero motif, so mark it here or its wide cells get squeezed
   if (MOVING_BOSSES[opts?.sprite ?? CHARACTER_FILES[motif] ?? ''])
-    return `<div class="${cls} moves" data-pose="idle" style="background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
+    return `<div class="${cls.includes(' boss') ? cls : `${cls} boss`} moves" data-pose="idle" style="background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
   const moving = opts?.ownHero && isHero(file) ? heroMoveSheet(file) : null;
   const own = moving ?? (opts?.ownHero && isHero(file) ? heroSheet(file) : null);
   return `<div class="${cls}${moving ? ' moves' : ''}" data-pose="idle" style="background-image:url('${own?.url ?? `./assets/units/${file}.png`}')"></div><div class="unit-hit"></div>`;
