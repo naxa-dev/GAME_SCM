@@ -119,7 +119,7 @@ type UiSelection =
   | { kind: 'swap' };
 
 /** The three drawn frames of every figure. */
-type UnitPose = 'idle' | 'wind' | 'strike';
+type UnitPose = 'idle' | 'wind' | 'strike' | 'back' | 'fall';
 
 /** Half width / half height of a board tile and board metrics, in art pixels. */
 const BOARD_GAP = 0.6;
@@ -1087,6 +1087,7 @@ export class BattleController {
     void (fig as HTMLElement).offsetWidth;
     fig.classList.add(cls);
     if (cls === 'anim-hit') {
+      if (side === 1 && this.guardian && slot === this.state.p[1].masterSlot) this.guardian.hurt();
       this.getCellEl(side, slot)?.querySelector('.ghost')?.remove();
       fig.classList.add('struck');
       setTimeout(() => fig.classList.remove('struck'), 700);
@@ -1095,7 +1096,13 @@ export class BattleController {
 
   private setPose(side: 0 | 1, slot: number, pose: UnitPose) {
     const fu = this.getCellEl(side, slot)?.querySelector<HTMLElement>('.field-unit');
-    if (fu) fu.dataset.pose = pose;
+    // Figures with a motion sheet step back into their stance instead of snapping to it
+    if (fu) fu.dataset.pose = pose === 'idle' && fu.classList.contains('moves') ? 'back' : pose;
+  }
+
+  /** Extra time for a raised weapon to be seen, when there are drawn frames for it */
+  private windTime(side: 0 | 1, slot: number): number {
+    return this.getCellEl(side, slot)?.querySelector('.field-unit.moves') ? 130 : 0;
   }
 
   /** A few frozen frames on contact: the cheapest way to make a hit feel heavy. */
@@ -1214,7 +1221,7 @@ export class BattleController {
         this.setPose(side, action.from, 'wind');
         bodyEl.style.transition = 'transform 95ms steps(3)';
         bodyEl.style.transform = `translate(${-dx * 0.09}px, ${-dy * 0.09}px)`;
-        await this.delay(135);
+        await this.delay(135 + this.windTime(side, action.from));
 
         this.vfx.spawnDashDust(fromPos.x, fromPos.y, toPos.x, toPos.y, atkEl);
         sfx.play('move');
@@ -1551,7 +1558,7 @@ export class BattleController {
   private async masterCast(side: 0 | 1, slot: number) {
     sfx.play('spell');
     this.setPose(side, slot, 'wind');
-    await this.delay(155);
+    await this.delay(155 + this.windTime(side, slot));
     this.setPose(side, slot, 'strike');
     await this.delay(65);
     void this.delay(320).then(() => this.setPose(side, slot, 'idle'));
@@ -1876,6 +1883,7 @@ export class BattleController {
         case 'bossPhase2': {
           sfx.play('summonUR');
           this.triggerShake('heavy');
+          this.guardian?.rage();
           this.showBossPhase2Cutin(ev.bossName, ev.text);
           this.message = `${josa(ev.bossName, '이', '가')} 분노했어요! ${ev.text}`;
           this.pushLog(`[2페이즈 각성] ${ev.bossName}: ${ev.text}`);
@@ -1887,6 +1895,16 @@ export class BattleController {
         case 'win':
           sfx.play(ev.winner === 0 ? 'victory' : 'defeat');
           this.message = ev.winner === 0 ? '이겼어요!' : ev.winner === -1 ? '비겼어요' : '졌어요';
+          if (ev.winner !== -1) {
+            const line = this.domLayer.querySelector('.scm-yellow-msg');
+            if (line) line.textContent = this.message;
+            const down = ev.winner === 0 ? 1 : 0;
+            if (down === 1 && this.guardian) await this.beat(this.guardian.fall() + 700);
+            else if (this.windTime(down, this.state.p[down].masterSlot)) {
+              this.setPose(down, this.state.p[down].masterSlot, 'fall');
+              await this.beat(900);
+            }
+          }
           if (!this.finishReported) {
             this.finishReported = true;
             localStorage.setItem('card_road_fights', String(++fightsSeen));
@@ -2874,7 +2892,10 @@ export class BattleController {
       }
     `;
 
-    if (this.guardian) this.domLayer.querySelector('.stag-place')?.replaceWith(this.guardian.el);
+    if (this.guardian) {
+      this.domLayer.querySelector('.stag-place')?.replaceWith(this.guardian.el);
+      this.guardian.settle();
+    }
     this.settleTags();
     this.drawAim();
     this.clampTooltipDock();

@@ -1,6 +1,6 @@
 import { baseId } from '../data/grades';
 import type { ArtMotif, CardDef, ElementType } from '../types';
-import { heroFace, heroPicture, heroSheet, isHero } from './heroLook';
+import { heroFace, heroPicture, heroMoveSheet, heroSheet, isHero } from './heroLook';
 import { SPRITE_HEIGHT } from './spriteSizes';
 
 /** Every creature and master has its own sprite, drawn to docs/STYLE_GUIDE.md. */
@@ -50,8 +50,9 @@ export function renderFaceHtml(motif: ArtMotif, el: ElementType, sprite?: string
 export function renderFieldUnitHtml(motif: ArtMotif, facingLeft: boolean, opts?: { rivalColors?: boolean; look?: string; sprite?: string; ownHero?: boolean }): string {
   const file = `${opts?.sprite ?? CHARACTER_FILES[motif] ?? 'kain'}${opts?.rivalColors ? '_alt' : ''}${opts?.look ?? ''}`;
   const cls = `field-unit${facingLeft ? ' flip' : ''}${BOSS_MOTIFS[motif] ? ` boss boss-${motif}` : ''}`;
-  const own = opts?.ownHero && isHero(file) ? heroSheet(file) : null;
-  return `<div class="${cls}" data-pose="idle" style="background-image:url('${own?.url ?? `./assets/units/${file}.png`}')"></div><div class="unit-hit"></div>`;
+  const moving = opts?.ownHero && isHero(file) ? heroMoveSheet(file) : null;
+  const own = moving ?? (opts?.ownHero && isHero(file) ? heroSheet(file) : null);
+  return `<div class="${cls}${moving ? ' moves' : ''}" data-pose="idle" style="background-image:url('${own?.url ?? `./assets/units/${file}.png`}')"></div><div class="unit-hit"></div>`;
 }
 
 /** Visual growth only: Bahamut's lava cracks widen as he is hurt, the World Tree fills out each turn. */

@@ -505,6 +505,11 @@
 /* ---------- Candle Stag King ---------- */
 .stag-king { inset: auto; left: calc(-60 * var(--u)); top: calc(34 * var(--u)); width: calc(201 * var(--u)); height: calc(116 * var(--u)); background: none; }
 .stag-king canvas { width: 100%; height: 100%; display: block; }
+/* His true form is drawn larger and a little lower, clear of the top bar */
+.stag-king .stag-true { position: absolute; left: 17.4%; top: -32%; width: 114.43%; height: 155.17%; transform-origin: 50% 98%; visibility: hidden; }
+.stag-king.is-true .stag-true { visibility: visible; }
+.stag-king.is-true canvas:not(.stag-true) { visibility: hidden; }
+.sd-unit.is-stag:has(.is-true) :is(.scm-overhead, .sd-shadow) { translate: 0 calc(26 * var(--u)); }
 .is-stag .sd-shadow { width: calc(92 * var(--u)); margin-left: calc(-44 * var(--u)); }
 .is-stag .unit-hit  { width: calc(84 * var(--u)); margin-left: calc(-42 * var(--u)); }
 
@@ -940,11 +945,12 @@
 .cutin-banner.sac { color: #ffd0bd; }
 .scm-battle .descent-ribbon { border: 0; }
 .scm-battle :is(.descent-name, .bp2-name), .boss-arrival .ba-title strong { font-family: var(--font-ui); font-weight: 800; letter-spacing: -.03em; color: #fff; }
+.boss-arrival .ba-title small { text-wrap: balance; word-break: keep-all; }
 .boss-arrival .ba-title { border: 0; background: linear-gradient(180deg, transparent, rgba(7, 8, 15, .92) 46%); backdrop-filter: none; padding-top: 60px; }
 .scm-battle .boss-phase2-cutin { border: 0; }
 .scm-battle .bp2-kicker { font-family: var(--font-ui); font-size: 14px; letter-spacing: 0; }
 .scm-battle .bp2-name { font-size: 30px; }
-.scm-battle .bp2-desc { font-size: 15px; }
+.scm-battle .bp2-desc { max-width: 92%; font-size: 15px; white-space: normal; text-wrap: balance; word-break: keep-all; }
 
 /* Log and leaving */
 .bt-log { position: absolute; inset: 0; z-index: 70; display: grid; place-items: center; padding: 20px; background: rgba(7, 8, 15, .8); cursor: pointer; }
@@ -1522,3 +1528,18 @@
 .mode-mobile-landscape :is(.is-boss, .is-rival) .sd-body { scale: .82; transform-origin: 50% 94%; }
 /* Round 7: a hand card lifted under the pointer rises above the skill and end-turn buttons */
 .scm-hand:has(.peek-card:hover, .peek-card.selected) { z-index: 37; }
+/* ---------- Full motion sheets (src/art/moves.ts): 8 x 4 cells ---------- */
+.field-unit.moves { background-size: 800% 400%; background-position: 0 0; animation: moveIdle 1.15s step-end infinite alternate; }
+.field-unit.moves[data-pose='wind'] { background-position: 0 33.333%; animation: moveWind .24s step-end both; }
+.field-unit.moves[data-pose='strike'] { background-position: 0 66.667%; animation: moveStrike .2s step-end both; }
+.field-unit.moves[data-pose='back'] { background-position: 0 0; animation: moveBack .24s step-end, moveIdle 1.15s .24s step-end infinite alternate; }
+.field-unit.moves[data-pose='fall'] { animation: moveFall .62s step-end both; }
+.sd-body.anim-hit .field-unit.moves:not([data-pose='fall']) { animation: moveHurt .46s step-end, moveIdle 1.15s .46s step-end infinite alternate; }
+.sd-body.idle-ground:has(.moves):not([class*='anim-']) { animation: none; }
+@keyframes moveIdle { 0.0% { background-position: 0.0% 0.0%; } 12.5% { background-position: 14.286% 0.0%; } 25.0% { background-position: 28.571% 0.0%; } 37.5% { background-position: 42.857% 0.0%; } 50.0% { background-position: 57.143% 0.0%; } 62.5% { background-position: 71.429% 0.0%; } 75.0% { background-position: 85.714% 0.0%; } 87.5% { background-position: 100.0% 0.0%; } 100% { background-position: 100.0% 0.0%; } }
+@keyframes moveWind { 0% { background-position: 0.0% 33.333%; } 16% { background-position: 14.286% 33.333%; } 32% { background-position: 28.571% 33.333%; } 50% { background-position: 42.857% 33.333%; } 68% { background-position: 57.143% 33.333%; } 100% { background-position: 57.143% 33.333%; } }
+@keyframes moveBack { 0.0% { background-position: 71.429% 33.333%; } 33.33% { background-position: 85.714% 33.333%; } 66.67% { background-position: 100.0% 33.333%; } 100% { background-position: 100.0% 33.333%; } }
+@keyframes moveStrike { 0% { background-position: 0.0% 66.667%; } 16% { background-position: 14.286% 66.667%; } 34% { background-position: 28.571% 66.667%; } 60% { background-position: 42.857% 66.667%; } 100% { background-position: 42.857% 66.667%; } }
+@keyframes moveHurt { 0% { background-position: 57.143% 66.667%; } 12% { background-position: 71.429% 66.667%; } 28% { background-position: 85.714% 66.667%; } 55% { background-position: 100.0% 66.667%; } 74% { background-position: 71.429% 66.667%; } 88% { background-position: 57.143% 66.667%; } 100% { background-position: 57.143% 66.667%; } }
+@keyframes moveFall { 0% { background-position: 0.0% 100.0%; } 18% { background-position: 14.286% 100.0%; } 36% { background-position: 28.571% 100.0%; } 54% { background-position: 42.857% 100.0%; } 74% { background-position: 57.143% 100.0%; } 100% { background-position: 57.143% 100.0%; } }
+@media (prefers-reduced-motion: reduce) { .field-unit.moves[data-pose='idle'] { animation: none; } }
