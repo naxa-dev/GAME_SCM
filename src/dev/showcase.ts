@@ -80,3 +80,530 @@ export async function openStage(root: HTMLElement, stageId: string, hero: string
   });
   (window as unknown as { __battle: unknown }).__battle = battle;
 }
+
+const LEGACY_60_IDS = new Set<string>([
+  'd_assassin', 'd_bat', 'd_demon', 'd_destroy', 'd_drain', 'd_land', 'd_reaper', 'd_skeleton', 'd_trap_abyss', 'd_trap_curse', 'd_vampire',
+  'f_dragon', 'f_fireball', 'f_imp', 'f_knight', 'f_land', 'f_mage', 'f_meteor', 'f_phoenix', 'f_trap_ember', 'f_trap_mine', 'f_wolf',
+  'g_archer', 'g_beast', 'g_bloom', 'g_golem', 'g_land', 'g_quake', 'g_shroom', 'g_sprout', 'g_trap_bark', 'g_trap_thorn', 'g_treant',
+  'l_bless', 'l_cleric', 'l_griffin', 'l_land', 'l_paladin', 'l_ray', 'l_seraph', 'l_trap_mirror', 'l_trap_revive', 'l_valkyrie', 'l_wisp',
+  'n_captain', 'n_elixir', 'n_merc', 'n_nova', 'n_scroll',
+  'w_blizzard', 'w_crab', 'w_glacier', 'w_icebolt', 'w_knight', 'w_land', 'w_leviathan', 'w_siren', 'w_slime', 'w_trap_counter', 'w_trap_ice',
+]);
+
+interface MotionEntry {
+  id: string;
+  name: string;
+  sub: string;
+  group: 'hero' | 'boss' | 'creature' | 'rival';
+  badge?: string;
+  url: string;
+  heroId?: 'kain' | 'sera' | 'nox';
+  flipDefault?: boolean;
+}
+
+const MOTION_ROSTER: MotionEntry[] = [
+  // Protagonists (3)
+  { id: 'sera', name: '성광의 사제 세라', sub: '주인공 · 160×96 32프레임 + 모자/날개 머리 추적', group: 'hero', badge: '신규 모션 연결', url: './assets/gear/sera_moves.png', heroId: 'sera' },
+  { id: 'nox', name: '심연의 소환사 녹스', sub: '주인공 · 160×96 32프레임 + 모자/날개 머리 추적', group: 'hero', badge: '신규 모션 연결', url: './assets/gear/nox_moves.png', heroId: 'nox' },
+  { id: 'kain', name: '적염의 검사 카인', sub: '주인공 · 120×92 32프레임 + 모자/날개 머리 추적', group: 'hero', url: './assets/gear/kain_moves.png', heroId: 'kain' },
+
+  // UR Giant Bosses (7)
+  { id: 'stag', name: '촛불 사슴왕 (UR 카드/1페이즈)', sub: '어둠·언데드 UR · 276×192 32프레임 대형 보스', group: 'boss', badge: '신규 UR 모션', url: './assets/units/stag_moves.png', flipDefault: true },
+  { id: 'stag_true', name: '촛불 사슴왕 (2페이즈 진신)', sub: '최종보스 진신 · 276×192 32프레임 발굽 모션', group: 'boss', badge: '브랜치 병합 모션', url: './assets/battle/stag_true_moves.png' },
+  { id: 'dragon', name: '염제 바하무트', sub: '화염 UR · 240×155 32프레임 (용암 균열 3단계)', group: 'boss', url: './assets/units/dragon_moves.png' },
+  { id: 'leviathan', name: '심연룡 레비아탄', sub: '냉기 UR · 240×155 32프레임', group: 'boss', url: './assets/units/leviathan_moves.png' },
+  { id: 'treant', name: '고대 세계수', sub: '대지 UR · 240×155 32프레임', group: 'boss', url: './assets/units/treant_moves.png' },
+  { id: 'seraph', name: '대천사 미카엘', sub: '성광 UR · 240×155 32프레임', group: 'boss', url: './assets/units/seraph_moves.png' },
+  { id: 'demon', name: '마왕 루시퍼', sub: '어둠·타락 UR · 240×155 32프레임', group: 'boss', url: './assets/units/demon_moves.png' },
+
+  // 27 Creatures (160x96)
+  { id: 'phoenix', name: '불사조', sub: '화염 SR · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/phoenix_moves.png' },
+  { id: 'knight', name: '화염 창기사', sub: '화염 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/knight_moves.png' },
+  { id: 'mage', name: '홍련 마도사', sub: '화염 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/mage_moves.png' },
+  { id: 'wolf', name: '화염 늑대', sub: '화염 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/wolf_moves.png' },
+  { id: 'imp', name: '불꽃 임프', sub: '화염 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/imp_moves.png' },
+  { id: 'glacier', name: '빙하 거인', sub: '냉기 SR · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/glacier_moves.png' },
+  { id: 'siren', name: '심해의 세이렌', sub: '냉기 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/siren_moves.png' },
+  { id: 'crab', name: '서리 갑각게', sub: '냉기 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/crab_moves.png' },
+  { id: 'slime', name: '얼음 슬라임', sub: '냉기 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/slime_moves.png' },
+  { id: 'beast', name: '야수의 군주', sub: '대지 SR · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/beast_moves.png' },
+  { id: 'golem', name: '바위 수호자', sub: '대지 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/golem_moves.png' },
+  { id: 'archer', name: '엘프 숲사수', sub: '대지 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/archer_moves.png' },
+  { id: 'mushroom', name: '독포자 버섯', sub: '대지 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/mushroom_moves.png' },
+  { id: 'sprout', name: '새싹 정령', sub: '대지 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/sprout_moves.png' },
+  { id: 'valkyrie', name: '전장의 발키리', sub: '성광 SR · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/valkyrie_moves.png' },
+  { id: 'paladin', name: '성기사 아서', sub: '성광 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/paladin_moves.png' },
+  { id: 'griffin', name: '성광 그리핀', sub: '성광 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/griffin_moves.png' },
+  { id: 'cleric', name: '신전의 수녀', sub: '성광 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/cleric_moves.png' },
+  { id: 'wisp', name: '빛의 위습', sub: '성광 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/wisp_moves.png' },
+  { id: 'reaper', name: '영혼 수확자', sub: '어둠·언데드 SR · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/reaper_moves.png' },
+  { id: 'vampire', name: '진홍의 뱀파이어', sub: '어둠·타락 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/vampire_moves.png' },
+  { id: 'assassin', name: '그림자 암살자', sub: '어둠·타락 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/assassin_moves.png' },
+  { id: 'skeleton', name: '불사의 해골병', sub: '어둠·언데드 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/skeleton_moves.png' },
+  { id: 'bat', name: '흡혈 박쥐', sub: '어둠·타락 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/bat_moves.png' },
+  { id: 'sellsword', name: '떠돌이 용병', sub: '무속성 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/sellsword_moves.png' },
+  { id: 'mercenary', name: '회색 망토 용병', sub: '관문/용병 · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/mercenary_moves.png' },
+  { id: 'token', name: '영혼 토큰 / 백골혼', sub: '언데드 토큰 · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/token_moves.png' },
+
+  // 9 Rivals (160x96)
+  { id: 'twins', name: '성광과 심연의 쌍둥이', sub: '제7관문 라이벌 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/twins_moves.png' },
+  { id: 'draco', name: '용혈 폭군 드라코', sub: '제6관문 라이벌 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/draco_moves.png' },
+  { id: 'morgan', name: '사령 군주 모르간', sub: '제5관문 라이벌 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/morgan_moves.png' },
+  { id: 'chloe', name: '빙결 마녀 클로에', sub: '제4관문 라이벌 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/chloe_moves.png' },
+  { id: 'leon', name: '백은 성기사 레온', sub: '제3관문 라이벌 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/leon_moves.png' },
+  { id: 'erin', name: '숲의 정찰자 에린', sub: '제2관문 라이벌 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/erin_moves.png' },
+  { id: 'gawain', name: '노련한 수비대장 가웨인', sub: '국경 관문장 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/gawain_moves.png' },
+  { id: 'lancer', name: '서리 창기병', sub: '냉기 라이벌/생물 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/lancer_moves.png' },
+  { id: 'captain', name: '백전노장 대장', sub: '무속성 R / 관문장 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/captain_moves.png' },
+];
+
+type PoseKey = 'cycle' | 'idle' | 'attack' | 'hurt' | 'fall';
+
+const POSE_SEQ: Record<PoseKey, { label: string; frames: number[]; fps: number }> = {
+  cycle: {
+    label: '전체 연속 (대기→예비→타격→복귀→피격→쓰러짐)',
+    frames: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 16, 17, 18, 19, 13, 14, 15, 0, 1, 20, 21, 22, 23, 0, 24, 25, 26, 27, 28, 28, 28],
+    fps: 9,
+  },
+  idle: { label: '숨쉬기 대기 (0~7)', frames: [0, 1, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1], fps: 8 },
+  attack: { label: '공격 (예비 8~12 → 타격 16~19 → 복귀 13~15)', frames: [0, 8, 9, 10, 11, 12, 16, 17, 18, 19, 19, 13, 14, 15, 0, 1], fps: 11 },
+  hurt: { label: '피격 (20~23)', frames: [0, 20, 21, 22, 23, 21, 0, 1], fps: 8 },
+  fall: { label: '쓰러짐 (24~28)', frames: [0, 24, 25, 26, 27, 28, 28, 28, 28], fps: 7 },
+};
+
+const GEAR_PRESETS: { label: string; head: string; armor: string; weapon: string; grade: 1 | 2 | 3 | 4 | 5 }[] = [
+  { label: '기본 수련생 세트', head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel', grade: 1 },
+  { label: '화염 용각 3세트', head: 'eq_head_fire', armor: 'eq_armor_fire', weapon: 'eq_weapon_fire', grade: 5 },
+  { label: '냉기 빙결 3세트', head: 'eq_head_water', armor: 'eq_armor_water', weapon: 'eq_weapon_water', grade: 5 },
+  { label: '대지 세계수 3세트', head: 'eq_head_forest', armor: 'eq_armor_forest', weapon: 'eq_weapon_forest', grade: 5 },
+  { label: '성광 천상 3세트', head: 'eq_head_light', armor: 'eq_armor_light', weapon: 'eq_weapon_light', grade: 5 },
+  { label: '어둠 심연 3세트', head: 'eq_head_dark', armor: 'eq_armor_dark', weapon: 'eq_weapon_dark', grade: 5 },
+];
+
+/**
+ * Development only: http://localhost:5173/?gallery=cards or ?gallery=motions
+ * Interactive visual inspector for all 60 new cards (and full 120 codex) + all 46 8x4 pixel motion sheets.
+ */
+export async function openGallery(root: HTMLElement, initialTab = 'cards') {
+  const { COLLECTIBLE_CARDS, ELEMENTS, getCard, SKILLS, TRIBES } = await import('../data/cards');
+  const { factionOf } = await import('../art/factions');
+  const { GRADE_NAMES, withGrade } = await import('../data/grades');
+  const { renderCardDetailModalHtml, renderCardFace } = await import('../ui/cardHtml');
+  const { heroMoveSheet, setHeroLooks } = await import('../art/heroLook');
+
+  let tab: 'cards' | 'motions' = initialTab === 'motions' ? 'motions' : 'cards';
+  let scope: 'new60' | 'legacy60' | 'all120' = 'new60';
+  let elFilter = 'all';
+  let kwFilter = 'all';
+  let grade: 1 | 2 | 3 | 4 | 5 = 1;
+  let inspectCardId: string | null = null;
+
+  let motionGroup: 'all' | 'hero' | 'boss' | 'creature' | 'rival' = 'all';
+  let selectedMotionId = 'sera';
+  let pose: PoseKey = 'cycle';
+  let zoom = 3;
+  let speed = 1;
+  let showSheet = true;
+  let gearPresetIdx = 4; // Light 3-set looks great on Sera/Nox/Kain!
+
+  const imgCache = new Map<string, HTMLImageElement>();
+  const getImg = (url: string) => {
+    let im = imgCache.get(url);
+    if (!im) {
+      im = new Image();
+      im.src = url;
+      imgCache.set(url, im);
+    }
+    return im;
+  };
+
+  const applyGearPreset = () => {
+    const gp = GEAR_PRESETS[gearPresetIdx];
+    setHeroLooks({
+      masterEquip: { kain: gp, sera: gp, nox: gp },
+    } as never);
+  };
+  applyGearPreset();
+
+  let rafId = 0;
+
+  const styleEl = document.createElement('style');
+  styleEl.textContent = `
+    .dev-gal { min-height: 100dvh; max-height: 100dvh; overflow-y: auto; background: radial-gradient(circle at 50% 0%, #1b1730 0%, #080912 65%); color: #f4efe4; font-family: Pretendard, sans-serif; padding: 16px 20px 48px; box-sizing: border-box; }
+    .dev-gal * { box-sizing: border-box; }
+    .dg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid rgba(212,175,95,.28); margin-bottom: 14px; }
+    .dg-title h1 { margin: 0; font: 700 22px/1.2 'Noto Serif KR', serif; color: #f5df9e; }
+    .dg-title p { margin: 4px 0 0; font-size: 13px; color: #b9bfd3; }
+    .dg-tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dg-btn { padding: 8px 14px; border-radius: 10px; border: 1px solid rgba(212,175,95,.32); background: rgba(20,23,38,.85); color: #e2dcf0; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .dg-btn.on { background: linear-gradient(135deg, #f3dc99 0%, #c89d46 60%, #8f681e 100%); color: #191206; border-color: #ffe8a3; }
+    .dg-bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+    .dg-chip { padding: 5px 11px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(16,18,30,.75); color: #cfd3e4; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .dg-chip.on { background: rgba(212,175,95,.24); border-color: #f3dc99; color: #fff4cf; }
+    .dg-note { padding: 10px 14px; border-radius: 12px; background: rgba(24,28,46,.78); border: 1px solid rgba(212,175,95,.25); font-size: 12.5px; line-height: 1.5; color: #d8dcef; margin-bottom: 16px; }
+    .dg-note b { color: #f7df9c; }
+    .dg-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 22px 14px; padding-top: 14px; }
+    .dg-card-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px 10px; border-radius: 14px; background: rgba(16,19,33,.72); border: 1px solid rgba(255,255,255,.08); cursor: pointer; transition: transform .14s, border-color .14s; }
+    .dg-card-cell:hover { transform: translateY(-3px); border-color: rgba(243,220,153,.55); }
+    .dg-card-cell .tcg { width: 118px; pointer-events: none; }
+    .dg-meta { text-align: center; font-size: 11.5px; line-height: 1.35; color: #cfd4e6; width: 100%; }
+    .dg-meta b { display: block; color: #fff; font-size: 12.5px; margin-bottom: 2px; }
+    .dg-tag { display: inline-block; padding: 1px 6px; border-radius: 5px; font-size: 10.5px; font-weight: 700; margin: 2px 2px 0; }
+    .dg-tag.is-new { background: rgba(102,204,255,.2); color: #8fe0ff; border: 1px solid rgba(102,204,255,.4); }
+    .dg-tag.is-fb { background: rgba(255,186,92,.16); color: #ffd48a; border: 1px solid rgba(255,186,92,.35); }
+    .dg-tag.is-own { background: rgba(101,212,110,.18); color: #9df0a4; border: 1px solid rgba(101,212,110,.38); }
+    .dg-motion-layout { display: grid; grid-template-columns: minmax(300px, 440px) minmax(0, 1fr); gap: 18px; align-items: start; }
+    @media (max-width: 860px) { .dg-motion-layout { grid-template-columns: 1fr; } }
+    .dg-stage-card { position: sticky; top: 12px; padding: 16px; border-radius: 16px; background: rgba(15,18,32,.88); border: 1px solid rgba(212,175,95,.32); display: flex; flex-direction: column; gap: 12px; }
+    .dg-canvas-box { position: relative; display: grid; place-items: center; min-height: 250px; border-radius: 12px; background: radial-gradient(circle at 50% 68%, rgba(212,175,95,.22) 0%, rgba(10,12,22,.95) 68%); border: 1px solid rgba(255,255,255,.08); overflow: hidden; }
+    .dg-canvas-box canvas { image-rendering: pixelated; }
+    .dg-frame-info { position: absolute; left: 10px; top: 8px; font: 700 11.5px/1.4 monospace; color: #f3dc99; background: rgba(0,0,0,.55); padding: 3px 8px; border-radius: 6px; }
+    .dg-sheet-box { padding: 8px; border-radius: 10px; background: rgba(8,10,18,.9); border: 1px solid rgba(255,255,255,.08); overflow-x: auto; }
+    .dg-sheet-box canvas { width: 100%; height: auto; image-rendering: pixelated; display: block; }
+    .dg-unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
+    .dg-unit-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; border-radius: 12px; background: rgba(16,19,33,.76); border: 1px solid rgba(255,255,255,.09); cursor: pointer; text-align: center; color: #e9e4f5; }
+    .dg-unit-tile.on { border-color: #f3dc99; background: rgba(48,39,22,.62); box-shadow: 0 0 0 1px rgba(243,220,153,.4); }
+    .dg-unit-tile canvas { image-rendering: pixelated; height: 84px; width: auto; max-width: 100%; }
+    .dg-unit-tile b { font-size: 12.5px; color: #fff; }
+    .dg-unit-tile small { font-size: 11px; color: #aeb5cb; line-height: 1.25; }
+  `;
+  document.head.appendChild(styleEl);
+
+  const resolveEntryUrl = (entry: MotionEntry): string => {
+    if (entry.heroId) {
+      const sheet = heroMoveSheet(entry.heroId);
+      if (sheet?.url) return sheet.url;
+    }
+    return entry.url;
+  };
+
+  const render = () => {
+    cancelAnimationFrame(rafId);
+
+    if (tab === 'cards') {
+      const newUrSet = new Set(['f_surt', 'w_skadi', 'g_fenrir', 'l_sol', 'd_stag']);
+      const list = COLLECTIBLE_CARDS.filter(c => {
+        const isLegacy = LEGACY_60_IDS.has(c.id);
+        if (scope === 'new60' && isLegacy) return false;
+        if (scope === 'legacy60' && !isLegacy) return false;
+        if (elFilter === 'undead' && factionOf(c) !== 'undead') return false;
+        else if (elFilter === 'fallen' && factionOf(c) !== 'fallen') return false;
+        else if (elFilter !== 'all' && elFilter !== 'undead' && elFilter !== 'fallen' && c.el !== elFilter) return false;
+
+        if (kwFilter === 'new_ur') return newUrSet.has(c.id);
+        if (kwFilter !== 'all') {
+          const hasKw = Boolean(c.skills?.includes(kwFilter as never)) || c.desc.includes(SKILLS[kwFilter as keyof typeof SKILLS]?.name ?? '__');
+          if (!hasKw) return false;
+        }
+        return true;
+      });
+
+      const fallbackCount = COLLECTIBLE_CARDS.filter(c => !LEGACY_60_IDS.has(c.id) && c.artFallbackId).length;
+
+      root.innerHTML = `
+        <div class="dev-gal">
+          <header class="dg-head">
+            <div class="dg-title">
+              <h1>카드 로드: 촛불의 봉인 — 120종 카드 & 46종 도트 모션 쇼케이스</h1>
+              <p>신규 60종 카드 기획·밸런스·공간 키워드와 32프레임 도트 모션 시트 실시간 확인 페이지</p>
+            </div>
+            <div class="dg-tabs">
+              <button class="dg-btn on" data-tab="cards">🃏 카드 쇼케이스 (${list.length}장)</button>
+              <button class="dg-btn" data-tab="motions">🎞️ 도트 모션 플레이어 (${MOTION_ROSTER.length}종)</button>
+              <button class="dg-btn" data-go-home="1">← 게임 로비로</button>
+            </div>
+          </header>
+
+          <div class="dg-note">
+            <b>신규 60종 카드 제작 방식 안내:</b>
+            기존 60종 도트 디자인 보존 원칙(<code>기존 디자인은 x</code>)에 따라 기존 PNG는 1픽셀도 변경하지 않았으며,
+            신규 추가된 60종은 <b>《소울 카드 마스터 4》 프레임 돌파 위계(<code>Lv.1 &lt; Lv.2 &lt; Lv.3 UR</code>)</b>와 <b>5대 체스·장기 공간 키워드(포격·기습·돌격·속박·유언)</b>를 완비한 상태로
+            깨짐(404) 방지를 위해 현재 <b>가장 어울리는 기존 도트 모티프/배경(<code>artFallbackId</code> ${fallbackCount}종 + 사슴왕 전용 도트 <code>d_stag</code>)</b>을 임시 연결해 두었습니다. 카드를 클릭하면 인게임 상세 정보를 볼 수 있습니다.
+          </div>
+
+          <div class="dg-bar">
+            ${([
+              ['new60', '✨ 신규 추가 60종'],
+              ['legacy60', '기존 리밸런싱 60종'],
+              ['all120', '전체 도감 120종'],
+            ] as const).map(([k, label]) => `<button class="dg-chip ${scope === k ? 'on' : ''}" data-scope="${k}">${label}</button>`).join('')}
+            <span style="margin-left:8px;color:#8e96b0;font-size:12px">| 등급 미리보기:</span>
+            ${([1, 2, 3, 4, 5] as const).map(g => `<button class="dg-chip ${grade === g ? 'on' : ''}" data-grade="${g}">${g}등급 (${GRADE_NAMES[g]})</button>`).join('')}
+          </div>
+
+          <div class="dg-bar">
+            ${([
+              ['all', '전체 속성'],
+              ['fire', '🔥 화염'],
+              ['water', '❄️ 냉기'],
+              ['forest', '🌿 대지'],
+              ['light', '✦ 성광'],
+              ['undead', '💀 어둠·언데드(11)'],
+              ['fallen', '🩸 어둠·타락(11)'],
+              ['neutral', '◈ 무속성(10)'],
+            ] as const).map(([k, label]) => `<button class="dg-chip ${elFilter === k ? 'on' : ''}" data-el="${k}">${label}</button>`).join('')}
+          </div>
+
+          <div class="dg-bar">
+            ${([
+              ['all', '전체 키워드'],
+              ['artillery', '🎯 포격 (장기 포다리)'],
+              ['flank', '🗡️ 기습 (옆 열 뒷줄)'],
+              ['charge', '🐎 돌격 (이동 관통)'],
+              ['root', '🌿 속박 (이동 봉쇄)'],
+              ['deathrattle', '🕯️ 유언 (파괴·제물)'],
+              ['new_ur', '👑 신규 UR 보스 5종'],
+            ] as const).map(([k, label]) => `<button class="dg-chip ${kwFilter === k ? 'on' : ''}" data-kw="${k}">${label}</button>`).join('')}
+          </div>
+
+          <div class="dg-cards">
+            ${list.map(c => {
+              const graded = getCard(withGrade(c.id, grade));
+              const isNew = !LEGACY_60_IDS.has(c.id);
+              const fbName = c.artFallbackId && c.artFallbackId !== c.id ? getCard(c.artFallbackId).name : null;
+              const kindLabel = c.type === 'creature' ? `Lv.${c.tier ?? 1} · ${TRIBES[c.tribe!].name}` : c.type === 'spell' ? '마법' : c.type === 'trap' ? '함정' : '랜드';
+              const artTag = c.id === 'd_stag'
+                ? `<span class="dg-tag is-own">사슴왕 전용 보스 도트</span>`
+                : fbName
+                  ? `<span class="dg-tag is-fb">임시 아트 공유: ${fbName}</span>`
+                  : `<span class="dg-tag is-own">전용 도트 원화</span>`;
+              return `
+                <div class="dg-card-cell" data-card-inspect="${graded.id}">
+                  ${renderCardFace(graded)}
+                  <div class="dg-meta">
+                    <b>${c.name}</b>
+                    <span>${ELEMENTS[c.el].name} · ${c.rarity} · ${kindLabel}</span><br/>
+                    ${isNew ? '<span class="dg-tag is-new">신규 카드</span>' : ''}
+                    ${artTag}
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>
+          ${inspectCardId ? renderCardDetailModalHtml(inspectCardId) : ''}
+        </div>
+      `;
+    } else {
+      const visibleUnits = MOTION_ROSTER.filter(m => motionGroup === 'all' || m.group === motionGroup);
+      const active = MOTION_ROSTER.find(m => m.id === selectedMotionId) ?? visibleUnits[0] ?? MOTION_ROSTER[0];
+
+      root.innerHTML = `
+        <div class="dev-gal">
+          <header class="dg-head">
+            <div class="dg-title">
+              <h1>실시간 도트 모션 플레이어 (8×4 = 32프레임 시트 ${MOTION_ROSTER.length}종)</h1>
+              <p>대기(0~7) · 공격 예비(8~12) · 복귀(13~15) · 타격(16~19) · 피격(20~23) · 쓰러짐(24~28) 전 프레임 실시간 구동</p>
+            </div>
+            <div class="dg-tabs">
+              <button class="dg-btn" data-tab="cards">🃏 카드 쇼케이스 (120장)</button>
+              <button class="dg-btn on" data-tab="motions">🎞️ 도트 모션 플레이어 (${MOTION_ROSTER.length}종)</button>
+              <button class="dg-btn" data-go-home="1">← 게임 로비로</button>
+            </div>
+          </header>
+
+          <div class="dg-bar">
+            ${([
+              ['all', `전체 (${MOTION_ROSTER.length}종)`],
+              ['hero', '👑 주인공 3인 (세라·녹스 신규 연결)'],
+              ['boss', '🐉 UR 대형 보스 7종 (사슴왕·진신 포함)'],
+              ['creature', '⚔️ 생물 27종 (160×96)'],
+              ['rival', '🛡️ 관문 라이벌 9인 (160×96)'],
+            ] as const).map(([k, label]) => `<button class="dg-chip ${motionGroup === k ? 'on' : ''}" data-mgroup="${k}">${label}</button>`).join('')}
+          </div>
+
+          <div class="dg-bar">
+            ${(Object.keys(POSE_SEQ) as PoseKey[]).map(pk => `<button class="dg-chip ${pose === pk ? 'on' : ''}" data-pose-pick="${pk}">${POSE_SEQ[pk].label}</button>`).join('')}
+          </div>
+
+          <div class="dg-bar">
+            <span style="font-size:12px;color:#aeb5cb">확대 배율:</span>
+            ${[2, 3, 4].map(z => `<button class="dg-chip ${zoom === z ? 'on' : ''}" data-zoom="${z}">${z}x 픽셀</button>`).join('')}
+            <span style="margin-left:8px;font-size:12px;color:#aeb5cb">재생 속도:</span>
+            ${([
+              [0.5, '0.5x 슬로우(프레임 확인)'],
+              [1, '1x 실전 속도'],
+            ] as const).map(([s, label]) => `<button class="dg-chip ${speed === s ? 'on' : ''}" data-speed="${s}">${label}</button>`).join('')}
+            <button class="dg-chip ${showSheet ? 'on' : ''}" data-toggle-sheet="1">8×4 원본 시트 보기</button>
+            ${active.heroId ? `<button class="dg-chip on" data-cycle-gear="1">장비 외형 변경: ${GEAR_PRESETS[gearPresetIdx].label}</button>` : ''}
+          </div>
+
+          <div class="dg-motion-layout">
+            <div class="dg-stage-card">
+              <div>
+                <h2 style="margin:0;font:700 19px/1.25 'Noto Serif KR',serif;color:#ffe6a3">${active.name}</h2>
+                <p style="margin:3px 0 0;font-size:12.5px;color:#b9bfd3">${active.sub}</p>
+              </div>
+              <div class="dg-canvas-box">
+                <span class="dg-frame-info" id="dg-frame-readout">Frame 0</span>
+                <canvas id="dg-main-canvas"></canvas>
+              </div>
+              ${showSheet ? `
+                <div>
+                  <div style="font-size:11.5px;color:#b9bfd3;margin-bottom:4px">원본 8×4 도트 시트 (금색 테두리 = 현재 재생 중인 프레임 셀)</div>
+                  <div class="dg-sheet-box"><canvas id="dg-sheet-canvas"></canvas></div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="dg-unit-grid">
+              ${visibleUnits.map(u => `
+                <button class="dg-unit-tile ${u.id === active.id ? 'on' : ''}" data-pick-motion="${u.id}">
+                  <canvas data-mini-canvas="${u.id}"></canvas>
+                  <b>${u.name}</b>
+                  <small>${u.sub}</small>
+                  ${u.badge ? `<span class="dg-tag is-new">${u.badge}</span>` : ''}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const mainCanvas = root.querySelector<HTMLCanvasElement>('#dg-main-canvas');
+      const sheetCanvas = root.querySelector<HTMLCanvasElement>('#dg-sheet-canvas');
+      const readout = root.querySelector<HTMLElement>('#dg-frame-readout');
+      const miniCanvases = Array.from(root.querySelectorAll<HTMLCanvasElement>('[data-mini-canvas]')).map(cv => {
+        const entry = MOTION_ROSTER.find(m => m.id === cv.dataset.miniCanvas)!;
+        return { cv, entry };
+      });
+
+      const poseLabelOf = (cell: number) =>
+        cell <= 7 ? '숨쉬기(Idle)' : cell <= 12 ? '공격 예비(Wind-up)' : cell <= 15 ? '복귀(Recover)' : cell <= 19 ? '타격!(Strike)' : cell <= 23 ? '피격(Hurt)' : '쓰러짐(Fall)';
+
+      const startTime = performance.now();
+      const tick = (now: number) => {
+        const seq = POSE_SEQ[pose];
+        const idx = Math.floor(((now - startTime) / 1000) * seq.fps * speed) % seq.frames.length;
+        const cell = seq.frames[idx];
+        const col = cell % 8;
+        const row = Math.floor(cell / 8);
+
+        const activeImg = getImg(resolveEntryUrl(active));
+        if (mainCanvas && activeImg.complete && activeImg.naturalWidth > 0) {
+          const cw = Math.floor(activeImg.naturalWidth / 8);
+          const ch = Math.floor(activeImg.naturalHeight / 4);
+          const effZoom = cw > 200 ? Math.max(1, zoom - 1) : zoom;
+          if (mainCanvas.width !== cw * effZoom || mainCanvas.height !== ch * effZoom) {
+            mainCanvas.width = cw * effZoom;
+            mainCanvas.height = ch * effZoom;
+          }
+          const ctx = mainCanvas.getContext('2d')!;
+          ctx.imageSmoothingEnabled = false;
+          ctx.clearRect(0, 0, mainCanvas.width, mainCanvas.height);
+          ctx.save();
+          if (active.flipDefault) {
+            ctx.translate(mainCanvas.width, 0);
+            ctx.scale(-1, 1);
+          }
+          ctx.drawImage(activeImg, col * cw, row * ch, cw, ch, 0, 0, mainCanvas.width, mainCanvas.height);
+          ctx.restore();
+          if (readout) {
+            readout.textContent = `Cell #${cell} (행 ${row + 1}, 열 ${col + 1}) · ${poseLabelOf(cell)} · ${cw}×${ch}px`;
+          }
+
+          if (sheetCanvas) {
+            if (sheetCanvas.width !== activeImg.naturalWidth || sheetCanvas.height !== activeImg.naturalHeight) {
+              sheetCanvas.width = activeImg.naturalWidth;
+              sheetCanvas.height = activeImg.naturalHeight;
+            }
+            const sctx = sheetCanvas.getContext('2d')!;
+            sctx.imageSmoothingEnabled = false;
+            sctx.clearRect(0, 0, sheetCanvas.width, sheetCanvas.height);
+            sctx.drawImage(activeImg, 0, 0);
+            sctx.strokeStyle = '#ffd562';
+            sctx.lineWidth = Math.max(2, Math.round(cw / 45));
+            sctx.strokeRect(col * cw + 1, row * ch + 1, cw - 2, ch - 2);
+          }
+        }
+
+        for (const { cv, entry } of miniCanvases) {
+          const im = getImg(resolveEntryUrl(entry));
+          if (!im.complete || im.naturalWidth === 0) continue;
+          const cw = Math.floor(im.naturalWidth / 8);
+          const ch = Math.floor(im.naturalHeight / 4);
+          if (cv.width !== cw || cv.height !== ch) {
+            cv.width = cw;
+            cv.height = ch;
+          }
+          const mctx = cv.getContext('2d')!;
+          mctx.imageSmoothingEnabled = false;
+          mctx.clearRect(0, 0, cw, ch);
+          mctx.save();
+          if (entry.flipDefault) {
+            mctx.translate(cw, 0);
+            mctx.scale(-1, 1);
+          }
+          mctx.drawImage(im, col * cw, row * ch, cw, ch, 0, 0, cw, ch);
+          mctx.restore();
+        }
+
+        rafId = requestAnimationFrame(tick);
+      };
+      rafId = requestAnimationFrame(tick);
+    }
+
+    // Bind events
+    root.querySelectorAll<HTMLElement>('[data-tab]').forEach(b => {
+      b.onclick = () => { tab = b.dataset.tab as 'cards' | 'motions'; render(); };
+    });
+    root.querySelectorAll<HTMLElement>('[data-go-home]').forEach(b => {
+      b.onclick = () => { cancelAnimationFrame(rafId); location.assign('/'); };
+    });
+    root.querySelectorAll<HTMLElement>('[data-scope]').forEach(b => {
+      b.onclick = () => { scope = b.dataset.scope as typeof scope; render(); };
+    });
+    root.querySelectorAll<HTMLElement>('[data-grade]').forEach(b => {
+      b.onclick = () => { grade = Number(b.dataset.grade) as typeof grade; render(); };
+    });
+    root.querySelectorAll<HTMLElement>('[data-el]').forEach(b => {
+      b.onclick = () => { elFilter = b.dataset.el!; render(); };
+    });
+    root.querySelectorAll<HTMLElement>('[data-kw]').forEach(b => {
+      b.onclick = () => { kwFilter = b.dataset.kw!; render(); };
+    });
+    root.querySelectorAll<HTMLElement>('[data-card-inspect]').forEach(b => {
+      b.onclick = () => { inspectCardId = b.dataset.cardInspect!; render(); };
+    });
+    root.querySelectorAll<HTMLElement>('[data-close-modal]').forEach(b => {
+      b.onclick = e => {
+        if (b.classList.contains('modal-backdrop') && (e.target as HTMLElement).closest('[data-modal-body]')) return;
+        inspectCardId = null;
+        render();
+      };
+    });
+    root.querySelectorAll<HTMLElement>('[data-mgroup]').forEach(b => {
+      b.onclick = () => {
+        motionGroup = b.dataset.mgroup as typeof motionGroup;
+        const first = MOTION_ROSTER.find(m => motionGroup === 'all' || m.group === motionGroup);
+        if (first && !MOTION_ROSTER.some(m => m.id === selectedMotionId && (motionGroup === 'all' || m.group === motionGroup))) {
+          selectedMotionId = first.id;
+        }
+        render();
+      };
+    });
+    root.querySelectorAll<HTMLElement>('[data-pick-motion]').forEach(b => {
+      b.onclick = () => { selectedMotionId = b.dataset.pickMotion!; render(); };
+    });
+    root.querySelectorAll<HTMLElement>('[data-pose-pick]').forEach(b => {
+      b.onclick = () => { pose = b.dataset.posePick as PoseKey; render(); };
+    });
+    root.querySelectorAll<HTMLElement>('[data-zoom]').forEach(b => {
+      b.onclick = () => { zoom = Number(b.dataset.zoom); render(); };
+    });
+    root.querySelectorAll<HTMLElement>('[data-speed]').forEach(b => {
+      b.onclick = () => { speed = Number(b.dataset.speed); render(); };
+    });
+    root.querySelectorAll<HTMLElement>('[data-toggle-sheet]').forEach(b => {
+      b.onclick = () => { showSheet = !showSheet; render(); };
+    });
+    root.querySelectorAll<HTMLElement>('[data-cycle-gear]').forEach(b => {
+      b.onclick = () => {
+        gearPresetIdx = (gearPresetIdx + 1) % GEAR_PRESETS.length;
+        applyGearPreset();
+        imgCache.clear();
+        render();
+      };
+    });
+  };
+
+  render();
+}
