@@ -26,7 +26,9 @@ import {
   getSpellTargets,
   getValidMoves,
   hasSkill,
+  isArtilleryShot,
   isOccupied,
+  isSlotRooted,
   newGame,
   predictAttack,
 } from '../engine/gameEngine';
@@ -50,7 +52,7 @@ import { playFx, preloadFx } from './fxSprites';
 import { StagGuardian } from './stagGuardian';
 import { applyTwist, changeOpeningHand } from '../engine/setup';
 import type { GateTwist } from '../data/gates';
-import { PixelVfxLayer, projectileStyleForSpell, weaponStyleForMotif } from './pixelVfx';
+import { PixelVfxLayer, projectileStyleForSpell, weaponStyleForMotif, type ProjectileStyle } from './pixelVfx';
 
 export interface BattleResultPayload {
   won: boolean;
@@ -178,6 +180,11 @@ export class BattleController {
   private recentFloats = new Map<string, number>();
   /** Blows already shown at the moment they connected. */
   private landed = new WeakSet<GameEvent>();
+  /** Status bursts already spawned on contact so handleEvents never double-plays them. */
+  private vfxPlayed = new WeakSet<GameEvent>();
+  private preActionState: GameState | null = null;
+  private shatteredSlots = new Set<string>();
+  private snaredSlots = new Set<string>();
   private rewardSummary: BattleResultSummary | null = null;
   private pickedRewardCardId: string | null = null;
   private pickedLootIdx = -1;
@@ -905,9 +912,12 @@ export class BattleController {
       if (ev.kind === 'triggerTrap') return;
       if ((ev.kind !== 'dmg' && ev.kind !== 'shieldBlock') || ev.side !== side || (slot !== undefined && ev.slot !== slot) || this.landed.has(ev)) continue;
       this.landed.add(ev);
+      const pos = this.isoPos(side, ev.slot);
+      const key = `${side}:${ev.slot}`;
       if (ev.kind === 'shieldBlock') {
         sfx.play('shield');
         this.getCellEl(side, ev.slot)?.querySelector('.shield-dome')?.classList.add('shatter');
+        this.vfx.spawnShieldShatter(pos.x, pos.y);
         this.showFloat(side, ev.slot, '방어!', 'info');
       } else {
         const heavy = ev.amount >= 5 || Boolean(ev.superEff);
@@ -917,8 +927,30 @@ export class BattleController {
         if (ev.superEff) this.showTacticalCallout(side, ev.slot, '약점!', 'weak');
         if (slot === undefined) this.playBodyAnim(side, ev.slot, 'anim-hit');
         this.dropHealth(side, ev.slot, ev.amount);
+        const prevUnit = this.preActionState?.p[side].board[ev.slot];
+        if (prevUnit && (prevUnit.frozen || prevUnit.stunned) && !this.shatteredSlots.has(key)) {
+          this.shatteredSlots.add(key);
+          this.vfx.spawnIceShatter(pos.x, pos.y, true);
+        }
         this.triggerShake(heavy ? 'heavy' : ev.amount >= 3 ? 'md' : 'sm');
         this.strikeFeel(side, ev.slot, ev.amount, heavy || ev.amount >= 4);
+      }
+      // Trigger on-contact freeze / root snare VFX immediately at the moment of impact
+      for (const sev of events) {
+        if (sev.kind === 'triggerTrap') break;
+        if ((sev.kind !== 'freeze' && sev.kind !== 'buff') || sev.side !== side || sev.slot !== ev.slot || this.vfxPlayed.has(sev)) continue;
+        if (sev.kind === 'freeze') {
+          this.vfxPlayed.add(sev);
+          this.vfx.spawnIceShatter(pos.x, pos.y, false);
+        } else if (sev.kind === 'buff' && sev.text === '속박' && !this.snaredSlots.has(key)) {
+          this.vfxPlayed.add(sev);
+          this.snaredSlots.add(key);
+          this.vfx.spawnRootSnare(pos.x, pos.y);
+        }
+      }
+      if (!this.snaredSlots.has(key) && this.preActionState && !isSlotRooted(this.preActionState.p[side], ev.slot) && isSlotRooted(this.state.p[side], ev.slot)) {
+        this.snaredSlots.add(key);
+        this.vfx.spawnRootSnare(pos.x, pos.y);
       }
       if (slot !== undefined) return;
     }
@@ -1108,6 +1140,24 @@ export class BattleController {
     this.battleShell.classList.remove('hit-stop');
   }
 
+  /** Spawns 2-3 translucent pixel afterimage ghosts along a fast melee charge/flank/swift dash. */
+  private spawnDashAfterimages(atkCell: HTMLElement, bodyEl: HTMLElement, dx: number, dy: number, el: ElementType) {
+    const fu = bodyEl.querySelector<HTMLElement>('.field-unit');
+    if (!fu) return;
+    const fractions = [0.22, 0.48, 0.74];
+    fractions.forEach((f, idx) => {
+      const ghostBody = document.createElement('div');
+      ghostBody.className = `sd-body dash-afterimage el-${el}`;
+      const cloneFu = fu.cloneNode(true) as HTMLElement;
+      cloneFu.dataset.pose = 'strike';
+      ghostBody.appendChild(cloneFu);
+      ghostBody.style.transform = `translate(${Math.round(dx * f)}px, ${Math.round(dy * f)}px)`;
+      ghostBody.style.animationDelay = `${idx * (this.fastMode ? 14 : 24)}ms`;
+      atkCell.appendChild(ghostBody);
+      window.setTimeout(() => ghostBody.remove(), 310);
+    });
+  }
+
   private pushLog(line: string) {
     this.battleLog.unshift(`[${getRoundNo(this.state.turnNo)}턴] ${line}`);
     if (this.battleLog.length > 16) this.battleLog.pop();
@@ -1187,18 +1237,93 @@ export class BattleController {
         return;
       }
 
+      const isArtillery = attacker !== null && isArtilleryShot(P, action.from, attacker);
+      if (isArtillery) {
+        const mountSlot = action.from - 3;
+        const mountPos = this.isoPos(side, mountSlot);
+        const dir = toPos.x >= fromPos.x ? 1 : -1;
+        const atkCell = this.getCellEl(side, action.from);
+        const bodyEl = atkCell?.querySelector('.sd-body') as HTMLElement | null;
+
+        // Brief golden spotter ring on the front-row mount ally (포다리)
+        this.vfx.spawnCastCircle(mountPos.x, mountPos.y, 'light');
+        this.playBodyAnim(side, mountSlot, 'anim-cast');
+        this.setPose(side, action.from, 'wind');
+        if (bodyEl) {
+          bodyEl.classList.add('striking');
+          bodyEl.style.transition = `transform ${this.fastMode ? 55 : 105}ms ease-out`;
+          bodyEl.style.transform = `translate(${-dir * 3}px, 1px) scale(1.04, 0.95)`;
+        }
+        await this.delay(145 + this.windTime(side, action.from));
+
+        // Cannon recoil + directional muzzle blast + high parabolic mortar shell over mount
+        this.setPose(side, action.from, 'strike');
+        sfx.play('spell');
+        if (bodyEl) {
+          bodyEl.style.transition = `transform ${this.fastMode ? 45 : 80}ms cubic-bezier(0.16, 1, 0.3, 1)`;
+          bodyEl.style.transform = `translate(${-dir * 6}px, 2px) scale(1.06, 0.92)`;
+        }
+        this.vfx.spawnMuzzleBlast(fromPos.x, fromPos.y, dir, atkEl);
+        this.triggerShake('sm');
+        await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, 'artilleryShell', atkEl, this.fastMode);
+
+        playFactionHit(this.vfx, faction, toPos, true, dir, this.fastMode);
+        sfx.play(hitSoundFor(atkEl));
+        this.playBodyAnim(opp, action.to, 'anim-hit');
+        this.landHits(events, opp, action.to);
+        this.triggerShake('md');
+        await this.hitStop(66);
+        if (bodyEl) {
+          bodyEl.style.transition = `transform ${this.fastMode ? 60 : 120}ms ease-out`;
+          bodyEl.style.transform = '';
+        }
+        await this.delay(90);
+        bodyEl?.classList.remove('striking');
+        this.setPose(side, action.from, 'idle');
+        return;
+      }
+
       if (isRanged) {
         this.vfx.spawnCastCircle(fromPos.x, fromPos.y, atkEl);
         this.setPose(side, action.from, 'wind');
+        const atkBody = this.getCellEl(side, action.from)?.querySelector<HTMLElement>('.sd-body');
+        const rDir = toPos.x >= fromPos.x ? 1 : -1;
+        if (atkBody) {
+          atkBody.style.transition = `transform ${this.fastMode ? 55 : 100}ms ease-out`;
+          atkBody.style.transform = `translate(${-rDir * 3}px, 1px) scale(1.04, 0.95)`;
+        }
         sfx.play('spell');
-        await this.delay(140);
+        await this.delay(140 + this.windTime(side, action.from));
         this.setPose(side, action.from, 'strike');
-        const projStyle = atkMotif === 'archer' ? 'arrow' : atkEl === 'fire' ? 'fireball' : atkEl === 'water' ? 'iceSpear' : 'magicOrb';
+        if (atkBody) {
+          atkBody.style.transition = `transform ${this.fastMode ? 45 : 85}ms cubic-bezier(0.16, 1, 0.3, 1)`;
+          atkBody.style.transform = `translate(${rDir * 4}px, -1px)`;
+        }
+        const cardBase = attacker ? baseId(attacker.cardId) : '';
+        const projStyle: ProjectileStyle =
+          cardBase === 'g_archer' || cardBase === 'g_shroom' || (atkEl === 'forest' && attacker !== null && hasSkill(attacker, 'poison'))
+            ? 'poisonSpore'
+            : atkEl === 'light'
+               ? 'holySpear'
+               : atkEl === 'dark'
+                 ? 'shadowBolt'
+                 : ['archer', 'archer_fire', 'archer_light', 'archer_neutral'].includes(atkMotif)
+                   ? 'arrow'
+                   : atkEl === 'fire'
+                     ? 'fireball'
+                     : atkEl === 'water'
+                       ? 'iceSpear'
+                       : 'magicOrb';
         await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, projStyle, atkEl, this.fastMode);
-        playFactionHit(this.vfx, faction, toPos, false, side === 0 ? 1 : -1, this.fastMode);
+        playFactionHit(this.vfx, faction, toPos, false, rDir, this.fastMode);
+        sfx.play(hitSoundFor(atkEl));
         this.playBodyAnim(opp, action.to, 'anim-hit');
         this.landHits(events, opp, action.to);
         await this.hitStop(55);
+        if (atkBody) {
+          atkBody.style.transition = `transform ${this.fastMode ? 55 : 110}ms ease-out`;
+          atkBody.style.transform = '';
+        }
         this.setPose(side, action.from, 'idle');
         return;
       }
@@ -1213,20 +1338,28 @@ export class BattleController {
         // Distances are read off the zoomed screen but applied inside it
         const dx = ((r2.left - r1.left) * 0.86) / this.zoom;
         const dy = ((r2.top - r1.top) * 0.86) / this.zoom;
+        const hasDashTrail =
+          attacker !== null &&
+          (hasSkill(attacker, 'charge') || hasSkill(attacker, 'flank') || hasSkill(attacker, 'swift') || (attacker.tier ?? 1) >= 2);
+
+        // 1. Anticipation crouch
         bodyEl.classList.add('striking');
         this.setPose(side, action.from, 'wind');
-        bodyEl.style.transition = 'transform 95ms steps(3)';
-        bodyEl.style.transform = `translate(${-dx * 0.09}px, ${-dy * 0.09}px)`;
-        await this.delay(135 + this.windTime(side, action.from));
+        bodyEl.style.transition = `transform ${this.fastMode ? 55 : 105}ms cubic-bezier(0.32, 0, 0.67, 0)`;
+        bodyEl.style.transform = `translate(${-dx * 0.11}px, ${-dy * 0.11 + 2}px) scale(1.06, 0.93)`;
+        await this.delay(125 + this.windTime(side, action.from));
 
+        // 2. Accelerated strike lunge + translucent pixel afterimages
         this.vfx.spawnDashDust(fromPos.x, fromPos.y, toPos.x, toPos.y, atkEl);
+        if (hasDashTrail) this.spawnDashAfterimages(atkCell, bodyEl, dx, dy, atkEl);
         sfx.play('move');
-        bodyEl.style.transition = `transform ${this.fastMode ? 45 : 85}ms steps(4)`;
-        bodyEl.style.transform = `translate(${dx}px, ${dy}px)`;
-        await this.delay(88);
+        bodyEl.style.transition = `transform ${this.fastMode ? 48 : 90}ms cubic-bezier(0.16, 1, 0.3, 1)`;
+        bodyEl.style.transform = `translate(${dx}px, ${dy}px) scale(1.03, 0.97)`;
+        await this.delay(90);
 
+        // 3. Contact slash, impact bursts & hit-stop
         this.setPose(side, action.from, 'strike');
-        const heavy = (attacker?.tier ?? 1) >= 2;
+        const heavy = (attacker?.tier ?? 1) >= 2 || Boolean(attacker && hasSkill(attacker, 'charge') && attacker.movedThisTurn);
         this.vfx.spawnWeaponSwing(toPos.x, toPos.y, weaponStyleForMotif(atkMotif), atkEl, heavy, dx < 0 ? -1 : 1);
         this.playBodyAnim(opp, action.to, 'anim-hit');
         this.landHits(events, opp, action.to);
@@ -1235,13 +1368,30 @@ export class BattleController {
         if (faction === 'fallen') void this.vfx.spawnDetailedProjectile(toPos.x, toPos.y, fromPos.x, fromPos.y, 'drainOrb', 'dark', this.fastMode);
         if (faction === 'abyss') this.getCellEl(opp, action.to)?.querySelector('.sd-body')?.classList.add('washed');
         this.triggerShake(heavy ? 'heavy' : 'md');
-        await this.hitStop(heavy ? 70 : 52);
-        await this.delay(85);
+        await this.hitStop(heavy ? 72 : 54);
+        await this.delay(75);
 
+        // 4. Agile arcing spring-vault return with mid-air lift
         this.setPose(side, action.from, 'idle');
-        bodyEl.style.transition = `transform ${this.fastMode ? 50 : 105}ms steps(5)`;
+        const retMs = this.fastMode ? 75 : 155;
+        const liftY = Math.max(10, Math.round(11 * (this.px / 2)));
+        bodyEl.style.transition = 'none';
         bodyEl.style.transform = '';
-        await this.delay(105);
+        if (typeof bodyEl.animate === 'function') {
+          const anim = bodyEl.animate(
+            [
+              { transform: `translate(${dx}px, ${dy}px) scale(0.96, 1.04)` },
+              { transform: `translate(${dx * 0.46}px, ${dy * 0.46 - liftY}px) scale(0.98, 1.03)`, offset: 0.46 },
+              { transform: 'translate(0px, 2px) scale(1.04, 0.95)', offset: 0.88 },
+              { transform: 'translate(0px, 0px) scale(1, 1)' },
+            ],
+            { duration: retMs, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+          );
+          await anim.finished.catch(() => {});
+        } else {
+          await this.delay(retMs);
+        }
+        bodyEl.style.transition = '';
         bodyEl.classList.remove('striking');
       }
       return;
@@ -1259,7 +1409,16 @@ export class BattleController {
       const fx = def.spellFx;
       if (!fx) return;
       const foes = () => this.landHits(events, opp);
-      if (fx.kind === 'healAll' || fx.kind === 'buff' || fx.kind === 'draw' || fx.kind === 'reviveFromGrave') {
+      if (
+        fx.kind === 'healAll' ||
+        fx.kind === 'buff' ||
+        fx.kind === 'draw' ||
+        fx.kind === 'reviveFromGrave' ||
+        fx.kind === 'chargeAdvance' ||
+        fx.kind === 'bloomGrowHeal' ||
+        fx.kind === 'formationCleanse' ||
+        fx.kind === 'knightOathCol'
+      ) {
         if (action.target) {
           const tp = this.isoPos(action.target.side, action.target.slot);
           this.vfx.spawnHeal(tp.x, tp.y);
@@ -1270,26 +1429,40 @@ export class BattleController {
         return;
       }
 
+      if (fx.kind === 'sacDrawRequiem') {
+        if (action.target) {
+          const tp = this.isoPos(action.target.side, action.target.slot);
+          await this.vfx.spawnDetailedProjectile(tp.x, tp.y, fromPos.x, fromPos.y, 'drainOrb', 'dark', this.fastMode);
+        }
+        foes();
+        return;
+      }
+
       const style = projectileStyleForSpell(id, def.el);
-      if (fx.kind === 'rowDmg') {
-        const targets = [0, 1, 2].map(s => this.isoPos(opp, s));
+      if (fx.kind === 'rowDmg' || fx.kind === 'rowDmgBurnChoice') {
+        const rowBase = action.target && action.target.slot >= 3 ? 3 : 0;
+        const targets = [rowBase, rowBase + 1, rowBase + 2].map(s => this.isoPos(opp, s));
         await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, targets[1].x, targets[1].y, 'meteorRain', def.el, this.fastMode, targets);
         foes();
-      } else if (fx.kind === 'allEnemyDmg') {
+      } else if (fx.kind === 'allEnemyDmg' || fx.kind === 'blizzardPushFreeze' || fx.kind === 'natureWrath') {
         const targets = [0, 1, 2, 3, 4, 5].filter(s => OP.board[s]).map(s => this.isoPos(opp, s));
         await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, 50, 40, 'meteorRain', def.el, this.fastMode, targets.length ? targets : [this.isoPos(opp, 1)]);
         foes();
-      } else if (fx.kind === 'colDmg' && action.target) {
+      } else if ((fx.kind === 'colDmg' || fx.kind === 'quakeColRoot' || fx.kind === 'judgementShieldLaser') && action.target) {
         const col = action.target.slot % 3;
         const targets = [col, col + 3].map(s => this.isoPos(opp, s));
-        await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, targets[0].x, targets[0].y, 'quakeCol', def.el, this.fastMode, targets);
+        const colStyle = fx.kind === 'judgementShieldLaser' ? 'holyBeam' : 'quakeCol';
+        await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, targets[0].x, targets[0].y, colStyle, def.el, this.fastMode, targets);
         foes();
       } else if (action.target) {
         const toPos = this.isoPos(action.target.side, action.target.slot);
         await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, style, def.el, this.fastMode);
-        this.playBodyAnim(action.target.side, action.target.slot, 'anim-hit');
+        if (OP.board[action.target.slot] || action.target.slot === OP.masterSlot) {
+          this.playBodyAnim(action.target.side, action.target.slot, 'anim-hit');
+        }
         this.landHits(events, action.target.side, action.target.slot);
-        if (fx.kind === 'stealLife') {
+        foes();
+        if (fx.kind === 'stealLife' || fx.kind === 'bloodDrain' || fx.kind === 'abyssContract') {
           void this.vfx.spawnDetailedProjectile(toPos.x, toPos.y, fromPos.x, fromPos.y, 'drainOrb', 'dark', this.fastMode);
         }
       }
@@ -1739,9 +1912,15 @@ export class BattleController {
             this.pending.set(key, Math.max(0, this.pending.get(key)! - ev.amount));
             this.dropHealth(ev.side, ev.slot, ev.amount);
           }
+          const dmgPos = this.isoPos(ev.side, ev.slot);
+          const prevUnit = this.preActionState?.p[ev.side].board[ev.slot];
+          if (prevUnit && (prevUnit.frozen || prevUnit.stunned) && !this.shatteredSlots.has(key)) {
+            this.shatteredSlots.add(key);
+            this.vfx.spawnIceShatter(dmgPos.x, dmgPos.y, true);
+          }
           sfx.play(ev.superEff ? 'superHit' : 'hit');
           this.spawnImpactFlash(ev.side, ev.slot, ev.amount >= 3 || Boolean(ev.superEff));
-          playFactionHit(this.vfx, 'none', this.isoPos(ev.side, ev.slot), ev.amount >= 4, 1, this.fastMode);
+          playFactionHit(this.vfx, 'none', dmgPos, ev.amount >= 4, 1, this.fastMode);
           this.triggerShake(ev.amount >= 5 || ev.superEff ? 'heavy' : ev.amount >= 3 ? 'md' : 'sm');
           this.playBodyAnim(ev.side, ev.slot, 'anim-hit');
           this.strikeFeel(ev.side, ev.slot, ev.amount, ev.amount >= 4);
@@ -1758,31 +1937,57 @@ export class BattleController {
           break;
         }
 
-        case 'shieldBlock':
-          playFactionHit(this.vfx, 'heaven', this.isoPos(ev.side, ev.slot), true, 1, this.fastMode);
+        case 'shieldBlock': {
+          const pos = this.isoPos(ev.side, ev.slot);
+          playFactionHit(this.vfx, 'heaven', pos, true, 1, this.fastMode);
           if (this.landed.has(ev)) break;
+          this.vfx.spawnShieldShatter(pos.x, pos.y);
           sfx.play('shield');
           this.showFloat(ev.side, ev.slot, '방어!', 'info');
           break;
+        }
 
-        case 'freeze':
+        case 'freeze': {
+          if (!this.vfxPlayed.has(ev)) {
+            this.vfxPlayed.add(ev);
+            const pos = this.isoPos(ev.side, ev.slot);
+            this.vfx.spawnIceShatter(pos.x, pos.y, false);
+          }
           this.showTacticalCallout(ev.side, ev.slot, '얼었어요!', 'ice');
           break;
+        }
 
         case 'buff': {
-          sfx.play('heal');
           const pos = this.isoPos(ev.side, ev.slot);
-          this.vfx.spawnHeal(pos.x, pos.y);
-          if (ev.text === '화상!') {
+          const key = `${ev.side}:${ev.slot}`;
+          if (ev.text === '속박') {
+            if (!this.vfxPlayed.has(ev) && !this.snaredSlots.has(key)) {
+              this.vfxPlayed.add(ev);
+              this.snaredSlots.add(key);
+              this.vfx.spawnRootSnare(pos.x, pos.y);
+            }
+            sfx.play('trap');
+            this.showTacticalCallout(ev.side, ev.slot, '속박!', 'forest');
+          } else if (ev.text === '가시포자 지뢰!') {
+            this.snaredSlots.add(key);
+            sfx.play('trap');
+            this.vfx.spawnRootSnare(pos.x, pos.y);
+            this.showTacticalCallout(ev.side, ev.slot, '포자덫 폭발!', 'forest');
+          } else if (ev.text === '화상!') {
+            sfx.play('hit');
             this.showTacticalCallout(ev.side, ev.slot, '화상!', 'fire');
-          } else if (ev.text?.startsWith('성장')) {
-            this.showTacticalCallout(ev.side, ev.slot, '성장 +1', 'forest');
-          } else if (ev.text === '성광 보호막') {
-            this.showTacticalCallout(ev.side, ev.slot, '성광 수호!', 'light');
-          } else if (ev.text === '기동 재충전') {
-            this.showTacticalCallout(ev.side, ev.slot, '기동 재충전!', 'tactical');
           } else {
-            this.showFloat(ev.side, ev.slot, ev.text ?? '강화', 'info');
+            sfx.play('heal');
+            this.vfx.spawnHeal(pos.x, pos.y);
+            if (ev.text?.startsWith('성장')) {
+              this.showTacticalCallout(ev.side, ev.slot, '성장 +1', 'forest');
+            } else if (ev.text === '성광 보호막') {
+              this.showTacticalCallout(ev.side, ev.slot, '성광 수호!', 'light');
+            } else if (ev.text === '기동 재충전') {
+              this.showTacticalCallout(ev.side, ev.slot, '기동 재충전!', 'tactical');
+            } else {
+              this.showFloat(ev.side, ev.slot, ev.text ?? '강화', 'info');
+            }
           }
           break;
         }
@@ -1927,6 +2132,18 @@ export class BattleController {
           break;
       }
     }
+    if (this.preActionState) {
+      for (const sSide of [0, 1] as const) {
+        for (let sl = 0; sl < 6; sl++) {
+          const key = `${sSide}:${sl}`;
+          if (!this.snaredSlots.has(key) && !isSlotRooted(this.preActionState.p[sSide], sl) && isSlotRooted(this.state.p[sSide], sl)) {
+            this.snaredSlots.add(key);
+            const pos = this.isoPos(sSide, sl);
+            this.vfx.spawnRootSnare(pos.x, pos.y);
+          }
+        }
+      }
+    }
     this.arriving.clear();
   }
 
@@ -1938,6 +2155,9 @@ export class BattleController {
     this.render();
 
     const before = structuredClone(this.state);
+    this.preActionState = before;
+    this.shatteredSlots.clear();
+    this.snaredSlots.clear();
     const events = applyAction(this.state, action, true);
     await this.stageBlow(action, before, events);
     if (this.destroyed) return;
@@ -1951,6 +2171,7 @@ export class BattleController {
     await this.handleEvents(events.filter(e => e.kind !== 'win'));
     await this.settleBlow(action, before, events);
     await this.handleEvents(ending);
+    this.preActionState = null;
     if (this.destroyed) return;
     this.pending.clear();
     this.busy = false;
@@ -1985,6 +2206,9 @@ export class BattleController {
       const line = this.domLayer.querySelector('.scm-yellow-msg');
       if (line) line.textContent = '상대 차례예요';
       const before = structuredClone(this.state);
+      this.preActionState = before;
+      this.shatteredSlots.clear();
+      this.snaredSlots.clear();
       const events = applyAction(this.state, action, true);
       if (action.type !== 'endTurn') {
         await this.stageBlow(action, before, events);
@@ -1999,6 +2223,7 @@ export class BattleController {
       await this.handleEvents(events.filter(e => e.kind !== 'win'));
       await this.settleBlow(action, before, events);
       await this.handleEvents(ending);
+      this.preActionState = null;
       if (this.destroyed) return;
       this.pending.clear();
       if (action.type === 'endTurn') break;
@@ -2007,11 +2232,15 @@ export class BattleController {
 
     if (!this.destroyed && this.state.winner === null && this.state.cur === 1) {
       const before = structuredClone(this.state);
+      this.preActionState = before;
+      this.shatteredSlots.clear();
+      this.snaredSlots.clear();
       const endEvs = applyAction(this.state, { type: 'endTurn' }, true);
       this.holdDamage(endEvs);
       this.hideArrivals(endEvs, before);
       this.render();
       await this.handleEvents(endEvs);
+      this.preActionState = null;
       this.pending.clear();
     }
 
@@ -2359,7 +2588,7 @@ export class BattleController {
     const { x, y } = this.isoPos(side, slot);
     // The rival hero stands out over the creatures in front of it; a giant boss instead sees through them
     const foeMaster = side === 1 && slot === P.masterSlot;
-    const giantFoe = this.guardian !== null || Boolean(this.cfg.enemySprite && ['dragon', 'leviathan', 'treant', 'seraph', 'demon'].includes(this.cfg.enemySprite));
+    const giantFoe = this.guardian !== null || Boolean(this.cfg.enemySprite && (SPRITE_HEIGHT[this.cfg.enemySprite] ?? 50) > 70);
     const zIndex = Math.round(y) + (foeMaster && !giantFoe ? 40 : 0);
 
     const hasBriarMine = !unit && !isMaster && (P.briarMines?.[slot] ?? 0) > 0;
@@ -2494,7 +2723,7 @@ export class BattleController {
       const king = side === 1 && this.guardian !== null;
       const giantBossSprite =
         side === 1 &&
-        Boolean(this.cfg.enemySprite && ['dragon', 'leviathan', 'treant', 'seraph', 'demon'].includes(this.cfg.enemySprite));
+        Boolean(this.cfg.enemySprite && (SPRITE_HEIGHT[this.cfg.enemySprite] ?? 50) > 70);
       const figure = renderFieldUnitHtml(m.motif, side === 1, {
         rivalColors: sameMaster && !this.cfg.enemySprite,
         sprite: side === 1 ? this.cfg.enemySprite : undefined,
@@ -2507,6 +2736,7 @@ export class BattleController {
           ${side === 1 && !king ? `<div class="foe-sigil el-${m.el}" aria-hidden="true"></div>` : ''}
           <div class="sd-body idle-ground">
             ${side === 1 && this.guardian ? `<div class="stag-place"></div><div class="unit-hit"></div>` : figure}
+            ${P.masterRooted ? '<i class="st-fx st-root"></i>' : ''}
           </div>
           ${king ? '' : ghost(figure, 'idle-ground')}
           <div class="scm-overhead master-oh ${predHtml ? 'aimed' : ''}">
@@ -2523,7 +2753,9 @@ export class BattleController {
     } else if (unit) {
       const def = getCard(unit.cardId);
       const effAtk = getEffectiveAtk(this.state, side, slot);
-      const isFloating = hasSkill(unit, 'flying') || def.motif === 'wisp' || def.motif === 'token';
+      const isFloating =
+        hasSkill(unit, 'flying') ||
+        ['wisp', 'wisp_fire', 'wisp_water', 'wisp_cherub', 'wisp_undead', 'token'].includes(def.motif);
       const actedDim = side === 0 && !unit.sick && unit.atkLeft <= 0 ? 'is-acted' : '';
       const uCls = [
         'sd-unit',
@@ -2532,16 +2764,23 @@ export class BattleController {
         unit.shield ? 'has-shield' : '',
         unit.frozen || unit.stunned ? 'is-frozen' : '',
         unit.rooted ? 'is-rooted' : '',
+        unit.burn > 0 ? 'is-burning' : '',
         unit.poison > 0 ? 'is-poisoned' : '',
         unit.sick ? 'is-sick' : '',
         actedDim,
-        bossScene(def.motif) ? 'is-boss' : '',
+        def.motif === 'stag' ? 'is-boss is-stag' : bossScene(def.motif) ? 'is-boss' : '',
       ].filter(Boolean).join(' ');
 
       const big = bossScene(def.motif) !== null;
       const figure = renderFieldUnitHtml(def.motif, side === 1, { look: bossLook(def.motif, unit.hp / unit.maxHp, this.turnsStanding(unit.uid)) });
 
       const fxIcons: string[] = [];
+      // Active combat statuses take priority over static passives so shield/freeze/burn/poison/root never get truncated!
+      if (unit.shield) fxIcons.push(pxIcon('shield', 14));
+      if (unit.frozen || unit.stunned) fxIcons.push(pxIcon('freeze', 14));
+      if (unit.rooted) fxIcons.push(pxIcon('root', 14));
+      if (unit.burn > 0) fxIcons.push(pxIcon('burn', 14));
+      if (unit.poison > 0) fxIcons.push(pxIcon('poison', 14));
       if (unit.sick || actedDim) fxIcons.push(pxIcon('sleep', 14));
       if (hasSkill(unit, 'taunt')) fxIcons.push(pxSkillIcon('taunt', 14));
       if (hasSkill(unit, 'thorns')) fxIcons.push(pxSkillIcon('thorns', 14));
@@ -2549,11 +2788,6 @@ export class BattleController {
       if (hasSkill(unit, 'revive') && !unit.revivedUsed) fxIcons.push(pxSkillIcon('revive', 14));
       if (hasSkill(unit, 'ranged')) fxIcons.push(pxSkillIcon('ranged', 14));
       if (hasSkill(unit, 'double')) fxIcons.push(pxSkillIcon('double', 14));
-      if (unit.shield) fxIcons.push(pxIcon('shield', 14));
-      if (unit.burn > 0) fxIcons.push(pxIcon('burn', 14));
-      if (unit.poison > 0) fxIcons.push(pxIcon('poison', 14));
-      if (unit.frozen || unit.stunned) fxIcons.push(pxIcon('freeze', 14));
-      if (unit.rooted) fxIcons.push(pxIcon('root', 14));
 
       const unitGrade = gradeOf(unit.cardId);
       const uScale = big
@@ -2572,6 +2806,10 @@ export class BattleController {
           <div class="sd-shadow"></div>
           <div class="sd-body ${isFloating ? 'idle-float' : 'idle-ground'}">
             ${figure}
+            ${unit.burn > 0 ? '<i class="st-fx st-burn"></i>' : ''}
+            ${unit.poison > 0 ? '<i class="st-fx st-poison"></i>' : ''}
+            ${unit.frozen || unit.stunned ? '<i class="st-fx st-ice"></i>' : ''}
+            ${unit.rooted ? '<i class="st-fx st-root"></i>' : ''}
             ${unit.shield ? `<div class="shield-dome"></div>` : ''}
           </div>
           ${big ? '' : ghost(figure, isFloating ? 'idle-float' : 'idle-ground')}
@@ -2582,14 +2820,13 @@ export class BattleController {
             <span class="oh-atk ${effAtk > def.atk! ? 'boost' : ''}">${pxIcon('sword', 11)}${effAtk}</span>
             <span class="oh-hp ${unit.hp < unit.maxHp ? 'hurt' : ''}">${pxIcon('heart', 11)}${this.shownHp(side, slot, unit.hp)}</span>
             ${fxIcons.length ? `<span class="oh-fx">${fxIcons.slice(0, 2).join('')}</span>` : ''}
-            ${unit.rooted ? `<span class="oh-root-badge" title="속박: 자리 이동 불가">속박</span>` : ''}
           </div>
         </div>
       `;
     }
 
     const briarHtml = hasBriarMine
-      ? `<div class="briar-mine-badge" title="가시포자 포자덫 (남은 ${P.briarMines![slot]}턴 · 진입/소환 시 3 피해·맹독·속박)">${pxIcon('poison', 11)}포자덫</div>`
+      ? `<i class="briar-mine-pod" aria-hidden="true"></i><div class="briar-mine-badge" title="가시포자 포자덫 (남은 ${P.briarMines![slot]}턴 · 진입/소환 시 3 피해·맹독·속박)">${pxIcon('poison', 10)}포자덫</div>`
       : '';
 
     return `

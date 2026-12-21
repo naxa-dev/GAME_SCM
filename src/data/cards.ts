@@ -126,7 +126,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'f_whelp', name: '화산 새끼용', el: 'fire', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'dragon',
-    atk: 2, hp: 3, skills: ['flying', 'burn'], motif: 'imp', artFallbackId: 'f_imp',
+    atk: 2, hp: 3, skills: ['flying', 'burn'], motif: 'whelp_fire',
     desc: '다른 내 용족(손패 포함)이 있으면 공격력 +1.',
     flavor: '어설픈 날갯짓 끝에도 용왕의 불씨가 매캐하게 맺혀 있다.',
   },
@@ -139,20 +139,20 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'f_vanguard', name: '적염 창기병', el: 'fire', type: 'creature', cost: 2, rarity: 'N', tier: 1, tribe: 'knight',
-    atk: 2, hp: 3, skills: ['charge'], motif: 'lancer', artFallbackId: 'f_knight',
+    atk: 2, hp: 3, skills: ['charge'], motif: 'lancer_fire',
     desc: '앞줄에 서 있으면 공격력 +1. 자리 이동 시 +1·관통.',
     flavor: '한 걸음 내디딜 때마다 달궈진 창끝이 적진을 꿰뚫는다.',
   },
   {
     id: 'f_cinder', name: '잿불 정령', el: 'fire', type: 'creature', cost: 1, rarity: 'R', tier: 1, tribe: 'spirit',
-    atk: 1, hp: 2, skills: ['burn', 'deathrattle'], motif: 'wisp', artFallbackId: 'f_imp',
+    atk: 1, hp: 2, skills: ['burn', 'deathrattle'], motif: 'wisp_fire',
     onDeath: { kind: 'cinderSplashBurn', value: 1 },
     desc: '[유언] 맞은편 칸과 그 좌우 적 생물에게 화상 1.',
     flavor: '꺼진 듯 보여도 밟는 순간 옆 칸까지 불길이 번진다.',
   },
   {
     id: 'f_cannoneer', name: '염라 화포수', el: 'fire', type: 'creature', cost: 2, rarity: 'R', tier: 1, tribe: 'arcane',
-    atk: 2, hp: 4, skills: ['artillery', 'burn'], motif: 'archer', artFallbackId: 'f_mage',
+    atk: 2, hp: 4, skills: ['artillery', 'burn'], motif: 'archer_fire',
     desc: '뒷줄 포다리 포격(+1) 시 대상에게 화상 총 2 부여.',
     flavor: '아군 등 뒤를 포다리 삼아 화선 너머로 불벼락을 쏜다.',
   },
@@ -171,7 +171,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'f_wyvern', name: '적염 와이번', el: 'fire', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'dragon',
-    atk: 4, hp: 5, skills: ['flying', 'burn'], motif: 'griffin', artFallbackId: 'f_phoenix',
+    atk: 4, hp: 5, skills: ['flying', 'burn'], motif: 'wyvern_fire',
     onSummon: { kind: 'dmgAdjColsBurn', value: 2 },
     desc: '[출격] 맞은편 칸의 좌·우 옆 열 적 생물에게 2 피해·화상 1.',
     flavor: '정면을 비워 둔 채 대각선 날갯짓으로 전열을 태운다.',
@@ -184,7 +184,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'f_cerberus', name: '업화의 마수 케르베로스', el: 'fire', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'beast',
-    atk: 4, hp: 5, skills: ['swift', 'burn'], motif: 'beast', artFallbackId: 'f_wolf',
+    atk: 4, hp: 5, skills: ['swift', 'burn'], motif: 'cerberus',
     desc: '아군 사망 시 영구 +1 공격력(최대2). 앞줄로 이동 시 연타.',
     flavor: '사슬이 풀려 앞열로 뛰어들면 세 개의 아가리가 동시에 울부짖는다.',
   },
@@ -210,7 +210,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'f_charge_cmd', name: '홍련의 돌격령', el: 'fire', type: 'spell', cost: 2, rarity: 'N',
-    motif: 'blessing', artFallbackId: 'f_fireball',
+    motif: 'blessing',
     spellFx: { kind: 'chargeAdvance', tgt: 'allyCreature', atk: 2, hp: 2, skill: 'pierce' },
     desc: '내 생물 +2/+2·관통. 뒷줄이면 빈 앞줄 전진·돌격 발동.',
     flavor: '깃발이 앞으로 꽂히면 후방의 병사조차 망설임 없이 창을 겨눈다.',
@@ -223,7 +223,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'f_detonate', name: '염라의 기폭인', el: 'fire', type: 'spell', cost: 2, rarity: 'SR',
-    motif: 'nova', artFallbackId: 'f_meteor',
+    motif: 'nova',
     spellFx: { kind: 'detonateBurnDraw', tgt: 'enemyCreature', value: 2 },
     desc: '적 생물 2 피해·화상 2. 염폭 발동 시 1드로우 및 대상 소멸.',
     flavor: '세 겹으로 새긴 불꽃 낙인은 결국 장렬한 염폭으로 완성된다.',
@@ -236,7 +236,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'f_trap_caltrop', name: '홍염 마름쇠 진', el: 'fire', type: 'trap', cost: 1, rarity: 'N',
-    motif: 'trap_flame', artFallbackId: 'f_trap_mine',
+    motif: 'trap_flame',
     trapFx: { trigger: 'onEnemySummon', kind: 'caltropFrontBurn', value: 2 },
     desc: '소환된 적 2 피해·화상 1(앞줄 소환이면 화상 2).',
     flavor: '앞줄을 밟는 자에겐 백열의 가시가 두 배의 고통을 선사한다.',
@@ -256,7 +256,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'f_land_arena', name: '적염의 연병장', el: 'fire', type: 'land', cost: 2, rarity: 'R',
-    motif: 'land_volcano', artFallbackId: 'f_land',
+    motif: 'land_volcano',
     landFx: { element: 'fire', allyAtkBonus: 1, allyHpBonus: 1, moveOrFrontTempAtk: 1 },
     desc: '화염 +1/+1. 자리 이동 또는 앞줄 소환 시 그 아군 이번 턴 +1 공격력(턴2).',
     flavor: '발을 구를수록 달아오르는 투기장 위에선 휴식조차 허락되지 않는다.',
@@ -280,14 +280,14 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'w_pikeman', name: '심해 산호 창병', el: 'water', type: 'creature', cost: 2, rarity: 'N', tier: 1, tribe: 'knight',
-    atk: 2, hp: 3, skills: ['chivalry'], motif: 'lancer', artFallbackId: 'w_knight',
+    atk: 2, hp: 3, skills: ['chivalry'], motif: 'lancer_aqua',
     onSummon: { kind: 'pikePushSide', value: 2 },
     desc: '[출격] 앞줄 소환 시 맞은편 앞줄 적 2 피해 및 옆 빈 칸 밀치기.',
     flavor: '삼지창이 횡으로 훑고 지나가면 굳건하던 진형도 옆으로 밀려난다.',
   },
   {
     id: 'w_acolyte', name: '서리 봉인술사', el: 'water', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'arcane',
-    atk: 1, hp: 3, skills: [], motif: 'mage', artFallbackId: 'w_siren',
+    atk: 1, hp: 3, skills: [], motif: 'mage_frost',
     onSummon: { kind: 'trapFreezeOpp', value: 1, scales: false },
     desc: '[출격] 내 함정이 깔려 있으면 맞은편 적 생물 빙결. 빙결 적 타격 +2.',
     flavor: '얼어붙은 표적일수록 육각 빙룬이 파고들 틈은 더욱 선명해진다.',
@@ -301,13 +301,13 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'w_undine', name: '소용돌이 운디네', el: 'water', type: 'creature', cost: 2, rarity: 'R', tier: 1, tribe: 'spirit',
-    atk: 3, hp: 4, skills: [], motif: 'wisp', artFallbackId: 'w_slime',
+    atk: 3, hp: 4, skills: [], motif: 'wisp_water',
     desc: '내 차례 적 생물 강제 이동 시(턴2) 그 적 1 피해·다음 턴 ATK -1.',
     flavor: '예상치 못한 물살에 떠밀린 적은 뼛속까지 식어가는 한기를 느낀다.',
   },
   {
     id: 'w_wyrm', name: '해류 비룡', el: 'water', type: 'creature', cost: 2, rarity: 'R', tier: 1, tribe: 'dragon',
-    atk: 3, hp: 3, skills: ['flying'], motif: 'griffin', artFallbackId: 'w_siren',
+    atk: 3, hp: 3, skills: ['flying'], motif: 'wyrm_water',
     desc: '적 뒷줄 생물 공격 시 1턴 빙결 및 내 빈 뒷칸으로 자동 선회 후퇴.',
     flavor: '후방을 찌르고 파도 속으로 물러나는 냉혹한 심해의 암살자.',
   },
@@ -319,7 +319,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'w_cannon', name: '빙해 수룡포', el: 'water', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'dragon',
-    atk: 3, hp: 5, skills: ['artillery'], motif: 'glacier', artFallbackId: 'w_glacier',
+    atk: 3, hp: 5, skills: ['artillery'], motif: 'glacier_cannon',
     desc: '뒷줄 포다리 포격(+1, 총 4 피해) 적중 시 적 생물 1턴 빙결.',
     flavor: '단단한 아군 등 뒤에서 포문이 열리면 전장은 순식간에 얼어붙는다.',
   },
@@ -332,7 +332,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'w_kraken', name: '해구 마수 크라켄', el: 'water', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'beast',
-    atk: 4, hp: 6, skills: ['pierce'], motif: 'beast', artFallbackId: 'w_crab',
+    atk: 4, hp: 6, skills: ['pierce'], motif: 'kraken',
     onSummon: { kind: 'krakenPullFront', value: 2 },
     desc: '[출격] 맞은편(없으면 최강) 적 뒷줄 생물을 앞칸 견인·2 피해·속박.',
     flavor: '후방에 숨어도 소용없다. 심연의 촉수는 기어이 너를 전열로 끌어낸다.',
@@ -359,7 +359,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'w_riptide', name: '역류의 파도', el: 'water', type: 'spell', cost: 1, rarity: 'N',
-    motif: 'icebolt', artFallbackId: 'w_icebolt',
+    motif: 'icebolt',
     spellFx: { kind: 'riptidePushHeal', tgt: 'enemyCreature', value: 2 },
     desc: '적 생물 2 피해·인접 빈 칸 밀치기 + 자리 이동 재충전(이동 시 후열 +2HP).',
     flavor: '밀려난 적의 빈틈을 타고 우리 편 진형이 한 걸음 더 유기적으로 움직인다.',
@@ -372,7 +372,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'w_shatter', name: '절대영도 쇄빙', el: 'water', type: 'spell', cost: 4, rarity: 'SR',
-    motif: 'nova', artFallbackId: 'w_blizzard',
+    motif: 'nova',
     spellFx: { kind: 'absoluteShatter', tgt: 'enemyCreature', value: 3 },
     desc: '적 생물 3 피해·빙결. 이미 빙결이면 2배 피해(일반 즉사)·십자 인접 적 2 피해.',
     flavor: '얼어붙은 심장은 충격 한 번에 유리처럼 산산이 부서진다.',
@@ -385,7 +385,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'w_trap_undertow', name: '심해의 소용돌이', el: 'water', type: 'trap', cost: 2, rarity: 'N',
-    motif: 'trap_ice', artFallbackId: 'w_trap_ice',
+    motif: 'trap_ice',
     trapFx: { trigger: 'onEnemySummon', kind: 'undertowFlipRow', value: 2 },
     desc: '소환된 적 생물 2 피해 + 반대 줄(앞↔뒤) 빈 칸으로 강제 표류.',
     flavor: '앞열에 서려던 자는 해류에 휩쓸려 낯선 뒷줄로 표류하고 만다.',
@@ -405,7 +405,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'w_land_trench', name: '심해의 해구', el: 'water', type: 'land', cost: 2, rarity: 'R',
-    motif: 'land_glacier', artFallbackId: 'w_land',
+    motif: 'land_glacier',
     landFx: { element: 'water', allyAtkBonus: 1, allyHpBonus: 2, moveSwapEnemyCol: true, forcedMoveDmg: 1 },
     desc: '냉기 +1/+2. 첫 자리 이동 도착 열 적 생물 앞뒤 교환. 강제 이동 1 피해(턴2).',
     flavor: '아군이 진형을 바꾸는 몸짓조차 해구 너머 적진엔 거대한 해일이 된다.',
@@ -430,13 +430,13 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'g_wolf', name: '가시수풀 늑대', el: 'forest', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'beast',
-    atk: 2, hp: 3, skills: [], motif: 'wolf', artFallbackId: 'g_beast',
+    atk: 2, hp: 3, skills: [], motif: 'wolf_forest',
     desc: '중독·속박된 적 공격 시 +1 피해. 공격 처치 시 +1/+1 성장(최대2).',
     flavor: '독에 절어 비틀거리는 사냥감의 냄새를 숲늑대는 놓치지 않는다.',
   },
   {
     id: 'g_drake', name: '바위비늘 드레이크', el: 'forest', type: 'creature', cost: 2, rarity: 'N', tier: 1, tribe: 'dragon',
-    atk: 3, hp: 4, skills: ['pierce'], motif: 'golem', artFallbackId: 'g_golem',
+    atk: 3, hp: 4, skills: ['pierce'], motif: 'drake_forest',
     onSummon: { kind: 'drakePreyRush', value: 1, scales: false },
     desc: '[출격] 맞은편 앞칸 적이 속박·중독 상태면 즉시 속공 및 이번 턴 +1 공격력.',
     flavor: '뿌리에 발이 묶인 먹잇감을 향해 바위비늘 지룡이 거침없이 돌진한다.',
@@ -449,13 +449,13 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'g_mantis', name: '비취낫 사마귀', el: 'forest', type: 'creature', cost: 2, rarity: 'R', tier: 1, tribe: 'beast',
-    atk: 3, hp: 3, skills: ['poison', 'flank'], motif: 'assassin', artFallbackId: 'g_archer',
+    atk: 3, hp: 3, skills: ['poison', 'flank'], motif: 'mantis_forest',
     desc: '앞줄에서 옆 열 뒷줄 생물 기습(+1). 중독 적 공격 시 선제(처치 시 무반격).',
     flavor: '대각선 잎새 너머에서 번뜩이는 비취 낫은 반격할 틈조차 주지 않는다.',
   },
   {
     id: 'g_warden', name: '세계수 파수기사', el: 'forest', type: 'creature', cost: 2, rarity: 'R', tier: 1, tribe: 'knight',
-    atk: 2, hp: 4, skills: ['chivalry', 'growth'], motif: 'paladin', artFallbackId: 'g_golem',
+    atk: 2, hp: 4, skills: ['chivalry', 'growth'], motif: 'paladin_forest',
     desc: '내 차례 시작 시 좌·우 옆 칸 내 생물의 체력 1 회복.',
     flavor: '고목 방패를 맞댄 양옆 전우에겐 숲의 수액이 조용히 스며든다.',
   },
@@ -468,7 +468,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'g_panther', name: '독안개 흑표범', el: 'forest', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'beast',
-    atk: 4, hp: 5, skills: ['swift', 'poison'], motif: 'wolf', artFallbackId: 'g_beast',
+    atk: 4, hp: 5, skills: ['swift', 'poison'], motif: 'panther_forest',
     desc: '소환 첫 차례 적 앞줄 보호 무시 뒷줄 생물 타격 가능. 중독 적 처치 시 +1/+1·2회복.',
     flavor: '형광 포자가 피어오른 밤, 앞줄 수비벽은 검은 송곳니를 막지 못한다.',
   },
@@ -481,7 +481,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'g_lindwurm', name: '고대 지룡 린드부름', el: 'forest', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'dragon',
-    atk: 5, hp: 6, skills: ['pierce', 'growth'], motif: 'golem', artFallbackId: 'g_golem',
+    atk: 5, hp: 6, skills: ['pierce', 'growth'], motif: 'lindwurm',
     onSummon: { kind: 'lindwurmRootGrow', value: 1, scales: false },
     desc: '[출격] 맞은편과 좌우 적 앞줄 생물 속박 + 다른 내 성장 생물 즉시 +1/+1.',
     flavor: '지룡이 땅을 울리면 적의 발목엔 덩굴이 감기고 숲의 새싹은 한 뼘 자란다.',
@@ -508,7 +508,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'g_briar_seed', name: '가시포자 파종', el: 'forest', type: 'spell', cost: 1, rarity: 'N',
-    motif: 'vines', artFallbackId: 'g_quake',
+    motif: 'vines',
     spellFx: { kind: 'briarSeedMine', tgt: 'enemySlot', value: 2 },
     desc: '적 칸 선택: 생물 2 피해·맹독 / 빈 칸 2턴 지뢰(진입·소환 시 3 피해·맹독·속박).',
     flavor: '비어 있던 땅마저 적이 발을 들이는 순간 독가시 덩굴의 아가리가 된다.',
@@ -521,7 +521,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'g_nature_wrath', name: '만개하는 포자 폭풍', el: 'forest', type: 'spell', cost: 3, rarity: 'SR',
-    motif: 'bloom', artFallbackId: 'g_bloom',
+    motif: 'bloom',
     spellFx: { kind: 'natureWrath', tgt: 'none', value: 2 },
     desc: '모든 적 생물 2 피해(속박 +1, 중독 +1). 처치 발생 시 내 야수·정령 +1/+1.',
     flavor: '숲의 심판을 버텨낸 덩굴과 독의 희생자는 다음 세대의 자양분이 된다.',
@@ -540,14 +540,14 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'g_trap_spore', name: '기생 포자 만개', el: 'forest', type: 'trap', cost: 2, rarity: 'SR',
-    motif: 'trap_thorn', artFallbackId: 'g_trap_thorn',
+    motif: 'trap_thorn',
     trapFx: { trigger: 'onAllyDeath', kind: 'sporeBloomSpawn' },
     desc: '맞은편 열·인접 적 독·속박 + 쓰러진 칸에 2/2 속공·독 가시덩굴수(성장 계승) 소환.',
     flavor: '쓰러진 전우의 갑옷 틈에서 독을 품은 가시 야수가 새로 피어난다.',
   },
   {
     id: 'g_land_mire', name: '약육강식의 포자림', el: 'forest', type: 'land', cost: 2, rarity: 'N',
-    motif: 'land_worldtree', artFallbackId: 'g_land',
+    motif: 'land_worldtree',
     landFx: { element: 'forest', alsoTribe: 'beast', allyAtkBonus: 1, allyHpBonus: 1, poisonHitBonus: 1, poisonDeathDrain: 1 },
     desc: '대지·야수 +1/+1. 중독 적 공격 +1딜, 중독 적 사망 시 적 주인공 1 피해·나 1 회복.',
     flavor: '독이 퍼져 쓰러지는 생명 하나마다 포자림의 주인은 더욱 기름지게 숨 쉰다.',
@@ -571,7 +571,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'l_squire', name: '백은 방패 시종', el: 'light', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'knight',
-    atk: 1, hp: 3, skills: ['chivalry'], motif: 'paladin', artFallbackId: 'l_paladin',
+    atk: 1, hp: 3, skills: ['chivalry'], motif: 'squire_light',
     desc: '앞줄 중앙(1번 칸)에 서 있는 동안 공격력 +1.',
     flavor: '정중앙 선봉에 선 소년의 작은 방패가 성당의 초석이 된다.',
   },
@@ -584,14 +584,14 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'l_cherub', name: '성광의 집행동자', el: 'light', type: 'creature', cost: 2, rarity: 'N', tier: 1, tribe: 'spirit',
-    atk: 2, hp: 3, skills: ['shield'], motif: 'wisp', artFallbackId: 'l_wisp',
+    atk: 2, hp: 3, skills: ['shield'], motif: 'wisp_cherub',
     onSummon: { kind: 'cherubDischargeRay', value: 3 },
     desc: '[출격] 다른 아군 보호막 1개 방출→맞은편 열 최전방 적 3 피해.',
     flavor: '수호의 장막은 곧 심판의 탄환. 아군의 빛을 쏘아 죄를 묻는다.',
   },
   {
     id: 'l_guard', name: '성좌궁 근위창병', el: 'light', type: 'creature', cost: 2, rarity: 'R', tier: 1, tribe: 'knight',
-    atk: 2, hp: 3, skills: ['shield'], motif: 'lancer', artFallbackId: 'l_paladin',
+    atk: 2, hp: 3, skills: ['shield'], motif: 'lancer_light',
     desc: '내 주인공 십자 인접 칸에 서면 공격력 +1·주인공 전투 피해 -1.',
     flavor: '주군 곁 반 걸음을 지키는 백은의 할버드는 왕명보다 무겁다.',
   },
@@ -604,7 +604,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'l_cannon', name: '백은 성좌포수', el: 'light', type: 'creature', cost: 3, rarity: 'R', tier: 1, tribe: 'knight',
-    atk: 3, hp: 4, skills: ['artillery'], motif: 'archer', artFallbackId: 'l_paladin',
+    atk: 3, hp: 4, skills: ['artillery'], motif: 'archer_light',
     desc: '뒷줄에서 앞칸 포다리 너머로 반격 없이 포격(+1, 총 4 피해).',
     flavor: '전열의 기사가 길을 열면 뒷줄 성좌포의 빛줄기가 내리꽂힌다.',
   },
@@ -617,7 +617,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'l_pegasus', name: '천마 성창기병', el: 'light', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'beast',
-    atk: 3, hp: 4, skills: ['flying', 'pierce', 'flank'], motif: 'griffin', artFallbackId: 'l_griffin',
+    atk: 3, hp: 4, skills: ['flying', 'pierce', 'flank'], motif: 'pegasus_light',
     onSummon: { kind: 'pegasusWingSwift', value: 1, scales: false },
     desc: '[출격] 앞줄 양 끝(0·2번 칸)에 부르면 즉시 속공. 옆 열 기습(+1).',
     flavor: '양 날개 끝에서 솟구친 순백의 기사는 대각선 후방까지 꿰뚫는다.',
@@ -631,7 +631,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'l_archon', name: '심판의 성좌 집정관', el: 'light', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'spirit',
-    atk: 3, hp: 6, skills: ['shield', 'artillery'], motif: 'mage', artFallbackId: 'l_cleric',
+    atk: 3, hp: 6, skills: ['shield', 'artillery'], motif: 'mage_light',
     desc: '내 보호막 파쇄·방출 시(턴3) 적 생물 2 피해(생물 없으면 주인공 1).',
     flavor: '빛의 장막에 흠집을 낸 대가는 언제나 성좌의 칼날로 돌아간다.',
   },
@@ -651,7 +651,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'l_formation', name: '백은의 십자진', el: 'light', type: 'spell', cost: 1, rarity: 'N',
-    motif: 'blessing', artFallbackId: 'l_bless',
+    motif: 'blessing',
     spellFx: { kind: 'formationCleanse', tgt: 'allyCreature', atk: 1, hp: 1 },
     desc: '자리 이동 재충전 + 내 생물 상태 정화·보호막(인접 아군 있으면 +1/+1).',
     flavor: '진형을 가다듬고 빛의 방패를 맞댈 때 기사단의 진가가 드러난다.',
@@ -670,14 +670,14 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'l_judgement', name: '천벌의 성광포', el: 'light', type: 'spell', cost: 4, rarity: 'SR',
-    motif: 'holyray', artFallbackId: 'l_ray',
+    motif: 'holyray',
     spellFx: { kind: 'judgementShieldLaser', tgt: 'enemyCol', value: 3 },
     desc: '선택한 적 세로줄 앞·뒤 3 피해 + 내 보호막 최대 2개 방출(개당 +2, 주인공 최대5).',
     flavor: '모든 성광 방패를 한 점으로 모으면 하늘을 가르는 심판의 기둥이 선다.',
   },
   {
     id: 'l_trap_sanctuary', name: '성역의 결계진', el: 'light', type: 'trap', cost: 1, rarity: 'N',
-    motif: 'trap_mirror', artFallbackId: 'l_trap_mirror',
+    motif: 'trap_mirror',
     trapFx: { trigger: 'onEnemySummon', kind: 'sanctuaryColShield', value: 2 },
     desc: '맞은편 열 내 생물 보호막(주인공 결계 2) + 앞줄 소환 적이면 성광 2 피해.',
     flavor: '침입자의 기척이 느껴진 열에 어김없이 은빛 결계의 종소리가 울린다.',
@@ -696,7 +696,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'l_land_citadel', name: '백은 성벽 연병장', el: 'light', type: 'land', cost: 2, rarity: 'N',
-    motif: 'land_sanctuary', artFallbackId: 'l_land',
+    motif: 'land_sanctuary',
     landFx: { element: 'light', allyHpBonus: 2, phalanxColEndDmg: 1 },
     desc: '성광 HP +2. 내 턴 끝 앞·뒷줄 직렬 방진 열마다 최전방 적 1 피해(최대2).',
     flavor: '앞뒤로 맞물린 방진 세로줄마다 백은 성벽의 발리스타가 불을 뿜는다.',
@@ -714,7 +714,7 @@ export const CARD_LIST: CardDef[] = [
   // =====================================================================
   {
     id: 'd_bone_pawn', name: '묘지 해골졸병', el: 'dark', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'undead',
-    atk: 1, hp: 2, skills: ['deathrattle'], motif: 'token', artFallbackId: 'd_skeleton',
+    atk: 1, hp: 2, skills: ['deathrattle'], motif: 'skeleton_pawn',
     onDeath: { kind: 'spawnBoneSoul', value: 1 },
     desc: '[유언] 내 빈 앞줄(없으면 뒷줄)에 1/1 백골혼(소멸) 생성.',
     flavor: '부서진 뼈마저 다음 강림을 기다리는 영혼의 그릇이 된다.',
@@ -727,19 +727,19 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'd_grave_hound', name: '송장 사냥개', el: 'dark', type: 'creature', cost: 2, rarity: 'R', tier: 1, tribe: 'undead',
-    atk: 2, hp: 3, skills: ['swift'], motif: 'wolf', artFallbackId: 'd_skeleton',
+    atk: 2, hp: 3, skills: ['swift'], motif: 'wolf_undead',
     desc: '내 무덤 언데드 2장당 +1 공격력(최대2). 정면 앞칸 비었으면 뒷줄 +1딜.',
     flavor: '무덤이 깊어질수록 푸른 혼불을 문 사냥개의 울음은 거칠어진다.',
   },
   {
     id: 'd_lantern_wraith', name: '묘지기 초롱망령', el: 'dark', type: 'creature', cost: 3, rarity: 'R', tier: 1, tribe: 'undead',
-    atk: 2, hp: 4, skills: ['ranged'], motif: 'wisp', artFallbackId: 'd_reaper',
+    atk: 2, hp: 4, skills: ['ranged'], motif: 'wisp_undead',
     desc: '뒷줄에서 바로 앞칸 아군 사망·제물 시(턴1) 적 주인공 1 피해·나 1 회복.',
     flavor: '앞줄의 불빛이 꺼질 때마다 망령의 초롱이 적의 생명을 데려간다.',
   },
   {
     id: 'd_bone_knight', name: '백골 처형기사', el: 'dark', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'undead',
-    atk: 4, hp: 4, skills: ['pierce'], motif: 'knight', artFallbackId: 'd_skeleton',
+    atk: 4, hp: 4, skills: ['pierce'], motif: 'knight_undead',
     onSummon: { kind: 'boneKnightSacMode', value: 1, scales: false },
     desc: '앞줄 제물 시 도발·보호막 획득. 뒷줄 제물 시 빈 앞줄 도약·속공·이번 턴 +1.',
     flavor: '앞선 병사를 바치면 방패가 되고, 뒤엣것을 바치면 단숨에 도약한다.',
@@ -753,14 +753,14 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'd_stag', name: '촛불 사슴왕', el: 'dark', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'undead',
-    atk: 5, hp: 8, skills: ['ranged', 'rally'], motif: 'stag', artFallbackId: 'd_reaper',
+    atk: 5, hp: 8, skills: ['ranged', 'rally'], motif: 'stag',
     onSummon: { kind: 'stagReviveHalf', value: 1, scales: false },
     desc: '[출격/매턴] 무덤 최강 Lv.1~2 반쪽 소멸소생(도발, 필드 최대1). 뒷줄 출격 보호막.',
     flavor: '백골 뿔 위 타오르는 촛불마다 쓰러진 망자들의 영혼이 다시 눈을 뜬다.',
   },
   {
     id: 'd_soul_offering', name: '망자의 진혼곡', el: 'dark', type: 'spell', cost: 2, rarity: 'N',
-    motif: 'scroll', artFallbackId: 'd_land',
+    motif: 'scroll',
     spellFx: { kind: 'sacDrawRequiem', tgt: 'allyCreature', value: 2 },
     desc: '내 생물 1체 파괴(유언 발동) 후 2드로우. 앞줄이었으면 맞은편 적 생물 2 피해.',
     flavor: '기꺼이 바쳐진 시신 한 구는 두 장의 기억과 한 줄기 혼불이 된다.',
@@ -774,7 +774,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'd_trap_grave', name: '묘혈의 손아귀', el: 'dark', type: 'trap', cost: 2, rarity: 'N',
-    motif: 'trap_revive', artFallbackId: 'd_land',
+    motif: 'trap_revive',
     trapFx: { trigger: 'onAllyDeath', kind: 'graveHandRoot', value: 2 },
     desc: '쓰러진 내 칸에 2/2 소멸해골 즉시 소생 + 공격한 적 2 피해 및 1턴 속박.',
     flavor: '쓰러진 자리의 흙이 패이며 백골의 손이 침략자의 발목을 쥔다.',
@@ -799,7 +799,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'd_pact_imp', name: '혈계약 그림자마', el: 'dark', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'arcane',
-    atk: 2, hp: 3, skills: [], motif: 'imp', artFallbackId: 'd_bat',
+    atk: 2, hp: 3, skills: [], motif: 'imp_dark',
     onSummon: { kind: 'pactImpStealSwap', value: 1, scales: false },
     desc: '[출격] HP 1 지불: 맞은편 적 ATK 1 이번 턴 강탈·반대 행 아군과 자동 교대.',
     flavor: '손바닥을 벤 핏방울 하나로 적의 날카로운 이빨을 잠시 내 것으로 삼는다.',
@@ -819,7 +819,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'd_soul_usurer', name: '심연의 영혼징수관', el: 'dark', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'arcane',
-    atk: 4, hp: 5, skills: ['lifesteal', 'shield'], motif: 'vampire', artFallbackId: 'd_vampire',
+    atk: 4, hp: 5, skills: ['lifesteal', 'shield'], motif: 'vampire_usurer',
     onSummon: { kind: 'usurerStealMana', value: 1, scales: false },
     desc: '[출격] HP 2 지불: 적 다음 턴 소울 -1 강탈(전역 턴1). 적 마법마다 HP 1 흡수.',
     flavor: '영혼 저울이 기울면 상대의 다음 차례마저 내 손아귀로 굴러든다.',
@@ -839,7 +839,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'd_abyss_contract', name: '피의 찬탈', el: 'dark', type: 'spell', cost: 3, rarity: 'SR',
-    motif: 'shadowbolt', artFallbackId: 'd_drain',
+    motif: 'shadowbolt',
     spellFx: { kind: 'abyssContract', tgt: 'enemyCreature' },
     desc: 'HP 2 지불: 적 생물 ATK 절반(올림) 강탈→최약 아군 이전 + 그 열 적 앞뒤 교환.',
     flavor: '붉은 인장이 찍히는 순간, 힘의 절반도 전열의 순서도 뒤집힌다.',
@@ -858,7 +858,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'd_land_pact', name: '핏빛 계약단', el: 'dark', type: 'land', cost: 2, rarity: 'R',
-    motif: 'land_graveyard', artFallbackId: 'd_land',
+    motif: 'land_graveyard',
     landFx: { element: 'dark', allyAtkBonus: 1, allyHpBonus: 1, selfHarmDrain: 1, slot1Lifesteal: true },
     desc: '어둠 +1/+1. 내 차례 자해 시(턴1) 적 주인공 HP 1 흡수. 앞줄 중앙(1번 칸) 흡혈.',
     flavor: '스스로 피를 흘릴 용기가 있는 자에게만 심연의 성배는 흡혈을 허락한다.',
@@ -876,14 +876,14 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'n_scout', name: '잿빛 사냥매', el: 'neutral', type: 'creature', cost: 2, rarity: 'N', tier: 1, tribe: 'beast',
-    atk: 3, hp: 3, skills: ['root'], motif: 'griffin', artFallbackId: 'l_griffin',
+    atk: 3, hp: 3, skills: ['root'], motif: 'griffin_neutral',
     onSummon: { kind: 'scoutDisarmDraw', value: 1, scales: false },
     desc: '[출격] 상대 함정 1개 제거(없으면 상대 랜드 철거). 제거 시 1드로우.',
     flavor: '매의 눈 앞에서는 덤불 밑 매복도 거짓된 성소도 오래 숨지 못한다.',
   },
   {
     id: 'n_shifter', name: '성벽 가고일룡', el: 'neutral', type: 'creature', cost: 2, rarity: 'N', tier: 1, tribe: 'dragon',
-    atk: 3, hp: 4, skills: ['charge'], motif: 'golem', artFallbackId: 'g_golem',
+    atk: 3, hp: 4, skills: ['charge'], motif: 'golem_neutral',
     onSummon: { kind: 'castleColShield', value: 1, scales: false },
     desc: '[출격] 같은 열 반대 행 내 편과 자동 교대·보호막(없으면 이동 충전).',
     flavor: '주군과 전우의 등 뒤로 미끄러지듯 교대해 거대한 석룡 방패를 세운다.',
@@ -897,14 +897,14 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'n_raider', name: '흑랑 유격기병', el: 'neutral', type: 'creature', cost: 2, rarity: 'SR', tier: 2, tribe: 'beast',
-    atk: 4, hp: 5, skills: ['swift', 'flank'], motif: 'lancer', artFallbackId: 'n_merc',
+    atk: 4, hp: 5, skills: ['swift', 'flank'], motif: 'lancer_neutral',
     onSummon: { kind: 'tacticalRefresh', value: 0, scales: false },
     desc: '[출격] 자리 이동 1회 재충전. 옆 세로줄 뒷줄 생물 기습(+1).',
     flavor: '돈값만 치르면 검은 늑대를 몰아 어느 세로줄 뒷덜미든 찌른다.',
   },
   {
     id: 'n_cannon', name: '마공학 공성포병', el: 'neutral', type: 'creature', cost: 3, rarity: 'SR', tier: 2, tribe: 'arcane',
-    atk: 4, hp: 5, skills: ['artillery'], motif: 'archer', artFallbackId: 'n_captain',
+    atk: 4, hp: 5, skills: ['artillery'], motif: 'archer_neutral',
     onSummon: { kind: 'cannonColBurn', value: 1, scales: false },
     desc: '[출격] 이 열 적 생물 화상 1. 포격(+1) 적중 시 상태이상 1개 폭발 +2딜.',
     flavor: '포신의 화약과 마력이 맞물리면 아군 등 너머 적진마저 일거에 폭발한다.',
@@ -929,7 +929,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'n_trap_ambush', name: '강철 마름쇠 진', el: 'neutral', type: 'trap', cost: 2, rarity: 'R',
-    motif: 'trap_thorn', artFallbackId: 'g_trap_thorn',
+    motif: 'trap_thorn',
     trapFx: { trigger: 'onEnemyAttack', kind: 'ambushPinSwap', value: 3 },
     desc: '공격한 적 3 피해·1턴 속박 + 그 세로줄 적 생물 앞뒤 자리 강제 교환.',
     flavor: '날카로운 철조가 발을 묶는 동안 대열을 잃은 적진은 앞뒤가 뒤엉킨다.',
@@ -946,13 +946,13 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'tok_bone_soul', name: '백골혼', el: 'dark', type: 'creature', cost: 0, rarity: 'N', tier: 1, tribe: 'undead',
-    atk: 1, hp: 1, skills: [], motif: 'token', artFallbackId: 'tok_soul', tokenOnly: true,
+    atk: 1, hp: 1, skills: [], motif: 'token', tokenOnly: true,
     desc: '[소멸] 부서진 뼈에서 잠시 피어난 언데드 영혼.',
     flavor: '한 줌 뼛가루조차 제물로 쓰이기 전까진 사라지지 않는다.',
   },
   {
     id: 'tok_vine_beast', name: '가시덩굴수', el: 'forest', type: 'creature', cost: 0, rarity: 'N', tier: 1, tribe: 'beast',
-    atk: 2, hp: 2, skills: ['swift', 'poison'], motif: 'sprout', artFallbackId: 'g_sprout', tokenOnly: true,
+    atk: 2, hp: 2, skills: ['swift', 'poison'], motif: 'wolf_forest', tokenOnly: true,
     desc: '[소멸] 포자에서 피어난 가시 야수.',
     flavor: '쓰러진 자리에서 돋아난 덩굴이 즉시 먹잇감을 문다.',
   },

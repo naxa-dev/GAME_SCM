@@ -8,8 +8,11 @@ export type ProjectileStyle =
   | 'iceSpear'
   | 'arrow'
   | 'holyBeam'
+  | 'holySpear'
   | 'shadowBolt'
   | 'drainOrb'
+  | 'poisonSpore'
+  | 'artilleryShell'
   | 'meteorRain'
   | 'quakeCol'
   | 'magicOrb';
@@ -24,6 +27,7 @@ interface Particle {
   life: number;
   maxLife: number;
   gravity?: number;
+  outline?: string;
 }
 
 interface Projectile {
@@ -34,6 +38,7 @@ interface Projectile {
   t: number;
   dur: number;
   style: ProjectileStyle;
+  el?: ElementType;
   color: string;
   hi: string;
   dark: string;
@@ -92,23 +97,44 @@ const EL_COLORS: Record<ElementType, { main: string; hi: string; dark: string }>
 };
 
 export function weaponStyleForMotif(motif: ArtMotif): WeaponStyle {
-  if (['wolf', 'beast', 'dragon', 'demon', 'imp', 'leviathan', 'bat', 'vampire'].includes(motif)) return 'claw';
-  if (['seraph', 'griffin', 'lancer', 'valkyrie'].includes(motif)) return 'lance';
-  if (['reaper', 'master_nox'].includes(motif)) return 'scythe';
-  if (['treant', 'golem', 'glacier', 'slime', 'sprout', 'mushroom'].includes(motif)) return 'slam';
+  if (
+    [
+      'wolf', 'wolf_forest', 'panther_forest', 'wolf_undead',
+      'beast', 'cerberus', 'kraken', 'drake_forest', 'fenrir',
+      'dragon', 'demon', 'imp', 'whelp_fire', 'imp_dark',
+      'leviathan', 'bat', 'vampire', 'vampire_usurer',
+      'wyvern_fire', 'wyrm_water', 'griffin_neutral',
+    ].includes(motif)
+  ) return 'claw';
+  if (
+    [
+      'seraph', 'griffin', 'pegasus_light',
+      'lancer', 'lancer_fire', 'lancer_aqua', 'lancer_light', 'lancer_neutral',
+      'valkyrie', 'skadi',
+    ].includes(motif)
+  ) return 'lance';
+  if (['reaper', 'mantis_forest', 'master_nox'].includes(motif)) return 'scythe';
+  if (
+    [
+      'treant', 'golem', 'lindwurm', 'golem_neutral',
+      'glacier', 'glacier_cannon', 'slime', 'sprout', 'mushroom',
+    ].includes(motif)
+  ) return 'slam';
   return 'sword';
 }
 
 export function projectileStyleForSpell(id: string, el: ElementType): ProjectileStyle {
   const cardId = baseId(id);
-  if (cardId === 'f_fireball') return 'fireball';
-  if (cardId === 'f_meteor' || cardId === 'n_nova') return 'meteorRain';
-  if (cardId === 'w_icebolt') return 'iceSpear';
+  if (cardId === 'f_fireball' || cardId === 'f_detonate') return 'fireball';
+  if (cardId === 'f_meteor' || cardId === 'n_nova' || cardId === 'w_blizzard' || cardId === 'g_nature_wrath') return 'meteorRain';
+  if (cardId === 'w_icebolt' || cardId === 'w_riptide' || cardId === 'w_shatter') return 'iceSpear';
+  if (cardId === 'g_briar_seed') return 'poisonSpore';
   if (cardId === 'g_quake') return 'quakeCol';
-  if (cardId === 'l_ray') return 'holyBeam';
-  if (cardId === 'd_drain' || cardId === 'd_destroy') return 'shadowBolt';
+  if (cardId === 'l_ray' || cardId === 'l_judgement') return 'holyBeam';
+  if (cardId === 'd_drain' || cardId === 'd_destroy' || cardId === 'd_abyss_contract') return 'shadowBolt';
   if (el === 'fire') return 'fireball';
   if (el === 'water') return 'iceSpear';
+  if (el === 'forest') return 'poisonSpore';
   if (el === 'light') return 'holyBeam';
   if (el === 'dark') return 'shadowBolt';
   return 'magicOrb';
@@ -253,9 +279,13 @@ export class PixelVfxLayer {
     this.rings.push({ x, y: y - 2, t: 0, dur: heavy ? 0.36 : 0.26, maxR: heavy ? 32 : 22, color: pal.main });
 
     const count = heavy ? 22 : 14;
+    const baseDir = flipDir < 0 ? Math.PI : 0;
     for (let i = 0; i < count; i++) {
-      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
-      const spd = (heavy ? 58 : 42) + Math.random() * 68;
+      // Bias 60% of hit-sparks directionally along the strike vector, 40% radial burst
+      const ang = i % 5 < 3
+        ? baseDir + (Math.random() - 0.5) * 1.45 - 0.18 * flipDir
+        : (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+      const spd = (heavy ? 62 : 44) + Math.random() * 72;
       this.particles.push({
         x,
         y: y - 4,
@@ -263,15 +293,184 @@ export class PixelVfxLayer {
         vy: Math.sin(ang) * spd - 16,
         size: Math.random() < 0.5 ? 3 : 2,
         color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? pal.hi : pal.main,
+        outline: i % 4 === 0 ? '#080911' : undefined,
         life: 0,
         maxLife: 0.26 + Math.random() * 0.24,
-        gravity: 120,
+        gravity: 125,
       });
     }
   }
 
   public spawnSlashImpact(pctX: number, pctY: number, el: ElementType, heavy = false) {
     this.spawnWeaponSwing(pctX, pctY, 'sword', el, heavy, 1);
+  }
+
+  /** Bursts glacial crystal shards + drawn ice_crystal_burst sprite on freeze or frozen shatter. */
+  public spawnIceShatter(pctX: number, pctY: number, heavy = false) {
+    const { x, y } = this.toVirtual(pctX, pctY - 4);
+    const count = heavy ? 18 : 13;
+    const cols = ['#ffffff', '#dcf8ff', '#a8ecff', '#3d8fd1'];
+    this.rings.push({ x, y: y + 2, t: 0, dur: heavy ? 0.40 : 0.30, maxR: heavy ? 32 : 22, color: '#a8ecff' });
+    if (heavy) {
+      this.rings.push({ x, y: y + 2, t: 0.04, dur: 0.36, maxR: 20, color: '#ffffff' });
+    }
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      const spd = (heavy ? 54 : 36) + Math.random() * (heavy ? 64 : 44);
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 8,
+        y: y + (Math.random() - 0.5) * 8,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - (heavy ? 28 : 18),
+        size: i % 3 === 0 ? 3 : 2,
+        color: cols[i % cols.length],
+        outline: '#080912',
+        life: 0,
+        maxLife: (heavy ? 0.36 : 0.28) + Math.random() * 0.18,
+        gravity: 135,
+      });
+    }
+    const at = { x: pctX, y: pctY };
+    if (heavy) {
+      [[0, 0, 1.18], [-13, -14, 0.82], [13, 14, 0.82]].forEach(([ox, turn, z], idx) =>
+        playFx(this.host, 'ice_crystal_burst', {
+          from: at,
+          turn,
+          dur: 460,
+          delay: idx * 35,
+          keys: [
+            { x: ox, y: 6, sx: z * 0.75, sy: z * 0.4, up: 0.4 },
+            { x: ox, y: 6, sx: z * 1.12, sy: z * 1.22, up: 1, at: 0.24 },
+            { x: ox, y: 2, sx: z * 1.22, sy: z * 0.9, up: 1, alpha: 0.85, at: 0.65 },
+            { x: ox, y: -4, sx: z * 1.3, sy: z * 0.6, up: 1, alpha: 0 },
+          ],
+        })
+      );
+    } else {
+      playFx(this.host, 'ice_crystal_burst', {
+        from: at,
+        dur: 450,
+        keys: [
+          { y: 6, sx: 0.75, sy: 0.35, up: 0 },
+          { y: 6, sx: 1.04, sy: 1.15, up: 1, at: 0.25 },
+          { y: 6, sx: 0.98, sy: 1.0, up: 1, at: 0.72 },
+          { y: 6, sx: 0.9, sy: 0.85, up: 1, alpha: 0 },
+        ],
+      });
+    }
+  }
+
+  /** Erupts thorny briar vines, emerald spores & root_snare_burst sprite when root hits. */
+  public spawnRootSnare(pctX: number, pctY: number) {
+    const { x, y } = this.toVirtual(pctX, pctY);
+    const cols = ['#6ad45e', '#b4f78d', '#2e6e34', '#d95436', '#d8ffb8'];
+    this.rings.push({ x, y: y + 4, t: 0, dur: 0.44, maxR: 23, color: '#6ad45e', isCast: true });
+    for (let i = 0; i < 15; i++) {
+      const ang = -Math.PI * (0.12 + 0.76 * (i / 14)) + (Math.random() - 0.5) * 0.25;
+      const spd = 28 + Math.random() * 46;
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 18,
+        y: y + 4,
+        vx: Math.cos(ang) * spd * 0.85,
+        vy: Math.sin(ang) * spd - 10,
+        size: i % 3 === 0 ? 3 : 2,
+        color: cols[i % cols.length],
+        outline: i % 2 === 0 ? '#080911' : undefined,
+        life: 0,
+        maxLife: 0.34 + Math.random() * 0.22,
+        gravity: 95,
+      });
+    }
+    playFx(this.host, 'root_snare_burst', {
+      from: { x: pctX, y: pctY },
+      dur: 520,
+      keys: [
+        { y: 6, up: 0, sx: 0.82, sy: 0.45 },
+        { y: 6, up: 1, sx: 1.08, sy: 1.16, at: 0.22 },
+        { y: 6, up: 1, sx: 1.0, sy: 1.0, at: 0.74 },
+        { y: 6, up: 0.3, sx: 0.92, sy: 0.82, alpha: 0 },
+      ],
+    });
+  }
+
+  /** Bursts champagne-gold & starlight-cyan hexagonal aegis shards when a shield blocks an attack. */
+  public spawnShieldShatter(pctX: number, pctY: number) {
+    const { x, y } = this.toVirtual(pctX, pctY - 6);
+    const cols = ['#ffffff', '#9ef8ff', '#fff0b8', '#e8be62'];
+    this.rings.push({ x, y, t: 0, dur: 0.36, maxR: 30, color: '#9ef8ff' });
+    this.rings.push({ x, y, t: 0.04, dur: 0.34, maxR: 21, color: '#e8be62' });
+    for (let i = 0; i < 18; i++) {
+      const ang = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.24;
+      const spd = 42 + Math.random() * 58;
+      this.particles.push({
+        x: x + Math.cos(ang) * 6,
+        y: y + Math.sin(ang) * 6,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 16,
+        size: i % 2 === 0 ? 3 : 2,
+        color: cols[i % cols.length],
+        outline: '#2b1d08',
+        life: 0,
+        maxLife: 0.30 + Math.random() * 0.20,
+        gravity: 115,
+      });
+    }
+  }
+
+  /** Crisp directional cannon muzzle flash + gunpowder smoke puffs for artillery attacks. */
+  public spawnMuzzleBlast(pctX: number, pctY: number, dir: number, el: ElementType) {
+    const { x, y } = this.toVirtual(pctX, pctY - 8);
+    const pal = EL_COLORS[el];
+    const d = dir >= 0 ? 1 : -1;
+    const mx = x + d * 9;
+    const my = y - 2;
+    this.rings.push({ x: mx, y: my, t: 0, dur: 0.24, maxR: 15, color: pal.hi });
+    this.effects.push({
+      start: performance.now(),
+      dur: 170,
+      draw: (ctx, t) => {
+        const reach = Math.round((1 - t * 0.3) * 14);
+        const spread = Math.max(1, Math.round((1 - t) * 6));
+        ctx.globalAlpha = Math.max(0, 1 - t);
+        // Directional pixel flare cone with obsidian rim
+        ctx.fillStyle = '#080911';
+        ctx.fillRect(mx - 2, my - spread - 1, d * (reach + 2), spread * 2 + 2);
+        ctx.fillStyle = pal.main;
+        ctx.fillRect(mx, my - spread, d * reach, spread * 2);
+        ctx.fillStyle = pal.hi;
+        ctx.fillRect(mx, my - Math.max(1, spread - 1), d * Math.round(reach * 0.72), Math.max(2, (spread - 1) * 2));
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(mx - 2, my - 2, 5, 5);
+      },
+    });
+    for (let i = 0; i < 11; i++) {
+      const ang = (d > 0 ? -0.35 : Math.PI + 0.35) + (Math.random() - 0.5) * 0.85;
+      const spd = 46 + Math.random() * 58;
+      this.particles.push({
+        x: mx,
+        y: my,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 10,
+        size: i % 3 === 0 ? 3 : 2,
+        color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? pal.hi : pal.main,
+        life: 0,
+        maxLife: 0.18 + Math.random() * 0.12,
+        gravity: 85,
+      });
+    }
+    const smokeCols = ['#e4e0ec', '#9e98ae', '#544e64'];
+    for (let i = 0; i < 8; i++) {
+      this.particles.push({
+        x: mx + d * (2 + Math.random() * 6),
+        y: my + (Math.random() - 0.5) * 6,
+        vx: d * (10 + Math.random() * 18) + (Math.random() - 0.5) * 8,
+        vy: -16 - Math.random() * 18,
+        size: i % 2 === 0 ? 3 : 2,
+        color: smokeCols[i % smokeCols.length],
+        life: 0,
+        maxLife: 0.34 + Math.random() * 0.20,
+      });
+    }
   }
 
   /**
@@ -353,11 +552,33 @@ export class PixelVfxLayer {
       return new Promise(res => setTimeout(res, fly));
     }
 
-    // Visible flying projectile (fireball / iceSpear / arrow / shadowBolt / drainOrb / magicOrb)
+    // Visible flying projectile (artilleryShell / arrow / iceSpear / poisonSpore / holySpear / shadowBolt / drainOrb / magicOrb)
     const p1 = this.toVirtual(fromPctX, fromPctY - 4);
     const p2 = this.toVirtual(toPctX, toPctY - 4);
-    const baseDur = style === 'arrow' ? 0.24 : style === 'iceSpear' ? 0.28 : 0.36;
-    const arcHeight = style === 'arrow' ? 16 : style === 'drainOrb' ? 22 : 10;
+    const baseDur =
+      style === 'artilleryShell'
+        ? 0.40
+        : style === 'arrow'
+          ? 0.23
+          : style === 'holySpear'
+            ? 0.25
+            : style === 'iceSpear'
+              ? 0.27
+              : style === 'poisonSpore'
+                ? 0.30
+                : 0.35;
+    const arcHeight =
+      style === 'artilleryShell'
+        ? 46
+        : style === 'drainOrb'
+          ? 22
+          : style === 'poisonSpore'
+            ? 20
+            : style === 'arrow'
+              ? 15
+              : style === 'holySpear'
+                ? 11
+                : 9;
 
     return new Promise(resolve => {
       this.projectiles.push({
@@ -368,13 +589,58 @@ export class PixelVfxLayer {
         t: 0,
         dur: baseDur * durScale,
         style,
+        el,
         color: pal.main,
         hi: pal.hi,
         dark: pal.dark,
         arcHeight,
         onArrive: () => {
-          this.spawnExplosion(p2.x, p2.y, el, style === 'shadowBolt' ? 22 : 14);
-          this.rings.push({ x: p2.x, y: p2.y, t: 0, dur: 0.34, maxR: 22, color: pal.main });
+          if (style === 'artilleryShell') {
+            this.rings.push({ x: p2.x, y: p2.y + 4, t: 0, dur: 0.38, maxR: 34, color: pal.hi });
+            this.rings.push({ x: p2.x, y: p2.y + 4, t: 0.05, dur: 0.38, maxR: 22, color: pal.main });
+            this.spawnExplosion(p2.x, p2.y, el, 26);
+            if (el === 'water') {
+              this.spawnIceShatter(toPctX, toPctY, false);
+            } else {
+              playFx(this.host, 'blast', {
+                from: { x: toPctX, y: toPctY },
+                dur: 420 * durScale,
+                keys: [
+                  { y: 6, sx: 0.95, sy: 0.35 },
+                  { y: 6, sx: 1.05, sy: 1.12, at: 0.28 },
+                  { y: 6, sx: 0.7, sy: 0.65, alpha: 0 },
+                ],
+              });
+            }
+          } else if (style === 'iceSpear') {
+            this.spawnIceShatter(toPctX, toPctY, false);
+          } else if (style === 'poisonSpore') {
+            this.rings.push({ x: p2.x, y: p2.y + 2, t: 0, dur: 0.44, maxR: 26, color: '#6ad45e' });
+            this.rings.push({ x: p2.x, y: p2.y + 2, t: 0.06, dur: 0.42, maxR: 17, color: '#b85cf2' });
+            const sporeCols = ['#b6ff82', '#45cc5c', '#df7eff', '#7f35b5'];
+            for (let i = 0; i < 18; i++) {
+              const a = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.3;
+              const spd = 24 + Math.random() * 48;
+              this.particles.push({
+                x: p2.x,
+                y: p2.y,
+                vx: Math.cos(a) * spd,
+                vy: Math.sin(a) * spd - 12,
+                size: i % 2 === 0 ? 3 : 2,
+                color: sporeCols[i % sporeCols.length],
+                outline: '#12081c',
+                life: 0,
+                maxLife: 0.36 + Math.random() * 0.22,
+                gravity: 48,
+              });
+            }
+          } else if (style === 'holySpear') {
+            this.rings.push({ x: p2.x, y: p2.y, t: 0, dur: 0.34, maxR: 26, color: '#fff0b8' });
+            this.spawnExplosion(p2.x, p2.y, 'light', 18);
+          } else {
+            this.spawnExplosion(p2.x, p2.y, el, style === 'shadowBolt' ? 22 : 14);
+            this.rings.push({ x: p2.x, y: p2.y, t: 0, dur: 0.34, maxR: 22, color: pal.main });
+          }
           resolve();
         },
       });
@@ -415,7 +681,7 @@ export class PixelVfxLayer {
   }
 
   public spawnProjectile(fromPctX: number, fromPctY: number, toPctX: number, toPctY: number, el: ElementType, heavy = false) {
-    const style: ProjectileStyle = el === 'fire' ? 'fireball' : el === 'water' ? 'iceSpear' : el === 'light' ? 'holyBeam' : el === 'dark' ? 'shadowBolt' : 'arrow';
+    const style: ProjectileStyle = el === 'fire' ? 'fireball' : el === 'water' ? 'iceSpear' : el === 'light' ? 'holySpear' : el === 'dark' ? 'shadowBolt' : el === 'forest' ? 'poisonSpore' : 'arrow';
     void this.spawnDetailedProjectile(fromPctX, fromPctY, toPctX, toPctY, style, el, !heavy);
   }
 
@@ -561,22 +827,67 @@ export class PixelVfxLayer {
 
   private drawProjectile(ctx: CanvasRenderingContext2D, pr: Projectile, cx: number, cy: number, ang: number) {
     ctx.globalAlpha = 1;
-    if (pr.style === 'fireball') {
-      // Multi-layered blazing pixel fireball comet!
-      ctx.fillStyle = pr.dark;
+    const ca = Math.cos(ang);
+    const sa = Math.sin(ang);
+    const nx = -sa;
+    const ny = ca;
+    const plotRot = (along: number, perp: number, col: string, sz = 1) => {
+      ctx.fillStyle = col;
+      const px = Math.round(cx + ca * along + nx * perp - Math.floor(sz / 2));
+      const py = Math.round(cy + sa * along + ny * perp - Math.floor(sz / 2));
+      ctx.fillRect(px, py, sz, sz);
+    };
+
+    if (pr.style === 'artilleryShell') {
+      // Heavy parabolic mortar cannonball colored by element, with obsidian rim & smoke/ember wake!
+      const el = pr.el ?? 'neutral';
+      const shellDark = el === 'fire' ? '#5c140c' : el === 'water' ? '#102848' : el === 'light' ? '#5e4010' : '#2b2630';
+      const shellMid = el === 'fire' ? '#e8561e' : el === 'water' ? '#3694d6' : el === 'light' ? '#e8be58' : '#7a7068';
+      const shellHi = el === 'fire' ? '#ffe078' : el === 'water' ? '#c8f4ff' : el === 'light' ? '#fff6c8' : '#ffd27d';
+      // 1px #080911 obsidian rounded 9x9 silhouette
+      ctx.fillStyle = '#080911';
+      ctx.fillRect(cx - 3, cy - 4, 7, 9);
+      ctx.fillRect(cx - 4, cy - 3, 9, 7);
+      // Shaded sphere body
+      ctx.fillStyle = shellDark;
+      ctx.fillRect(cx - 3, cy - 3, 7, 7);
+      ctx.fillStyle = shellMid;
+      ctx.fillRect(cx - 3, cy - 3, 6, 6);
+      ctx.fillStyle = shellHi;
+      ctx.fillRect(cx - 2, cy - 2, 4, 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx - 2, cy - 2, 2, 2);
+      // Burning tail fuse / mortar wake
+      plotRot(-5, 0, shellHi, 3);
+      plotRot(-7, 0, shellMid, 2);
+      const bx = Math.round(cx - ca * 7);
+      const by = Math.round(cy - sa * 7);
+      this.particles.push({
+        x: bx + (Math.random() - 0.5) * 3,
+        y: by + (Math.random() - 0.5) * 3,
+        vx: -ca * 12 + (Math.random() - 0.5) * 14,
+        vy: -12 - Math.random() * 14,
+        size: Math.random() < 0.55 ? 3 : 2,
+        color: Math.random() < 0.48 ? '#8e889c' : shellHi,
+        life: 0,
+        maxLife: 0.26,
+      });
+    } else if (pr.style === 'fireball') {
+      // Multi-layered blazing pixel fireball comet with obsidian edge!
+      ctx.fillStyle = '#080911';
       ctx.fillRect(cx - 7, cy - 6, 14, 12);
+      ctx.fillStyle = pr.dark;
+      ctx.fillRect(cx - 6, cy - 5, 12, 10);
       ctx.fillStyle = pr.color;
-      ctx.fillRect(cx - 5, cy - 5, 10, 10);
+      ctx.fillRect(cx - 5, cy - 4, 10, 8);
       ctx.fillStyle = pr.hi;
       ctx.fillRect(cx - 3, cy - 3, 6, 6);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(cx - 1, cy - 1, 3, 3);
-      // Trailing flame chunks opposite velocity
-      const bx = Math.round(cx - Math.cos(ang) * 7);
-      const by = Math.round(cy - Math.sin(ang) * 7);
+      const bx = Math.round(cx - ca * 7);
+      const by = Math.round(cy - sa * 7);
       ctx.fillStyle = pr.color;
       ctx.fillRect(bx - 3, by - 3, 6, 6);
-      // Trail ember particles
       this.particles.push({
         x: bx + (Math.random() - 0.5) * 4,
         y: by + (Math.random() - 0.5) * 4,
@@ -587,55 +898,194 @@ export class PixelVfxLayer {
         life: 0,
         maxLife: 0.22,
       });
-    } else if (pr.style === 'iceSpear' || pr.style === 'arrow') {
-      // Oriented sharp pixel spear / arrow!
-      const len = pr.style === 'iceSpear' ? 14 : 11;
-      for (let d = -len; d <= len; d += 2) {
-        const px = Math.round(cx + Math.cos(ang) * d);
-        const py = Math.round(cy + Math.sin(ang) * d);
-        const isHead = d > len - 5;
-        ctx.fillStyle = isHead ? '#ffffff' : d > 0 ? pr.hi : pr.color;
-        const sz = isHead ? 4 : 2;
-        ctx.fillRect(px - Math.floor(sz / 2), py - Math.floor(sz / 2), sz, sz);
+    } else if (pr.style === 'arrow') {
+      // Oriented pixel-art fletched arrow: obsidian outline, wooden/iron shaft, barbed steel head, split feather tail!
+      for (let d = -12; d <= 12; d++) {
+        plotRot(d, 0, '#080911', 3);
       }
+      // Split feather fletching at tail (d = -12..-8)
+      for (let d = -12; d <= -8; d++) {
+        const spread = d <= -10 ? 3 : 2;
+        plotRot(d, -spread, '#080911', 2);
+        plotRot(d, spread, '#080911', 2);
+        plotRot(d, -spread + 1, d % 2 === 0 ? '#ffffff' : pr.hi, 2);
+        plotRot(d, spread - 1, d % 2 === 0 ? '#ffffff' : pr.hi, 2);
+      }
+      // Wooden/iron shaft (d = -9..+6)
+      for (let d = -9; d <= 6; d++) {
+        plotRot(d, 0, d > 2 ? pr.color : '#a87c4c', 1);
+      }
+      // Triangular barbed arrowhead (d = +5..+12)
+      for (const b of [-3, -2, 2, 3]) plotRot(5, b, '#080911', 2);
+      for (const b of [-2, -1, 0, 1, 2]) plotRot(6, b, b <= 0 ? '#ffffff' : '#9fb4c8', 1);
+      for (const b of [-1, 0, 1]) plotRot(8, b, b <= 0 ? '#ffffff' : pr.hi, 2);
+      plotRot(10, 0, '#ffffff', 2);
+      plotRot(12, 0, '#ffffff', 1);
+      // Crisp wind-streak wake
+      if (Math.random() < 0.75) {
+        this.particles.push({
+          x: cx - ca * 11 + nx * (Math.random() < 0.5 ? -2 : 2),
+          y: cy - sa * 11 + ny * (Math.random() < 0.5 ? -2 : 2),
+          vx: -ca * 18,
+          vy: -sa * 18,
+          size: 1,
+          color: '#ffffff',
+          life: 0,
+          maxLife: 0.12,
+        });
+      }
+    } else if (pr.style === 'iceSpear') {
+      // Oriented multi-faceted crystalline glacial lance with diamond tip & lateral ice barbs!
+      for (let d = -13; d <= 14; d++) {
+        plotRot(d, 0, '#080912', 4);
+      }
+      // Lateral ice barbs at d = +3 and d = -4
+      for (const b of [-4, -3, 3, 4]) {
+        plotRot(3, b, '#080912', 2);
+        plotRot(2, b > 0 ? b - 1 : b + 1, b < 0 ? '#dcf8ff' : '#3a98db', 2);
+      }
+      for (const b of [-3, 3]) {
+        plotRot(-5, b, '#102848', 2);
+        plotRot(-4, b > 0 ? 2 : -2, '#62c4f2', 2);
+      }
+      // Faceted crystalline body & razor white spine
+      for (let d = -12; d <= 13; d++) {
+        plotRot(d, -1, d > 5 ? '#ffffff' : '#dcf8ff', 1);
+        plotRot(d, 1, d > 5 ? '#a4ecff' : '#2d76b8', 1);
+        plotRot(d, 0, d > 2 ? '#ffffff' : '#7fd8ff', 1);
+      }
+      plotRot(14, 0, '#ffffff', 2);
       this.particles.push({
-        x: cx,
-        y: cy,
-        vx: (Math.random() - 0.5) * 12,
-        vy: (Math.random() - 0.5) * 12,
+        x: cx - ca * 8 + (Math.random() - 0.5) * 5,
+        y: cy - sa * 8 + (Math.random() - 0.5) * 5,
+        vx: (Math.random() - 0.5) * 14,
+        vy: (Math.random() - 0.5) * 14,
         size: 2,
-        color: pr.hi,
+        color: Math.random() < 0.5 ? '#ffffff' : '#9beeff',
         life: 0,
-        maxLife: 0.16,
+        maxLife: 0.18,
+      });
+    } else if (pr.style === 'poisonSpore') {
+      // Swirling emerald-violet toxic spore orb with orbiting venom droplets!
+      ctx.fillStyle = '#12081c';
+      ctx.fillRect(cx - 5, cy - 5, 11, 11);
+      ctx.fillStyle = '#5c2088';
+      ctx.fillRect(cx - 4, cy - 4, 9, 9);
+      ctx.fillStyle = '#3ec456';
+      ctx.fillRect(cx - 3, cy - 3, 7, 7);
+      ctx.fillStyle = '#b8ff84';
+      ctx.fillRect(cx - 2, cy - 2, 4, 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx - 2, cy - 2, 2, 2);
+      const orbA = pr.t * 24;
+      ctx.fillStyle = '#df7eff';
+      ctx.fillRect(Math.round(cx + Math.cos(orbA) * 6) - 1, Math.round(cy + Math.sin(orbA) * 6) - 1, 3, 3);
+      ctx.fillStyle = '#84ff72';
+      ctx.fillRect(Math.round(cx - Math.cos(orbA) * 6) - 1, Math.round(cy - Math.sin(orbA) * 6) - 1, 3, 3);
+      this.particles.push({
+        x: cx - ca * 4 + (Math.random() - 0.5) * 5,
+        y: cy - sa * 4 + (Math.random() - 0.5) * 5,
+        vx: (Math.random() - 0.5) * 14,
+        vy: -4 + Math.random() * 12,
+        size: 2,
+        color: Math.random() < 0.55 ? '#6ad45e' : '#c86bfa',
+        life: 0,
+        maxLife: 0.22,
+        gravity: 38,
+      });
+    } else if (pr.style === 'holySpear') {
+      // Radiant golden-white winged cross-javelin for Light ranged attacks!
+      for (let d = -12; d <= 13; d++) {
+        plotRot(d, 0, '#3b2608', 3);
+      }
+      // Swept-back golden angel-wing crossguard around d = 0..+3
+      for (let w = 2; w <= 5; w++) {
+        plotRot(3 - w, -w, '#8a611c', 2);
+        plotRot(3 - w, w, '#8a611c', 2);
+        plotRot(4 - w, -w, w >= 4 ? '#ffffff' : '#ffd966', 2);
+        plotRot(4 - w, w, w >= 4 ? '#ffffff' : '#ffd966', 2);
+      }
+      for (let d = -11; d <= 13; d++) {
+        plotRot(d, 0, d > 4 ? '#ffffff' : '#ffd966', d > 7 ? 2 : 1);
+      }
+      plotRot(14, 0, '#ffffff', 2);
+      this.particles.push({
+        x: cx - ca * 7 + (Math.random() - 0.5) * 4,
+        y: cy - sa * 7 + (Math.random() - 0.5) * 4,
+        vx: (Math.random() - 0.5) * 10,
+        vy: (Math.random() - 0.5) * 10,
+        size: 2,
+        color: Math.random() < 0.5 ? '#ffffff' : '#ffe89c',
+        life: 0,
+        maxLife: 0.18,
       });
     } else if (pr.style === 'shadowBolt') {
-      // Swirling dark-violet shadow orb
-      ctx.fillStyle = '#180828';
-      ctx.fillRect(cx - 6, cy - 6, 12, 12);
+      // Crisp pixel skull/crescent abyssal bolt + smooth dual-helix spiral trail!
+      ctx.fillStyle = '#080510';
+      ctx.fillRect(cx - 6, cy - 6, 13, 13);
+      ctx.fillStyle = '#2d114c';
+      ctx.fillRect(cx - 5, cy - 5, 11, 11);
       ctx.fillStyle = pr.color;
-      ctx.fillRect(cx - 4, cy - 4, 8, 8);
+      ctx.fillRect(cx - 4, cy - 4, 9, 8);
+      // Crescent/skull brow & twin glowing eyes
       ctx.fillStyle = pr.hi;
-      ctx.fillRect(cx - 2, cy - 2, 4, 4);
+      ctx.fillRect(cx - 3, cy - 3, 7, 3);
+      ctx.fillStyle = '#080510';
+      ctx.fillRect(cx - 3, cy, 2, 2);
+      ctx.fillRect(cx + 1, cy, 2, 2);
+      ctx.fillStyle = '#ff7be8';
+      ctx.fillRect(cx - 2, cy, 1, 1);
+      ctx.fillRect(cx + 2, cy, 1, 1);
       const orbitA = pr.t * 28;
-      ctx.fillStyle = '#ff6be8';
-      ctx.fillRect(Math.round(cx + Math.cos(orbitA) * 7), Math.round(cy + Math.sin(orbitA) * 7), 3, 3);
-      ctx.fillRect(Math.round(cx - Math.cos(orbitA) * 7), Math.round(cy - Math.sin(orbitA) * 7), 3, 3);
+      const ox = Math.cos(orbitA) * 6.5;
+      const oy = Math.sin(orbitA) * 6.5;
+      ctx.fillStyle = '#ff7be8';
+      ctx.fillRect(Math.round(cx + ox) - 1, Math.round(cy + oy) - 1, 2, 2);
+      ctx.fillStyle = '#c88aff';
+      ctx.fillRect(Math.round(cx - ox) - 1, Math.round(cy - oy) - 1, 2, 2);
       this.particles.push({
-        x: cx,
-        y: cy,
-        vx: (Math.random() - 0.5) * 18,
-        vy: (Math.random() - 0.5) * 18,
+        x: cx - ca * 4 + ox * 0.45,
+        y: cy - sa * 4 + oy * 0.45,
+        vx: -ca * 10 + (Math.random() - 0.5) * 8,
+        vy: -sa * 10 + (Math.random() - 0.5) * 8,
         size: 2,
-        color: pr.dark,
+        color: Math.random() < 0.4 ? '#ff7be8' : pr.color,
+        life: 0,
+        maxLife: 0.22,
+      });
+    } else if (pr.style === 'drainOrb') {
+      // Crimson-gold crescent soul wisp with smooth spiral stream!
+      const spin = pr.t * 22;
+      const wx = Math.cos(spin) * 3.5;
+      const wy = Math.sin(spin) * 3.5;
+      ctx.fillStyle = '#140612';
+      ctx.fillRect(cx - 5, cy - 5, 10, 10);
+      ctx.fillStyle = pr.dark;
+      ctx.fillRect(cx - 4, cy - 4, 8, 8);
+      ctx.fillStyle = pr.color;
+      ctx.fillRect(cx - 3, cy - 3, 6, 6);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx - 1, cy - 1, 3, 3);
+      this.particles.push({
+        x: cx - ca * 3 + wx * 0.6,
+        y: cy - sa * 3 + wy * 0.6,
+        vx: -ca * 8,
+        vy: -sa * 8,
+        size: 2,
+        color: Math.random() < 0.45 ? pr.hi : pr.color,
         life: 0,
         maxLife: 0.2,
       });
     } else {
-      // Glowing magic/soul orb
+      // Glowing runic magic orb
+      ctx.fillStyle = '#080911';
+      ctx.fillRect(cx - 5, cy - 5, 10, 10);
       ctx.fillStyle = pr.color;
       ctx.fillRect(cx - 4, cy - 4, 8, 8);
       ctx.fillStyle = pr.hi;
       ctx.fillRect(cx - 2, cy - 2, 4, 4);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(cx - 1, cy - 1, 2, 2);
       this.particles.push({
         x: cx,
         y: cy,
@@ -652,69 +1102,127 @@ export class PixelVfxLayer {
   private drawWeaponSwing(ctx: CanvasRenderingContext2D, s: WeaponSwingFx) {
     const p = s.t / s.dur;
     const frame = Math.floor(p * 5); // 5 crisp retro frames!
-    ctx.globalAlpha = frame === 4 ? 0.35 : 1;
+    ctx.globalAlpha = frame >= 4 ? 0.38 : 1;
 
     if (s.style === 'sword' || s.style === 'scythe') {
-      // Curved pixel sword/scythe sweep arc!
-      const rad = s.heavy ? 24 : 18;
-      const startA = (-1.9 + p * 1.1) * s.flipDir;
-      const endA = (0.9 + p * 0.7) * s.flipDir;
-      const steps = 16;
+      const isScythe = s.style === 'scythe';
+      const rad = (s.heavy ? 25 : 19) + (isScythe ? 4 : 0);
+      const startA = (-2.05 + p * 1.15) * s.flipDir;
+      const endA = (0.95 + p * 0.72) * s.flipDir;
+      const steps = 22;
+      // Pass 1: 1px #080911 dark obsidian outer edge for crisp dark-fantasy contrast
       for (let i = 0; i <= steps; i++) {
         const frac = i / steps;
+        const taper = Math.sin(frac * Math.PI);
+        const thick = Math.max(2, Math.round((s.heavy ? 6 : 5) * taper));
         const a = startA + (endA - startA) * frac;
         const px = Math.round(s.x + Math.cos(a) * rad);
         const py = Math.round(s.y + Math.sin(a) * rad * 0.78);
-        // Outer elemental aura
+        ctx.fillStyle = '#080911';
+        ctx.fillRect(px - Math.floor(thick / 2) - 1, py - Math.floor(thick / 2) - 1, thick + 2, thick + 2);
+      }
+      // Pass 2: Vivid elemental middle blade-wave + bright white leading razor edge
+      for (let i = 0; i <= steps; i++) {
+        const frac = i / steps;
+        const taper = Math.sin(frac * Math.PI);
+        const thick = Math.max(2, Math.round((s.heavy ? 6 : 5) * taper));
+        const a = startA + (endA - startA) * frac;
+        const px = Math.round(s.x + Math.cos(a) * rad);
+        const py = Math.round(s.y + Math.sin(a) * rad * 0.78);
         ctx.fillStyle = s.color;
-        ctx.fillRect(px - 2, py - 2, 5, 5);
-        // Bright silver/white blade tip along leading edge
-        if (frac > 0.35) {
-          ctx.fillStyle = frac > 0.72 ? '#ffffff' : s.hi;
-          ctx.fillRect(px - 1, py - 1, 3, 3);
+        ctx.fillRect(px - Math.floor(thick / 2), py - Math.floor(thick / 2), thick, thick);
+        if (frac > 0.25) {
+          const leadX = Math.round(s.x + Math.cos(a) * (rad + 1.4));
+          const leadY = Math.round(s.y + Math.sin(a) * (rad + 1.4) * 0.78);
+          ctx.fillStyle = frac > 0.65 ? '#ffffff' : s.hi;
+          ctx.fillRect(leadX - 1, leadY - 1, 3, 3);
         }
       }
-      // Star glint at blade peak
+      // Wicked inward reaper hook beak on scythe tip!
+      if (isScythe) {
+        for (let h = 1; h <= 4; h++) {
+          const hx = Math.round(s.x + Math.cos(endA + 0.14 * h * s.flipDir) * (rad - h * 2.4));
+          const hy = Math.round(s.y + Math.sin(endA + 0.14 * h * s.flipDir) * (rad - h * 2.4) * 0.78);
+          ctx.fillStyle = '#080911';
+          ctx.fillRect(hx - 2, hy - 2, 5, 5);
+          ctx.fillStyle = h <= 2 ? '#ffffff' : s.hi;
+          ctx.fillRect(hx - 1, hy - 1, 3, 3);
+        }
+      }
+      // Crisp 4-point star glint at blade peak
       if (frame === 1 || frame === 2) {
         const gx = Math.round(s.x + Math.cos(endA) * rad);
         const gy = Math.round(s.y + Math.sin(endA) * rad * 0.78);
+        ctx.fillStyle = '#080911';
+        ctx.fillRect(gx - 6, gy - 1, 13, 4);
+        ctx.fillRect(gx - 1, gy - 6, 4, 13);
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(gx - 5, gy, 11, 2);
         ctx.fillRect(gx, gy - 5, 2, 11);
       }
     } else if (s.style === 'claw') {
-      // Triple razor claw swipe!
-      const len = s.heavy ? 20 : 15;
-      for (const offset of [-6, 0, 6]) {
+      // Triple curved feral talon swipe with obsidian outline, elemental aura & white razor core!
+      const len = s.heavy ? 21 : 16;
+      for (const offset of [-7, 0, 7]) {
+        const pts: [number, number, number][] = [];
         for (let d = -len; d <= len; d += 2) {
           const prog = (d + len) / (len * 2);
-          if (frame === 0 && prog > 0.5) continue;
+          if (frame === 0 && prog > 0.55) continue;
           if (frame >= 3 && prog < 0.35) continue;
+          const curve = Math.sin(prog * Math.PI) * 3.5;
           const px = Math.round(s.x + d * s.flipDir + offset);
-          const py = Math.round(s.y + d * 0.7 - offset * 0.4);
+          const py = Math.round(s.y + d * 0.68 - offset * 0.38 - curve);
+          pts.push([px, py, prog]);
+        }
+        for (const [px, py] of pts) {
+          ctx.fillStyle = '#080911';
+          ctx.fillRect(px - 2, py - 2, 5, 5);
+        }
+        for (const [px, py, prog] of pts) {
           ctx.fillStyle = s.color;
           ctx.fillRect(px - 1, py - 1, 3, 3);
-          ctx.fillStyle = '#ffffff';
+          ctx.fillStyle = prog > 0.45 ? '#ffffff' : s.hi;
           ctx.fillRect(px, py, 2, 2);
         }
       }
     } else if (s.style === 'lance') {
-      // Piercing golden spear thrust + cross flash!
-      const thrust = Math.round((p - 0.2) * 26) * s.flipDir;
-      for (let d = -16; d <= 16; d += 2) {
-        ctx.fillStyle = d > 6 ? '#ffffff' : s.hi;
-        ctx.fillRect(Math.round(s.x + d * s.flipDir + thrust * 0.3), Math.round(s.y + d * 0.45), 3, 3);
+      // High-velocity tapered spear thrust + obsidian-rimmed pierce star flash!
+      const thrust = Math.round((p - 0.15) * 28) * s.flipDir;
+      for (let d = -18; d <= 18; d += 2) {
+        const px = Math.round(s.x + d * s.flipDir + thrust * 0.34);
+        const py = Math.round(s.y + d * 0.42);
+        const thick = d > 10 ? 2 : d > -4 ? 4 : 3;
+        ctx.fillStyle = '#080911';
+        ctx.fillRect(px - 1, py - 1, thick + 2, thick + 2);
       }
+      for (let d = -18; d <= 18; d += 2) {
+        const px = Math.round(s.x + d * s.flipDir + thrust * 0.34);
+        const py = Math.round(s.y + d * 0.42);
+        const thick = d > 10 ? 2 : d > -4 ? 4 : 3;
+        ctx.fillStyle = d > 4 ? s.hi : s.color;
+        ctx.fillRect(px, py, thick, thick);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px + (d > 4 ? 0 : 1), py + (d > 4 ? 0 : 1), 2, 2);
+      }
+      ctx.fillStyle = '#080911';
+      ctx.fillRect(s.x - 9, s.y - 2, 19, 4);
+      ctx.fillRect(s.x - 2, s.y - 9, 4, 19);
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(s.x - 8, s.y - 1, 17, 2);
       ctx.fillRect(s.x - 1, s.y - 8, 2, 17);
     } else {
-      // Heavy ground slam shockwave
-      const rad = Math.round(8 + p * 22);
-      ctx.fillStyle = s.hi;
-      for (let k = 0; k < 10; k++) {
-        const a = (Math.PI * 2 * k) / 10;
-        ctx.fillRect(Math.round(s.x + Math.cos(a) * rad), Math.round(s.y + 6 + Math.sin(a) * rad * 0.5), 4, 3);
+      // Heavy ground slam crater shockwave + obsidian-outlined rock/elemental chunks!
+      const rad = Math.round(8 + p * 25);
+      for (let k = 0; k < 12; k++) {
+        const a = (Math.PI * 2 * k) / 12;
+        const px = Math.round(s.x + Math.cos(a) * rad);
+        const py = Math.round(s.y + 6 + Math.sin(a) * rad * 0.5);
+        ctx.fillStyle = '#080911';
+        ctx.fillRect(px - 1, py - 1, 6, 5);
+        ctx.fillStyle = k % 2 === 0 ? '#ffffff' : s.hi;
+        ctx.fillRect(px, py, 4, 3);
+        ctx.fillStyle = s.color;
+        ctx.fillRect(px, py + 2, 4, 1);
       }
     }
   }
@@ -842,8 +1350,14 @@ export class PixelVfxLayer {
       pt.x += pt.vx * dt;
       pt.y += pt.vy * dt;
       ctx.globalAlpha = Math.max(0, 1 - pt.life / pt.maxLife);
+      const rx = Math.round(pt.x);
+      const ry = Math.round(pt.y);
+      if (pt.outline) {
+        ctx.fillStyle = pt.outline;
+        ctx.fillRect(rx - 1, ry - 1, pt.size + 2, pt.size + 2);
+      }
       ctx.fillStyle = pt.color;
-      ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+      ctx.fillRect(rx, ry, pt.size, pt.size);
     }
 
     ctx.globalAlpha = 1;

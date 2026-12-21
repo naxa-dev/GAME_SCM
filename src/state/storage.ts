@@ -1302,7 +1302,7 @@ export const ATTENDANCE_DAYS: AttendanceDayDef[] = [
   {
     day: 7,
     label: '보석 300개 + UR 보스(희귀)',
-    desc: '보석 300개 + 태생 UR 보스 마왕 루시퍼(희귀) 확정 지급',
+    desc: '보석 300개 + 원하는 태생 UR 보스(희귀) 확정 선택',
     bonusCardId: 'd_demon~3',
     gems: 300,
   },

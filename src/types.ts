@@ -43,13 +43,18 @@ export type TargetKind =
 export type TrapTrigger = 'onEnemyAttack' | 'onEnemySummon' | 'onEnemySpell' | 'onAllyDeath';
 
 export type ArtMotif =
-  | 'imp' | 'wolf' | 'knight' | 'mage' | 'dragon' | 'surt' | 'phoenix'
-  | 'slime' | 'crab' | 'siren' | 'glacier' | 'leviathan' | 'skadi'
+  | 'imp' | 'whelp_fire' | 'wolf' | 'knight' | 'mage' | 'dragon' | 'surt' | 'phoenix'
+  | 'lancer_fire' | 'wisp_fire' | 'archer_fire' | 'wyvern_fire' | 'cerberus'
+  | 'slime' | 'crab' | 'siren' | 'glacier' | 'glacier_cannon' | 'leviathan' | 'skadi'
+  | 'lancer_aqua' | 'mage_frost' | 'wisp_water' | 'wyrm_water' | 'kraken'
   | 'sprout' | 'mushroom' | 'archer' | 'golem' | 'treant' | 'fenrir'
-  | 'wisp' | 'paladin' | 'cleric' | 'griffin' | 'seraph' | 'sol'
-  | 'bat' | 'skeleton' | 'assassin' | 'vampire' | 'reaper' | 'demon' | 'stag'
+  | 'wolf_forest' | 'drake_forest' | 'mantis_forest' | 'paladin_forest' | 'panther_forest' | 'lindwurm'
+  | 'wisp' | 'wisp_cherub' | 'paladin' | 'squire_light' | 'cleric' | 'griffin' | 'pegasus_light' | 'seraph' | 'sol'
+  | 'lancer_light' | 'archer_light' | 'mage_light'
+  | 'bat' | 'skeleton' | 'skeleton_pawn' | 'assassin' | 'vampire' | 'vampire_usurer' | 'reaper' | 'demon' | 'stag'
+  | 'wolf_undead' | 'wisp_undead' | 'knight_undead' | 'imp_dark'
   | 'token' | 'mercenary'
-  | 'lancer' | 'beast' | 'valkyrie' | 'captain'
+  | 'lancer' | 'lancer_neutral' | 'beast' | 'valkyrie' | 'captain' | 'griffin_neutral' | 'golem_neutral' | 'archer_neutral'
   | 'fireball' | 'meteor' | 'icebolt' | 'blizzard' | 'vines' | 'bloom'
   | 'holyray' | 'blessing' | 'shadowbolt' | 'soulharvest' | 'scroll' | 'elixir'
   | 'trap_mirror' | 'trap_ice' | 'trap_flame' | 'trap_abyss' | 'trap_counter' | 'trap_revive' | 'trap_thorn' | 'trap_curse'

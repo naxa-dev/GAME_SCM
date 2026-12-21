@@ -151,6 +151,8 @@ const PACK_COVER: Record<string, string> = {
   forest: 'g_treant',
   light: 'l_seraph',
   dark: 'd_demon',
+  undead: 'd_stag',
+  fallen: 'd_demon',
   neutral: 'n_captain',
 };
 
@@ -1009,8 +1011,8 @@ export class AppShell {
 
         <section class="hm-stage" aria-label="출전 중인 주인공">
           <h1 class="hm-logo"><span class="hm-logo-en" lang="en">Card Road</span>카드 로드<small>촛불의 봉인</small></h1>
-          <div class="hm-ally l" aria-hidden="true">${renderCharacterSpriteHtml(leftCard.motif)}</div>
-          <div class="hm-ally r" aria-hidden="true">${renderCharacterSpriteHtml(rightCard.motif, true)}</div>
+          <div class="hm-ally l ${bossScene(leftCard.motif) ? 'is-giant' : ''}" aria-hidden="true">${renderCharacterSpriteHtml(leftCard.motif)}</div>
+          <div class="hm-ally r ${bossScene(rightCard.motif) ? 'is-giant' : ''}" aria-hidden="true">${renderCharacterSpriteHtml(rightCard.motif, true)}</div>
           <i class="hp-light"></i>
           <i class="hp-shadow"></i>
           <button class="hm-hero" data-act="openEquipModal" aria-label="${m.name} 꾸미기">
@@ -1626,8 +1628,8 @@ export class AppShell {
       };
       return `<div class="sm-fan" data-fan="1">${side(-1)}${side(1)}${front}</div>`;
     };
-    const pips = (ids: string[], on: string, attr: string, icon: (id: string) => string, names: (id: string) => string) =>
-      `<div class="sm-pips" role="group">${ids.map(id => `<button class="${id === on ? 'on' : ''}" ${attr}="${id}" aria-pressed="${id === on}" aria-label="${names(id)}">${icon(id)}</button>`).join('')}</div>`;
+    const pips = (ids: string[], on: string, attr: string, icon: (id: string) => string, names: (id: string) => string, extraCls = '') =>
+      `<div class="sm-pips ${extraCls}" role="group">${ids.map(id => `<button class="${id === on ? 'on' : ''}" ${attr}="${id}" aria-pressed="${id === on}" aria-label="${names(id)}" title="${names(id)}">${icon(id)}</button>`).join('')}</div>`;
 
     let el: ElementType = 'neutral';
     let scene = 'summon';
@@ -1655,9 +1657,9 @@ export class AppShell {
       const sureLine =
         note ||
         (pk.guaranteedRarity === 'SR'
-          ? '희귀 등급(SR+) 이상 카드 1장은 꼭 나와요'
+          ? '아주 드문(SR+) 이상 카드 1장은 꼭 나와요'
           : usesSrPity
-            ? `고급 등급 이상 1장 확정 · SR+ 확정까지 ${srPityLeft}팩`
+            ? `고급 등급 이상 1장 확정 · 아주 드문(SR+) 확정까지 ${srPityLeft}팩`
             : '고급 등급 이상 카드 1장은 꼭 나와요');
       el = pk.element ?? 'neutral';
       scene = pk.element ?? 'summon';
@@ -1682,7 +1684,8 @@ export class AppShell {
               if (p.faction === 'fallen') return `<img src="./assets/ui/fac_fallen.png" width="18" height="18" alt="" draggable="false" />`;
               return p.element ? pxElementIcon(p.element, 18) : pxIcon(skin(id) === 'royal' ? 'crown' : 'star', 18);
             },
-            id => of(id).name
+            id => of(id).name,
+            'is-pack-pips'
           )}
           <button class="hp-link sm-odds" data-act="openOddsModal">확률 보기</button>
           ${menu}
@@ -1716,7 +1719,7 @@ export class AppShell {
         tab === 'element'
           ? pips(els, this.gemBannerEl, 'data-gem-el', e => pxElementIcon(e as ElementType, 18), e => ELEMENTS[e as ElementType].name)
           : tab === 'pickup'
-            ? pips(bosses, boss.id, 'data-gem-pickup', id => pxElementIcon(elOf(id), 18), id => getCard(id).name)
+            ? pips(bosses, boss.id, 'data-gem-pickup', id => renderFaceHtml(getCard(id).motif, elOf(id)), id => getCard(id).name, 'is-boss-pips')
             : '';
       body = `
         <div class="hp-figure">
@@ -2006,7 +2009,7 @@ export class AppShell {
       const hint = pr.pityTriggered
         ? pr.gemReplay
           ? '보스 카드 확정'
-          : '5팩 천장 · 희귀 등급 이상 확정'
+          : '5팩 천장 · 아주 드문(SR+) 카드 확정'
         : best >= 5
           ? '보석이 금빛으로 떨려요'
           : hasBoss
@@ -2732,10 +2735,10 @@ export class AppShell {
       status =
         note ||
         (d.day === 7 && at >= got
-          ? `<span class="ms-boss" role="group" aria-label="받을 보스 고르기">${(['f_dragon', 'w_leviathan', 'g_treant', 'l_seraph', 'd_demon'] as const)
-              .map(id => `<button class="${this.day7BossChoice === id ? 'on' : ''}" data-day7-boss="${id}" aria-pressed="${this.day7BossChoice === id}" aria-label="${getCard(id).name}">${pxElementIcon(getCard(id).el, 24)}</button>`)
+          ? `<span class="ms-boss" role="group" aria-label="받을 보스 고르기">${PICKUP_UR_BOSSES.map(p => p.cardId)
+              .map(id => `<button class="${this.day7BossChoice === id ? 'on' : ''}" data-day7-boss="${id}" aria-pressed="${this.day7BossChoice === id}" aria-label="${getCard(id).name}" title="${getCard(id).name}">${renderFaceHtml(getCard(id).motif, getCard(id).el)}</button>`)
               .join('')}</span>`
-          : '7일째에는 원하는 보스 카드를 골라 받아요');
+          : '7일째에는 10종 UR 보스 중 원하는 카드를 골라 받아요');
       box = `<div class="dk-grid">${ATTENDANCE_DAYS.map(
         (x, i) =>
           `<button class="dk-cell ${i < got ? 'is-out' : ''} is-have ${i === at ? 'is-picked' : ''}" data-day-pick="${i}" aria-pressed="${i === at}" aria-label="${x.day}일째, ${text(x)}${i < got ? ', 받음' : ''}">${art(x)}<small>${i < got ? '받음' : i === got && canAtt ? '<b class="wr-free">오늘</b>' : `${x.day}일째`}</small>${i === got && canAtt ? '<i class="hm-dot"></i>' : ''}</button>`
@@ -2979,7 +2982,7 @@ export class AppShell {
     this.confirmPack = null;
     this.save.gold -= pk.price;
     const { cards, newCards, newlyDiscovered, srPityTriggered } = openAndGrantCardPack(this.save, pk);
-    const coverKey = pk.element ?? (pk.guaranteedRarity === 'SR' ? 'royal' : 'basic');
+    const coverKey = pk.faction ?? pk.element ?? (pk.guaranteedRarity === 'SR' ? 'royal' : 'basic');
     sfx.play('packShake');
     this.packReveal = {
       packId: pk.id,
@@ -3095,10 +3098,10 @@ export class AppShell {
 
   private bindHoloTilt() {
     const targets = this.root.querySelectorAll<HTMLElement>(
-      '.card-room .tcg, .spotlight-card-wrap .tcg, .pack-reveal-grid .tcg, .card-grid .tcg:not(.tcg-mystery)'
+      '.card-room .tcg, .sum-grid .tcg, .dk-grid .tcg, .bk-slots .tcg'
     );
     targets.forEach(card => {
-      const isShowcase = Boolean(card.closest('.card-room, .spotlight-card-wrap, .pack-reveal-grid'));
+      const isShowcase = Boolean(card.closest('.card-room, .sum-grid'));
       card.onpointermove = e => {
         if (!isShowcase && e.pointerType === 'touch') return;
         const r = card.getBoundingClientRect();

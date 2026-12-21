@@ -3,7 +3,7 @@ import { playFx } from './fxSprites';
 import type { PixelVfxLayer } from './pixelVfx';
 
 /** Signature attacks of the bosses, drawn on the pixel effect canvas. Visual only. */
-export type BossKind = 'dragon' | 'leviathan' | 'treant' | 'seraph' | 'demon' | 'stag';
+export type BossKind = 'dragon' | 'surt' | 'leviathan' | 'skadi' | 'treant' | 'fenrir' | 'seraph' | 'sol' | 'demon' | 'stag';
 
 interface Pt {
   x: number;
@@ -11,6 +11,10 @@ interface Pt {
 }
 
 const HOLY = ['#fffdf2', '#ffe39a', '#e8c25a', '#b07c2c', '#66491c'];
+const SOLAR = ['#fffef4', '#ffe68a', '#f29f38', '#b83c1a', '#4d140a'];
+const MAGMA = ['#fff3c4', '#ffb14a', '#e8561e', '#8f1d12', '#1c0b09'];
+const FROST = ['#f2fcff', '#a8ecff', '#52b8e8', '#216096', '#0c2340'];
+const VENOM = ['#eafff2', '#82f5b0', '#34c278', '#176642', '#0a2419'];
 const ABYSS = ['#f3e6ff', '#c79af0', '#9460c4', '#5a2e8a', '#1d1030'];
 
 /** Repeatable noise so every frame of an effect keeps its own grain. */
@@ -135,6 +139,158 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
         }
       }
       void h;
+    });
+  }
+
+  if (kind === 'surt') {
+    [[0, 0, 1.3], [-22, 6, 0.9], [22, 4, 0.95]].forEach(([x, y, z], i) =>
+      playFx(host, 'blast', {
+        from: to, dur: 540 * speed, delay: (240 + i * 65) * speed, flip: i === 1,
+        keys: [{ x, y: y + 5, sx: z, sy: z * 0.3 }, { x, y: y + 5, sx: z, sy: z * 1.2, at: 0.3 }, { x, y: y + 5, sx: z * 0.9, sy: z, at: 0.7 }, { x, y: y + 5, sx: z * 0.5, sy: z * 0.5, alpha: 0 }],
+      })
+    );
+    return vfx.addEffect(760 * speed, 0.38, (ctx, t, w, h) => {
+      if (t < 0.42) {
+        ctx.fillStyle = `rgba(48,14,8,${(Math.sin((t / 0.42) * Math.PI) * 0.34).toFixed(3)})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+      const arcs = [[-0.74, 0.0, 18], [0.18, 0.14, 13]];
+      arcs.forEach(([ang, start, w0]) => {
+        const p = (t - start) / 0.38;
+        if (p <= 0 || p >= 1.25) return;
+        const reach = Math.min(1, p * 3.0);
+        const thick = w0 * s * (p < 0.45 ? 1 : Math.max(0, 1 - (p - 0.45) / 0.8));
+        const len = 138 * s;
+        for (let q = -len; q <= len; q += 2) {
+          const u = (q * dir + len) / (2 * len);
+          if (u > reach) continue;
+          const half = (thick / 2) * (1 - Math.pow(Math.abs(q) / len, 2));
+          if (half < 0.6) continue;
+          const X = b.x + q * Math.cos(ang);
+          const Y = b.y - 18 * s + q * Math.sin(ang);
+          ctx.fillStyle = MAGMA[3];
+          ctx.fillRect(Math.round(X), Math.round(Y - half - 2), 3, Math.ceil(half * 2 + 4));
+          ctx.fillStyle = MAGMA[1];
+          ctx.fillRect(Math.round(X), Math.round(Y - half), 3, Math.ceil(half * 2));
+          ctx.fillStyle = MAGMA[0];
+          ctx.fillRect(Math.round(X), Math.round(Y - half * 0.45), 3, Math.ceil(half * 0.9));
+        }
+      });
+      for (let i = 0; i < 20; i++) {
+        const p = Math.min(1, t * 1.35);
+        ctx.fillStyle = MAGMA[i % 3];
+        ctx.fillRect(Math.round(b.x + (rnd(i * 3) - 0.5) * 116 * s * p), Math.round(b.y - 12 * s - rnd(i * 7) * 76 * s * p), 4, 4);
+      }
+    });
+  }
+
+  if (kind === 'skadi') {
+    [[0, 1.15, 0], [-20, 0.85, 55], [20, 0.85, 95]].forEach(([x, z, d]) =>
+      playFx(host, 'splash', {
+        from: to, dur: 460 * speed, delay: (290 + d) * speed,
+        keys: [{ x, y: 8, sx: z, sy: z * 0.3 }, { x, y: 8, sx: z, sy: z * 1.15, at: 0.32 }, { x, y: 8, sx: z * 0.8, sy: z * 0.8, alpha: 0 }],
+      })
+    );
+    return vfx.addEffect(740 * speed, 0.42, (ctx, t) => {
+      const ang = Math.atan2(b.y - 16 * s - (a.y - 28 * s), b.x - a.x);
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      // Triple glacial crystal lances streaking from Skadi to target
+      for (let k = 0; k < 3; k++) {
+        const fly = Math.min(1, Math.max(0, (t - k * 0.06) / 0.34));
+        if (fly > 0 && fly < 1) {
+          const ox = (k - 1) * 9 * s * -sa;
+          const oy = (k - 1) * 9 * s * ca;
+          const px0 = a.x + (b.x - a.x) * fly + ox;
+          const py0 = (a.y - 28 * s) + (b.y - 16 * s - (a.y - 28 * s)) * fly + oy;
+          for (let q = -28; q <= 10; q += 2) {
+            const w2 = q > 0 ? Math.max(1, (10 - q) * 0.45) : 3.2;
+            ctx.fillStyle = q > -4 ? FROST[0] : FROST[2];
+            ctx.fillRect(Math.round(px0 + ca * q * s - w2), Math.round(py0 + sa * q * s - w2), Math.ceil(w2 * 2), Math.ceil(w2 * 2));
+          }
+        }
+      }
+      // 6-point shattering diamond frost starburst on impact
+      if (t > 0.34) {
+        const p = (t - 0.34) / 0.66;
+        const fade = Math.max(0, 1 - p);
+        for (let i = 0; i < 6; i++) {
+          const rAng = (i / 6) * Math.PI * 2 + 0.26;
+          const len = (18 + p * 64) * s;
+          for (let step = 6 * s; step < len; step += 3 * s) {
+            const sz = Math.max(2, Math.round(5 * s * fade * (1 - step / (len + 8 * s))));
+            ctx.fillStyle = step > len * 0.65 ? FROST[0] : FROST[1 + (i % 2)];
+            ctx.fillRect(Math.round(b.x + Math.cos(rAng) * step - sz / 2), Math.round(b.y - 16 * s + Math.sin(rAng) * step * 0.68 - sz / 2), sz, sz);
+          }
+        }
+      }
+    });
+  }
+
+  if (kind === 'fenrir') {
+    [[0, 1.15, 0], [-18, 0.85, 45], [18, 0.85, 80]].forEach(([x, k, d], i) =>
+      playFx(host, 'root', {
+        from: to, flip: i === 1, dur: 540 * speed, delay: (210 + d) * speed,
+        keys: [{ x, y: 8, up: 0, sx: k, sy: k }, { x, y: 8, up: 1, sx: k, sy: k * 1.2, at: 0.2 }, { x, y: 8, up: 1, sx: k, sy: k, at: 0.72 }, { x, y: 8, up: 0, sx: k, sy: k }],
+      })
+    );
+    return vfx.addEffect(680 * speed, 0.34, (ctx, t) => {
+      // Ferocious emerald-venom triple-claw slash tearing diagonally across target
+      for (let cIdx = -1; cIdx <= 1; cIdx++) {
+        const p = (t - (cIdx + 1) * 0.05) / 0.38;
+        if (p <= 0 || p >= 1.25) continue;
+        const reach = Math.min(1, p * 3.1);
+        const fade = p < 0.45 ? 1 : Math.max(0, 1 - (p - 0.45) / 0.8);
+        const len = 76 * s;
+        const offX = cIdx * 16 * s;
+        const offY = -cIdx * 8 * s;
+        for (let q = -len; q <= len; q += 2) {
+          const u = (q + len) / (2 * len);
+          if (u > reach) continue;
+          const half = 6.5 * s * fade * (1 - Math.pow(Math.abs(q) / len, 1.8));
+          if (half < 0.5) continue;
+          const X = b.x + offX + q * dir * 0.72;
+          const Y = b.y - 20 * s + offY + q * 0.68;
+          ctx.fillStyle = VENOM[3];
+          ctx.fillRect(Math.round(X - 1), Math.round(Y - half - 1), 4, Math.ceil(half * 2 + 2));
+          ctx.fillStyle = VENOM[1];
+          ctx.fillRect(Math.round(X), Math.round(Y - half), 3, Math.ceil(half * 2));
+          ctx.fillStyle = VENOM[0];
+          ctx.fillRect(Math.round(X), Math.round(Y - half * 0.4), 2, Math.ceil(half * 0.8));
+        }
+      }
+      if (t > 0.28) {
+        const p = (t - 0.28) / 0.72;
+        for (let i = 0; i < 16; i++) {
+          ctx.fillStyle = VENOM[i % 3];
+          ctx.fillRect(Math.round(b.x + (rnd(i * 5) - 0.5) * 92 * s * p), Math.round(b.y - 14 * s + (rnd(i * 11) - 0.65) * 64 * s * p), 3, 3);
+        }
+      }
+    });
+  }
+
+  if (kind === 'sol') {
+    return vfx.addEffect(860 * speed, 0.42, (ctx, t) => {
+      const open = Math.min(1, t / 0.24) * (t > 0.78 ? Math.max(0, 1 - (t - 0.78) / 0.22) : 1);
+      const cy = b.y - 16 * s;
+      // Blazing Solar Phalanx Cross (vertical + horizontal + 4 diagonal sun-rays)
+      for (let k = 3; k >= 0; k--) {
+        ctx.fillStyle = [SOLAR[0], SOLAR[1], SOLAR[2], 'rgba(242,159,56,0.34)'][k];
+        const half = [3, 7, 13, 22][k] * s * open;
+        ctx.fillRect(Math.round(b.x - half), Math.round(cy - 110 * s), Math.round(half * 2), Math.round(128 * s));
+        ctx.fillRect(Math.round(b.x - 76 * s * open), Math.round(cy - half * 0.65), Math.round(152 * s * open), Math.round(half * 1.3));
+      }
+      // Expanding golden sun-halo ring + solar sparks
+      if (t > 0.26) {
+        const p = Math.min(1, (t - 0.26) / 0.68);
+        const radX = (18 + p * 68) * s;
+        const radY = (10 + p * 34) * s;
+        for (let i = 0; i < 28; i++) {
+          const an = (i / 28) * Math.PI * 2;
+          ctx.fillStyle = SOLAR[i % 3];
+          const sz = i % 4 === 0 ? 5 : 3;
+          ctx.fillRect(Math.round(b.x + Math.cos(an) * radX), Math.round(b.y - 6 * s + Math.sin(an) * radY), sz, sz);
+        }
+      }
     });
   }
 

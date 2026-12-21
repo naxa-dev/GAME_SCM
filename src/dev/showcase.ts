@@ -4,6 +4,7 @@
  * Values: dragon, leviathan, treant, seraph, demon, stag. Never reads or writes the save.
  */
 import { STAGES, STARTER_DECK } from '../data/stages';
+import { createCreature } from '../engine/gameEngine';
 import type { GameState } from '../types';
 import { BattleController } from '../ui/battleView';
 
@@ -18,24 +19,69 @@ const BOSS_CARD: Record<string, string> = {
 export function openShowcase(root: HTMLElement, boss: string) {
   root.classList.add('in-battle');
   const stage = STAGES[STAGES.length - 1];
+  const isVfx = boss === 'vfx';
   const card = BOSS_CARD[boss];
   const battle = new BattleController(root, {
     playerName: '카인',
     playerMaster: 'kain',
     playerDeck: card ? [card, card, 'f_wolf', 'l_paladin', 'f_fireball', ...STARTER_DECK.slice(0, 19)] : STARTER_DECK,
-    enemyName: card ? '견습 기사 레온' : stage.name,
+    enemyName: (card || isVfx) ? '백은 성기사 레온' : stage.name,
     enemyMaster: stage.masterId,
-    enemySprite: card ? 'leon' : undefined,
+    enemySprite: (card || isVfx) ? 'leon' : undefined,
     enemyDeck: stage.deck,
     enemyHp: 38,
     difficulty: 'normal',
-    guardian: card ? undefined : 'stag',
+    guardian: (card || isVfx) ? undefined : 'stag',
     onFinish: () => ({ rewardGold: 0, firstClearBonus: 0 }),
     onExit: () => location.assign('/'),
   });
   const game = battle as unknown as { state: GameState; render(): void; busy: boolean };
   // Lets layout checks in the browser fill the board directly
   (window as unknown as { __battle: unknown }).__battle = battle;
+  if (isVfx) {
+    const st = game.state;
+    const P = st.p[0];
+    const E = st.p[1];
+    st.cur = 0;
+    game.busy = false;
+    P.mana = P.maxMana = 9;
+    P.hand = ['w_icebolt', 'g_briar_seed', 'l_pegasus', 'g_panther', 'n_cannon'];
+
+    const mk = (side: 0 | 1, cid: string) => {
+      const u = createCreature(st, cid, side);
+      u.sick = false;
+      u.atkLeft = 1;
+      return u;
+    };
+    const pPal = mk(0, 'l_paladin');
+    pPal.shield = true;
+    P.board[0] = pPal;
+    P.board[1] = mk(0, 'f_cerberus');
+    P.board[2] = mk(0, 'g_archer');
+    P.board[3] = mk(0, 'w_cannon');
+    P.board[5] = mk(0, 'f_cannoneer');
+
+    const eSkel = mk(1, 'd_skeleton');
+    eSkel.frozen = true;
+    eSkel.hp = eSkel.maxHp = 18;
+    E.board[0] = eSkel;
+
+    const eWyrm = mk(1, 'g_lindwurm');
+    eWyrm.rooted = true;
+    eWyrm.poison = 2;
+    eWyrm.hp = eWyrm.maxHp = 24;
+    E.board[1] = eWyrm;
+
+    const eRaid = mk(1, 'n_raider');
+    eRaid.burn = 2;
+    eRaid.shield = true;
+    eRaid.hp = eRaid.maxHp = 20;
+    E.board[2] = eRaid;
+
+    E.briarMines = [0, 0, 0, 2, 0, 0];
+    game.render();
+    return;
+  }
   if (!card) return;
   const P = game.state.p[0];
   game.state.cur = 0;
@@ -124,41 +170,77 @@ const MOTION_ROSTER: MotionEntry[] = [
   { id: 'seraph', name: '대천사 미카엘', sub: '성광 UR · 240×155 32프레임', group: 'boss', url: './assets/units/seraph_moves.png' },
   { id: 'demon', name: '마왕 루시퍼', sub: '어둠·타락 UR · 240×155 32프레임', group: 'boss', url: './assets/units/demon_moves.png' },
 
-  // 27 Creatures (160x96)
-  { id: 'phoenix', name: '불사조', sub: '화염 SR · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/phoenix_moves.png' },
-  { id: 'knight', name: '화염 창기사', sub: '화염 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/knight_moves.png' },
-  { id: 'mage', name: '홍련 마도사', sub: '화염 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/mage_moves.png' },
-  { id: 'wolf', name: '화염 늑대', sub: '화염 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/wolf_moves.png' },
-  { id: 'imp', name: '불꽃 임프', sub: '화염 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/imp_moves.png' },
-  { id: 'glacier', name: '빙하 거인', sub: '냉기 SR · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/glacier_moves.png' },
-  { id: 'siren', name: '심해의 세이렌', sub: '냉기 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/siren_moves.png' },
-  { id: 'crab', name: '서리 갑각게', sub: '냉기 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/crab_moves.png' },
-  { id: 'slime', name: '얼음 슬라임', sub: '냉기 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/slime_moves.png' },
-  { id: 'beast', name: '야수의 군주', sub: '대지 SR · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/beast_moves.png' },
-  { id: 'golem', name: '바위 수호자', sub: '대지 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/golem_moves.png' },
-  { id: 'archer', name: '엘프 숲사수', sub: '대지 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/archer_moves.png' },
-  { id: 'mushroom', name: '독포자 버섯', sub: '대지 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/mushroom_moves.png' },
-  { id: 'sprout', name: '새싹 정령', sub: '대지 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/sprout_moves.png' },
-  { id: 'valkyrie', name: '전장의 발키리', sub: '성광 SR · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/valkyrie_moves.png' },
-  { id: 'paladin', name: '성기사 아서', sub: '성광 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/paladin_moves.png' },
-  { id: 'griffin', name: '성광 그리핀', sub: '성광 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/griffin_moves.png' },
-  { id: 'cleric', name: '신전의 수녀', sub: '성광 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/cleric_moves.png' },
-  { id: 'wisp', name: '빛의 위습', sub: '성광 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/wisp_moves.png' },
-  { id: 'reaper', name: '영혼 수확자', sub: '어둠·언데드 SR · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/reaper_moves.png' },
-  { id: 'vampire', name: '진홍의 뱀파이어', sub: '어둠·타락 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/vampire_moves.png' },
-  { id: 'assassin', name: '그림자 암살자', sub: '어둠·타락 R · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/assassin_moves.png' },
-  { id: 'skeleton', name: '불사의 해골병', sub: '어둠·언데드 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/skeleton_moves.png' },
-  { id: 'bat', name: '흡혈 박쥐', sub: '어둠·타락 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/bat_moves.png' },
-  { id: 'sellsword', name: '떠돌이 용병', sub: '무속성 N · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/sellsword_moves.png' },
-  { id: 'mercenary', name: '회색 망토 용병', sub: '관문/용병 · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/mercenary_moves.png' },
-  { id: 'token', name: '영혼 토큰 / 백골혼', sub: '언데드 토큰 · 160×96', group: 'creature', badge: '신규 모션 연결', url: './assets/units/token_moves.png' },
+  // Legacy & Core Creatures (27) — 8 Legacy Outliers Remade in Unified Dark-Fantasy Pixel Art!
+  { id: 'phoenix', name: '불사조', sub: '화염 SR · 160×96', group: 'creature', url: './assets/units/phoenix_moves.png' },
+  { id: 'knight', name: '화염 창기사', sub: '화염 R · 160×96', group: 'creature', url: './assets/units/knight_moves.png' },
+  { id: 'mage', name: '홍련 마도사', sub: '화염 N · 160×96', group: 'creature', url: './assets/units/mage_moves.png' },
+  { id: 'wolf', name: '화염 늑대', sub: '화염 N · 160×96', group: 'creature', url: './assets/units/wolf_moves.png' },
+  { id: 'imp', name: '불꽃 임프', sub: '화염 N · 160×96 다크판타지 리메이크', group: 'creature', badge: '레거시 리메이크', url: './assets/units/imp_moves.png' },
+  { id: 'glacier', name: '빙하 거인', sub: '냉기 SR · 160×96', group: 'creature', url: './assets/units/glacier_moves.png' },
+  { id: 'siren', name: '심해의 세이렌', sub: '냉기 R · 160×96', group: 'creature', url: './assets/units/siren_moves.png' },
+  { id: 'crab', name: '서리 갑각게', sub: '냉기 N · 160×96', group: 'creature', url: './assets/units/crab_moves.png' },
+  { id: 'slime', name: '얼음 슬라임', sub: '냉기 N · 160×96', group: 'creature', url: './assets/units/slime_moves.png' },
+  { id: 'beast', name: '야수의 군주', sub: '대지 SR · 160×96', group: 'creature', url: './assets/units/beast_moves.png' },
+  { id: 'golem', name: '바위 수호자', sub: '대지 R · 160×96', group: 'creature', url: './assets/units/golem_moves.png' },
+  { id: 'archer', name: '엘프 숲사수', sub: '대지 R · 160×96 다크판타지 리메이크', group: 'creature', badge: '레거시 리메이크', url: './assets/units/archer_moves.png' },
+  { id: 'mushroom', name: '독포자 버섯', sub: '대지 N · 160×96 다크판타지 리메이크', group: 'creature', badge: '레거시 리메이크', url: './assets/units/mushroom_moves.png' },
+  { id: 'sprout', name: '새싹 정령', sub: '대지 N · 160×96 다크판타지 리메이크', group: 'creature', badge: '레거시 리메이크', url: './assets/units/sprout_moves.png' },
+  { id: 'valkyrie', name: '전장의 발키리', sub: '성광 SR · 160×96', group: 'creature', url: './assets/units/valkyrie_moves.png' },
+  { id: 'paladin', name: '성기사 아서', sub: '성광 R · 160×96 다크판타지 리메이크', group: 'creature', badge: '레거시 리메이크', url: './assets/units/paladin_moves.png' },
+  { id: 'griffin', name: '성광 그리핀', sub: '성광 R · 160×96', group: 'creature', url: './assets/units/griffin_moves.png' },
+  { id: 'cleric', name: '신전의 수녀', sub: '성광 N · 160×96', group: 'creature', url: './assets/units/cleric_moves.png' },
+  { id: 'wisp', name: '빛의 위습', sub: '성광 N · 160×96', group: 'creature', url: './assets/units/wisp_moves.png' },
+  { id: 'reaper', name: '영혼 수확자', sub: '어둠·언데드 SR · 160×96', group: 'creature', url: './assets/units/reaper_moves.png' },
+  { id: 'vampire', name: '진홍의 뱀파이어', sub: '어둠·타락 R · 160×96', group: 'creature', url: './assets/units/vampire_moves.png' },
+  { id: 'assassin', name: '그림자 암살자', sub: '어둠·타락 R · 160×96', group: 'creature', url: './assets/units/assassin_moves.png' },
+  { id: 'skeleton', name: '불사의 해골병', sub: '어둠·언데드 N · 160×96 다크판타지 리메이크', group: 'creature', badge: '레거시 리메이크', url: './assets/units/skeleton_moves.png' },
+  { id: 'bat', name: '흡혈 박쥐', sub: '어둠·타락 N · 160×96 다크판타지 리메이크', group: 'creature', badge: '레거시 리메이크', url: './assets/units/bat_moves.png' },
+  { id: 'sellsword', name: '떠돌이 용병', sub: '무속성 N · 160×96', group: 'creature', url: './assets/units/sellsword_moves.png' },
+  { id: 'mercenary', name: '회색 망토 용병', sub: '관문/용병 · 160×96', group: 'creature', url: './assets/units/mercenary_moves.png' },
+  { id: 'token', name: '영혼 토큰 / 백골혼', sub: '언데드 토큰 · 160×96', group: 'creature', url: './assets/units/token_moves.png' },
+
+  // 34 Dedicated Expansion Species & Elemental Creatures (19 Brand-New Hand-Authored Species + 15 Unified Class Variants)
+  { id: 'whelp_fire', name: '화룡 새끼', sub: '화염 N · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/whelp_fire_moves.png' },
+  { id: 'lancer_fire', name: '적염 창기병', sub: '화염 N · 160×96 속성 전용 도트', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/lancer_fire_moves.png' },
+  { id: 'wisp_fire', name: '업화 불씨정령', sub: '화염 N · 160×96 속성 전용 도트', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/wisp_fire_moves.png' },
+  { id: 'archer_fire', name: '염라 화포수', sub: '화염 R · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/archer_fire_moves.png' },
+  { id: 'wyvern_fire', name: '적염 와이번', sub: '화염 R · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/wyvern_fire_moves.png' },
+  { id: 'cerberus', name: '업화의 마수 케르베로스', sub: '화염 SR · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/cerberus_moves.png' },
+  { id: 'lancer_aqua', name: '산호 해류창병', sub: '냉기 N · 160×96 속성 전용 도트', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/lancer_aqua_moves.png' },
+  { id: 'mage_frost', name: '서리 봉인술사', sub: '냉기 N · 160×96 속성 전용 도트', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/mage_frost_moves.png' },
+  { id: 'wisp_water', name: '소용돌이 운디네', sub: '냉기 R · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/wisp_water_moves.png' },
+  { id: 'wyrm_water', name: '해류 비룡', sub: '냉기 R · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/wyrm_water_moves.png' },
+  { id: 'glacier_cannon', name: '빙해 수룡포', sub: '냉기 R · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/glacier_cannon_moves.png' },
+  { id: 'kraken', name: '해구 마수 크라켄', sub: '냉기 SR · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/kraken_moves.png' },
+  { id: 'wolf_forest', name: '가시수풀 늑대', sub: '대지 N · 160×96 속성 전용 도트', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/wolf_forest_moves.png' },
+  { id: 'drake_forest', name: '바위비늘 드레이크', sub: '대지 N · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/drake_forest_moves.png' },
+  { id: 'mantis_forest', name: '비취낫 사마귀', sub: '대지 R · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/mantis_forest_moves.png' },
+  { id: 'paladin_forest', name: '고목 수호기사', sub: '대지 R · 160×96 리메이크 기반', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/paladin_forest_moves.png' },
+  { id: 'panther_forest', name: '독안개 흑표범', sub: '대지 R · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/panther_forest_moves.png' },
+  { id: 'lindwurm', name: '고대 지룡 린드부름', sub: '대지 SR · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/lindwurm_moves.png' },
+  { id: 'squire_light', name: '은빛 성좌 수습기사', sub: '성광 N · 160×96 리메이크 기반', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/squire_light_moves.png' },
+  { id: 'wisp_cherub', name: '성광의 집행동자', sub: '성광 N · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/wisp_cherub_moves.png' },
+  { id: 'lancer_light', name: '성좌궁 근위창병', sub: '성광 R · 160×96 속성 전용 도트', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/lancer_light_moves.png' },
+  { id: 'archer_light', name: '백은 성좌포수', sub: '성광 R · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/archer_light_moves.png' },
+  { id: 'pegasus_light', name: '천마 성창기병', sub: '성광 R · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/pegasus_light_moves.png' },
+  { id: 'mage_light', name: '심판의 성좌 집정관', sub: '성광 SR · 160×96 속성 전용 도트', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/mage_light_moves.png' },
+  { id: 'skeleton_pawn', name: '묘지의 백골졸병', sub: '어둠·언데드 N · 160×96 리메이크 기반', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/skeleton_pawn_moves.png' },
+  { id: 'wolf_undead', name: '송장 사냥개', sub: '어둠·언데드 R · 160×96 속성 전용 도트', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/wolf_undead_moves.png' },
+  { id: 'wisp_undead', name: '묘지기 초롱망령', sub: '어둠·언데드 R · 160×96 속성 전용 도트', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/wisp_undead_moves.png' },
+  { id: 'knight_undead', name: '백골 처형기사', sub: '어둠·언데드 R · 160×96 속성 전용 도트', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/knight_undead_moves.png' },
+  { id: 'imp_dark', name: '혈계약 악마사역마', sub: '어둠·타락 N · 160×96 리메이크 기반', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/imp_dark_moves.png' },
+  { id: 'vampire_usurer', name: '영혼 고리대금업자', sub: '어둠·타락 SR · 160×96 속성 전용 도트', group: 'creature', badge: '속성 통일 리마스터', url: './assets/units/vampire_usurer_moves.png' },
+  { id: 'griffin_neutral', name: '잿빛 사냥매', sub: '무속성 N · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/griffin_neutral_moves.png' },
+  { id: 'golem_neutral', name: '성벽 가고일룡', sub: '무속성 N · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/golem_neutral_moves.png' },
+  { id: 'lancer_neutral', name: '흑랑 유격기병', sub: '무속성 R · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/lancer_neutral_moves.png' },
+  { id: 'archer_neutral', name: '마공학 공성포병', sub: '무속성 R · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/archer_neutral_moves.png' },
 
   // 9 Rivals (160x96)
-  { id: 'twins', name: '성광과 심연의 쌍둥이', sub: '제7관문 라이벌 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/twins_moves.png' },
-  { id: 'draco', name: '용혈 폭군 드라코', sub: '제6관문 라이벌 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/draco_moves.png' },
-  { id: 'morgan', name: '사령 군주 모르간', sub: '제5관문 라이벌 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/morgan_moves.png' },
-  { id: 'chloe', name: '빙결 마녀 클로에', sub: '제4관문 라이벌 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/chloe_moves.png' },
-  { id: 'leon', name: '백은 성기사 레온', sub: '제3관문 라이벌 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/leon_moves.png' },
+  { id: 'twins', name: '성광과 심연의 쌍둥이', sub: '제7관문 라이벌 · 160×96', group: 'rival', url: './assets/units/twins_moves.png' },
+  { id: 'draco', name: '용혈 폭군 드라코', sub: '제6관문 라이벌 · 160×96', group: 'rival', url: './assets/units/draco_moves.png' },
+  { id: 'morgan', name: '사령 군주 모르간', sub: '제5관문 라이벌 · 160×96', group: 'rival', url: './assets/units/morgan_moves.png' },
+  { id: 'chloe', name: '빙결 마녀 클로에', sub: '제4관문 라이벌 · 160×96', group: 'rival', url: './assets/units/chloe_moves.png' },
+  { id: 'leon', name: '백은 성기사 레온', sub: '제3관문 라이벌 · 160×96 백은 갑주 리메이크', group: 'rival', badge: '레거시 리메이크', url: './assets/units/leon_moves.png' },
   { id: 'erin', name: '숲의 정찰자 에린', sub: '제2관문 라이벌 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/erin_moves.png' },
   { id: 'gawain', name: '노련한 수비대장 가웨인', sub: '국경 관문장 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/gawain_moves.png' },
   { id: 'lancer', name: '서리 창기병', sub: '냉기 라이벌/생물 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/lancer_moves.png' },
@@ -312,7 +394,7 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
         <div class="dev-gal">
           <header class="dg-head">
             <div class="dg-title">
-              <h1>카드 로드: 촛불의 봉인 — 120종 카드 & 46종 도트 모션 쇼케이스</h1>
+              <h1>카드 로드: 촛불의 봉인 — 120종 카드 & ${MOTION_ROSTER.length}종 도트 모션 쇼케이스</h1>
               <p>신규 60종 카드 기획·밸런스·공간 키워드와 32프레임 도트 모션 시트 실시간 확인 페이지</p>
             </div>
             <div class="dg-tabs">
@@ -323,10 +405,10 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
           </header>
 
           <div class="dg-note">
-            <b>신규 60종 카드 제작 방식 안내:</b>
-            기존 60종 도트 디자인 보존 원칙(<code>기존 디자인은 x</code>)에 따라 기존 PNG는 1픽셀도 변경하지 않았으며,
-            신규 추가된 60종은 <b>《소울 카드 마스터 4》 프레임 돌파 위계(<code>Lv.1 &lt; Lv.2 &lt; Lv.3 UR</code>)</b>와 <b>5대 체스·장기 공간 키워드(포격·기습·돌격·속박·유언)</b>를 완비한 상태로
-            깨짐(404) 방지를 위해 현재 <b>가장 어울리는 기존 도트 모티프/배경(<code>artFallbackId</code> ${fallbackCount}종 + 사슴왕 전용 도트 <code>d_stag</code>)</b>을 임시 연결해 두었습니다. 카드를 클릭하면 인게임 상세 정보를 볼 수 있습니다.
+            <b>120종 전 카드 도트 통일화 완료 안내:</b>
+            기존 60종 원본 PNG는 1픽셀도 수정하지 않고 보존(<code>기존 디자인은 x</code>)하면서,
+            신규 UR 보스 4종(<code>수르트·스카디·펜리르·솔</code>)은 기존 6대 UR 보스와 동일한 6.5~7등신 다크 판타지 비율·24색 팔레트·<code>~1:1</code> 구도·실제 쓰러짐 모션으로 통일했고,
+            나머지 신규 카드 전원에 전용 속성 팔레트 도트·32프레임 모션 시트 및 전용 <code>144×180</code> 배경 일러스트(잔여 임시 폴백 <b>${fallbackCount}종</b>)를 완비했습니다.
           </div>
 
           <div class="dg-bar">
@@ -412,8 +494,8 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
             ${([
               ['all', `전체 (${MOTION_ROSTER.length}종)`],
               ['hero', '👑 주인공 3인 (세라·녹스 신규 연결)'],
-              ['boss', '🐉 UR 대형 보스 7종 (사슴왕·진신 포함)'],
-              ['creature', '⚔️ 생물 27종 (160×96)'],
+              ['boss', '🐉 UR 대형 보스 11종 (신규 UR 4종·사슴왕·진신 포함)'],
+              ['creature', '⚔️ 생물 도트 시트 (160×96)'],
               ['rival', '🛡️ 관문 라이벌 9인 (160×96)'],
             ] as const).map(([k, label]) => `<button class="dg-chip ${motionGroup === k ? 'on' : ''}" data-mgroup="${k}">${label}</button>`).join('')}
           </div>
