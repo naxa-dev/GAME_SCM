@@ -1,6 +1,7 @@
 /** Phone app only: the system back button steps out of whatever is on top, one layer at a time. */
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import { startAds } from './state/ads';
 
 const LAYERS = ['close-modal', 'close-craft-reveal', 'close-pack', 'close-odds', 'close-equip', 'close-briefing', 'close-mission']
   .map(name => `button[data-${name}]`)
@@ -8,6 +9,7 @@ const LAYERS = ['close-modal', 'close-craft-reveal', 'close-pack', 'close-odds',
 /** Tried in order once no layer is open */
 const STEPS = [
   '[data-act="skipToPackSummary"]',
+  '[data-act="speedNo"]',
   '[data-act="stay"]',
   '.bt-log',
   '.bt-loot:not(.is-open) [data-pick-loot]',
@@ -45,4 +47,6 @@ if (Capacitor.isNativePlatform()) {
     if (el) el.click();
     else void App.minimizeApp();
   });
+  // Consent first (where it is needed), so the first rewarded ad does not wait on it
+  void startAds();
 }

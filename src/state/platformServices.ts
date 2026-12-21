@@ -124,13 +124,30 @@ export async function copyBackupCodeToClipboard(code: string): Promise<boolean> 
 // CAPACITOR NATIVE PLUGIN INTERFACES (AdMob · Google Play Billing · Play Games Cloud)
 // =========================================================================
 
-export type RewardedAdPlacement = 'gems' | 'freePull' | 'doubleReward' | 'revive';
+/**
+ * AdMob ids for the Android app. Every rewarded placement shares one rewarded unit.
+ * Development and test builds (`npm run android`) use Google's sample unit, so no real ad is
+ * ever clicked while testing; only the release build (`npm run android:release`) shows real ads.
+ */
+export const TEST_ADS = import.meta.env.DEV || import.meta.env.MODE === 'testads';
+
+export const ADMOB_IDS = {
+  /** From AdMob, App settings: the id with "~". Android also reads it from AndroidManifest.xml. */
+  appId: 'ca-app-pub-7090845684640158~9267429899',
+  rewarded: TEST_ADS ? 'ca-app-pub-3940256099942544/5224354917' : 'ca-app-pub-7090845684640158/8361542338',
+} as const;
+
+export type RewardedAdPlacement = 'gems' | 'freePull' | 'doubleReward' | 'revive' | 'speedBoost';
+
+/** One ad opens battle double speed for this long. */
+export const SPEED_BOOST_MS = 30 * 60 * 1000;
 
 export const DAILY_AD_LIMITS: Record<RewardedAdPlacement, { maxPerDay: number; label: string; rewardDesc: string }> = {
   gems: { maxPerDay: 1, label: '무료 보석 충전', rewardDesc: '하루 한 번 보석 100개' },
   freePull: { maxPerDay: 3, label: '무료 성좌 단차 소환', rewardDesc: '일반 소환 1회 즉시 제공' },
   doubleReward: { maxPerDay: 5, label: '전투 승리 보상 2배', rewardDesc: '스테이지 클리어 골드 2배' },
   revive: { maxPerDay: 2, label: '패배 시 영혼 부활', rewardDesc: '해당 전투 마스터 체력 회복 후 속행' },
+  speedBoost: { maxPerDay: 3, label: '전투 2배속', rewardDesc: '30분 동안 전투 2배속' },
 };
 
 export interface GemProductSlot {
@@ -188,7 +205,7 @@ export function ensureFreshDailyAds(
   const today = todayDateKey(now);
   const cur = save.dailyAds;
   if (!cur || !cur.date || today > cur.date) {
-    const fresh = { date: today, gems: 0, freePull: 0, doubleReward: 0, revive: 0 };
+    const fresh = { date: today, gems: 0, freePull: 0, doubleReward: 0, revive: 0, speedBoost: 0 };
     save.dailyAds = fresh;
     return fresh;
   }
@@ -208,4 +225,15 @@ export function getRemainingDailyAdCount(
   if (today < ads.date) return 0;
   const used = ads[placement] ?? 0;
   return Math.max(0, max - used);
+}
+
+/**
+ * Milliseconds of ad-earned double speed left. A deadline further away than one boost
+ * means the clock was turned back, so it counts as spent.
+ */
+export function speedBoostLeftMs(save: SaveData, now: number = Date.now()): number {
+  const until = save.speedBoostUntil ?? 0;
+  const left = until - now;
+  if (left <= 0 || left > SPEED_BOOST_MS) return 0;
+  return left;
 }

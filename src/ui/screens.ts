@@ -137,7 +137,8 @@ import {
   renderCardMiniHtml,
   renderMysteryCardModalHtml,
 } from './cardHtml';
-import { DAILY_AD_LIMITS, todayDateKey } from '../state/platformServices';
+import { DAILY_AD_LIMITS, speedBoostLeftMs, todayDateKey } from '../state/platformServices';
+import { adOutcomeNote, playRewardedAd } from '../state/ads';
 import { burstAt, loadFilms, playFilm, type ShowTier, TURN_DELAY } from './cinema';
 import { VnPlayer } from './vnPlayer';
 
@@ -706,6 +707,16 @@ export class AppShell {
       guardian: opts.guardian ?? opts.stage?.guardian,
       enemySprite: opts.enemySprite ?? opts.stage?.sprite,
       hasNextStage: hasNext,
+      speedOpen: () => speedBoostLeftMs(this.save) > 0,
+      speedAd: {
+        left: () => getRemainingDailyAdCount(this.save, 'speedBoost'),
+        watch: async () => {
+          const outcome = await playRewardedAd();
+          if (outcome !== 'rewarded') return adOutcomeNote(outcome);
+          const res = claimRewardedAd(this.save, 'speedBoost');
+          return res.ok ? true : (res.reason ?? '오늘은 더 볼 수 없어요');
+        },
+      },
       onPickRewardCard: cardId => {
         delete this.save.pendingLoot;
         grantCardsToSave(this.save, [cardId]);
@@ -997,7 +1008,7 @@ export class AppShell {
         </header>
 
         <section class="hm-stage" aria-label="출전 중인 주인공">
-          <h1 class="hm-logo">카드 로드</h1>
+          <h1 class="hm-logo"><span class="hm-logo-en" lang="en">Card Road</span>카드 로드<small>촛불의 봉인</small></h1>
           <div class="hm-ally l" aria-hidden="true">${renderCharacterSpriteHtml(leftCard.motif)}</div>
           <div class="hm-ally r" aria-hidden="true">${renderCharacterSpriteHtml(rightCard.motif, true)}</div>
           <i class="hp-light"></i>
@@ -1946,11 +1957,11 @@ export class AppShell {
     } else if (page === 'info') {
       title = '게임 정보';
       body = `<div class="se-text">
-        <p><b>카드 로드 ${APP_VERSION}</b></p>
+        <p><b>카드 로드: 촛불의 봉인 ${APP_VERSION}</b></p>
         <p><b>개인정보</b>이름, 연락처, 위치 같은 개인정보를 모으지 않아요. 게임 기록은 이 기기에 저장되고, 휴대폰 백업을 켜 두면 구글 계정에도 보관될 수 있어요.</p>
         <p><b>기록 보관</b>앱을 지우면 기록도 사라질 수 있어요. 기기를 바꿀 때는 저장 옮기기를 써 주세요.</p>
         <p><b>소환 확률</b>소환 화면의 확률 보기에서 카드마다 나올 확률을 볼 수 있어요.</p>
-        <p><b>글꼴</b>Pretendard, Noto Serif KR, Cinzel (SIL Open Font License)</p>
+        <p><b>글꼴</b>Pretendard, Noto Serif KR, Cinzel, Song Myung, UnifrakturMaguntia (SIL Open Font License)</p>
       </div>`;
     } else {
       body = `<div class="se-list">
@@ -3827,9 +3838,23 @@ export class AppShell {
     });
 
     this.root.querySelectorAll<HTMLElement>('[data-claim-ad]').forEach(btn => {
-      btn.onclick = () => {
+      btn.onclick = async () => {
         if ((btn as HTMLButtonElement).disabled) return;
         const placement = btn.dataset.claimAd as RewardedAdPlacement;
+        if (getRemainingDailyAdCount(this.save, placement) <= 0) {
+          this.toastMsg = `오늘 ${DAILY_AD_LIMITS[placement].label} 한도를 모두 사용했습니다.`;
+          sfx.play('click');
+          this.render();
+          return;
+        }
+        (btn as HTMLButtonElement).disabled = true;
+        const outcome = await playRewardedAd();
+        if (outcome !== 'rewarded') {
+          this.toastMsg = adOutcomeNote(outcome);
+          sfx.play('click');
+          this.render();
+          return;
+        }
         const res = claimRewardedAd(this.save, placement);
         if (!res.ok) {
           this.toastMsg = res.reason ?? '오늘 보급 한도를 모두 사용했습니다.';

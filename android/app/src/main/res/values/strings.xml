@@ -1,7 +1,8 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">카드 로드</string>
-    <string name="title_activity_main">카드 로드</string>
+    <string name="app_name">카드 로드: 촛불의 봉인</string>
+    <string name="title_activity_main">카드 로드: 촛불의 봉인</string>
     <string name="package_name">com.naxa.cardroad</string>
     <string name="custom_url_scheme">com.naxa.cardroad</string>
+    <string name="admob_app_id">ca-app-pub-7090845684640158~9267429899</string>
 </resources>

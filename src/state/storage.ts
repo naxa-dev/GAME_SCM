@@ -24,6 +24,7 @@ import {
   ensureFreshDailyAds,
   getRemainingDailyAdCount,
   RewardedAdPlacement,
+  SPEED_BOOST_MS,
   stampSaveChecksum,
   todayDateKey,
   verifySaveChecksum,
@@ -101,6 +102,7 @@ export function createDefaultSave(): SaveData {
       freePull: 0,
       doubleReward: 0,
       revive: 0,
+      speedBoost: 0,
     },
     wins: 0,
     losses: 0,
@@ -167,7 +169,7 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
   const dailyAds =
     rawAds && rawAds.date && (rawAds.date === today || today < rawAds.date)
       ? { ...def.dailyAds!, ...rawAds }
-      : { date: today, gems: 0, freePull: 0, doubleReward: 0, revive: 0 };
+      : { date: today, gems: 0, freePull: 0, doubleReward: 0, revive: 0, speedBoost: 0 };
 
   const wins = typeof parsed.wins === 'number' && Number.isFinite(parsed.wins) ? Math.max(0, Math.floor(parsed.wins)) : 0;
   const losses = typeof parsed.losses === 'number' && Number.isFinite(parsed.losses) ? Math.max(0, Math.floor(parsed.losses)) : 0;
@@ -250,6 +252,8 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
       ? { daysClaimed: count(parsed.attendance.daysClaimed, 0), lastClaimDate: nearDate(String(parsed.attendance.lastClaimDate ?? '')) }
       : { daysClaimed: 0, lastClaimDate: '' },
     dailyAds,
+    speedBoostUntil:
+      typeof parsed.speedBoostUntil === 'number' && Number.isFinite(parsed.speedBoostUntil) ? parsed.speedBoostUntil : undefined,
     onboardingSkipped:
       typeof parsed.onboardingSkipped === 'boolean' ? parsed.onboardingSkipped : legacyExperienced,
     tutorialSeen: Boolean(parsed.tutorialSeen || legacyExperienced),
@@ -1433,6 +1437,10 @@ export function claimRewardedAd(
     save.gems = (save.gems ?? 0) + rewardGems;
     persistSave(save);
     return { ok: true, rewardGems, remaining: Math.max(0, max - ads.gems) };
+  }
+
+  if (placement === 'speedBoost') {
+    save.speedBoostUntil = Date.now() + SPEED_BOOST_MS;
   }
 
   persistSave(save);
