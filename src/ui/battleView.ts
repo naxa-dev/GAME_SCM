@@ -534,7 +534,7 @@ export class BattleController {
 
     const scene = bossScene(def.motif);
     if (scene) {
-      await this.showBossArrival(scene, scene.slice(2), def.name, def.flavor, `el-${def.el}`, 2000);
+      await this.showBossArrival(scene, def.motif, def.name, def.flavor, `el-${def.el}`, 2000);
       return;
     }
     const overlay = document.createElement('div');

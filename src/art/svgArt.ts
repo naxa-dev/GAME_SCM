@@ -6,23 +6,32 @@ import { SPRITE_HEIGHT } from './spriteSizes';
 /** Every creature and master has its own sprite, drawn to docs/STYLE_GUIDE.md. */
 const CHARACTER_FILES: Partial<Record<ArtMotif, string>> = {
   master_kain: 'kain', master_sera: 'sera', master_nox: 'nox',
-  imp: 'imp', wolf: 'wolf', mage: 'mage', knight: 'knight', phoenix: 'phoenix', dragon: 'dragon',
-  slime: 'slime', crab: 'crab', siren: 'siren', glacier: 'glacier', lancer: 'lancer', leviathan: 'leviathan',
-  sprout: 'sprout', mushroom: 'mushroom', archer: 'archer', golem: 'golem', beast: 'beast', treant: 'treant',
-  wisp: 'wisp', cleric: 'cleric', griffin: 'griffin', paladin: 'paladin', valkyrie: 'valkyrie', seraph: 'seraph',
+  imp: 'imp', wolf: 'wolf', mage: 'mage', knight: 'knight', phoenix: 'phoenix', dragon: 'dragon', surt: 'surt',
+  slime: 'slime', crab: 'crab', siren: 'siren', glacier: 'glacier', lancer: 'lancer', leviathan: 'leviathan', skadi: 'skadi',
+  sprout: 'sprout', mushroom: 'mushroom', archer: 'archer', golem: 'golem', beast: 'beast', treant: 'treant', fenrir: 'fenrir',
+  wisp: 'wisp', cleric: 'cleric', griffin: 'griffin', paladin: 'paladin', valkyrie: 'valkyrie', seraph: 'seraph', sol: 'sol',
   bat: 'bat', skeleton: 'skeleton', assassin: 'assassin', vampire: 'vampire', reaper: 'reaper', demon: 'demon', stag: 'stag',
   // The sellsword card wears red, so it never looks like Luke, the first rival, who keeps the grey cloak
   mercenary: 'sellsword', captain: 'captain', token: 'token',
 };
 
-/** The six UR boss motifs: giant sprites, own backdrop, entrance and attack. */
+/** All ten UR boss motifs: giant sprites, own backdrop, entrance and attack. */
 export const BOSS_MOTIFS: Partial<Record<ArtMotif, string>> = {
-  dragon: 'b_dragon', leviathan: 'b_leviathan', treant: 'b_treant', seraph: 'b_seraph', demon: 'b_demon', stag: 'b_stag',
+  dragon: 'b_dragon', surt: 'b_dragon',
+  leviathan: 'b_leviathan', skadi: 'b_leviathan',
+  treant: 'b_treant', fenrir: 'b_treant',
+  seraph: 'b_seraph', sol: 'b_seraph',
+  demon: 'b_demon', stag: 'b_stag',
 };
 
 /** Bosses with a full motion sheet (same order as src/art/moves.ts, 240x155 cells or stag 276x192), one per look. */
 const MOVING_BOSSES: Record<string, string[]> = {
-  dragon: ['', '_2', '_3'], leviathan: [''], seraph: [''], demon: [''], treant: ['', '_3'], stag: [''],
+  dragon: ['', '_2', '_3'], surt: [''],
+  leviathan: [''], skadi: [''],
+  seraph: [''], sol: [''],
+  demon: [''],
+  treant: ['', '_3'], fenrir: [''],
+  stag: [''],
 };
 
 /** 36 unit motion sheets in public/assets/units/ (27 creatures + 9 rivals): 8 x 4 cells of 160 x 96. */
@@ -36,11 +45,11 @@ const MOVING_UNITS_160 = new Set<string>([
 /** Existing card art files in public/assets/cards/ (60 legacy cards + tok_soul) so new cards never 404. */
 const EXISTING_CARD_PNGS = new Set<string>([
   'd_assassin', 'd_bat', 'd_demon', 'd_destroy', 'd_drain', 'd_land', 'd_reaper', 'd_skeleton', 'd_trap_abyss', 'd_trap_curse', 'd_vampire',
-  'f_dragon', 'f_fireball', 'f_imp', 'f_knight', 'f_land', 'f_mage', 'f_meteor', 'f_phoenix', 'f_trap_ember', 'f_trap_mine', 'f_wolf',
-  'g_archer', 'g_beast', 'g_bloom', 'g_golem', 'g_land', 'g_quake', 'g_shroom', 'g_sprout', 'g_trap_bark', 'g_trap_thorn', 'g_treant',
-  'l_bless', 'l_cleric', 'l_griffin', 'l_land', 'l_paladin', 'l_ray', 'l_seraph', 'l_trap_mirror', 'l_trap_revive', 'l_valkyrie', 'l_wisp',
+  'f_dragon', 'f_fireball', 'f_imp', 'f_knight', 'f_land', 'f_mage', 'f_meteor', 'f_phoenix', 'f_surt', 'f_trap_ember', 'f_trap_mine', 'f_wolf',
+  'g_archer', 'g_beast', 'g_bloom', 'g_fenrir', 'g_golem', 'g_land', 'g_quake', 'g_shroom', 'g_sprout', 'g_trap_bark', 'g_trap_thorn', 'g_treant',
+  'l_bless', 'l_cleric', 'l_griffin', 'l_land', 'l_paladin', 'l_ray', 'l_seraph', 'l_sol', 'l_trap_mirror', 'l_trap_revive', 'l_valkyrie', 'l_wisp',
   'n_captain', 'n_elixir', 'n_merc', 'n_nova', 'n_scroll', 'tok_soul',
-  'w_blizzard', 'w_crab', 'w_glacier', 'w_icebolt', 'w_knight', 'w_land', 'w_leviathan', 'w_siren', 'w_slime', 'w_trap_counter', 'w_trap_ice',
+  'w_blizzard', 'w_crab', 'w_glacier', 'w_icebolt', 'w_knight', 'w_land', 'w_leviathan', 'w_siren', 'w_skadi', 'w_slime', 'w_trap_counter', 'w_trap_ice',
 ]);
 
 /** Whether this creature has drawn frames for falling down */

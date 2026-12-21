@@ -8,7 +8,11 @@ import type { GameState } from '../types';
 import { BattleController } from '../ui/battleView';
 
 const BOSS_CARD: Record<string, string> = {
-  dragon: 'f_dragon', leviathan: 'w_leviathan', treant: 'g_treant', seraph: 'l_seraph', demon: 'd_demon',
+  dragon: 'f_dragon', surt: 'f_surt',
+  leviathan: 'w_leviathan', skadi: 'w_skadi',
+  treant: 'g_treant', fenrir: 'g_fenrir',
+  seraph: 'l_seraph', sol: 'l_sol',
+  demon: 'd_demon', stag: 'd_stag',
 };
 
 export function openShowcase(root: HTMLElement, boss: string) {
@@ -107,7 +111,11 @@ const MOTION_ROSTER: MotionEntry[] = [
   { id: 'nox', name: '심연의 소환사 녹스', sub: '주인공 · 160×96 32프레임 + 모자/날개 머리 추적', group: 'hero', badge: '신규 모션 연결', url: './assets/gear/nox_moves.png', heroId: 'nox' },
   { id: 'kain', name: '적염의 검사 카인', sub: '주인공 · 120×92 32프레임 + 모자/날개 머리 추적', group: 'hero', url: './assets/gear/kain_moves.png', heroId: 'kain' },
 
-  // UR Giant Bosses (7)
+  // UR Giant Bosses (11)
+  { id: 'surt', name: '잿빛 전쟁군주 수르트', sub: '화염 신규 UR · 240×155 32프레임 전용 도트', group: 'boss', badge: '신규 전용 도트', url: './assets/units/surt_moves.png' },
+  { id: 'skadi', name: '빙해의 여제 스카디', sub: '냉기 신규 UR · 240×155 32프레임 전용 도트', group: 'boss', badge: '신규 전용 도트', url: './assets/units/skadi_moves.png' },
+  { id: 'fenrir', name: '태고의 포식수 펜리르', sub: '대지 신규 UR · 240×155 32프레임 전용 도트', group: 'boss', badge: '신규 전용 도트', url: './assets/units/fenrir_moves.png' },
+  { id: 'sol', name: '태양성검 대단장 솔', sub: '성광 신규 UR · 240×155 32프레임 전용 도트', group: 'boss', badge: '신규 전용 도트', url: './assets/units/sol_moves.png' },
   { id: 'stag', name: '촛불 사슴왕 (UR 카드/1페이즈)', sub: '어둠·언데드 UR · 276×192 32프레임 대형 보스', group: 'boss', badge: '신규 UR 모션', url: './assets/units/stag_moves.png', flipDefault: true },
   { id: 'stag_true', name: '촛불 사슴왕 (2페이즈 진신)', sub: '최종보스 진신 · 276×192 32프레임 발굽 모션', group: 'boss', badge: '브랜치 병합 모션', url: './assets/battle/stag_true_moves.png' },
   { id: 'dragon', name: '염제 바하무트', sub: '화염 UR · 240×155 32프레임 (용암 균열 3단계)', group: 'boss', url: './assets/units/dragon_moves.png' },

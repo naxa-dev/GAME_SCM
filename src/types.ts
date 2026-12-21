@@ -43,10 +43,10 @@ export type TargetKind =
 export type TrapTrigger = 'onEnemyAttack' | 'onEnemySummon' | 'onEnemySpell' | 'onAllyDeath';
 
 export type ArtMotif =
-  | 'imp' | 'wolf' | 'knight' | 'mage' | 'dragon' | 'phoenix'
-  | 'slime' | 'crab' | 'siren' | 'glacier' | 'leviathan'
-  | 'sprout' | 'mushroom' | 'archer' | 'golem' | 'treant'
-  | 'wisp' | 'paladin' | 'cleric' | 'griffin' | 'seraph'
+  | 'imp' | 'wolf' | 'knight' | 'mage' | 'dragon' | 'surt' | 'phoenix'
+  | 'slime' | 'crab' | 'siren' | 'glacier' | 'leviathan' | 'skadi'
+  | 'sprout' | 'mushroom' | 'archer' | 'golem' | 'treant' | 'fenrir'
+  | 'wisp' | 'paladin' | 'cleric' | 'griffin' | 'seraph' | 'sol'
   | 'bat' | 'skeleton' | 'assassin' | 'vampire' | 'reaper' | 'demon' | 'stag'
   | 'token' | 'mercenary'
   | 'lancer' | 'beast' | 'valkyrie' | 'captain'

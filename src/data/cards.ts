@@ -197,7 +197,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'f_surt', name: '잿빛 전쟁군주 수르트', el: 'fire', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'knight',
-    atk: 6, hp: 7, skills: ['swift', 'pierce', 'chivalry'], motif: 'demon', artFallbackId: 'f_dragon',
+    atk: 6, hp: 7, skills: ['swift', 'pierce', 'chivalry'], motif: 'surt',
     onSummon: { kind: 'surtVanguardCommand', value: 2, scales: false },
     desc: '[출격] 앞줄 이동 충전·전열 아군 +2. [이동] 맞은편 열 2 피해(주인공 1, 턴1).',
     flavor: '레바테인이 전열을 가르면 아군의 칼날마저 잿빛 화염을 머금는다.',
@@ -346,7 +346,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'w_skadi', name: '빙해의 여제 스카디', el: 'water', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'arcane',
-    atk: 7, hp: 8, skills: ['ranged', 'frostbite'], motif: 'leviathan', artFallbackId: 'w_leviathan',
+    atk: 7, hp: 8, skills: ['ranged', 'frostbite'], motif: 'skadi',
     onSummon: { kind: 'skadiFreezeCol', value: 1, scales: false },
     desc: '[출격] 이 세로줄 적 생물 모두 빙결. 빙결 적 타격 시 쇄빙 +3딜·십자 2 파편.',
     flavor: '여제의 빙창이 얼음을 깨뜨릴 때, 사방으로 튀는 파편조차 자비가 없다.',
@@ -495,7 +495,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'g_fenrir', name: '태고의 포식수 펜리르', el: 'forest', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'beast',
-    atk: 6, hp: 7, skills: ['swift', 'pierce', 'poison'], motif: 'treant', artFallbackId: 'g_treant',
+    atk: 6, hp: 7, skills: ['swift', 'pierce', 'poison'], motif: 'fenrir',
     onSummon: { kind: 'fenrirPoisonRoot', value: 1, scales: false },
     desc: '[출격] 적 앞줄 전원 독·최약 적 속박. 상태 적 +1딜·처치 시 생물 대상 1회 재공격.',
     flavor: '사슬을 끊은 포식수에게 중독된 적은 다음 사냥으로 이어지는 먹이일 뿐이다.',
@@ -644,7 +644,7 @@ export const CARD_LIST: CardDef[] = [
   },
   {
     id: 'l_sol', name: '태양성검 대단장 솔', el: 'light', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'knight',
-    atk: 7, hp: 7, skills: ['chivalry', 'pierce'], motif: 'seraph', artFallbackId: 'l_seraph',
+    atk: 7, hp: 7, skills: ['chivalry', 'pierce'], motif: 'sol',
     onSummon: { kind: 'solCrossPhalanx', value: 1, scales: false },
     desc: '[출격] 십자 아군 보호막·지휘 +1. 십자 인접 생물 2체↑ 시 기사·포수 +1·본인 속공.',
     flavor: '기사들이 사방으로 결집한 순간, 대단장의 태양성검이 승기를 굳힌다.',
