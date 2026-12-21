@@ -1,6 +1,6 @@
 import { addHeroLevelBonus, heroLevel } from './heroLevel';
 import type { Grade } from './grades';
-import type { ElementType, EquipCustomRuneId, EquipSlot, MasterDef, MasterEquipBonus, Rarity, SaveData } from '../types';
+import type { ElementType, EquipSlot, MasterDef, MasterEquipBonus, Rarity, SaveData } from '../types';
 
 export interface EquipItemDef {
   id: string;
@@ -11,32 +11,36 @@ export interface EquipItemDef {
   unlockGold: number;
   desc: string;
   auraColor: string;
-  // Base stats & passive modifiers
+  // Uniform non-inflationary base stats (Head +2 HP, Armor +3 HP, Weapon +1 ATK)
   bonusHp?: number;
   bonusAtk?: number;
-  skillCostDiscount?: number;
-  skillPowerBonus?: number;
+  // Horizontal tactical archetype modifiers
   masterWard?: number;
   armorDamageReduct?: number;
   thornsReflect?: number;
   turnRegen?: number;
-  firstAllyDeathHeal?: number;
   firstSummonShield?: boolean;
-  onMasterHitBurn?: number;
-  onMasterHitFreeze?: boolean;
   onMasterHitPoison?: number;
   onMasterHitLifesteal?: number;
+  skillHitBurn?: number;
+  moveMasterAtkBonus?: number;
+  allFirstHitReduct?: boolean;
+  meleeFreezeEvery2Turns?: boolean;
+  firstBeastSpiritHp?: number;
+  firstShieldBonusHp?: number;
+  masterAttackHealNeighbor?: number;
+  firstDeathGainMana?: boolean;
+  firstPactMitigate?: number;
+  rainbowExtraRedraw?: boolean;
+  rainbowExtraMove?: boolean;
 }
 
-export interface EquipCustomRuneDef {
-  id: EquipCustomRuneId;
+export interface EquipSetResonanceDef {
+  el: ElementType | 'rainbow';
   name: string;
-  shortLabel: string;
-  desc: string;
-  color: string;
+  twoSetDesc?: string;
+  threeSetDesc: string;
 }
-
-export const ENGRAVE_GOLD_COST = 40;
 
 export const EQUIP_SLOT_LABELS: Record<EquipSlot, { name: string; sub: string }> = {
   head: { name: '모자', sub: '왕관 · 뿔 · 화관' },
@@ -44,46 +48,57 @@ export const EQUIP_SLOT_LABELS: Record<EquipSlot, { name: string; sub: string }>
   weapon: { name: '발밑 문양', sub: '소환진' },
 };
 
-export const EQUIP_CUSTOM_RUNES: Record<EquipCustomRuneId, EquipCustomRuneDef> = {
-  rune_hp: {
-    id: 'rune_hp',
-    name: '수호 각인',
-    shortLabel: 'HP +3',
-    desc: '체력 +3',
-    color: '#62cf88',
+export const EQUIP_SET_RESONANCES: Record<ElementType | 'rainbow', EquipSetResonanceDef> = {
+  neutral: {
+    el: 'neutral',
+    name: '수련 결투자 세트',
+    twoSetDesc: '전투 시작 결계 +1',
+    threeSetDesc: '결계 +1 추가 & 전투 중 무료 추가 자리 이동 1회',
   },
-  rune_atk: {
-    id: 'rune_atk',
-    name: '맹공 각인',
-    shortLabel: 'ATK +1',
-    desc: '공격력 +1',
-    color: '#f0824a',
+  fire: {
+    el: 'fire',
+    name: '염라 업화 공명',
+    twoSetDesc: '전투 첫 염폭 폭발 피해 +1',
+    threeSetDesc: '첫 염폭 발동 시 주인공 기술 무료 재충전(판당 1회)',
   },
-  rune_mana: {
-    id: 'rune_mana',
-    name: '마도 각인',
-    shortLabel: '첫턴 소울+1',
-    desc: '첫 차례에 소울 +1 (모두 더해 2까지)',
-    color: '#55aef8',
+  water: {
+    el: 'water',
+    name: '심해 빙해 공명',
+    twoSetDesc: '내 차례 첫 적 강제 이동 시 1 피해',
+    threeSetDesc: '첫 쇄빙 적중 시 인접 적 생물 1체 빙결(판당 1회)',
   },
-  rune_regen: {
-    id: 'rune_regen',
-    name: '재생 각인',
-    shortLabel: '턴당 재생+1',
-    desc: '내 차례마다 체력 1 회복 (네 번까지)',
-    color: '#86e26b',
+  forest: {
+    el: 'forest',
+    name: '고대숲 생태 공명',
+    twoSetDesc: '첫 제물 소환 생물 +1/+1 성장',
+    threeSetDesc: '내 야수·정령이 속박된 적 공격 시 관통 획득',
   },
-  rune_vamp: {
-    id: 'rune_vamp',
-    name: '흡혈 각인',
-    shortLabel: '공격 흡혈+1',
-    desc: '주인공이 공격하면 체력 1 회복',
-    color: '#d484ff',
+  light: {
+    el: 'light',
+    name: '백은 천상 공명',
+    twoSetDesc: '아군 보호막 파쇄 천벌 피해 +1',
+    threeSetDesc: '내 결계가 처음 깨질 때 앞줄 아군 1체 보호막(판당 1회)',
+  },
+  dark: {
+    el: 'dark',
+    name: '심연 계약 공명',
+    twoSetDesc: '내 소멸 소환수의 공격력 +1',
+    threeSetDesc: '첫 무덤 소생 또는 혈계약 발동 시 카드 1장 뽑기(판당 1회)',
+  },
+  rainbow: {
+    el: 'rainbow',
+    name: '떠돌이 전략가 공명 (3속성 혼합)',
+    threeSetDesc: '전투 시작 결계 +2 · 첫 차례 카드 바꾸기 무료 1회 추가 & 전투 중 무료 추가 자리 이동 1회',
   },
 };
 
+/**
+ * 18 Horizontal Tactical Gear Pieces:
+ * All 5 elemental sets share equal rarity (SR, 150G) and equal base stat budget (+2 HP / +3 HP / +1 ATK = +5 HP, +1 ATK),
+ * eliminating the old Dark-UR monopoly and weapon-grade stat inflation so players dress for deck synergy & aesthetics!
+ */
 export const EQUIP_ITEMS: EquipItemDef[] = [
-  // ===================== HEAD (머리 6종) =====================
+  // ===================== HEAD (모자 6종 · 전부 +2 HP) =====================
   {
     id: 'eq_head_iron',
     slot: 'head',
@@ -91,9 +106,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'neutral',
     rarity: 'N',
     unlockGold: 0,
-    desc: '체력 +2',
+    desc: '체력 +2, 첫 차례 카드 바꾸기 1회 추가',
     auraColor: '#c2bcd6',
     bonusHp: 2,
+    rainbowExtraRedraw: true,
   },
   {
     id: 'eq_head_fire',
@@ -101,22 +117,22 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '적염 용각 투구',
     el: 'fire',
     rarity: 'SR',
-    unlockGold: 160,
-    desc: '체력 +3, 주인공 기술의 효과 +1',
+    unlockGold: 150,
+    desc: '체력 +2, 주인공 기술 적중 생물에게 화상 1 부여',
     auraColor: '#ff7042',
-    bonusHp: 3,
-    skillPowerBonus: 1,
+    bonusHp: 2,
+    skillHitBurn: 1,
   },
   {
     id: 'eq_head_water',
     slot: 'head',
     name: '빙결 성좌의 티아라',
     el: 'water',
-    rarity: 'R',
-    unlockGold: 120,
-    desc: '체력 +3, 처음 받는 피해 2를 막아요',
+    rarity: 'SR',
+    unlockGold: 150,
+    desc: '체력 +2, 전투 시작 결계 +2',
     auraColor: '#58c4ff',
-    bonusHp: 3,
+    bonusHp: 2,
     masterWard: 2,
   },
   {
@@ -124,12 +140,12 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     slot: 'head',
     name: '세계수의 가시 화관',
     el: 'forest',
-    rarity: 'R',
-    unlockGold: 120,
-    desc: '체력 +4, 내 차례마다 체력 1 회복 (네 번까지)',
+    rarity: 'SR',
+    unlockGold: 150,
+    desc: '체력 +2, 처음 부르는 내 야수·정령에게 체력 +1',
     auraColor: '#76db58',
-    bonusHp: 4,
-    turnRegen: 1,
+    bonusHp: 2,
+    firstBeastSpiritHp: 1,
   },
   {
     id: 'eq_head_light',
@@ -137,26 +153,26 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '백은 성광의 후광관',
     el: 'light',
     rarity: 'SR',
-    unlockGold: 180,
-    desc: '체력 +3, 주인공 기술에 드는 소울 -1',
+    unlockGold: 150,
+    desc: '체력 +2, 처음 보호막을 받는 내 생물에게 체력 +1',
     auraColor: '#ffe074',
-    bonusHp: 3,
-    skillCostDiscount: 1,
+    bonusHp: 2,
+    firstShieldBonusHp: 1,
   },
   {
     id: 'eq_head_dark',
     slot: 'head',
     name: '심연 사령의 해골관',
     el: 'dark',
-    rarity: 'UR',
-    unlockGold: 240,
-    desc: '체력 +6, 내 생물이 처음 쓰러질 때 체력 4 회복',
+    rarity: 'SR',
+    unlockGold: 150,
+    desc: '체력 +2, 내 생물이 처음 쓰러지거나 제물이 될 때 소울 +1',
     auraColor: '#c474ff',
-    bonusHp: 6,
-    firstAllyDeathHeal: 4,
+    bonusHp: 2,
+    firstDeathGainMana: true,
   },
 
-  // ===================== ARMOR (갑옷 6종) =====================
+  // ===================== ARMOR (등 장식 6종 · 전부 +3 HP) =====================
   {
     id: 'eq_armor_leather',
     slot: 'armor',
@@ -164,9 +180,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'neutral',
     rarity: 'N',
     unlockGold: 0,
-    desc: '체력 +3',
+    desc: '체력 +3, 전투 시작 결계 +1',
     auraColor: '#b5ad9e',
     bonusHp: 3,
+    masterWard: 1,
   },
   {
     id: 'eq_armor_fire',
@@ -174,10 +191,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '홍련의 용 날개',
     el: 'fire',
     rarity: 'SR',
-    unlockGold: 160,
-    desc: '체력 +5, 주인공을 때린 적에게 2 피해',
+    unlockGold: 150,
+    desc: '체력 +3, 주인공을 근접 공격한 적에게 화염 2 반사',
     auraColor: '#ff6638',
-    bonusHp: 5,
+    bonusHp: 3,
     thornsReflect: 2,
   },
   {
@@ -185,23 +202,24 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     slot: 'armor',
     name: '만년설 얼음 날개',
     el: 'water',
-    rarity: 'R',
-    unlockGold: 130,
-    desc: '체력 +5, 주인공이 받는 피해 -1',
+    rarity: 'SR',
+    unlockGold: 150,
+    desc: '체력 +3, 매 차례 주인공이 처음 받는 피해 -1 (마법 포함)',
     auraColor: '#4eb8ff',
-    bonusHp: 5,
+    bonusHp: 3,
     armorDamageReduct: 1,
+    allFirstHitReduct: true,
   },
   {
     id: 'eq_armor_forest',
     slot: 'armor',
     name: '고대수 잎사귀 날개',
     el: 'forest',
-    rarity: 'R',
-    unlockGold: 130,
-    desc: '체력 +6, 내 차례마다 체력 1 회복 (네 번까지)',
+    rarity: 'SR',
+    unlockGold: 150,
+    desc: '체력 +3, 체력이 깎인 내 차례 시작 시 1 회복 (네 번까지)',
     auraColor: '#6ad452',
-    bonusHp: 6,
+    bonusHp: 3,
     turnRegen: 1,
   },
   {
@@ -210,10 +228,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '천상의 빛 날개',
     el: 'light',
     rarity: 'SR',
-    unlockGold: 180,
-    desc: '체력 +6, 처음 부르는 내 생물이 보호막을 받아요',
+    unlockGold: 150,
+    desc: '체력 +3, 처음 부르는 내 생물이 보호막을 받아요',
     auraColor: '#ffd968',
-    bonusHp: 6,
+    bonusHp: 3,
     firstSummonShield: true,
   },
   {
@@ -221,15 +239,16 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     slot: 'armor',
     name: '칠흑 군주의 박쥐 날개',
     el: 'dark',
-    rarity: 'UR',
-    unlockGold: 240,
-    desc: '체력 +9, 처음 받는 피해 3을 막아요',
+    rarity: 'SR',
+    unlockGold: 150,
+    desc: '체력 +3, 결계 +2 & 전투 첫 혈계약 체력 지불 2 경감',
     auraColor: '#b366ff',
-    bonusHp: 9,
-    masterWard: 3,
+    bonusHp: 3,
+    masterWard: 2,
+    firstPactMitigate: 2,
   },
 
-  // ===================== WEAPON (무기 6종) =====================
+  // ===================== WEAPON (발밑 소환진 6종 · 전부 +1 ATK) =====================
   {
     id: 'eq_weapon_steel',
     slot: 'weapon',
@@ -237,9 +256,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'neutral',
     rarity: 'N',
     unlockGold: 0,
-    desc: '공격력 +1',
+    desc: '공격력 +1, 주인공이 자리를 옮긴 차례 공격력 +1',
     auraColor: '#d4dce8',
     bonusAtk: 1,
+    moveMasterAtkBonus: 1,
   },
   {
     id: 'eq_weapon_fire',
@@ -247,34 +267,34 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '홍련의 불꽃 문양',
     el: 'fire',
     rarity: 'SR',
-    unlockGold: 170,
-    desc: '공격력 +2, 주인공이 때린 적을 불태워요',
+    unlockGold: 150,
+    desc: '공격력 +1, 주인공이 자리를 옮긴 차례 공격력 +1 & 타격 화상 1',
     auraColor: '#ff6433',
-    bonusAtk: 2,
-    onMasterHitBurn: 2,
+    bonusAtk: 1,
+    moveMasterAtkBonus: 1,
+    skillHitBurn: 1,
   },
   {
     id: 'eq_weapon_water',
     slot: 'weapon',
     name: '해일의 서리 문양',
     el: 'water',
-    rarity: 'R',
-    unlockGold: 130,
-    desc: '공격력 +1, 주인공이 때린 적을 얼려요',
+    rarity: 'SR',
+    unlockGold: 150,
+    desc: '공격력 +1, 앞줄 주인공이 공격한 적 생물 빙결 (2차례마다 1번)',
     auraColor: '#54c8ff',
     bonusAtk: 1,
-    onMasterHitFreeze: true,
+    meleeFreezeEvery2Turns: true,
   },
   {
     id: 'eq_weapon_forest',
     slot: 'weapon',
     name: '세계수의 독초 문양',
     el: 'forest',
-    rarity: 'R',
-    unlockGold: 130,
-    desc: '체력 +1, 공격력 +1, 주인공이 때린 적을 중독시켜요',
+    rarity: 'SR',
+    unlockGold: 150,
+    desc: '공격력 +1, 주인공이 때린 적 생물을 중독시켜요',
     auraColor: '#72e056',
-    bonusHp: 1,
     bonusAtk: 1,
     onMasterHitPoison: 3,
   },
@@ -284,24 +304,23 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '성광의 별 문양',
     el: 'light',
     rarity: 'SR',
-    unlockGold: 180,
-    desc: '체력 +2, 공격력 +2, 주인공이 공격하면 체력 1 회복',
+    unlockGold: 150,
+    desc: '공격력 +1, 주인공이 공격하면 인접한 내 생물 1체 체력 1 회복',
     auraColor: '#ffe27a',
-    bonusHp: 2,
-    bonusAtk: 2,
-    onMasterHitLifesteal: 1,
+    bonusAtk: 1,
+    masterAttackHealNeighbor: 1,
   },
   {
     id: 'eq_weapon_dark',
     slot: 'weapon',
     name: '영혼 수확의 문양',
     el: 'dark',
-    rarity: 'UR',
-    unlockGold: 250,
-    desc: '공격력 +2, 주인공이 공격하면 체력 2 회복',
+    rarity: 'SR',
+    unlockGold: 150,
+    desc: '공격력 +1, 주인공이 공격하면 내 체력 1 흡혈 회복',
     auraColor: '#ca78ff',
-    bonusAtk: 2,
-    onMasterHitLifesteal: 2,
+    bonusAtk: 1,
+    onMasterHitLifesteal: 1,
   },
 ];
 
@@ -323,62 +342,6 @@ export const DEFAULT_MASTER_EQUIP: Record<MasterDef['id'], { head: string; armor
   nox: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
 };
 
-export const DEFAULT_EQUIP_RUNES: Record<string, EquipCustomRuneId> = {
-  eq_head_iron: 'rune_hp',
-  eq_armor_leather: 'rune_hp',
-  eq_weapon_steel: 'rune_atk',
-};
-
-// =========================================================================
-// EMBLEM GRADES: the same five steps as the cards. The emblem is the 'weapon' slot in save data.
-// =========================================================================
-
-/** Gold to reach each grade. index = grade - 1 */
-export const WEAPON_GRADE_COST = [0, 80, 160, 300, 500];
-
-export function weaponGradeOf(save: SaveData, equipId: string): Grade {
-  return save.weaponGrades?.[equipId] ?? 1;
-}
-
-/** What one grade adds on top of the grade below it. */
-export function weaponGradeStep(def: EquipItemDef, grade: Grade): { add: Partial<EquipItemDef>; text: string } {
-  if (grade === 2) return { add: { bonusHp: 2 }, text: '체력 +2' };
-  if (grade === 3) return { add: { bonusAtk: 1 }, text: '공격력 +1' };
-  if (grade === 5) return { add: { bonusAtk: 1, bonusHp: 3 }, text: '공격력 +1, 체력 +3' };
-  if (grade === 4) {
-    if (def.onMasterHitBurn) return { add: { onMasterHitBurn: 1 }, text: '화상이 한 차례 더' };
-    if (def.onMasterHitPoison) return { add: { onMasterHitPoison: 1 }, text: '중독이 한 차례 더' };
-    if (def.onMasterHitLifesteal) return { add: { onMasterHitLifesteal: 1 }, text: '공격할 때 회복 +1' };
-    if (def.onMasterHitFreeze) return { add: { masterWard: 2 }, text: '처음 받는 피해 2 막기' };
-    return { add: { bonusHp: 3 }, text: '체력 +3' };
-  }
-  return { add: {}, text: '' };
-}
-
-/** A weapon with every grade bonus up to `grade` added in. */
-export function gradeWeapon(def: EquipItemDef, grade: Grade): EquipItemDef {
-  const out = { ...def };
-  for (let g = 2; g <= grade; g++) {
-    const { add } = weaponGradeStep(def, g as Grade);
-    for (const key of Object.keys(add) as (keyof EquipItemDef)[]) {
-      (out as unknown as Record<string, number>)[key] = ((out[key] as number | undefined) ?? 0) + (add[key] as number);
-    }
-  }
-  return out;
-}
-
-export function upgradeWeapon(save: SaveData, equipId: string): { ok: boolean; grade: Grade; cost: number } {
-  const def = getEquipDef(equipId);
-  const grade = weaponGradeOf(save, equipId);
-  const cost = WEAPON_GRADE_COST[grade] ?? 0;
-  const owned = def.unlockGold === 0 || Boolean(save.unlockedEquip?.includes(equipId));
-  if (def.slot !== 'weapon' || !owned || grade >= 5 || save.gold < cost) return { ok: false, grade, cost };
-  save.gold -= cost;
-  const next = (grade + 1) as Grade;
-  save.weaponGrades = { ...(save.weaponGrades ?? {}), [equipId]: next };
-  return { ok: true, grade: next, cost };
-}
-
 export function getMasterEquippedIds(
   save: SaveData,
   masterId: MasterDef['id']
@@ -387,14 +350,35 @@ export function getMasterEquippedIds(
   return map[masterId] ?? DEFAULT_MASTER_EQUIP[masterId];
 }
 
-export function getEquipRuneId(save: SaveData, equipId: string): EquipCustomRuneId {
-  return save.equipRunes?.[equipId] ?? DEFAULT_EQUIP_RUNES[equipId] ?? 'rune_hp';
+/**
+ * Derives the floor summon-circle visual prestige tier (1..5 in floor.png) from Set Resonance + Hero Mastery,
+ * repurposing all 5 art tiers without any gold stat-stick upgrade bloat.
+ */
+export function equipVisualGradeOf(
+  save: SaveData,
+  masterId: MasterDef['id'],
+  override?: { head: string; armor: string; weapon: string }
+): Grade {
+  const eq = override ?? getMasterEquippedIds(save, masterId);
+  const els = [getEquipDef(eq.head).el, getEquipDef(eq.armor).el, getEquipDef(eq.weapon).el];
+  const nonNeutral = els.filter(e => e !== 'neutral');
+  const counts = new Map<ElementType, number>();
+  for (const e of els) counts.set(e, (counts.get(e) ?? 0) + 1);
+  const maxSame = Math.max(...counts.values());
+  const isRainbow = new Set(els).size === 3 && nonNeutral.length >= 2;
+  const lv = heroLevel(save, masterId);
+
+  if (maxSame === 3 && els[0] !== 'neutral' && lv >= 10) return 5;
+  if ((maxSame === 3 && els[0] !== 'neutral') || (isRainbow && lv >= 6)) return 4;
+  if (maxSame >= 2 && [...counts.entries()].some(([e, n]) => e !== 'neutral' && n >= 2)) return 3;
+  if (isRainbow || nonNeutral.length >= 1 || lv >= 4) return 2;
+  return 1;
 }
 
 export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id']): MasterEquipBonus {
   const eq = getMasterEquippedIds(save, masterId);
-  const weaponGrade = weaponGradeOf(save, eq.weapon);
-  const items = [getEquipDef(eq.head), getEquipDef(eq.armor), gradeWeapon(getEquipDef(eq.weapon), weaponGrade)];
+  const items = [getEquipDef(eq.head), getEquipDef(eq.armor), getEquipDef(eq.weapon)];
+  const visualGrade = equipVisualGradeOf(save, masterId, eq);
 
   const out: MasterEquipBonus = {
     bonusHp: 0,
@@ -415,35 +399,89 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
     headId: eq.head,
     armorId: eq.armor,
     weaponId: eq.weapon,
-    weaponGrade,
+    weaponGrade: visualGrade,
   };
+
   addHeroLevelBonus(out, heroLevel(save, masterId));
 
+  const elCounts = new Map<ElementType, number>();
   for (const it of items) {
+    elCounts.set(it.el, (elCounts.get(it.el) ?? 0) + 1);
     out.bonusHp += it.bonusHp ?? 0;
     out.bonusAtk += it.bonusAtk ?? 0;
-    out.skillCostDiscount += it.skillCostDiscount ?? 0;
-    out.skillPowerBonus += it.skillPowerBonus ?? 0;
     out.masterWard += it.masterWard ?? 0;
     out.armorDamageReduct += it.armorDamageReduct ?? 0;
     out.thornsReflect += it.thornsReflect ?? 0;
     out.turnRegen += it.turnRegen ?? 0;
-    out.firstAllyDeathHeal += it.firstAllyDeathHeal ?? 0;
     if (it.firstSummonShield) out.firstSummonShield = true;
-    out.onMasterHitBurn = Math.max(out.onMasterHitBurn, it.onMasterHitBurn ?? 0);
-    if (it.onMasterHitFreeze) out.onMasterHitFreeze = true;
     out.onMasterHitPoison = Math.max(out.onMasterHitPoison, it.onMasterHitPoison ?? 0);
     out.onMasterHitLifesteal += it.onMasterHitLifesteal ?? 0;
-
-    // Apply player's custom engraved rune on this piece!
-    const rune = getEquipRuneId(save, it.id);
-    if (rune === 'rune_hp') out.bonusHp += 3;
-    else if (rune === 'rune_atk') out.bonusAtk += 1;
-    else if (rune === 'rune_mana') out.firstTurnMana += 1;
-    else if (rune === 'rune_regen') out.turnRegen += 1;
-    else if (rune === 'rune_vamp') out.onMasterHitLifesteal += 1;
+    if (it.skillHitBurn) {
+      out.skillHitBurn = (out.skillHitBurn ?? 0) + it.skillHitBurn;
+      if (it.slot === 'weapon') out.onMasterHitBurn = Math.max(out.onMasterHitBurn, it.skillHitBurn);
+    }
+    if (it.moveMasterAtkBonus) out.moveMasterAtkBonus = (out.moveMasterAtkBonus ?? 0) + it.moveMasterAtkBonus;
+    if (it.allFirstHitReduct) out.allFirstHitReduct = true;
+    if (it.meleeFreezeEvery2Turns) out.meleeFreezeEvery2Turns = true;
+    if (it.firstBeastSpiritHp) out.firstBeastSpiritHp = (out.firstBeastSpiritHp ?? 0) + it.firstBeastSpiritHp;
+    if (it.firstShieldBonusHp) out.firstShieldBonusHp = (out.firstShieldBonusHp ?? 0) + it.firstShieldBonusHp;
+    if (it.masterAttackHealNeighbor) out.masterAttackHealNeighbor = (out.masterAttackHealNeighbor ?? 0) + it.masterAttackHealNeighbor;
+    if (it.firstDeathGainMana) out.firstDeathGainMana = true;
+    if (it.firstPactMitigate) out.firstPactMitigate = (out.firstPactMitigate ?? 0) + it.firstPactMitigate;
+    if (it.rainbowExtraRedraw) out.rainbowExtraRedraw = true;
+    if (it.rainbowExtraMove) out.rainbowExtraMove = true;
   }
 
-  out.firstTurnMana = Math.min(2, out.firstTurnMana);
+  // Evaluate 2-Set / 3-Set Elemental Resonance or 3-Element Rainbow Set
+  let matchedEl: ElementType | null = null;
+  let matchedCount = 0;
+  for (const [el, cnt] of elCounts.entries()) {
+    if (cnt >= 2) {
+      matchedEl = el;
+      matchedCount = cnt;
+      break;
+    }
+  }
+
+  if (matchedEl && matchedCount >= 2) {
+    const res = EQUIP_SET_RESONANCES[matchedEl];
+    out.setElement = matchedEl;
+    out.setCount = matchedCount;
+    out.setBonusTitle = `${res.name} (${matchedCount}세트)`;
+    out.setBonusDesc = matchedCount >= 3 ? `${res.twoSetDesc} · ${res.threeSetDesc}` : res.twoSetDesc;
+
+    if (matchedEl === 'neutral') {
+      out.masterWard += 1;
+      if (matchedCount >= 3) {
+        out.masterWard += 1;
+        out.rainbowExtraMove = true;
+      }
+    } else if (matchedEl === 'fire') {
+      out.firstIgniteBonusDmg = 1;
+      if (matchedCount >= 3) out.firstIgniteRefreshSkill = true;
+    } else if (matchedEl === 'water') {
+      out.firstDisplaceBonusDmg = 1;
+      if (matchedCount >= 3) out.firstShatterAdjFreeze = true;
+    } else if (matchedEl === 'forest') {
+      out.firstSacBonusGrow = true;
+      if (matchedCount >= 3) out.rootedPreyPierce = true;
+    } else if (matchedEl === 'light') {
+      out.aegisBonusDmg = 1;
+      if (matchedCount >= 3) out.wardBreakFrontShield = true;
+    } else if (matchedEl === 'dark') {
+      out.ephemeralAtkBonus = 1;
+      if (matchedCount >= 3) out.firstReviveOrPactDraw = true;
+    }
+  } else if (elCounts.size === 3) {
+    const res = EQUIP_SET_RESONANCES.rainbow;
+    out.setElement = 'rainbow';
+    out.setCount = 3;
+    out.setBonusTitle = res.name;
+    out.setBonusDesc = res.threeSetDesc;
+    out.masterWard += 2;
+    out.rainbowExtraRedraw = true;
+    out.rainbowExtraMove = true;
+  }
+
   return out;
 }

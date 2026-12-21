@@ -17,8 +17,22 @@ export const FACTIONS: Record<Faction, { name: string; creed: string }> = {
   none: { name: '떠돌이', creed: '어디에도 속하지 않는다' },
 };
 
-/** Dark cards belong to two factions; the dead are listed, the rest made a pact. */
-const DEAD = new Set(['d_bat', 'd_skeleton', 'd_vampire', 'd_reaper', 'd_destroy', 'd_land', 'tok_soul']);
+/** Exact 11 Undead Dark cards (+ 2 Undead tokens); the remaining 11 Dark cards belong to Fallen. */
+const DEAD = new Set([
+  'd_bone_pawn',
+  'd_skeleton',
+  'd_grave_hound',
+  'd_lantern_wraith',
+  'd_bone_knight',
+  'd_reaper',
+  'd_stag',
+  'd_soul_offering',
+  'd_destroy',
+  'd_trap_grave',
+  'd_land',
+  'tok_soul',
+  'tok_bone_soul',
+]);
 
 export function factionOf(card: Pick<CardDef, 'id' | 'el'>): Faction {
   switch (card.el) {

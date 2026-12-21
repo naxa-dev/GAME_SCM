@@ -69,6 +69,6 @@ describe('Five card grades', () => {
     });
     state.p[0].mana = 5;
     applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0 });
-    expect(state.p[0].board[0]).toMatchObject({ cardId: 'f_wolf~5', atk: 5, hp: 4 });
+    expect(state.p[0].board[0]).toMatchObject({ cardId: 'f_wolf~5', atk: 5, hp: 5 });
   });
 });

@@ -16,9 +16,13 @@ const RIVAL_GATES = [6, 8, 10, 12];
 const FLOOR_RULES: { name: string; twist?: GateTwist }[] = [
   { name: '보통 층' },
   { name: '넘치는 소울 층', twist: { kind: 'rich', text: '둘 다 차례마다 소울을 하나 더 받아요' } },
-  { name: '파수꾼 층', twist: { kind: 'guard', cardId: 'n_captain', text: '상대의 생물 하나가 먼저 나와 있어요' } },
+  { name: '파수꾼 층', twist: { kind: 'guard', cardId: 'n_shifter', text: '상대의 성벽 가고일룡이 먼저 나와 있어요' } },
   { name: '두둑한 손 층', twist: { kind: 'hand', text: '둘 다 카드를 한 장 더 들고 싸워요' } },
+  { name: '포격 진지 층', twist: { kind: 'giant', cardId: 'n_cannon', text: '상대의 마공학 공성포병이 먼저 나와 있어요. 대신 상대 체력이 낮아요' } },
   { name: '번개 승부 층', twist: { kind: 'quick', text: '짧은 승부! 둘 다 체력이 낮아요' } },
+  { name: '기습 유격 층', twist: { kind: 'guard', cardId: 'n_raider', text: '상대의 흑랑 유격기병이 앞줄에 먼저 나와 있어요' } },
+  { name: '사냥매 조력 층', twist: { kind: 'ally', cardId: 'n_scout', text: '잿빛 사냥매가 함께 정찰하며 싸워 줘요' } },
+  { name: '매복 덫 층', twist: { kind: 'trap', cardId: 'n_trap_ambush', text: '상대가 강철 마름쇠 진 함정을 미리 놓았어요' } },
 ];
 
 export interface TowerFloor {

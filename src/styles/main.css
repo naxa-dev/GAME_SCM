@@ -3055,6 +3055,182 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .daily-room .dc-pips i.is-gift { outline: 2px solid rgba(255, 217, 138, .5); outline-offset: 3px; border-radius: 3px; }
 :is(.daily-room, .tower-room) .dc-gift { color: #e6e8f0; }
 
+/* Set Resonance, Tactical Styles A/B & Royal Swap (HD-2D Champagne Gold Glass) */
+.gr-top-meta { display: inline-flex; align-items: center; gap: 8px; }
+.gear-room .hm-go.is-single { grid-template-columns: 1fr; }
+
+.gr-resonance {
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 13px;
+  border: 1px solid rgba(200, 157, 70, 0.34);
+  background: rgba(18, 21, 36, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-align: left;
+  box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.08), 0 6px 18px rgba(0, 0, 0, 0.42);
+}
+.gr-resonance.is-active {
+  border-color: rgba(243, 220, 153, 0.7);
+  background: linear-gradient(155deg, rgba(28, 30, 50, 0.86), rgba(18, 21, 36, 0.78));
+  box-shadow: inset 0 1px 0 rgba(255, 244, 210, 0.16), 0 0 18px rgba(200, 157, 70, 0.2);
+}
+.gr-res-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.gr-aura-label { color: #d3d7e5; font: 600 12.5px/1.2 var(--font-ui); }
+.gr-aura-label b { color: var(--g, #f3dc99); font-weight: 800; }
+.gr-res-body { margin-top: 5px; }
+.gr-res-body strong { display: block; color: #f3dc99; font: 800 13.5px/1.3 var(--font-ui); letter-spacing: -.01em; }
+.gr-res-body.is-empty strong { color: #d5c79e; }
+.gr-res-body p { margin: 2px 0 0; color: #d9deec; font: 500 12.5px/1.38 var(--font-ui); }
+.gr-res-body small { display: block; margin-top: 3px; color: #aeb6cc; font: 500 11.5px/1.32 var(--font-ui); }
+
+.gr-style-panel {
+  display: grid;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 13px;
+  border: 1px solid rgba(200, 157, 70, 0.34);
+  background: rgba(18, 21, 36, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.gr-style-toggle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.gr-style-btn {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(200, 157, 70, 0.28);
+  background: rgba(11, 13, 24, 0.65);
+  color: #c7cde0;
+  font-family: var(--font-ui);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s;
+}
+.gr-style-btn:hover { border-color: rgba(243, 220, 153, 0.62); color: #fff; }
+.gr-style-btn.on {
+  border-color: #f3dc99;
+  background: linear-gradient(150deg, rgba(200, 157, 70, 0.28), rgba(26, 28, 48, 0.9));
+  color: #fff;
+  box-shadow: 0 0 0 1px rgba(243, 220, 153, 0.28), inset 0 1px 0 rgba(255, 245, 214, 0.22);
+}
+.gr-style-btn.is-locked { opacity: .68; border-style: dashed; }
+.gr-style-btn .gs-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; font-size: 11px; }
+.gr-style-btn em { font-style: normal; font-weight: 700; color: #c89d46; }
+.gr-style-btn.on em { color: #f3dc99; }
+.gr-style-btn small { color: #9fcfff; font-weight: 700; font-variant-numeric: tabular-nums; }
+.gr-style-btn strong { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gr-style-desc { margin: 0; color: #dce0ed; font: 500 12.2px/1.38 var(--font-ui); }
+.gr-royal { margin: 0; color: #f3dc99; font: 600 11.8px/1.35 var(--font-ui); }
+.gr-royal span { display: inline-block; margin-right: 4px; color: #ffd970; font-weight: 800; }
+.gr-royal.is-locked { color: #9ea6bd; }
+.gr-royal.is-locked span { color: #c89d46; }
+
+/* Deck Builder Style A/B One-Touch Switch */
+.dk-style-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+  padding: 6px 9px;
+  border-radius: 12px;
+  border: 1px solid rgba(200, 157, 70, 0.34);
+  background: rgba(18, 21, 36, 0.75);
+}
+.dk-hero-lv { font: 700 12.5px/1.2 var(--font-ui); color: #f3dc99; white-space: nowrap; }
+.dk-hero-lv em { margin-left: 3px; font-style: normal; color: #ffd873; font-weight: 800; }
+.dk-style-pills { display: flex; gap: 6px; flex: 1; justify-content: flex-end; min-width: 0; }
+.dk-style-pills button {
+  min-width: 0;
+  min-height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+  border: 1px solid rgba(200, 157, 70, 0.3);
+  background: rgba(10, 12, 22, 0.7);
+  color: #c3c8d9;
+  font: 700 12px/1.2 var(--font-ui);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.dk-style-pills button.on {
+  border-color: #f3dc99;
+  background: linear-gradient(155deg, rgba(200, 157, 70, 0.32), rgba(28, 30, 52, 0.92));
+  color: #fff;
+}
+.dk-style-pills button.is-locked { opacity: .66; border-style: dashed; }
+.dk-style-pills button small { margin-left: 4px; color: #c89d46; font-size: 10.5px; }
+.dk-info-sub { color: #f3dc99 !important; font-size: 12.5px !important; }
+
+/* Battle View Additions: Cost Discount, Rooted State & Briar Mine Empty Tiles */
+.tcg-cost.is-discounted::after {
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.42) 0%, transparent 44%),
+    radial-gradient(circle at 35% 28%, #a6ffcb 0%, #1da86a 55%, #0a4228 100%);
+}
+.tcg-cost.is-discounted span { color: #f6ffbe; text-shadow: 0 1px 3px #052616, 0 0 6px rgba(94, 240, 168, 0.85); }
+.bt-disc { font-style: normal; color: #7ef7b2; font-weight: 800; }
+
+.sd-unit.is-rooted .field-unit { filter: sepia(0.28) saturate(1.12) drop-shadow(0 0 5px rgba(101, 212, 110, 0.75)); }
+.oh-root-badge, .bt-root-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 5px;
+  border-radius: 5px;
+  background: rgba(24, 62, 34, 0.92);
+  border: 1px solid rgba(118, 224, 128, 0.7);
+  color: #a6ffb0;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.iso-cell.slot-briar-mine .iso-diamond {
+  --fill: rgba(74, 168, 62, 0.28);
+  --mark: rgba(146, 242, 126, 0.86);
+  background: var(--fill);
+}
+.briar-mine-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(146, 242, 126, 0.8);
+  background: rgba(14, 34, 18, 0.9);
+  color: #b4ff9f;
+  font: 800 11px/1.2 var(--font-ui);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.65);
+}
+
+@media (max-height: 760px) and (orientation: portrait) {
+  .gear-room .hp-figure { min-height: 145px; padding-bottom: 10px; }
+  .gr-resonance { margin-top: 4px; padding: 7px 10px; }
+  .gr-style-panel { padding: 7px 8px; gap: 4px; }
+  .gr-style-btn { padding: 5px 7px; }
+  .gr-style-desc, .gr-royal { font-size: 11px; line-height: 1.3; }
+  .dk-style-bar { padding: 5px 7px; }
+}
+@media (orientation: landscape) and (max-height: 599px) {
+  .gr-resonance { margin-top: 4px; padding: 6px 9px; }
+  .gr-res-body p, .gr-res-body small, .gr-style-desc, .gr-royal { font-size: 11px; line-height: 1.28; }
+  .gr-style-panel { padding: 6px 8px; gap: 4px; }
+}
+
 /* Hero level next to the name on home */
 .hm-lv { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: rgba(255, 216, 115, .16); color: #ffd873; font: 800 12px/1.3 var(--font-ui); font-style: normal; vertical-align: 2px; }
 

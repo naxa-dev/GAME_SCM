@@ -120,56 +120,54 @@ export interface WorldRegionDef {
 
 const BASE_ELEMENT_DECKS: Record<ElementType, string[]> = {
   neutral: [
-    'n_merc', 'n_merc', 'n_merc', 'f_imp', 'f_wolf', 'l_wisp', 'g_sprout', 'w_slime',
+    'n_merc', 'n_scout', 'n_scout', 'n_shifter', 'n_shifter', 'f_imp', 'f_vanguard', 'l_wisp', 'l_squire', 'g_sprout', 'w_slime', 'd_bat',
     'n_captain', 'n_captain', 'f_knight', 'l_paladin', 'g_golem',
-    'f_fireball', 'l_bless', 'w_icebolt', 'n_scroll', 'n_scroll', 'n_elixir',
-    'f_trap_mine', 'l_trap_mirror', 'g_trap_thorn', 'f_land', 'l_land',
+    'f_fireball', 'l_bless', 'w_icebolt', 'n_scroll', 'n_trap_ambush', 'n_elixir', 'f_land',
   ],
   forest: [
-    'g_sprout', 'g_sprout', 'g_sprout', 'g_shroom', 'g_shroom', 'g_shroom', 'g_archer', 'g_archer', 'n_merc',
-    'g_golem', 'g_golem', 'g_beast', 'g_beast', 'g_treant',
-    'g_bloom', 'g_bloom', 'g_quake', 'g_quake',
-    'g_trap_thorn', 'g_trap_thorn', 'g_trap_bark', 'g_land', 'g_land', 'n_scroll',
+    'g_sprout', 'g_sprout', 'g_shroom', 'g_shroom', 'g_wolf', 'g_wolf', 'g_drake', 'g_archer', 'g_mantis', 'g_warden',
+    'g_golem', 'g_panther', 'g_beast', 'g_lindwurm', 'g_treant',
+    'g_bloom', 'g_briar_seed', 'g_quake', 'g_nature_wrath',
+    'g_trap_thorn', 'g_trap_bark', 'g_trap_spore', 'g_land', 'g_land_mire',
   ],
   fire: [
-    'f_imp', 'f_imp', 'f_imp', 'f_wolf', 'f_wolf', 'f_wolf', 'f_mage', 'f_mage', 'n_merc',
-    'f_knight', 'f_knight', 'f_phoenix', 'f_phoenix', 'f_dragon',
-    'f_fireball', 'f_fireball', 'f_meteor', 'n_nova',
-    'f_trap_mine', 'f_trap_mine', 'f_trap_ember', 'f_land', 'f_land', 'n_scroll',
+    'f_imp', 'f_imp', 'f_whelp', 'f_whelp', 'f_wolf', 'f_wolf', 'f_vanguard', 'f_cinder', 'f_cannoneer', 'f_mage',
+    'f_knight', 'f_wyvern', 'f_phoenix', 'f_cerberus', 'f_dragon',
+    'f_fireball', 'f_charge_cmd', 'f_meteor', 'f_detonate',
+    'f_trap_mine', 'f_trap_caltrop', 'f_trap_ember', 'f_land', 'f_land_arena',
   ],
   water: [
-    'w_slime', 'w_slime', 'w_slime', 'w_crab', 'w_crab', 'w_siren', 'w_siren', 'w_siren', 'n_merc',
-    'w_glacier', 'w_glacier', 'w_knight', 'w_knight', 'w_leviathan',
-    'w_icebolt', 'w_icebolt', 'w_blizzard', 'w_blizzard',
-    'w_trap_counter', 'w_trap_counter', 'w_trap_ice', 'w_land', 'w_land', 'n_scroll',
+    'w_slime', 'w_slime', 'w_crab', 'w_pikeman', 'w_acolyte', 'w_acolyte', 'w_siren', 'w_undine', 'w_wyrm',
+    'w_glacier', 'w_cannon', 'w_knight', 'w_kraken', 'w_leviathan',
+    'w_icebolt', 'w_riptide', 'w_blizzard', 'w_shatter',
+    'w_trap_ice', 'w_trap_undertow', 'w_trap_counter', 'w_land', 'w_land_trench', 'n_scroll',
   ],
   light: [
-    'l_wisp', 'l_wisp', 'l_wisp', 'l_cleric', 'l_cleric', 'l_griffin', 'l_griffin', 'n_merc', 'n_merc',
-    'l_paladin', 'l_paladin', 'l_valkyrie', 'l_valkyrie', 'l_seraph',
-    'l_ray', 'l_ray', 'l_bless', 'l_bless',
-    'l_trap_mirror', 'l_trap_mirror', 'l_trap_revive', 'l_land', 'n_scroll', 'n_elixir',
+    'l_wisp', 'l_wisp', 'l_squire', 'l_cleric', 'l_cherub', 'l_guard', 'l_griffin', 'l_cannon',
+    'l_paladin', 'l_paladin', 'l_pegasus', 'l_valkyrie', 'l_archon', 'l_seraph',
+    'l_formation', 'l_ray', 'l_bless', 'l_judgement',
+    'l_trap_sanctuary', 'l_trap_revive', 'l_trap_mirror', 'l_land', 'l_land_citadel', 'n_scroll',
   ],
   dark: [
-    'd_bat', 'd_bat', 'd_skeleton', 'd_skeleton', 'd_skeleton', 'd_assassin', 'd_assassin', 'n_merc',
-    'd_vampire', 'd_vampire', 'd_reaper', 'd_reaper', 'd_demon',
-    'd_drain', 'd_drain', 'd_destroy', 'n_elixir',
-    'd_trap_curse', 'd_trap_curse', 'd_trap_abyss', 'd_trap_abyss', 'd_land', 'd_land', 'n_scroll',
+    'd_bat', 'd_bat', 'd_pact_imp', 'd_pact_imp', 'd_pact_imp', 'd_assassin', 'd_assassin', 'n_scout', 'n_shifter', 'n_shifter',
+    'd_vampire', 'd_vampire', 'd_vampire', 'd_soul_usurer', 'd_soul_usurer', 'd_demon',
+    'd_drain', 'd_drain', 'd_abyss_contract',
+    'd_trap_curse', 'd_trap_abyss', 'd_trap_abyss', 'd_land_pact', 'd_land_pact',
   ],
 };
 
 const TWINS_HYBRID_DECK: string[] = [
-  'l_wisp', 'l_wisp', 'd_skeleton', 'd_skeleton', 'd_skeleton', 'l_griffin', 'd_assassin', 'd_bat',
-  'l_paladin', 'l_valkyrie', 'd_vampire', 'd_reaper', 'l_seraph', 'd_demon',
-  'd_drain', 'd_destroy', 'l_ray', 'l_trap_mirror', 'l_trap_revive',
-  'd_trap_curse', 'w_trap_counter', 'd_land', 'l_land', 'n_elixir',
+  'l_wisp', 'l_cherub', 'l_cleric', 'l_guard', 'l_griffin', 'd_bat', 'd_pact_imp', 'd_pact_imp',
+  'd_assassin', 'd_assassin', 'l_paladin', 'l_archon', 'd_vampire', 'd_soul_usurer', 'l_seraph', 'd_demon',
+  'd_drain', 'd_abyss_contract', 'l_ray', 'l_judgement', 'l_trap_sanctuary', 'l_trap_mirror', 'd_trap_curse', 'd_land_pact',
 ];
 
 const STAG_CONSTELLATION_DECK: string[] = [
-  'f_wolf', 'f_wolf', 'l_wisp', 'l_wisp', 'd_skeleton', 'd_skeleton', 'w_siren', 'g_archer',
-  'f_knight', 'f_phoenix', 'l_valkyrie', 'w_knight', 'd_reaper', 'g_beast',
-  'f_dragon', 'l_seraph', 'd_demon',
-  'w_trap_counter', 'l_trap_mirror', 'l_trap_revive', 'f_trap_ember',
-  'f_land', 'l_land', 'n_nova',
+  'd_bone_pawn', 'd_bone_pawn', 'd_skeleton', 'd_skeleton', 'd_skeleton', 'd_grave_hound', 'd_grave_hound', 'd_lantern_wraith',
+  'n_shifter', 'd_bone_knight', 'd_bone_knight', 'd_reaper', 'd_reaper', 'n_cannon',
+  'd_stag',
+  'd_soul_offering', 'd_soul_offering', 'd_destroy', 'n_elixir', 'n_nova',
+  'd_trap_grave', 'd_trap_grave', 'd_land', 'd_land',
 ];
 
 function scaleEnemyDeck(template: string[], band: 1 | 2 | 3 | 4): string[] {
@@ -238,6 +236,7 @@ function build15StagesForElementRegion(cfg: {
       sprite = cfg.elite5.sprite;
       archetype = cfg.elite5.archetype;
       quote = cfg.elite5.quote;
+      if (cfg.el === 'dark') deck = gateDeck('dark', 'trick');
     } else if (no === 10) {
       name = cfg.elite10.name;
       sprite = cfg.elite10.sprite;
@@ -476,7 +475,7 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     archetype: '심연 즉사 · 영혼 수확',
     rewardGold: 230,
     firstClearGold: 340,
-    deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.dark, 3),
+    deck: scaleEnemyDeck(gateDeck('dark', 'trick'), 3),
     star3Rule: { kind: 'maxAllyDeaths', count: 3, label: '내 생물을 3마리까지만 잃기' },
   },
   {
@@ -533,13 +532,13 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     name: '촛불 사슴왕',
     guardian: 'stag',
     title: '영혼의 성좌 · 최종 결전',
-    masterId: 'kain',
-    el: 'light',
+    masterId: 'nox',
+    el: 'dark',
     hp: 42,
     difficulty: 'hard',
     manaBonus: 0,
     quote: '내 뿔의 촛불은 천 년간 거둬들인 소환사들의 영혼이다. 영원한 안식에 불을 보태어라!',
-    archetype: '천년의 봉인 군주 · 전설 올스타',
+    archetype: '천년의 봉인 군주 · 언데드 성좌',
     rewardGold: 400,
     firstClearGold: 700,
     deck: scaleEnemyDeck(STAG_CONSTELLATION_DECK, 3),
@@ -835,7 +834,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
         name: '저주를 짊어진 마왕 루시퍼',
         sprite: 'demon',
         hp: 33,
-        archetype: '어둠 태고 수호자 · 불사 군단 & 영혼 흡수 보스',
+        archetype: '어둠 타락 군주 · 혈계약 소울 강탈 보스',
         quote: '더 가까이 오지 마라… 내 안의 촛불 저주가 폭주하기 전에, 전력으로 나를 쓰러뜨려 정화해 다오!',
         rewardCardId: 'd_demon~3',
         rewardEquipId: 'eq_armor_dark',

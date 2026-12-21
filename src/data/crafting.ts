@@ -1,6 +1,7 @@
-import { COLLECTIBLE_CARDS, ELEMENTS, getCard } from './cards';
+import { COLLECTIBLE_CARDS, ELEMENTS, getCard, TRIBES } from './cards';
 import { baseId, Grade, GRADE_NAMES, gradeOf, GRADES, withGrade } from './grades';
 import { MAX_COPIES, SHOP_PACKS } from './stages';
+import { FACTIONS, factionOf } from '../art/factions';
 import {
   canCollectionFormValidDeck,
   grantCardsToSave,
@@ -9,7 +10,7 @@ import {
   recordMissionStat,
   validateDeck,
 } from '../state/storage';
-import type { ElementType, Rarity, SaveData } from '../types';
+import type { ElementType, Rarity, SaveData, Tribe } from '../types';
 
 export interface RecipeIngredient {
   baseCardId: string;
@@ -27,9 +28,9 @@ export interface ArcaneRecipe {
   tagline: string;
 }
 
-/** 14 Soul Card Master inspired Arcane Synthesis Recipes across all 6 elements. */
+/** 32 Soul Card Master Arcane Synthesis Recipes across all 6 elements (all netDelta <= 0 anti-arbitrage verified). */
 export const ARCANE_RECIPES: ArcaneRecipe[] = [
-  // 🔥 Fire
+  // 🔥 Fire (Existing 2 + New 4 = 6)
   {
     id: 'rec_phoenix',
     name: '불사조 만들기',
@@ -44,6 +45,45 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     tagline: '불씨와 비전 화염을 모아 희귀 불사조를 깨워요',
   },
   {
+    id: 'rec_cerberus',
+    name: '케르베로스 소환진',
+    el: 'fire',
+    ingredients: [
+      { baseCardId: 'f_wolf', count: 1 },
+      { baseCardId: 'f_cinder', count: 1 },
+    ],
+    goldCost: 65,
+    outputBaseId: 'f_cerberus',
+    outputGrade: 3,
+    tagline: '질주하는 늑대와 잿불의 열기로 지옥의 사냥개를 불러요',
+  },
+  {
+    id: 'rec_detonate',
+    name: '염라의 기폭인 연성',
+    el: 'fire',
+    ingredients: [
+      { baseCardId: 'f_fireball', count: 1 },
+      { baseCardId: 'f_cinder', count: 1 },
+    ],
+    goldCost: 65,
+    outputBaseId: 'f_detonate',
+    outputGrade: 3,
+    tagline: '화염구와 잿불 정령을 응축해 연쇄 염폭 비술을 빚어요',
+  },
+  {
+    id: 'rec_trap_ember',
+    name: '복수의 불꽃 비전',
+    el: 'fire',
+    ingredients: [
+      { baseCardId: 'f_trap_caltrop', count: 1 },
+      { baseCardId: 'f_trap_mine', count: 1 },
+    ],
+    goldCost: 70,
+    outputBaseId: 'f_trap_ember',
+    outputGrade: 3,
+    tagline: '홍염 마름쇠와 지뢰 화약을 엮어 아군 희생 반격 함정을 짜요',
+  },
+  {
     id: 'rec_bahamut',
     name: '바하무트 만들기',
     el: 'fire',
@@ -51,13 +91,27 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
       { baseCardId: 'f_knight', count: 1 },
       { baseCardId: 'f_phoenix', count: 1 },
     ],
-    goldCost: 120,
+    goldCost: 185,
     outputBaseId: 'f_dragon',
     outputGrade: 3,
     tagline: '홍련의 창과 불사조의 날개로 고대 용왕을 만들어요',
   },
+  {
+    id: 'rec_surt',
+    name: '전쟁군주 수르트 강림식',
+    el: 'fire',
+    ingredients: [
+      { baseCardId: 'f_vanguard', count: 1 },
+      { baseCardId: 'f_knight', count: 1 },
+      { baseCardId: 'f_cerberus', count: 1 },
+    ],
+    goldCost: 185,
+    outputBaseId: 'f_surt',
+    outputGrade: 3,
+    tagline: '창기병·홍련 기사·마수의 돌격 화력을 모아 전쟁군주를 깨워요',
+  },
 
-  // ☾ Dark / Undead
+  // ☾ Dark / Undead & Fallen (Existing 3 + New 3 = 6)
   {
     id: 'rec_reaper',
     name: '영혼 수확자 만들기',
@@ -72,6 +126,32 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     tagline: '불사의 백골과 진홍의 피로 영혼 수확자를 불러요',
   },
   {
+    id: 'rec_soul_usurer',
+    name: '영혼징수관 혈계약',
+    el: 'dark',
+    ingredients: [
+      { baseCardId: 'd_pact_imp', count: 1 },
+      { baseCardId: 'd_assassin', count: 1 },
+    ],
+    goldCost: 65,
+    outputBaseId: 'd_soul_usurer',
+    outputGrade: 3,
+    tagline: '그림자마의 계약서와 암살자의 칼날로 타락 징수관을 불러요',
+  },
+  {
+    id: 'rec_abyss_contract',
+    name: '피의 찬탈 각인',
+    el: 'dark',
+    ingredients: [
+      { baseCardId: 'd_drain', count: 1 },
+      { baseCardId: 'd_trap_abyss', count: 1 },
+    ],
+    goldCost: 65,
+    outputBaseId: 'd_abyss_contract',
+    outputGrade: 3,
+    tagline: '흡혈과 심연 저주를 엮어 적의 힘을 빼앗는 금기를 새겨요',
+  },
+  {
     id: 'rec_lucifer',
     name: '루시퍼 만들기',
     el: 'dark',
@@ -79,13 +159,27 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
       { baseCardId: 'd_reaper', count: 1 },
       { baseCardId: 'd_skeleton', count: 1 },
     ],
-    goldCost: 120,
+    goldCost: 195,
     outputBaseId: 'd_demon',
     outputGrade: 3,
     tagline: '사신과 백골 군단의 서약으로 타락 군주를 만들어요',
   },
+  {
+    id: 'rec_stag',
+    name: '촛불 사슴왕 망령식',
+    el: 'dark',
+    ingredients: [
+      { baseCardId: 'd_lantern_wraith', count: 1 },
+      { baseCardId: 'd_bone_knight', count: 1 },
+      { baseCardId: 'd_reaper', count: 1 },
+    ],
+    goldCost: 180,
+    outputBaseId: 'd_stag',
+    outputGrade: 3,
+    tagline: '초롱망령과 백골기사, 사신의 혼불을 모아 사슴왕을 강림시켜요',
+  },
 
-  // ❄️ Water / Deep Sea
+  // ❄️ Water / Deep Sea (Existing 2 + New 3 = 5)
   {
     id: 'rec_lancer',
     name: '해일 창기사 서약식',
@@ -100,6 +194,32 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     tagline: '빙갑 등딱지와 세이렌의 조류로 해일 창기사를 만들어요',
   },
   {
+    id: 'rec_kraken',
+    name: '심해 크라켄 인양식',
+    el: 'water',
+    ingredients: [
+      { baseCardId: 'w_pikeman', count: 1 },
+      { baseCardId: 'w_undine', count: 1 },
+    ],
+    goldCost: 65,
+    outputBaseId: 'w_kraken',
+    outputGrade: 3,
+    tagline: '산호 창과 소용돌이 해류로 심해의 거수를 끌어올려요',
+  },
+  {
+    id: 'rec_shatter',
+    name: '절대영도 쇄빙술',
+    el: 'water',
+    ingredients: [
+      { baseCardId: 'w_icebolt', count: 1 },
+      { baseCardId: 'w_blizzard', count: 1 },
+    ],
+    goldCost: 65,
+    outputBaseId: 'w_shatter',
+    outputGrade: 3,
+    tagline: '아이스 랜스와 폭풍설을 합쳐 빙결 적을 즉각 분쇄해요',
+  },
+  {
     id: 'rec_leviathan',
     name: '심연룡 레비아탄 해일식',
     el: 'water',
@@ -107,13 +227,27 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
       { baseCardId: 'w_knight', count: 1 },
       { baseCardId: 'w_glacier', count: 1 },
     ],
-    goldCost: 120,
+    goldCost: 185,
     outputBaseId: 'w_leviathan',
     outputGrade: 3,
     tagline: '해일 창과 만년설 거석을 바쳐 심해의 주인을 깨워요',
   },
+  {
+    id: 'rec_skadi',
+    name: '빙해 여제 스카디 강림식',
+    el: 'water',
+    ingredients: [
+      { baseCardId: 'w_acolyte', count: 1 },
+      { baseCardId: 'w_siren', count: 1 },
+      { baseCardId: 'w_kraken', count: 1 },
+    ],
+    goldCost: 185,
+    outputBaseId: 'w_skadi',
+    outputGrade: 3,
+    tagline: '빙룬 술사·세이렌·크라켄의 냉기를 모아 빙해의 여제를 불러요',
+  },
 
-  // ✦ Light / Heaven
+  // ✦ Light / Heaven (Existing 2 + New 3 = 5)
   {
     id: 'rec_valkyrie',
     name: '천상 발키리 임명식',
@@ -128,6 +262,32 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     tagline: '신전의 기도와 황금 날개로 전장의 발키리를 만들어요',
   },
   {
+    id: 'rec_archon',
+    name: '성좌 집정관 소환식',
+    el: 'light',
+    ingredients: [
+      { baseCardId: 'l_cherub', count: 1 },
+      { baseCardId: 'l_cannon', count: 1 },
+    ],
+    goldCost: 65,
+    outputBaseId: 'l_archon',
+    outputGrade: 3,
+    tagline: '보호막 천벌과 성좌포의 포격을 합쳐 천상 집정관을 세워요',
+  },
+  {
+    id: 'rec_judgement',
+    name: '천벌의 성광포 집속',
+    el: 'light',
+    ingredients: [
+      { baseCardId: 'l_formation', count: 1 },
+      { baseCardId: 'l_bless', count: 1 },
+    ],
+    goldCost: 65,
+    outputBaseId: 'l_judgement',
+    outputGrade: 3,
+    tagline: '백은 십자진과 기사단 서약의 빛을 한 줄기 심판으로 모아요',
+  },
+  {
     id: 'rec_michael',
     name: '대천사 미카엘 성역식',
     el: 'light',
@@ -135,13 +295,27 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
       { baseCardId: 'l_paladin', count: 1 },
       { baseCardId: 'l_valkyrie', count: 1 },
     ],
-    goldCost: 120,
+    goldCost: 185,
     outputBaseId: 'l_seraph',
     outputGrade: 3,
     tagline: '성기사와 발키리의 성광을 모아 대천사를 불러요',
   },
+  {
+    id: 'rec_sol',
+    name: '대단장 솔 서약식',
+    el: 'light',
+    ingredients: [
+      { baseCardId: 'l_squire', count: 1 },
+      { baseCardId: 'l_guard', count: 1 },
+      { baseCardId: 'l_archon', count: 1 },
+    ],
+    goldCost: 185,
+    outputBaseId: 'l_sol',
+    outputGrade: 3,
+    tagline: '방패 시종·근위창병·집정관이 결집해 태양성검 대단장을 모셔요',
+  },
 
-  // 🌿 Forest / Grove
+  // 🌿 Forest / Grove (Existing 2 + New 3 = 5)
   {
     id: 'rec_beast',
     name: '야수 군주의 포효식',
@@ -150,10 +324,36 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
       { baseCardId: 'g_sprout', count: 1 },
       { baseCardId: 'g_shroom', count: 1 },
     ],
-    goldCost: 60,
+    goldCost: 70,
     outputBaseId: 'g_beast',
     outputGrade: 3,
     tagline: '숲의 새싹과 포자의 야성을 모아 야수 군주를 부릅니다',
+  },
+  {
+    id: 'rec_lindwurm',
+    name: '지룡 린드부름 깨우기',
+    el: 'forest',
+    ingredients: [
+      { baseCardId: 'g_drake', count: 1 },
+      { baseCardId: 'g_warden', count: 1 },
+    ],
+    goldCost: 65,
+    outputBaseId: 'g_lindwurm',
+    outputGrade: 3,
+    tagline: '바위비늘 드레이크와 파수기사의 뿌리를 엮어 고대 지룡을 깨워요',
+  },
+  {
+    id: 'rec_nature_wrath',
+    name: '포자 폭풍 개화식',
+    el: 'forest',
+    ingredients: [
+      { baseCardId: 'g_briar_seed', count: 1 },
+      { baseCardId: 'g_quake', count: 1 },
+    ],
+    goldCost: 65,
+    outputBaseId: 'g_nature_wrath',
+    outputGrade: 3,
+    tagline: '독가시 포자와 대지 균열을 일으켜 숲 전체를 뒤덮는 폭풍을 짜요',
   },
   {
     id: 'rec_treant',
@@ -163,13 +363,27 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
       { baseCardId: 'g_golem', count: 1 },
       { baseCardId: 'g_beast', count: 1 },
     ],
-    goldCost: 120,
+    goldCost: 185,
     outputBaseId: 'g_treant',
     outputGrade: 3,
     tagline: '수호 거석과 숲의 왕기가 하나로 뭉쳐 세계수가 깨어납니다',
   },
+  {
+    id: 'rec_fenrir',
+    name: '포식수 펜리르 각성식',
+    el: 'forest',
+    ingredients: [
+      { baseCardId: 'g_wolf', count: 1 },
+      { baseCardId: 'g_panther', count: 1 },
+      { baseCardId: 'g_beast', count: 1 },
+    ],
+    goldCost: 185,
+    outputBaseId: 'g_fenrir',
+    outputGrade: 3,
+    tagline: '숲늑대와 흑표범, 야수 군주의 맹독 송곳니로 태고의 포식수를 불러요',
+  },
 
-  // ◈ Tactical Spell & Trap Masterworks
+  // ◈ Tactical Spell, Trap & Neutral Masterworks (Existing 4 + New 2 = 6 -> Total 32)
   {
     id: 'rec_counter',
     name: '절대 마법 무효화 비전',
@@ -178,7 +392,7 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
       { baseCardId: 'w_icebolt', count: 1 },
       { baseCardId: 'w_trap_ice', count: 1 },
     ],
-    goldCost: 50,
+    goldCost: 70,
     outputBaseId: 'w_trap_counter',
     outputGrade: 3,
     tagline: '냉기 창과 빙결 덫을 엮어 주문을 되받아치는 비전을 짭니다',
@@ -191,7 +405,7 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
       { baseCardId: 'l_ray', count: 1 },
       { baseCardId: 'l_wisp', count: 1 },
     ],
-    goldCost: 50,
+    goldCost: 70,
     outputBaseId: 'l_trap_mirror',
     outputGrade: 3,
     tagline: '심판의 빛과 위습을 응축해 공격을 반사하는 거울을 빚습니다',
@@ -204,7 +418,7 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
       { baseCardId: 'd_drain', count: 1 },
       { baseCardId: 'd_trap_curse', count: 1 },
     ],
-    goldCost: 60,
+    goldCost: 70,
     outputBaseId: 'd_destroy',
     outputGrade: 3,
     tagline: '영혼 흡수와 저주로 강한 마법을 만들어요',
@@ -221,6 +435,32 @@ export const ARCANE_RECIPES: ArcaneRecipe[] = [
     outputBaseId: 'n_nova',
     outputGrade: 3,
     tagline: '고대의 두루마리에 전장의 마력을 불어넣어 광역 파동을 만들어요',
+  },
+  {
+    id: 'rec_raider',
+    name: '흑랑 유격기병 규합',
+    el: 'neutral',
+    ingredients: [
+      { baseCardId: 'n_scout', count: 1 },
+      { baseCardId: 'n_captain', count: 1 },
+    ],
+    goldCost: 65,
+    outputBaseId: 'n_raider',
+    outputGrade: 3,
+    tagline: '척후 사냥매와 백전노장의 기동 전술로 유격 기병을 영입해요',
+  },
+  {
+    id: 'rec_cannon',
+    name: '마공학 공성포병 제작',
+    el: 'neutral',
+    ingredients: [
+      { baseCardId: 'n_shifter', count: 1 },
+      { baseCardId: 'n_elixir', count: 1 },
+    ],
+    goldCost: 65,
+    outputBaseId: 'n_cannon',
+    outputGrade: 3,
+    tagline: '성벽 가고일룡과 영혼의 영약 마력으로 공성 포대를 조립해요',
   },
 ];
 
@@ -539,8 +779,9 @@ export interface CollectionMilestone {
 export const COLLECTION_MILESTONES: CollectionMilestone[] = [
   { id: 'ms_15', title: '입문 수집가', reqLabel: '도감 15종', desc: '카드 15종 모으기', kind: 'species', target: 15, rewardGold: 150, bonusCardId: 'f_mage~2' },
   { id: 'ms_30', title: '열정의 수집가', reqLabel: '도감 42종', desc: '카드 42종 모으기', kind: 'species', target: 42, rewardGold: 300, bonusCardId: 'n_captain~3' },
-  { id: 'ms_45', title: '카드 박사', reqLabel: '도감 52종', desc: '카드 52종 모으기', kind: 'species', target: 52, rewardGold: 500, bonusCardId: 'l_valkyrie~3' },
-  { id: 'ms_60', title: '도감 완성', reqLabel: '도감 60종', desc: '카드 60종 모두 모으기', kind: 'species', target: 60, rewardGold: 1000, bonusCardId: 'f_dragon~4' },
+  { id: 'ms_45', title: '카드 박사', reqLabel: '도감 70종', desc: '카드 70종 모으기', kind: 'species', target: 70, rewardGold: 450, bonusCardId: 'l_valkyrie~3' },
+  { id: 'ms_60', title: '성좌 수집가', reqLabel: '도감 95종', desc: '카드 95종 모으기', kind: 'species', target: 95, rewardGold: 650, bonusCardId: 'f_dragon~4' },
+  { id: 'ms_120', title: '대도감의 지배자', reqLabel: '도감 120종', desc: '120종 모든 카드 도감 완성', kind: 'species', target: 120, rewardGold: 1200, bonusCardId: 'd_stag~5' },
   { id: 'ms_rare8', title: '희귀 보석 수집', reqLabel: '희귀+ 12장', desc: '희귀 등급 이상 카드 12종', kind: 'rarePlus', target: 12, rewardGold: 200, bonusCardId: 'l_valkyrie~4' },
   { id: 'ms_heroic3', title: '영웅을 모은 사람', reqLabel: '영웅+ 5장', desc: '영웅 등급 이상 카드 5종', kind: 'heroicPlus', target: 5, rewardGold: 320, bonusCardId: 'd_reaper~4' },
 ];
@@ -643,7 +884,14 @@ export interface CardSourceGuide {
 export function getCardSourceGuide(cardId: string): CardSourceGuide {
   const bId = baseId(cardId);
   const c = getCard(bId);
-  const matchingPacks = SHOP_PACKS.filter(pk => !pk.element || pk.element === c.el || c.el === 'neutral').map(pk => pk.name);
+  const fac = factionOf(c);
+  const dedicatedPacks = SHOP_PACKS.filter(pk => {
+    if (pk.faction) return pk.faction === fac;
+    if (pk.element) return pk.pureElement ? pk.element === c.el : pk.element === c.el || c.el === 'neutral';
+    return false;
+  });
+  const sharedPacks = SHOP_PACKS.filter(pk => !pk.element && !pk.faction);
+  const matchingPacks = [...dedicatedPacks, ...sharedPacks].map(pk => pk.name);
   const craftRecipe = ARCANE_RECIPES.find(r => r.outputBaseId === bId);
   const usedInRecipes = ARCANE_RECIPES.filter(r => r.ingredients.some(i => i.baseCardId === bId));
   return {
@@ -687,6 +935,10 @@ export interface RandomCraftPreview {
   fixedBaseId?: string;
   allSameElement: boolean;
   fixedElement?: ElementType;
+  allSameFaction?: boolean;
+  fixedFaction?: 'undead' | 'fallen';
+  allSameTribe?: boolean;
+  fixedTribe?: Tribe;
   pityCount: number;
   pityGuaranteed: boolean;
   goldCost: number;
@@ -706,6 +958,8 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
       allLegend: false,
       allSameBase: false,
       allSameElement: false,
+      allSameFaction: false,
+      allSameTribe: false,
       pityCount,
       pityGuaranteed: false,
       goldCost: 0,
@@ -729,6 +983,8 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
         allLegend: false,
         allSameBase: false,
         allSameElement: false,
+        allSameFaction: false,
+        allSameTribe: false,
         pityCount,
         pityGuaranteed: false,
         goldCost: 0,
@@ -744,8 +1000,18 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
   const allLegend = allSameGrade && minGrade === 5;
   const bases = slotCardIds.map(baseId);
   const allSameBase = !allLegend && bases[0] === bases[1] && bases[1] === bases[2];
-  const els = slotCardIds.map(id => getCard(id).el);
+  const cards3 = slotCardIds.map(id => getCard(id));
+  const els = cards3.map(c => c.el);
   const allSameElement = els[0] === els[1] && els[1] === els[2];
+  const facs = cards3.map(c => factionOf(c));
+  const firstFac = facs[0];
+  const allSameFaction =
+    !allSameBase && !allLegend && (firstFac === 'undead' || firstFac === 'fallen') && facs[1] === firstFac && facs[2] === firstFac;
+  const fixedFaction = allSameFaction ? (firstFac as 'undead' | 'fallen') : undefined;
+  const tribes = cards3.map(c => (c.type === 'creature' ? c.tribe : undefined));
+  const firstTribe = tribes[0];
+  const allSameTribe = !allSameBase && !allLegend && Boolean(firstTribe) && tribes[1] === firstTribe && tribes[2] === firstTribe;
+  const fixedTribe = allSameTribe ? firstTribe : undefined;
   const pityGuaranteed = allSameGrade && minGrade < 5 && pityCount >= CRAFT_PITY_LIMIT - 1;
   const goldCost = RANDOM_CRAFT_GOLD_COST[minGrade];
 
@@ -782,7 +1048,9 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
   if (pityGuaranteed) bonuses.push(`10회 천장 발동 · ${GRADE_NAMES[Math.min(5, minGrade + 1) as Grade]} 확정!`);
   if (allLegend) bonuses.push('전설 3장 재조합 · 새로운 전설 카드 확정!');
   if (allSameBase) bonuses.push(`같은 카드 세 장: ${getCard(bases[0]).name} 등급이 꼭 올라요`);
+  else if (fixedFaction) bonuses.push(`${FACTIONS[fixedFaction].name} 진영(어둠) 출현 고정 보너스!`);
   else if (allSameElement) bonuses.push(`${ELEMENTS[els[0]].name} 속성 출현 고정 보너스!`);
+  if (fixedTribe) bonuses.push(`${TRIBES[fixedTribe].name} 종족 생물 우선 필터 보너스!`);
 
   const consumeDelta: Record<string, number> = {};
   for (const id of slotCardIds) consumeDelta[id] = (consumeDelta[id] ?? 0) - 1;
@@ -804,6 +1072,10 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
       fixedBaseId: allSameBase ? bases[0] : undefined,
       allSameElement,
       fixedElement: allSameElement ? els[0] : undefined,
+      allSameFaction,
+      fixedFaction,
+      allSameTribe,
+      fixedTribe,
       pityCount,
       pityGuaranteed,
       goldCost,
@@ -824,6 +1096,10 @@ export function previewRandomCraft3(save: SaveData, slotCardIds: string[]): Rand
     fixedBaseId: allSameBase ? bases[0] : undefined,
     allSameElement,
     fixedElement: allSameElement ? els[0] : undefined,
+    allSameFaction,
+    fixedFaction,
+    allSameTribe,
+    fixedTribe,
     pityCount,
     pityGuaranteed,
     goldCost,
@@ -963,15 +1239,42 @@ export function executeRandomCraft3(
   if (prev.fixedBaseId) {
     outBaseId = prev.fixedBaseId;
   } else {
+    const inputBases = new Set(slotCardIds.map(baseId));
+    const hasLowRarity = (arr: typeof COLLECTIBLE_CARDS) => arr.some(c => c.rarity === 'N' || c.rarity === 'R');
+    const excludeInputs = (arr: typeof COLLECTIBLE_CARDS) => {
+      const d = arr.filter(c => !inputBases.has(c.id));
+      return d.length > 0 ? d : arr;
+    };
+
     let pool = COLLECTIBLE_CARDS.slice();
-    if (prev.fixedElement) {
+    if (prev.fixedFaction) {
+      const facMatches = pool.filter(c => factionOf(c) === prev.fixedFaction);
+      if (facMatches.length > 0) pool = facMatches;
+    } else if (prev.fixedElement) {
       const elMatches = pool.filter(c => c.el === prev.fixedElement);
       if (elMatches.length > 0) pool = elMatches;
     }
-    // Never hand back one of the cards that went in
-    const inputBases = new Set(slotCardIds.map(baseId));
-    const diff = pool.filter(c => !inputBases.has(c.id));
-    if (diff.length > 0) pool = diff;
+
+    if (prev.fixedTribe) {
+      const scopedTribeDiff = pool.filter(
+        c => c.type === 'creature' && c.tribe === prev.fixedTribe && !inputBases.has(c.id)
+      );
+      if (scopedTribeDiff.length >= 3 && hasLowRarity(scopedTribeDiff)) {
+        pool = scopedTribeDiff;
+      } else {
+        // Prevent 1-card SR/UR deterministic exploits when element∩tribe has <3 non-input cards
+        const globalTribeDiff = COLLECTIBLE_CARDS.filter(
+          c => c.type === 'creature' && c.tribe === prev.fixedTribe && !inputBases.has(c.id)
+        );
+        if (globalTribeDiff.length >= 3 && hasLowRarity(globalTribeDiff)) {
+          pool = globalTribeDiff;
+        } else {
+          pool = excludeInputs(pool);
+        }
+      }
+    } else {
+      pool = excludeInputs(pool);
+    }
     // Weight slightly by rarity so UR stays exciting while all cards can emerge
     const weights: Record<Rarity, number> = { N: 48, R: 32, SR: 15, UR: 5 };
     const totalW = pool.reduce((acc, c) => acc + weights[c.rarity], 0);

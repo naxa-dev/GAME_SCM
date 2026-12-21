@@ -1,11 +1,13 @@
-import { pxElementIcon, pxIcon } from '../art/pixelIcons';
+import { pxElementIcon, pxIcon, pxSkillIcon } from '../art/pixelIcons';
 import { FACTIONS, factionOf } from '../art/factions';
 import { bossScene, cardImage, creaturePopoutImage, renderCharacterSpriteHtml } from '../art/svgArt';
 import { ELEMENTS, getCard, SKILLS, TRIBES } from '../data/cards';
 import { COLLECTION_MILESTONES, getCardSourceGuide } from '../data/crafting';
 import { baseId, GRADE_NAMES, gradeGains, gradeOf, GRADES, withGrade } from '../data/grades';
 import { WORLD_REGIONS } from '../data/worldMap';
-import type { CardDef, Rarity } from '../types';
+import type { ArtMotif, CardDef, Rarity } from '../types';
+
+const FLOAT_MOTIFS = new Set<ArtMotif>(['wisp', 'token', 'phoenix', 'bat', 'griffin']);
 
 /** Grade decides frame prestige, foil sheen, gem count, and accent color. */
 export function gradeClass(cardId: string): string {
@@ -73,7 +75,7 @@ export function renderCardFace(c: CardDef, opts?: CardFaceOpts): string {
   const g = gradeOf(c.id);
   const isBoss = c.type === 'creature' && (bossScene(c.motif) !== null || c.rarity === 'UR');
   const pop = cardPowerPopRatio(c);
-  const isFloat = c.motif === 'wisp' || c.motif === 'token' || c.motif === 'phoenix' || c.motif === 'bat';
+  const isFloat = !isBoss && FLOAT_MOTIFS.has(c.motif);
 
   const leftTierTag =
     c.type === 'creature' && (c.tier ?? 1) >= 2
@@ -424,7 +426,9 @@ export function renderCardDetailModalHtml(cardId: string, owned?: Record<string,
   const role = [ELEMENTS[c.el].name, c.tribe ? TRIBES[c.tribe].name : '', kind, sacrifice].filter(Boolean).join(', ');
 
   const notes = [
-    ...(c.skills ?? []).map(sk => `<p><b>${SKILLS[sk].name}</b> ${SKILLS[sk].desc}</p>`),
+    ...(c.skills ?? [])
+      .filter(sk => Boolean(SKILLS[sk]))
+      .map(sk => `<p><b class="sk-note-tag">${pxSkillIcon(sk, 13)} ${SKILLS[sk].name}</b> ${SKILLS[sk].desc}</p>`),
     c.tribe ? `<p><b>${TRIBES[c.tribe].name}</b> ${TRIBES[c.tribe].synergyDesc}</p>` : '',
     gains.length ? `<p><b>${GRADE_NAMES[grade]} 등급</b> ${gains.join(', ')}</p>` : '',
   ].join('');

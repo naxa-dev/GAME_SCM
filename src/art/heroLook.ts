@@ -1,4 +1,4 @@
-import { EQUIP_ITEMS, getMasterEquippedIds, weaponGradeOf } from '../data/equipment';
+import { EQUIP_ITEMS, equipVisualGradeOf, getMasterEquippedIds } from '../data/equipment';
 import type { Grade } from '../data/grades';
 import { HERO_MOVES, MOVE_COLS, MOVE_ROWS } from './moves';
 import type { ElementType, EquipSlot, MasterDef, SaveData } from '../types';
@@ -78,7 +78,7 @@ const ready = (id: HeroId) => atlas.has(id) && atlas.has('floor');
 export function setHeroLooks(save: SaveData): void {
   for (const id of HEROES) {
     const eq = getMasterEquippedIds(save, id);
-    looks.set(id, { ...eq, grade: weaponGradeOf(save, eq.weapon) });
+    looks.set(id, { ...eq, grade: equipVisualGradeOf(save, id, eq) });
   }
 }
 
@@ -193,29 +193,40 @@ export function heroSheet(id: HeroId, look = looks.get(id)): HeroPicture | null 
 /** Does this hero have a full motion sheet? */
 export const heroMoves = (id: string): boolean => isHero(id) && atlas.has(`${id}_moves`);
 
+/** Whether this hero's motion sheet uses 160x96 wide cells (sera, nox) instead of 120x92 (kain). */
+export function heroMovesIsWide(id: string): boolean {
+  const sheet = isHero(id) ? atlas.get(`${id}_moves`) : undefined;
+  return Boolean(sheet && Math.round(sheet.width / MOVE_COLS) === 160);
+}
+
 /** The motion sheet, dressed: the back ornament follows the body, the hat the head, the emblem stays on the floor. */
 export function heroMoveSheet(id: HeroId, look = looks.get(id)): HeroPicture | null {
   const sheet = atlas.get(`${id}_moves`);
   const moves = HERO_MOVES[id];
   if (!look || !ready(id) || !sheet || !moves) return null;
-  return cached(`moves:${id}:${look.head}:${look.armor}:${look.weapon}:${look.grade}`, () => {
-    const out = newCanvas(MOVE_COLS * 120, MOVE_ROWS * 92);
+  const cw = Math.round(sheet.width / MOVE_COLS) || 120;
+  const ch = Math.round(sheet.height / MOVE_ROWS) || 92;
+  const wide = cw === 160;
+  const dx = wide ? 31 : 13;
+  const dy = wide ? 2 : -2;
+  const floorFeet = wide ? 86 : 82;
+  return cached(`moves:${id}:${cw}:${look.head}:${look.armor}:${look.weapon}:${look.grade}`, () => {
+    const out = newCanvas(MOVE_COLS * cw, MOVE_ROWS * ch);
     const part = (x: number, y: number, left: number, top: number) => out.drawImage(atlas.get(id)!, x * C, y * C, C, C, left, top, C, C);
     moves.heads.forEach((head, n) => {
-      const left = (n % MOVE_COLS) * 120;
-      const top = Math.floor(n / MOVE_COLS) * 92;
+      const left = (n % MOVE_COLS) * cw;
+      const top = Math.floor(n / MOVE_COLS) * ch;
       out.save();
       out.beginPath();
-      out.rect(left, top, 120, 92);
+      out.rect(left, top, cw, ch);
       out.clip();
-      drawFloor(out, look, left + 13 + BODY_X, top + 82);
-      // The sheet stands two rows higher than the 96-dot cells
-      if (head) part(col(look.armor), 0, left + 13 + Math.round(head[0] * 0.8), top - 2 + Math.round(head[1] * 0.9));
-      out.drawImage(sheet, left, top, 120, 92, left, top, 120, 92);
-      if (head) part(col(look.head), 1, left + 13 + head[0], top - 2 + head[1]);
+      drawFloor(out, look, left + dx + BODY_X, top + floorFeet);
+      if (head) part(col(look.armor), 0, left + dx + Math.round(head[0] * 0.8), top + dy + Math.round(head[1] * 0.9));
+      out.drawImage(sheet, left, top, cw, ch, left, top, cw, ch);
+      if (head) part(col(look.head), 1, left + dx + head[0], top + dy + head[1]);
       out.restore();
     });
-    return { url: out.canvas.toDataURL(), height: 92, below: 0 };
+    return { url: out.canvas.toDataURL(), height: ch, below: 0 };
   });
 }
 

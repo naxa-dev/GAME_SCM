@@ -19,21 +19,128 @@ const PARTS: Record<El, { c: [string, string, string]; lv2: [string, string]; bo
   forest: { c: ['g_sprout', 'g_shroom', 'g_archer'], lv2: ['g_golem', 'g_beast'], boss: 'g_treant', spell: ['g_bloom', 'g_quake'], trap: ['g_trap_thorn', 'g_trap_bark'], land: 'g_land' },
   fire: { c: ['f_imp', 'f_wolf', 'f_mage'], lv2: ['f_knight', 'f_phoenix'], boss: 'f_dragon', spell: ['f_fireball', 'f_meteor'], trap: ['f_trap_mine', 'f_trap_ember'], land: 'f_land' },
   water: { c: ['w_slime', 'w_crab', 'w_siren'], lv2: ['w_glacier', 'w_knight'], boss: 'w_leviathan', spell: ['w_icebolt', 'w_blizzard'], trap: ['w_trap_ice', 'w_trap_counter'], land: 'w_land' },
-  light: { c: ['l_wisp', 'l_cleric', 'l_griffin'], lv2: ['l_paladin', 'l_valkyrie'], boss: 'l_seraph', spell: ['l_ray', 'l_bless'], trap: ['l_trap_mirror', 'l_trap_revive'], land: 'l_land' },
+  light: { c: ['l_wisp', 'l_cleric', 'l_griffin'], lv2: ['l_paladin', 'l_valkyrie'], boss: 'l_seraph', spell: ['l_ray', 'l_bless'], trap: ['l_trap_sanctuary', 'l_trap_mirror'], land: 'l_land' },
   dark: { c: ['d_bat', 'd_skeleton', 'd_assassin'], lv2: ['d_vampire', 'd_reaper'], boss: 'd_demon', spell: ['d_drain', 'd_destroy'], trap: ['d_trap_curse', 'd_trap_abyss'], land: 'd_land' },
 };
 
-const times = (id: string, n: number) => Array.from({ length: n }, () => id);
+/** 120종 카드풀 기반 속성×전략별 24장 시그니처 덱 (전부 24장, UR 종별 최대 1장, 포격/기습/돌격/속박/유언 반영) */
+const ELEMENT_KIND_DECKS: Record<El, Record<DeckKind, string[]>> = {
+  forest: {
+    rush: [
+      'g_sprout', 'g_sprout', 'g_shroom', 'g_shroom', 'g_wolf', 'g_wolf', 'g_wolf',
+      'g_drake', 'g_drake', 'g_mantis', 'g_mantis', 'n_scout',
+      'g_panther', 'g_panther', 'g_beast', 'n_raider',
+      'g_bloom', 'g_bloom', 'g_briar_seed', 'g_briar_seed',
+      'g_trap_thorn', 'g_land_mire', 'n_scroll', 'n_scroll',
+    ],
+    wall: [
+      'g_sprout', 'g_sprout', 'g_sprout', 'g_shroom', 'g_shroom',
+      'g_warden', 'g_warden', 'g_warden', 'g_archer', 'n_shifter', 'n_shifter',
+      'g_golem', 'g_golem', 'g_lindwurm', 'g_lindwurm', 'g_treant',
+      'g_bloom', 'g_quake', 'g_quake', 'g_trap_bark', 'g_trap_bark', 'n_elixir', 'g_land', 'g_land',
+    ],
+    trick: [
+      'g_sprout', 'g_sprout', 'g_shroom', 'g_shroom', 'g_shroom',
+      'g_wolf', 'g_archer', 'g_archer', 'g_mantis', 'g_mantis',
+      'g_golem', 'g_golem', 'g_panther', 'g_beast',
+      'g_briar_seed', 'g_briar_seed', 'g_quake', 'g_nature_wrath',
+      'g_trap_thorn', 'g_trap_thorn', 'g_trap_bark', 'g_trap_spore', 'g_land_mire', 'n_scroll',
+    ],
+  },
+  fire: {
+    rush: [
+      'f_imp', 'f_imp', 'f_whelp', 'f_whelp', 'f_wolf', 'f_wolf', 'f_wolf',
+      'f_vanguard', 'f_vanguard', 'f_vanguard', 'n_merc', 'n_merc',
+      'f_knight', 'f_knight', 'f_wyvern', 'f_cerberus', 'n_raider',
+      'f_fireball', 'f_fireball', 'f_charge_cmd', 'f_charge_cmd',
+      'f_trap_caltrop', 'f_land_arena', 'n_scroll',
+    ],
+    wall: [
+      'f_imp', 'f_imp', 'f_whelp', 'f_whelp', 'f_vanguard', 'f_vanguard',
+      'f_cinder', 'f_cinder', 'f_mage', 'n_shifter', 'n_shifter',
+      'f_knight', 'f_knight', 'f_phoenix', 'f_cerberus', 'f_surt',
+      'f_fireball', 'f_meteor', 'f_meteor', 'f_trap_ember', 'f_trap_ember', 'n_elixir', 'f_land', 'f_land',
+    ],
+    trick: [
+      'f_imp', 'f_imp', 'f_whelp', 'f_cinder', 'f_cinder', 'f_cinder',
+      'f_cannoneer', 'f_cannoneer', 'f_mage', 'f_mage',
+      'f_wyvern', 'f_wyvern', 'f_phoenix', 'n_cannon',
+      'f_fireball', 'f_fireball', 'f_detonate', 'f_detonate',
+      'f_trap_mine', 'f_trap_mine', 'f_trap_caltrop', 'f_trap_ember', 'f_land', 'n_scroll',
+    ],
+  },
+  water: {
+    rush: [
+      'w_slime', 'w_slime', 'w_pikeman', 'w_pikeman', 'w_pikeman',
+      'w_acolyte', 'w_acolyte', 'w_undine', 'w_undine', 'w_wyrm', 'w_wyrm', 'n_merc',
+      'w_knight', 'w_knight', 'w_kraken', 'n_captain',
+      'w_icebolt', 'w_icebolt', 'w_riptide', 'w_riptide',
+      'w_trap_undertow', 'w_land_trench', 'n_scroll', 'n_scroll',
+    ],
+    wall: [
+      'w_slime', 'w_slime', 'w_crab', 'w_crab', 'w_crab',
+      'w_pikeman', 'w_acolyte', 'w_siren', 'w_siren', 'n_shifter', 'n_shifter',
+      'w_glacier', 'w_glacier', 'w_cannon', 'w_kraken', 'w_skadi',
+      'w_icebolt', 'w_blizzard', 'w_shatter', 'w_trap_ice', 'w_trap_ice', 'n_elixir', 'w_land', 'w_land',
+    ],
+    trick: [
+      'w_slime', 'w_slime', 'w_acolyte', 'w_acolyte', 'w_acolyte',
+      'w_siren', 'w_siren', 'w_undine', 'w_undine', 'w_wyrm',
+      'w_glacier', 'w_cannon', 'w_cannon', 'w_knight',
+      'w_icebolt', 'w_riptide', 'w_blizzard', 'w_shatter',
+      'w_trap_ice', 'w_trap_ice', 'w_trap_undertow', 'w_trap_counter', 'w_land_trench', 'n_scroll',
+    ],
+  },
+  light: {
+    rush: [
+      'l_wisp', 'l_wisp', 'l_squire', 'l_squire', 'l_squire',
+      'l_cherub', 'l_cherub', 'l_griffin', 'l_griffin', 'n_merc', 'n_merc',
+      'l_paladin', 'l_pegasus', 'l_pegasus', 'l_valkyrie', 'n_captain',
+      'l_formation', 'l_formation', 'l_ray', 'l_ray', 'l_bless',
+      'l_trap_sanctuary', 'l_land_citadel', 'n_scroll',
+    ],
+    wall: [
+      'l_wisp', 'l_wisp', 'l_squire', 'l_squire', 'l_cleric', 'l_cleric',
+      'l_guard', 'l_guard', 'l_cannon', 'n_shifter', 'n_shifter',
+      'l_paladin', 'l_paladin', 'l_valkyrie', 'l_archon', 'l_sol',
+      'l_ray', 'l_bless', 'l_bless', 'l_trap_revive', 'l_trap_mirror', 'n_elixir', 'l_land', 'l_land',
+    ],
+    trick: [
+      'l_wisp', 'l_wisp', 'l_cleric', 'l_cleric', 'l_cherub', 'l_cherub',
+      'l_guard', 'l_cannon', 'l_cannon', 'l_griffin',
+      'l_paladin', 'l_archon', 'l_archon', 'l_valkyrie',
+      'l_formation', 'l_ray', 'l_judgement', 'l_judgement',
+      'l_trap_sanctuary', 'l_trap_sanctuary', 'l_trap_mirror', 'l_trap_revive', 'l_land', 'n_scroll',
+    ],
+  },
+  dark: {
+    rush: [
+      'd_bat', 'd_bat', 'd_bat', 'd_pact_imp', 'd_pact_imp', 'd_pact_imp',
+      'd_assassin', 'd_assassin', 'd_assassin', 'n_scout', 'n_merc',
+      'd_vampire', 'd_vampire', 'd_soul_usurer', 'n_raider',
+      'd_drain', 'd_drain', 'd_abyss_contract',
+      'd_trap_curse', 'd_trap_curse', 'd_trap_abyss', 'd_land_pact', 'n_scroll', 'n_scroll',
+    ],
+    wall: [
+      'd_bat', 'd_bat', 'd_pact_imp', 'd_pact_imp', 'd_pact_imp',
+      'd_assassin', 'd_assassin', 'n_scout', 'n_shifter', 'n_shifter',
+      'd_vampire', 'd_vampire', 'd_vampire', 'd_soul_usurer', 'd_soul_usurer', 'd_demon',
+      'd_drain', 'd_drain', 'd_abyss_contract',
+      'd_trap_curse', 'd_trap_abyss', 'd_trap_abyss', 'd_land_pact', 'd_land_pact',
+    ],
+    trick: [
+      'd_bone_pawn', 'd_bone_pawn', 'd_bone_pawn', 'd_skeleton', 'd_skeleton', 'd_skeleton',
+      'd_grave_hound', 'd_grave_hound', 'd_lantern_wraith', 'd_lantern_wraith',
+      'd_bone_knight', 'd_bone_knight', 'd_reaper', 'd_reaper',
+      'd_soul_offering', 'd_soul_offering', 'd_destroy', 'd_destroy',
+      'd_trap_grave', 'd_trap_grave', 'd_land', 'd_land', 'n_elixir', 'n_scroll',
+    ],
+  },
+};
 
 /** 24 cards. Rush floods the board, wall stands behind big bodies, trick lays traps and shoots from the back. */
 export function gateDeck(el: El, kind: DeckKind): string[] {
-  const p = PARTS[el];
-  const [a, b, c] = p.c;
-  if (kind === 'rush')
-    return [...times(a, 3), ...times(b, 3), ...times(c, 2), ...times('n_merc', 3), ...times(p.lv2[0], 2), ...times(p.lv2[1], 2), 'n_captain', ...times(p.spell[0], 3), p.spell[1], ...times('n_scroll', 2), p.trap[0], p.land];
-  if (kind === 'wall')
-    return [...times(a, 3), ...times(b, 3), ...times(c, 3), ...times('n_merc', 2), ...times(p.lv2[0], 3), p.lv2[1], p.boss, p.spell[0], ...times(p.spell[1], 2), ...times(p.trap[1], 2), 'n_elixir', ...times(p.land, 2)];
-  return [...times(a, 3), ...times(b, 2), ...times(c, 3), 'n_merc', ...times(p.lv2[0], 2), p.lv2[1], ...times(p.spell[0], 2), p.spell[1], ...times(p.trap[0], 3), ...times(p.trap[1], 3), p.land, ...times('n_scroll', 2)];
+  return ELEMENT_KIND_DECKS[el][kind].slice();
 }
 
 /** Which of a land's three rivals waits at each gate; 5, 10 and 15 have their own */

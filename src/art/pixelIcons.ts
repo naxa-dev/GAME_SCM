@@ -41,6 +41,11 @@ export type PxIconName =
   | 'burn'
   | 'frostbite'
   | 'growth'
+  | 'artillery'
+  | 'flank'
+  | 'charge'
+  | 'root'
+  | 'deathrattle'
   | 'freeze'
   | 'sleep';
 
@@ -760,7 +765,113 @@ export const GRIDS: Record<PxIconName, { pal: Record<string, string>; rows: stri
       '............',
     ],
   },
+  artillery: {
+    pal: { W: '#fff2be', G: '#e8b64c', S: '#7c849e', D: '#383d52', F: '#ff6a3d', O: '#100d18' },
+    rows: [
+      '.......OOO..',
+      '......OFFWO.',
+      '....OOOSSFO.',
+      '...OGGSSDDO.',
+      '..OGGSSDDO..',
+      '.OOGSSDDO...',
+      '.ODDDDDO....',
+      '..OGOGGO....',
+      '.OGOOOGO....',
+      '..OO..OO....',
+      '............',
+      '............',
+    ],
+  },
+  flank: {
+    pal: { W: '#ffffff', C: '#7ce8ff', Y: '#ffd562', O: '#101424' },
+    rows: [
+      '......OOOO..',
+      '.....OYYWWO.',
+      '......OOYWO.',
+      '.....OCWYWO.',
+      '....OCWOO...',
+      '...OCWO.....',
+      '..OCWO......',
+      '..OCWOOOO...',
+      '..OCCCCCCOO.',
+      '...OOOOOOOO.',
+      '............',
+      '............',
+    ],
+  },
+  charge: {
+    pal: { W: '#ffffff', Y: '#ffd966', R: '#ff6438', O: '#180b0a' },
+    rows: [
+      '............',
+      '..OOOO......',
+      '.OYYWWO.OOO.',
+      '..OOYYWOWWRO',
+      '.OOOOYYWWRRO',
+      'OYYYYWWWWWRRO',
+      '.OOOOYYWWRRO',
+      '..OOYYWOWWRO',
+      '.OYYWWO.OOO.',
+      '..OOOO......',
+      '............',
+      '............',
+    ],
+  },
+  root: {
+    pal: { H: '#c8ff8c', G: '#56c85e', D: '#236630', O: '#0b180e' },
+    rows: [
+      '..OO....OO..',
+      '.OHGO..OGHO.',
+      '..OGGOOGGO..',
+      '.OOGGGGGGOO.',
+      'OHGGDOODGGHO',
+      '.OOGGGGGGOO.',
+      '..OGGOOGGO..',
+      '.OGDO..ODGO.',
+      '.ODO....ODO.',
+      '..O......O..',
+      '............',
+      '............',
+    ],
+  },
+  deathrattle: {
+    pal: { W: '#f2f0ff', C: '#43cbb8', S: '#9c96b8', O: '#100c1a' },
+    rows: [
+      '....OOOO....',
+      '...OCCCCO...',
+      '..OCWWWWCO..',
+      '.OCWWCCWWCO.',
+      '.OCCCCCCCCO.',
+      '..OWWWWWWO..',
+      '..OWOOWOOW..',
+      '...OSSSSO...',
+      '....OOOO....',
+      '............',
+      '............',
+      '............',
+    ],
+  },
 };
+
+const INLINE_GRID_ICONS = new Set<PxIconName>(['artillery', 'flank', 'charge', 'root', 'deathrattle']);
+const INLINE_SVG_CACHE = new Map<PxIconName, string>();
+
+function gridToSvgDataUri(name: PxIconName): string {
+  let uri = INLINE_SVG_CACHE.get(name);
+  if (uri) return uri;
+  const g = GRIDS[name];
+  const rects: string[] = [];
+  g.rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const ch = row[x];
+      if (ch === '.' || !g.pal[ch]) continue;
+      rects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${g.pal[ch]}"/>`);
+    }
+  });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges">${rects.join('')}</svg>`;
+  uri = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+  INLINE_SVG_CACHE.set(name, uri);
+  return uri;
+}
 
 
 /**
@@ -771,6 +882,9 @@ export function pxIcon(name: PxIconName, size = 14, extraCls = ''): string {
   // A moon reads as the dark element; sleep is spelled out
   if (name === 'sleep') return `<span class="px-zz ${extraCls}">Zz</span>`;
   const px = size >= 16 ? Math.round(size * 1.25) : Math.min(20, size + 5);
+  if (INLINE_GRID_ICONS.has(name)) {
+    return `<img class="px-icon ${extraCls}" src="${gridToSvgDataUri(name)}" width="${px}" height="${px}" alt="" draggable="false" style="image-rendering:pixelated;vertical-align:middle" />`;
+  }
   const crisp = px === 20 || px === 40 ? 'pixelated' : 'auto';
   return `<img class="px-icon ${extraCls}" src="./assets/icons/${name}.png" width="${px}" height="${px}" alt="" draggable="false" style="image-rendering:${crisp};vertical-align:middle" />`;
 }

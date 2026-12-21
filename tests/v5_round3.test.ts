@@ -33,13 +33,15 @@ describe('round 3', () => {
     expect(towerFloor(6).stage.difficulty).toBe('hard');
   });
 
-  it('hero levels reach 15 with two late perks', () => {
-    expect(HERO_MAX_LEVEL).toBe(15);
+  it('hero levels reach compact Lv.10 mastery without stat inflation', () => {
+    expect(HERO_MAX_LEVEL).toBe(10);
     const out = { bonusHp: 0, skillPowerBonus: 0, firstTurnMana: 0, masterWard: 0, bonusAtk: 0, turnRegen: 0 } as any;
-    addHeroLevelBonus(out, 15);
+    addHeroLevelBonus(out, 10);
     expect(out.bonusAtk).toBe(1);
-    expect(out.turnRegen).toBe(1);
-    expect(out.bonusHp).toBe(14);
+    expect(out.royalSwapUnlocked).toBe(true);
+    expect(out.masterWard).toBe(2);
+    expect(out.bonusHp).toBe(3);
+    expect(out.firstTurnMana).toBe(0);
   });
 
   it('a big creature can be called onto an empty tile for extra souls', () => {
@@ -73,7 +75,7 @@ describe('round 3', () => {
     });
     const P = state.p[0];
     expect(isUltimateReady(P)).toBe(false);
-    P.ultCharge = Math.ceil(P.maxHp / 2);
+    P.ultCharge = 100;
     expect(isUltimateReady(P)).toBe(true);
     P.hp = P.maxHp;
     expect(isUltimateReady(P)).toBe(true);

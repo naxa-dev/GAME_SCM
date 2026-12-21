@@ -1,19 +1,24 @@
 /**
- * Hero levels: each hero grows on their own from the fights they win, so playing all three has a reason.
- * Small, steady steps: one more health a level, and three marked levels that change how the hero plays.
+ * Hero Mastery (Lv.1 ~ Lv.10):
+ * Compact, non-inflationary mastery progression (+3 max HP cap across all 10 levels)
+ * that unlocks horizontal tactical playstyles (Style B at Lv.3, Royal Swap at Lv.6, Awakening at Lv.10)
+ * instead of snowballing raw HP/Mana stats over card strategy.
  */
 import type { MasterDef, MasterEquipBonus, SaveData } from '../types';
 
-/** Total experience needed to reach each level (index 0 is level 1) */
-export const HERO_LEVEL_XP = [0, 20, 50, 90, 140, 200, 270, 350, 440, 540, 650, 770, 900, 1040, 1190] as const;
+/** Total experience needed to reach each level (index 0 is level 1, max level 10) */
+export const HERO_LEVEL_XP = [0, 20, 50, 90, 140, 200, 275, 360, 460, 580] as const;
 export const HERO_MAX_LEVEL = HERO_LEVEL_XP.length;
 
 export const HERO_PERKS: { level: number; text: string }[] = [
-  { level: 4, text: '주인공 기술이 1 더 세져요' },
-  { level: 7, text: '첫 차례에 소울 +1' },
-  { level: 10, text: '전투마다 처음 받는 피해 3을 막아요' },
-  { level: 13, text: '주인공 공격력 +1' },
-  { level: 15, text: '차례가 시작될 때 체력 1 회복 (네 번까지)' },
+  { level: 2, text: '주인공 체력 +1' },
+  { level: 3, text: '전술 유파 B 기술 해금!' },
+  { level: 4, text: '주인공 기술 위력 +1' },
+  { level: 5, text: '주인공 체력 +1' },
+  { level: 6, text: '왕의 교대 패시브 해금!' },
+  { level: 8, text: '주인공 체력 +1' },
+  { level: 9, text: '전투 시작 결계 +2' },
+  { level: 10, text: '마스터 각성: 주인공 공격력 +1 & 오라 각성' },
 ];
 
 export function heroXp(save: SaveData, hero: MasterDef['id']): number {
@@ -27,6 +32,14 @@ export function heroLevel(save: SaveData, hero: MasterDef['id']): number {
   return lv;
 }
 
+export function isStyleBUnlocked(save: SaveData, hero: MasterDef['id']): boolean {
+  return heroLevel(save, hero) >= 3;
+}
+
+export function isRoyalSwapUnlocked(save: SaveData, hero: MasterDef['id']): boolean {
+  return heroLevel(save, hero) >= 6;
+}
+
 /** How far into the current level, 0..1 (1 at the top level) */
 export function heroLevelProgress(save: SaveData, hero: MasterDef['id']): number {
   const lv = heroLevel(save, hero);
@@ -36,14 +49,15 @@ export function heroLevelProgress(save: SaveData, hero: MasterDef['id']): number
   return (heroXp(save, hero) - from) / (to - from);
 }
 
-/** Adds the level's gifts to the hero's battle bonuses */
+/** Adds compact mastery bonuses without stat inflation (max +3 HP, +1 ATK, +2 Ward, no Turn-1 Mana snowball). */
 export function addHeroLevelBonus(out: MasterEquipBonus, level: number) {
-  out.bonusHp += Math.max(0, level - 1);
+  if (level >= 2) out.bonusHp += 1;
   if (level >= 4) out.skillPowerBonus += 1;
-  if (level >= 7) out.firstTurnMana += 1;
-  if (level >= 10) out.masterWard += 3;
-  if (level >= 13) out.bonusAtk += 1;
-  if (level >= 15) out.turnRegen += 1;
+  if (level >= 5) out.bonusHp += 1;
+  if (level >= 6) out.royalSwapUnlocked = true;
+  if (level >= 8) out.bonusHp += 1;
+  if (level >= 9) out.masterWard += 2;
+  if (level >= 10) out.bonusAtk += 1;
 }
 
 /** Wins teach more than losses; harder fights teach more. Returns a line for the result screen. */
@@ -53,7 +67,7 @@ export function grantHeroXp(save: SaveData, hero: MasterDef['id'], won: boolean,
   const gain = won ? (big ? 20 : 10) : 3;
   save.heroXp = { ...(save.heroXp ?? {}), [hero]: heroXp(save, hero) + gain };
   const after = heroLevel(save, hero);
-  const perk = HERO_PERKS.find(p => p.level > before && p.level <= after);
-  if (after > before) return `주인공 레벨 ${after}! 체력 +1${perk ? `, ${perk.text}` : ''}`;
+  const perks = HERO_PERKS.filter(p => p.level > before && p.level <= after).map(p => p.text);
+  if (after > before) return `주인공 레벨 ${after}!${perks.length ? ` ${perks.join(', ')}` : ''}`;
   return `주인공 경험치 +${gain}`;
 }

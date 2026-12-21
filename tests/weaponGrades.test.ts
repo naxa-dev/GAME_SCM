@@ -1,48 +1,58 @@
 import { describe, expect, it } from 'vitest';
-import { EQUIP_ITEMS, gradeWeapon, resolveMasterEquipBonus, upgradeWeapon, WEAPON_GRADE_COST, weaponGradeStep } from '../src/data/equipment';
+import { EQUIP_ITEMS, EQUIP_SET_RESONANCES, equipVisualGradeOf, resolveMasterEquipBonus } from '../src/data/equipment';
 import type { Grade } from '../src/data/grades';
+import { HERO_LEVEL_XP } from '../src/data/heroLevel';
 import { createDefaultSave, normalizeLoadedSave } from '../src/state/storage';
 
-const weapons = EQUIP_ITEMS.filter(it => it.slot === 'weapon');
-
-describe('weapon grades', () => {
-  it('leaves a common weapon exactly as written', () => {
-    for (const w of weapons) expect(gradeWeapon(w, 1)).toEqual(w);
-  });
-
-  it('adds something at every step of every weapon', () => {
-    for (const w of weapons) {
-      for (const g of [2, 3, 4, 5] as Grade[]) {
-        expect(weaponGradeStep(w, g).text).not.toBe('');
-        expect(gradeWeapon(w, g)).not.toEqual(gradeWeapon(w, (g - 1) as Grade));
+describe('horizontal tactical equipment & set resonance (replacing legacy weapon grade bloat)', () => {
+  it('enforces uniform non-inflationary base stats across all 18 equipment pieces (+2 HP / +3 HP / +1 ATK)', () => {
+    expect(EQUIP_ITEMS.length).toBe(18);
+    for (const it of EQUIP_ITEMS) {
+      if (it.slot === 'head') expect(it.bonusHp).toBe(2);
+      if (it.slot === 'armor') expect(it.bonusHp).toBe(3);
+      if (it.slot === 'weapon') expect(it.bonusAtk).toBe(1);
+      if (it.el !== 'neutral') {
+        expect(it.rarity).toBe('SR');
+        expect(it.unlockGold).toBe(150);
       }
     }
   });
 
-  it('spends gold, stops at legendary and reaches the hero in battle', () => {
+  it('activates 2-Set and 3-Set Elemental Resonance as well as 3-Element Rainbow Strategist Resonance', () => {
     const save = createDefaultSave();
-    const before = resolveMasterEquipBonus(save, 'kain');
-    save.gold = WEAPON_GRADE_COST.reduce((a, b) => a + b, 0);
-    for (const g of [2, 3, 4, 5]) expect(upgradeWeapon(save, 'eq_weapon_steel')).toMatchObject({ ok: true, grade: g });
-    expect(save.gold).toBe(0);
-    save.gold = 9999;
-    expect(upgradeWeapon(save, 'eq_weapon_steel').ok).toBe(false);
-    const after = resolveMasterEquipBonus(save, 'kain');
-    expect(after.bonusAtk - before.bonusAtk).toBe(2);
-    expect(after.bonusHp - before.bonusHp).toBe(8);
+
+    // 1. 2-Set Water + 1 Fire -> Water 2-Set Resonance
+    save.masterEquip!.kain = { head: 'eq_head_water', armor: 'eq_armor_water', weapon: 'eq_weapon_fire' };
+    const twoSet = resolveMasterEquipBonus(save, 'kain');
+    expect(twoSet.bonusHp).toBe(5);
+    expect(twoSet.bonusAtk).toBe(1);
+    expect(twoSet.setElement).toBe('water');
+    expect(twoSet.setCount).toBe(2);
+    expect(twoSet.firstDisplaceBonusDmg).toBe(1);
+    expect(twoSet.firstShatterAdjFreeze).toBeUndefined();
+
+    // 2. 3-Set Dark -> Dark 3-Set Resonance + Visual Floor Grade 4 (or 5 at Lv.10!)
+    save.masterEquip!.nox = { head: 'eq_head_dark', armor: 'eq_armor_dark', weapon: 'eq_weapon_dark' };
+    const threeSet = resolveMasterEquipBonus(save, 'nox');
+    expect(threeSet.setElement).toBe('dark');
+    expect(threeSet.setCount).toBe(3);
+    expect(threeSet.ephemeralAtkBonus).toBe(1);
+    expect(threeSet.firstReviveOrPactDraw).toBe(true);
+    expect(equipVisualGradeOf(save, 'nox')).toBe(4);
+
+    save.heroXp = { nox: HERO_LEVEL_XP[9] }; // Lv.10 Awakening
+    expect(equipVisualGradeOf(save, 'nox')).toBe(5);
+
+    // 3. 3 Distinct Elements -> Rainbow Strategist Set
+    save.masterEquip!.sera = { head: 'eq_head_light', armor: 'eq_armor_forest', weapon: 'eq_weapon_water' };
+    const rainbow = resolveMasterEquipBonus(save, 'sera');
+    expect(rainbow.setElement).toBe('rainbow');
+    expect(rainbow.setBonusTitle).toBe(EQUIP_SET_RESONANCES.rainbow.name);
+    expect(rainbow.rainbowExtraRedraw).toBe(true);
+    expect(rainbow.rainbowExtraMove).toBe(true);
   });
 
-  it('refuses without enough gold, without the weapon, or for other slots', () => {
-    const save = createDefaultSave();
-    save.gold = 79;
-    expect(upgradeWeapon(save, 'eq_weapon_steel').ok).toBe(false);
-    save.gold = 9999;
-    expect(upgradeWeapon(save, 'eq_weapon_fire').ok).toBe(false);
-    expect(upgradeWeapon(save, 'eq_head_iron').ok).toBe(false);
-    expect(save.gold).toBe(9999);
-  });
-
-  it('survives saving and loading, and drops broken values', () => {
+  it('preserves legacy weaponGrades silently on save normalization while dropping out-of-range values', () => {
     const save = createDefaultSave();
     save.weaponGrades = { eq_weapon_steel: 3, eq_weapon_fire: 9 as Grade };
     expect(normalizeLoadedSave(JSON.parse(JSON.stringify(save))).weaponGrades).toEqual({ eq_weapon_steel: 3 });

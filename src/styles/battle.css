@@ -263,6 +263,49 @@
   background: url('/assets/ui/ice.png') 0 0 / 100% 100% no-repeat; image-rendering: pixelated;
 }
 .sd-unit.is-boss.is-frozen .sd-body::after { width: calc(96 * var(--u)); height: calc(34 * var(--u)); margin-left: calc(-48 * var(--u)); }
+.sd-unit:is(.is-rooted, .status-root) .field-unit { filter: drop-shadow(0 2px 4px rgba(34, 108, 42, 0.72)); }
+.sd-unit:is(.is-rooted, .status-root) .sd-body::before,
+.iso-cell:is(.is-rooted, .status-root) .sd-body::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: calc(3 * var(--u));
+  width: calc(40 * var(--u));
+  height: calc(14 * var(--u));
+  margin-left: calc(-20 * var(--u));
+  z-index: 6;
+  border-radius: 50%;
+  border: calc(1.5 * var(--u)) solid rgba(114, 214, 104, 0.88);
+  background: radial-gradient(closest-side, rgba(46, 124, 52, 0.34), rgba(16, 48, 20, 0.16) 72%, transparent);
+  box-shadow: 0 0 8px rgba(102, 208, 92, 0.56), inset 0 0 4px rgba(180, 245, 138, 0.45);
+  pointer-events: none;
+}
+.sd-unit.is-boss:is(.is-rooted, .status-root) .sd-body::before {
+  width: calc(82 * var(--u));
+  height: calc(22 * var(--u));
+  margin-left: calc(-41 * var(--u));
+}
+.iso-cell.slot-briar-mine .iso-diamond {
+  --fill: rgba(58, 152, 74, 0.28);
+  --mark: rgba(138, 232, 114, 0.82);
+  background: var(--fill);
+  animation: briarMinePulse 1.6s ease-in-out infinite;
+}
+.iso-cell.slot-briar-mine .iso-diamond::after { opacity: 0.92; }
+.iso-cell.slot-briar-mine .iso-diamond::before {
+  content: '';
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  border: calc(1.5 * var(--u)) dashed rgba(154, 242, 120, 0.88);
+  background: radial-gradient(circle, rgba(114, 218, 92, 0.36) 0%, rgba(34, 88, 38, 0.18) 65%, transparent 100%);
+  box-shadow: 0 0 8px rgba(102, 212, 86, 0.48);
+  pointer-events: none;
+}
+@keyframes briarMinePulse {
+  0%, 100% { filter: brightness(0.95); }
+  50% { filter: brightness(1.18) drop-shadow(0 0 6px rgba(118, 224, 96, 0.55)); }
+}
 .iso-cell.sel .field-unit { filter: brightness(1.22) drop-shadow(0 0 8px rgba(255, 226, 154, 0.65)); }
 
 .shield-dome {
@@ -1513,6 +1556,24 @@
 .field-unit.moves[data-pose='fall'] { animation: moveFall .62s step-end both; }
 /* Boss cells are 240x155: 28 wider on each side and 5 taller than the still picture, so spread wings fit */
 .field-unit.boss.moves { left: calc(-28 * var(--u)); right: calc(-28 * var(--u)); top: calc(-5 * var(--u)); }
+/* Stag King moves sheet (276x192 cells, feet at 138,188) */
+.field-unit.boss-stag.moves,
+.field-unit.boss.boss-stag.moves {
+  left: calc(-46 * var(--u));
+  right: calc(-46 * var(--u));
+  top: calc(-46 * var(--u));
+  bottom: calc(4 * var(--u));
+}
+/* 160x96 creature/rival/sera/nox motion sheets aligned onto 120x92 unit cell (feet 78,88 -> 60,84) */
+.field-unit.moves-160 {
+  left: calc(-18 * var(--u));
+  right: calc(-22 * var(--u));
+  top: calc(-4 * var(--u));
+}
+.field-unit.moves-160.flip {
+  left: calc(-22 * var(--u));
+  right: calc(-18 * var(--u));
+}
 .field-unit.boss.moves[data-pose='idle'] { animation-duration: 1.5s; }
 .field-unit.boss.moves[data-pose='fall'] { animation-duration: .85s; }
 .sd-body.anim-hit .field-unit.moves:not([data-pose='fall']) { animation: moveHurt .46s step-end, moveIdle 1.15s .46s step-end infinite alternate; }
@@ -1524,3 +1585,15 @@
 @keyframes moveHurt { 0% { background-position: 57.143% 66.667%; } 12% { background-position: 71.429% 66.667%; } 28% { background-position: 85.714% 66.667%; } 55% { background-position: 100.0% 66.667%; } 74% { background-position: 71.429% 66.667%; } 88% { background-position: 57.143% 66.667%; } 100% { background-position: 57.143% 66.667%; } }
 @keyframes moveFall { 0% { background-position: 0.0% 100.0%; } 18% { background-position: 14.286% 100.0%; } 36% { background-position: 28.571% 100.0%; } 54% { background-position: 42.857% 100.0%; } 74% { background-position: 57.143% 100.0%; } 100% { background-position: 57.143% 100.0%; } }
 @media (prefers-reduced-motion: reduce) { .field-unit.moves[data-pose='idle'] { animation: none; } }
+
+/* Soul Card Master 4 UR boss pop-out relief in card grids */
+.card-grid .tcg-boss .tcg-popout {
+  --max-pop-w: 1.28;
+  --max-pop-h: 1.38;
+}
+@media (hover: hover) {
+  .card-grid .tcg-boss:hover .tcg-popout {
+    --max-pop-w: 1.38;
+    --max-pop-h: 1.48;
+  }
+}

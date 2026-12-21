@@ -114,27 +114,25 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     expect(state.winner).toBe(0);
   });
 
-  it('applies Master 3-slot equipment and custom stat runes into combat', () => {
+  it('applies Master 3-slot horizontal tactical equipment and 3-Set Elemental Resonance into combat', () => {
     const save = createDefaultSave();
     save.masterEquip = {
-      kain: { head: 'eq_head_light', armor: 'eq_armor_fire', weapon: 'eq_weapon_fire' },
+      kain: { head: 'eq_head_fire', armor: 'eq_armor_fire', weapon: 'eq_weapon_fire' },
       sera: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
       nox: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
     };
-    save.equipRunes = {
-      eq_head_light: 'rune_mana', // +1 firstTurnMana
-      eq_armor_fire: 'rune_hp',   // +3 HP
-      eq_weapon_fire: 'rune_vamp', // +1 lifesteal on master hit
-    };
 
     const bonus = resolveMasterEquipBonus(save, 'kain');
-    // eq_head_light (+3 HP, skillCostDiscount 1) + eq_armor_fire (+5 HP, thorns 1) + eq_weapon_fire (+2 ATK, burn 2) + runes (+3 HP, +1 firstTurnMana, +1 lifesteal)
-    expect(bonus.bonusHp).toBe(11);
-    expect(bonus.bonusAtk).toBe(2);
-    expect(bonus.firstTurnMana).toBe(1);
-    expect(bonus.skillCostDiscount).toBe(1);
-    expect(bonus.onMasterHitBurn).toBe(2);
-    expect(bonus.onMasterHitLifesteal).toBe(1);
+    // Uniform non-inflationary base stats: Head +2 HP, Armor +3 HP, Weapon +1 ATK (+5 HP, +1 ATK) + Fire 3-Set Resonance!
+    expect(bonus.bonusHp).toBe(5);
+    expect(bonus.bonusAtk).toBe(1);
+    expect(bonus.firstTurnMana).toBe(0);
+    expect(bonus.thornsReflect).toBe(2);
+    expect(bonus.onMasterHitBurn).toBe(1);
+    expect(bonus.setElement).toBe('fire');
+    expect(bonus.setCount).toBe(3);
+    expect(bonus.firstIgniteBonusDmg).toBe(1);
+    expect(bonus.firstIgniteRefreshSkill).toBe(true);
 
     const { state } = newGame({
       players: [
@@ -145,11 +143,10 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
       first: 0,
     });
 
-    // Base Kain HP 30 + 11 = 41; Base Kain ATK 2 + 2 = 4; First player turn 1 base mana 1 + rune 1 = 2; Skill cost 2 - 1 = 1
-    expect(state.p[0].maxHp).toBe(41);
-    expect(state.p[0].masterAtk).toBe(4);
-    expect(state.p[0].mana).toBe(2);
-    expect(getEffectiveMasterSkillCost(state.p[0])).toBe(1);
+    expect(state.p[0].maxHp).toBe(35);
+    expect(state.p[0].masterAtk).toBe(3);
+    expect(state.p[0].mana).toBe(1);
+    expect(getEffectiveMasterSkillCost(state.p[0])).toBe(2);
   });
 
   it('seals undiscovered cards as `?` in Codex without leaking name/stats and unlocks upon first acquisition', () => {

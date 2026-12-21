@@ -55,7 +55,7 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
         pickupUrId: p.cardId,
       })),
     ];
-    expect(specs.length).toBe(11);
+    expect(specs.length).toBe(16);
 
     for (const spec of specs) {
       const disc = getGemSummonOddsDisclosure(spec);
@@ -255,7 +255,7 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
     defSave.equipRunes = { eq_head_fire: 'rune_mana', eq_armor_leather: 'rune_mana', eq_weapon_water: 'rune_mana' };
     expect(resolveMasterEquipBonus(defSave, 'kain').firstTurnMana).toBeLessThanOrEqual(2);
 
-    // 2. Dragon 2+ breath killing 1-HP enemy Master on non-onSummon dragon (`f_phoenix`) immediately ends match!
+    // 2. Dragon 2+ breath killing 2-HP enemy Master on Dragon summon (`f_whelp` + `f_wyvern`) immediately ends match!
     const { state } = newGame({
       players: [
         { name: 'P0', masterId: 'kain', deck: STARTER_DECK, noShuffle: true },
@@ -265,20 +265,19 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
       first: 0,
     });
     state.p[0].mana = 10;
-    state.p[0].hand = ['f_imp', 'f_phoenix'];
+    state.p[0].hand = ['f_imp', 'f_wyvern'];
     applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0 }); // sacrifice fodder
-    // Place an existing ally dragon on slot 1
-    state.p[0].hand = ['f_phoenix', 'f_imp'];
+    state.p[0].hand = ['f_wyvern', 'f_imp'];
     state.p[0].board[1] = {
       uid: 999,
-      cardId: 'f_phoenix',
+      cardId: 'f_whelp',
       el: 'fire',
-      tier: 2,
+      tier: 1,
       tribe: 'dragon',
-      atk: 4,
+      atk: 2,
       hp: 3,
       maxHp: 3,
-      skills: ['flying'],
+      skills: ['flying', 'burn'],
       shield: false,
       revivedUsed: false,
       poison: 0,
@@ -294,7 +293,7 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
     expect(state.p[1].hp).toBe(0);
     expect(state.winner).toBe(0);
 
-    // 3. Land owner isolation: P0's Volcano (`f_land`) buffs P0's fire creature (+2/+1) and NOT P1's fire creature!
+    // 3. Land owner isolation: P0's Volcano (`f_land`) buffs P0's fire creature (+1/+1) and NOT P1's fire creature!
     const { state: landSt } = newGame({
       players: [
         { name: 'P0', masterId: 'kain', deck: ['f_land', 'f_imp', ...STARTER_DECK.slice(0, 20)], noShuffle: true },
@@ -309,12 +308,12 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
     applyAction(landSt, { type: 'endTurn' });
     landSt.p[1].mana = 10;
     applyAction(landSt, { type: 'playCreature', handIdx: 0, slot: 0 }); // P1 f_imp
-    expect(getEffectiveAtk(landSt, 0, 0)).toBe(getCard('f_imp').atk! + 2);
+    expect(getEffectiveAtk(landSt, 0, 0)).toBe(getCard('f_imp').atk! + 1);
     expect(landSt.p[0].board[0]!.maxHp).toBe(getCard('f_imp').hp! + 1);
     expect(getEffectiveAtk(landSt, 1, 0)).toBe(getCard('f_imp').atk!);
     expect(landSt.p[1].board[0]!.maxHp).toBe(getCard('f_imp').hp!);
 
-    // 4. Curse Trap (`d_trap_curse`) both weakens (-2 ATK) AND freezes summoned creature!
+    // 4. Curse Shackle Trap (`d_trap_curse`) weakens (-2 ATK), roots summoned creature, and grants Master +1 ATK next turn!
     const { state: trapSt } = newGame({
       players: [
         { name: 'P0', masterId: 'nox', deck: ['d_trap_curse', ...STARTER_DECK.slice(0, 21)], noShuffle: true },
@@ -327,8 +326,10 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
     applyAction(trapSt, { type: 'setTrap', handIdx: 0 });
     applyAction(trapSt, { type: 'endTurn' });
     trapSt.p[1].mana = 5;
-    applyAction(trapSt, { type: 'playCreature', handIdx: 0, slot: 0 });
-    expect(trapSt.p[1].board[0]?.frozen).toBe(true);
+    applyAction(trapSt, { type: 'playCreature', handIdx: 0, slot: 1 });
+    expect(trapSt.p[1].board[1]?.atk).toBe(1);
+    expect(trapSt.p[1].board[1]?.rooted).toBe(true);
+    expect(trapSt.p[0].nextTurnMasterAtk).toBe(1);
 
     // 5. predictAttack matches actual damage against Master armorDamageReduct, equipWardLeft, and thornsReflect
     const { state: predSt } = newGame({
@@ -362,15 +363,15 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
       first: 0,
     });
     predSt.p[0].mana = 5;
-    applyAction(predSt, { type: 'playCreature', handIdx: 0, slot: 0 }); // f_wolf (swift, 3/2)
-    const pred = predictAttack(predSt, 0, 0, 4);
+    applyAction(predSt, { type: 'playCreature', handIdx: 0, slot: 1 }); // f_wolf (swift, 3/3)
+    const pred = predictAttack(predSt, 0, 1, 4);
     expect(pred).not.toBeNull();
     const p1HpBefore = predSt.p[1].hp;
-    applyAction(predSt, { type: 'attack', from: 0, to: 4 });
-    // f_wolf ATK 3 -> armorDamageReduct -1 = 2 -> absorbed by equipWardLeft 2 => 0 HP damage, and thornsReflect 2 kills 2-HP wolf!
+    applyAction(predSt, { type: 'attack', from: 1, to: 4 });
+    // f_wolf ATK 3 -> armorDamageReduct -1 = 2 -> absorbed by equipWardLeft 2 => 0 HP damage, and thornsReflect 2 leaves 3-HP wolf at 1 HP!
     expect(p1HpBefore - predSt.p[1].hp).toBe(pred.dmg);
     expect(pred.counter).toBe(2);
-    expect(predSt.p[0].board[0]).toBeNull();
+    expect(predSt.p[0].board[1]?.hp).toBe(1);
   });
 
   it('enforces monotonic HP/Gold across 85 stages, honest repeat-clear 3-Pick-1 top grades, 2+ line VNs & unique ~5 Mythics', () => {

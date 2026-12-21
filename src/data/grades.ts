@@ -1,4 +1,4 @@
-import type { CardDef } from '../types';
+import type { CardDef, SkillId } from '../types';
 
 /**
  * Every card exists in five grades. Grade 1 is the card exactly as written in cards.ts; each step up
@@ -28,31 +28,71 @@ const ATK = [0, 0, 1, 1, 2];
 const HP = [0, 1, 1, 2, 2];
 const ARRIVAL = [0, 0, 0, 1, 1];
 const VALUE = [0, 1, 1, 2, 2];
-const CHEAPER = [0, 0, 1, 1, 2];
+// Non-flat spells/traps drop cost by at most -1 (preventing simultaneous -2 cost & +2 damage 4x explosion)
+const CHEAPER_TUNED = [0, 0, 1, 1, 1];
 const CHEAPER_FLAT = [0, 1, 1, 2, 2];
 
-/** Swaps the number in the rules text where it describes the changed value. */
+/** Swaps only the primary scaled number in rules text without touching slot/turn/stack markers. */
 function retell(desc: string, from: number, to: number): string {
   if (from === to) return desc;
-  const after = new RegExp(`${from}( 피해| 회복)`);
-  const before = new RegExp(`(피해 |체력을 |체력 |HP |\\+|-)${from}(으로|로|을|를)?`);
-  if (after.test(desc)) return desc.replace(after, `${to}$1`);
+  const after = new RegExp(`(^|[^+\\-\\d])${from}( 피해| 회복)`);
+  if (after.test(desc)) return desc.replace(after, `$1${to}$2`);
+  const before = new RegExp(`(피해 |체력을 |체력 |HP |ATK -|\\+)${from}(으로|로|을|를)?(?![\\d번중])`);
   return desc.replace(before, (_m, word: string, particle?: string) => {
     if (!particle) return `${word}${to}`;
     const numStr = String(to);
     if (particle === '으로' || particle === '로') {
-      return `${word}${numStr}${/[036]$/.test(numStr) ? '으로' : '로'}`;
+      return `${word}${numStr}${/[1780]$/.test(numStr) ? '로' : '으로'}`;
     }
-    return `${word}${numStr}${/[2459]$/.test(numStr) ? '를' : '을'}`;
+    if (particle === '을' || particle === '를') {
+      return `${word}${numStr}${/[013678]$/.test(numStr) ? '을' : '를'}`;
+    }
+    return `${word}${numStr}${particle}`;
   });
 }
 
-/** "+2/+3", "공격력 +2, 체력 +2", "ATK +2", "HP +2": rewrites an attack and health bonus. */
-function retellBonus(desc: string, atk: number, hp: number): string {
-  if (/\+\d\/\+\d/.test(desc)) return desc.replace(/\+\d\/\+\d/, `+${atk}/+${hp}`);
-  if (/공격력 \+\d, 체력 \+\d/.test(desc)) return desc.replace(/공격력 \+\d, 체력 \+\d/, `공격력 +${atk}, 체력 +${hp}`);
-  return desc.replace(/(공격력|체력) \+\d/, atk && hp ? `공격력 +${atk}, 체력 +${hp}` : atk ? `공격력 +${atk}` : `체력 +${hp}`);
+function retellBuff(desc: string, atk0: number, hp0: number, atk1: number, hp1: number): string {
+  let out = desc;
+  const pair = new RegExp(`\\+${atk0}/\\+${hp0}`);
+  if (pair.test(out)) return out.replace(pair, `+${atk1}/+${hp1}`);
+  if (atk0 > 0 && atk1 !== atk0) out = out.replace(`공격력 +${atk0}`, `공격력 +${atk1}`);
+  if (hp0 > 0 && hp1 !== hp0) out = out.replace(`체력 +${hp0}`, `체력 +${hp1}`);
+  return out;
 }
+
+function pickMythicSkill(base: CardDef): SkillId {
+  const skills = base.skills ?? [];
+  const candidatesByEl: Record<CardDef['el'], SkillId[]> = {
+    fire: ['burn', 'charge', 'pierce', 'shield'],
+    water: ['frostbite', 'regen', 'chivalry', 'shield'],
+    forest: ['regen', 'thorns', 'pierce', 'growth'],
+    light: ['shield', 'chivalry', 'rally', 'regen'],
+    dark: base.tribe === 'undead' ? ['pierce', 'taunt', 'shield'] : ['lifesteal', 'pierce', 'shield'],
+    neutral: ['charge', 'chivalry', 'pierce', 'shield'],
+  };
+  for (const sk of candidatesByEl[base.el]) {
+    if (!skills.includes(sk)) return sk;
+  }
+  return !skills.includes('regen') ? 'regen' : !skills.includes('shield') ? 'shield' : 'chivalry';
+}
+
+const ARRIVAL_SCALES_KINDS = new Set([
+  'dmgEnemyRandom',
+  'dmgEnemyMaster',
+  'healMaster',
+  'healAllies',
+  'dmgColFrontBurn',
+  'dmgAdjColsBurn',
+  'bahamutIgniteAll',
+  'pikePushSide',
+  'swapColDmgDraw',
+  'krakenPullFront',
+  'leviathanInvertDmg',
+  'golemHealRoot',
+  'treantHealRootAll',
+  'cherubDischargeRay',
+  'reaperColHarvest',
+]);
 
 export function gradeCard(base: CardDef, grade: Grade): CardDef {
   if (grade === 1) return base;
@@ -60,17 +100,16 @@ export function gradeCard(base: CardDef, grade: Grade): CardDef {
   const c: CardDef = { ...base, id: withGrade(base.id, grade) };
 
   if (c.type === 'creature') {
-    c.atk = base.atk! + ATK[g];
-    c.hp = base.hp! + HP[g];
+    c.atk = (base.atk ?? 0) + ATK[g];
+    c.hp = (base.hp ?? 0) + HP[g];
     const arrival = base.onSummon;
-    const scales = arrival && ['dmgEnemyRandom', 'dmgEnemyMaster', 'healMaster', 'healAllies'].includes(arrival.kind);
-    if (scales && ARRIVAL[g]) {
+    if (arrival && arrival.scales !== false && ARRIVAL_SCALES_KINDS.has(arrival.kind) && ARRIVAL[g]) {
       c.onSummon = { ...arrival, value: arrival.value + ARRIVAL[g] };
       c.desc = retell(c.desc, arrival.value, c.onSummon.value);
     }
     if (grade === 5) {
       const skills = base.skills ?? [];
-      const extra = !skills.includes('regen') ? 'regen' : !skills.includes('shield') ? 'shield' : 'chivalry';
+      const extra = pickMythicSkill(base);
       if (!skills.includes(extra)) c.skills = [...skills, extra];
     }
     return c;
@@ -81,40 +120,66 @@ export function gradeCard(base: CardDef, grade: Grade): CardDef {
     if (grade >= 3) l.allyHpBonus = (l.allyHpBonus ?? 0) + 1;
     if (grade >= 5) l.allyAtkBonus = (l.allyAtkBonus ?? 0) + 1;
     c.landFx = l;
-    c.desc = retellBonus(c.desc, l.allyAtkBonus ?? 0, l.allyHpBonus ?? 0);
-    c.cost = Math.max(1, base.cost - (grade >= 4 ? 2 : 1));
+    const floor = base.landFx.minCostFloor ?? 1;
+    c.cost = Math.max(floor, base.cost - (grade >= 3 ? 1 : 0));
+    if (grade >= 2 && c.cost === base.cost && grade < 3) {
+      // Grade 2 on minCostFloor=2 lands grants +1 HP early so every step strictly improves
+      c.landFx = { ...l, allyHpBonus: (l.allyHpBonus ?? 0) + 1 };
+    }
     return c;
   }
 
+  const flatSpellKinds = new Set([
+    'destroy',
+    'destroyUndeadDisc',
+    'draw',
+    'sacDrawRequiem',
+    'reviveFromGrave',
+    'abyssContract',
+  ]);
   const flat =
-    (base.spellFx && ['destroy', 'draw', 'reviveFromGrave'].includes(base.spellFx.kind)) ||
-    (base.trapFx && base.trapFx.value === undefined);
-  c.cost = Math.max(1, base.cost - (flat ? CHEAPER_FLAT : CHEAPER)[g]);
+    (base.spellFx !== undefined && flatSpellKinds.has(base.spellFx.kind)) ||
+    (base.trapFx !== undefined && base.trapFx.value === undefined);
+
+  const minFloor = base.spellFx?.minCostFloor ?? 1;
+  c.cost = Math.max(minFloor, base.cost - (flat ? CHEAPER_FLAT[g] : CHEAPER_TUNED[g]));
+
   if (flat) {
-    if (base.spellFx?.kind === 'draw' && c.cost === base.cost && grade >= 4) {
-      const nextDraw = (base.spellFx.value ?? 2) + 1;
-      c.spellFx = { ...base.spellFx, value: nextDraw };
-      c.desc = base.desc.replace(`${base.spellFx.value ?? 2}장`, `${nextDraw}장`);
+    // Draw cap guardrail: NEVER jump to 3-card draw; grant +1/+2 Master heal bonus on high grades instead!
+    if (base.spellFx && (base.spellFx.kind === 'draw' || base.spellFx.kind === 'sacDrawRequiem' || base.spellFx.kind === 'formationCleanse') && grade >= 3) {
+      const bonusHeal = grade >= 5 ? 2 : 1;
+      c.spellFx = { ...base.spellFx, bonusHealMaster: bonusHeal };
+      if (!c.desc.includes('주인공 +')) c.desc = `${c.desc} (주인공 +${bonusHeal}HP)`;
+    } else if (base.trapFx && base.trapFx.value === undefined && grade >= 4) {
+      c.trapFx = { ...base.trapFx, value: grade === 5 ? 2 : 1 };
     }
     return c;
   }
+
   if (base.spellFx) {
     const fx = { ...base.spellFx };
-    if (fx.kind === 'buff') {
-      fx.atk = (fx.atk ?? 0) + (grade >= 4 ? 1 : 0);
-      fx.hp = (fx.hp ?? 0) + VALUE[g];
-      c.desc = retellBonus(c.desc, fx.atk, fx.hp);
+    if (fx.kind === 'buff' || fx.kind === 'chargeAdvance' || fx.kind === 'bloomGrowHeal' || fx.kind === 'knightOathCol' || fx.kind === 'formationCleanse') {
+      const a0 = fx.atk ?? 0;
+      const h0 = fx.hp ?? 0;
+      fx.atk = a0 + (a0 ? (grade >= 4 ? 1 : 0) : 0);
+      fx.hp = h0 + (h0 ? VALUE[g] : 0);
+      c.desc = retellBuff(c.desc, a0, h0, fx.atk, fx.hp);
     } else if (fx.value !== undefined) {
-      c.desc = retell(c.desc, fx.value, fx.value + VALUE[g]);
       fx.value += VALUE[g];
-      // "어둠 속성에 5 피해" states the damage after the 1.5x weakness bonus
-      c.desc = c.desc.replace(/(속성에 )\d+( 피해)/, `$1${Math.ceil(fx.value * 1.5)}$2`);
+      c.desc = retell(c.desc, base.spellFx.value!, fx.value);
+      if (fx.kind === 'holyRayPurge') {
+        c.desc = c.desc.replace(/(속성에 )\d+( 피해)/, `$1${Math.ceil(fx.value * 1.5)}$2`);
+      }
+    }
+    if (grade === 5 && fx.bonusHealMaster === undefined) {
+      fx.bonusHealMaster = 1;
     }
     c.spellFx = fx;
   }
-  if (base.trapFx?.value !== undefined) {
-    c.trapFx = { ...base.trapFx, value: base.trapFx.value + VALUE[g] };
-    c.desc = retell(c.desc, base.trapFx.value, c.trapFx!.value!);
+  if (base.trapFx && base.trapFx.value !== undefined) {
+    const add = VALUE[g] + (grade === 5 && base.cost === 1 ? 1 : 0);
+    c.trapFx = { ...base.trapFx, value: base.trapFx.value + add };
+    c.desc = retell(c.desc, base.trapFx.value, c.trapFx.value!);
   }
   return c;
 }
@@ -129,6 +194,7 @@ export function gradeGains(base: CardDef, graded: CardDef): string[] {
   add('체력', base.hp, graded.hp);
   add('나올 때 효과', base.onSummon?.value, graded.onSummon?.value);
   add('효과', base.spellFx?.value ?? base.trapFx?.value, graded.spellFx?.value ?? graded.trapFx?.value);
+  add('주인공 회복', base.spellFx?.bonusHealMaster, graded.spellFx?.bonusHealMaster);
   add('더하는 공격력', base.spellFx?.atk, graded.spellFx?.atk);
   add('더하는 체력', base.spellFx?.hp, graded.spellFx?.hp);
   add('더하는 공격력', base.landFx?.allyAtkBonus, graded.landFx?.allyAtkBonus);
@@ -136,7 +202,24 @@ export function gradeGains(base: CardDef, graded: CardDef): string[] {
   add('소울', base.cost, graded.cost);
   const gained = (graded.skills ?? []).filter(s => !(base.skills ?? []).includes(s));
   if (gained.length) {
-    const names: Record<string, string> = { regen: '재생', shield: '보호막', chivalry: '기사도', burn: '화상', frostbite: '서리한기', growth: '성장' };
+    const names: Record<string, string> = {
+      regen: '재생',
+      shield: '보호막',
+      chivalry: '기사도',
+      burn: '화상',
+      frostbite: '서리한기',
+      growth: '성장',
+      pierce: '관통',
+      thorns: '반사',
+      rally: '지휘',
+      lifesteal: '흡혈',
+      taunt: '도발',
+      charge: '돌격',
+      artillery: '포격',
+      flank: '기습',
+      root: '속박',
+      deathrattle: '유언',
+    };
     out.push(`새 능력: ${gained.map(s => names[s] ?? s).join(', ')}`);
   }
   return out;

@@ -120,16 +120,18 @@ describe('v4 rivals never field their own lookalike', () => {
 });
 
 describe('v4 long goals: hero levels and the trial tower', () => {
-  it('hero levels rise with wins and add health and perks', async () => {
-    const { grantHeroXp, heroLevel } = await import('../src/data/heroLevel');
+  it('hero levels rise with wins and unlock Style B and non-inflationary perks', async () => {
+    const { grantHeroXp, heroLevel, isStyleBUnlocked } = await import('../src/data/heroLevel');
     const { resolveMasterEquipBonus } = await import('../src/data/equipment');
     const save = createDefaultSave();
     const base = resolveMasterEquipBonus(save, 'kain');
     expect(heroLevel(save, 'kain')).toBe(1);
+    expect(isStyleBUnlocked(save, 'kain')).toBe(false);
     for (let i = 0; i < 9; i++) grantHeroXp(save, 'kain', true, false);
     expect(heroLevel(save, 'kain')).toBe(4);
+    expect(isStyleBUnlocked(save, 'kain')).toBe(true);
     const now = resolveMasterEquipBonus(save, 'kain');
-    expect(now.bonusHp).toBe(base.bonusHp + 3);
+    expect(now.bonusHp).toBe(base.bonusHp + 1);
     expect(now.skillPowerBonus).toBe(base.skillPowerBonus + 1);
     expect(heroLevel(save, 'sera')).toBe(1);
   });

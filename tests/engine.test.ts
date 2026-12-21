@@ -12,8 +12,8 @@ import {
 } from '../src/engine/gameEngine';
 
 describe('Soul Card Chronicle Engine', () => {
-  it('has 60 collectible cards and valid 24-card decks for all stages', () => {
-    expect(COLLECTIBLE_CARDS.length).toBe(60);
+  it('has 120 collectible cards and valid 24-card decks for all stages', () => {
+    expect(COLLECTIBLE_CARDS.length).toBe(120);
     expect(STARTER_DECK.length).toBe(DECK_SIZE);
     for (const st of STAGES) {
       expect(st.deck.length).toBe(DECK_SIZE);
@@ -123,12 +123,12 @@ describe('Soul Card Chronicle Engine', () => {
     expect(state.p[1].hp).toBe(32); // Fireball countered
     expect(state.p[0].hp).toBe(p1HpBefore - 2); // P1 took 2 counter damage
 
-    // P1 overwrites Water Land with Fire Land -> Fire creatures get +2 ATK
+    // P1 overwrites Water Land with Fire Land -> Fire creatures get +1 ATK / +1 HP
     applyAction(state, { type: 'playLand', handIdx: 0 });
     expect(state.land?.cardId).toBe('f_land');
     state.p[0].hand.push('f_imp');
     applyAction(state, { type: 'playCreature', handIdx: state.p[0].hand.length - 1, slot: 0 });
-    expect(getEffectiveAtk(state, 0, 0)).toBe(4); // base 2 + fire land 2
+    expect(getEffectiveAtk(state, 0, 0)).toBe(3); // base 2 + fire land 1
   });
 
   it('activates Tribe synergies (Knight ATK+1, Beast Swift, Arcane spell bolt)', () => {

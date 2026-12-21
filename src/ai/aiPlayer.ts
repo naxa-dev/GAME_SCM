@@ -7,6 +7,7 @@ import {
   getAttackTargets,
   getEffectiveAtk,
   hasSkill,
+  isArtilleryShot,
   isProtected,
   legalActions,
   predictAttack,
@@ -14,7 +15,8 @@ import {
 import type { Action, GameState } from '../types';
 
 function creatureScore(st: GameState, side: 0 | 1, slot: number): number {
-  const c = st.p[side].board[slot];
+  const P = st.p[side];
+  const c = P.board[slot];
   if (!c) return 0;
   const atk = getEffectiveAtk(st, side, slot);
   let v = atk * 2.2 + c.hp * 1.6 + c.tier * 1.4;
@@ -23,11 +25,18 @@ function creatureScore(st: GameState, side: 0 | 1, slot: number): number {
   if (hasSkill(c, 'taunt')) v += 2.0;
   if (hasSkill(c, 'revive') && !c.revivedUsed) v += 2.8;
   if (hasSkill(c, 'ranged')) v += 2.6 + (slot >= 3 ? 1.2 : -0.6);
+  if (hasSkill(c, 'artillery')) {
+    v += isArtilleryShot(P, slot, c) ? 4.5 : slot >= 3 ? -1.4 : -2.2;
+  }
+  if (hasSkill(c, 'flank')) v += slot < 3 ? 2.1 : 0.4;
+  if (hasSkill(c, 'charge')) v += c.movedThisTurn ? 2.4 : 1.1;
+  if (hasSkill(c, 'root')) v += 1.6;
+  if (hasSkill(c, 'deathrattle')) v += 1.8;
   if (hasSkill(c, 'flying')) v += 2.2;
-  if (hasSkill(c, 'double')) v += atk * 1.4;
+  if (hasSkill(c, 'double') || c.tempDouble) v += atk * 1.4;
   if (hasSkill(c, 'lifesteal')) v += 1.6;
   if (hasSkill(c, 'regen')) v += 1.5;
-  if (hasSkill(c, 'pierce')) v += 1.2;
+  if (hasSkill(c, 'pierce') || c.tempPierce) v += 1.2;
   if (hasSkill(c, 'poison')) v += 1.4;
   if (hasSkill(c, 'burn')) v += 1.6;
   if (hasSkill(c, 'frostbite')) v += 1.7;
@@ -35,22 +44,22 @@ function creatureScore(st: GameState, side: 0 | 1, slot: number): number {
   if (hasSkill(c, 'thorns')) v += 1.5;
   if (hasSkill(c, 'rally')) v += 1.3;
   if (c.poison > 0) v -= c.poison * 0.9;
-  if (c.burn > 0) v -= c.burn * 1.25;
+  if (c.burn > 0) v -= c.burn >= 2 ? 3.1 : c.burn * 1.25;
   if (c.frozen || c.stunned) v -= 2.2;
-  if (c.atkLeft > 0 && !c.sick && !c.frozen && !c.stunned && (slot < 3 || hasSkill(c, 'ranged') || hasSkill(c, 'flying'))) {
+  if (c.rooted) v -= 1.2;
+  if (c.atkLeft > 0 && !c.sick && !c.frozen && !c.stunned && canSlotAttack(st, side, slot)) {
     v += 1.8;
   }
 
-  // Positional value: front-row melee good, wounded unit in front risky, protecting master great
-  const P = st.p[side];
   if (slot < 3) {
-    if (P.masterSlot === slot + 3) v += 2.4; // guarding master!
-    if (c.hp <= 2 && !c.shield && !hasSkill(c, 'revive')) v -= 1.2;
+    if (P.masterSlot === slot + 3) v += 2.4;
+    if (P.board[slot + 3] && hasSkill(P.board[slot + 3]!, 'artillery')) v += 3.2; // bridge for artillery!
+    if (c.hp <= 2 && !c.shield && !hasSkill(c, 'revive') && !hasSkill(c, 'deathrattle')) v -= 1.2;
   } else {
-    if (!hasSkill(c, 'ranged') && !hasSkill(c, 'flying')) {
-      v -= 0.7; // melee stuck in back row
+    if (!hasSkill(c, 'ranged') && !hasSkill(c, 'flying') && !hasSkill(c, 'artillery')) {
+      v -= 0.7;
     } else if (isProtected(st, side, slot)) {
-      v += 1.5; // protected ranged/flying
+      v += 1.5;
     }
   }
   return v;
@@ -67,29 +76,29 @@ export function evaluateState(st: GameState, side: 0 | 1): number {
   const isAwakenedBoss = side === 1 && Boolean(st.isBossStage && st.bossPhase2Triggered);
 
   let score = (P.hp - OP.hp * (isAwakenedBoss ? 1.4 : 1)) * 2.5;
-  if (P.hp <= 8) score -= (9 - P.hp) * 2.0;
+  if (P.hp <= 8) score -= (9 - P.hp) * 2.2;
   if (OP.hp <= 8) score += (9 - OP.hp) * 2.2;
   else if (isAwakenedBoss && OP.hp <= 15) score += (16 - OP.hp) * 1.4;
 
-  // Board value
   for (let s = 0; s < 6; s++) {
     score += creatureScore(st, side, s);
     if (isAwakenedBoss && P.board[s] && P.board[s]!.tier >= 2) {
       score += (P.board[s]!.tier - 1) * 1.4;
     }
     score -= creatureScore(st, opp, s) * (isAwakenedBoss ? 0.9 : 1.05);
+    if ((OP.briarMines?.[s] ?? 0) > 0) score += 0.9;
+    if ((P.briarMines?.[s] ?? 0) > 0) score -= 0.9;
   }
 
-  // Master safety: master in back row protected is safer when low HP
   if (P.masterSlot >= 3 && isProtected(st, side, P.masterSlot)) score += 2.2;
   if (P.masterSlot < 3 && P.hp < 15) score -= 3.5;
 
-  // Active Tribe Synergies (Dragon / Knight / Undead / Beast / Spirit / Arcane)
   score += getActiveTribes(st, side).length * 2.4;
   score -= getActiveTribes(st, opp).length * 2.1;
 
-  // Traps & Master Ward & Hand & Land value
   score += (P.equipWardLeft ?? 0) * 0.85 - (OP.equipWardLeft ?? 0) * 0.85;
+  score += (P.nextSpellDiscount ?? 0) * 1.8 + (P.tempMasterAtk ?? 0) * 1.4;
+  score += (OP.nextTurnManaPenalty ?? 0) * 2.0 - (P.nextTurnManaPenalty ?? 0) * 2.0;
   score += P.traps.length * 3.6 - OP.traps.length * 2.2;
   score += (P.hand.length - OP.hand.length) * 1.1;
 
@@ -98,8 +107,8 @@ export function evaluateState(st: GameState, side: 0 | 1): number {
     let myMatch = 0;
     let oppMatch = 0;
     for (let s = 0; s < 6; s++) {
-      if (P.board[s]?.el === lfx?.element) myMatch++;
-      if (OP.board[s]?.el === lfx?.element) oppMatch++;
+      if (P.board[s]?.el === lfx?.element || (lfx?.alsoTribe && P.board[s]?.tribe === lfx.alsoTribe)) myMatch++;
+      if (OP.board[s]?.el === lfx?.element || (lfx?.alsoTribe && OP.board[s]?.tribe === lfx.alsoTribe)) oppMatch++;
     }
     const landVal = 2.6 + (myMatch - oppMatch) * 1.1;
     score += st.land.owner === side ? landVal : -landVal;
@@ -111,7 +120,6 @@ export function evaluateState(st: GameState, side: 0 | 1): number {
 function maskHiddenForAi(st: GameState, side: 0 | 1, rng: () => number): GameState {
   const opp: 0 | 1 = side === 0 ? 1 : 0;
   const masked = cloneState(st);
-  // Fair play: hide opponent face-down trap cardIds and shuffle unseen deck order
   for (const t of masked.p[opp].traps) {
     t.cardId = 'tok_soul';
   }
@@ -138,7 +146,6 @@ export function chooseAiAction(
   const actions = legalActions(aiView, difficulty !== 'easy');
   if (actions.length <= 1) return { type: 'endTurn' };
 
-  // Easy: mostly plays creatures/attacks/traps with light randomness, avoiding instant suicide losses
   if (difficulty === 'easy' && !isAwakenedBoss) {
     const nonEnd = actions.filter(a => a.type !== 'endTurn');
     if (nonEnd.length === 0) return { type: 'endTurn' };
@@ -158,7 +165,6 @@ export function chooseAiAction(
     }
   }
 
-  // Score every legal action on hidden-masked AI view
   const scored: { action: Action; score: number }[] = [];
   const baseEndSim = cloneState(aiView);
   applyAction(baseEndSim, { type: 'endTurn' }, false);
@@ -169,16 +175,28 @@ export function chooseAiAction(
       scored.push({ action, score: endScore });
       continue;
     }
+
+    // Self-mill protection: avoid drawing cards when deck is critically low (< 3 cards)
+    if (action.type === 'playSpell' && aiView.p[side].deck.length < 3) {
+      const cDef = getCard(aiView.p[side].hand[action.handIdx]);
+      if (cDef.spellFx?.kind === 'draw' || cDef.spellFx?.kind === 'sacDrawRequiem') {
+        scored.push({ action, score: endScore - 25 });
+        continue;
+      }
+    }
+
     const sim = cloneState(aiView);
     applyAction(sim, action, false);
-    if (sim.winner === side) return action; // Immediate lethal!
+    if (sim.winner === side) return action;
+    if (sim.winner === opp) {
+      scored.push({ action, score: -9999 });
+      continue;
+    }
 
     let sc = evaluateState(sim, side);
 
-    // Slight encouragement to use mana / advance board rather than stalling
     if (action.type === 'playCreature') {
       sc += 0.4;
-      // Avoid sacrificing an ally that can favorably attack first this turn
       if (action.sacrifices?.length) {
         for (const sacSlot of action.sacrifices) {
           const sac = aiView.p[side].board[sacSlot];
@@ -197,12 +215,24 @@ export function chooseAiAction(
       }
     }
     if (action.type === 'setTrap') sc += 0.3;
-    if (action.type === 'move') sc -= 0.15; // Only swap if it genuinely improves position!
+    if (action.type === 'move') {
+      const movedUnit = sim.p[side].board[action.to];
+      const wasMasterMove = action.from === aiView.p[side].masterSlot || action.to === aiView.p[side].masterSlot;
+      const activatesCharge = Boolean(movedUnit && hasSkill(movedUnit, 'charge'));
+      const activatesRoyalSwap = Boolean(wasMasterMove && aiView.p[side].equip?.royalSwapUnlocked && aiView.p[side].board[action.to === aiView.p[side].masterSlot ? action.from : action.to]);
+      const formsArtilleryBridge =
+        Boolean(action.to < 3 && sim.p[side].board[action.to + 3] && hasSkill(sim.p[side].board[action.to + 3]!, 'artillery')) ||
+        Boolean(action.to >= 3 && movedUnit && hasSkill(movedUnit, 'artillery') && isArtilleryShot(sim.p[side], action.to, movedUnit));
+      if (activatesCharge || activatesRoyalSwap || formsArtilleryBridge) {
+        sc += 0.35;
+      } else {
+        sc -= 0.15;
+      }
+    }
 
-    // Boss Phase 2 Awakened Aggression: prioritize Master Skill (when impactful), direct Enemy Master strikes & aces
     if (isAwakenedBoss) {
       if (action.type === 'masterSkill') {
-        if (aiView.p[side].masterId === 'sera') {
+        if (aiView.p[side].masterId === 'sera' && (aiView.p[side].masterStyle ?? 'A') === 'A') {
           const tgt = action.target;
           const healsMaster = Boolean(tgt && tgt.slot === aiView.p[side].masterSlot && aiView.p[side].hp < aiView.p[side].maxHp);
           const targetUnit = tgt && tgt.slot !== aiView.p[side].masterSlot ? aiView.p[side].board[tgt.slot] : null;
@@ -223,7 +253,6 @@ export function chooseAiAction(
       }
     }
 
-    // For Hard AI: prioritize combat/spell/skill follow-ups + top summons so lethal combos never get truncated
     if (difficulty === 'hard' && sim.cur === side && sim.winner === null) {
       const allFollow = legalActions(sim, false);
       const combatAndSpells = allFollow.filter(

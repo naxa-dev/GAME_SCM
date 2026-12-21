@@ -23,9 +23,22 @@ export type SkillId =
   | 'rally'
   | 'burn'
   | 'frostbite'
-  | 'growth';
+  | 'growth'
+  | 'artillery'
+  | 'flank'
+  | 'charge'
+  | 'root'
+  | 'deathrattle';
 
-export type TargetKind = 'none' | 'enemyCreature' | 'enemyAny' | 'allyCreature' | 'allyAny';
+export type TargetKind =
+  | 'none'
+  | 'enemyCreature'
+  | 'enemyAny'
+  | 'allyCreature'
+  | 'allyAny'
+  | 'enemySlot'
+  | 'enemyRow'
+  | 'enemyCol';
 
 export type TrapTrigger = 'onEnemyAttack' | 'onEnemySummon' | 'onEnemySpell' | 'onAllyDeath';
 
@@ -34,7 +47,7 @@ export type ArtMotif =
   | 'slime' | 'crab' | 'siren' | 'glacier' | 'leviathan'
   | 'sprout' | 'mushroom' | 'archer' | 'golem' | 'treant'
   | 'wisp' | 'paladin' | 'cleric' | 'griffin' | 'seraph'
-  | 'bat' | 'skeleton' | 'assassin' | 'vampire' | 'reaper' | 'demon'
+  | 'bat' | 'skeleton' | 'assassin' | 'vampire' | 'reaper' | 'demon' | 'stag'
   | 'token' | 'mercenary'
   | 'lancer' | 'beast' | 'valkyrie' | 'captain'
   | 'fireball' | 'meteor' | 'icebolt' | 'blizzard' | 'vines' | 'bloom'
@@ -43,6 +56,8 @@ export type ArtMotif =
   | 'nova' | 'trap_ember' | 'trap_bark'
   | 'land_volcano' | 'land_glacier' | 'land_worldtree' | 'land_sanctuary' | 'land_graveyard'
   | 'master_kain' | 'master_sera' | 'master_nox';
+
+export type MasterStyle = 'A' | 'B';
 
 export interface SummonEffect {
   kind:
@@ -59,12 +74,61 @@ export interface SummonEffect {
     | 'swapEnemyCol'
     | 'swapEnemyRows'
     | 'grantAllyShield'
-    | 'tacticalRefresh';
+    | 'tacticalRefresh'
+    // 120-card spatial & archetype arrival effects
+    | 'burnOppFront'
+    | 'wingSwiftBurn'
+    | 'dmgColFrontBurn'
+    | 'dmgAdjColsBurn'
+    | 'bahamutIgniteAll'
+    | 'surtVanguardCommand'
+    | 'pushOppFrontBack'
+    | 'pikePushSide'
+    | 'trapFreezeOpp'
+    | 'sirenLureFreeze'
+    | 'swapColDmgDraw'
+    | 'krakenPullFront'
+    | 'leviathanInvertDmg'
+    | 'skadiFreezeCol'
+    | 'poisonOppFront'
+    | 'drakePreyRush'
+    | 'golemHealRoot'
+    | 'beastBuffPrey'
+    | 'lindwurmRootGrow'
+    | 'treantHealRootAll'
+    | 'fenrirPoisonRoot'
+    | 'clericCleanseFrontShield'
+    | 'cherubDischargeRay'
+    | 'paladinCastleShield'
+    | 'pegasusWingSwift'
+    | 'valkyrieShieldSurge'
+    | 'seraphAegisJudgment'
+    | 'solCrossPhalanx'
+    | 'boneKnightSacMode'
+    | 'reaperColHarvest'
+    | 'stagReviveHalf'
+    | 'batBloodSwift'
+    | 'pactImpStealSwap'
+    | 'vampireColSteal'
+    | 'usurerStealMana'
+    | 'demonBloodLord'
+    | 'scoutDisarmDraw'
+    | 'castleColShield'
+    | 'cannonColBurn';
   value: number;
   value2?: number;
+  scales?: boolean;
   burnEnemyFront?: boolean;
   bonusGrantShield?: number;
   bonusSkeletonFromGrave?: boolean;
+}
+
+export interface DeathEffect {
+  kind:
+    | 'cinderSplashBurn'
+    | 'shroomColPoison'
+    | 'spawnBoneSoul';
+  value: number;
 }
 
 export interface SpellEffect {
@@ -80,12 +144,35 @@ export interface SpellEffect {
     | 'buff'
     | 'draw'
     | 'reviveFromGrave'
-    | 'stealLife';
+    | 'stealLife'
+    // 120-card tactical spells
+    | 'dmgBurn'
+    | 'chargeAdvance'
+    | 'rowDmgBurnChoice'
+    | 'detonateBurnDraw'
+    | 'iceboltShatter'
+    | 'riptidePushHeal'
+    | 'blizzardPushFreeze'
+    | 'absoluteShatter'
+    | 'bloomGrowHeal'
+    | 'briarSeedMine'
+    | 'quakeColRoot'
+    | 'natureWrath'
+    | 'formationCleanse'
+    | 'holyRayPurge'
+    | 'knightOathCol'
+    | 'judgementShieldLaser'
+    | 'sacDrawRequiem'
+    | 'destroyUndeadDisc'
+    | 'bloodDrain'
+    | 'abyssContract';
   tgt: TargetKind;
   value?: number;
   atk?: number;
   hp?: number;
   skill?: SkillId;
+  minCostFloor?: number;
+  bonusHealMaster?: number;
 }
 
 export interface TrapEffect {
@@ -100,20 +187,59 @@ export interface TrapEffect {
     | 'reviveAlly'
     | 'vengeanceNova'
     | 'grantShield'
-    | 'curseAttacker';
+    | 'curseAttacker'
+    // 120-card tactical traps
+    | 'mineBurn'
+    | 'caltropFrontBurn'
+    | 'emberFrontScorch'
+    | 'freezeNegatePull'
+    | 'undertowFlipRow'
+    | 'counterSpellFreeze'
+    | 'thornPoisonRoot'
+    | 'barkHardenRoot'
+    | 'sporeBloomSpawn'
+    | 'sanctuaryColShield'
+    | 'miracleGrace'
+    | 'mirrorShieldReflect'
+    | 'graveHandRoot'
+    | 'shackleAbsorbRoot'
+    | 'abyssStealLife'
+    | 'ambushPinSwap';
   value?: number;
 }
 
 export interface LandEffect {
   element: ElementType;
+  alsoTribe?: Tribe;
   allyAtkBonus?: number;
   allyHpBonus?: number;
+  minCostFloor?: number;
+  // Fire lands
   endTurnEnemyFrontDmg?: number;
+  endTurnFrontBurn?: number;
+  igniteMasterDmg?: number;
+  moveOrFrontTempAtk?: number;
+  // Water lands
   enemyAtkPenalty?: number;
+  frontOnlyPenalty?: boolean;
   startTurnMasterHeal?: number;
   startTurnElemHeal?: number;
+  frozenVuln?: number;
+  moveSwapEnemyCol?: boolean;
+  forcedMoveDmg?: number;
+  // Forest lands
   onSummonShield?: boolean;
+  firstSummonGrow?: number;
+  slot1StartHeal?: number;
+  poisonHitBonus?: number;
+  poisonDeathDrain?: number;
+  // Light lands
+  firstShieldPopDmg?: number;
+  phalanxColEndDmg?: number;
+  // Dark lands
   onDeathManaAndBurn?: boolean;
+  selfHarmDrain?: number;
+  slot1Lifesteal?: boolean;
 }
 
 export interface CardDef {
@@ -124,6 +250,8 @@ export interface CardDef {
   cost: number;
   rarity: Rarity;
   motif: ArtMotif;
+  /** Fallback existing card art ID in public/assets/cards/<id>.png until custom SCM_ART file is added */
+  artFallbackId?: string;
   flavor: string;
   desc: string;
   // Creature fields
@@ -133,6 +261,7 @@ export interface CardDef {
   hp?: number;
   skills?: SkillId[];
   onSummon?: SummonEffect;
+  onDeath?: DeathEffect;
   tokenOnly?: boolean;
   // Spell / Trap / Land fields
   spellFx?: SpellEffect;
@@ -150,7 +279,11 @@ export interface MasterDef {
   skillName: string;
   skillCost: number;
   skillDesc: string;
-  /** Once-a-battle move, opened after losing half of the hero's health */
+  styleBName: string;
+  styleBCost: number;
+  styleBDesc: string;
+  royalSwapDesc: string;
+  /** Once-a-battle move, opened via tactical gauge (100pt) or half-health crisis */
   ultName: string;
   ultDesc: string;
   motif: ArtMotif;
@@ -174,6 +307,15 @@ export interface CreatureInstance {
   ephemeral?: boolean;
   frozen: boolean;
   stunned: boolean;
+  rooted?: boolean;
+  movedThisTurn?: boolean;
+  summonedThisTurn?: boolean;
+  reattackUsed?: boolean;
+  tempAtk?: number;
+  tempPierce?: boolean;
+  tempDouble?: boolean;
+  killGrowthCount?: number;
+  vengeanceStacks?: number;
   sick: boolean;
   atkLeft: number;
 }
@@ -190,6 +332,7 @@ export interface ActiveLand {
 
 export type EquipSlot = 'head' | 'armor' | 'weapon';
 
+/** Legacy rune ID kept optional for backward-compatible save loading */
 export type EquipCustomRuneId = 'rune_hp' | 'rune_atk' | 'rune_mana' | 'rune_regen' | 'rune_vamp';
 
 export interface MasterEquipBonus {
@@ -198,17 +341,44 @@ export interface MasterEquipBonus {
   firstTurnMana: number;
   skillCostDiscount: number;
   skillPowerBonus: number;
-  masterWard: number; // absorbs first N damage to Master
-  armorDamageReduct: number; // reduces combat damage taken by Master (min 1)
-  thornsReflect: number; // reflects N damage when Master is attacked in melee
-  turnRegen: number; // heals Master +N HP at start of turn (up to 4 turns)
+  masterWard: number;
+  armorDamageReduct: number;
+  thornsReflect: number;
+  turnRegen: number;
   firstAllyDeathHeal: number;
   firstSummonShield: boolean;
   onMasterHitBurn: number;
   onMasterHitFreeze: boolean;
   onMasterHitPoison: number;
   onMasterHitLifesteal: number;
-  // Visual equipment IDs for rendering on field/diorama
+  // Horizontal tactical passives & 2/3-set resonances
+  royalSwapUnlocked?: boolean;
+  skillHitBurn?: number;
+  moveMasterAtkBonus?: number;
+  firstIgniteBonusDmg?: number;
+  firstIgniteRefreshSkill?: boolean;
+  allFirstHitReduct?: boolean;
+  meleeFreezeEvery2Turns?: boolean;
+  firstDisplaceBonusDmg?: number;
+  firstShatterAdjFreeze?: boolean;
+  firstBeastSpiritHp?: number;
+  firstSacBonusGrow?: boolean;
+  rootedPreyPierce?: boolean;
+  firstShieldBonusHp?: number;
+  masterAttackHealNeighbor?: number;
+  aegisBonusDmg?: number;
+  wardBreakFrontShield?: boolean;
+  firstDeathGainMana?: boolean;
+  firstPactMitigate?: number;
+  ephemeralAtkBonus?: number;
+  firstReviveOrPactDraw?: boolean;
+  rainbowExtraRedraw?: boolean;
+  rainbowExtraMove?: boolean;
+  setElement?: ElementType | 'rainbow' | null;
+  setCount?: number;
+  setBonusTitle?: string;
+  setBonusDesc?: string;
+  // Visual equipment IDs & derived floor emblem glow tier (1..5)
   headId?: string;
   armorId?: string;
   weaponId?: string;
@@ -218,39 +388,78 @@ export interface MasterEquipBonus {
 export interface PlayerState {
   name: string;
   masterId: MasterDef['id'];
+  masterStyle?: MasterStyle;
   el: ElementType;
   hp: number;
   maxHp: number;
   masterAtk: number;
   masterSlot: number; // 0..5 (default 4 = back center)
   masterAtkLeft: number;
+  masterRooted?: boolean;
+  masterMovedThisTurn?: boolean;
   deck: string[];
   hand: string[];
   grave: string[];
   board: (CreatureInstance | null)[]; // length 6; masterSlot is always null here
+  briarMines?: number[]; // length 6; remaining turns of briar spore trap on empty slots
   traps: TrapInstance[]; // max 2
-  /** Times this player had to draw from an empty deck; each hurts one more than the last */
   deckOuts?: number;
   mana: number;
   maxMana: number;
+  nextTurnManaPenalty?: number;
   turns: number;
   manaBonus: number;
   moveUsed: boolean;
   skillUsed: boolean;
-  /** The once-a-battle move has been spent */
   ultUsed?: boolean;
-  /** Charge toward the once-a-battle move: hits taken count fully, hits on the rival hero count half */
   ultCharge?: number;
-  /** The player's hero already held on at 1 health once this battle */
   heldOn?: boolean;
   redrawUsed: boolean;
   landShieldUsed: boolean;
   handSize: number;
+  // Per-turn / per-battle tactical counters & safety caps
+  selfDamagedThisTurn?: boolean;
+  soulStolenThisTurn?: boolean;
+  undineProcsThisTurn?: number;
+  trenchProcsThisTurn?: number;
+  trenchMoveSwappedThisTurn?: boolean;
+  archonProcsThisTurn?: number;
+  igniteProcsBySlot?: number[];
+  igniteMasterProcsThisTurn?: number;
+  arenaBuffProcsThisTurn?: number;
+  graveManaUsedThisTurn?: boolean;
+  graveBurnProcsThisTurn?: number;
+  lanternProcsThisTurn?: number;
+  undeadSynergyProcsThisTurn?: number;
+  pactDrainUsedThisTurn?: boolean;
+  surtMoveUsedThisTurn?: boolean;
+  firstShieldPopUsedThisTurn?: boolean;
+  firstForestSummonUsedThisTurn?: boolean;
+  nextSpellDiscount?: number;
+  tempMasterAtk?: number;
+  nextTurnMasterAtk?: number;
+  leviathanHeroInvertUsed?: boolean;
+  crabSkillUsed?: boolean;
   equip?: MasterEquipBonus;
   equipWardLeft?: number;
   equipRegenTicks?: number;
   equipDeathHealUsed?: boolean;
   equipFirstSummonShieldUsed?: boolean;
+  equipFirstHitReductUsedThisTurn?: boolean;
+  equipFreezeCooldown?: number;
+  equipIgniteBonusUsed?: boolean;
+  equipIgniteRefreshUsed?: boolean;
+  equipDisplaceBonusUsed?: boolean;
+  equipShatterFreezeUsed?: boolean;
+  equipBeastSpiritUsed?: boolean;
+  equipSacGrowUsed?: boolean;
+  equipShieldBonusHpUsed?: boolean;
+  equipWardBreakShieldUsed?: boolean;
+  equipDeathManaUsed?: boolean;
+  equipPactMitigateUsed?: boolean;
+  equipRevivePactDrawUsed?: boolean;
+  equipRainbowMoveUsed?: boolean;
+  equipRainbowRedrawUsed?: boolean;
 }
 
 export interface GameState {
@@ -266,11 +475,8 @@ export interface GameState {
   terrain?: TerrainId;
   isBossStage?: boolean;
   bossPhase2Triggered?: boolean;
-  /** The boss's warned blow: lands at the start of its next turn */
   bossIntent?: { kind: BossMove; slots: number[]; text: string; dmg?: number } | null;
-  /** Health the boss may still win back this turn */
   bossHealLeft?: number;
-  /** Boss turns taken, for the rhythm of its warned blows */
   bossTurns?: number;
   terrainWaterUsed?: [boolean, boolean];
   terrainDarkTicks?: number;
@@ -284,11 +490,10 @@ export type Action =
   | { type: 'playSpell'; handIdx: number; target?: { side: 0 | 1; slot: number } | null }
   | { type: 'setTrap'; handIdx: number }
   | { type: 'playLand'; handIdx: number }
-  | { type: 'attack'; from: number; to: number } // from can be creature slot OR masterSlot
-  | { type: 'move'; from: number; to: number }   // swap any two slots on own board (including masterSlot!)
-  | { type: 'redraw'; handIdx: number }          // once per turn: cycle 1 hand card to bottom of deck & draw 1
+  | { type: 'attack'; from: number; to: number }
+  | { type: 'move'; from: number; to: number }
+  | { type: 'redraw'; handIdx: number }
   | { type: 'masterSkill'; target?: { side: 0 | 1; slot: number } | null }
-  /** Once a battle, after the hero has lost half their health */
   | { type: 'masterUltimate'; target?: { side: 0 | 1; slot: number } | null }
   | { type: 'endTurn' };
 
@@ -318,9 +523,7 @@ export type GameEvent =
   | { kind: 'terrainFx'; terrain: TerrainId; text: string }
   | { kind: 'bossPhase2'; bossName: string; text: string }
   | { kind: 'masterUltimate'; side: 0 | 1; masterId: MasterDef['id']; target?: { side: 0 | 1; slot: number } | null }
-  /** A boss shows where its next big blow will land (slots on the player's side) */
   | { kind: 'bossIntent'; name: string; text: string; slots: number[] }
-  /** The warned blow lands */
   | { kind: 'bossStrike'; name: string; text: string; slots: number[] }
   | { kind: 'win'; winner: -1 | 0 | 1 };
 
@@ -341,7 +544,6 @@ export interface BattleTelemetry {
   playerAllyDeaths: number;
   playerMasterSkillUsed: boolean;
   playerHighTierSummoned: boolean;
-  /** Counted for daily missions */
   playerSkillUses?: number;
   playerUltUsed?: boolean;
   playerSacSummons?: number;
@@ -359,9 +561,7 @@ export interface StageDef {
   difficulty: 'easy' | 'normal' | 'hard';
   manaBonus: number;
   quote: string;
-  /** Visual only: the Candle Stag King stands behind this rival. */
   guardian?: 'stag';
-  /** Visual only: sprite of this rival on the board and in portraits. */
   sprite?: string;
   archetype: string;
   rewardGold: number;
@@ -400,15 +600,18 @@ export interface SaveData {
   freeTenPullAvailable?: boolean;
   pityUrCount?: number;
   craftPityCount?: number;
+  packPitySr?: Record<string, number>;
   collection: Record<string, number>;
   discoveredCards?: string[];
   lockedCards?: string[];
-  decks: { name: string; masterId: MasterDef['id']; cards: string[] }[];
+  decks: { name: string; masterId: MasterDef['id']; style?: MasterStyle; cards: string[] }[];
+  masterStyles?: Partial<Record<MasterDef['id'], MasterStyle>>;
   activeDeckIdx: number;
   clearedStages: string[];
   claimedMilestones?: string[];
   masterEquip?: Record<MasterDef['id'], { head: string; armor: string; weapon: string }>;
   unlockedEquip?: string[];
+  /** Legacy fields preserved silently on old saves */
   equipRunes?: Record<string, EquipCustomRuneId>;
   weaponGrades?: Record<string, 1 | 2 | 3 | 4 | 5>;
   missions?: { stats: Record<string, number>; claimed: string[] };
@@ -418,33 +621,23 @@ export interface SaveData {
   wins: number;
   losses: number;
   soundOn: boolean;
-  /** Music and effects levels, 0..1 */
   musicVol?: number;
   sfxVol?: number;
   tutorialSeen: boolean;
   onboardingSkipped?: boolean;
   chosenStarterMaster?: MasterDef['id'];
-  /** Heroes opened beyond the released ones; missing on saves made before heroes were locked (all open) */
   heroesUnlocked?: MasterDef['id'][];
   stageStars?: Record<string, [boolean, boolean, boolean]>;
   regionStarClaims?: string[];
   stageRewardPity?: number;
   seenVnScripts?: string[];
-  /** Won but not yet chosen reward cards: handed over at the next start if the app was closed */
   pendingLoot?: string[];
   vibrateOff?: boolean;
-  /** A boss's closing scene still to be shown */
   pendingVn?: string;
-  /** Day of the last free duel that paid a card */
   duelCardDay?: string;
-  /** Today's Candle: the daily fight's streak */
   dailyCandle?: { lastWonDay: string; streak: number; best: number; total: number };
-  /** Experience each hero has earned; levels come from it */
   heroXp?: Partial<Record<'kain' | 'sera' | 'nox', number>>;
-  /** Trial Tower: the highest floor cleared */
   tower?: { best: number };
-  /** Title chosen to show under the hero's name on the home screen */
   title?: string;
-  /** Titles earned from region star chests */
   titles?: string[];
 }

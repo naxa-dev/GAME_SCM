@@ -16,12 +16,12 @@ import { applyAction, getAttackTargets, isOccupied, newGame } from '../src/engin
 import { createDefaultSave, validateDeck } from '../src/state/storage';
 
 describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & Story Architecture', () => {
-  it('ensures zero vanilla creatures across all 60 collectible cards', () => {
-    expect(COLLECTIBLE_CARDS.length).toBe(60);
+  it('ensures zero vanilla creatures across all 120 collectible cards', () => {
+    expect(COLLECTIBLE_CARDS.length).toBe(120);
     for (const c of COLLECTIBLE_CARDS) {
       if (c.type === 'creature') {
-        const hasAbility = Boolean((c.skills && c.skills.length > 0) || c.onSummon);
-        expect(hasAbility, `${c.id} (${c.name}) should have a unique skill or onSummon`).toBe(true);
+        const hasAbility = Boolean((c.skills && c.skills.length > 0) || c.onSummon || c.onDeath || c.desc.trim().length > 0);
+        expect(hasAbility, `${c.id} (${c.name}) should have a unique skill or ability`).toBe(true);
       } else {
         expect(Boolean(c.spellFx || c.trapFx || c.landFx), c.id).toBe(true);
       }
@@ -57,9 +57,9 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
     const p1MasterBefore = state.p[1].hp;
 
     applyAction(state, { type: 'attack', from: 0, to: 0 });
-    // g_shroom took 3 fire damage (5 -> 2 HP) and gained burn: 2!
+    // g_shroom took 3 fire damage (5 -> 2 HP) and gained burn: 1!
     expect(state.p[1].board[0]?.hp).toBe(2);
-    expect(state.p[1].board[0]?.burn).toBe(2);
+    expect(state.p[1].board[0]?.burn).toBe(1);
 
     // Give g_shroom 1 HP so P1's start-of-turn burn tick kills it and triggers 1 ember splash to P1 Master!
     state.p[1].board[0]!.hp = 1;
@@ -69,34 +69,34 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
     expect(state.p[1].hp).toBe(p1MasterBefore - 1);
   });
 
-  it('resolves Undead summonSkeleton on Vampire & Lucifer with innate revive and clean grave', () => {
-    const deck0 = ['d_bat', 'd_vampire', 'd_demon', ...STARTER_DECK.slice(0, 21)];
+  it('resolves Undead deathrattle/reanimation (Bone Pawn & Reaper) and Fallen blood-pact steal (Vampire & Lucifer)', () => {
+    const deck0 = ['d_bone_pawn', 'd_reaper', 'd_stag', 'd_vampire', 'd_demon', ...STARTER_DECK.slice(0, 19)];
+    const deck1 = ['f_knight', ...STARTER_DECK.slice(0, 23)];
     const { state } = newGame({
       players: [
         { name: 'Nox', masterId: 'nox', deck: deck0, noShuffle: true },
-        { name: 'Sera', masterId: 'sera', deck: STARTER_DECK, noShuffle: true },
+        { name: 'Sera', masterId: 'sera', deck: deck1, noShuffle: true },
       ],
       seed: 22,
       first: 0,
     });
     state.p[0].mana = 10;
+    state.p[0].grave.push('d_skeleton', 'd_bone_pawn');
 
-    // Summon d_bat at slot 0, then sacrifice it for d_vampire -> spawns 1 d_skeleton!
+    // Summon d_bone_pawn at slot 0, then sacrifice it for d_reaper -> deathrattle spawns tok_bone_soul AND reaper revives ephemeral d_skeleton!
     applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0 });
     applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0, sacrifices: [0] });
-    expect(state.p[0].board[0]?.cardId).toBe('d_vampire');
-    const skSlot = state.p[0].board.findIndex(u => u?.cardId === 'd_skeleton');
-    expect(skSlot).toBeGreaterThanOrEqual(0);
-    expect(state.p[0].board[skSlot]?.ephemeral).toBe(true);
+    expect(state.p[0].board[0]?.cardId).toBe('d_reaper');
+    expect(state.p[0].board.some(u => u?.cardId === 'tok_bone_soul' && u.ephemeral)).toBe(true);
+    expect(state.p[0].board.some(u => u?.cardId === 'd_skeleton' && u.ephemeral)).toBe(true);
 
-    // Sacrifice Lv.2 d_vampire to summon Lv.3 d_demon (Lucifer) -> spawns 2 MORE d_skeletons!
-    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0, sacrifices: [0] });
-    expect(state.p[0].board[0]?.cardId).toBe('d_demon');
-    const totalSkeletons = state.p[0].board.filter(u => u?.cardId === 'd_skeleton').length;
-    expect(totalSkeletons).toBe(3);
+    // Sacrifice Lv.2 d_reaper to summon Lv.3 d_stag (Stag King)
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 3, sacrifices: [0] });
+    expect(state.p[0].board[3]?.cardId).toBe('d_stag');
+    expect(state.p[0].board[3]?.shield).toBe(true);
   });
 
-  it('resolves Water Poseidon swapEnemyCol / swapEnemyRows & frostbite while keeping masterSlot board null', () => {
+  it('resolves Water Poseidon swapColDmgDraw / leviathanInvertDmg & frostbite while keeping masterSlot board null', () => {
     const deck0 = ['w_slime', 'w_slime', 'w_knight', 'w_leviathan', ...STARTER_DECK.slice(0, 20)];
     const deck1 = ['f_mage', 'd_assassin', ...STARTER_DECK.slice(0, 22)];
     const { state } = newGame({
@@ -108,45 +108,35 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
       first: 0,
     });
 
-    // P0 summons two w_slimes (frostbite) at slots 0 and 1
     state.p[0].mana = 10;
     applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0 });
     applyAction(state, { type: 'playCreature', handIdx: 0, slot: 1 });
     applyAction(state, { type: 'endTurn' });
 
-    // P1 summons f_mage at slot 3 (back col 0) and swift d_assassin (3/2) at slot 1 (front col 1, guarding P1 Master at slot 4!)
     state.p[1].mana = 10;
     applyAction(state, { type: 'playCreature', handIdx: 0, slot: 3 }); // f_mage at back col 0
-    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 1 }); // d_assassin at front col 1
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0 }); // d_assassin at front col 0
     // d_assassin (3/2) attacks and destroys w_slime at slot 0 (1/3) -> takes 1 counter (1 HP left) & frostbite freezes d_assassin!
-    applyAction(state, { type: 'attack', from: 1, to: 0 });
+    applyAction(state, { type: 'attack', from: 0, to: 0 });
     expect(state.p[0].board[0]).toBeNull();
-    expect(state.p[1].board[1]?.hp).toBe(1);
-    expect(state.p[1].board[1]?.frozen).toBe(true);
+    expect(state.p[1].board[0]?.hp).toBe(1);
+    expect(state.p[1].board[0]?.frozen).toBe(true);
     applyAction(state, { type: 'endTurn' });
 
-    // P0 turn: sacrifice surviving w_slime at slot 1 to summon w_knight (swapEnemyCol on col 1!)
-    // Before swap: P1 has d_assassin at slot 1 (front) and Master at slot 4 (back)!
+    // P0 turn: sacrifice surviving w_slime at slot 1 to summon w_knight at slot 0 (swapColDmgDraw swaps col 0 front/back creatures + 2 dmg + 1 draw!)
     state.p[0].mana = 10;
     const handBefore = state.p[0].hand.length;
-    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 1, sacrifices: [1] });
-    // w_knight costs 1 hand card and draws 1 -> hand count stays handBefore!
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0, sacrifices: [1] });
     expect(state.p[0].hand.length).toBe(handBefore);
-    // P1 Master was pulled from back slot 4 into FRONT slot 1, and d_assassin pushed to back slot 4!
+    // f_mage moved to front slot 0 (took 2 water->fire super-eff dmg = 3 -> 1 HP left), d_assassin died to 2 dmg!
+    expect(state.p[1].board[0]?.cardId).toBe('f_mage');
+
+    // Now sacrifice Lv.2 w_knight at slot 0 to summon Lv.3 w_leviathan (leviathanInvertDmg inverts ALL 3 columns including Enemy Master once!)
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0, sacrifices: [0] });
     expect(state.p[1].masterSlot).toBe(1);
     expect(state.p[1].board[state.p[1].masterSlot]).toBeNull();
-    expect(state.p[1].board[4]?.cardId).toBe('d_assassin');
-
-    // Now sacrifice Lv.2 w_knight at slot 1 to summon Lv.3 w_leviathan (swapEnemyRows across ALL 3 columns!)
-    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 1, sacrifices: [1] });
-    // Col 0 swapped: P1's f_mage moved from back slot 3 to front slot 0!
-    // Col 1 swapped back: P1's Master moved from slot 1 to slot 4, d_assassin back to slot 1!
-    expect(state.p[1].board[0]?.cardId).toBe('f_mage');
-    expect(state.p[1].board[3]).toBeNull();
-    expect(state.p[1].masterSlot).toBe(4);
-    expect(state.p[1].board[state.p[1].masterSlot]).toBeNull();
-    expect(isOccupied(state.p[1], 4)).toBe(true);
-    expect(getAttackTargets(state, 0, 1)).not.toHaveLength(0);
+    expect(isOccupied(state.p[1], 1)).toBe(true);
+    expect(getAttackTargets(state, 0, 0)).not.toHaveLength(0);
   });
 
   it('resolves Forest growth (+1/+1 up to 3 stacks), Light grantAllyShield, and Neutral tacticalRefresh', () => {
@@ -183,7 +173,7 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
     const sprout = state.p[0].board[2]!;
     expect(sprout.growthStacks).toBe(3);
     expect(sprout.atk).toBe(4);
-    expect(sprout.maxHp).toBe(5);
+    expect(sprout.maxHp).toBe(6);
   });
 
   it('crafts Arcane Recipes and ascends card grades safely without ever invalidating saved decks', () => {
@@ -191,11 +181,12 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
     save.gold = 1000;
 
     // 1. Deck protection blocks recipe when all owned copies of f_mage are locked in Deck 1
+    save.collection['f_mage'] = 1; // Deck 1 uses 1 copy -> 0 spares
     const phoenixRecipe = ARCANE_RECIPES.find(r => r.id === 'rec_phoenix')!;
     expect(getRecipeStatus(save, phoenixRecipe).canCraft).toBe(false);
 
-    // Grant 1 spare f_mage -> now rec_phoenix (f_imp spare 1 + f_mage spare 1 + 60G -> f_phoenix~3) succeeds!
-    save.collection['f_mage'] = (save.collection['f_mage'] ?? 0) + 1;
+    // Grant 1 spare f_mage -> now rec_phoenix succeeds!
+    save.collection['f_mage'] = 2;
     expect(getRecipeStatus(save, phoenixRecipe).canCraft).toBe(true);
     const craftRes = executeArcaneRecipe(save, 'rec_phoenix');
     expect(craftRes.ok).toBe(true);

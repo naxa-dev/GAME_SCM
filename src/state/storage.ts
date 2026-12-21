@@ -1,7 +1,7 @@
+import { factionOf } from '../art/factions';
 import { ALL_HEROES, RELEASED_HEROES } from '../data/heroes';
 import { CARD_MAP, COLLECTIBLE_CARDS, ELEMENTS, getCard } from '../data/cards';
 import {
-  DEFAULT_EQUIP_RUNES,
   DEFAULT_MASTER_EQUIP,
   STARTER_UNLOCKED_EQUIP,
 } from '../data/equipment';
@@ -30,7 +30,7 @@ import {
   weekDateKey,
 } from './platformServices';
 import type { RegionStarRewardDef } from '../data/worldMap';
-import type { ElementType, MasterDef, Rarity, SaveData, Tribe } from '../types';
+import type { ElementType, MasterDef, MasterStyle, Rarity, SaveData, Tribe } from '../types';
 
 const STORAGE_KEY = 'soul_card_chronicle_save_v1';
 const GOOD_KEY = `${STORAGE_KEY}_good`;
@@ -39,7 +39,6 @@ const BROKEN_KEY = `${STORAGE_KEY}_broken`;
 /** Told to the player once when the last save could not be read */
 export const loadReport: { note: string } = { note: '' };
 
-/** A clock that was once set far ahead must not block daily gifts for years. Nothing is handed out. */
 function nearDate(d: string, now = new Date()): string {
   const limit = new Date(now);
   limit.setDate(limit.getDate() + 2);
@@ -66,15 +65,16 @@ export function createDefaultSave(): SaveData {
     freeTenPullAvailable: true,
     pityUrCount: 0,
     craftPityCount: 0,
+    packPitySr: {},
     collection,
     discoveredCards: extractOwnedBaseIds(collection),
     lockedCards: [],
     decks: [
-      { name: '적염 용기사단', masterId: 'kain', cards: STARTER_DECK.slice() },
-      // Sera and Nox come in later updates; until then Kain leads these decks too
-      { name: '성광 정령수호', masterId: RELEASED_HEROES.includes('sera') ? 'sera' : 'kain', cards: STARTER_DECK_SPIRIT.slice() },
-      { name: '심연 언데드', masterId: RELEASED_HEROES.includes('nox') ? 'nox' : 'kain', cards: STARTER_DECK_UNDEAD.slice() },
+      { name: '적염 용기사단', masterId: 'kain', style: 'A', cards: STARTER_DECK.slice() },
+      { name: '성광 정령수호', masterId: RELEASED_HEROES.includes('sera') ? 'sera' : 'kain', style: 'A', cards: STARTER_DECK_SPIRIT.slice() },
+      { name: '심연 언데드', masterId: RELEASED_HEROES.includes('nox') ? 'nox' : 'kain', style: 'A', cards: STARTER_DECK_UNDEAD.slice() },
     ],
+    masterStyles: { kain: 'A', sera: 'A', nox: 'A' },
     heroesUnlocked: [],
     activeDeckIdx: 0,
     clearedStages: [],
@@ -85,7 +85,6 @@ export function createDefaultSave(): SaveData {
       nox: { ...DEFAULT_MASTER_EQUIP.nox },
     },
     unlockedEquip: [...STARTER_UNLOCKED_EQUIP],
-    equipRunes: { ...DEFAULT_EQUIP_RUNES },
     missions: {
       stats: { battles: 0, wins: 0, summons: 0, crafts: 0, engraves: 0 },
       claimed: [],
@@ -150,6 +149,10 @@ function sanitizeDeckCards(rawCards: unknown): string[] {
   return clean;
 }
 
+function sanitizeStyle(raw: unknown): MasterStyle {
+  return raw === 'B' ? 'B' : 'A';
+}
+
 export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
   const def = createDefaultSave();
   const collection = sanitizeCollection(parsed.collection, def.collection);
@@ -189,9 +192,17 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
       ? parsed.decks.map((d, idx) => ({
           name: typeof d?.name === 'string' && d.name.trim() ? d.name.replace(/[<>&"'`]/g, '').slice(0, 20) : def.decks[idx % def.decks.length].name,
           masterId: d?.masterId === 'kain' || d?.masterId === 'sera' || d?.masterId === 'nox' ? d.masterId : 'kain',
+          style: sanitizeStyle(d?.style),
           cards: sanitizeDeckCards(d?.cards),
         }))
       : def.decks;
+
+  const cleanPackPity: Record<string, number> = {};
+  if (parsed.packPitySr && typeof parsed.packPitySr === 'object') {
+    for (const [k, v] of Object.entries(parsed.packPitySr)) {
+      if (typeof v === 'number' && Number.isFinite(v) && v > 0) cleanPackPity[k] = Math.floor(v);
+    }
+  }
 
   const merged: SaveData = {
     ...def,
@@ -209,10 +220,16 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
       typeof parsed.freeTenPullAvailable === 'boolean' ? parsed.freeTenPullAvailable : def.freeTenPullAvailable,
     pityUrCount: typeof parsed.pityUrCount === 'number' ? parsed.pityUrCount : 0,
     craftPityCount: typeof parsed.craftPityCount === 'number' ? parsed.craftPityCount : 0,
+    packPitySr: cleanPackPity,
     collection,
     discoveredCards: Array.from(discSet),
     lockedCards: texts(parsed.lockedCards),
     decks: sanitizedDecks,
+    masterStyles: {
+      kain: sanitizeStyle(parsed.masterStyles?.kain),
+      sera: sanitizeStyle(parsed.masterStyles?.sera),
+      nox: sanitizeStyle(parsed.masterStyles?.nox),
+    },
     clearedStages: texts(parsed.clearedStages),
     duelCardDay: typeof parsed.duelCardDay === 'string' ? nearDate(parsed.duelCardDay) : undefined,
     pendingVn: typeof parsed.pendingVn === 'string' ? parsed.pendingVn : undefined,
@@ -225,10 +242,9 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     unlockedEquip: Array.from(
       new Set([...STARTER_UNLOCKED_EQUIP, ...(Array.isArray(parsed.unlockedEquip) ? parsed.unlockedEquip : [])])
     ),
-    equipRunes: { ...DEFAULT_EQUIP_RUNES, ...(parsed.equipRunes ?? {}) },
-    weaponGrades: Object.fromEntries(
-      Object.entries(parsed.weaponGrades ?? {}).filter(([, g]) => GRADES.includes(g))
-    ),
+    weaponGrades: parsed.weaponGrades
+      ? Object.fromEntries(Object.entries(parsed.weaponGrades).filter(([, g]) => GRADES.includes(g)))
+      : undefined,
     missions,
     attendance: parsed.attendance
       ? { daysClaimed: count(parsed.attendance.daysClaimed, 0), lastClaimDate: nearDate(String(parsed.attendance.lastClaimDate ?? '')) }
@@ -285,7 +301,6 @@ export function loadSave(): SaveData {
   if (save) return save;
   const broken = localStorage.getItem(STORAGE_KEY);
   if (!broken) return createDefaultSave();
-  // Keep the unreadable save aside and go back to the last one that opened
   localStorage.setItem(BROKEN_KEY, broken);
   const back = read(GOOD_KEY);
   loadReport.note = back ? '저장이 망가져서 지난번 기록으로 되돌렸어요' : '저장을 읽지 못해 처음부터 시작해요';
@@ -360,7 +375,6 @@ export function recordDiscoveredCards(save: SaveData, cardIds: string[]): string
 // v3.0 VARIABLE DECK VALIDATION (20~30 Cards, Same<=3, Same-Card g5<=1, UR<=1)
 // =========================================================================
 
-/** How many more copies of this exact card a deck could take, ignoring the deck's size limit. */
 export function deckRoomFor(cards: string[], collection: Record<string, number>, id: string): number {
   const b = baseId(id);
   const mythic = gradeOf(id) === 5;
@@ -465,65 +479,92 @@ export function buildAutoDeck(collection: Record<string, number>, preferEl?: Ele
   return deck.slice(0, DECK_SIZE);
 }
 
-/** Checks whether the given collection can form at least one valid 20~30 card playable deck. */
 export function canCollectionFormValidDeck(collection: Record<string, number>): boolean {
   const auto = buildAutoDeck(collection);
   return validateDeck(auto, collection).ok;
 }
 
-/** Gold Booster Pack opener with normalized rarity odds (N/R/SR primary, Gem Sanctum for UR). */
-export function openCardPack(pack: PackDef, rng: () => number = Math.random): string[] {
-  const candidates = COLLECTIBLE_CARDS.filter(c => {
+export const PACK_SR_PITY_LIMIT = 5;
+
+export function getPackCandidatePool(pack: PackDef) {
+  return COLLECTIBLE_CARDS.filter(c => {
+    if (pack.faction) return factionOf(c) === pack.faction;
     if (!pack.element) return true;
+    if (pack.pureElement) return c.el === pack.element;
     return c.el === pack.element || c.el === 'neutral';
   });
+}
+
+/** Gold Booster Pack opener with pure element/faction support and optional 5-pack SR+ pity override. */
+export function openCardPack(
+  pack: PackDef,
+  rng: () => number = Math.random,
+  opts?: { forceSrPlusFinal?: boolean }
+): string[] {
+  const candidates = getPackCandidatePool(pack);
 
   const byRarity = (r: Rarity) => candidates.filter(c => c.rarity === r);
-  const pickOne = (arr: typeof candidates) => {
-    const src = arr.length > 0 ? arr : candidates;
+  const pickOne = (arr: typeof candidates, fallback?: typeof candidates) => {
+    const src = arr.length > 0 ? arr : fallback && fallback.length > 0 ? fallback : candidates;
     return src[Math.floor(rng() * src.length)].id;
   };
 
   const results: string[] = [];
   const isRoyal = pack.guaranteedRarity === 'SR';
+  const forceSrPlus = Boolean(opts?.forceSrPlusFinal);
 
   for (let i = 0; i < pack.count; i++) {
     const isLast = i === pack.count - 1;
     const roll = rng();
-    if (isLast && isRoyal) {
-      // Royal Slot 5: UR 6% / SR 94%
-      results.push(roll < 0.06 ? pickOne(byRarity('UR')) : pickOne(byRarity('SR')));
+    if (isLast && (isRoyal || forceSrPlus)) {
+      results.push(roll < 0.06 ? pickOne(byRarity('UR'), byRarity('SR')) : pickOne(byRarity('SR'), byRarity('R')));
     } else if (isLast && pack.guaranteedRarity === 'R') {
-      // Basic / Element Slot 5: UR 0.5% / SR 13.5% / R 86%
-      if (roll < 0.005) results.push(pickOne(byRarity('UR')));
-      else if (roll < 0.14) results.push(pickOne(byRarity('SR')));
+      if (roll < 0.005) results.push(pickOne(byRarity('UR'), byRarity('SR')));
+      else if (roll < 0.14) results.push(pickOne(byRarity('SR'), byRarity('R')));
       else results.push(pickOne(byRarity('R')));
     } else if (isRoyal) {
-      // Royal Slots 1~4: UR 0.8% / SR 11.2% / R 36% / N 52%
-      if (roll < 0.008) results.push(pickOne(byRarity('UR')));
-      else if (roll < 0.12) results.push(pickOne(byRarity('SR')));
+      if (roll < 0.008) results.push(pickOne(byRarity('UR'), byRarity('SR')));
+      else if (roll < 0.12) results.push(pickOne(byRarity('SR'), byRarity('R')));
       else if (roll < 0.48) results.push(pickOne(byRarity('R')));
       else results.push(pickOne(byRarity('N')));
     } else {
-      // Basic / Element Slots 1~4: UR 0% / SR 4% / R 26% / N 70%
-      if (roll < 0.04) results.push(pickOne(byRarity('SR')));
+      if (roll < 0.04) results.push(pickOne(byRarity('SR'), byRarity('R')));
       else if (roll < 0.30) results.push(pickOne(byRarity('R')));
       else results.push(pickOne(byRarity('N')));
     }
   }
   const odds = isRoyal ? PACK_ODDS.royal : PACK_ODDS.basic;
-  return results.map((id, i) => withGrade(id, rollGrade(odds, rng, i === results.length - 1 ? (isRoyal ? 3 : 2) : 1)));
+  const finalFloor: Grade = isRoyal || forceSrPlus ? 3 : 2;
+  return results.map((id, i) => withGrade(id, rollGrade(odds, rng, i === results.length - 1 ? finalFloor : 1)));
 }
 
-/** Opens a Gold Booster Pack and immediately grants & discovers all pulled cards into the save. */
+/** Opens a Gold Booster Pack with 5-pack SR+ pity tracking on themed packs, granting all pulled cards. */
 export function openAndGrantCardPack(
   save: SaveData,
   pack: PackDef,
   rng: () => number = Math.random
-): { cards: string[]; newCards: string[]; newlyDiscovered: string[] } {
-  const cards = openCardPack(pack, rng);
+): { cards: string[]; newCards: string[]; newlyDiscovered: string[]; srPityTriggered?: boolean } {
+  const usesSrPity = pack.guaranteedRarity !== 'SR' && Boolean(pack.pureElement || pack.element || pack.faction);
+  if (!save.packPitySr) save.packPitySr = {};
+  const curPity = usesSrPity ? (save.packPitySr[pack.id] ?? 0) : 0;
+  const forceSrPlusFinal = usesSrPity && curPity >= PACK_SR_PITY_LIMIT - 1;
+
+  const cards = openCardPack(pack, rng, { forceSrPlusFinal });
+  if (usesSrPity) {
+    const gotSrPlus = cards.some(cid => {
+      const r = getCard(cid).rarity;
+      return r === 'SR' || r === 'UR';
+    });
+    save.packPitySr[pack.id] = gotSrPlus ? 0 : curPity + 1;
+  }
+
   const granted = grantCardsToSave(save, cards);
-  return { cards, newCards: granted.newCards, newlyDiscovered: granted.newlyDiscovered };
+  return {
+    cards,
+    newCards: granted.newCards,
+    newlyDiscovered: granted.newlyDiscovered,
+    srPityTriggered: forceSrPlusFinal,
+  };
 }
 
 export function grantCardsToSave(
@@ -535,21 +576,31 @@ export function grantCardsToSave(
   for (const id of cardIds) {
     const cur = save.collection[id] ?? 0;
     if (cur === 0) newCards.push(id);
-    // Surplus copies above 3 are stored in collection for 3-Card Random Synthesis & Bulk Duplicate Selling!
     save.collection[id] = cur + 1;
   }
   persistSave(save);
   return { newCards, refundGold: 0, newlyDiscovered };
 }
 
-export function getActiveDeck(save: SaveData): { name: string; masterId: MasterDef['id']; cards: string[] } {
+export function getActiveDeck(save: SaveData): { name: string; masterId: MasterDef['id']; style?: MasterStyle; cards: string[] } {
   return save.decks[save.activeDeckIdx] ?? save.decks[0];
 }
 
-/**
- * Replaces lower-grade cards in a deck with higher-grade copies owned in collection
- * while respecting the v3.0 rule of max 1 Mythic (g5) copy per card species and max 1 UR copy.
- */
+export function getMasterStyle(save: SaveData, masterId: MasterDef['id'], deckIdx?: number): MasterStyle {
+  const d = deckIdx !== undefined ? save.decks[deckIdx] : getActiveDeck(save);
+  if (d && d.masterId === masterId && d.style) return d.style;
+  return save.masterStyles?.[masterId] ?? 'A';
+}
+
+export function setMasterStyle(save: SaveData, masterId: MasterDef['id'], style: MasterStyle, deckIdx?: number) {
+  save.masterStyles = { ...(save.masterStyles ?? {}), [masterId]: style };
+  const targetDeck = deckIdx !== undefined ? save.decks[deckIdx] : getActiveDeck(save);
+  if (targetDeck && targetDeck.masterId === masterId) {
+    targetDeck.style = style;
+  }
+  persistSave(save);
+}
+
 export function upgradeDeckToBestGrades(
   deckCards: string[],
   collection: Record<string, number>
@@ -610,9 +661,7 @@ export const GEM_TEN_GUARANTEE_ODDS: Record<'SR' | 'UR', number> = {
   UR: 0.15,
 };
 
-/** Direct Hologram Foil Bonus Odds: Normal 70% / Uncommon 20% / Rare 7% / Heroic 2.5% / Mythic 0.5% */
 export const GEM_FOIL_ODDS_NORMAL: readonly [number, number, number, number, number] = [0.70, 0.20, 0.07, 0.025, 0.005];
-/** 10-Pull 10th Guaranteed Slot Foil Bonus: Rare 70% / Heroic 25% / Mythic 5% */
 export const GEM_FOIL_ODDS_TEN_SLOT: readonly [number, number, number, number, number] = [0, 0, 0.70, 0.25, 0.05];
 
 export const UR_PITY_LIMIT = 60;
@@ -621,16 +670,21 @@ export const GEM_COST_TEN = 900;
 
 export const PICKUP_UR_BOSSES: { cardId: string; title: string; subtitle: string }[] = [
   { cardId: 'f_dragon', title: '적염 용왕 · 염제 바하무트', subtitle: 'UR 당첨 시 50% 확률로 바하무트 확정 출현!' },
-  { cardId: 'd_demon', title: '타락 군주 · 마왕 루시퍼', subtitle: 'UR 당첨 시 50% 확률로 루시퍼 확정 출현!' },
-  { cardId: 'l_seraph', title: '천상 수호자 · 대천사 미카엘', subtitle: 'UR 당첨 시 50% 확률로 미카엘 확정 출현!' },
+  { cardId: 'f_surt', title: '잿빛 전쟁군주 · 수르트', subtitle: 'UR 당첨 시 50% 확률로 수르트 확정 출현!' },
   { cardId: 'w_leviathan', title: '만년설 해왕 · 심연룡 레비아탄', subtitle: 'UR 당첨 시 50% 확률로 레비아탄 확정 출현!' },
+  { cardId: 'w_skadi', title: '극야 빙해의 여제 · 스카디', subtitle: 'UR 당첨 시 50% 확률로 스카디 확정 출현!' },
   { cardId: 'g_treant', title: '신록의 주인 · 고대 세계수', subtitle: 'UR 당첨 시 50% 확률로 고대 세계수 확정 출현!' },
+  { cardId: 'g_fenrir', title: '태고의 포식수 · 펜리르', subtitle: 'UR 당첨 시 50% 확률로 펜리르 확정 출현!' },
+  { cardId: 'l_seraph', title: '천상 수호자 · 대천사 미카엘', subtitle: 'UR 당첨 시 50% 확률로 미카엘 확정 출현!' },
+  { cardId: 'l_sol', title: '태양성검 대단장 · 솔', subtitle: 'UR 당첨 시 50% 확률로 대단장 솔 확정 출현!' },
+  { cardId: 'd_demon', title: '타락 군주 · 마왕 루시퍼', subtitle: 'UR 당첨 시 50% 확률로 루시퍼 확정 출현!' },
+  { cardId: 'd_stag', title: '망자의 성좌 · 촛불 사슴왕', subtitle: 'UR 당첨 시 50% 확률로 촛불 사슴왕 확정 출현!' },
 ];
 
 export function getGemBannerPool(spec: GemBannerSpec) {
   return COLLECTIBLE_CARDS.filter(c => {
     if (spec.kind === 'element' && spec.element) {
-      return c.el === spec.element || c.el === 'neutral';
+      return c.el === spec.element;
     }
     return true;
   });
@@ -733,7 +787,6 @@ export function executeGemSummon(
 
     let chosenBaseId = rarity === 'UR' ? pickUrId() : pickFrom(byRarity(rarity));
     if (useFreeTen && rarity !== 'UR') {
-      // The welcome ten-pull should fill the codex: prefer kinds the player does not have yet
       const fresh = byRarity(rarity).filter(c => !ownedBases.has(c.id));
       if (fresh.length > 0) chosenBaseId = pickFrom(fresh);
     }
@@ -771,7 +824,6 @@ export interface CardOddsRow {
   tenSlotPct: string;
 }
 
-/** Largest Remainder allocation over 1,000,000 integer units (0.0001% steps) so rows sum to exact 100.0000%. */
 function allocatePercentUnits(weights: number[], totalUnits = 1_000_000): number[] {
   const sumW = weights.reduce((a, b) => a + b, 0);
   if (sumW <= 0) return weights.map(() => 0);
@@ -884,7 +936,6 @@ export interface MissionDef {
 const totalStars = (s: SaveData) => Object.values(s.stageStars ?? {}).flat().filter(Boolean).length;
 const guardians = (s: SaveData) => s.clearedStages.filter(id => /^(forest|fire|water|light|dark)_15$/.test(id)).length;
 
-/** Counted only today; cleared at midnight */
 function todayCount(s: SaveData, key: string): number {
   const ms = s.missions as MissionsRuntimeState | undefined;
   if (ms?.dailyDate && todayDateKey() > ms.dailyDate) return 0;
@@ -909,7 +960,6 @@ const daily = (id: string, title: string, desc: string, target: number, rewardGe
   progressOf: s => todayCount(s, key),
 });
 
-/** Today's three daily missions are drawn from these, the same for everyone on that date */
 export const DAILY_POOL_IDS = [
   'm_daily_battle1', 'm_daily_win1', 'm_daily_summon1',
   'm_daily_skill3', 'm_daily_ult1', 'm_daily_sac2', 'm_daily_spell3', 'm_daily_star3', 'm_daily_candle', 'm_daily_hero',
@@ -921,7 +971,6 @@ export function todaysDailyIds(now: Date = new Date()): string[] {
   for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
   h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
   h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0;
-  // One easy fight mission always; two more change every day
   const first = h % 2 === 0 ? 'm_daily_battle1' : 'm_daily_win1';
   const rest = DAILY_POOL_IDS.filter(id => id !== 'm_daily_battle1' && id !== 'm_daily_win1');
   const a = rest[h % rest.length];
@@ -930,7 +979,6 @@ export function todaysDailyIds(now: Date = new Date()): string[] {
   return [first, a, b];
 }
 
-/** Missions shown and claimable now: today's daily three, plus weekly and one-time ones */
 export function activeMissionDefs(now: Date = new Date()): MissionDef[] {
   const today = new Set(todaysDailyIds(now));
   return MISSION_DEFS.filter(m => m.category !== 'daily' || today.has(m.id));
@@ -962,7 +1010,6 @@ export const MISSION_DEFS: MissionDef[] = [
     rewardGems: 50,
     progressOf: s => todayCount(s, `win_${heroOfDay()[0]}` as DailyStatKey),
   },
-  // Daily Missions
   {
     id: 'm_daily_battle1',
     category: 'daily',
@@ -1002,7 +1049,6 @@ export const MISSION_DEFS: MissionDef[] = [
       return Math.max(0, rawTotalSummonsCrafts(s) - (ms?.stats.dailyBaseSummonsCrafts ?? 0));
     },
   },
-  // Weekly Missions
   {
     id: 'm_weekly_win3',
     category: 'weekly',
@@ -1029,7 +1075,6 @@ export const MISSION_DEFS: MissionDef[] = [
       return Math.max(0, (ms?.stats.crafts ?? 0) - (ms?.stats.weeklyBaseCrafts ?? 0));
     },
   },
-  // Achievements (permanent cumulative!)
   {
     id: 'm_ach_disc40',
     category: 'achievement',
@@ -1042,11 +1087,11 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_equip',
     category: 'achievement',
-    title: '꾸미기 해 보기',
-    desc: '꾸미기를 사거나 각인을 바꿔 보기',
+    title: '전술 장비 맞추기',
+    desc: '새 주인공 장비를 해금하거나 갈아입기',
     target: 1,
     rewardGems: 120,
-    progressOf: s => s.missions?.stats.engraves ?? 0,
+    progressOf: s => Math.max(s.missions?.stats.engraves ?? 0, Math.max(0, (s.unlockedEquip?.length ?? 3) - 3)),
   },
   {
     id: 'm_ach_mythic1',
@@ -1150,15 +1195,23 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_all60',
     category: 'achievement',
-    title: '도감 완성',
-    desc: '카드 60종 모두 모으기',
+    title: '숙련 수집가 (60종)',
+    desc: '도감에 카드 60종 모으기',
     target: 60,
-    rewardGems: 600,
+    rewardGems: 500,
+    progressOf: s => new Set((s.discoveredCards ?? []).map(baseId)).size,
+  },
+  {
+    id: 'm_ach_all120',
+    category: 'achievement',
+    title: '대도감 완성 (120종)',
+    desc: '카드 120종 모두 모으기',
+    target: 120,
+    rewardGems: 1000,
     progressOf: s => new Set((s.discoveredCards ?? []).map(baseId)).size,
   },
 ];
 
-/** Automatically resets daily (`YYYY-MM-DD`) and weekly (`YYYY-Www`) forward only (blocks clock rollback exploits). */
 export function syncMissionPeriods(save: SaveData, now: Date = new Date()): boolean {
   const today = todayDateKey(now);
   const curWeek = weekDateKey(now);
@@ -1251,14 +1304,19 @@ export const ATTENDANCE_DAYS: AttendanceDayDef[] = [
   },
 ];
 
-const ATTENDANCE_DAY7_UR_POOL = new Set(['f_dragon', 'd_demon', 'l_seraph', 'w_leviathan', 'g_treant']);
+const ATTENDANCE_DAY7_UR_POOL = new Set([
+  'f_dragon', 'f_surt',
+  'w_leviathan', 'w_skadi',
+  'g_treant', 'g_fenrir',
+  'l_seraph', 'l_sol',
+  'd_demon', 'd_stag',
+]);
 
 export function recordMissionStat(save: SaveData, key: 'battles' | 'wins' | 'summons' | 'crafts' | 'engraves', delta = 1) {
   syncMissionPeriods(save);
   save.missions!.stats[key] = (save.missions!.stats[key] ?? 0) + delta;
 }
 
-/** Supports endless weekly cyclic attendance (Week 2+) while blocking clock rollback exploits. */
 export function canClaimAttendanceToday(save: SaveData): boolean {
   if (syncMissionPeriods(save)) persistSave(save);
   const att = save.attendance ?? { daysClaimed: 0, lastClaimDate: '' };
@@ -1311,7 +1369,6 @@ export function claimMissionReward(save: SaveData, missionId: string): { ok: boo
   return { ok: true, rewardGems: def.rewardGems };
 }
 
-/** Claims all currently completed & unclaimed missions in one atomic batch. */
 export function claimAllReadyMissions(save: SaveData, now: Date = new Date()): {
   count: number;
   totalGems: number;
@@ -1337,7 +1394,6 @@ export function claimAllReadyMissions(save: SaveData, now: Date = new Date()): {
   return { count, totalGems, totalGold };
 }
 
-/** Validates daily AdMob placement caps (clock-rollback safe) and grants the corresponding reward. */
 export function claimRewardedAd(
   save: SaveData,
   placement: RewardedAdPlacement,
@@ -1418,13 +1474,12 @@ export function claimRegionStarChest(
   const claimed = new Set(save.regionStarClaims ?? []);
   if (claimed.has(chest.id)) return { ok: false, reason: '이미 수령한 별 보상 상자입니다.' };
   if (currentRegionStars < chest.reqStars) {
-    return { ok: false, reason: `지역 별 ${chest.reqStars}개가 필요합니다 (현재 ${currentRegionStars}개).` };
+    return { ok: false, reason: `지역 별 ${currentRegionStars}개 / 필요 ${chest.reqStars}개` };
   }
   claimed.add(chest.id);
   save.regionStarClaims = Array.from(claimed);
   if (chest.titleBadge) {
     save.titles = Array.from(new Set([...(save.titles ?? []), chest.titleBadge]));
-    // The first title earned is worn right away
     if (!save.title) save.title = chest.titleBadge;
   }
   save.gems = (save.gems ?? 0) + chest.rewardGems;
