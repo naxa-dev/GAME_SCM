@@ -3,10 +3,10 @@ import type { MasterDef, SaveData } from '../types';
 type HeroId = MasterDef['id'];
 
 /**
- * Heroes come out one at a time (see docs/HERO_ROLLOUT.md). Kain is out at launch; add 'sera', then 'nox'
- * here as each update ships. A save made before heroes were locked has no list and keeps all three.
+ * All three heroes are open from launch: the game ships whole and is not run with later updates.
+ * The lock below stays in place so a hero could still be held back by taking it out of this list.
  */
-export const RELEASED_HEROES: HeroId[] = ['kain'];
+export const RELEASED_HEROES: HeroId[] = ['kain', 'sera', 'nox'];
 export const ALL_HEROES: HeroId[] = ['kain', 'sera', 'nox'];
 
 export function isHeroOpen(save: Pick<SaveData, 'heroesUnlocked'>, id: HeroId): boolean {
