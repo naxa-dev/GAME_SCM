@@ -547,11 +547,13 @@
 /* ---------- Candle Stag King ---------- */
 .stag-king { inset: auto; left: calc(-60 * var(--u)); top: calc(34 * var(--u)); width: calc(201 * var(--u)); height: calc(116 * var(--u)); background: none; }
 .stag-king canvas { width: 100%; height: 100%; display: block; }
-/* His true form is drawn larger and a little lower, clear of the top bar */
-.stag-king .stag-true { position: absolute; left: 17.4%; top: -32%; width: 114.43%; height: 155.17%; transform-origin: 50% 98%; visibility: hidden; }
+/* True-form cells are 276x192 art pixels with the feet at (138, 188), set on the stag's own 201x116 frame */
+.stag-king .stag-true { position: absolute; left: 5.97%; top: -41.47%; width: 137.31%; height: 165.52%; transform-origin: 50% 97.9%; visibility: hidden; }
 .stag-king.is-true .stag-true { visibility: visible; }
 .stag-king.is-true canvas:not(.stag-true) { visibility: hidden; }
-.sd-unit.is-stag:has(.is-true) :is(.scm-overhead, .sd-shadow) { translate: 0 calc(26 * var(--u)); }
+.sd-unit.is-stag:has(.is-true) .sd-shadow { translate: 0 calc(26 * var(--u)); }
+/* His name sits just under the robe; the 26 above was for the old, taller true-form picture */
+.sd-unit.is-stag:has(.is-true) .scm-overhead { translate: 0 calc(2 * var(--u)); }
 .is-stag .sd-shadow { width: calc(92 * var(--u)); margin-left: calc(-44 * var(--u)); }
 .is-stag .unit-hit  { width: calc(84 * var(--u)); margin-left: calc(-42 * var(--u)); }
 
@@ -1585,6 +1587,11 @@
 @keyframes moveHurt { 0% { background-position: 57.143% 66.667%; } 12% { background-position: 71.429% 66.667%; } 28% { background-position: 85.714% 66.667%; } 55% { background-position: 100.0% 66.667%; } 74% { background-position: 71.429% 66.667%; } 88% { background-position: 57.143% 66.667%; } 100% { background-position: 57.143% 66.667%; } }
 @keyframes moveFall { 0% { background-position: 0.0% 100.0%; } 18% { background-position: 14.286% 100.0%; } 36% { background-position: 28.571% 100.0%; } 54% { background-position: 42.857% 100.0%; } 74% { background-position: 57.143% 100.0%; } 100% { background-position: 57.143% 100.0%; } }
 @media (prefers-reduced-motion: reduce) { .field-unit.moves[data-pose='idle'] { animation: none; } }
+
+/* Wide screens: the rival boss stands on the far row, so his head would sit under the top bar.
+   Shrink him from the feet until the head clears it (the stag only once he takes his true form). */
+.mode-desktop .opp-cell .sd-unit.is-master.is-boss:not(.is-stag) .sd-body,
+.mode-desktop .opp-cell .sd-unit.is-stag:has(.is-true) .sd-body { scale: .74; }
 
 /* Soul Card Master 4 UR boss pop-out relief in card grids */
 .card-grid .tcg-boss .tcg-popout {

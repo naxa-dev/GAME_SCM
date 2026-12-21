@@ -31,13 +31,25 @@ const RELEASE_FRAME = 16;
 const HOLD_FRAME = 17;
 const ATTACK_FPS = 15;
 
-/** His true form, taken when he rages: a single picture moved about in whole art pixels. */
-const TRUE_W = 230;
-const TRUE_H = 180;
+/**
+ * His true form, taken when he rages: an 8 x 4 sheet of 276 x 192 cells, feet at (138, 188).
+ * 0-7 stand, 8-12 wind up, 13-15 settle back, 16-19 strike, 20-23 recoil, 24-28 fall.
+ */
+const TRUE_W = 276;
+const TRUE_H = 192;
 const TRUE_CANDLES = 10;
-/** Rows above this line breathe; the legs below stay planted. */
-const TRUE_WAIST = 122;
 const TRUE_GROW_MS = 520;
+const T_STAND = 0;
+const T_WIND = 8;
+const T_BACK = 13;
+const T_STRIKE = 16;
+const T_HURT = 20;
+const T_FALL = 24;
+const T_STAND_FPS = 7;
+const T_STRIKE_S = 0.32;
+const T_BACK_S = 0.3;
+const T_HURT_S = 0.3;
+const T_FALL_FPS = 7;
 
 export class StagGuardian {
   public readonly el: HTMLDivElement;
@@ -55,10 +67,13 @@ export class StagGuardian {
   private ratio = 1;
   private big: HTMLCanvasElement;
   private bigCtx: CanvasRenderingContext2D;
-  private trueArt = loadImage('./assets/battle/stag_true.png');
-  private trueLevels = loadImage('./assets/battle/stag_true_lv.png');
+  private trueArt = loadImage('./assets/battle/stag_true_moves.png');
+  private trueLevels = loadImage('./assets/battle/stag_true_moves_lv.png');
+  private trueScratch: CanvasRenderingContext2D;
   /** Time the true form appeared; -1 while he is still a stag */
   private trueSince = -1;
+  /** Time the true form began to fall; -1 while he stands */
+  private trueFallAt = -1;
   private hurtAt = -1e9;
   private rafId = 0;
   private lastKey = '';
@@ -83,7 +98,12 @@ export class StagGuardian {
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
     const levelCtx = scratch.getContext('2d', { willReadFrequently: true });
     const bigCtx = this.big.getContext('2d', { willReadFrequently: true });
-    if (!ctx || !levelCtx || !bigCtx) throw new Error('2D canvas unavailable');
+    const trueScratch = document.createElement('canvas');
+    trueScratch.width = TRUE_W;
+    trueScratch.height = TRUE_H;
+    const trueCtx = trueScratch.getContext('2d', { willReadFrequently: true });
+    if (!ctx || !levelCtx || !bigCtx || !trueCtx) throw new Error('2D canvas unavailable');
+    this.trueScratch = trueCtx;
     this.ctx = ctx;
     this.bigCtx = bigCtx;
     this.levelCtx = levelCtx;
@@ -151,6 +171,11 @@ export class StagGuardian {
   /** The giant falls back into the stag, his legs give way and the candles go out one after another. Returns how long it lasts (ms). */
   public fall(): number {
     this.attackStart = -1;
+    if (this.trueSince >= 0) {
+      // The giant goes down in his own body; the candles go out as he falls
+      this.trueFallAt = performance.now();
+      return (5 / T_FALL_FPS) * 1000 + 500;
+    }
     this.trueSince = -1;
     this.el.classList.remove('is-true');
     this.scene = { clip: this.moves.fall, start: performance.now(), last: true };
@@ -202,61 +227,62 @@ export class StagGuardian {
     this.draw(clip, frame!);
   };
 
-  private drawTrue(now: number) {
-    const age = now - this.trueSince;
-    let dx = 0;
-    let dy = 0;
+  /** Which cell of the true-form sheet to show now, and how many candles burn. */
+  private trueFrame(now: number): { cell: number; lit: number } {
+    let lit = this.ratio <= 0 ? 0 : Math.max(1, Math.ceil(this.ratio * TRUE_CANDLES));
+    if (this.trueFallAt >= 0) {
+      const at = ((now - this.trueFallAt) / 1000) * T_FALL_FPS;
+      lit = Math.max(0, Math.min(lit, TRUE_CANDLES - Math.floor((at / 5) * (TRUE_CANDLES + 2))));
+      return { cell: T_FALL + Math.min(4, Math.floor(at)), lit };
+    }
     if (this.attackStart >= 0) {
       const at = (now - this.attackStart) / 1000;
       const release = RELEASE_FRAME / ATTACK_FPS;
-      const end = this.clipEnd / ATTACK_FPS;
-      // Leans back while the flames gather, then throws his weight forward
+      const striking = this.clipEnd > RELEASE_FRAME;
+      const end = striking ? release + T_STRIKE_S + T_BACK_S : release + T_BACK_S;
       if (at >= end) this.attackStart = -1;
-      else if (at < release) [dx, dy] = [Math.round((at / release) * 6), -Math.round((at / release) * 3)];
-      else if (at < release + 0.35) [dx, dy] = [-9, 4];
+      // Gathers himself, throws the blow (only when he strikes), then settles back
+      else if (at < release) return { cell: T_WIND + Math.min(4, Math.floor((at / release) * 5)), lit };
+      else if (striking && at < release + T_STRIKE_S) return { cell: T_STRIKE + Math.min(3, Math.floor(((at - release) / T_STRIKE_S) * 4)), lit };
+      else return { cell: T_BACK + Math.min(2, Math.floor(((at - release - (striking ? T_STRIKE_S : 0)) / T_BACK_S) * 3)), lit };
     }
-    const sinceHurt = now - this.hurtAt;
-    if (sinceHurt < 260) dx += sinceHurt < 130 ? 5 : 2;
-    const breath = dx || dy ? 0 : Math.floor(now / 620) % 2;
+    const sinceHurt = (now - this.hurtAt) / 1000;
+    if (sinceHurt < T_HURT_S) return { cell: T_HURT + Math.min(3, Math.floor((sinceHurt / T_HURT_S) * 4)), lit };
+    const i = Math.floor((now / 1000) * T_STAND_FPS) % 14;
+    return { cell: T_STAND + (i < 8 ? i : 14 - i), lit };
+  }
+
+  private drawTrue(now: number) {
+    if (!this.trueArt.naturalWidth || !this.trueLevels.naturalWidth) return;
+    const age = now - this.trueSince;
+    const { cell, lit } = this.trueFrame(now);
     const flicker = Math.floor(now / 170) % 4;
-    const lit = this.ratio <= 0 ? 0 : Math.max(1, Math.ceil(this.ratio * TRUE_CANDLES));
     const grow = Math.min(1, age / TRUE_GROW_MS);
-    const key = `true${dx},${dy},${breath},${flicker},${lit},${Math.round(grow * 12)}`;
+    const key = `true${cell},${flicker},${lit},${Math.round(grow * 12)}`;
     if (key === this.lastKey) return;
     this.lastKey = key;
 
+    const sx = (cell % 8) * TRUE_W;
+    const sy = Math.floor(cell / 8) * TRUE_H;
+    const t = this.trueScratch;
+    t.clearRect(0, 0, TRUE_W, TRUE_H);
+    t.drawImage(this.trueLevels, sx, sy, TRUE_W, TRUE_H, 0, 0, TRUE_W, TRUE_H);
+    const lv = t.getImageData(0, 0, TRUE_W, TRUE_H).data;
     const c = this.bigCtx;
     c.imageSmoothingEnabled = false;
     c.globalCompositeOperation = 'source-over';
     c.clearRect(0, 0, TRUE_W, TRUE_H);
-    c.drawImage(this.trueLevels, 0, 0);
-    const lv = c.getImageData(0, 0, TRUE_W, TRUE_H).data;
-    c.clearRect(0, 0, TRUE_W, TRUE_H);
-    c.drawImage(this.trueArt, 0, 0);
+    c.drawImage(this.trueArt, sx, sy, TRUE_W, TRUE_H, 0, 0, TRUE_W, TRUE_H);
     const img = c.getImageData(0, 0, TRUE_W, TRUE_H);
     const out = TRUE_CANDLES - lit;
     for (let p = 0; p < TRUE_W * TRUE_H; p++) {
+      if (!lv[p * 4 + 3]) continue;
       const level = Math.round(lv[p * 4] / 16);
       if (!level) continue;
       if (level <= out) img.data[p * 4 + 3] = 0;
       else if ((level + flicker) % 4 === 0) for (let k = 0; k < 3; k++) img.data[p * 4 + k] = Math.min(255, img.data[p * 4 + k] + 45);
     }
-    c.clearRect(0, 0, TRUE_W, TRUE_H);
     c.putImageData(img, 0, 0);
-    if (dx || dy || breath) {
-      // Legs stay where they are; each row above them moves a little more than the last
-      const flat = document.createElement('canvas');
-      flat.width = TRUE_W;
-      flat.height = TRUE_H;
-      flat.getContext('2d')!.drawImage(this.big, 0, 0);
-      c.clearRect(0, 0, TRUE_W, TRUE_H);
-      c.drawImage(flat, 0, TRUE_WAIST, TRUE_W, TRUE_H - TRUE_WAIST, 0, TRUE_WAIST, TRUE_W, TRUE_H - TRUE_WAIST);
-      const up = dy + breath;
-      for (let y = 0; y < TRUE_WAIST; y++) {
-        const k = Math.min(1, (TRUE_WAIST - y) / 60);
-        c.drawImage(flat, 0, y, TRUE_W, 1, Math.round(dx * k), y + Math.round(up * k), TRUE_W, up < 0 ? 2 : 1);
-      }
-    }
     if (grow < 1) {
       // Rises out of white light
       c.globalCompositeOperation = 'source-atop';
