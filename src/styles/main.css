@@ -4759,3 +4759,116 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (orientation: landscape) and (min-width: 860px) and (min-height: 501px) and (max-height: 760px) {
   .screen.deck-screen:not(.codex-screen):not(.rg-screen) .dk-hero:not(.is-giant) .px-sprite { height: calc(var(--nh) * 2px); margin-left: -92px; }
 }
+
+/* ==========================================================================
+   BATTLE UX PASS (round 1): whose turn, hand, field taps, log, result
+   (battle.css loads after this file, so rules here lead with .scm-battle)
+   ========================================================================== */
+
+/* Whose turn it is, under the turn number, all the time */
+.scm-battle .bt-turn::after {
+  content: '내 차례';
+  display: block;
+  width: max-content;
+  margin: 4px auto 0;
+  padding: 2px 9px;
+  border: 1px solid rgba(255, 216, 115, .55);
+  border-radius: 999px;
+  background: rgba(40, 30, 8, .72);
+  color: #ffe2a0;
+  font: 800 11.5px/1.25 var(--font-ui);
+  letter-spacing: 0;
+  text-shadow: none;
+}
+.scm-battle.foe-turn .bt-turn::after { content: '상대 차례'; border-color: rgba(255, 120, 110, .6); background: rgba(48, 10, 14, .72); color: #ffb3a8; }
+
+/* Speed / log / quit read as buttons, not loose words, and are finger-sized */
+.scm-battle:not(.mode-portrait) .bt-sys > span:last-child { gap: 4px; }
+.scm-battle:not(.mode-portrait) .bt-sys > span:last-child button {
+  min-height: 38px;
+  padding: 0 9px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 10px;
+  background: rgba(9, 10, 20, .66);
+  text-shadow: none;
+}
+.scm-battle:not(.mode-portrait) .bt-sys > span:last-child button.on { border-color: rgba(255, 216, 115, .55); }
+.scm-battle:not(.mode-portrait) .bt-sys > button:first-child { min-height: 36px; margin-bottom: 4px; padding: 0 4px; }
+
+/* First hand: the strip behind the choice no longer peeks out under 이대로 시작 */
+.scm-battle:has(.bt-open) .scm-hand { visibility: hidden; }
+
+/* Cards the souls left cannot pay for step back, so the playable ones stand out */
+.scm-battle .scm-hand .peek-card.is-pricey:not(.selected):not(.is-dealing) > * { filter: brightness(.6) saturate(.55); transition: filter .2s; }
+
+/* A figure can be tapped on its body, not only at its feet (the tap still goes
+   to the nearest figure, see resolveBoardSlotAtPoint) */
+.scm-battle .iso-stage:not(.is-choosing) .iso-cell .sd-unit:not(.is-boss) .unit-hit,
+.scm-battle .iso-stage.targeting .iso-cell.tgt-hit .sd-unit:not(.is-boss) .unit-hit {
+  bottom: calc(6 * var(--u));
+  width: calc(30 * var(--u));
+  height: calc(56 * var(--u));
+  margin-left: calc(-15 * var(--u));
+}
+
+/* Log: a solid sheet above the hand with a way back like every other room */
+.scm-battle .bt-log { z-index: 80; background: rgba(7, 8, 15, .94); }
+.scm-battle .bt-log section { max-height: 80%; }
+.scm-battle .bt-log-close { position: absolute; top: 10px; left: 14px; min-width: 52px; font-size: 15px; text-align: left; }
+.scm-battle .bt-log-close::before { content: '‹'; display: inline-block; margin-right: 4px; font-size: 1.3em; line-height: 0; vertical-align: -.06em; }
+
+/* Result: the beams stay inside the screen, so the page never grows a scrollbar */
+.scm-battle .bt-result .hp-figure { overflow-x: visible; overflow-y: clip; overflow-clip-margin: 16px; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Turn chip sits under a smaller number; the hint line steps down to clear it */
+  .scm-battle .bt-turn::after { margin-top: 2px; padding: 1px 8px; font-size: 10.5px; }
+  .scm-battle.mode-mobile-landscape .bt-mid { top: 62px; }
+  /* Warnings were big red slabs over the middle of the field */
+  .scm-battle.mode-mobile-landscape .bt-alert { margin-top: 4px; padding: 3px 12px; border-radius: 8px; font-size: 13.5px; }
+  .scm-battle.mode-mobile-landscape .bt-alert.is-warn { font-size: 12.5px; }
+
+  /* Picked card / figure: finger-sized links; a figure's panel stays short
+     (links and 옮기기 on one row) so it covers less of the hero */
+  .scm-battle.mode-mobile-landscape .bt-links button { min-height: 38px; }
+  /* A wider card panel: the text takes two lines instead of three, so the
+     panel ends above the hero standing under it (taps still pass through) */
+  .scm-battle.mode-mobile-landscape .bt-dock:not(.is-unit) { width: 280px; }
+  .scm-battle.mode-mobile-landscape .bt-dock.is-unit { grid-template-columns: minmax(0, 1fr) auto; align-items: center; row-gap: 0; }
+  .scm-battle.mode-mobile-landscape .bt-dock.is-unit .bt-links { grid-column: 1; grid-row: 2; flex-wrap: nowrap; }
+  .scm-battle.mode-mobile-landscape .bt-dock.is-unit > .bt-sub { grid-column: 2; grid-row: 2; min-width: 0; min-height: 38px; padding: 0 16px; }
+
+  /* Result: the title was pushed off the top. The shop link floats in the
+     corner, stars and gold share a row, the reward cards are a size smaller */
+  .scm-battle .bt-result > .hp-top { height: 0; min-height: 0; align-items: flex-start; }
+  .scm-battle .bt-result .hp-figure { margin-top: -12px; }
+  .scm-battle .bt-result .hp-copy { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; }
+  .scm-battle .bt-result .hp-copy > :not(.bt-stars):not(.bt-gain) { flex-basis: 100%; }
+  .scm-battle .bt-result .hp-copy > :is(.bt-stars, .bt-gain) { margin: 0; }
+  .scm-battle .bt-result .hp-name { line-height: 1.15; }
+  /* With room to spare (no reward cards), the line under the title is back:
+     on a loss it is the one tip on what to try next */
+  .scm-battle .bt-result:not(.has-loot) .cr-desc { display: block; margin: 4px 0 6px; font-size: 13.5px; line-height: 1.45; }
+  .scm-battle .bt-result .bt-unlock { margin: 2px 0 0 !important; font-size: 14px; }
+  .scm-battle .bt-result .bt-loot { padding-top: 6px; }
+  .scm-battle .bt-result .bt-loot small { margin-top: 4px; font-size: 12.5px; }
+}
+@media (orientation: landscape) and (max-height: 380px) {
+  .scm-battle .card-room.bt-result .bt-loot .tcg { --tw: 64px; }
+}
+/* Big landscape: the corner buttons and turn chip grow with the rest of the HUD */
+@media (orientation: landscape) and (min-height: 600px) {
+  .scm-battle.mode-desktop .bt-sys > span:last-child button { min-height: 42px; padding: 0 13px; font-size: 15px; }
+  .scm-battle.mode-desktop .bt-turn::after { font-size: 13px; padding: 2px 11px; }
+}
+/* 720p-ish: the winner's feet ran past the bottom edge */
+@media (orientation: landscape) and (min-height: 600px) and (max-height: 820px) {
+  .scm-battle .modal-backdrop.bt-result:not(.is-giant) { --n: 6; }
+  .scm-battle .card-room.bt-result .hp-figure { padding-bottom: 64px; }
+}
+/* Stage briefing on a phone on its side: the rival stood tiny in an empty
+   column; it now fills it like the tower's briefing */
+@media (orientation: landscape) and (max-height: 480px) {
+  .modal-backdrop.brief-room:not(.duel-room):not(.tower-room) { --n: 3; }
+  .modal-backdrop.brief-room.is-giant:not(.duel-room):not(.tower-room) { --n: 2; }
+}

@@ -721,7 +721,7 @@ export class BattleController {
   private idleHint(): string {
     if (this.stuck()) return '낼 생물이 없어요. 카드 바꾸기를 눌러 보세요';
     if (fightsSeen > 6) return '';
-    if ([0, 1, 2, 3, 4, 5].some(i => canSlotAttack(this.state, 0, i))) return '빛나는 캐릭터를 적에게 끌어다 놓으면 공격해요';
+    if ([0, 1, 2, 3, 4, 5].some(i => canSlotAttack(this.state, 0, i))) return '빛나는 캐릭터를 누르거나 적에게 끌어 놓으면 공격해요';
     return this.state.p[0].hand.some((_, i) => this.isCardPlayableNow(i)) ? '카드를 누르면 낼 수 있어요' : '할 일을 다 했으면 차례 끝내기를 누르세요';
   }
 
@@ -3833,9 +3833,11 @@ export class BattleController {
     const justPicked = selected && this.prevSelectedHandIdx !== idx;
     const isDealing = !selected && dealDelayMs !== null;
     const isDraggingOut = this.cardDraggingIdx === idx || this.cardDropOrigin?.handIdx === idx;
+    // Too dear for the souls left this turn: the card steps back so the playable ones stand out
+    const pricey = this.state.cur === 0 && this.state.winner === null && effCost > P0.mana;
     const inlineVars = `--fan-rot:${fanRot};--fan-y:${fanY};${isDealing ? `--deal-delay:${dealDelayMs}ms;` : ''}`;
     return `
-      <div class="peek-card ${c.name.length >= 8 ? 'name-xl' : c.name.length >= 7 ? 'name-l' : ''} ${gradeClass(c.id)} ${playable ? 'playable' : ''} ${selected ? 'selected' : ''} ${justPicked ? 'just-picked' : ''} ${isDealing ? 'is-dealing' : ''} ${isDraggingOut ? 'is-dragging-out' : ''} ${discounted ? 'is-discounted' : ''}" data-hand-idx="${idx}" data-card-sig="${cardId}|${effCost}" data-gen="${this.handRenderGen}" style="${inlineVars}">
+      <div class="peek-card ${c.name.length >= 8 ? 'name-xl' : c.name.length >= 7 ? 'name-l' : ''} ${gradeClass(c.id)} ${playable ? 'playable' : ''} ${selected ? 'selected' : ''} ${justPicked ? 'just-picked' : ''} ${isDealing ? 'is-dealing' : ''} ${isDraggingOut ? 'is-dragging-out' : ''} ${discounted ? 'is-discounted' : ''} ${pricey ? 'is-pricey' : ''}" data-hand-idx="${idx}" data-card-sig="${cardId}|${effCost}" data-gen="${this.handRenderGen}" style="${inlineVars}">
         ${faceHtml}
       </div>
     `;
@@ -4157,7 +4159,7 @@ export class BattleController {
 
       ${
         this.showLog
-          ? `<div class="bt-log" data-act="toggleLog"><section>${this.goalLine() ? `<p class="bt-goal">${this.goalLine()}</p>` : ''}<h3>지나온 일</h3>${this.battleLog.length ? this.battleLog.map(l => `<p>${l}</p>`).join('') : '<p>아직 없어요</p>'}</section></div>`
+          ? `<div class="bt-log" data-act="toggleLog"><button class="hp-link bt-log-close" type="button">닫기</button><section>${this.goalLine() ? `<p class="bt-goal">${this.goalLine()}</p>` : ''}<h3>지나온 일</h3>${this.battleLog.length ? this.battleLog.map(l => `<p>${l}</p>`).join('') : '<p>아직 없어요</p>'}</section></div>`
           : ''
       }
 
@@ -4208,7 +4210,7 @@ export class BattleController {
           if (!nextCard) return;
           liveCard.dataset.handIdx = String(idx);
           liveCard.dataset.gen = nextCard.dataset.gen;
-          for (const cls of ['playable', 'selected', 'just-picked', 'is-dealing', 'is-dragging-out', 'is-discounted']) {
+          for (const cls of ['playable', 'selected', 'just-picked', 'is-dealing', 'is-dragging-out', 'is-discounted', 'is-pricey']) {
             liveCard.classList.toggle(cls, nextCard.classList.contains(cls));
           }
           liveCard.style.setProperty('--fan-rot', nextCard.style.getPropertyValue('--fan-rot'));
