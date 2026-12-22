@@ -2674,7 +2674,7 @@ export class AppShell {
           }
           ${
             check.ok
-              ? `<button class="hp-go ${justDone ? 'is-done' : ''}" ${this.deckReturn ? 'data-act="deckDeployBack"' : 'data-nav="stages" data-continue-road="1" aria-label="이 덱으로 출전, 다음 관문 안내 열기"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.screen === 'shop' ? '이 덱으로 출전' : this.deckReturn?.screen === 'home' ? (this.deckReturn.open === 'tower' ? '탑으로 출전' : '촛불로 출전') : this.deckReturn?.stageId ? '관문으로 출전' : this.deckReturn?.regionId ? '지역으로 출전' : this.deckReturn ? '지도로 출전' : '이 덱으로 출전'}</span></button>
+              ? `<button class="hp-go ${justDone ? 'is-done' : ''}" ${this.deckReturn && this.deckReturn.screen !== 'shop' ? 'data-act="deckDeployBack"' : 'data-nav="stages" data-continue-road="1" aria-label="이 덱으로 출전, 다음 관문 안내 열기"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.screen === 'shop' ? '이 덱으로 출전' : this.deckReturn?.screen === 'home' ? (this.deckReturn.open === 'tower' ? '탑으로 출전' : '촛불로 출전') : this.deckReturn?.stageId ? '관문으로 출전' : this.deckReturn?.regionId ? '지역으로 출전' : this.deckReturn ? '지도로 출전' : '이 덱으로 출전'}</span></button>
           <button class="hm-duel ${autoAsking ? 'is-ask' : ''}" data-act="autoDeck">${autoAsking ? '한 번 더 눌러 확정' : '추천 덱'}</button>`
               : `<button class="hp-go is-locked" data-act="deckLockedWhy" aria-disabled="true" aria-label="이 덱으로 출전, 잠김: ${short > 0 ? `${short}장 부족` : escapeAttr(check.reason ?? '')}"><span>${pxIcon('lock', 12)} 이 덱으로 출전</span>${short > 0 ? `<small>${deck.cards.length} / ${MIN_DECK_SIZE}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? '' : `<small>${lockedWhyShort}</small>`}</button>
           <button class="hm-duel is-gold" data-act="autoDeck">${short > 0 ? `빈 자리 채우기<small>${short}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? `Lv.1 생물 채우기<small>${MIN_LV1_CREATURES - lv1Creatures}장</small>` : '추천 덱'}</button>`
@@ -2811,7 +2811,7 @@ export class AppShell {
             ? ''
             : adFirst
             ? '<p class="sm-ad-note">보석이 모자라도 광고로 상시 소환 1회를 받을 수 있어요</p>'
-            : `<button class="sm-ad-pull" data-claim-ad="freePull" ${pullAdLeft > 0 ? '' : 'disabled'}>${pullAdLeft > 0 ? `<img class="px-ui-ic" src="./assets/ui/icons/ad_play.png" width="16" height="16" alt="" draggable="false" /> 광고 보고 무료 1회${tab === 'standard' ? '' : ' · <em>상시 소환</em>'}<b>${pullAdLeft} / ${DAILY_AD_LIMITS.freePull.maxPerDay}</b>` : this.clockWentBack() ? '기기 시간이 저장된 날보다 앞서 있어요 · 시간을 맞추면 열려요' : '광고 무료 소환은 내일 다시 열려요'}</button>`
+            : `<button class="sm-ad-pull" data-claim-ad="freePull" ${pullAdLeft > 0 ? '' : 'disabled'}>${pullAdLeft > 0 ? `<img class="px-ui-ic" src="./assets/ui/icons/ad_play.png" width="16" height="16" alt="" draggable="false" /> 광고 보고 무료 1회${tab === 'standard' ? '' : ' · <em>상시 소환</em>'}<b>${pullAdLeft} / ${DAILY_AD_LIMITS.freePull.maxPerDay}</b>` : this.clockWentBack() ? '기기 날짜가 마지막 기록보다 이전이에요 · 날짜를 맞추면 열려요' : '광고 무료 소환은 내일 다시 열려요'}</button>`
         }
         <div class="hm-go">
           ${
@@ -3356,7 +3356,7 @@ export class AppShell {
               ${
                 solo
                   ? `<button class="hp-go" data-close-pack="1">확인</button>
-              ${soloAgain ? (soloShort ? `<button class="hm-duel is-short" ${this.gemDoorAttr()}>보석 얻기 ›<small>${soloCost - (this.save.gems ?? 0)}개 더 필요</small></button>` : `<button class="hm-duel" data-act="replayGemSummon">1회 더 <span>${pxIcon('gem', 15)} ${soloCost}</span></button>`) : ''}
+              ${soloAgain ? (soloShort ? `<button class="hm-duel is-short" ${this.gemDoorAttr()}>보석 얻기 ›<small>${soloCost - (this.save.gems ?? 0)}개 더 필요</small></button>` : `<button class="hm-duel" data-act="replayGemSummon">1회 더 소환 <span>${pxIcon('gem', 15)} ${soloCost}</span></button>`) : ''}
               <button class="hm-duel" data-inspect-card="${cid}">자세히</button>`
                   : `<button class="hp-go" data-act="nextSpotCard">${last ? '결과 보기' : '다음 카드'}</button>
               <button class="hm-duel" data-inspect-card="${cid}">자세히</button>`
@@ -5020,7 +5020,7 @@ export class AppShell {
 
   private launchGemSummon(count: 1 | 10) {
     // Taps meant for the reveal that just closed must not buy again
-    if (performance.now() - this.revealClosedAt < 700) return;
+    if (performance.now() - this.revealClosedAt < 1200) return;
     const spec = this.getCurrentGemBannerSpec();
     // The kind used opens next time too (saved with the pull itself)
     this.save.lastGemBanner = { kind: this.gemBannerKind, el: this.gemBannerEl, pickup: this.gemPickupUrId };
@@ -5764,6 +5764,8 @@ export class AppShell {
 
     this.root.querySelectorAll<HTMLElement>('[data-close-pack]').forEach(el => {
       el.onclick = () => {
+        // A results page just shown does not close on taps meant for the card before it
+        if (Date.now() < this.replayReadyAt) return;
         this.packReveal = null;
         this.revealClosedAt = performance.now();
         this.render();
@@ -6289,7 +6291,7 @@ export class AppShell {
         const placement = btn.dataset.claimAd as RewardedAdPlacement;
         if (getRemainingDailyAdCount(this.save, placement) <= 0) {
           this.toastMsg = this.clockWentBack()
-            ? '기기 시간이 저장된 날보다 앞서 있어요 · 날짜와 시간을 맞추면 다시 받을 수 있어요'
+            ? '기기 날짜가 마지막 기록보다 이전이에요 · 날짜와 시간을 맞추면 다시 받을 수 있어요'
             : `${josa(DAILY_AD_LIMITS[placement].label, '은', '는')} 오늘 다 받았어요`;
           sfx.play('click');
           this.render();

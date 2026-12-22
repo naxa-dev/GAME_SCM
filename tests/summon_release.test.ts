@@ -123,7 +123,7 @@ describe('summon: what the screen shows is what happens', () => {
     const col = save.collection;
     Object.defineProperty(save, 'collection', {
       get() {
-        if (save.gems < gemsBefore) throw new Error('boom');
+        if ((save.gems ?? 0) < gemsBefore) throw new Error('boom');
         return col;
       },
       set() {},

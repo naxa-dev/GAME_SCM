@@ -1175,7 +1175,9 @@ export function executeGemSummon(
     recordMissionStat(save, 'summons', count);
     granted = grantCardsToSave(save, cards);
   } catch {
-    Object.assign(save, JSON.parse(before));
+    const was = JSON.parse(before) as Record<string, unknown>;
+    for (const k of Object.keys(save)) if (!(k in was)) delete (save as unknown as Record<string, unknown>)[k];
+    Object.assign(save, was);
     return { ok: false, reason: '소환하지 못했어요. 보석은 그대로예요' };
   }
 
