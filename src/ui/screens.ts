@@ -2497,7 +2497,7 @@ export class AppShell {
       <div class="cf-always-odds ${risky.length ? 'is-risky' : ''}" aria-label="등급별 확률과 비용">
         <div class="cf-always-head">
           <span>${n === 3 ? '이번 조합 결과 확률' : '기본 등급 확률'}</span>
-          <em class="${short ? 'is-short' : ''}">조합 비용 ${pxIcon('gold', 13)} ${n === 3 ? pv.goldCost : `${RANDOM_CRAFT_GOLD_COST[1]}부터`}${short ? ` <small>${short} 부족</small>` : ''}</em>
+          <em class="${short ? 'is-short' : ''}">조합 비용 ${pxIcon('gold', 13)} ${n === 3 ? pv.goldCost : `${RANDOM_CRAFT_GOLD_COST[1]}부터`}</em>
         </div>
         <span class="cf-odds">${shownOdds.map(o => `<span class="g${o.grade}" style="flex-grow:${Math.max(o.pct, 16)}">${GRADE_NAMES[o.grade]} ${o.pct}%</span>`).join('')}</span>
         <small class="cf-cost-table ${n ? 'is-later' : ''}">비용은 재료의 ★와 등급에 따라 40~320골드예요</small>
@@ -2603,7 +2603,7 @@ export class AppShell {
                   ${
                     grades
                       ? `<div>${(['all', 1, 2, 3, 4, 5] as const)
-                          .map(g => `<button class="${g === 'all' ? '' : `g${g}`} ${this.gradeFilter === g ? 'on' : ''}" data-grade-filter="${g}">${g === 'all' ? '모든 등급' : GRADE_NAMES[g]}</button>`)
+                          .map(g => `<button class="${g === 'all' ? '' : `g${g}`} ${this.gradeFilter === g ? 'on' : ''}" data-grade-filter="${g}" aria-pressed="${this.gradeFilter === g}">${g === 'all' ? '모든 등급' : GRADE_NAMES[g]}</button>`)
                           .join('')}</div>`
                       : ''
                   }
@@ -3324,7 +3324,9 @@ export class AppShell {
       craftGrid.addEventListener(
         'scroll',
         () => {
-          const want = this.craftCompact ? craftGrid.scrollTop > 8 : craftGrid.scrollTop > 48;
+          // Folding grows the box by about 200px; a short list would snap back to the top and unfold again
+          const room = craftGrid.scrollHeight - craftGrid.clientHeight;
+          const want = this.craftCompact ? craftGrid.scrollTop > 8 : craftGrid.scrollTop > 48 && room > 260;
           if (want === this.craftCompact) return;
           this.craftCompact = want;
           screen.classList.toggle('is-compact', want);
@@ -4778,7 +4780,10 @@ export class AppShell {
           const risky = this.randomCraftSlots.some(id => gradeOf(id) > floor) || this.preciousCraftPicks().length > 0;
           // A fast double tap is one tap: the second must come after the warning was seen
           if (risky && (!this.craftAsk || performance.now() - this.craftAskAt < 450)) {
-            if (this.craftAsk) return;
+            if (this.craftAsk) {
+              this.root.querySelector('.cf-screen .dk-foot .hp-go')?.classList.add('is-nudge');
+              return;
+            }
             sfx.play('click');
             this.craftAsk = true;
             this.craftAskAt = performance.now();
