@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T00:03:50.058Z",
+  "generatedAt": "2026-12-22T00:40:35.853Z",
   "totalFiles": 591,
   "entries": [
     {
@@ -49,21 +49,21 @@
       "catalogPath": "01_주인공/전투모션_기본몸체/chloe_moves.png",
       "assetPath": "gear/chloe_moves.png",
       "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) — 32프레임 주인공 기본 몸체 모션 시트",
-      "sha256": "3fbd80510c33aa39ebf2fd90f14ca809cb395617b544e72c29788f44b7d22e39"
+      "sha256": "e02867b46ebe9e27ce01b95ce25b2d41ca54c527facfbea7e48d188a14daceb3"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투모션_기본몸체/erin_moves.png",
       "assetPath": "gear/erin_moves.png",
       "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) — 32프레임 주인공 기본 몸체 모션 시트",
-      "sha256": "98b0045a97b0bd5e894839785011df8cc16e258574b5033767c7be0343e8bea1"
+      "sha256": "838b471ec8c6379d080ad2715f9f258cb492ce849acab9ebb293c6fc933512b9"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투모션_기본몸체/kain_moves.png",
       "assetPath": "gear/kain_moves.png",
       "desc": "적염의 검사 카인 (화염 주인공) — 32프레임 주인공 기본 몸체 모션 시트",
-      "sha256": "2744678a83c41c870c3ed606d5cbc990aaad1dd167cae72b3b3c21559cf70ada"
+      "sha256": "7b7ac812f373ba7a2d55ed8ffba37afd059149b3c74c930dbb860d9ab7cbd19f"
     },
     {
       "category": "01_주인공",
@@ -91,42 +91,42 @@
       "catalogPath": "01_주인공/전투유닛_및_미러전/chloe_alt.png",
       "assetPath": "units/chloe_alt.png",
       "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) (미러전 상대 색상)",
-      "sha256": "72652b8745eee135ff210ebb94ee383554877b6cb7d4168b324f8a9ac217eae9"
+      "sha256": "84715cd9952c80495b1db3a8dd040892db24e4efacb6e6b5828a1eb8dcdfe35c"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/chloe_moves.png",
       "assetPath": "units/chloe_moves.png",
       "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) (32프레임 모션)",
-      "sha256": "3fbd80510c33aa39ebf2fd90f14ca809cb395617b544e72c29788f44b7d22e39"
+      "sha256": "e02867b46ebe9e27ce01b95ce25b2d41ca54c527facfbea7e48d188a14daceb3"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/chloe.png",
       "assetPath": "units/chloe.png",
       "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) (전투 기본 시트)",
-      "sha256": "c648502effb12b33f51c557e38ae45d4dfce9d02368e86b6c4f6dc37025e85ae"
+      "sha256": "8e5c40e2ff3d054e529b9b1f9b238dde934d58c6c97c9af2e4bfa5a3140f3d8b"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/erin_alt.png",
       "assetPath": "units/erin_alt.png",
       "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) (미러전 상대 색상)",
-      "sha256": "33b5a288a7b8c76fc0f5ceba6d5829ebee4de06c9a7f12881192c1853f9b1a09"
+      "sha256": "5ad27b7506c433d592aa0b0f8e173c595ebee7c90cbb5c7b1c4f440c28ef7216"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/erin_moves.png",
       "assetPath": "units/erin_moves.png",
       "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) (32프레임 모션)",
-      "sha256": "98b0045a97b0bd5e894839785011df8cc16e258574b5033767c7be0343e8bea1"
+      "sha256": "69acfda4ab8c5f8a69fb459b06a8d0fb21aa60172f7d4adb86f163e023fd2208"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/erin.png",
       "assetPath": "units/erin.png",
       "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) (전투 기본 시트)",
-      "sha256": "a45bf3c04898e234b72e49c1ab5b36242a59352849101de51383aa89fe1f084a"
+      "sha256": "0fb7570f4928afe71f98816ef22ee35e411f63c57534b5fd643e8c18a53f3241"
     },
     {
       "category": "01_주인공",
@@ -161,7 +161,7 @@
       "catalogPath": "01_주인공/전투유닛_및_미러전/roan_alt.png",
       "assetPath": "units/roan_alt.png",
       "desc": "잿빛 전술가 로안 (무속성 주인공) (미러전 상대 색상)",
-      "sha256": "3bf25d532b99d91cc706f648cd337383f1dd82e04ff10d985645ddb4e61ba46e"
+      "sha256": "73bd565d6be184f2b371af3438a6b714fc8b71bb8cab11dd97c4df4c8c48b370"
     },
     {
       "category": "01_주인공",
@@ -175,7 +175,7 @@
       "catalogPath": "01_주인공/전투유닛_및_미러전/roan.png",
       "assetPath": "units/roan.png",
       "desc": "잿빛 전술가 로안 (무속성 주인공) (전투 기본 시트)",
-      "sha256": "a34584513f0f902222830c6395ff22d3b3e7c7bb3b6eeb8a57c3c1c3db0bf869"
+      "sha256": "9c2d73118440aa62a04341c1d5a1685f0d372277dcb00f7e33fdc8b845fb1282"
     },
     {
       "category": "01_주인공",
@@ -322,7 +322,7 @@
       "catalogPath": "03_보스/거대일러_팝아웃/demon.png",
       "assetPath": "boss/demon.png",
       "desc": "마왕 루시퍼 (어둠 거대 보스 · UR)",
-      "sha256": "b99b4fe256c9455958f8cd54f8d31bbcc0614623a1408a2662d61e880167c7b7"
+      "sha256": "a7483d5347c28dc71fc105b5c0eab946e321ff3db276cb06573868aef0cab384"
     },
     {
       "category": "03_보스",
@@ -336,7 +336,7 @@
       "catalogPath": "03_보스/거대일러_팝아웃/fenrir.png",
       "assetPath": "boss/fenrir.png",
       "desc": "태고의 포식수 펜리르 (대지 거대 보스 · UR)",
-      "sha256": "5411536e6c5f3fcf00ada1d7a1d300555421862cefd8f7f5f6832aad06dd97fd"
+      "sha256": "19fa5f831fc7e501b20f93d89f54f6fa8c92b2f03526ffbc7707bf7b26023db8"
     },
     {
       "category": "03_보스",
@@ -371,7 +371,7 @@
       "catalogPath": "03_보스/거대일러_팝아웃/stag.png",
       "assetPath": "boss/stag.png",
       "desc": "촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR)",
-      "sha256": "5ad1b6588014d0a7cb7b4859fec671ff314af670c2b5614570fc288f95dca12f"
+      "sha256": "a4f324d9334327489fe8648b2c1c5fd2d1c9cb1ed10e3bd2ab88581e1bb15b68"
     },
     {
       "category": "03_보스",
@@ -476,7 +476,7 @@
       "catalogPath": "03_보스/스탠딩_초상화/demon.png",
       "assetPath": "sprites/demon.png",
       "desc": "마왕 루시퍼 (어둠 거대 보스 · UR) (스탠딩/초상화)",
-      "sha256": "c22dbc7fa1ae747fa3bcee9117dc8594da32dc41066a68d55a40469fb8fc8022"
+      "sha256": "45fa1ee7c035068b753aa4998ab176ec4416435547ed15e1f80deed3a0819a53"
     },
     {
       "category": "03_보스",
@@ -490,7 +490,7 @@
       "catalogPath": "03_보스/스탠딩_초상화/fenrir.png",
       "assetPath": "sprites/fenrir.png",
       "desc": "태고의 포식수 펜리르 (대지 거대 보스 · UR) (스탠딩/초상화)",
-      "sha256": "cbe6524184db6b280afd31c571be884137c39fdaf511490c389656861a66a571"
+      "sha256": "87ead75a08914ef05ee94edcd1922cddd91930e7a1506b514083a4846182423a"
     },
     {
       "category": "03_보스",
@@ -525,14 +525,14 @@
       "catalogPath": "03_보스/스탠딩_초상화/stag_face.png",
       "assetPath": "sprites/stag_face.png",
       "desc": "촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR) (스탠딩/초상화)",
-      "sha256": "91c4ccb6cc5009bab7b64788f5eeb87dccbf64a5f60038e64d413bb1d50a966b"
+      "sha256": "5c7944a5e6dc98b72c5c03e2cd930b05b6e3c156aeb55f145d0f9b823f0a2c16"
     },
     {
       "category": "03_보스",
       "catalogPath": "03_보스/스탠딩_초상화/stag.png",
       "assetPath": "sprites/stag.png",
       "desc": "촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR) (스탠딩/초상화)",
-      "sha256": "10606d03648527a53266140bc431eb0e12080f1780f1c5c631b592fad857e581"
+      "sha256": "4324d9598b32fdbd151bc03d8531aef676cb883e3682860bb62058b35db883b3"
     },
     {
       "category": "03_보스",
@@ -553,14 +553,14 @@
       "catalogPath": "03_보스/전투모션/demon_moves.png",
       "assetPath": "units/demon_moves.png",
       "desc": "마왕 루시퍼 (어둠 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "33497041ff7c5471d1718d9c938e8d75b3bb7a15359684fd07db6adb6f14e8a3"
+      "sha256": "9ab473ece12ae3fce17cb67c49c6205a6af1563693f1807b77b033833cdf68a5"
     },
     {
       "category": "03_보스",
       "catalogPath": "03_보스/전투모션/demon.png",
       "assetPath": "units/demon.png",
       "desc": "마왕 루시퍼 (어둠 거대 보스 · UR) (전투 페이즈 시트)",
-      "sha256": "0e3f712725ceb028f4e444836182629f88968d9f3ae17fefb5fadd7e973630a0"
+      "sha256": "520b46c8165c0a5ce679ebcc281e1a79df7c833e1e10edb4d1b3da966388f2ad"
     },
     {
       "category": "03_보스",
@@ -609,14 +609,14 @@
       "catalogPath": "03_보스/전투모션/fenrir_moves.png",
       "assetPath": "units/fenrir_moves.png",
       "desc": "태고의 포식수 펜리르 (대지 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "d4e897a57c68d33a48e1496451d8c837905020c189ad1c3bf64366627c28cee8"
+      "sha256": "ecef7f064a777b7776239139761c1909dd49edc4aa9dc2aaad11f2d6e987d132"
     },
     {
       "category": "03_보스",
       "catalogPath": "03_보스/전투모션/fenrir.png",
       "assetPath": "units/fenrir.png",
       "desc": "태고의 포식수 펜리르 (대지 거대 보스 · UR) (전투 페이즈 시트)",
-      "sha256": "2940e7ae4372d4594a0918179cfd6452e0622473331c9f9c60f6b04f95016214"
+      "sha256": "2342b992928dee9ea2b9f8c2da9f227156ec3fe28b96b5d8631adb300088d9a0"
     },
     {
       "category": "03_보스",
@@ -651,56 +651,56 @@
       "catalogPath": "03_보스/전투모션/skadi_moves.png",
       "assetPath": "units/skadi_moves.png",
       "desc": "빙해의 여제 스카디 (냉기 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "e83e048ebbdb020a55b1b8aead137633a3ab9f505ccb792b1a1ba8e8e9fbbbbf"
+      "sha256": "848294e29215d2df924acc2d7e6f1fadbda678e315119464204ac3ade8392c35"
     },
     {
       "category": "03_보스",
       "catalogPath": "03_보스/전투모션/skadi.png",
       "assetPath": "units/skadi.png",
       "desc": "빙해의 여제 스카디 (냉기 거대 보스 · UR) (전투 페이즈 시트)",
-      "sha256": "11997af9b6e83594f28cf45ed164c60987bac67d24f258576a4c11bbd58fbaa8"
+      "sha256": "7a8a52f0df589610344b1aea3dcec2d55cb565018af27b976f5fa9cdbe68cf73"
     },
     {
       "category": "03_보스",
       "catalogPath": "03_보스/전투모션/sol_moves.png",
       "assetPath": "units/sol_moves.png",
       "desc": "태양성검 대단장 솔 (성광 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "a3e66f09e72fab0cf444984d014008acc6795b8bab14100d47a92c5182383d14"
+      "sha256": "c4fd7a07a72a3434dcf224f45f090e2a7b3b6cdb29f409c377121b03c1789fe2"
     },
     {
       "category": "03_보스",
       "catalogPath": "03_보스/전투모션/sol.png",
       "assetPath": "units/sol.png",
       "desc": "태양성검 대단장 솔 (성광 거대 보스 · UR) (전투 페이즈 시트)",
-      "sha256": "af9555086d98e3d8ba50492bb853253e1eba1290476385c198c5d138584dce4a"
+      "sha256": "c20303637ee5b1bda3c8835fa61c7f821356d1099eedb1cc02f3b66f6d07c4cc"
     },
     {
       "category": "03_보스",
       "catalogPath": "03_보스/전투모션/stag_moves.png",
       "assetPath": "units/stag_moves.png",
       "desc": "촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR) (32프레임 거대 모션)",
-      "sha256": "066bf1986b4157ccc12291220bfd2ea1b89ffc59dae25d9f4046da7aa458c72f"
+      "sha256": "7ac32f7831761c68384bdaacaf5863a0c1a03adfd1367af660a18e760ea7e3b0"
     },
     {
       "category": "03_보스",
       "catalogPath": "03_보스/전투모션/stag.png",
       "assetPath": "units/stag.png",
       "desc": "촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR) (전투 페이즈 시트)",
-      "sha256": "66fdfa711beaf5a8a789344876751ac7a5cbf3808e79a1090987a853b4e5d2ed"
+      "sha256": "9a8d2fb742fd42eceaf7617e159bb5a4813bf50c8d61d9d9117c1f8ab92efa58"
     },
     {
       "category": "03_보스",
       "catalogPath": "03_보스/전투모션/surt_moves.png",
       "assetPath": "units/surt_moves.png",
       "desc": "잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "bbdc98d9d079497b94395ac811738a9d342cd156fc85de531f404d7d2591f0bf"
+      "sha256": "b14716096c21f2f9cf1ea52ce65a0a87da193a84d6043afd8ad0efd2cc6b4acf"
     },
     {
       "category": "03_보스",
       "catalogPath": "03_보스/전투모션/surt.png",
       "assetPath": "units/surt.png",
       "desc": "잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) (전투 페이즈 시트)",
-      "sha256": "03e8ef272ba59e0a58c95a634858533003af7a97480089ed3f57221e09bfc239"
+      "sha256": "6206c9ea3c5e605966a8e2829fb7b24bedb0897e33a3ed9c04b0ae2775b65530"
     },
     {
       "category": "03_보스",
@@ -714,7 +714,7 @@
       "catalogPath": "03_보스/전투모션/treant_3_moves.png",
       "assetPath": "units/treant_3_moves.png",
       "desc": "고대 세계수 (대지 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "020b1a8d3c3ce61131f6b246e7c5d5a8df9d0f5e6fab6757cc25cc582917492c"
+      "sha256": "982e7684997d5269cb7642ffd5af43b06579f1a0ffc76370c7f4403aba948c47"
     },
     {
       "category": "03_보스",
@@ -728,7 +728,7 @@
       "catalogPath": "03_보스/전투모션/treant_moves.png",
       "assetPath": "units/treant_moves.png",
       "desc": "고대 세계수 (대지 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "e989ce63c23b5c5fbbb242529463ea0c75057af7b08bae14393180becc3ebf7d"
+      "sha256": "fad17ddb72a85057dbc6fdc321c66916b5e52d063ba4e31ee3f11cd6914cdce4"
     },
     {
       "category": "03_보스",
@@ -739,87 +739,87 @@
     },
     {
       "category": "03_보스",
-      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_atk_lv.png",
+      "catalogPath": "03_보스/촛불사슴왕_1페이즈_전투클립/stag_atk_lv.png",
       "assetPath": "battle/stag_atk_lv.png",
-      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_atk_lv)",
-      "sha256": "ede77c39db3cb6b0a7f6f70669fba6e96e3d7d1d8674d7aefe6cab1d239627c1"
+      "desc": "촛불 사슴왕 1페이즈 전투 클립 (stag_atk_lv · 촛불 번호 레이어)",
+      "sha256": "a2c0b482e705433a49ce839038584595512281da5bc51cda280c69fce39d0a82"
     },
     {
       "category": "03_보스",
-      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_atk.png",
+      "catalogPath": "03_보스/촛불사슴왕_1페이즈_전투클립/stag_atk.png",
       "assetPath": "battle/stag_atk.png",
-      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_atk)",
-      "sha256": "723495e5f259bc8f3ecc93aadcd8c9867ba78fcbe61e90782bdfb8b6ef059e06"
+      "desc": "촛불 사슴왕 1페이즈 전투 클립 (stag_atk)",
+      "sha256": "988141f42f18cae81c4cd77ade366520cd30a10ad88fb0e2cbc873e8dffbe512"
     },
     {
       "category": "03_보스",
-      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_fall_lv.png",
+      "catalogPath": "03_보스/촛불사슴왕_1페이즈_전투클립/stag_fall_lv.png",
       "assetPath": "battle/stag_fall_lv.png",
-      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_fall_lv)",
-      "sha256": "521006ae5d20be6ae720fea29a0325c92f1ad5542093a89e5838e87a1aa20ed3"
+      "desc": "촛불 사슴왕 1페이즈 전투 클립 (stag_fall_lv · 촛불 번호 레이어)",
+      "sha256": "ac3dc03a3edc476d016e7ed9fee33e497be97736d2c351d97e980b02f6f7db50"
     },
     {
       "category": "03_보스",
-      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_fall.png",
+      "catalogPath": "03_보스/촛불사슴왕_1페이즈_전투클립/stag_fall.png",
       "assetPath": "battle/stag_fall.png",
-      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_fall)",
-      "sha256": "99779011b32ee5eecebf3ae4bcc18cd536e2fd5f444fd70c8da22d56c68dd068"
+      "desc": "촛불 사슴왕 1페이즈 전투 클립 (stag_fall)",
+      "sha256": "c99b7773d9d9de2b17c117cc606fdbe35c1a3f367f0d0ccd11983f5f844ffd9d"
     },
     {
       "category": "03_보스",
-      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_hurt_lv.png",
+      "catalogPath": "03_보스/촛불사슴왕_1페이즈_전투클립/stag_hurt_lv.png",
       "assetPath": "battle/stag_hurt_lv.png",
-      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_hurt_lv)",
-      "sha256": "adc98efb0260c90567ce3cf0ad616776d85882cdee7f48906a08a36f4133fbe8"
+      "desc": "촛불 사슴왕 1페이즈 전투 클립 (stag_hurt_lv · 촛불 번호 레이어)",
+      "sha256": "b050a9704561e1be6e33545e982470b17f7df86cec6d5710d44a828f303d00cd"
     },
     {
       "category": "03_보스",
-      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_hurt.png",
+      "catalogPath": "03_보스/촛불사슴왕_1페이즈_전투클립/stag_hurt.png",
       "assetPath": "battle/stag_hurt.png",
-      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_hurt)",
-      "sha256": "0b4ba8053a1fec31d998f0f55243eb9730964e0a105219834f570bd0e1e5634e"
+      "desc": "촛불 사슴왕 1페이즈 전투 클립 (stag_hurt)",
+      "sha256": "d6ed1a7ed64d1af129cf8cd9d45c96669b190f07a3deae0eec8107dfaf65c104"
     },
     {
       "category": "03_보스",
-      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_idle_lv.png",
+      "catalogPath": "03_보스/촛불사슴왕_1페이즈_전투클립/stag_idle_lv.png",
       "assetPath": "battle/stag_idle_lv.png",
-      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_idle_lv)",
-      "sha256": "16aa2374cc679e53b9ce1c8a0e16574a62098d3b91f46b5cd95b2a696d715719"
+      "desc": "촛불 사슴왕 1페이즈 전투 클립 (stag_idle_lv · 촛불 번호 레이어)",
+      "sha256": "73558c3f8010a4623885fc3efcaf0bf6d604d93f53efe8e069d528fc2aa4db3d"
     },
     {
       "category": "03_보스",
-      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_idle.png",
+      "catalogPath": "03_보스/촛불사슴왕_1페이즈_전투클립/stag_idle.png",
       "assetPath": "battle/stag_idle.png",
-      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_idle)",
-      "sha256": "203b86370af0cca007c21cf41ad9f6da77fa6d4063db93b34d958339fe9ce067"
+      "desc": "촛불 사슴왕 1페이즈 전투 클립 (stag_idle)",
+      "sha256": "d037e199b3c853690cfcb75524358238700ff2024f2b158a454041d15272d27c"
     },
     {
       "category": "03_보스",
-      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_rage_lv.png",
+      "catalogPath": "03_보스/촛불사슴왕_1페이즈_전투클립/stag_rage_lv.png",
       "assetPath": "battle/stag_rage_lv.png",
-      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_rage_lv)",
-      "sha256": "e7c918eec469407d7102badc1dc7e784908db8d3c8a4a226f075a02aa2cb6027"
+      "desc": "촛불 사슴왕 1페이즈 전투 클립 (stag_rage_lv · 촛불 번호 레이어)",
+      "sha256": "00ab7acb758e294c80986de3ced3ad047bb79780468a0334ca32b9b2ff5596ee"
     },
     {
       "category": "03_보스",
-      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_rage.png",
+      "catalogPath": "03_보스/촛불사슴왕_1페이즈_전투클립/stag_rage.png",
       "assetPath": "battle/stag_rage.png",
-      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_rage)",
-      "sha256": "c68578d331329d1348e2e8c8781526fce45d6e3503605e984b73253037d7a846"
+      "desc": "촛불 사슴왕 1페이즈 전투 클립 (stag_rage)",
+      "sha256": "742561fe92da5ece56fd3c1372ff57e3962bfd94e772abb49531f1a7809095ab"
     },
     {
       "category": "03_보스",
       "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_true_moves_lv.png",
       "assetPath": "battle/stag_true_moves_lv.png",
       "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_true_moves_lv)",
-      "sha256": "7fa3374961c12061debeff0042600aee7efa9f9dc0c8120c3005b08b394a573e"
+      "sha256": "43037faaa5737e61252c00328155d2ad67df1b2bea94b004c77eb99e81fe8e0f"
     },
     {
       "category": "03_보스",
       "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_true_moves.png",
       "assetPath": "battle/stag_true_moves.png",
       "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_true_moves)",
-      "sha256": "8b8205926e41dd3016d0f45542044484e128b9364005eda03315b6aa35903aad"
+      "sha256": "77fe83ba3d4e71b4787af411e2cb0415f1d60ec5625a0fe946c4c69613afee80"
     },
     {
       "category": "04_화염",
@@ -2513,56 +2513,49 @@
       "catalogPath": "10_장비/날개_왕관_아틀라스/chloe.png",
       "assetPath": "gear/chloe.png",
       "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) — 6속성 등 장식(날개) & 머리 장식(왕관) 아틀라스",
-      "sha256": "f9161efa897a4cb09484a3f1cbefbadb9296098b4742293969af9c983b2bc378"
+      "sha256": "dbdf54ee617b5a1c80efe5fb0c90a1f359b018d0f2199d738dc3881e1c6a07f0"
     },
     {
       "category": "10_장비",
       "catalogPath": "10_장비/날개_왕관_아틀라스/erin.png",
       "assetPath": "gear/erin.png",
       "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) — 6속성 등 장식(날개) & 머리 장식(왕관) 아틀라스",
-      "sha256": "6e856ba38d1ae7ce773f6b8eded7151596840cbd241e26ba6e35ce0b65320225"
+      "sha256": "712a3b3071c276c31c95d90b5a7857de5d3815604c532c5c7249828d3c0650ec"
     },
     {
       "category": "10_장비",
       "catalogPath": "10_장비/날개_왕관_아틀라스/kain.png",
       "assetPath": "gear/kain.png",
       "desc": "적염의 검사 카인 (화염 주인공) — 6속성 등 장식(날개) & 머리 장식(왕관) 아틀라스",
-      "sha256": "31c6db8d25a08d251e8fb5c035b21c80405ab83c90cbdf6367e2f9a31a50e144"
+      "sha256": "a605339c36493c1dc049e44286fb5a9442846450357607f86d5953eb551f1d68"
     },
     {
       "category": "10_장비",
       "catalogPath": "10_장비/날개_왕관_아틀라스/nox.png",
       "assetPath": "gear/nox.png",
       "desc": "심연의 소환사 녹스 (어둠 주인공) — 6속성 등 장식(날개) & 머리 장식(왕관) 아틀라스",
-      "sha256": "d38a2bd93281d2d2f380d3b32329a8f0188ce1619b5b5f0c4bbbfc01f31abf9d"
+      "sha256": "7ff70bf23df6022ac0298eb0363fbe21539a8b045556d94fa74f93be0ab9ff02"
     },
     {
       "category": "10_장비",
       "catalogPath": "10_장비/날개_왕관_아틀라스/roan.png",
       "assetPath": "gear/roan.png",
       "desc": "잿빛 전술가 로안 (무속성 주인공) — 6속성 등 장식(날개) & 머리 장식(왕관) 아틀라스",
-      "sha256": "3c14ee4bcfa65a8d46c4f12ae12411bbad676596edd2bb21d2bb3c4c4bcfa645"
+      "sha256": "b9bb68929a76e1a1e09b7828b6aa22c7bf0b094214ed08a7b436c37275e0bb57"
     },
     {
       "category": "10_장비",
       "catalogPath": "10_장비/날개_왕관_아틀라스/sera.png",
       "assetPath": "gear/sera.png",
       "desc": "성광의 사제 세라 (성광 주인공) — 6속성 등 장식(날개) & 머리 장식(왕관) 아틀라스",
-      "sha256": "56fbc7e2c6dd98c95d698436db0f928c3ba7264088255c01e6e5081bca334859"
+      "sha256": "b1fe8d73585456e3252d40f6f3c28a9df8b142316a1db6277594abb7bdefebfa"
     },
     {
       "category": "10_장비",
       "catalogPath": "10_장비/바닥_소환진/floor.png",
       "assetPath": "gear/floor.png",
       "desc": "6속성 흑요석 룬 바닥 소환진 아틀라스",
-      "sha256": "fc51129c22d26e33e7a86bf07f7f52fa9989e8f3b5be3b9e2011830ae96763ef"
-    },
-    {
-      "category": "10_장비",
-      "catalogPath": "10_장비/장비_UI/gear.png",
-      "assetPath": "ui/gear.png",
-      "desc": "꾸미기/장비 슬롯 UI 아이콘",
-      "sha256": "de1e8a81835ade8ec6368544e3cb8e2e94d3d909032ef6a1abe039109a91e97a"
+      "sha256": "bf6d58e768b43b9de276ca30246af3f2af4d40129134cf8ba716c06ac2d0f8a5"
     },
     {
       "category": "11_스킬_전투이펙트",
@@ -2703,6 +2696,13 @@
       "assetPath": "ui/daily_candle.png",
       "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (daily_candle)",
       "sha256": "25729329c42b3bf1c905d84b2c3bc1cbedbeb9aa6082e33f6eca1d0fb6365534"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/소울젬_메뉴아이콘/gear.png",
+      "assetPath": "ui/gear.png",
+      "desc": "설정 톱니바퀴 메뉴 아이콘",
+      "sha256": "de1e8a81835ade8ec6368544e3cb8e2e94d3d909032ef6a1abe039109a91e97a"
     },
     {
       "category": "12_아이콘",
@@ -3157,63 +3157,63 @@
       "catalogPath": "13_지도/세계지도_지역/world.png",
       "assetPath": "map/world.png",
       "desc": "월드맵/지역 일러스트 (world)",
-      "sha256": "9ed626923d38259b92489617e195a7d2809cc2863da64bf6bb60f1d85cf16631"
+      "sha256": "ee50b779686d7cf4d54cfea584f90339b2df2bf481b5d1984946245abbad25eb"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/시련의탑/tower.png",
       "assetPath": "ui/tower.png",
       "desc": "시련의 탑(성좌의 탑) 일러스트",
-      "sha256": "902c34b228d2451bbcddd09bd2b1ae194cc21884aefdf54633f7641c4c67ab27"
+      "sha256": "0e07357203fac0c86eeb66af58036cffdf5eae9968eb83b22febe36f446bccf1"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/지역_봉인석/stone_border.png",
       "assetPath": "map/stone_border.png",
       "desc": "지역 봉인 비석 (stone_border)",
-      "sha256": "e3fcda00b63fba855282d529d9e6b65715fe8abbbb590efb5bf0f02869e8c1a7"
+      "sha256": "9ac1441b06a1ed43ec525dff43c6727d1d816a5d6b56f84afa38508632107f42"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/지역_봉인석/stone_dark.png",
       "assetPath": "map/stone_dark.png",
       "desc": "지역 봉인 비석 (stone_dark)",
-      "sha256": "043b8d77b8fb4dca0dd106dd92caba6945e812f299f94dc928e708c82471580c"
+      "sha256": "dd9fb3a37ec390de2c184f5bb2600dd7505aacdf5dab2378ebd382f171ca9661"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/지역_봉인석/stone_fire.png",
       "assetPath": "map/stone_fire.png",
       "desc": "지역 봉인 비석 (stone_fire)",
-      "sha256": "2249e662540256c80df4af9dd1c2fa84840d24392b00850afec2fad8b5b124be"
+      "sha256": "0e4bd991c9f72603f93c8e18ef4641ec1d5492493848c7481405cddfdb649158"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/지역_봉인석/stone_forest.png",
       "assetPath": "map/stone_forest.png",
       "desc": "지역 봉인 비석 (stone_forest)",
-      "sha256": "dd51bdff085fcd8e571a08eb512c5b59d2336744a37c1c44dccd429c80cada0b"
+      "sha256": "a593ea3aeedeb57f74788c3c4b28827f75a42de48d6673d42969559b9d45070b"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/지역_봉인석/stone_light.png",
       "assetPath": "map/stone_light.png",
       "desc": "지역 봉인 비석 (stone_light)",
-      "sha256": "d788de8790e474ac2e566f2d752a983c0336aaa5259525ce6a092778d691f655"
+      "sha256": "de715b80d273561e13b46b5de000f7b90ac293281cff9473369cbf870c32687b"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/지역_봉인석/stone_star.png",
       "assetPath": "map/stone_star.png",
       "desc": "지역 봉인 비석 (stone_star)",
-      "sha256": "1f60e7e29c85bcd9bebbfe7c0a94d2791f4c0d01511becd4c0e616132df29dfa"
+      "sha256": "3466881bf88409c35bc93ad33ed3726130818c1ae9057796c9c39d1e03653892"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/지역_봉인석/stone_water.png",
       "assetPath": "map/stone_water.png",
       "desc": "지역 봉인 비석 (stone_water)",
-      "sha256": "7f4e8caffca90cc8bb58ba97a746b8c73038abd66ba6aaffcd23e49f7ce6f44b"
+      "sha256": "01071c4219d9239cbd7e429c2dff1ba094d98a54a74f066d5fc8f977034dd0ae"
     },
     {
       "category": "14_카드_카드일러스트",
@@ -3290,7 +3290,7 @@
       "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_wyrm.png",
       "assetPath": "cards/w_wyrm.png",
       "desc": "[냉기 생물 카드 배경] 해류 비룡 (w_wyrm)",
-      "sha256": "e2ba1e5fe9b2cacbff509c4fa2701cf4dc349ffb81bc98fcfe35561fccbaabaf"
+      "sha256": "5597e7f639a727034320f4cc4235d7286511197ac5a8355d420c134bd59fe0a9"
     },
     {
       "category": "14_카드_카드일러스트",
@@ -3402,7 +3402,7 @@
       "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/무속성/n_raider.png",
       "assetPath": "cards/n_raider.png",
       "desc": "[무속성 생물 카드 배경] 흑랑 유격기병 (n_raider)",
-      "sha256": "da9b9459856362ee8d63cd6c368ec7a5db2ff373a57451c186f815b39ec3d773"
+      "sha256": "7ea2ed322d3d85498ab47ca891dde22bd95fcd7190ca722a78a2c3d4dae9a41c"
     },
     {
       "category": "14_카드_카드일러스트",
@@ -3430,7 +3430,7 @@
       "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/d_stag.png",
       "assetPath": "cards/d_stag.png",
       "desc": "[보스 UR 카드 배경] 촛불 사슴왕 (d_stag)",
-      "sha256": "5f7691a33db7697338b03be5ec6518799b4f5978b451b5e7b0fbcd13f47dee73"
+      "sha256": "e2f7111d66d04e4aad10970092c7c3b44e439727314daf5c8c26553a6dae6030"
     },
     {
       "category": "14_카드_카드일러스트",
@@ -3507,7 +3507,7 @@
       "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_cherub.png",
       "assetPath": "cards/l_cherub.png",
       "desc": "[성광 생물 카드 배경] 성광의 집행동자 (l_cherub)",
-      "sha256": "c56e04fbdd8f5c6a58480e6c2e18ab9399ea9d912678cecc30d5d73925ea835a"
+      "sha256": "dc714467efd7d69d464ceed2106a336ce75c0814f2c63228fd00b0d75fc05f4a"
     },
     {
       "category": "14_카드_카드일러스트",
@@ -3528,7 +3528,7 @@
       "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_guard.png",
       "assetPath": "cards/l_guard.png",
       "desc": "[성광 생물 카드 배경] 성좌궁 근위창병 (l_guard)",
-      "sha256": "d3b54a26aeeec3250e28001cdc0d1880586ed1db85bd0f594b572a67c2bceea2"
+      "sha256": "e05fd8cc63d1f2694f5c98bfb88725960173795cb0ab0337f1639bee5380dc47"
     },
     {
       "category": "14_카드_카드일러스트",
@@ -3675,7 +3675,7 @@
       "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_cinder.png",
       "assetPath": "cards/f_cinder.png",
       "desc": "[화염 생물 카드 배경] 잿불 정령 (f_cinder)",
-      "sha256": "59472fa16d05f21e492c6e6c819712f0cb69c4f0666af4061b1f97f10da00376"
+      "sha256": "192d80e50e1b2e82dafc1bdd0f575ef6fef9fc2977ec58a3e456d85840a1acac"
     },
     {
       "category": "14_카드_카드일러스트",
@@ -3696,7 +3696,7 @@
       "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_mage.png",
       "assetPath": "cards/f_mage.png",
       "desc": "[화염 생물 카드 배경] 화염 술사 (f_mage)",
-      "sha256": "898c7d70be5e694084ab6f7a62b82b9614efddc04dd0414b5077c22e3b5f953e"
+      "sha256": "52dd41d923ecbe07edd3a47454460745532d66b80770f73b05dbee2cea7589d8"
     },
     {
       "category": "14_카드_카드일러스트",
@@ -3710,7 +3710,7 @@
       "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_vanguard.png",
       "assetPath": "cards/f_vanguard.png",
       "desc": "[화염 생물 카드 배경] 적염 창기병 (f_vanguard)",
-      "sha256": "53d3d6cf09cafb152e7f87fd9212cb0042cf650f26540edc78ac80a7448a3ae5"
+      "sha256": "c778cee89c88f3e4b35adcd5915bea52387f7cef252300855dfe68fefccd8a77"
     },
     {
       "category": "14_카드_카드일러스트",
@@ -3731,7 +3731,7 @@
       "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_wyvern.png",
       "assetPath": "cards/f_wyvern.png",
       "desc": "[화염 생물 카드 배경] 적염 와이번 (f_wyvern)",
-      "sha256": "4e025b4bd96ccef53d88898d79a41bac4758f87440b70310551b8f8a44dc20af"
+      "sha256": "724e6698ff08502b4d34d619d79bbd22ec93a991e069cd4473d0b0688cfb6afa"
     },
     {
       "category": "14_카드_카드일러스트",
@@ -3801,7 +3801,7 @@
       "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/unknown.png",
       "assetPath": "ui/unknown.png",
       "desc": "미발견 도감 카드 일러스트",
-      "sha256": "da6387d23daf1e4930bbd40959c338c79d4864435f772fa8bb9d8a714f59ac9f"
+      "sha256": "f0094678967cdecd58ead6453d8b4054c2457f2231918983371db8552c1f234c"
     },
     {
       "category": "15_etc",
@@ -3934,14 +3934,14 @@
       "catalogPath": "15_etc/전장_및_로비시설_배경/dark_tall.png",
       "assetPath": "scenes/dark_tall.png",
       "desc": "전장 및 로비 시설 배경 씬 (dark_tall)",
-      "sha256": "65e05456087806d958d79cfb431f962c8ab8658048d53c0ce2f6f8761d6f09f2"
+      "sha256": "c5c0c99a65f877499381f3e4b60c30fcdee63bfa24ce0b1f155afeac136026b8"
     },
     {
       "category": "15_etc",
       "catalogPath": "15_etc/전장_및_로비시설_배경/dark_wide.png",
       "assetPath": "scenes/dark_wide.png",
       "desc": "전장 및 로비 시설 배경 씬 (dark_wide)",
-      "sha256": "0914025991aadf98d7ad22c650a6f58ca5b7a8944829c947c45c7958a8176ec6"
+      "sha256": "316694300497f054ee250ca925f9f33852fab53b6ca7fa0ee1cd0e9c3b3b9346"
     },
     {
       "category": "15_etc",
@@ -3962,28 +3962,28 @@
       "catalogPath": "15_etc/전장_및_로비시설_배경/fire_tall.png",
       "assetPath": "scenes/fire_tall.png",
       "desc": "전장 및 로비 시설 배경 씬 (fire_tall)",
-      "sha256": "bef8f83fcd9a0792378181a7207417120e3c6cd6c34424157148fe14ea6544b1"
+      "sha256": "a7c466ab6b8e2226955d0a60c5f058f074b36f2cc56feba07bcd2a3e744f645e"
     },
     {
       "category": "15_etc",
       "catalogPath": "15_etc/전장_및_로비시설_배경/fire_wide.png",
       "assetPath": "scenes/fire_wide.png",
       "desc": "전장 및 로비 시설 배경 씬 (fire_wide)",
-      "sha256": "6428d4a043cd43139c1d760d8daf9e499dff928d0ec85d79285d0cc885764e3c"
+      "sha256": "a50986a15944a6079ce45deb8f2d4478aa2560a9dce2d41ba7f44acc73b68299"
     },
     {
       "category": "15_etc",
       "catalogPath": "15_etc/전장_및_로비시설_배경/forest_tall.png",
       "assetPath": "scenes/forest_tall.png",
       "desc": "전장 및 로비 시설 배경 씬 (forest_tall)",
-      "sha256": "50f9a0a5f4ffd55f64ff78545a79a42e9e9a3714c50b497bb84932c1907e922b"
+      "sha256": "9c379670dbe8dbd6bfb242ee105227351c50cbaa77a956f7c021a5f4569768e3"
     },
     {
       "category": "15_etc",
       "catalogPath": "15_etc/전장_및_로비시설_배경/forest_wide.png",
       "assetPath": "scenes/forest_wide.png",
       "desc": "전장 및 로비 시설 배경 씬 (forest_wide)",
-      "sha256": "60877d24a6c289a23418e2c1b18c5afb323d09ab720d8fbf83fda9dbf57f78b5"
+      "sha256": "192c1be8c04b084211e12c07f0865c7831aa4b44bce1d9aacbfeef35940e6185"
     },
     {
       "category": "15_etc",
@@ -4004,14 +4004,14 @@
       "catalogPath": "15_etc/전장_및_로비시설_배경/light_tall.png",
       "assetPath": "scenes/light_tall.png",
       "desc": "전장 및 로비 시설 배경 씬 (light_tall)",
-      "sha256": "5869e2e6b5dc96d23c8f29f44066706574a4767751e6bbfe5b7729ff739d687b"
+      "sha256": "71a3171fdc1645fead3526fcb8e544a347b4a94b80834ec2cfc7a9bab2ec7e11"
     },
     {
       "category": "15_etc",
       "catalogPath": "15_etc/전장_및_로비시설_배경/light_wide.png",
       "assetPath": "scenes/light_wide.png",
       "desc": "전장 및 로비 시설 배경 씬 (light_wide)",
-      "sha256": "8131b18bc318fc3f14753d51b1fbc622ab3f65fa13d22a057274ca0e5a23a158"
+      "sha256": "ab3919e94cebcccc7e0d71db34fe53064a6e0e1c5da995c9028876615967f49f"
     },
     {
       "category": "15_etc",
@@ -4025,7 +4025,7 @@
       "catalogPath": "15_etc/전장_및_로비시설_배경/neutral_wide.png",
       "assetPath": "scenes/neutral_wide.png",
       "desc": "전장 및 로비 시설 배경 씬 (neutral_wide)",
-      "sha256": "fbc5716bdc925136660271617f768b29809744e2f36459c9b0126b5f6d319b1b"
+      "sha256": "80a205ae65bff5643b8366d845614a106411130745ce9410360660ecce6dbdf5"
     },
     {
       "category": "15_etc",
@@ -4067,7 +4067,7 @@
       "catalogPath": "15_etc/전장_및_로비시설_배경/water_wide.png",
       "assetPath": "scenes/water_wide.png",
       "desc": "전장 및 로비 시설 배경 씬 (water_wide)",
-      "sha256": "1bc06bb3013c3cf25afc783777cb757263c6fa038b7740a4ed9666450b0f3eca"
+      "sha256": "99c101d5a325f08029d349bf96a4fa92c0d5953a774d0b3ad4b0dcbfc812572e"
     },
     {
       "category": "15_etc",

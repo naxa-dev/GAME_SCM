@@ -1,5 +1,4 @@
 import { addHeroLevelBonus, heroLevel } from './heroLevel';
-import type { Grade } from './grades';
 import type { ElementType, EquipSlot, MasterDef, MasterEquipBonus, Rarity, SaveData } from '../types';
 
 export interface EquipItemDef {
@@ -95,7 +94,7 @@ export const EQUIP_SET_RESONANCES: Record<ElementType | 'rainbow', EquipSetReson
 /**
  * 18 Horizontal Tactical Gear Pieces:
  * All 5 elemental sets share equal base stat budget (+2 체력 / +3 체력 / +1 공격력),
- * keeping full 2/3-Set Elemental & Rainbow Resonances with tiered 150 / 300 / 600G dress-up pricing by slot.
+ * keeping full 2/3-Set Elemental & Rainbow Resonances. Each piece is bought at 기본 for 150G, then raised to 고급 (300G) and 전설 (600G): the tier only changes how it looks.
  */
 export const EQUIP_ITEMS: EquipItemDef[] = [
   // ===================== HEAD (모자 6종 · 전부 체력 +2 · 해금 150G) =====================
@@ -191,7 +190,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '홍련의 용 날개',
     el: 'fire',
     rarity: 'SR',
-    unlockGold: 300,
+    unlockGold: 150,
     desc: '체력 +3 · 주인공을 근접 공격한 적에게 화염 2 피해를 되돌려줘요',
     auraColor: '#ff6638',
     bonusHp: 3,
@@ -203,7 +202,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '만년설 얼음 날개',
     el: 'water',
     rarity: 'SR',
-    unlockGold: 300,
+    unlockGold: 150,
     desc: '체력 +3 · 매 차례 주인공이 처음 받는 피해가 1 줄어요 (마법 포함)',
     auraColor: '#4eb8ff',
     bonusHp: 3,
@@ -216,7 +215,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '고대수 잎사귀 날개',
     el: 'forest',
     rarity: 'SR',
-    unlockGold: 300,
+    unlockGold: 150,
     desc: '체력 +3 · 체력이 깎인 내 차례 시작 시 체력 1을 회복해요 (네 번까지)',
     auraColor: '#6ad452',
     bonusHp: 3,
@@ -228,7 +227,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '천상의 빛 날개',
     el: 'light',
     rarity: 'SR',
-    unlockGold: 300,
+    unlockGold: 150,
     desc: '체력 +3 · 처음 부르는 내 생물이 보호막을 받아요',
     auraColor: '#ffd968',
     bonusHp: 3,
@@ -240,7 +239,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '칠흑 군주의 박쥐 날개',
     el: 'dark',
     rarity: 'SR',
-    unlockGold: 300,
+    unlockGold: 150,
     desc: '체력 +3 · 결계 +2를 얻고, 첫 혈계약 체력 지불이 2 줄어요',
     auraColor: '#b366ff',
     bonusHp: 3,
@@ -267,7 +266,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '홍련의 불꽃 문양',
     el: 'fire',
     rarity: 'SR',
-    unlockGold: 600,
+    unlockGold: 150,
     desc: '공격력 +1 · 주인공이 자리를 옮긴 차례 공격력 +1 및 타격 시 화상 1을 줘요',
     auraColor: '#ff6433',
     bonusAtk: 1,
@@ -280,7 +279,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '해일의 서리 문양',
     el: 'water',
     rarity: 'SR',
-    unlockGold: 600,
+    unlockGold: 150,
     desc: '공격력 +1 · 앞줄 주인공이 공격한 적 생물을 얼려요 (2차례마다 한 번)',
     auraColor: '#54c8ff',
     bonusAtk: 1,
@@ -292,7 +291,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '세계수의 독초 문양',
     el: 'forest',
     rarity: 'SR',
-    unlockGold: 600,
+    unlockGold: 150,
     desc: '공격력 +1 · 주인공이 때린 적 생물을 중독시켜요',
     auraColor: '#72e056',
     bonusAtk: 1,
@@ -304,7 +303,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '성광의 별 문양',
     el: 'light',
     rarity: 'SR',
-    unlockGold: 600,
+    unlockGold: 150,
     desc: '공격력 +1 · 주인공이 공격하면 인접한 내 생물 하나의 체력을 1 회복해요',
     auraColor: '#ffe27a',
     bonusAtk: 1,
@@ -316,7 +315,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '영혼 수확의 문양',
     el: 'dark',
     rarity: 'SR',
-    unlockGold: 600,
+    unlockGold: 150,
     desc: '공격력 +1 · 주인공이 공격하면 내 체력을 1 흡혈 회복해요',
     auraColor: '#ca78ff',
     bonusAtk: 1,
@@ -353,29 +352,42 @@ export function getMasterEquippedIds(
   return map[masterId] ?? DEFAULT_MASTER_EQUIP[masterId];
 }
 
-/**
- * Derives the floor summon-circle visual prestige tier (1..5 in floor.png) from Set Resonance + Hero Mastery,
- * repurposing all 5 art tiers without any gold stat-stick upgrade bloat.
- */
+/** Look tiers of a cosmetic piece: 기본 / 고급 / 전설 (iron, silver, gold trim). Pure looks, no stats. */
+export type EquipTier = 1 | 2 | 3;
+export const EQUIP_TIERS: EquipTier[] = [1, 2, 3];
+export const EQUIP_TIER_NAMES: Record<EquipTier, string> = { 1: '기본', 2: '고급', 3: '전설' };
+/** Gold to buy a piece at 기본, then to raise it to 고급 and to 전설. Free starter pieces skip the first step. */
+export const EQUIP_TIER_PRICE: Record<EquipTier, number> = { 1: 150, 2: 300, 3: 600 };
+
+export function equipTierOf(save: SaveData, itemId: string): EquipTier {
+  const t = save.equipTiers?.[itemId];
+  return t === 2 || t === 3 ? t : 1;
+}
+
+/** Gold for the next tier of a piece the player owns, or null at 전설. */
+export function nextEquipTierPrice(save: SaveData, itemId: string): number | null {
+  const t = equipTierOf(save, itemId);
+  return t >= 3 ? null : EQUIP_TIER_PRICE[(t + 1) as EquipTier];
+}
+
+export interface EquipLookTiers {
+  headTier: EquipTier;
+  armorTier: EquipTier;
+  weaponTier: EquipTier;
+}
+
+export function equipLookTiers(save: SaveData, eq: { head: string; armor: string; weapon: string }): EquipLookTiers {
+  return { headTier: equipTierOf(save, eq.head), armorTier: equipTierOf(save, eq.armor), weaponTier: equipTierOf(save, eq.weapon) };
+}
+
+/** The floor summon circle's tier (row of floor.png): the purchase tier of the worn floor emblem. */
 export function equipVisualGradeOf(
   save: SaveData,
   masterId: MasterDef['id'],
   override?: { head: string; armor: string; weapon: string }
-): Grade {
+): EquipTier {
   const eq = override ?? getMasterEquippedIds(save, masterId);
-  const els = [getEquipDef(eq.head).el, getEquipDef(eq.armor).el, getEquipDef(eq.weapon).el];
-  const nonNeutral = els.filter(e => e !== 'neutral');
-  const counts = new Map<ElementType, number>();
-  for (const e of els) counts.set(e, (counts.get(e) ?? 0) + 1);
-  const maxSame = Math.max(...counts.values());
-  const isRainbow = new Set(els).size === 3 && nonNeutral.length >= 2;
-  const lv = heroLevel(save, masterId);
-
-  if (maxSame === 3 && els[0] !== 'neutral' && lv >= 10) return 5;
-  if ((maxSame === 3 && els[0] !== 'neutral') || (isRainbow && lv >= 6)) return 4;
-  if (maxSame >= 2 && [...counts.entries()].some(([e, n]) => e !== 'neutral' && n >= 2)) return 3;
-  if (isRainbow || nonNeutral.length >= 1 || lv >= 4) return 2;
-  return 1;
+  return equipTierOf(save, eq.weapon);
 }
 
 export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id']): MasterEquipBonus {

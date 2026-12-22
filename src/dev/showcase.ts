@@ -172,7 +172,7 @@ interface MotionEntry {
 
 const MOTION_ROSTER: MotionEntry[] = [
   // Protagonists (6)
-  { id: 'kain', name: '적염의 검사 카인', sub: '주인공 · 120×92 32프레임 + 모자/날개 머리 추적', group: 'hero', url: './assets/gear/kain_moves.png', heroId: 'kain' },
+  { id: 'kain', name: '적염의 검사 카인', sub: '주인공 · 160×96 32프레임 + 모자/날개 머리 추적', group: 'hero', url: './assets/gear/kain_moves.png', heroId: 'kain' },
   { id: 'sera', name: '성광의 사제 세라', sub: '주인공 · 160×96 32프레임 + 모자/날개 머리 추적', group: 'hero', badge: '신규 모션 연결', url: './assets/gear/sera_moves.png', heroId: 'sera' },
   { id: 'nox', name: '심연의 소환사 녹스', sub: '주인공 · 160×96 32프레임 + 모자/날개 머리 추적', group: 'hero', badge: '신규 모션 연결', url: './assets/gear/nox_moves.png', heroId: 'nox' },
   { id: 'roan', name: '잿빛 전술가 로안', sub: '주인공 · 160×96 32프레임 + 모자/날개 머리 추적', group: 'hero', badge: '신규 주인공', url: './assets/gear/roan_moves.png', heroId: 'roan' },

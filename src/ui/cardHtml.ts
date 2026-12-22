@@ -189,6 +189,8 @@ export function renderCardFace(c: CardDef, opts?: CardFaceOpts): string {
             : '';
 
   const shortText = c.shortDesc ?? c.desc;
+  // Name width in em (Hangul ~1, spaces ~0.35, Latin/digits ~0.6) so long names shrink instead of being cut
+  const nameEm = [...c.name].reduce((w, ch) => w + (ch === ' ' ? 0.35 : /[\u3131-\ud7a3]/.test(ch) ? 1 : 0.6), 0);
 
   return `
     <div class="tcg el-${c.el} fac-card-${fac} ${gradeClass(c.id)} rar-${c.rarity} type-${c.type} ${isBoss ? 'tcg-boss' : ''} ${opts?.off ? 'off' : ''} ${plateHtml ? 'has-plate' : ''}">
@@ -215,7 +217,7 @@ export function renderCardFace(c: CardDef, opts?: CardFaceOpts): string {
           ${
             opts?.nameless
               ? ''
-              : `<div class="tcg-name">${c.name}</div><div class="tcg-short" style="padding:0 1.5px;font-family:var(--font-ui);font-size:clamp(7px,calc(var(--tw,108px)*0.076),10.5px);font-weight:600;line-height:1.18;letter-spacing:-0.02em;color:rgba(238,241,252,0.92);text-shadow:0 1px 2px rgba(0,0,0,0.96);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;">${shortText}</div>`
+              : `<div class="tcg-name" style="--nl:${nameEm.toFixed(2)}">${c.name}</div><div class="tcg-short" style="padding:0 1.5px;font-family:var(--font-ui);font-size:clamp(7px,calc(var(--tw,108px)*0.076),10.5px);font-weight:600;line-height:1.18;letter-spacing:-0.02em;color:rgba(238,241,252,0.92);text-shadow:0 1px 2px rgba(0,0,0,0.96);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;">${shortText}</div>`
           }
           <div class="tcg-stats">${stats}</div>
         </div>

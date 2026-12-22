@@ -64,15 +64,15 @@
 | `전투모션/treant_3.png` | 고대 세계수 (대지 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/treant_3.png` |
 | `전투모션/treant_moves.png` | 고대 세계수 (대지 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/treant_moves.png` |
 | `전투모션/treant.png` | 고대 세계수 (대지 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/treant.png` |
-| `촛불사슴왕_2페이즈_각성/stag_atk_lv.png` | 촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_atk_lv) | `public/assets/battle/stag_atk_lv.png` |
-| `촛불사슴왕_2페이즈_각성/stag_atk.png` | 촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_atk) | `public/assets/battle/stag_atk.png` |
-| `촛불사슴왕_2페이즈_각성/stag_fall_lv.png` | 촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_fall_lv) | `public/assets/battle/stag_fall_lv.png` |
-| `촛불사슴왕_2페이즈_각성/stag_fall.png` | 촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_fall) | `public/assets/battle/stag_fall.png` |
-| `촛불사슴왕_2페이즈_각성/stag_hurt_lv.png` | 촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_hurt_lv) | `public/assets/battle/stag_hurt_lv.png` |
-| `촛불사슴왕_2페이즈_각성/stag_hurt.png` | 촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_hurt) | `public/assets/battle/stag_hurt.png` |
-| `촛불사슴왕_2페이즈_각성/stag_idle_lv.png` | 촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_idle_lv) | `public/assets/battle/stag_idle_lv.png` |
-| `촛불사슴왕_2페이즈_각성/stag_idle.png` | 촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_idle) | `public/assets/battle/stag_idle.png` |
-| `촛불사슴왕_2페이즈_각성/stag_rage_lv.png` | 촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_rage_lv) | `public/assets/battle/stag_rage_lv.png` |
-| `촛불사슴왕_2페이즈_각성/stag_rage.png` | 촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_rage) | `public/assets/battle/stag_rage.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_atk_lv.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_atk_lv · 촛불 번호 레이어) | `public/assets/battle/stag_atk_lv.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_atk.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_atk) | `public/assets/battle/stag_atk.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_fall_lv.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_fall_lv · 촛불 번호 레이어) | `public/assets/battle/stag_fall_lv.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_fall.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_fall) | `public/assets/battle/stag_fall.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_hurt_lv.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_hurt_lv · 촛불 번호 레이어) | `public/assets/battle/stag_hurt_lv.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_hurt.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_hurt) | `public/assets/battle/stag_hurt.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_idle_lv.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_idle_lv · 촛불 번호 레이어) | `public/assets/battle/stag_idle_lv.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_idle.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_idle) | `public/assets/battle/stag_idle.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_rage_lv.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_rage_lv · 촛불 번호 레이어) | `public/assets/battle/stag_rage_lv.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_rage.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_rage) | `public/assets/battle/stag_rage.png` |
 | `촛불사슴왕_2페이즈_각성/stag_true_moves_lv.png` | 촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_true_moves_lv) | `public/assets/battle/stag_true_moves_lv.png` |
 | `촛불사슴왕_2페이즈_각성/stag_true_moves.png` | 촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_true_moves) | `public/assets/battle/stag_true_moves.png` |

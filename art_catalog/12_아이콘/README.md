@@ -1,11 +1,12 @@
-# 12_아이콘 — 아이콘 (스킬 · 스탯 · 속성 픽셀 아이콘 42종 · 진영 문장 7종 · 소울젬)
+# 12_아이콘 — 아이콘 (스킬 · 스탯 · 속성 픽셀 아이콘 42종 · 진영 문장 7종 · 소울젬 · 설정 톱니바퀴)
 
-총 **57개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
+총 **58개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
 
 | 카탈로그 내 경로 | 설명 (카드/캐릭터명) | 실제 런타임 경로 (`public/assets/`) |
 | :--- | :--- | :--- |
 | `소울젬_메뉴아이콘/bell.png` | 소울젬 및 로비 메뉴 픽셀 아이콘 (bell) | `public/assets/ui/bell.png` |
 | `소울젬_메뉴아이콘/daily_candle.png` | 소울젬 및 로비 메뉴 픽셀 아이콘 (daily_candle) | `public/assets/ui/daily_candle.png` |
+| `소울젬_메뉴아이콘/gear.png` | 설정 톱니바퀴 메뉴 아이콘 | `public/assets/ui/gear.png` |
 | `소울젬_메뉴아이콘/gem_off.png` | 소울젬 및 로비 메뉴 픽셀 아이콘 (gem_off) | `public/assets/ui/gem_off.png` |
 | `소울젬_메뉴아이콘/gem_on.png` | 소울젬 및 로비 메뉴 픽셀 아이콘 (gem_on) | `public/assets/ui/gem_on.png` |
 | `소울젬_메뉴아이콘/menu_boss.png` | 소울젬 및 로비 메뉴 픽셀 아이콘 (menu_boss) | `public/assets/ui/menu_boss.png` |

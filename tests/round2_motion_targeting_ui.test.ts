@@ -529,7 +529,7 @@ describe('Round 2 Motion, Hero Targeting, VFX & Responsive UI', () => {
     // 3. Feathered summon beam bottom base & showcase metadata/full-width
     expect(pixelVfxTs).toContain('baseDepth');
     expect(pixelVfxTs).toContain('ringSteps');
-    expect(showcaseTs).toContain("id: 'kain', name: '적염의 검사 카인', sub: '주인공 · 120×92 32프레임");
+    expect(showcaseTs).toContain("id: 'kain', name: '적염의 검사 카인', sub: '주인공 · 160×96 32프레임");
     expect(showcaseTs).toContain('.dg-motion-layout { width: 100%;');
     expect(showcaseTs).toContain('.dg-unit-grid { width: 100%;');
   });

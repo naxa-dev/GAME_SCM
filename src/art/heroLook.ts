@@ -1,4 +1,4 @@
-import { EQUIP_ITEMS, equipVisualGradeOf, getMasterEquippedIds } from '../data/equipment';
+import { EQUIP_ITEMS, equipLookTiers, getMasterEquippedIds, type EquipTier } from '../data/equipment';
 import type { Grade } from '../data/grades';
 import { HERO_MOVES, MOVE_COLS, MOVE_ROWS } from './moves';
 import type { ElementType, EquipSlot, MasterDef, SaveData } from '../types';
@@ -7,15 +7,18 @@ import type { ElementType, EquipSlot, MasterDef, SaveData } from '../types';
  * Dresses the three heroes. The body never changes; a hat goes on top, a back ornament behind it
  * and an emblem on the floor under it. In save data these are the slots head, armor and weapon.
  *
- * gear/<hero>.png: 96x96 cells, feet on row 86. Row 0 = back ornaments by element, then the body.
- * Row 1 = hats by element. gear/floor.png: 80x28 cells, elements across, grades down.
+ * gear/<hero>.png: 96x96 cells, feet on row 86. Rows come in pairs, one pair per look tier (기본, 고급, 전설):
+ * back ornaments by element (the body sits after them in the first row), then hats by element.
+ * gear/floor.png: 80x28 cells, elements across, tiers down. An old one-tier atlas still works.
  */
 type HeroId = MasterDef['id'];
 export interface HeroLook {
   head: string;
   armor: string;
   weapon: string;
-  grade: Grade;
+  headTier: EquipTier;
+  armorTier: EquipTier;
+  weaponTier: EquipTier;
 }
 
 const C = 96;
@@ -78,7 +81,7 @@ const ready = (id: HeroId) => atlas.has(id) && atlas.has('floor');
 export function setHeroLooks(save: SaveData): void {
   for (const id of HEROES) {
     const eq = getMasterEquippedIds(save, id);
-    looks.set(id, { ...eq, grade: equipVisualGradeOf(save, id, eq) });
+    looks.set(id, { ...eq, ...equipLookTiers(save, eq) });
   }
 }
 
@@ -97,16 +100,25 @@ function newCanvas(w: number, h: number): CanvasRenderingContext2D {
 const cell = (ctx: CanvasRenderingContext2D, id: HeroId, x: number, y: number) =>
   ctx.drawImage(atlas.get(id)!, x * C, y * C, C, C, 0, 0, C, C);
 
+/** Atlas row of the back ornament (part 0) or hat (part 1) at a tier; a one-tier atlas has only rows 0 and 1. */
+const gearRow = (id: HeroId, tier: EquipTier, part: 0 | 1) => ((atlas.get(id)?.height ?? 0) >= C * 6 ? (tier - 1) * 2 : 0) + part;
+
+/** floor.png row for a tier: three rows now, or rows 0 / 2 / 4 of the old five-row sheet. */
+const floorRow = (tier: EquipTier) => ((atlas.get('floor')?.height ?? 0) >= FH * 5 ? (tier - 1) * 2 : tier - 1);
+
+/** Cache key part for everything a look can change. */
+const lookKey = (l: HeroLook) => `${l.head}:${l.armor}:${l.weapon}:${l.headTier}${l.armorTier}${l.weaponTier}`;
+
 function drawFigure(id: HeroId, look: HeroLook, withBack: boolean): CanvasRenderingContext2D {
   const ctx = newCanvas(C, C);
-  if (withBack) cell(ctx, id, col(look.armor), 0);
+  if (withBack) cell(ctx, id, col(look.armor), gearRow(id, look.armorTier, 0));
   cell(ctx, id, COLS.length, 0);
-  cell(ctx, id, col(look.head), 1);
+  cell(ctx, id, col(look.head), gearRow(id, look.headTier, 1));
   return ctx;
 }
 
 function drawFloor(ctx: CanvasRenderingContext2D, look: HeroLook, x: number, feet: number): void {
-  ctx.drawImage(atlas.get('floor')!, col(look.weapon) * FW, (look.grade - 1) * FH, FW, FH, x - FW / 2, feet - 18, FW, FH);
+  ctx.drawImage(atlas.get('floor')!, col(look.weapon) * FW, floorRow(look.weaponTier) * FH, FW, FH, x - FW / 2, feet - 18, FW, FH);
 }
 
 function bounds(ctx: CanvasRenderingContext2D): { x: number; y: number; w: number; h: number } {
@@ -143,7 +155,7 @@ function cached(key: string, make: () => HeroPicture): HeroPicture {
 /** The standing figure. Always the same width, so the body stays put when something changes. */
 export function heroPicture(id: HeroId, look = looks.get(id)): HeroPicture | null {
   if (!look || !ready(id)) return null;
-  return cached(`body:${id}:${look.head}:${look.armor}:${look.weapon}:${look.grade}`, () => {
+  return cached(`body:${id}:${lookKey(look)}`, () => {
     const figure = drawFigure(id, look, true);
     const top = bounds(figure).y;
     const ctx = newCanvas(C, FEET + BELOW);
@@ -156,7 +168,7 @@ export function heroPicture(id: HeroId, look = looks.get(id)): HeroPicture | nul
 /** Body and hat only: portraits and story scenes, centered horizontally on BODY_X so wide lateral staves never push faces off-center. */
 export function heroFace(id: HeroId, look = looks.get(id)): HeroPicture | null {
   if (!look || !ready(id)) return null;
-  return cached(`face:${id}:${look.head}`, () => {
+  return cached(`face:${id}:${look.head}:${look.headTier}`, () => {
     const ctx = drawFigure(id, look, false);
     const b = bounds(ctx);
     const halfW = Math.max(12, Math.min(BODY_X, C - BODY_X, Math.max(BODY_X - b.x, b.x + b.w - BODY_X)));
@@ -167,7 +179,7 @@ export function heroFace(id: HeroId, look = looks.get(id)): HeroPicture | null {
 /** Battle sheet: stand, wind up, strike. 120x92 each with the feet at (60, 84). The emblem stays still. */
 export function heroSheet(id: HeroId, look = looks.get(id)): HeroPicture | null {
   if (!look || !ready(id)) return null;
-  return cached(`sheet:${id}:${look.head}:${look.armor}:${look.weapon}:${look.grade}`, () => {
+  return cached(`sheet:${id}:${lookKey(look)}`, () => {
     const figure = drawFigure(id, look, true).canvas;
     const out = newCanvas(360, 92);
     const pose = (frame: number, shift: number, lean: number, squash: number) => {
@@ -194,7 +206,7 @@ export function heroSheet(id: HeroId, look = looks.get(id)): HeroPicture | null 
 /** Does this hero have a full motion sheet? */
 export const heroMoves = (id: string): boolean => isHero(id) && atlas.has(`${id}_moves`);
 
-/** Whether this hero's motion sheet uses 160x96 wide cells (sera, nox) instead of 120x92 (kain). */
+/** Whether this hero's motion sheet uses 160x96 wide cells (all six heroes now; 120x92 kept as a fallback). */
 export function heroMovesIsWide(id: string): boolean {
   const sheet = isHero(id) ? atlas.get(`${id}_moves`) : undefined;
   return Boolean(sheet && Math.round(sheet.width / MOVE_COLS) === 160);
@@ -332,14 +344,14 @@ export function heroMoveSheet(id: HeroId, look = looks.get(id)): HeroPicture | n
   const dx = wide ? 31 : 13;
   const dy = wide ? 2 : -2;
   const floorFeet = wide ? 86 : 82;
-  return cached(`moves:${id}:${cw}:${look.head}:${look.armor}:${look.weapon}:${look.grade}`, () => {
+  return cached(`moves:${id}:${cw}:${lookKey(look)}`, () => {
     const out = newCanvas(MOVE_COLS * cw, MOVE_ROWS * ch);
     const wingSrc = newCanvas(C, C);
-    cell(wingSrc, id, col(look.armor), 0);
+    cell(wingSrc, id, col(look.armor), gearRow(id, look.armorTier, 0));
     const wingData = wingSrc.getImageData(0, 0, C, C).data;
 
     const hatSrc = newCanvas(C, C);
-    cell(hatSrc, id, col(look.head), 1);
+    cell(hatSrc, id, col(look.head), gearRow(id, look.headTier, 1));
     const hatData = hatSrc.getImageData(0, 0, C, C).data;
 
     const xformCtx = newCanvas(C, C);
@@ -393,12 +405,12 @@ export function heroMoveSheet(id: HeroId, look = looks.get(id)): HeroPicture | n
 }
 
 /** One piece on its own, for the list. */
-export function gearPicture(id: HeroId, equipId: string, slot: EquipSlot, grade: Grade): HeroPicture | null {
+export function gearPicture(id: HeroId, equipId: string, slot: EquipSlot, tier: EquipTier): HeroPicture | null {
   if (!ready(id)) return null;
-  return cached(`gear:${id}:${equipId}:${grade}`, () => {
+  return cached(`gear:${id}:${equipId}:${tier}`, () => {
     const ctx = newCanvas(C, C);
-    if (slot === 'weapon') ctx.drawImage(atlas.get('floor')!, col(equipId) * FW, (grade - 1) * FH, FW, FH, 0, 0, FW, FH);
-    else cell(ctx, id, col(equipId), slot === 'armor' ? 0 : 1);
+    if (slot === 'weapon') ctx.drawImage(atlas.get('floor')!, col(equipId) * FW, floorRow(tier) * FH, FW, FH, 0, 0, FW, FH);
+    else cell(ctx, id, col(equipId), gearRow(id, tier, slot === 'armor' ? 0 : 1));
     const b = bounds(ctx);
     return crop(ctx, b.x, b.y, b.w, b.h);
   });

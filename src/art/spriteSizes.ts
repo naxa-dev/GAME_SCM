@@ -13,7 +13,7 @@ export const SPRITE_HEIGHT: Record<string, number> = {
   paladin_forest: 58, panther_forest: 43, pegasus_light: 60, phoenix: 56, reaper: 58,
   roan: 55, sellsword: 55, sera: 56, seraph: 119, siren: 54,
   skadi: 120, skeleton: 53, skeleton_pawn: 50, slime: 42, sol: 119,
-  sprout: 48, squire_light: 55, stag: 117, surt: 118, token: 44,
+  sprout: 48, squire_light: 55, stag: 131, surt: 118, token: 44,
   treant: 124, twins: 56, valkyrie: 59, vampire: 56, vampire_usurer: 55,
   vine_beast: 45, whelp_fire: 48, wisp: 48, wisp_cherub: 56, wisp_fire: 51,
   wisp_undead: 52, wisp_water: 55, wolf: 46, wolf_forest: 45, wolf_undead: 45,

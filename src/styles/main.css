@@ -825,9 +825,13 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .wm-info .rg-stats { gap: 20px; margin: 4px 0; }
   .wm-info .rg-stats dt { font-size: 13px; }
   .wm-info .rg-stats b, .rg-screen .rg-stats b { font-size: 22px; }
-  .wm-pin { min-width: 74px; min-height: 36px; padding: 2px 6px 4px; gap: 0; }
-  .wm-pin strong { font-size: 13px; }
-  .wm-pin small { gap: 5px; font-size: 12.5px; }
+  /* Short landscape phones: the map is as tall as the screen, so the labels stay small and see-through */
+  .wm-map { height: calc(100vh - 6px); margin-top: -3px; }
+  .wm-pin { min-width: 0; min-height: 0; padding: 2px 6px 3px; gap: 0; border-radius: 8px; background: rgba(8, 10, 20, .6); }
+  .wm-pin.on { background: rgba(8, 10, 20, .86); }
+  .wm-pin strong { font-size: 12px; line-height: 1.2; }
+  .wm-pin small, .wm-pin.is-shut small { gap: 4px; font-size: 11px; line-height: 1.2; }
+  .wm-pin u { height: 3px; margin-top: 1px; }
   .wm-hero { --up: 66px; }
   .wm-hero .px-sprite { left: -46px; height: calc(var(--nh) * 1px); }
   .rg-screen .dk-title h2 { font-size: 24px; }
@@ -1946,8 +1950,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   border-top: 1px solid rgba(212, 175, 95, 0.28);
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   font-family: var(--font-serif);
-  /* small cards shrink the name rather than cut it */
-  font-size: clamp(8px, calc(var(--tw, 108px) * 0.104), 13px);
+  /* small cards shrink the name rather than cut it; long names (--nl = width in em) shrink to fit the plate */
+  font-size: clamp(5.5px, min(calc(var(--tw, 108px) * 0.104), calc(var(--tw, 108px) * 0.84 / var(--nl, 6))), 13px);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: -0.01em;
@@ -4015,6 +4019,10 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   }
   .dk-cell small { margin-top: 5px; font-size: 11.5px; }
   .dk-foot .hp-go, .dk-foot .hm-duel { min-height: 40px; font-size: 14.5px; }
+  .dk-faces { gap: 4px 5px !important; padding-bottom: 6px; }
+  .dk-faces .hp-face .face { width: 32px; height: 32px; border-radius: 9px; }
+  .dk-faces .hp-face span, .dk-faces .hp-face small { font-size: 10px; line-height: 1.12; }
+  .deck-screen .dk-head { overflow-y: auto; scrollbar-width: thin; padding-bottom: 6px; }
 }
 
 /* 4. World Map Normal / Hard ('검은 촛불') Toggle, 510★ Summary & Locked Region Marker */
@@ -4141,6 +4149,13 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+@media (orientation: landscape) and (max-height: 430px) {
+  .cf-screen .cf-slots { --tw: 50px; margin: 3px 0 2px; }
+  .cf-always-odds { padding: 4px 8px; gap: 3px; margin-top: 4px; }
+  .cf-always-head { font-size: 11px; gap: 4px; }
+  .cf-always-odds .cf-odds > span { font-size: 11px; padding: 2px 4px; }
+  .cf-screen .cf-hint { font-size: 11px; line-height: 1.25; margin-top: 2px; }
 }
 
 /* 6. Multi-Viewport Repair: Shop / Summon Right-Edge Clipping Fix (740x360 & 844x390) */

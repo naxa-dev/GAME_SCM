@@ -285,12 +285,9 @@ describe('v7.0 Release 10-Item Overhaul Verification', () => {
       expect(getCardSellPrice(c.id)).toBeGreaterThanOrEqual(10);
     }
 
-    // Tiered dress-up unlock costs: 150 / 300 / 600G (neutral starters 0G)
+    // Dress-up tiers: buy at 기본 150G, raise to 고급 300G and 전설 600G (neutral starters 0G)
     for (const it of EQUIP_ITEMS) {
-      if (it.el === 'neutral') expect(it.unlockGold).toBe(0);
-      else if (it.slot === 'head') expect(it.unlockGold).toBe(150);
-      else if (it.slot === 'armor') expect(it.unlockGold).toBe(300);
-      else if (it.slot === 'weapon') expect(it.unlockGold).toBe(600);
+      expect(it.unlockGold).toBe(it.el === 'neutral' ? 0 : 150);
     }
 
     // Daily F2P gems (3 daily missions + Today's Candle base gems) lands inside 220~240 (exact 230) + 5 Weekly Missions

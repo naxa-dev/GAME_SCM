@@ -4,6 +4,7 @@ import { CARD_MAP, COLLECTIBLE_CARDS, ELEMENTS, getCard, MASTERS } from '../data
 import { canRelightDailyCandle, relightDailyCandle } from '../data/daily';
 import {
   DEFAULT_MASTER_EQUIP,
+  EQUIP_ITEMS,
   STARTER_UNLOCKED_EQUIP,
 } from '../data/equipment';
 import { baseId, Grade, gradeOf, GRADES, PACK_ODDS, rollGrade, withGrade } from '../data/grades';
@@ -302,6 +303,9 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     unlockedEquip: Array.from(
       new Set([...STARTER_UNLOCKED_EQUIP, ...(Array.isArray(parsed.unlockedEquip) ? parsed.unlockedEquip : [])])
     ),
+    equipTiers: parsed.equipTiers
+      ? Object.fromEntries(Object.entries(parsed.equipTiers).filter(([id, t]) => EQUIP_ITEMS.some(it => it.id === id) && (t === 2 || t === 3)))
+      : undefined,
     weaponGrades: parsed.weaponGrades
       ? Object.fromEntries(Object.entries(parsed.weaponGrades).filter(([, g]) => GRADES.includes(g)))
       : undefined,

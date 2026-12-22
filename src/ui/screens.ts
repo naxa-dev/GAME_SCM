@@ -1,6 +1,6 @@
 import { pxElementIcon, pxIcon } from '../art/pixelIcons';
 import { josa } from './josa';
-import { gearPicture, GRADE_RGB, heroPicture, setHeroLooks } from '../art/heroLook';
+import { gearPicture, heroPicture, setHeroLooks } from '../art/heroLook';
 import { bossScene, renderCharacterSpriteHtml, renderFaceHtml } from '../art/svgArt';
 import { SPRITE_HEIGHT } from '../art/spriteSizes';
 import { bgm } from '../audio/bgm';
@@ -57,9 +57,14 @@ import {
   EQUIP_ITEMS,
   EQUIP_SET_RESONANCES,
   EQUIP_SLOT_LABELS,
-  equipVisualGradeOf,
+  EQUIP_TIER_NAMES,
+  EQUIP_TIERS,
+  equipLookTiers,
+  equipTierOf,
+  type EquipTier,
   getEquipDef,
   getMasterEquippedIds,
+  nextEquipTierPrice,
   resolveMasterEquipBonus,
 } from '../data/equipment';
 import { ALL_HEROES, HERO_SOON, HERO_UNLOCK_NOTE, HERO_UNLOCK_SHORT, isHeroOpen } from '../data/heroes';
@@ -2791,7 +2796,8 @@ export class AppShell {
     const shownId = this.equipTry ?? worn[slot];
     const def = getEquipDef(shownId);
     const owned = (id: string) => getEquipDef(id).unlockGold === 0 || Boolean(this.save.unlockedEquip?.includes(id));
-    const rgb = (g: Grade) => `rgb(${GRADE_RGB[g].join(' ')})`;
+    /** Iron, silver and gold trim, like the art. */
+    const tierRgb: Record<EquipTier, string> = { 1: 'rgb(168 174 190)', 2: 'rgb(214 224 240)', 3: 'rgb(255 208 84)' };
 
     // Numbers & set resonance now vs with the piece being previewed
     const trying = { ...worn, [slot]: shownId };
@@ -2803,8 +2809,9 @@ export class AppShell {
     const stat = (label: string, base: number, a: number, b: number) =>
       `<div><dt>${label}</dt><dd>${base + b}${b === a ? '' : `<em class="${b > a ? 'up' : 'down'}">${b > a ? '+' : ''}${b - a}</em>`}</dd></div>`;
 
-    const nextVisualGrade = equipVisualGradeOf(this.save, mid, trying);
-    const look = { ...trying, grade: nextVisualGrade };
+    const look = { ...trying, ...equipLookTiers(this.save, trying) };
+    const shownTier = equipTierOf(this.save, shownId);
+    const upPrice = owned(shownId) ? nextEquipTierPrice(this.save, shownId) : null;
     const pic = heroPicture(mid, look);
     const figure = pic
       ? `<img class="px-sprite" src="${pic.url}" alt="" draggable="false" style="--nh:${pic.height};translate:0 ${(pic.below * 100).toFixed(2)}%" />`
@@ -2828,13 +2835,17 @@ export class AppShell {
       : !isWorn
         ? `<button class="hp-go" data-equip-item="${shownId}">쓰기</button>`
         : `<button class="hp-go" disabled>쓰고 있어요</button>`;
+    const upgrade =
+      upPrice === null
+        ? ''
+        : `<button class="hm-duel" data-upgrade-equip="${shownId}" ${gold < upPrice ? 'disabled' : ''}>${shownTier === 1 ? '고급으로' : '전설로'} 올리기<small>${price(upPrice)}</small></button>`;
 
     const setElInfo = EQUIP_SET_RESONANCES[def.el];
     const resonancePanel = `
       <div class="gr-resonance ${next.setBonusTitle ? `is-active el-${next.setElement ?? 'neutral'}` : ''}">
         <div class="gr-res-head">
-          <span class="gr-aura-label" style="--g:${rgb(nextVisualGrade)}">소환진 오라 <b>${nextVisualGrade}단계</b> (${GRADE_NAMES[nextVisualGrade]})</span>
-          <span class="gr-pips" aria-hidden="true">${GRADES.map(g => `<i class="${g <= nextVisualGrade ? 'on' : ''}" style="--g:${rgb(g)}"></i>`).join('')}</span>
+          <span class="gr-aura-label" style="--g:${tierRgb[shownTier]}">${EQUIP_SLOT_LABELS[slot].name} 단계 <b>${EQUIP_TIER_NAMES[shownTier]}</b></span>
+          <span class="gr-pips" aria-hidden="true">${EQUIP_TIERS.map(t => `<i class="${t <= shownTier ? 'on' : ''}" style="--g:${tierRgb[t]}"></i>`).join('')}</span>
         </div>
         ${
           next.setBonusTitle && next.setBonusDesc
@@ -2872,12 +2883,12 @@ export class AppShell {
     const picker = `<div class="gr-items" role="group" aria-label="${EQUIP_SLOT_LABELS[slot].name} 고르기">
       ${EQUIP_ITEMS.filter(it => it.slot === slot)
         .map(it => {
-          const itemVisualGrade = it.slot === 'weapon' ? equipVisualGradeOf(this.save, mid, { ...worn, weapon: it.id }) : 1;
-          const art = gearPicture(mid, it.id, slot, itemVisualGrade);
           const have = owned(it.id);
+          const tier = equipTierOf(this.save, it.id);
+          const art = gearPicture(mid, it.id, slot, tier);
           return `<button class="el-${it.el} ${it.id === shownId ? 'on' : ''} ${have ? '' : 'is-unowned'}" data-try-gear="${it.id}" aria-label="${it.name}${have ? '' : `, ${it.unlockGold}골드`}" aria-pressed="${it.id === shownId}">
             <span>${art ? `<img src="${art.url}" alt="" draggable="false" />` : pxElementIcon(it.el, 20)}</span>
-            <small>${worn[slot] === it.id ? '사용 중' : have ? '보유' : `${it.unlockGold}`}</small>
+            <small>${worn[slot] === it.id ? '사용 중' : have ? (tier > 1 ? EQUIP_TIER_NAMES[tier] : '보유') : `${it.unlockGold}`}</small>
           </button>`;
         })
         .join('')}
@@ -2925,8 +2936,8 @@ export class AppShell {
           </div>
           ${picker}
           ${stylePanel}
-          <div class="hm-go is-single">
-            ${main}
+          <div class="hm-go">
+            ${main}${upgrade}
           </div>
         </div>
       </div>
@@ -3909,6 +3920,23 @@ export class AppShell {
         recordMissionStat(this.save, 'engraves', 1);
         this.equipTry = null;
         this.toastMsg = `${josa(def.name, '을', '를')} 샀어요`;
+        sfx.play('summonSR');
+        persistSave(this.save);
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-upgrade-equip]').forEach(btn => {
+      btn.onclick = () => {
+        if ((btn as HTMLButtonElement).disabled) return;
+        const def = getEquipDef(btn.dataset.upgradeEquip!);
+        const cost = nextEquipTierPrice(this.save, def.id);
+        if (cost === null || this.save.gold < cost) return;
+        const tier = (equipTierOf(this.save, def.id) + 1) as 2 | 3;
+        this.save.gold -= cost;
+        this.save.equipTiers = { ...(this.save.equipTiers ?? {}), [def.id]: tier };
+        setHeroLooks(this.save);
+        this.toastMsg = `${josa(def.name, '을', '를')} ${tier === 2 ? '고급으로' : '전설로'} 올렸어요`;
         sfx.play('summonSR');
         persistSave(this.save);
         this.render();

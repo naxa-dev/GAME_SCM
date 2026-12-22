@@ -1,7 +1,7 @@
 import type { MasterDef } from '../types';
 
 /**
- * Full motion sheets: 8 x 4 cells (kain: 120 x 92, sera/nox/roan/erin/chloe & units: 160 x 96), all in the same order.
+ * Full motion sheets: 8 x 4 cells of 160 x 96 (all six heroes & units), all in the same order.
  * 0-7 stand, 8-12 raise, 13-15 step back, 16-19 strike, 20-23 hurt, 24-28 fall. battle.css plays them.
  * heads says how far the head went from the standing picture, so a hat can follow; null = no hat.
  */

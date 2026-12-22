@@ -28,9 +28,9 @@ const CATEGORY_ORDER = [
   { dir: '07_어둠', title: '어둠 속성 (생물 스탠딩 · 전투 모션 · 마법/함정/지형)' },
   { dir: '08_대지', title: '대지 속성 (생물 스탠딩 · 전투 모션 · 마법/함정/지형)' },
   { dir: '09_무속성', title: '무속성 및 토큰 (생물/토큰 스탠딩 · 전투 모션 · 마법/함정)' },
-  { dir: '10_장비', title: '주인공 장비 (6속성 날개 · 왕관 아틀라스 · 바닥 소환진 · 장비 UI)' },
+  { dir: '10_장비', title: '주인공 꾸미기 (6속성 날개 · 왕관 기본/고급/전설 3단계 아틀라스 · 바닥 소환진 3단계)' },
   { dir: '11_스킬_전투이펙트', title: '스킬 및 전투 이펙트 (타격/폭발/속박/빙결/화상/맹독 VFX · 보호막 오버레이)' },
-  { dir: '12_아이콘', title: '아이콘 (스킬 · 스탯 · 속성 픽셀 아이콘 42종 · 진영 문장 7종 · 소울젬)' },
+  { dir: '12_아이콘', title: '아이콘 (스킬 · 스탯 · 속성 픽셀 아이콘 42종 · 진영 문장 7종 · 소울젬 · 설정 톱니바퀴)' },
   { dir: '13_지도', title: '지도 및 시련의 탑 (세계지도 · 7개 지역 섬 · 봉인 비석 · 깃발 · 탑)' },
   { dir: '14_카드_카드일러스트', title: '카드 외형 및 카드 배경 일러스트 (카드 뒷면 · 미발견 · 카드팩 8종 · 생물/보스 카드 배경)' },
   { dir: '15_etc', title: '기타 (속성 전장/로비 시설 배경 · 보드 타일 · UI 패널/버튼 · 상점 상품 · NPC · 시네마틱 · BGM)' },
@@ -177,12 +177,15 @@ function classifyAsset(relPath, meta) {
   const ext = path.extname(fileName);
   const stem = path.basename(fileName, ext);
 
-  // 1) battle/* -> 촛불 사슴왕 2페이즈 진신 배틀 시트 -> 03_보스
+  // 1) battle/* -> 촛불 사슴왕 전투 클립: stag_true_* 는 2페이즈 진신, 나머지(대기/공격/피격/분노/쓰러짐)는 1페이즈 -> 03_보스
   if (folder === 'battle') {
+    const trueForm = stem.startsWith('stag_true');
     return {
       category: '03_보스',
-      subPath: `촛불사슴왕_2페이즈_각성/${fileName}`,
-      desc: `촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (${stem})`,
+      subPath: `${trueForm ? '촛불사슴왕_2페이즈_각성' : '촛불사슴왕_1페이즈_전투클립'}/${fileName}`,
+      desc: trueForm
+        ? `촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (${stem})`
+        : `촛불 사슴왕 1페이즈 전투 클립 (${stem}${stem.endsWith('_lv') ? ' · 촛불 번호 레이어' : ''})`,
     };
   }
 
@@ -360,9 +363,9 @@ function classifyAsset(relPath, meta) {
   if (folder === 'ui') {
     if (stem === 'gear') {
       return {
-        category: '10_장비',
-        subPath: `장비_UI/${fileName}`,
-        desc: '꾸미기/장비 슬롯 UI 아이콘',
+        category: '12_아이콘',
+        subPath: `소울젬_메뉴아이콘/${fileName}`,
+        desc: '설정 톱니바퀴 메뉴 아이콘',
       };
     }
     if (['ice', 'ward', 'rays', 'foe_candle'].includes(stem)) {

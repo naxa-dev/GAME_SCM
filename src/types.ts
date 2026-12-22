@@ -622,6 +622,8 @@ export interface SaveData {
   claimedMilestones?: string[];
   masterEquip?: Partial<Record<MasterDef['id'], { head: string; armor: string; weapon: string }>>;
   unlockedEquip?: string[];
+  /** Look tier bought per cosmetic piece (고급 2, 전설 3); missing means 기본. */
+  equipTiers?: Record<string, 2 | 3>;
   /** Legacy fields preserved silently on old saves */
   equipRunes?: Record<string, EquipCustomRuneId>;
   weaponGrades?: Record<string, 1 | 2 | 3 | 4 | 5>;
