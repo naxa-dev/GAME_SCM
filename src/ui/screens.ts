@@ -482,6 +482,10 @@ export class AppShell {
   private craftToastTimer = 0;
   /** Portrait: the altar folds into a slim bar while the card box is scrolled. */
   private craftCompact = false;
+  /** After a filter change the box starts from its top. */
+  private craftScrollTop = false;
+  /** Cards made in this visit to the craft screen, marked NEW in the box. */
+  private craftNew = new Set<string>();
   private lastSpend = 0;
   /** Losses in a row at one gate; kept across reloads so the comeback help is not lost */
   private lossRun: { id: string; n: number } = (() => {
@@ -603,7 +607,10 @@ export class AppShell {
     this.root.classList.toggle('in-battle', next === 'battle');
     this.screen = next;
     if (next === 'shop' || next === 'store') loadFilms('summon', 'legend');
-    if (next === 'craft') loadFilms('craft', 'legend');
+    if (next === 'craft') {
+      loadFilms('craft', 'legend');
+      this.craftNew.clear();
+    }
     if (next === 'stages') {
       const road = this.roadRegion();
       const goOn = this.continueRoad;
@@ -2530,7 +2537,7 @@ export class AppShell {
       .map(c => {
         const spare = getUnlockedSpareCount(this.save, c.id);
         const used = usedInSlots[c.id] ?? 0;
-        return `<button class="dk-cell is-have g${gradeOf(c.id)} ${used >= spare ? 'is-out' : ''} ${used ? 'is-picked' : ''}" data-rc-pick="${c.id}" data-hold-card="${c.id}" ${used >= spare ? 'aria-disabled="true"' : ''} aria-label="${c.name} ${GRADE_NAMES[gradeOf(c.id)]}, 남는 카드 ${spare - used}장${used ? `, ${used}장 넣음` : ''}">${renderCardFace(c)}<small><span class="g${gradeOf(c.id)}">${GRADE_NAMES[gradeOf(c.id)]}</span> <b>${spare - used}</b>장${used ? ` <i class="cf-in" aria-hidden="true">${used} 넣음</i>` : ''}</small></button>`;
+        return `<button class="dk-cell is-have g${gradeOf(c.id)} ${used >= spare ? 'is-out' : ''} ${used ? 'is-picked' : ''}" data-rc-pick="${c.id}" data-hold-card="${c.id}" ${used >= spare ? 'aria-disabled="true"' : ''} aria-label="${c.name} ${GRADE_NAMES[gradeOf(c.id)]}, 남는 카드 ${spare - used}장${used ? `, ${used}장 넣음` : ''}">${renderCardFace(c)}${this.craftNew.has(c.id) ? '<i class="cf-new" aria-hidden="true">NEW</i>' : ''}<small><span class="g${gradeOf(c.id)}">${GRADE_NAMES[gradeOf(c.id)]}</span> <b>${spare - used}</b>장${used ? ` <i class="cf-in" aria-hidden="true">${used} 넣음</i>` : ''}</small></button>`;
       })
       .join('');
     const empty = filtered
@@ -2538,18 +2545,21 @@ export class AppShell {
       : '조합할 수 있는 남는 카드가 없어요. 전투와 소환으로 카드를 모아 보세요';
     // The big button always does the next useful thing: pick, fill, then craft.
     // A short purse keeps it live so a tap can say why.
+    const foldOn = this.rarityFilter !== 'all' || this.typeFilter !== 'all' || this.tribeFilter !== 'all' || this.gradeFilter !== 'all';
+    // Fill buttons are off when the shown cards cannot make three
+    const fillable = n || foldOn ? this.fillCraftSlots().length === 3 : Boolean(cells);
     const foot =
       n === 0
         ? `<button class="hp-go" disabled>카드 3장을 골라 주세요</button>
-      <button class="hm-duel" data-act="autoPickRandomCraft" ${cells ? '' : 'disabled'}>자동으로 넣기</button>`
+      <button class="hm-duel" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'}>자동으로 넣기</button>`
         : n < 3
-          ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft">나머지 ${3 - n}장 자동으로 채우기</button>
+          ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'}>${fillable ? `나머지 ${3 - n}장 자동으로 채우기` : '조건에 맞는 카드가 모자라요'}</button>
       <button class="hm-duel" data-act="clearRandomCraft">비우기</button>`
           : `<button class="hp-go ${short ? 'is-short' : ''} ${this.craftAsk ? 'is-ask' : ''}" data-act="execRandomCraft" aria-label="${this.craftAsk ? '한 번 더 누르면 조합해요' : `3장 조합하기, ${pv.goldCost}골드`}" ${pv.canExecute || short ? '' : 'disabled'}>${short ? `골드 ${short} 부족` : this.craftAsk ? `한 번 더 누르면 조합 ${cost(pv.goldCost)}` : `3장 조합하기 ${cost(pv.goldCost)}`}</button>
       ${this.craftAsk ? '<button class="hm-duel" data-act="cancelCraftAsk">취소</button>' : '<button class="hm-duel" data-act="clearRandomCraft">비우기</button>'}`;
 
     return `
-      <div class="screen deck-screen cf-screen el-neutral ${this.craftCompact ? 'is-compact' : ''}">
+      <div class="screen deck-screen cf-screen el-neutral ${this.craftCompact || this.deckFilterOpen ? 'is-compact' : ''} ${this.deckFilterOpen ? 'is-filtering' : ''}">
         <div class="hp-scene" style="--tall:url('./assets/scenes/altar_tall.png');--wide:url('./assets/scenes/altar_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="${title}">
           <div class="hp-top">
@@ -3334,9 +3344,14 @@ export class AppShell {
     // Craft: fold the altar while the box is scrolled, open it again at the top
     const craftGrid = this.root.querySelector<HTMLElement>('.cf-screen .dk-grid');
     if (craftGrid) {
+      if (this.craftScrollTop) {
+        craftGrid.scrollTop = 0;
+        this.craftScrollTop = false;
+        this.craftCompact = false;
+      }
       const screen = craftGrid.closest<HTMLElement>('.cf-screen')!;
       if (craftGrid.scrollTop < 8) this.craftCompact = false;
-      screen.classList.toggle('is-compact', this.craftCompact);
+      screen.classList.toggle('is-compact', this.craftCompact || this.deckFilterOpen);
       craftGrid.addEventListener(
         'scroll',
         () => {
@@ -3345,7 +3360,7 @@ export class AppShell {
           const want = this.craftCompact ? craftGrid.scrollTop > 8 : craftGrid.scrollTop > 48 && room > 260;
           if (want === this.craftCompact) return;
           this.craftCompact = want;
-          screen.classList.toggle('is-compact', want);
+          screen.classList.toggle('is-compact', want || this.deckFilterOpen);
         },
         { passive: true }
       );
@@ -3427,10 +3442,30 @@ export class AppShell {
     return picks;
   }
 
+  /** A short glow on the altar after cards were put in for the player. */
+  private nudgePulse(sel: string) {
+    const el = this.root.querySelector<HTMLElement>(sel);
+    if (!el) return;
+    el.classList.remove('is-pulse');
+    void el.offsetWidth;
+    el.classList.add('is-pulse');
+  }
+
+  /** Replays the little shake on an element, even if it shook a moment ago. */
+  private nudge(sel: string) {
+    const el = this.root.querySelector<HTMLElement>(sel);
+    if (!el) return;
+    el.classList.remove('is-nudge');
+    void el.offsetWidth;
+    el.classList.add('is-nudge');
+  }
+
   /** A short note right on the card that was refused, so the reason shows where the finger is. */
   private craftTapNote(cardId: string, text: string) {
     const cell = this.root.querySelector<HTMLElement>(`[data-rc-pick="${cardId}"]`);
     if (!cell) return;
+    cell.classList.remove('is-nudge');
+    void cell.offsetWidth;
     cell.classList.add('is-nudge');
     const note = document.createElement('span');
     note.className = 'cf-tap-note';
@@ -3795,7 +3830,10 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.elFilter = btn.dataset.elFilter as ElementType | 'all';
-        if (this.screen === 'craft') this.toastMsg = '';
+        if (this.screen === 'craft') {
+          this.toastMsg = '';
+          this.craftScrollTop = true;
+        }
         this.render();
       };
     });
@@ -3813,7 +3851,11 @@ export class AppShell {
         sfx.play('click');
         const g = btn.dataset.gradeFilter!;
         this.gradeFilter = g === 'all' ? 'all' : (Number(g) as Grade);
-        if (this.screen === 'craft') this.toastMsg = '';
+        if (this.screen === 'craft') {
+          this.toastMsg = '';
+          this.deckFilterOpen = false;
+          this.craftScrollTop = true;
+        }
         this.render();
       };
     });
@@ -3822,7 +3864,11 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.rarityFilter = btn.dataset.rarityFilter as Rarity | 'all';
-        if (this.screen === 'craft') this.toastMsg = '';
+        if (this.screen === 'craft') {
+          this.toastMsg = '';
+          this.deckFilterOpen = false;
+          this.craftScrollTop = true;
+        }
         this.render();
       };
     });
@@ -3868,7 +3914,11 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.typeFilter = btn.dataset.typeFilter as CardType | 'all';
-        if (this.screen === 'craft') this.toastMsg = '';
+        if (this.screen === 'craft') {
+          this.toastMsg = '';
+          this.deckFilterOpen = false;
+          this.craftScrollTop = true;
+        }
         this.render();
       };
     });
@@ -3877,7 +3927,11 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.tribeFilter = btn.dataset.tribeFilter as Tribe | 'all';
-        if (this.screen === 'craft') this.toastMsg = '';
+        if (this.screen === 'craft') {
+          this.toastMsg = '';
+          this.deckFilterOpen = false;
+          this.craftScrollTop = true;
+        }
         this.render();
       };
     });
@@ -4069,7 +4123,12 @@ export class AppShell {
         const cid = el.dataset.toggleLock!;
         const nowLocked = toggleCardLock(this.save, cid);
         sfx.play('click');
-        this.toastMsg = nowLocked ? '잠갔어요. 한 번에 팔기와 자동으로 넣기에서 빠져요' : '잠금을 풀었어요';
+        const wasOnAltar = this.screen === 'craft' && this.randomCraftSlots.includes(cid);
+        this.toastMsg = nowLocked
+          ? wasOnAltar
+            ? '잠가서 제단에서 뺐어요. 잠근 카드는 재료로 쓰지 않아요'
+            : '잠갔어요. 한 번에 팔기와 자동으로 넣기에서 빠져요'
+          : '잠금을 풀었어요';
         this.render();
       };
     });
@@ -4332,7 +4391,7 @@ export class AppShell {
         if (this.randomCraftSlots.length >= 3) {
           this.toastMsg = '세 자리가 다 찼어요. 제단의 카드를 누르면 빠져요';
           this.render();
-          this.root.querySelector('.cf-altar')?.classList.add('is-nudge');
+          this.nudge('.cf-altar');
           this.craftTapNote(cid, '자리가 다 찼어요');
           return;
         }
@@ -4352,8 +4411,9 @@ export class AppShell {
         this.randomCraftSlots.push(cid);
         this.craftAsk = false;
         this.modalCardId = null;
-        this.toastMsg = '';
+        this.toastMsg = `${getCard(cid).name}${josa(getCard(cid).name, '을', '를').slice(getCard(cid).name.length)} 재료로 넣었어요`;
         this.render();
+        this.nudgePulse('.cf-altar');
       };
     });
 
@@ -4768,6 +4828,10 @@ export class AppShell {
             sfx.play('move');
           }
           this.render();
+          if (picks.length === 3) {
+            this.nudgePulse('.cf-altar');
+            this.root.querySelector<HTMLElement>(`[data-rc-pick="${picks[picks.length - 1]}"]`)?.scrollIntoView({ block: 'nearest' });
+          }
         } else if (act === 'cancelCraftAsk') {
           sfx.play('click');
           this.craftAsk = false;
@@ -4797,15 +4861,18 @@ export class AppShell {
             sfx.play('click');
             this.toastMsg = '';
             this.render();
-            this.root.querySelector('.cf-screen .dk-status')?.classList.add('is-nudge');
+            this.nudge('.cf-screen .dk-foot .hp-go');
+            this.nudge('.cf-screen .dk-status');
+            this.nudge('.cf-screen .gr-gold');
             return;
           }
           const floor = pv.odds.length ? pv.odds[0].grade : 1;
           const risky = this.randomCraftSlots.some(id => gradeOf(id) > floor) || this.preciousCraftPicks().length > 0;
           // A fast double tap is one tap: the second must come after the warning was seen
-          if (risky && (!this.craftAsk || performance.now() - this.craftAskAt < 450)) {
+          // (a quarter second: long enough to stop one double tap, short enough to feel instant)
+          if (risky && (!this.craftAsk || performance.now() - this.craftAskAt < 250)) {
             if (this.craftAsk) {
-              this.root.querySelector('.cf-screen .dk-foot .hp-go')?.classList.add('is-nudge');
+              this.nudge('.cf-screen .dk-foot .hp-go');
               return;
             }
             sfx.play('click');
@@ -4829,14 +4896,15 @@ export class AppShell {
           const c = getCard(res.outputCardId);
           const g = gradeOf(c.id);
           const unlockedNew = Boolean(res.newlyDiscovered && res.newlyDiscovered.length > 0);
+          this.craftNew.add(res.outputCardId);
           this.playCraft(c.id, {
             kicker: '3장 조합',
-            title: g < bestIn ? (unlockedNew ? '새 카드지만 등급은 낮게 나왔어요' : '이번엔 낮은 등급이 나왔어요') : unlockedNew ? '새 카드를 찾았어요' : res.upgradedGrade ? '등급이 올랐어요' : '조합했어요',
-            down: g < bestIn,
+            title: g < bestIn ? (unlockedNew ? '새 카드를 찾았어요' : '이번엔 낮은 등급이 나왔어요') : unlockedNew ? '새 카드를 찾았어요' : res.upgradedGrade ? '등급이 올랐어요' : '조합했어요',
+            down: g < bestIn && !unlockedNew,
             subtitle: `${c.name} (${GRADE_NAMES[g]})`,
             cardId: res.outputCardId,
             newlyDiscovered: unlockedNew,
-            summary: `재료 3장 · ${pv.goldCost}골드 사용${g < bestIn ? ` · ${GRADE_NAMES[bestIn as Grade]} 재료보다 낮게 나왔어요` : pv.allSameGrade ? ` · 같은 등급 확정까지 ${CRAFT_PITY_LIMIT - (this.save.craftPityCount ?? 0)}번` : ''}`,
+            summary: `재료 3장 · ${pv.goldCost}골드 사용${g < bestIn ? ` · ${GRADE_NAMES[bestIn as Grade]} 재료보다 낮게 나왔어요` : pv.allSameGrade && !res.upgradedGrade ? ` · 같은 등급 확정까지 ${CRAFT_PITY_LIMIT - (this.save.craftPityCount ?? 0)}번` : ''}`,
           });
         } else if (act === 'execBulkSell') {
           if (!this.bulkAsk) {
