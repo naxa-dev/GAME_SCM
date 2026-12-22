@@ -7976,3 +7976,5 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .dkb .dk-rule { min-height: 2.7em; }
 }
 .screen.dkb .dk-more.is-deck .dk-more-foot { position: sticky; bottom: -8px; z-index: 2; margin: 0 -8px -8px; padding: 8px; background: rgba(10, 11, 19, .96); }
+/* SUMMON, release pass: a repeat card says so on its own page */
+.op-grade .op-dup { padding: 2px 9px 3px; border-radius: 99px; background: rgba(255, 255, 255, .1); color: #d3d7e5; font-size: 13.5px; }
