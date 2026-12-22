@@ -6382,9 +6382,12 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 /* Ad and taken marks on the goods */
 .st-screen .wr .st-ad, .st-screen .wr .st-done { position: absolute; top: 9px; left: 9px; z-index: 2; display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px 3px 6px; border-radius: 7px; background: #e8402f; box-shadow: 0 0 0 2px #17182b, 0 2px 6px rgba(0, 0, 0, .55); color: #fff; font: 800 11px/1 var(--font-ui); font-style: normal; letter-spacing: .02em; }
 .st-screen .wr .st-ad::before { content: ''; width: 0; height: 0; border-left: 6px solid #fff; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+.st-screen .wr .st-ad.is-px { padding: 0; border-radius: 0; background: none; box-shadow: none; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .65)); }
+.st-screen .wr .st-ad.is-px::before { display: none; }
+.st-screen .wr .st-ad.is-px img { display: block; width: 32px; height: 16px; image-rendering: pixelated; }
 .st-screen .wr .st-done { background: #3b4057; color: #dfe3ef; }
 .st-screen .wr .st-done::before { content: '✓'; font-size: 10px; }
-.st-screen .dk-cell.is-done .wr img, .st-screen .cf-altar .wr:has(.st-done) img { filter: grayscale(.8) brightness(.5); animation: none; }
+.st-screen .dk-cell.is-done .wr > img, .st-screen .cf-altar .wr:has(.st-done) > img { filter: brightness(.88); animation: none; }
 .st-screen .cf-note .st-left { display: block; width: fit-content; margin-top: 6px; padding: 3px 8px; border-radius: 7px; background: rgba(255, 216, 115, .14); color: #ffd873; font: 700 12px/1.2 var(--font-ui); font-style: normal; }
 /* What just happened reads as news, not as the standing hint */
 .st-screen .dk-status.is-said { color: #ffe39a; font-weight: 600; animation: stSaid .32s ease-out both; }
@@ -6513,7 +6516,9 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 /* Selling: the merchant who buys, above the picked card */
 .st-screen .st-buyer { display: none; }
 .st-screen.is-sell .st-buyer { display: flex; align-items: flex-end; gap: 8px; width: 100%; margin: 0; }
-.st-screen.is-sell .st-buyer img { flex: none; width: 45px; height: 56px; }
+.st-screen.is-sell .st-buyer img { flex: none; width: 32px; height: 32px; margin-bottom: 6px; image-rendering: pixelated; }
+.px-ui-ic { image-rendering: pixelated; vertical-align: -3px; flex-shrink: 0; }
+.face.face-boss32 img { position: absolute; left: 50%; top: 50%; width: 32px; height: 32px; max-width: 100%; max-height: 100%; transform: translate(-50%, -50%); object-fit: contain; image-rendering: pixelated; }
 .st-screen.is-sell .st-buyer span { position: relative; min-width: 0; margin-bottom: 8px; padding: 6px 10px; border-radius: 10px; background: rgba(10, 11, 19, .7); box-shadow: inset 0 0 0 1px rgba(255, 216, 115, .28); color: #e6e9f4; font: 600 12.5px/1.3 var(--font-ui); word-break: keep-all; }
 .st-screen.is-sell .st-buyer span::before { content: ''; position: absolute; left: -6px; bottom: 9px; border: 6px solid transparent; border-left: 0; border-right-color: rgba(10, 11, 19, .7); }
 .st-screen.is-sell .st-buyer b { display: block; margin-bottom: 1px; color: #ffd873; font-size: 13px; font-weight: 800; }

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-22T00:54:30.524Z",
-  "totalFiles": 591,
+  "generatedAt": "2026-12-22T08:39:47.397Z",
+  "totalFiles": 662,
   "entries": [
     {
       "category": "01_주인공",
@@ -2687,14 +2687,21 @@
       "category": "12_아이콘",
       "catalogPath": "12_아이콘/소울젬_메뉴아이콘/bell.png",
       "assetPath": "ui/bell.png",
-      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (bell)",
+      "desc": "소울젬 및 로비·상점·월드맵 메뉴 픽셀 아이콘 (bell)",
       "sha256": "8e013b5540289a97772819eced821cd7d1ab33b31255ec6e3657eaada9f5eb33"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/소울젬_메뉴아이콘/chest_star.png",
+      "assetPath": "ui/chest_star.png",
+      "desc": "소울젬 및 로비·상점·월드맵 메뉴 픽셀 아이콘 (chest_star)",
+      "sha256": "0cb022f7b1c26667844766195a36691c3d3a01fcbae21d5e32529459ec930437"
     },
     {
       "category": "12_아이콘",
       "catalogPath": "12_아이콘/소울젬_메뉴아이콘/daily_candle.png",
       "assetPath": "ui/daily_candle.png",
-      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (daily_candle)",
+      "desc": "소울젬 및 로비·상점·월드맵 메뉴 픽셀 아이콘 (daily_candle)",
       "sha256": "25729329c42b3bf1c905d84b2c3bc1cbedbeb9aa6082e33f6eca1d0fb6365534"
     },
     {
@@ -2708,43 +2715,64 @@
       "category": "12_아이콘",
       "catalogPath": "12_아이콘/소울젬_메뉴아이콘/gem_off.png",
       "assetPath": "ui/gem_off.png",
-      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (gem_off)",
+      "desc": "소울젬 및 로비·상점·월드맵 메뉴 픽셀 아이콘 (gem_off)",
       "sha256": "eba29418a22d2493a0f94d150fa8ee3a32d4c5cf0d91d76fe89f606072bbc7d4"
     },
     {
       "category": "12_아이콘",
       "catalogPath": "12_아이콘/소울젬_메뉴아이콘/gem_on.png",
       "assetPath": "ui/gem_on.png",
-      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (gem_on)",
+      "desc": "소울젬 및 로비·상점·월드맵 메뉴 픽셀 아이콘 (gem_on)",
       "sha256": "4fe73b3241e104dbe2375c89d4168ee73e6483c61eb7c6003d2b94a7428f2842"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/소울젬_메뉴아이콘/icon_hard_candle.png",
+      "assetPath": "ui/icon_hard_candle.png",
+      "desc": "소울젬 및 로비·상점·월드맵 메뉴 픽셀 아이콘 (icon_hard_candle)",
+      "sha256": "ea3542377b034b855462267eb4df54d28f64f28d953a900f3294a9b2e5639a35"
     },
     {
       "category": "12_아이콘",
       "catalogPath": "12_아이콘/소울젬_메뉴아이콘/menu_boss.png",
       "assetPath": "ui/menu_boss.png",
-      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (menu_boss)",
-      "sha256": "9d9826e8d376aec130564cc56f9384a15ba5285d9131d92bf5b28f2349d8cbe8"
+      "desc": "소울젬 및 로비·상점·월드맵 메뉴 픽셀 아이콘 (menu_boss)",
+      "sha256": "ea2a7fcb7c99e2aa88ef10718f155e718f14efb156bad60d28590f4e454bc203"
     },
     {
       "category": "12_아이콘",
       "catalogPath": "12_아이콘/소울젬_메뉴아이콘/menu_deck.png",
       "assetPath": "ui/menu_deck.png",
-      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (menu_deck)",
+      "desc": "소울젬 및 로비·상점·월드맵 메뉴 픽셀 아이콘 (menu_deck)",
       "sha256": "b53888cabac3af6e25e66c9e2361fe0dbe57bbe15ef8f51fbd686f65687ba6e1"
     },
     {
       "category": "12_아이콘",
       "catalogPath": "12_아이콘/소울젬_메뉴아이콘/menu_elem.png",
       "assetPath": "ui/menu_elem.png",
-      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (menu_elem)",
-      "sha256": "e251328ba803e6cea797dcc9a3b6980304171f96310d5b746160bc0f2c676e21"
+      "desc": "소울젬 및 로비·상점·월드맵 메뉴 픽셀 아이콘 (menu_elem)",
+      "sha256": "0cc6983e671f7585dd2203f8f6deb486e31bf8c48ce51bc75b8c20b86bbdecb2"
     },
     {
       "category": "12_아이콘",
       "catalogPath": "12_아이콘/소울젬_메뉴아이콘/menu_star.png",
       "assetPath": "ui/menu_star.png",
-      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (menu_star)",
-      "sha256": "a216a635423c2f7cbe17ab7e1617c3dbd97e257eadcb575f9d126bdbac2fa09c"
+      "desc": "소울젬 및 로비·상점·월드맵 메뉴 픽셀 아이콘 (menu_star)",
+      "sha256": "e5ee80d1f1b042b64d71e93adcde9c2f7b271cfd520b91179a7ab24b0582228b"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/소울젬_메뉴아이콘/st_ad_badge.png",
+      "assetPath": "ui/st_ad_badge.png",
+      "desc": "소울젬 및 로비·상점·월드맵 메뉴 픽셀 아이콘 (st_ad_badge)",
+      "sha256": "eb7933081bcf73434fa486289f174e5c08be89f60daadef5d34afae0af824570"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/소울젬_메뉴아이콘/summon_altar.png",
+      "assetPath": "ui/summon_altar.png",
+      "desc": "소울젬 및 로비·상점·월드맵 메뉴 픽셀 아이콘 (summon_altar)",
+      "sha256": "b493f70784cf1a8b0d14a2ae659a2a2e4d88cb0fccde065eea0c447d42ead2cc"
     },
     {
       "category": "12_아이콘",
@@ -2776,6 +2804,13 @@
     },
     {
       "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/clock.png",
+      "assetPath": "icons/clock.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (clock)",
+      "sha256": "986e40557fdb931a60769b01ffeb6f4d21e73b9bdbf891fb5e05bb6315c3720c"
+    },
+    {
+      "category": "12_아이콘",
       "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/crown.png",
       "assetPath": "icons/crown.png",
       "desc": "스킬/스탯/속성 픽셀 아이콘 (crown)",
@@ -2786,7 +2821,7 @@
       "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/dark.png",
       "assetPath": "icons/dark.png",
       "desc": "스킬/스탯/속성 픽셀 아이콘 (dark)",
-      "sha256": "b6196dad6defdfc8dbd090a793afcf0cb581ba399e08e06892e8fe5d2262287f"
+      "sha256": "a5602f7f74b67a47d5ed465f0c9c66f27d8776391acfe47219a65291e19a9f09"
     },
     {
       "category": "12_아이콘",
@@ -2800,7 +2835,7 @@
       "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/fire.png",
       "assetPath": "icons/fire.png",
       "desc": "스킬/스탯/속성 픽셀 아이콘 (fire)",
-      "sha256": "9c2c644ccf97dfa009cc69c6862678b94f08e9804dbaeb9eb78a9e9b44385055"
+      "sha256": "ad1ba981c15890486e647e0892a3a697c29705c83e5d1fa1c1e5096b5ce8ec6a"
     },
     {
       "category": "12_아이콘",
@@ -2814,7 +2849,7 @@
       "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/forest.png",
       "assetPath": "icons/forest.png",
       "desc": "스킬/스탯/속성 픽셀 아이콘 (forest)",
-      "sha256": "666da8dada793be1c202f3bc0db7e3a24f49cf0384f1a2f2fd115b40723c00b8"
+      "sha256": "c364e1718dcdece7a7d05febe9d4324895520531b41f098b69d846332b76cde4"
     },
     {
       "category": "12_아이콘",
@@ -2877,7 +2912,7 @@
       "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/light.png",
       "assetPath": "icons/light.png",
       "desc": "스킬/스탯/속성 픽셀 아이콘 (light)",
-      "sha256": "23fb013cef1b347f7e0ef5dfbd1c188ed568f1eeb239aeecd26fb9a155fe8936"
+      "sha256": "aca3b834c2cce8292403fa70ca1c8fe462a5b874c1b68ffebb6ce1bb4790a0fa"
     },
     {
       "category": "12_아이콘",
@@ -2912,7 +2947,7 @@
       "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/neutral.png",
       "assetPath": "icons/neutral.png",
       "desc": "스킬/스탯/속성 픽셀 아이콘 (neutral)",
-      "sha256": "dfc193a009ce6d46b18af5909fa4d73c1c84eb50c2780a569eaca2547852e253"
+      "sha256": "9811696670a2e6589fdb47ec2db3ed5260fb18ea6e3f7c8f008a7958eeb55256"
     },
     {
       "category": "12_아이콘",
@@ -3038,7 +3073,7 @@
       "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/water.png",
       "assetPath": "icons/water.png",
       "desc": "스킬/스탯/속성 픽셀 아이콘 (water)",
-      "sha256": "f3788f029aad80685db6268a697b1e2f41bf1b32540cf9b29fa00d15cb9f07ae"
+      "sha256": "12ac0887007117bb62603902ece2e068160ec0cb0ab0737ae5bd7b7d94ae401f"
     },
     {
       "category": "12_아이콘",
@@ -3088,6 +3123,398 @@
       "assetPath": "ui/fac_undead.png",
       "desc": "진영/종족 시너지 문장 (fac_undead)",
       "sha256": "d34b2c7cf62a9f057615880d9aa0aeb9291c5da93007528e26690586b331f7eb"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/ad_play.png",
+      "assetPath": "ui/icons/ad_play.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (ad_play)",
+      "sha256": "9395ed7bc2114c2bbc52f5b320b2b08368374b525cdbec9aac35f1e996bbad80"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/boss_demon.png",
+      "assetPath": "ui/icons/boss_demon.png",
+      "desc": "소환 보스 선택 전용 32×32 두상 아이콘 (demon)",
+      "sha256": "1ef55c1c1cbc6bad3b68bbc0a738e8acf0310d7d9e8e85a339e54427a660e254"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/boss_dragon.png",
+      "assetPath": "ui/icons/boss_dragon.png",
+      "desc": "소환 보스 선택 전용 32×32 두상 아이콘 (dragon)",
+      "sha256": "2781444fac06ec3a82a4a2c3c3fc65b3c5a74b32559ec8abbc9d7332bfda4d7a"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/boss_fenrir.png",
+      "assetPath": "ui/icons/boss_fenrir.png",
+      "desc": "소환 보스 선택 전용 32×32 두상 아이콘 (fenrir)",
+      "sha256": "412580399f0ec0a837b14a66ac0d869849e959d2212b4de97254cf6f9a1f411c"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/boss_leviathan.png",
+      "assetPath": "ui/icons/boss_leviathan.png",
+      "desc": "소환 보스 선택 전용 32×32 두상 아이콘 (leviathan)",
+      "sha256": "dc7b1f4bf4c60abf0fa1752488f41a43a3e2905c4efa6974de67a67fe32c56ef"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/boss_seraph.png",
+      "assetPath": "ui/icons/boss_seraph.png",
+      "desc": "소환 보스 선택 전용 32×32 두상 아이콘 (seraph)",
+      "sha256": "b05bb7c79135e15dd80e3583549a04f49bd98c50951817dfa618c14a5f64bbda"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/boss_skadi.png",
+      "assetPath": "ui/icons/boss_skadi.png",
+      "desc": "소환 보스 선택 전용 32×32 두상 아이콘 (skadi)",
+      "sha256": "4b4f17a0da3cd2b29f1131e63b0edcf0813cccb1961483bd48e19b6887e54a57"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/boss_sol.png",
+      "assetPath": "ui/icons/boss_sol.png",
+      "desc": "소환 보스 선택 전용 32×32 두상 아이콘 (sol)",
+      "sha256": "133e72c89b7dc9cf56c8603be1c6bf9ce39c8c250e7f228fc7c104bdb7a0d7cc"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/boss_surt.png",
+      "assetPath": "ui/icons/boss_surt.png",
+      "desc": "소환 보스 선택 전용 32×32 두상 아이콘 (surt)",
+      "sha256": "d194c0babf72b5d817ebd47d2093c3e14084e669691c586773dd05cf4a590ead"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/boss_treant.png",
+      "assetPath": "ui/icons/boss_treant.png",
+      "desc": "소환 보스 선택 전용 32×32 두상 아이콘 (treant)",
+      "sha256": "408cd2366319719b48ea8f748d10ce40d6e55857edeb3b9a9adad997c3faecaa"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/candle.png",
+      "assetPath": "ui/icons/candle.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (candle)",
+      "sha256": "328c10b90d165a306525f413ea6d06a399df8c5653f30e2c27cd27e83adc867d"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/chest.png",
+      "assetPath": "ui/icons/chest.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (chest)",
+      "sha256": "9175bca63d1b38272a1c2f5e0e9504b648b4df36d226e79fddeafecbd1fec913"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/close_x.png",
+      "assetPath": "ui/icons/close_x.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (close_x)",
+      "sha256": "42ad2583148d14a361d0d475495d6313fc5030cded9aa5dda91afee74ec9d870"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/codex.png",
+      "assetPath": "ui/icons/codex.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (codex)",
+      "sha256": "3a3c9626743b0849484a6c79b31e99c3864390aecb414212bd479457bb09cd88"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/coin_lack.png",
+      "assetPath": "ui/icons/coin_lack.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (coin_lack)",
+      "sha256": "c4cb0a7c38756140f9953f6a7928d61fad3bce509b7373cf351fe987c5a46dd4"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/craft.png",
+      "assetPath": "ui/icons/craft.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (craft)",
+      "sha256": "cd139b9637c38852b74f302c1e7298318c7b6d47171268bfc294051ac97ef5f3"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/deck.png",
+      "assetPath": "ui/icons/deck.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (deck)",
+      "sha256": "2f1de7a75fcf8841db132274fb0ebe518731339dcfff376681d004e7e603b8e6"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/dress.png",
+      "assetPath": "ui/icons/dress.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (dress)",
+      "sha256": "6f6ca57c0997fa2b2d5fd26c9913b7ba9bbc88fe2938003230c3f37821b32450"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/duel.png",
+      "assetPath": "ui/icons/duel.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (duel)",
+      "sha256": "5a883e9d1e35cffaaf17d407d29004c8349cc1eae8b0cb08a8f70917a5854c9a"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/filter_more.png",
+      "assetPath": "ui/icons/filter_more.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (filter_more)",
+      "sha256": "bc8c276192e1d4bc6349687947aed3396d348f20ff17a561e06c5a3c5b336843"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/gear.png",
+      "assetPath": "ui/icons/gear.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (gear)",
+      "sha256": "564c1fd6c532a9181e1b2fb38cdcffec71dd3976609e7ccf1000661065327937"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/gem_crack.png",
+      "assetPath": "ui/icons/gem_crack.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (gem_crack)",
+      "sha256": "3df99074d5baacfd12bcd2a6618cc4a7d5434ed88824ec0d0bdecb360b14b6bb"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/gem.png",
+      "assetPath": "ui/icons/gem.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (gem)",
+      "sha256": "0ab56d98c4a949a036f7358c5920c5864348070fd64b02a8c8b73418ef63ef5c"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/gold.png",
+      "assetPath": "ui/icons/gold.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (gold)",
+      "sha256": "da4b157807e4436ee1547e5e03cbe9f8f54051263874c0a394505f058f868300"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/grade_1.png",
+      "assetPath": "ui/icons/grade_1.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (grade_1)",
+      "sha256": "c3fecde17e4d4a8a6f367653a268d44380a5860cc807efcde74a93a74ef1777e"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/grade_2.png",
+      "assetPath": "ui/icons/grade_2.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (grade_2)",
+      "sha256": "1d8a66f437874ecbd2dbf6c2ae4f4b90ed7ad354234384e869fc709a89f45e09"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/grade_3.png",
+      "assetPath": "ui/icons/grade_3.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (grade_3)",
+      "sha256": "d6bb170b00b70d073b15ae3a3cca5b36bf1d434347f99c16893a3b58992c6af4"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/grade_4.png",
+      "assetPath": "ui/icons/grade_4.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (grade_4)",
+      "sha256": "6425978fe3f941db2b5ede036b4d93f1cd38cdeefca8e34b2397691b86074bb8"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/grade_5.png",
+      "assetPath": "ui/icons/grade_5.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (grade_5)",
+      "sha256": "7d694be62392478922d5ba576c042957161efcb909be4db2338e0f08523b9d07"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/key.png",
+      "assetPath": "ui/icons/key.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (key)",
+      "sha256": "d72c3ded2505d0727ea19ac8e399c79cc674d174227b0eb4d7785d30ae9a9302"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/lock.png",
+      "assetPath": "ui/icons/lock.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (lock)",
+      "sha256": "4c34af61a8f93edd4038774d53938c4546bb79cd7fdb1588dcc265afb24a4cfe"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/merchant_sack.png",
+      "assetPath": "ui/icons/merchant_sack.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (merchant_sack)",
+      "sha256": "fe8ee0fa6347da0cc1dba69c1b08b312fdeea05c30d2c7c0b4c6f194e9d6df43"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/mission.png",
+      "assetPath": "ui/icons/mission.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (mission)",
+      "sha256": "07caf56dbd2fedbbd046d0c2ca656a1ee1d0ae7cf7fee33db6ab27a5d3f4e255"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/nav_next.png",
+      "assetPath": "ui/icons/nav_next.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (nav_next)",
+      "sha256": "d59297b66441d53298e9db73cfa079ce2cfb9b89ba08197af0fe60d533750e58"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/nav_prev.png",
+      "assetPath": "ui/icons/nav_prev.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (nav_prev)",
+      "sha256": "bdee0e6c7aa7ec0963c58288f2a90477c09512fb0afd40e9b929755f583fa858"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/pencil.png",
+      "assetPath": "ui/icons/pencil.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (pencil)",
+      "sha256": "df124962c2cedd6037125c3789d452a6827c513888fc4e6dbe226313e3071685"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/pity_candle_off.png",
+      "assetPath": "ui/icons/pity_candle_off.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (pity_candle_off)",
+      "sha256": "db1a215c6a8c8d9219b7647e675cb276acec09e23403a62e4c569e540bd37c28"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/pity_candle_on.png",
+      "assetPath": "ui/icons/pity_candle_on.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (pity_candle_on)",
+      "sha256": "aaecc10fa3e5ae1000747d5a86bd946d6893d96b508471155626591163a304bb"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/plus_badge.png",
+      "assetPath": "ui/icons/plus_badge.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (plus_badge)",
+      "sha256": "4c4aa3d4a445a1ec0fad644599a0d638d7cd4a48e1c209dadb6de77b78243457"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/plus_rune.png",
+      "assetPath": "ui/icons/plus_rune.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (plus_rune)",
+      "sha256": "4131f1e6f5ee2f569c4e71ca7d4ef3e3e8b898a2bcfcfd917acb8ccb06596cac"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/rarity_star.png",
+      "assetPath": "ui/icons/rarity_star.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (rarity_star)",
+      "sha256": "780fc31be249e10870a7b00cdd5c41c045b2ded370391ab455bcb7e411f6264f"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/repeat.png",
+      "assetPath": "ui/icons/repeat.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (repeat)",
+      "sha256": "a13c5b396dd529943fe252ad9646b7ed121eb4892ca57db8bb1f4bf96f33c167"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/reward_medal.png",
+      "assetPath": "ui/icons/reward_medal.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (reward_medal)",
+      "sha256": "056879b67702ef320d1eaec39c2953b387e5813949efbd280d5450049f61b8c4"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/search.png",
+      "assetPath": "ui/icons/search.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (search)",
+      "sha256": "3aacb9a24be549f8bbcd9d6349d945fc2b9f5a4c8dcd2b8ee64a4b8a3d87dbd6"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/star.png",
+      "assetPath": "ui/icons/star.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (star)",
+      "sha256": "8955739a59fa0e4adf08edd4eeb6aa3ab0d3cbf94ba35fa5c4578a136043f939"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/store.png",
+      "assetPath": "ui/icons/store.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (store)",
+      "sha256": "aa2e15feb0be224b557cff53b0861c43f56555f2f0e98e59460a2f21607ad47b"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/summon.png",
+      "assetPath": "ui/icons/summon.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (summon)",
+      "sha256": "21e9b7138c42eee6eb75e5d375ef14131c5dad251713caea91920f7348f8a55c"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/sword.png",
+      "assetPath": "ui/icons/sword.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (sword)",
+      "sha256": "9017ba0ddd8a7630704a3b4dcc27da9c5869c429e726ea70028e700aa81404e3"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/tower.png",
+      "assetPath": "ui/icons/tower.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (tower)",
+      "sha256": "c08db6b9481b2159d303d19f5577c6f4a2f9f7a08bb716325e1bf5fa22875022"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/trash.png",
+      "assetPath": "ui/icons/trash.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (trash)",
+      "sha256": "d52db21d9d14dd7708d1fb6f836a09a8e609a4c92c9967950c86a37c70da7b50"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/undo.png",
+      "assetPath": "ui/icons/undo.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (undo)",
+      "sha256": "da9327c4146ee254f568e01de66f42cd7ecae562bb4a274c484c2f40d503ae14"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/upgrade_ring.png",
+      "assetPath": "ui/icons/upgrade_ring.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (upgrade_ring)",
+      "sha256": "d65c53b20f26e4df5a0c82131cf11fdfbf2750c4f269f1060f3b899aa84a506e"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/wallet_empty.png",
+      "assetPath": "ui/icons/wallet_empty.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (wallet_empty)",
+      "sha256": "d0fec84ecbdec3fc11fcf3e50995b57274bd15359b9b27788c41ee10885ab592"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/wand.png",
+      "assetPath": "ui/icons/wand.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (wand)",
+      "sha256": "030de6aff8954664f05a4cd4d54fe93c863a651d9d0fa87e82eda73b890b2b4f"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/warn_shield.png",
+      "assetPath": "ui/icons/warn_shield.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (warn_shield)",
+      "sha256": "d1bbe9446493c5396062118e49b9412ef43135fd90f2939737ecd3104274572c"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/화면_UI_아이콘/warn_tri.png",
+      "assetPath": "ui/icons/warn_tri.png",
+      "desc": "메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (warn_tri)",
+      "sha256": "67ed90a68fcc1ef5dbddeabe3271339c79110f304df0d98b58619b90c689696f"
     },
     {
       "category": "13_지도",
@@ -3164,56 +3591,56 @@
       "catalogPath": "13_지도/시련의탑/tower.png",
       "assetPath": "ui/tower.png",
       "desc": "시련의 탑(성좌의 탑) 일러스트",
-      "sha256": "0e07357203fac0c86eeb66af58036cffdf5eae9968eb83b22febe36f446bccf1"
+      "sha256": "b0bb60f2e098bcfec701d468058fc4f2d718b6fca3c6a48424fe5c9daab97985"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/지역_봉인석/stone_border.png",
       "assetPath": "map/stone_border.png",
       "desc": "지역 봉인 비석 (stone_border)",
-      "sha256": "9ac1441b06a1ed43ec525dff43c6727d1d816a5d6b56f84afa38508632107f42"
+      "sha256": "da5ed127bb3e4ae6ee378be8afcbb36278a30a005856d41ffc6e99796d2fe6f0"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/지역_봉인석/stone_dark.png",
       "assetPath": "map/stone_dark.png",
       "desc": "지역 봉인 비석 (stone_dark)",
-      "sha256": "dd9fb3a37ec390de2c184f5bb2600dd7505aacdf5dab2378ebd382f171ca9661"
+      "sha256": "2d7fc055cfe2e90aa6beb28add039146136940ae75175f1fe7343ad3cf4d9e4c"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/지역_봉인석/stone_fire.png",
       "assetPath": "map/stone_fire.png",
       "desc": "지역 봉인 비석 (stone_fire)",
-      "sha256": "0e4bd991c9f72603f93c8e18ef4641ec1d5492493848c7481405cddfdb649158"
+      "sha256": "23ed2e2d5718b206a06fc6fc056f3b1c333712ce20ce016551444af40f3e20e7"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/지역_봉인석/stone_forest.png",
       "assetPath": "map/stone_forest.png",
       "desc": "지역 봉인 비석 (stone_forest)",
-      "sha256": "a593ea3aeedeb57f74788c3c4b28827f75a42de48d6673d42969559b9d45070b"
+      "sha256": "0f8f369b3b87fc4edcde5153e8db3e0a3c25f684376b04ec5e45a4b706917bb6"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/지역_봉인석/stone_light.png",
       "assetPath": "map/stone_light.png",
       "desc": "지역 봉인 비석 (stone_light)",
-      "sha256": "de715b80d273561e13b46b5de000f7b90ac293281cff9473369cbf870c32687b"
+      "sha256": "c365acfb77b486666ee09098a4233c1a226da7e3c50afcdecf6947975c36b8ba"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/지역_봉인석/stone_star.png",
       "assetPath": "map/stone_star.png",
       "desc": "지역 봉인 비석 (stone_star)",
-      "sha256": "3466881bf88409c35bc93ad33ed3726130818c1ae9057796c9c39d1e03653892"
+      "sha256": "11f22a51f7c260016f129474019f0b7c92df707cbf8e1e092aed07fa90926012"
     },
     {
       "category": "13_지도",
       "catalogPath": "13_지도/지역_봉인석/stone_water.png",
       "assetPath": "map/stone_water.png",
       "desc": "지역 봉인 비석 (stone_water)",
-      "sha256": "01071c4219d9239cbd7e429c2dff1ba094d98a54a74f066d5fc8f977034dd0ae"
+      "sha256": "5d0c5482b23f76d37484ee25ce1ee655525bd239dfbe89238964d4a197c5c4fb"
     },
     {
       "category": "14_카드_카드일러스트",
@@ -3749,6 +4176,13 @@
     },
     {
       "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_boss.png",
+      "assetPath": "ui/pack_boss.png",
+      "desc": "상점 소환 카드팩 표지 (pack_boss)",
+      "sha256": "b077eec2564203aa3f8bfd8175b1ab99751b91ee7c0d40a822a0e7421c7ce573"
+    },
+    {
+      "category": "14_카드_카드일러스트",
       "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_dark.png",
       "assetPath": "ui/pack_dark.png",
       "desc": "상점 소환 카드팩 표지 (pack_dark)",
@@ -3784,6 +4218,13 @@
     },
     {
       "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_star_claimed.png",
+      "assetPath": "ui/pack_star_claimed.png",
+      "desc": "상점 소환 카드팩 표지 (pack_star_claimed)",
+      "sha256": "45c7440bbbc7411f12d2aee1ab57cee62ba8cf206172ca48f91b41c8199d084d"
+    },
+    {
+      "category": "14_카드_카드일러스트",
       "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_star.png",
       "assetPath": "ui/pack_star.png",
       "desc": "상점 소환 카드팩 표지 (pack_star)",
@@ -3808,28 +4249,56 @@
       "catalogPath": "15_etc/배경음악_BGM/battle.mp3",
       "assetPath": "bgm/battle.mp3",
       "desc": "배경음악 트랙 (battle)",
-      "sha256": "28731e3e5a1e3c2a261976cd0d7998effdaca19df477ee16b5234834a451be23"
+      "sha256": "8c3917b0fd5fd66b56db41ef63965cccb7d0dca80347bbdb6846623d729e6700"
     },
     {
       "category": "15_etc",
       "catalogPath": "15_etc/배경음악_BGM/boss.mp3",
       "assetPath": "bgm/boss.mp3",
       "desc": "배경음악 트랙 (boss)",
-      "sha256": "c839cc3ec46fb91e73b435dfaee8a4cabeb752f32687e9e846fdff26cd66ca7b"
+      "sha256": "d191fe758208b7d4dc7531d55ec796c22f5d6f8b9a84ad4b6b604cc2bf281ee8"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/배경음악_BGM/ending.mp3",
+      "assetPath": "bgm/ending.mp3",
+      "desc": "배경음악 트랙 (ending)",
+      "sha256": "2adb018408aec81a251a3f2c4b933a465317d69e2a2f54852b6c7f74f274f5de"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/배경음악_BGM/hard.mp3",
+      "assetPath": "bgm/hard.mp3",
+      "desc": "배경음악 트랙 (hard)",
+      "sha256": "ddd9f1a954e96245a9e645b4ff07512caf4c50c7e45540a4f1b426a51596f56f"
     },
     {
       "category": "15_etc",
       "catalogPath": "15_etc/배경음악_BGM/home.mp3",
       "assetPath": "bgm/home.mp3",
       "desc": "배경음악 트랙 (home)",
-      "sha256": "74baf5bd0ddf8fa7eea4ab423dc95e3572fefe7218e54a6d449cab6a69f02319"
+      "sha256": "31071c6106a0769f4fa250d205bd54480220a9249c651c5e4354b04db7aa97d5"
     },
     {
       "category": "15_etc",
       "catalogPath": "15_etc/배경음악_BGM/stag.mp3",
       "assetPath": "bgm/stag.mp3",
       "desc": "배경음악 트랙 (stag)",
-      "sha256": "874fdaeb5ec74a9041b8e8983aeb6280b4f3adaac9a816f95e527757db8a0f39"
+      "sha256": "1f029d9ae1128a80228e47d7598412f039255cb8613e908072d8a3afa20c79a3"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/배경음악_BGM/story.mp3",
+      "assetPath": "bgm/story.mp3",
+      "desc": "배경음악 트랙 (story)",
+      "sha256": "ebdad295d01a90e2f13455f44bd4ebc26c9f90e76c79f99469ebd97bc6e042d9"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/배경음악_BGM/true_ending.mp3",
+      "assetPath": "bgm/true_ending.mp3",
+      "desc": "배경음악 트랙 (true_ending)",
+      "sha256": "3a8f7b932fa9eb2bd4686d7c28abdafd3ef9b6e3ecd55d18a2a4572a966beb07"
     },
     {
       "category": "15_etc",
@@ -3854,6 +4323,13 @@
     },
     {
       "category": "15_etc",
+      "catalogPath": "15_etc/상점_상품일러스트/shop_gift_claimed.png",
+      "assetPath": "ui/shop_gift_claimed.png",
+      "desc": "상점 보석/골드/패스 상품 일러스트 (shop_gift_claimed)",
+      "sha256": "ce9ff9d43cb13c99c4cdbe424ce01038467730a42807df0d64af206e30101900"
+    },
+    {
+      "category": "15_etc",
       "catalogPath": "15_etc/상점_상품일러스트/shop_gift.png",
       "assetPath": "ui/shop_gift.png",
       "desc": "상점 보석/골드/패스 상품 일러스트 (shop_gift)",
@@ -3868,10 +4344,24 @@
     },
     {
       "category": "15_etc",
+      "catalogPath": "15_etc/상점_상품일러스트/shop_noads.png",
+      "assetPath": "ui/shop_noads.png",
+      "desc": "상점 보석/골드/패스 상품 일러스트 (shop_noads)",
+      "sha256": "c97ed9bc37b936b41ec1045d300d84731d30fe488ec52e7863e521e44c6763c8"
+    },
+    {
+      "category": "15_etc",
       "catalogPath": "15_etc/상점_상품일러스트/shop_pass.png",
       "assetPath": "ui/shop_pass.png",
       "desc": "상점 보석/골드/패스 상품 일러스트 (shop_pass)",
       "sha256": "d33cb7b5ff59447a0f9c624c2a9f76da0e6b922ce2df0bb29954d41b84af1973"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/상점_상품일러스트/shop_speed2x.png",
+      "assetPath": "ui/shop_speed2x.png",
+      "desc": "상점 보석/골드/패스 상품 일러스트 (shop_speed2x)",
+      "sha256": "fd956c1636d068d049dec49de3a40a71920ac2c61c9ac00c58cf119639397e4a"
     },
     {
       "category": "15_etc",
@@ -3885,7 +4375,7 @@
       "catalogPath": "15_etc/시네마틱_영상/craft_wide.mp4",
       "assetPath": "cine/craft_wide.mp4",
       "desc": "소환/전설/조합 연출 영상 (craft_wide)",
-      "sha256": "26e0cae0fc72b13df2c057e728e2039e0f9e69d7cda3dc28a3c3d6e28dfb0ed7"
+      "sha256": "2cc71318e32cbeca0ff611578733b89aa2b52b0f7a2c489df007d1fd1c3bb047"
     },
     {
       "category": "15_etc",
@@ -3899,7 +4389,7 @@
       "catalogPath": "15_etc/시네마틱_영상/legend_wide.mp4",
       "assetPath": "cine/legend_wide.mp4",
       "desc": "소환/전설/조합 연출 영상 (legend_wide)",
-      "sha256": "27619e8e2cf010510496ce3ca9a669e0e2d96a67d209d808e440c5c09458c7ce"
+      "sha256": "1c29b0b6d30b2aeb21bbc425884d98762a5c3140829917169a30872536b0bf4e"
     },
     {
       "category": "15_etc",
@@ -3913,7 +4403,7 @@
       "catalogPath": "15_etc/시네마틱_영상/summon_wide.mp4",
       "assetPath": "cine/summon_wide.mp4",
       "desc": "소환/전설/조합 연출 영상 (summon_wide)",
-      "sha256": "6aef52a9d2140b639488777c90cdf2bc023b8ddee89ab5b89d0e69ebf2d4702f"
+      "sha256": "a1fd482f4022952692c57e689d0a162accf8e41749934d8ac5e4a9d5d6328ce0"
     },
     {
       "category": "15_etc",
@@ -4131,6 +4621,13 @@
       "assetPath": "ui/tile_me.png",
       "desc": "전장 쿼터뷰 타일 및 UI 프레임/버튼 (tile_me)",
       "sha256": "18843e19c3f0a07f249608ad2a0d388b82f52829eb3282813f5e1f84dbca1860"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/NPC/merchant_bust.png",
+      "assetPath": "sprites/merchant_bust.png",
+      "desc": "떠돌이 상인 32×32 상반신 대화 아이콘",
+      "sha256": "7a41a990952f415d9fa8edc2cf41864f5a9260b47d150f98e0ca23582319d1e5"
     },
     {
       "category": "15_etc",

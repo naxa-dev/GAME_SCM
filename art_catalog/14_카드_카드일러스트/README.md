@@ -1,6 +1,6 @@
 # 14_카드_카드일러스트 — 카드 외형 및 카드 배경 일러스트 (카드 뒷면 · 미발견 · 카드팩 8종 · 생물/보스 카드 배경)
 
-총 **84개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
+총 **86개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
 
 | 카탈로그 내 경로 | 설명 (카드/캐릭터명) | 실제 런타임 경로 (`public/assets/`) |
 | :--- | :--- | :--- |
@@ -80,11 +80,13 @@
 | `생물_보스_카드배경_일러스트/화염/f_wyvern.png` | [화염 생물 카드 배경] 적염 와이번 (f_wyvern) | `public/assets/cards/f_wyvern.png` |
 | `카드외형_뒷면_미발견_카드팩/back.png` | 공용 카드 뒷면 일러스트 | `public/assets/cards/back.png` |
 | `카드외형_뒷면_미발견_카드팩/pack_basic.png` | 상점 소환 카드팩 표지 (pack_basic) | `public/assets/ui/pack_basic.png` |
+| `카드외형_뒷면_미발견_카드팩/pack_boss.png` | 상점 소환 카드팩 표지 (pack_boss) | `public/assets/ui/pack_boss.png` |
 | `카드외형_뒷면_미발견_카드팩/pack_dark.png` | 상점 소환 카드팩 표지 (pack_dark) | `public/assets/ui/pack_dark.png` |
 | `카드외형_뒷면_미발견_카드팩/pack_fire.png` | 상점 소환 카드팩 표지 (pack_fire) | `public/assets/ui/pack_fire.png` |
 | `카드외형_뒷면_미발견_카드팩/pack_forest.png` | 상점 소환 카드팩 표지 (pack_forest) | `public/assets/ui/pack_forest.png` |
 | `카드외형_뒷면_미발견_카드팩/pack_light.png` | 상점 소환 카드팩 표지 (pack_light) | `public/assets/ui/pack_light.png` |
 | `카드외형_뒷면_미발견_카드팩/pack_royal.png` | 상점 소환 카드팩 표지 (pack_royal) | `public/assets/ui/pack_royal.png` |
+| `카드외형_뒷면_미발견_카드팩/pack_star_claimed.png` | 상점 소환 카드팩 표지 (pack_star_claimed) | `public/assets/ui/pack_star_claimed.png` |
 | `카드외형_뒷면_미발견_카드팩/pack_star.png` | 상점 소환 카드팩 표지 (pack_star) | `public/assets/ui/pack_star.png` |
 | `카드외형_뒷면_미발견_카드팩/pack_water.png` | 상점 소환 카드팩 표지 (pack_water) | `public/assets/ui/pack_water.png` |
 | `카드외형_뒷면_미발견_카드팩/unknown.png` | 미발견 도감 카드 일러스트 | `public/assets/ui/unknown.png` |

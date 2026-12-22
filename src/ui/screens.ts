@@ -226,7 +226,7 @@ const LOBBY_ICONS = {
   soundOn: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
   soundOff: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`,
   chevron: `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 4 13 10 7 16"/></svg>`,
-  filter: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="5" x2="17" y2="5"/><line x1="6" y1="10" x2="14" y2="10"/><line x1="8.5" y1="15" x2="11.5" y2="15"/></svg>`,
+  filter: `<img class="px-ui-ic" src="./assets/ui/icons/filter_more.png" width="16" height="16" alt="" draggable="false" />`,
   chart: `<svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="10" width="3" height="7" rx="0.8"/><rect x="8.5" y="6" width="3" height="11" rx="0.8"/><rect x="14" y="3" width="3" height="14" rx="0.8"/></svg>`,
   info: `<svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="4.4" r="0.9" fill="currentColor" stroke="none"/><line x1="8" y1="7.3" x2="8" y2="11.8"/></svg>`,
   deck: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="13" height="17" rx="2"/><path d="M4 7v11a2 2 0 0 0 2 2h10"/><path d="M12.5 8.5 15 11.5l-2.5 3-2.5-3z"/></svg>`,
@@ -260,7 +260,7 @@ function renderPackHtml(skin: string): string {
   const safe =
     skin === 'neutral'
       ? 'star'
-      : ['basic', 'royal', 'star', 'fire', 'water', 'forest', 'light', 'dark'].includes(skin)
+      : ['basic', 'royal', 'star', 'boss', 'fire', 'water', 'forest', 'light', 'dark'].includes(skin)
         ? skin
         : 'basic';
   return `<div class="pk"><img src="./assets/ui/pack_${safe}.png" alt="" draggable="false" /></div>`;
@@ -1449,7 +1449,7 @@ export class AppShell {
           보통 ${comb.normal}/${comb.maxNormal}★${hasClaimableRegionStarChest(this.save, undefined, false) ? '<i class="hm-dot"></i>' : ''}
         </button>
         <button class="wm-mode-btn is-hard is-hard-btn ${hard ? 'on' : ''} ${hardUnlocked ? '' : 'is-locked'}" data-world-mode="hard" aria-pressed="${hard}" aria-disabled="${!hardUnlocked}" ${hardUnlocked ? '' : 'aria-label="검은 촛불 (어려움), 보통을 끝까지 지나면 열려요"'}>
-          ${hardUnlocked ? `검은 촛불 ${comb.hard}/${comb.maxHard}★` : `${pxIcon('lock', 12)} 검은 촛불`}${hardUnlocked && hasClaimableRegionStarChest(this.save, undefined, true) ? '<i class="hm-dot"></i>' : ''}
+          <img class="px-ui-ic wm-hard-ic" src="./assets/ui/icon_hard_candle.png" width="18" height="18" alt="" draggable="false" /> ${hardUnlocked ? `검은 촛불 ${comb.hard}/${comb.maxHard}★` : `${pxIcon('lock', 12)} 검은 촛불`}${hardUnlocked && hasClaimableRegionStarChest(this.save, undefined, true) ? '<i class="hm-dot"></i>' : ''}
         </button>
         ${hardUnlocked ? `<span class="wm-total-stars">합계 <b>${comb.total}</b>/${comb.maxTotal}★</span>` : ''}
       </div>`;
@@ -1467,7 +1467,7 @@ export class AppShell {
           ${pins}
         </div>
         <section class="wm-info" aria-live="polite">
-          <p class="hp-role">${hard ? '검은 촛불 · ' : ''}수호자 ${sel.guardianName}</p>
+          <p class="hp-role">${hard ? '<img class="px-ui-ic wm-hard-ic" src="./assets/ui/icon_hard_candle.png" width="16" height="16" alt="" draggable="false" /> 검은 촛불 · ' : ''}수호자 ${sel.guardianName}</p>
           <h2>${sel.name}</h2>
           ${lock ? '' : regionStats(done, sel.stages.length, selStars)}
           ${nextLine}
@@ -1583,11 +1583,11 @@ export class AppShell {
             ${chip}
           </div>
           <div class="dk-title">
-            <p class="hp-role rg-role">${hard ? '검은 촛불 · ' : ''}수호자 ${reg.guardianName}</p>
+            <p class="hp-role rg-role">${hard ? '<img class="px-ui-ic wm-hard-ic" src="./assets/ui/icon_hard_candle.png" width="16" height="16" alt="" draggable="false" /> 검은 촛불 · ' : ''}수호자 ${reg.guardianName}</p>
             <h2>${reg.name}</h2>
           </div>
           ${regionStats(reg.stages.filter(x => clearedNow.includes(x.id)).length, reg.stages.length, stars)}
-          <p class="rg-chests-h">별 보상</p>
+          <p class="rg-chests-h"><img class="px-ui-ic rg-chest-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /> 별 보상</p>
           <div class="rg-chests" role="group" aria-label="별 보상">${chests}</div>
           <p class="dk-status ${this.toastMsg ? 'is-toast' : ''}" role="status">${status}</p>
           <div class="dk-foot hm-go">
@@ -2015,7 +2015,7 @@ export class AppShell {
                   : ''
               }
             </div>
-            <h2><button class="dk-name" data-act="toggleRenameDeck" aria-label="${escapeAttr(deck.name)}, 덱 이름 바꾸기">${escapeAttr(deck.name)}</button> <button class="hp-link dk-rename" data-act="toggleRenameDeck" aria-label="덱 이름 변경">이름 변경</button></h2>
+            <h2><button class="dk-name" data-act="toggleRenameDeck" aria-label="${escapeAttr(deck.name)}, 덱 이름 바꾸기">${escapeAttr(deck.name)}</button> <button class="hp-link dk-rename" data-act="toggleRenameDeck" aria-label="덱 이름 변경"><img class="px-ui-ic" src="./assets/ui/icons/pencil.png" width="14" height="14" alt="" draggable="false" /> 이름 변경</button></h2>
             <div class="dk-stat">
               <p class="dk-count ${check.ok ? '' : 'is-bad'}"><b>${deck.cards.length}</b> / ${MAX_DECK_SIZE}장<small>${
                 MIN_DECK_SIZE === MAX_DECK_SIZE
@@ -2191,9 +2191,9 @@ export class AppShell {
           : `<div class="sm-fan"><span class="is-prev">${card('f_dragon', 4)}</span><span class="is-next">${card('d_demon', 4)}</span>${front}</div>`;
     const dots =
       tab === 'element'
-        ? pips(els, this.gemBannerEl, 'data-gem-el', e => pxElementIcon(e as ElementType, 18), e => ELEMENTS[e as ElementType].name)
+        ? pips(els, this.gemBannerEl, 'data-gem-el', e => pxElementIcon(e as ElementType, 20), e => ELEMENTS[e as ElementType].name)
         : tab === 'pickup'
-          ? pips(bosses, boss.id, 'data-gem-pickup', id => renderFaceHtml(getCard(id).motif, elOf(id)), id => getCard(id).name, 'is-boss-pips')
+          ? pips(bosses, boss.id, 'data-gem-pickup', id => `<span class="face el-${elOf(id)} face-boss32"><img src="./assets/ui/icons/boss_${getCard(id).motif}.png" width="32" height="32" alt="" draggable="false" /></span>`, id => getCard(id).name, 'is-boss-pips')
           : `<p class="sm-pips-note"><span class="sm-hop" role="group" aria-label="속성 소환으로 가기">${els.map(e => `<button data-gem-hop="${e}" aria-label="${ELEMENTS[e].name} 소환으로" title="${ELEMENTS[e].name} 소환으로">${pxElementIcon(e, 16)}</button>`).join('')}</span><span>속성만 골라 뽑기 ›</span></p>`;
     const body = `
       <div class="hp-figure">
@@ -2217,7 +2217,7 @@ export class AppShell {
             ? '<p class="sm-ad-note">보석이 모자라도 광고로 상시 소환 1회를 받을 수 있어요</p>'
             : pullAdLeft > 0 && tab !== 'standard'
               ? `<button class="sm-ad-pull is-hop" data-shop-pick="standard" aria-label="광고 무료 1회는 상시 소환에서 받아요, 오늘 ${pullAdLeft}회 남음, 상시 소환으로 가기">광고 무료 1회는 <em>상시 소환</em>에서 받아요<b>${pullAdLeft} / ${DAILY_AD_LIMITS.freePull.maxPerDay}</b><i aria-hidden="true">›</i></button>`
-              : `<button class="sm-ad-pull" data-claim-ad="freePull" ${pullAdLeft > 0 ? '' : 'disabled'}>${pullAdLeft > 0 ? `광고 보고 무료 1회${tab === 'standard' ? '' : ' · <em>상시 소환</em>'}<b>${pullAdLeft} / ${DAILY_AD_LIMITS.freePull.maxPerDay}</b>` : '광고 무료 소환은 내일 다시 열려요'}</button>`
+              : `<button class="sm-ad-pull" data-claim-ad="freePull" ${pullAdLeft > 0 ? '' : 'disabled'}>${pullAdLeft > 0 ? `<img class="px-ui-ic" src="./assets/ui/icons/ad_play.png" width="16" height="16" alt="" draggable="false" /> 광고 보고 무료 1회${tab === 'standard' ? '' : ' · <em>상시 소환</em>'}<b>${pullAdLeft} / ${DAILY_AD_LIMITS.freePull.maxPerDay}</b>` : '광고 무료 소환은 내일 다시 열려요'}</button>`
         }
         <div class="hm-go">
           ${
@@ -2325,7 +2325,7 @@ export class AppShell {
         },
       ];
       const art = (w: (typeof wares)[number]) =>
-        `<span class="wr">${w.left > 0 ? '<i class="st-ad" aria-hidden="true">광고</i>' : `<i class="st-done" aria-hidden="true">받음</i>`}<img src="./assets/ui/${w.art}.png" alt="" draggable="false" /></span>`;
+        `<span class="wr">${w.left > 0 ? '<i class="st-ad is-px" aria-hidden="true"><img src="./assets/ui/st_ad_badge.png" width="32" height="16" alt="" draggable="false" /></i>' : `<i class="st-done" aria-hidden="true">받음</i>`}<img src="./assets/ui/${w.left > 0 ? w.art : `${w.art}_claimed`}.png" alt="" draggable="false" /></span>`;
       const open = wares.filter(w => w.left > 0).length;
       // The merchant says how the gifts work, and says what just came in: one voice, no second status line
       const say = note ? `<span>${note}</span>` : open ? '<span>광고를 끝까지 보면</span> <span>선물을 바로 드려요</span>' : '<span>오늘 선물은</span> <span>다 드렸어요.</span> <span>내일 또 와요</span>';
@@ -2343,7 +2343,7 @@ export class AppShell {
       const pick = list.find(c => c.id === this.sellPick) ?? (this.sellPick ? undefined : list[0]);
       const bulk = previewBulkSellDuplicates(this.save);
       // The same merchant buys: who you are selling to, on every screen size
-      const buyer = `<p class="st-buyer"><img src="./assets/sprites/merchant.png" alt="" draggable="false" /><span><b>떠돌이 상인</b>남는 카드는 골드로 사 드려요</span></p>`;
+      const buyer = `<p class="st-buyer"><img src="./assets/sprites/merchant_bust.png" width="32" height="32" alt="" draggable="false" /><span><b>떠돌이 상인</b>남는 카드는 골드로 사 드려요</span></p>`;
       if (pick) {
         const locked = isCardLocked(this.save, pick.id);
         const spare = getSpareCount(this.save, pick.id);
@@ -2412,7 +2412,7 @@ export class AppShell {
         </section>
         <section class="dk-box" aria-label="${this.storeTab === 'buy' ? '무료 선물 고르기' : '팔 카드 고르기'}">
           ${this.storeTab === 'sell' && !noFilter ? this.renderCardFilter(this.deckFilterOpen, 'toggleDeckFilter') : ''}
-          ${this.storeTab === 'buy' ? `<p class="st-reset"><i class="st-clock" aria-hidden="true"></i><span data-st-reset>${storeResetLeft()}</span></p>` : ''}
+          ${this.storeTab === 'buy' ? `<p class="st-reset"><img class="px-ui-ic st-clock-ic" src="./assets/icons/clock.png" width="16" height="16" alt="" draggable="false" /><span data-st-reset>${storeResetLeft()}</span></p>` : ''}
           <div class="dk-grid">${cells || `<p class="dk-none">${empty}</p>`}</div>
         </section>
         <div class="dk-foot hm-go">${foot}</div>
@@ -2607,7 +2607,7 @@ export class AppShell {
     if (!pr) return '';
     const cover = getCard(pr.coverId);
     const pickup = pr.gemReplay?.spec.kind === 'pickup';
-    const skin = pr.packEl ?? (pickup ? cover.el : pr.gemReplay ? 'star' : pr.isRoyal ? 'royal' : 'basic');
+    const skin = pr.packEl ?? (pickup ? 'boss' : pr.gemReplay ? 'star' : pr.isRoyal ? 'royal' : 'basic');
     const best = Math.max(...pr.cards.map(gradeOf));
     const hasBoss = pr.cards.some(id => getCard(id).rarity === 'UR');
     const stage = (scene: string) =>
@@ -3105,7 +3105,7 @@ export class AppShell {
       const to = pages.findIndex((p, k) => k > i && p.el !== pages[i].el);
       if (to < 0) return '';
       const el = pages[to].el;
-      if (el === 'rewards') return `<button class="bk-nextch" data-codex-page="${to}">${pxIcon('star', 14)}<span>수집 보상 보기</span><b>›</b></button>`;
+      if (el === 'rewards') return `<button class="bk-nextch" data-codex-page="${to}"><img class="px-ui-ic" src="./assets/ui/icons/reward_medal.png" width="16" height="16" alt="" draggable="false" /><span>수집 보상 보기</span><b>›</b></button>`;
       const of = COLLECTIBLE_CARDS.filter(c => c.el === el);
       const got = of.filter(c => isCardDiscovered(this.save, c.id)).length;
       return `<button class="bk-nextch" data-codex-page="${to}">${pxElementIcon(el, 14)}<span>다음 장 · ${ELEMENTS[el].name} ${got === of.length ? '모두 모음' : `${of.length - got}종 못 찾음`}</span><b>›</b></button>`;
@@ -3205,7 +3205,7 @@ export class AppShell {
         <section class="dk-box bk" aria-label="도감 책" data-codex-swipe="1">
           <div class="bk-tabs" role="tablist" aria-label="장 고르기">
             ${ELEMENT_ORDER.map(el => tab(el, ELEMENTS[el].name, pxElementIcon(el, 16))).join('')}
-            ${tab('rewards', '보상', pxIcon('star', 16), Boolean(ready))}
+            ${tab('rewards', '보상', '<img class="px-ui-ic" src="./assets/ui/icons/reward_medal.png" width="16" height="16" alt="" draggable="false" />', Boolean(ready))}
           </div>
           <div class="bk-cover" id="codex-book" role="tabpanel">
             <div class="bk-spread ${this.codexTurn ? `turn-${this.codexTurn}` : ''}">
@@ -3218,7 +3218,7 @@ export class AppShell {
                     const to = pages[at + spread];
                     const newChapter = to.el !== pages[at + spread - 1].el;
                     const toName = to.el === 'rewards' ? '보상' : ELEMENTS[to.el].name;
-                    return `<button class="bk-turn is-next ${newChapter ? 'is-chapter' : ''}" data-codex-page="${at + spread}" aria-label="${newChapter ? `다음 장, ${toName}` : '다음 쪽'}">${newChapter ? (to.el === 'rewards' ? pxIcon('star', 14) : pxElementIcon(to.el, 14)) : ''}${LOBBY_ICONS.chevron}</button>`;
+                    return `<button class="bk-turn is-next ${newChapter ? 'is-chapter' : ''}" data-codex-page="${at + spread}" aria-label="${newChapter ? `다음 장, ${toName}` : '다음 쪽'}">${newChapter ? (to.el === 'rewards' ? '<img class="px-ui-ic" src="./assets/ui/icons/reward_medal.png" width="14" height="14" alt="" draggable="false" />' : pxElementIcon(to.el, 14)) : ''}${LOBBY_ICONS.chevron}</button>`;
                   })()
                 : ''
             }

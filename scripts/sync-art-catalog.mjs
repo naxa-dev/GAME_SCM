@@ -173,6 +173,17 @@ function stripUnitVariant(stem) {
 }
 
 function classifyAsset(relPath, meta) {
+  if (relPath.startsWith('ui/icons/')) {
+    const fileName = path.basename(relPath);
+    const stem = path.basename(fileName, path.extname(fileName));
+    return {
+      category: '12_아이콘',
+      subPath: `화면_UI_아이콘/${fileName}`,
+      desc: stem.startsWith('boss_')
+        ? `소환 보스 선택 전용 32×32 두상 아이콘 (${stem.replace(/^boss_/, '')})`
+        : `메인·덱·소환·도감·조합 화면 도트 UI 아이콘 (${stem})`,
+    };
+  }
   const [folder, fileName] = relPath.split('/');
   const ext = path.extname(fileName);
   const stem = path.basename(fileName, ext);
@@ -224,11 +235,11 @@ function classifyAsset(relPath, meta) {
 
   // 4) sprites/* & units/*
   if (folder === 'sprites' || folder === 'units') {
-    if (stem === 'merchant') {
+    if (stem === 'merchant' || stem === 'merchant_bust') {
       return {
         category: '15_etc',
         subPath: `NPC/${fileName}`,
-        desc: '떠돌이 상인 NPC 도트 스프라이트',
+        desc: stem === 'merchant_bust' ? '떠돌이 상인 32×32 상반신 대화 아이콘' : '떠돌이 상인 NPC 도트 스프라이트',
       };
     }
     const baseKey = stripUnitVariant(stem);
@@ -382,11 +393,26 @@ function classifyAsset(relPath, meta) {
         desc: `진영/종족 시너지 문장 (${stem})`,
       };
     }
-    if (['gem_on', 'gem_off', 'menu_boss', 'menu_deck', 'menu_elem', 'menu_star', 'bell', 'daily_candle'].includes(stem)) {
+    if (
+      [
+        'gem_on',
+        'gem_off',
+        'menu_boss',
+        'menu_deck',
+        'menu_elem',
+        'menu_star',
+        'bell',
+        'daily_candle',
+        'st_ad_badge',
+        'icon_hard_candle',
+        'chest_star',
+        'summon_altar',
+      ].includes(stem)
+    ) {
       return {
         category: '12_아이콘',
         subPath: `소울젬_메뉴아이콘/${fileName}`,
-        desc: `소울젬 및 로비 메뉴 픽셀 아이콘 (${stem})`,
+        desc: `소울젬 및 로비·상점·월드맵 메뉴 픽셀 아이콘 (${stem})`,
       };
     }
     if (stem === 'tower') {

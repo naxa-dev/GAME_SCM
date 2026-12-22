@@ -1,19 +1,26 @@
 # 15_etc — 기타 (속성 전장/로비 시설 배경 · 보드 타일 · UI 패널/버튼 · 상점 상품 · NPC · 시네마틱 · BGM)
 
-총 **48개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
+총 **56개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
 
 | 카탈로그 내 경로 | 설명 (카드/캐릭터명) | 실제 런타임 경로 (`public/assets/`) |
 | :--- | :--- | :--- |
 | `배경음악_BGM/battle.mp3` | 배경음악 트랙 (battle) | `public/assets/bgm/battle.mp3` |
 | `배경음악_BGM/boss.mp3` | 배경음악 트랙 (boss) | `public/assets/bgm/boss.mp3` |
+| `배경음악_BGM/ending.mp3` | 배경음악 트랙 (ending) | `public/assets/bgm/ending.mp3` |
+| `배경음악_BGM/hard.mp3` | 배경음악 트랙 (hard) | `public/assets/bgm/hard.mp3` |
 | `배경음악_BGM/home.mp3` | 배경음악 트랙 (home) | `public/assets/bgm/home.mp3` |
 | `배경음악_BGM/stag.mp3` | 배경음악 트랙 (stag) | `public/assets/bgm/stag.mp3` |
+| `배경음악_BGM/story.mp3` | 배경음악 트랙 (story) | `public/assets/bgm/story.mp3` |
+| `배경음악_BGM/true_ending.mp3` | 배경음악 트랙 (true_ending) | `public/assets/bgm/true_ending.mp3` |
 | `상점_상품일러스트/shop_gem1.png` | 상점 보석/골드/패스 상품 일러스트 (shop_gem1) | `public/assets/ui/shop_gem1.png` |
 | `상점_상품일러스트/shop_gem2.png` | 상점 보석/골드/패스 상품 일러스트 (shop_gem2) | `public/assets/ui/shop_gem2.png` |
 | `상점_상품일러스트/shop_gem3.png` | 상점 보석/골드/패스 상품 일러스트 (shop_gem3) | `public/assets/ui/shop_gem3.png` |
+| `상점_상품일러스트/shop_gift_claimed.png` | 상점 보석/골드/패스 상품 일러스트 (shop_gift_claimed) | `public/assets/ui/shop_gift_claimed.png` |
 | `상점_상품일러스트/shop_gift.png` | 상점 보석/골드/패스 상품 일러스트 (shop_gift) | `public/assets/ui/shop_gift.png` |
 | `상점_상품일러스트/shop_gold.png` | 상점 보석/골드/패스 상품 일러스트 (shop_gold) | `public/assets/ui/shop_gold.png` |
+| `상점_상품일러스트/shop_noads.png` | 상점 보석/골드/패스 상품 일러스트 (shop_noads) | `public/assets/ui/shop_noads.png` |
 | `상점_상품일러스트/shop_pass.png` | 상점 보석/골드/패스 상품 일러스트 (shop_pass) | `public/assets/ui/shop_pass.png` |
+| `상점_상품일러스트/shop_speed2x.png` | 상점 보석/골드/패스 상품 일러스트 (shop_speed2x) | `public/assets/ui/shop_speed2x.png` |
 | `시네마틱_영상/craft_tall.mp4` | 소환/전설/조합 연출 영상 (craft_tall) | `public/assets/cine/craft_tall.mp4` |
 | `시네마틱_영상/craft_wide.mp4` | 소환/전설/조합 연출 영상 (craft_wide) | `public/assets/cine/craft_wide.mp4` |
 | `시네마틱_영상/legend_tall.mp4` | 소환/전설/조합 연출 영상 (legend_tall) | `public/assets/cine/legend_tall.mp4` |
@@ -51,4 +58,5 @@
 | `전장타일_UI패널_버튼/panel.png` | 전장 쿼터뷰 타일 및 UI 프레임/버튼 (panel) | `public/assets/ui/panel.png` |
 | `전장타일_UI패널_버튼/tile_foe.png` | 전장 쿼터뷰 타일 및 UI 프레임/버튼 (tile_foe) | `public/assets/ui/tile_foe.png` |
 | `전장타일_UI패널_버튼/tile_me.png` | 전장 쿼터뷰 타일 및 UI 프레임/버튼 (tile_me) | `public/assets/ui/tile_me.png` |
+| `NPC/merchant_bust.png` | 떠돌이 상인 32×32 상반신 대화 아이콘 | `public/assets/sprites/merchant_bust.png` |
 | `NPC/merchant.png` | 떠돌이 상인 NPC 도트 스프라이트 | `public/assets/sprites/merchant.png` |
