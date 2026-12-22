@@ -2139,3 +2139,6 @@
 :is(.mode-desktop, .mode-mobile-landscape) .bt-bar > :not(.bt-act) { grid-column: 1 / -1; }
 .mode-mobile-landscape .bt-bar .bt-act { width: 54px; min-width: 54px; height: 54px; min-height: 54px; }
 .bt-gear-img { width: 26px; height: 26px; image-rendering: pixelated; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
+/* My figures that are done attacking this turn (or cannot attack) are a little darker; the picked one stays bright */
+.iso-cell.me-cell.spent:not(.sel) .field-unit { filter: brightness(.58) saturate(.6); transition: filter .25s ease; }
+.iso-cell.me-cell .field-unit { transition: filter .25s ease; }

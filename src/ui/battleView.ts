@@ -3518,6 +3518,9 @@ export class BattleController {
     const canActNow = !this.busy && this.state.cur === 0 && this.state.winner === null;
     const isReadyUnit = side === 0 && canActNow && canSlotAttack(this.state, 0, slot);
 
+    // On my turn, my own figures that can no longer attack this turn step back a little
+    if (side === 0 && canActNow && (unit || isMaster) && !isReadyUnit) classes.push('spent');
+
     if (canActNow) {
       if (isReadyUnit && this.sel.kind === 'none') {
         classes.push('ready');
