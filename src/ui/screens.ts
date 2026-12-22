@@ -1,5 +1,6 @@
 import { pxElementIcon, pxIcon } from '../art/pixelIcons';
 import { josa } from './josa';
+import { backTarget } from './back';
 import { gearPicture, heroPicture, setHeroLooks } from '../art/heroLook';
 import { bossScene, renderCharacterSpriteHtml, renderFaceHtml } from '../art/svgArt';
 import { SPRITE_HEIGHT } from '../art/spriteSizes';
@@ -407,6 +408,34 @@ function canReplaceDeckCardWith(deckCards: string[], outId: string, inId: string
 
 type ScreenId = 'home' | 'stages' | 'skirmish' | 'deck' | 'craft' | 'shop' | 'store' | 'collection' | 'guide' | 'battle';
 
+/** The dialog on top, if any: the last open modal in the page. */
+function topDialog(scope: ParentNode = document): HTMLElement | null {
+  const all = scope.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]');
+  return all.length ? all[all.length - 1] : null;
+}
+
+/** Controls a keyboard can reach inside an element, in order. */
+function focusables(scope: HTMLElement): HTMLElement[] {
+  return Array.from(
+    scope.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])')
+  ).filter(el => (el.offsetParent !== null || el === document.activeElement) && shown(el));
+}
+
+/** Visible now, not waiting behind an opening animation that hides it. */
+function shown(el: HTMLElement): boolean {
+  return el.checkVisibility ? el.checkVisibility({ visibilityProperty: true }) : getComputedStyle(el).visibility === 'visible';
+}
+
+/** A selector that finds the same control again after the page is drawn anew. */
+function focusKey(el: HTMLElement | null | undefined): string {
+  if (!el) return '';
+  if (el.id) return `#${CSS.escape(el.id)}`;
+  for (const a of Array.from(el.attributes)) {
+    if (a.name.startsWith('data-') && !a.name.startsWith('data-modal')) return `${el.tagName.toLowerCase()}[${a.name}="${CSS.escape(a.value)}"]`;
+  }
+  return '';
+}
+
 export class AppShell {
   private root: HTMLElement;
   private save: SaveData;
@@ -551,6 +580,11 @@ export class AppShell {
   /** Cards made in this visit to the craft screen, marked NEW in the box. */
   private craftNew = new Set<string>();
   private lastSpend = 0;
+  /** Which dialog is open (by name), and how to find the control that opened it once it closes */
+  private dialogKey = '';
+  private dialogOpener = '';
+  private lastPress = '';
+  private lastPressAt = 0;
   /** Losses in a row at one gate; kept across reloads so the comeback help is not lost */
   private lossRun: { id: string; n: number } = (() => {
     try {
@@ -600,16 +634,41 @@ export class AppShell {
         this.turnCodex(this.codexPage + step);
         return;
       }
-      if (e.key !== 'Escape') return;
-      if (this.oddsModalOpen) {
-        this.oddsModalOpen = false;
-        this.render();
-      } else if (this.mysteryModalCard || (this.screen === 'collection' && this.modalCardId)) {
-        this.mysteryModalCard = null;
-        this.modalCardId = null;
-        this.render();
+      const dlg = topDialog();
+      // Tab stays inside the open dialog
+      if (e.key === 'Tab' && dlg) {
+        const items = focusables(dlg);
+        if (!items.length) return;
+        const at = items.indexOf(document.activeElement as HTMLElement);
+        const next = e.shiftKey ? (at <= 0 ? items.length - 1 : at - 1) : at === items.length - 1 ? 0 : at + 1;
+        if (at === -1 || (e.shiftKey ? at === 0 : at === items.length - 1)) {
+          e.preventDefault();
+          items[next].focus();
+        }
+        return;
       }
+      if (e.key !== 'Escape') return;
+      // Story scenes answer their own keys (Esc closes the log, then skips)
+      if (document.querySelector('.vn-overlay')) return;
+      // Esc does what the phone back button does, but only to step out of a dialog or a scene,
+      // and only by a control inside it: it never leaves a plain screen
+      const cine = document.querySelector<HTMLElement>('.cine');
+      const target = backTarget();
+      if (!target || !(cine || dlg)) return;
+      if (dlg && !cine && !dlg.contains(target)) return;
+      e.preventDefault();
+      target.click();
     });
+    // Remember what was pressed last, so focus can go back to it when a dialog it opened closes
+    root.addEventListener('pointerdown', e => {
+      this.lastPress = focusKey((e.target as HTMLElement).closest<HTMLElement>('button, a, input, select, [tabindex]'));
+      this.lastPressAt = performance.now();
+    }, true);
+    root.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      this.lastPress = focusKey(document.activeElement as HTMLElement);
+      this.lastPressAt = performance.now();
+    }, true);
     // Page counts change with the layout: stay in the same chapter
     const relayoutBook = () => {
       if (this.screen !== 'collection') return;
@@ -2385,7 +2444,7 @@ export class AppShell {
               <ul class="st-ask-list">${rows}</ul>
               <p class="st-ask-sum">받는 골드 <b>${pxIcon('gold', 15)} ${bulk.totalGold.toLocaleString()}</b></p>
               <div class="rating-actions">
-                <button class="hm-duel" data-act="cancelBulkSell">취소</button>
+                <button class="hm-duel" data-act="cancelBulkSell" data-autofocus>취소</button>
                 <button class="hp-go" data-act="execBulkSell">${bulk.totalCards}장 팔기</button>
               </div>
             </div>
@@ -3777,6 +3836,7 @@ export class AppShell {
     this.shownScreen = this.screen;
     // A story scene on top keeps its own music
     if (!this.activeVn) bgm.play(this.screen === 'stages' ? 'story' : 'home');
+    const hadFocus = this.root.contains(document.activeElement) ? focusKey(document.activeElement as HTMLElement) : '';
     this.root.innerHTML = `
       ${this.renderSaveWarningBar()}
       ${html}
@@ -3814,6 +3874,7 @@ export class AppShell {
       }
       ${this.renderRatingModal()}
     `;
+    this.syncDialogFocus(hadFocus);
     if (kept) {
       const now = this.root.querySelector<HTMLElement>('.screen');
       if (now) now.scrollTop = kept[0];
@@ -3937,6 +3998,59 @@ export class AppShell {
     el.classList.remove('is-pulse');
     void el.offsetWidth;
     el.classList.add('is-pulse');
+  }
+
+  /**
+   * One rule for every dialog: when one opens, the screen behind goes inert and focus moves to its
+   * main button; while it stays open, focus stays on the same control across re-renders; when it
+   * closes, focus goes back to the control that opened it.
+   */
+  private syncDialogFocus(hadFocus: string) {
+    const dlg = topDialog(this.root);
+    for (const child of Array.from(this.root.children) as HTMLElement[]) {
+      const behind = Boolean(dlg) && !child.contains(dlg);
+      // Only undo the inert this rule set; other code uses inert for its own pauses
+      if (behind) {
+        child.setAttribute('inert', '');
+        child.dataset.modalInert = '1';
+      } else if (child.dataset.modalInert) {
+        child.removeAttribute('inert');
+        delete child.dataset.modalInert;
+      }
+    }
+    const key = dlg ? `${dlg.getAttribute('aria-label') ?? ''}|${dlg.className.split(' ').slice(0, 4).join(' ')}` : '';
+    const find = (k: string) => (k ? this.root.querySelector<HTMLElement>(k) : null);
+    if (dlg && key !== this.dialogKey) {
+      // The press that opened it, if it was just now; else whatever had focus
+      if (!this.dialogKey) this.dialogOpener = (performance.now() - this.lastPressAt < 1500 && this.lastPress) || hadFocus;
+      const pick = (el: HTMLElement | null) => (el && shown(el) ? el : null);
+      const first =
+        pick(dlg.querySelector<HTMLElement>('[data-autofocus]')) ??
+        pick(dlg.querySelector<HTMLElement>('.hp-go:not([disabled])')) ??
+        focusables(dlg)[0];
+      first?.focus({ preventScroll: true });
+      // Buttons still hidden by an opening animation cannot take focus: hold it on the dialog itself,
+      // also when an animation hides the chosen button a frame later
+      const hold = () => {
+        if (!dlg.isConnected || dlg.contains(document.activeElement)) return;
+        dlg.tabIndex = -1;
+        dlg.focus({ preventScroll: true });
+      };
+      hold();
+      requestAnimationFrame(() => requestAnimationFrame(hold));
+    } else if (!dlg && this.dialogKey) {
+      // Back to the control that opened it, or, if that is gone (a craft that emptied the altar),
+      // to the screen's main button
+      const back =
+        find(this.dialogOpener) ??
+        this.root.querySelector<HTMLElement>('.screen .dk-foot button:not([disabled]), .screen .hm-go button:not([disabled])');
+      back?.focus({ preventScroll: true });
+      this.dialogOpener = '';
+    } else if (hadFocus) {
+      const same = find(hadFocus);
+      if (same && (!dlg || dlg.contains(same))) same.focus({ preventScroll: true });
+    }
+    this.dialogKey = key;
   }
 
   /** Replays the little shake on an element, even if it shook a moment ago. */
@@ -4687,12 +4801,23 @@ export class AppShell {
     // A tap while the result is still turning shows it at once instead of being lost
     const turning = this.root.querySelector<HTMLElement>('.turn-room');
     if (turning && this.craftReveal) {
+      // Once the buttons show, focus held on the dialog moves to the main one
+      const settle = () => {
+        const a = document.activeElement;
+        if (a === turning || a === document.body) turning.querySelector<HTMLElement>('.hp-go')?.focus({ preventScroll: true });
+      };
+      const ready = () => {
+        if (!turning.isConnected) return;
+        turning.classList.add('is-ready');
+        settle();
+      };
+      turning.querySelector('.hp-dock')?.addEventListener('animationend', settle, { once: true });
       turning.addEventListener('pointerdown', e => {
         if (turning.classList.contains('is-ready') || (e.target as HTMLElement).closest('button:not([data-close-craft-reveal])')) return;
-        turning.classList.add('is-ready');
         this.turnUntil = 0;
+        ready();
       });
-      window.setTimeout(() => turning.classList.add('is-ready'), 1600);
+      window.setTimeout(ready, 1600);
     }
 
     this.root.querySelectorAll<HTMLElement>('[data-close-craft-reveal]').forEach(el => {
