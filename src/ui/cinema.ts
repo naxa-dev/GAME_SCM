@@ -1,6 +1,7 @@
 /**
  * Cutscenes for summoning and crafting: a short pixel film under a layer of live pixel effects.
  * The light climbs from blue to purple to gold with the best card inside, so the colour is the tell.
+ * The films are white and silver only; a tint layer gives them the colour of the tier shown.
  * Everything here is show only; the cards are already decided before it starts.
  */
 import { sfx } from '../audio/sfx';
@@ -200,7 +201,7 @@ export function playFilm(kind: 'summon' | 'craft', tier: ShowTier, done: () => v
   box.className = `cine tier-${tier}`;
   box.setAttribute('role', 'img');
   box.setAttribute('aria-label', kind === 'summon' ? '소환하는 중' : '조합하는 중');
-  box.innerHTML = '<i class="cine-dim"></i><i class="cine-flash"></i><span>누르면 건너뛰기</span>';
+  box.innerHTML = '<i class="cine-dim"></i><i class="cine-tint"></i><i class="cine-flash"></i><span>누르면 건너뛰기</span>';
   // Where the star circle, or the cards above the altar, sit in the films
   const layer = new SparkLayer(kind === 'craft' ? 0.37 : wide() ? 0.66 : 0.67);
   box.insertBefore(layer.el, box.firstChild);
