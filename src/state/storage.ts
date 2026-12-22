@@ -11,10 +11,8 @@ import { baseId, Grade, gradeOf, GRADES, PACK_ODDS, rollGrade, withGrade } from 
 import {
   DECK_SIZE,
   MAX_COPIES,
-  MAX_DECK_SIZE,
   MAX_MYTHIC_PER_CARD,
   MAX_UR_PER_CARD,
-  MIN_DECK_SIZE,
   PackDef,
   STARTER_COLLECTION,
   STARTER_DECK_TACTICAL,
@@ -224,7 +222,7 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
                 : `덱 ${idx + 1}`,
           masterId: d?.masterId && ALL_HEROES.includes(d.masterId) ? d.masterId : 'roan',
           style: sanitizeStyle(d?.style),
-          cards: sanitizeDeckCards(d?.cards),
+          cards: fitDeckSize(sanitizeDeckCards(d?.cards), collection),
         }))
       : def.decks;
 
@@ -572,8 +570,18 @@ export function recordDiscoveredCards(save: SaveData, cardIds: string[]): string
 }
 
 // =========================================================================
-// VARIABLE DECK VALIDATION (20~30 Cards, Same<=3, Same-Card g5<=1, UR<=1)
+// DECK VALIDATION (24 Cards, Same<=3, Same-Card g5<=1, UR<=1)
 // =========================================================================
+
+/** Cuts a deck to DECK_SIZE, or fills it with owned cards, small creatures first (decks from the older 20 to 30 rule) */
+export function fitDeckSize(cards: string[], collection: Record<string, number>): string[] {
+  if (cards.length === DECK_SIZE) return cards;
+  const out = cards.slice(0, DECK_SIZE);
+  const rank = (id: string) => (getCard(id).type === 'creature' ? getCard(id).cost : 99);
+  const owned = Object.keys(collection).filter(id => CARD_MAP[baseId(id)]).sort((a, b) => rank(a) - rank(b));
+  for (const id of owned) while (out.length < DECK_SIZE && deckRoomFor(out, collection, id) > 0) out.push(id);
+  return out;
+}
 
 export function deckRoomFor(cards: string[], collection: Record<string, number>, id: string): number {
   const b = baseId(id);
@@ -586,11 +594,8 @@ export function deckRoomFor(cards: string[], collection: Record<string, number>,
 }
 
 export function validateDeck(cards: string[], collection: Record<string, number>): { ok: boolean; reason?: string } {
-  if (cards.length < MIN_DECK_SIZE || cards.length > MAX_DECK_SIZE) {
-    return {
-      ok: false,
-      reason: `덱은 ${MIN_DECK_SIZE}장에서 ${MAX_DECK_SIZE}장까지예요 (지금 ${cards.length}장)`,
-    };
+  if (cards.length !== DECK_SIZE) {
+    return { ok: false, reason: `덱은 ${DECK_SIZE}장이에요 (지금 ${cards.length}장)` };
   }
   const counts: Record<string, number> = {};
   const perCard: Record<string, number> = {};

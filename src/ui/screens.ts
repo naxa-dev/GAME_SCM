@@ -1641,7 +1641,7 @@ export class AppShell {
     `;
   }
 
-  /** v3.0 Variable Deck Builder (20~30 Cards, Same<=3, Same-Card g5<=1, UR<=1 + Master Equip Studio Trigger) */
+  /** v3.0 Variable Deck Builder (24 Cards, Same<=3, Same-Card g5<=1, UR<=1 + Master Equip Studio Trigger) */
   private renderDeck(): string {
     const deck = getActiveDeck(this.save);
     const activeMaster = MASTERS[deck.masterId];
@@ -2734,7 +2734,7 @@ export class AppShell {
         title: '알아 두면 좋아요',
         text: '',
         art: `<ul class="ru-tips">
-          <li>${pxIcon('card', 30)}<p><b>덱은 ${MIN_DECK_SIZE}장에서 ${MAX_DECK_SIZE}장</b>같은 카드는 ${MAX_COPIES}장, 보스 카드는 1장까지</p></li>
+          <li>${pxIcon('card', 30)}<p><b>덱은 ${MAX_DECK_SIZE}장</b>같은 카드는 ${MAX_COPIES}장, 보스 카드는 1장까지</p></li>
           <li>${pxIcon('skull', 30)}<p><b>카드가 다 떨어지면</b>차례마다 체력이 점점 더 많이 줄어요</p></li>
           <li>${pxIcon('heart', 30)}<p><b>35턴이 지나면</b>체력이 덜 깎인 쪽이 이겨요</p></li>
           <li>${pxIcon('crown', 30)}<p><b>보스는 반쯤 다치면</b>분노해서 더 세져요</p></li>

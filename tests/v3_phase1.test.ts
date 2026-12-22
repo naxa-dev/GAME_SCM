@@ -30,37 +30,34 @@ import {
   upgradeDeckToBestGrades,
   UR_PITY_LIMIT,
   validateDeck,
+  fitDeckSize,
 } from '../src/state/storage';
 import { renderMysteryCardHtml } from '../src/ui/cardHtml';
 import { getCard } from '../src/data/cards';
 
 describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-Slot Equip, ? Mystery Seal, 3-Card Random Craft & Sell, Gem Sanctum', () => {
-  it('validates variable 20~30 card decks, max 1 Mythic (g5) per species, and max 1 innate UR per species', () => {
+  it('validates 24-card decks, max 1 Mythic (g5) per species, and max 1 innate UR per species', () => {
     const save = createDefaultSave();
     const baseDeck = save.decks[0].cards.slice();
-    // 20-card slim deck is valid
-    const slim20 = baseDeck.slice(0, 20);
-    expect(validateDeck(slim20, save.collection).ok).toBe(true);
-
-    // 19-card deck is rejected
-    expect(validateDeck(baseDeck.slice(0, 19), save.collection).ok).toBe(false);
-
-    // Grant extra cards not in starter deck to build a valid 30-card thick deck
-    const extra = ['w_slime', 'w_slime', 'g_sprout', 'g_sprout', 'f_imp', 'f_imp'];
-    for (const id of extra) save.collection[id] = Math.max(3, save.collection[id] ?? 0);
-    const thick30 = [...baseDeck, ...extra];
-    expect(thick30.length).toBe(30);
-    expect(validateDeck(thick30, save.collection).ok).toBe(true);
-    expect(validateDeck([...thick30, 'w_slime'], save.collection).ok).toBe(false);
+    // Exactly 24 cards: fewer or more is rejected
+    expect(baseDeck.length).toBe(24);
+    expect(validateDeck(baseDeck, save.collection).ok).toBe(true);
+    expect(validateDeck(baseDeck.slice(0, 23), save.collection).ok).toBe(false);
+    expect(validateDeck(baseDeck.slice(0, 20), save.collection).ok).toBe(false);
+    save.collection.w_slime = 3;
+    expect(validateDeck([...baseDeck, 'w_slime'], save.collection).ok).toBe(false);
+    // Decks from the older 20 to 30 rule are cut or filled to 24 on load
+    expect(fitDeckSize([...baseDeck, 'w_slime', 'w_slime'], save.collection).length).toBe(24);
+    expect(validateDeck(fitDeckSize(baseDeck.slice(0, 20), save.collection), save.collection).ok).toBe(true);
 
     // Multiple g5 Mythics of DIFFERENT species are allowed, but 2 g5 of the SAME species are rejected!
     save.collection['g_wolf~5'] = 2;
     save.collection['n_merc~5'] = 1;
     const rest18 = baseDeck.filter(id => id !== 'g_wolf' && id !== 'n_merc').slice(0, 18);
-    const twoDiffMythics = ['g_wolf~5', 'n_merc~5', ...rest18];
+    const twoDiffMythics = fitDeckSize(['g_wolf~5', 'n_merc~5', ...rest18], save.collection);
     expect(validateDeck(twoDiffMythics, save.collection).ok).toBe(true);
 
-    const twoSameMythics = ['g_wolf~5', 'g_wolf~5', ...rest18];
+    const twoSameMythics = fitDeckSize(['g_wolf~5', 'g_wolf~5', ...rest18], save.collection);
     const sameMythicCheck = validateDeck(twoSameMythics, save.collection);
     expect(sameMythicCheck.ok).toBe(false);
     expect(sameMythicCheck.reason).toContain('전설');
@@ -72,7 +69,7 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
 
     // Innate UR boss cannot exceed 1 copy per species
     save.collection['f_dragon'] = 2;
-    const twoSameUr = ['f_dragon', 'f_dragon', ...baseDeck.slice(0, 18)];
+    const twoSameUr = fitDeckSize(['f_dragon', 'f_dragon', ...baseDeck.slice(0, 18)], save.collection);
     const urCheck = validateDeck(twoSameUr, save.collection);
     expect(urCheck.ok).toBe(false);
     expect(urCheck.reason).toContain('보스');

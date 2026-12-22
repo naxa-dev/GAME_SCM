@@ -415,12 +415,13 @@ export class BattleController {
     const h = this.battleShell.clientHeight || 1;
     const boss = this.guardian !== null;
     const tall = this.layoutMode === 'portrait';
-    const fit = tall ? Math.min((w - 4) / GRID.width, h / 400) : Math.min(w / 420, h / (boss ? 274 : 262));
+    const fit = tall ? Math.min((w - 4) / (GRID.width + 20), h / 400) : Math.min(w / 420, h / (boss ? 274 : 262));
     this.px = Math.max(1, Math.floor(fit * 8) / 8);
     const vw = w / this.px;
     const vh = h / this.px;
-    // Upright, the origin is the centre of the player's back-left tile
-    this.origin = { x: (vw - GRID.width) / 2 + 44, y: Math.min(vh * 0.5 + 64, vh - 152 / this.px - (h < 700 ? 44 : 60)) };
+    // Upright, the origin is the centre of the player's back-left tile; the board leans right, so it starts a
+    // little left of centre and keeps a margin, so the rival's far column and its numbers stay on screen
+    this.origin = { x: (vw - GRID.width) / 2 + 38, y: Math.min(vh * 0.5 + 64, vh - 152 / this.px - (h < 700 ? 44 : 60)) };
     if (!tall) {
       const small = this.layoutMode === 'mobile-landscape';
       const top = (small ? 54 : 88) / this.px + (boss ? 62 : 46);
