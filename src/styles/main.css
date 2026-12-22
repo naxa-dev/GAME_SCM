@@ -7969,3 +7969,10 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .dkb .dk-rule b.is-bad { color: #ff9a8d; }
 /* the deck tabs scroll short of the hero chip, so 「+ 새 덱」 is never under it */
 .screen.dkb .dk-title > .dk-decks { box-sizing: border-box; max-width: calc(100% - 124px); }
+@media (orientation: portrait) {
+  /* the panel keeps its own 모두 풀기; on the bar the count badge would cover it */
+  .screen.dkb .dk-fbar .dk-freset { display: none; }
+  /* two lines kept, so filling the deck does not move the box */
+  .dkb .dk-rule { min-height: 2.7em; }
+}
+.screen.dkb .dk-more.is-deck .dk-more-foot { position: sticky; bottom: -8px; z-index: 2; margin: 0 -8px -8px; padding: 8px; background: rgba(10, 11, 19, .96); }

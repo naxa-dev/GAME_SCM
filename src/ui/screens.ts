@@ -2522,13 +2522,13 @@ export class AppShell {
         ? `<span class="dk-msg">${blockWhy(swapIn).long} · 덱의 <b>${getCard(swapIn).name}</b> 한 장을 골라 바꾸세요</span><button data-act="cancelQuickSwap">취소</button>`
         : `<span class="dk-msg">덱이 가득 찼어요 · 뺄 카드를 누르면 <b>${josaRo(getCard(swapIn).name)}</b> 바꿔요</span><button data-act="cancelQuickSwap">취소</button>`
       : this.toastMsg
-        ? `<span class="dk-msg">${this.toastMsg.replace(/^[^\p{L}\p{N}[「]+/u, '')}</span>${undoHere ? '<button data-act="undoDeck">되돌리기</button>' : this.deckDeleted && this.toastMsg === this.deckDeleted.msg ? '<button data-act="undoDeleteDeck">되돌리기</button>' : autoAsking ? '<button data-act="cancelAutoDeck">취소</button>' : warnNow && short > 0 ? '<button data-act="showDeckAddable">넣을 카드 보기</button>' : short <= 0 && lv1Creatures < MIN_LV1_CREATURES ? '<button data-act="showLv1">Lv.1 생물 보기</button>' : ''}`
+        ? `<span class="dk-msg">${this.toastMsg.replace(/^[^\p{L}\p{N}[「]+/u, '')}</span>${undoHere ? '<button data-act="undoDeck">되돌리기</button>' : this.deckDeleted && this.toastMsg === this.deckDeleted.msg ? '<button data-act="undoDeleteDeck">되돌리기</button>' : autoAsking ? '<button data-act="cancelAutoDeck">취소</button>' : warnNow && short > 0 ? '<button data-act="showDeckAddable">넣을 카드 보기</button>' : warnNow && lv1Creatures < MIN_LV1_CREATURES ? '<button data-act="showLv1">Lv.1 생물 보기</button>' : short <= 0 && lv1Creatures < MIN_LV1_CREATURES ? '<button data-act="showLv1">Lv.1 생물 보기</button>' : ''}`
         : check.ok
           ? `<span class="dk-msg">${this.deckPicking ? '카드를 누르면 넣고, 덱 카드를 누르면 빼요 · 길게 누르면 자세히' : '덱 카드를 누르면 빼요 · 길게 누르면 자세히'}</span>`
           : short > 0
             ? `<span class="dk-msg">${short}장 더 넣어 주세요</span>`
             : lv1Creatures < MIN_LV1_CREATURES
-              ? `<span class="dk-msg">Lv.1 생물 ${lv1Creatures}/${MIN_LV1_CREATURES}장 · 4장 넣어야 출전해요</span><button data-act="showLv1">Lv.1 생물 보기</button>`
+              ? `<span class="dk-msg">Lv.1 생물 ${lv1Creatures}/${MIN_LV1_CREATURES}장 · ${MIN_LV1_CREATURES}장 넣어야 출전해요</span><button data-act="showLv1">Lv.1 생물 보기</button>`
               : `<span class="dk-msg">${check.reason ?? ''}</span>`;
 
     const miniCurve = `<div class="dk-mini-curve" role="img" aria-label="비용 분포: 1비용 ${costBuckets[0]}장, 2비용 ${costBuckets[1]}장, 3비용 ${costBuckets[2]}장, 4이상 ${costBuckets[3]}장">
@@ -2674,7 +2674,7 @@ export class AppShell {
             check.ok
               ? `<button class="hp-go ${justDone ? 'is-done' : ''}" ${this.deckReturn ? 'data-act="deckDeployBack"' : 'data-nav="stages" data-continue-road="1" aria-label="이 덱으로 출전, 다음 관문 안내 열기"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.screen === 'home' ? (this.deckReturn.open === 'tower' ? '탑으로 출전' : '촛불로 출전') : this.deckReturn?.stageId ? '관문으로 출전' : this.deckReturn?.regionId ? '지역으로 출전' : this.deckReturn ? '지도로 출전' : '이 덱으로 출전'}</span></button>
           <button class="hm-duel ${autoAsking ? 'is-ask' : ''}" data-act="autoDeck">${autoAsking ? '한 번 더 눌러 확정' : '추천 덱'}</button>`
-              : `<button class="hp-go is-locked" data-act="deckLockedWhy" aria-disabled="true" aria-label="이 덱으로 출전, 잠김: ${short > 0 ? `${short}장 부족` : escapeAttr(check.reason ?? '')}"><span>${pxIcon('lock', 12)} 이 덱으로 출전</span><small>${short > 0 ? `${deck.cards.length} / ${MIN_DECK_SIZE}장` : lockedWhyShort}</small></button>
+              : `<button class="hp-go is-locked" data-act="deckLockedWhy" aria-disabled="true" aria-label="이 덱으로 출전, 잠김: ${short > 0 ? `${short}장 부족` : escapeAttr(check.reason ?? '')}"><span>${pxIcon('lock', 12)} 이 덱으로 출전</span>${short > 0 ? `<small>${deck.cards.length} / ${MIN_DECK_SIZE}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? '' : `<small>${lockedWhyShort}</small>`}</button>
           <button class="hm-duel is-gold" data-act="autoDeck">${short > 0 ? `빈 자리 채우기<small>${short}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? `Lv.1 생물 채우기<small>${MIN_LV1_CREATURES - lv1Creatures}장</small>` : '추천 덱'}</button>`
           }
         </div>
@@ -5543,7 +5543,7 @@ export class AppShell {
           this.toastMsg = done
             ? `${josa(getCard(id).name, '을', '를')} 넣어 덱이 완성됐어요 · 이제 출전할 수 있어요`
             : deck.cards.length === MAX_DECK_SIZE && lv1Now < MIN_LV1_CREATURES
-              ? `24장이 찼지만 Lv.1 생물이 ${lv1Now} / ${MIN_LV1_CREATURES}장이라 아직 출전할 수 없어요`
+              ? `${MAX_DECK_SIZE}장이 찼지만 Lv.1 생물이 ${lv1Now} / ${MIN_LV1_CREATURES}장이라 아직 출전할 수 없어요`
               : `${josa(getCard(id).name, '을', '를')} 넣었어요`;
           this.deckDone = done;
           this.speakAgain = true;
@@ -7458,14 +7458,16 @@ export class AppShell {
           this.pendingSwapCardId = null;
           if (fixing) {
             const before = this.deckBefore;
+            // The list scrolls to the cards filled now, not to one put in by hand before
+            this.deckLastAdded = null;
             deck.cards = fillDeck(deck.cards, this.save.collection, MASTERS[deck.masterId].el);
             this.deckFilled = deck.cards.filter(id => deck.cards.filter(x => x === id).length > before.filter(x => x === id).length);
             const added: string[] = [];
-            let removed = 0;
+            const removed: string[] = [];
             for (const id of new Set([...deck.cards, ...before])) {
               const n = deck.cards.filter(x => x === id).length - before.filter(x => x === id).length;
               if (n > 0) added.push(`${getCard(id).name}${n > 1 ? ` ×${n}` : ''}`);
-              else if (n < 0) removed -= n;
+              else if (n < 0) removed.push(`${getCard(id).name}${n < -1 ? ` ×${-n}` : ''}`);
             }
             const lv1Left = MIN_LV1_CREATURES - countLv1Creatures(deck.cards);
             const stillShort = MIN_DECK_SIZE - deck.cards.length;
@@ -7474,9 +7476,11 @@ export class AppShell {
                 ? ` · 아직 ${stillShort}장 모자라요`
                 : lv1Left > 0
                   ? ` · 아직 Lv.1 생물이 ${lv1Left}장 모자라요 (소환·관문에서 모아요)`
-                  : ' · 출전할 수 있어요';
+                  : validateDeck(deck.cards, this.save.collection).ok
+                    ? ' · 출전할 수 있어요'
+                    : ` · ${validateDeck(deck.cards, this.save.collection).reason ?? '아직 출전할 수 없어요'}`;
             if (added.length) {
-              this.toastMsg = `${removed ? `${removed}장을 빼고 ` : ''}넣었어요: ${added.join(', ')}${tail}`;
+              this.toastMsg = `${removed.length ? `뺐어요: ${removed.join(', ')} · ` : ''}넣었어요: ${added.join(', ')}${tail}`;
             } else {
               // Nothing owned fits: say where cards come from, and there is nothing to undo
               this.deckBefore = null;
