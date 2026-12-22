@@ -4440,3 +4440,322 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .rating-actions .hp-go { min-height: 46px; font-size: 15.5px; border-radius: 12px; }
 .rating-actions .hm-duel { min-height: 46px; font-size: 14.5px; border-radius: 12px; min-width: 0; }
 
+/* ==========================================================================
+   UX PASS (round 1): main screen and the screens it opens
+   ========================================================================== */
+
+/* Text links keep their look but get a finger-sized hit area, even where
+   short-landscape rules squeeze them to 30px */
+.hp-link { position: relative; }
+.hp-link::after { content: ''; position: absolute; inset: -6px -2px; }
+/* Every way back reads the same: a chevron before 홈 / 닫기 / 지도 / 뒤로 */
+.hp-link:is([data-nav="home"], [data-close-mission], [data-close-equip], [data-close-odds], [data-close-briefing], [data-close-modal="1"]:first-child, [data-vn-close-log], [data-act="closeDaily"], [data-act="closeTower"], [data-act="closeSaveRoom"], [data-act="settingsMain"], [data-act="backToWorldMap"]) {
+  min-width: 52px;
+  text-align: left;
+}
+.hp-link:is([data-nav="home"], [data-close-mission], [data-close-equip], [data-close-odds], [data-close-briefing], [data-close-modal="1"]:first-child, [data-vn-close-log], [data-act="closeDaily"], [data-act="closeTower"], [data-act="closeSaveRoom"], [data-act="settingsMain"], [data-act="backToWorldMap"])::before {
+  content: '‹';
+  display: inline-block;
+  margin-right: 4px;
+  font-size: 1.3em;
+  line-height: 0;
+  vertical-align: -.06em;
+}
+
+/* Rules pager: '다음' is the main action, so it takes the wide slot on every
+   viewport (the phone-landscape summon rule used to flip it) */
+.sm-screen .hm-go.is-pager,
+.hm-go.is-pager { grid-template-columns: minmax(84px, auto) minmax(0, 1fr); }
+
+/* Deck: the cost bars had no styles, so they read as '1(8)2(15)3(1)' */
+.dk-mini-curve > em { flex-shrink: 0; color: var(--paper-dim, #c3c8d9); font: 700 11.5px/1.2 var(--font-ui); font-style: normal; white-space: nowrap; }
+.dk-mini-bars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; flex: 1; min-width: 0; }
+.dk-mini-col { display: flex; align-items: flex-end; gap: 5px; min-width: 0; }
+.dk-mini-bar { position: relative; display: block; flex-shrink: 0; width: 7px; height: 16px; border-radius: 2px; background: rgba(255, 255, 255, .1); overflow: hidden; text-decoration: none; }
+.dk-mini-bar i { position: absolute; left: 0; right: 0; bottom: 0; min-height: 2px; background: linear-gradient(180deg, #ffe08a, #c89d46); }
+.dk-mini-col small { color: #9aa1b8; font: 600 11px/1 var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dk-mini-col small b { margin-left: 3px; color: #fff; font-size: 12.5px; font-weight: 800; }
+
+/* Mission / store tabs: the red dot sat on top of the last letter */
+.cf-screen .dk-decks button:has(.hm-dot) { padding-right: 16px; }
+.cf-screen .dk-decks .hm-dot { top: 7px; right: 3px; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Home: the hero's wings ran under 촛불 / 탑; give the side icons the column gap */
+  .hm-side { right: -24px; }
+  .hm-hero { margin-left: calc(var(--px) * -46 - 12px); }
+  /* Deck: the hero sprite covered the deck name and '이름 변경' */
+  .screen.deck-screen:not(.codex-screen):not(.rg-screen):not(.cf-screen):not(.st-screen):not(.ms-screen) .dk-title h2 { padding-right: 84px; }
+  /* Codex: seven tabs did not fit next to the book, so '수집 보상' was cut off */
+  .bk-tabs { grid-template-columns: repeat(7, minmax(0, 64px)); padding: 0 10px; }
+  /* Mission / store tabs were 32px tall */
+  .cf-screen .dk-decks button { height: 38px; }
+}
+/* Big landscape (tablet / PC): the top bar, side icons and bottom menu stayed phone-sized */
+@media (orientation: landscape) and (min-height: 600px) {
+  .hm-me strong { font-size: 18px; }
+  .hm-me small { font-size: 14px; }
+  .hm-wallet button { font-size: 17px; }
+  .hm-side button { min-width: 62px; font-size: 14px; }
+  .hm-nav { width: min(720px, 100%); }
+  .hm-nav button { min-height: 66px; font-size: 15px; }
+  .hm-nav svg { width: 28px; height: 28px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .se-seg button { min-height: 32px; padding: 0 10px; }
+  .gear-room .gr-tabs button { min-height: 32px; }
+}
+
+/* ==========================================================================
+   UX PASS (round 2): deck, dressing room, tower, craft, settings, codex
+   ========================================================================== */
+
+/* Deck: the hero chip only shows on a phone on its side; count and cost bars
+   share a row there; style buttons read on two lines so names are never cut */
+.dk-chip { display: none; }
+.dk-stat { display: contents; }
+.dk-style-pills button { flex: 1 1 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; min-height: 40px; padding: 3px 10px; text-align: left; }
+.dk-style-pills button small { margin: 0; color: #c89d46; font: 700 10.5px/1.1 var(--font-ui); white-space: nowrap; }
+.dk-style-pills button.on small { color: #f3dc99; }
+.dk-style-pills button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 12.5px/1.2 var(--font-ui); }
+
+/* Craft: the odds box reads head, bars, then one quiet line of prices */
+.cf-cost-table { display: block; color: #aab1c6; font: 600 11.5px/1.3 var(--font-ui); }
+
+/* Settings: starting over sits apart at the end of the list, in a warning colour */
+.se-danger { margin-top: 18px; }
+.se-danger:empty { display: none; }
+.save-room .se-row.sv-reset { width: 100%; border: 0; color: #ffb3a8; }
+.save-room .se-row.sv-reset span { color: #ff9a8d; font-size: 13px; }
+/* With nothing in the dock, the list takes its place */
+.save-room .hp-dock:empty { display: none; }
+.save-room:has(.hp-dock:empty) .se-list { max-height: min(64vh, 470px); }
+
+/* Dressing room style tab: the two styles get room to breathe */
+.gear-room .gr-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.gear-room .gr-tabs [data-eq-slot="style"] { position: relative; }
+.gear-room .gr-tabs [data-eq-slot="style"]::before { content: ''; position: absolute; left: 0; top: 25%; bottom: 25%; width: 1px; background: rgba(255, 255, 255, .18); }
+.gear-room.is-style .gr-style-panel { gap: 8px; padding-top: 4px; }
+.gear-room.is-style .gr-style-btn { min-height: 52px; }
+
+/* Mission / store tabs: a clear gap between the two words */
+.cf-screen .dk-decks { gap: 12px; }
+.cf-screen .dk-decks button { padding: 0 12px; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Deck left column: chip | tabs, name, count + curve, styles, hint, two rows of cards */
+  .screen.deck-screen:not(.codex-screen):not(.rg-screen):not(.cf-screen):not(.st-screen):not(.ms-screen) .dk-hero { display: none; }
+  .screen.deck-screen:not(.codex-screen):not(.rg-screen):not(.cf-screen):not(.st-screen):not(.ms-screen) .dk-title h2 { display: flex; align-items: center; gap: 8px; margin: 2px 0 0; padding-right: 0; font-size: 20px; line-height: 1.25; white-space: nowrap; }
+  .dk-title h2 .dk-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .dk-title h2 .hp-link { flex-shrink: 0; min-height: 28px; font-size: 12.5px; }
+  .dk-chip { position: absolute; top: 1px; right: 0; z-index: 2; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0; background: none; border: 0; color: #fff; pointer-events: auto; cursor: pointer; }
+  .dk-chip .face { width: 34px; height: 34px; border: 0; border-radius: 10px; flex-shrink: 0; }
+  .dk-chip span { display: grid; gap: 1px; text-align: left; text-shadow: 0 1px 5px #000; }
+  .dk-chip b { font: 800 13px/1.1 var(--font-ui); }
+  .dk-chip em { color: #ffd873; font: 800 11.5px/1.1 var(--font-ui); font-style: normal; }
+  .dk-chip .hp-catchup { font-size: 8.5px; padding: 0 4px; }
+  .screen.deck-screen:not(.codex-screen):not(.rg-screen):not(.cf-screen):not(.st-screen):not(.ms-screen) .dk-decks { padding-right: 96px; }
+  .dk-decks button { height: 36px; padding: 0 10px; font-size: 13px; }
+  .dk-decks button.dk-add-slot { height: 32px; }
+  .dk-stat { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .dk-stat .dk-count { flex-shrink: 0; margin: 0; font-size: 12.5px; line-height: 1.2; }
+  .dk-stat .dk-count b { font-size: 18px; }
+  .dk-stat .dk-mini-curve { flex: 1; min-width: 0; margin: 0; padding: 3px 7px; gap: 6px; }
+  .dk-stat .dk-mini-curve > em { font-size: 11px; }
+  .dk-stat .dk-mini-bars { gap: 4px; }
+  .dk-stat .dk-mini-col { gap: 3px; }
+  .dk-stat .dk-mini-col small { font-size: 10.5px; }
+  .dk-stat .dk-mini-col small b { margin-left: 2px; font-size: 12px; }
+  .screen.deck-screen:not(.codex-screen):not(.rg-screen):not(.cf-screen):not(.st-screen):not(.ms-screen) .dk-style-bar { margin: 5px 0 0; padding: 0; }
+  .screen.deck-screen:not(.codex-screen):not(.rg-screen):not(.cf-screen):not(.st-screen):not(.ms-screen) .dk-hero-lv { display: none; }
+  .dk-style-pills { gap: 6px; }
+  .screen.deck-screen:not(.codex-screen):not(.rg-screen):not(.cf-screen):not(.st-screen):not(.ms-screen) .dk-status { min-height: 18px; margin: 3px 0 2px; font-size: 12px; line-height: 1.35; }
+  .screen.deck-screen:not(.codex-screen):not(.rg-screen):not(.cf-screen):not(.st-screen):not(.ms-screen) .dk-tray { gap: 5px 0; }
+  /* The hero list scrolls in place of the cards instead of running under the buttons */
+  .screen.deck-screen:not(.codex-screen):not(.rg-screen):not(.cf-screen):not(.st-screen):not(.ms-screen) .dk-info { flex: 1 1 0; min-height: 0; overflow-y: auto; scrollbar-width: thin; padding-bottom: 4px; }
+  /* Box tools and filter tabs: finger-sized (deck, craft, store) */
+  .dk-search, .dk-sort { height: 36px; font-size: 12.5px; }
+  .dk-els button { min-height: 38px; }
+  .dk-more button { min-height: 36px; }
+
+  /* Craft: the pity line stays on one line, the odds box is easier to read */
+  .cf-screen .dk-count { font-size: 12.5px; white-space: nowrap; }
+  .cf-screen .dk-count b { font-size: 15px; }
+  .cf-screen .cf-gauge { gap: 3px; margin-right: 8px; vertical-align: 1px; }
+  .cf-screen .cf-gauge i { width: 7px; height: 7px; }
+  .cf-always-odds { padding: 6px 8px; gap: 4px; }
+  .cf-always-head { font-size: 12px; }
+  .cf-always-odds .cf-odds > span { font-size: 12px; padding: 3px 4px; }
+  .cf-cost-table { font-size: 11px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Mission / store tabs */
+  .cf-screen .dk-decks { gap: 14px; }
+
+  /* Every back link starts at the same spot (rooms with wide padding pull theirs in) */
+  .modal-backdrop.card-room:is(.daily-room, .save-room, .duel-room, .tower-room) > .hp-top { margin: -6px 0 0 -21px; }
+  :is(.codex-screen, .rg-screen) .dk-mine > .hp-top .hp-link:first-child { margin-left: -18px; }
+
+  /* Tower: the same briefing layout as its sibling, today's candle */
+  .modal-backdrop.brief-room.tower-room:not(.duel-room) {
+    --n: 3;
+    grid-template: auto minmax(0, 1fr) auto / minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 0 30px;
+    padding: 12px 37px 18px;
+  }
+  .modal-backdrop.brief-room.tower-room.is-giant:not(.duel-room) { --n: 2; }
+  .brief-room.tower-room:not(.duel-room) .hp-figure { grid-column: 1; grid-row: 2 / 4; justify-content: center; padding-bottom: 6px; }
+  .brief-room.tower-room:not(.duel-room) .hp-figure .px-sprite { max-height: 100%; }
+  .brief-room.tower-room:not(.duel-room) .hp-copy { grid-column: 2; grid-row: 2; align-self: center; overflow: visible; }
+  .brief-room.tower-room:not(.duel-room) .dc-kicker { margin-bottom: 4px; font-size: 13.5px; }
+  .brief-room.tower-room:not(.duel-room) .cr-name { font-size: 22px; }
+  .brief-room.tower-room:not(.duel-room) .hp-copy .cr-desc { margin-top: 4px; font-size: 13.5px; line-height: 1.45; }
+  .brief-room.tower-room:not(.duel-room) .hp-dock { grid-column: 2; grid-row: 3; padding-top: 8px; }
+  .brief-room.tower-room:not(.duel-room) .hp-go { min-height: 44px; font-size: 15px; }
+
+  /* Codex: a bigger keeper, and page numbers clear of the book's edge */
+  .codex-screen .dk-hero.cx-star:not(.is-giant) .px-sprite { height: calc(var(--nh) * 2px); }
+  .bk-slots { --tw: min(28cqw, calc((100cqh - 104px) / 2 / 1.37)); }
+
+  /* Opening hero choice: the copy starts below the top edge, the faces stay compact */
+  .modal-backdrop.hero-pick:not(.card-room):not(.gear-room) > .hp-top { grid-column: 1; }
+  .modal-backdrop.hero-pick:not(.card-room):not(.gear-room) > .hp-copy { grid-column: 2; grid-row: 1 / 3; align-self: start; padding-top: 10px; }
+  .modal-backdrop.hero-pick:not(.card-room):not(.gear-room) .hp-faces { gap: 3px 8px; }
+  .modal-backdrop.hero-pick:not(.card-room):not(.gear-room) .hp-faces .hp-face .face { width: 34px; height: 34px; }
+}
+
+/* A little more height (390px phones): the deck strip cards grow a size */
+@media (orientation: landscape) and (min-height: 381px) and (max-height: 500px) {
+  .deck-screen .dk-tray .mc { --w: 38px; }
+  .screen.deck-screen:not(.codex-screen):not(.rg-screen):not(.cf-screen):not(.st-screen):not(.ms-screen) .dk-tray { grid-template-columns: repeat(7, 38px); justify-content: space-between; }
+}
+
+/* Dressing room on a phone on its side: bigger faces, gear and buttons, sprite not cut */
+@media (orientation: landscape) and (max-height: 480px) {
+  .modal-backdrop.gear-room { --n: 3; }
+  .gear-room .gr-heroes { gap: 4px; }
+  .gear-room .gr-heroes .hp-face .face { width: 38px; height: 38px; border-radius: 10px; }
+  .gear-room .hp-figure { padding-top: 52px; padding-bottom: 14px; }
+  .gear-room .gr-name { font-size: 18px; }
+  .gear-room .hp-copy .gr-desc { font-size: 12.5px; line-height: 1.35; }
+  .gear-room .gr-res-body strong { font-size: 12px; }
+  .gear-room .gr-res-body p, .gear-room .gr-res-body small { font-size: 11.5px; line-height: 1.3; }
+  .gear-room .hp-dock { gap: 6px; }
+  .gear-room .gr-tabs button { min-height: 38px; font-size: 13.5px; }
+  .gear-room .gr-items button { min-height: 54px; }
+  .gear-room .gr-items span { width: 38px; height: 38px; }
+  .gear-room .gr-items small { font-size: 11px; }
+  .gear-room .hp-go { min-height: 42px; font-size: 15px; }
+  .gear-room .gr-use { min-height: 34px; font-size: 13px; }
+  .gear-room.is-style .gr-style-btn { padding: 6px 10px; }
+  .gear-room.is-style .gr-style-btn strong { font-size: 14px; }
+  .gear-room.is-style .gr-style-btn .gs-top { font-size: 11px; }
+  .gear-room.is-style .gr-style-desc { font-size: 12.5px; line-height: 1.45; }
+  .gear-room.is-style .gr-royal { font-size: 12px; line-height: 1.4; }
+}
+
+/* Big landscape (tablet / PC) home: wider side icons and a larger stage panel */
+@media (orientation: landscape) and (min-height: 600px) {
+  .screen.home-screen { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .hm-me .face { width: 52px; height: 52px; border-radius: 16px; }
+  .hm-side { gap: 10px; }
+  .hm-side button { min-width: 74px; min-height: 70px; gap: 5px; font-size: 15px; }
+  .hm-side .px-icon { width: 32px; height: 32px; }
+  .hm-side .hm-candle { height: 40px; }
+  .hm-where { font-size: 20px; }
+  .hm-where span { font-size: 17px; }
+  .hm-next { font-size: 54px; }
+  .hm-today { margin-top: 8px; font-size: 17px; }
+  /* Dressing room on a big screen: the small print grows with the title */
+  .gear-room .gr-aura-label { font-size: 14px; }
+  .gear-room .gr-res-body strong { font-size: 15px; }
+  .gear-room .gr-res-body p, .gear-room .gr-res-body small { font-size: 14px; line-height: 1.45; }
+  .gear-room .gr-style-btn strong { font-size: 16px; }
+  .gear-room .gr-style-btn .gs-top { font-size: 13px; }
+  .gear-room .gr-style-desc { font-size: 15px; line-height: 1.5; }
+  .gear-room .gr-royal { font-size: 14px; line-height: 1.45; }
+  .gear-room .gr-items small { font-size: 13.5px; }
+}
+
+/* ==========================================================================
+   UX PASS (round 3): one back-link spot, codex, settings, free duel, style tab
+   ========================================================================== */
+
+/* Today's candle: the hero's feet no longer push the room into a scroll */
+.daily-room > .hp-figure { overflow-y: clip; overflow-clip-margin: 18px; }
+
+/* Settings: the list fades out at the bottom so it reads as 'scroll for
+   more' (the padding lets the last row clear the fade) */
+.save-room .se-list {
+  padding-bottom: 36px;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 34px), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 34px), transparent);
+}
+
+/* Dressing room style tab: the chosen skill reads as a card under the name,
+   like the set panel on the gear tabs; the cost on the buttons stays legible */
+.gear-room .gr-style-now { margin-top: 8px; }
+.gear-room .gr-style-btn .gs-top small { font-size: 11px; }
+
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Every back link: same size, its words on the same line from the top
+     (short rooms nudge theirs down to meet the tall ones) */
+  .hp-link:is([data-nav="home"], [data-close-mission], [data-close-equip], [data-close-briefing], [data-act="closeDaily"], [data-act="closeTower"], [data-act="closeSaveRoom"], [data-act="backToWorldMap"]):first-child { font-size: 14px; }
+  .deck-screen:not(.cf-screen):not(.ms-screen):not(.st-screen) .dk-mine > .hp-top .hp-link:first-child { translate: 0 6px; }
+  .gear-room .hp-top .hp-link:first-child { translate: 0 8px; }
+  .brief-room:not(.duel-room) .hp-top .hp-link:first-child { translate: 0 6px; font-size: 14px; }
+  .modal-backdrop.card-room:is(.daily-room, .save-room, .duel-room) > .hp-top { margin-left: calc(16px - 5vw); }
+
+
+  /* Codex: the keeper stands just above the buttons; finger-sized tabs */
+  .codex-screen .dk-hero { bottom: 4px; }
+  .codex-screen .dk-hero.cx-star .px-sprite { bottom: 8px; }
+  .bk-tabs button { height: 40px; }
+
+  /* Settings: finger-sized choices */
+  .se-seg button { min-height: 38px; }
+
+  /* Free duel: the dock gets more of the width so eight faces sit apart */
+  .modal-backdrop.hero-pick.card-room.duel-room { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); }
+  .du-foes { gap: 6px 4px; }
+  .du-foes .hp-face { padding: 1px; }
+  .du-foes .face { width: 40px; height: 40px; }
+
+  /* Rules and the road: body copy and labels at a readable size */
+  .ru-screen .cr-desc { font-size: 13.5px; line-height: 1.5; }
+  .ru-dots button { width: 34px; height: 36px; }
+  .rg-screen .rg-stats dt, .rg-chests small { font-size: 13px; }
+  .rg-screen .dk-status { font-size: 13.5px; }
+
+  /* Opening hero choice: where each locked hero waits, readable */
+  .modal-backdrop.hero-pick:not(.card-room):not(.gear-room) .hp-faces .hp-face small { font-size: 11px; white-space: nowrap; }
+
+  /* Summon: the odds link and the ad pull are easier to hit */
+  .sm-pity .hp-link { min-height: 36px; }
+  .sm-ad-pull { min-height: 36px; font-size: 12.5px; }
+}
+
+/* Big landscape (tablet / PC): a roomier bottom menu, and the deck's small
+   print and style buttons grow with the rest of the page */
+@media (orientation: landscape) and (min-height: 600px) {
+  /* Back links meet the deck-style screens' spot (rooms pad 5vw, screens 4vw) */
+  .modal-backdrop:is(.gear-room, .card-room) > .hp-top > .hp-link:first-child { translate: -1vw 6px; }
+  .screen.sm-screen > .hp-top > .hp-link:first-child { translate: 0 8px; }
+  .hm-nav { width: min(860px, 100%); }
+  .hm-nav button { min-height: 72px; font-size: 16px; }
+  .hm-nav svg { width: 30px; height: 30px; }
+  .dk-decks button { height: 40px; padding: 0 14px; font-size: 14.5px; }
+  .dk-decks button.dk-add-slot { height: 40px; }
+  .dk-mini-curve > em { font-size: 13px; }
+  .dk-mini-col small { font-size: 12.5px; }
+  .dk-mini-col small b { font-size: 14px; }
+  .dk-hero-lv { font-size: 14px; }
+  .dk-style-pills { gap: 8px; }
+  .dk-style-pills button { min-height: 50px; padding: 4px 14px; }
+  .dk-style-pills button small { font-size: 12.5px; }
+  .dk-style-pills button span { font-size: 15px; }
+  .gear-room .gr-style-btn .gs-top small { font-size: 12.5px; }
+}
+/* 720p-ish screens: the deck's hero stood taller than its box and lost its crown */
+@media (orientation: landscape) and (min-width: 860px) and (min-height: 501px) and (max-height: 760px) {
+  .screen.deck-screen:not(.codex-screen):not(.rg-screen) .dk-hero:not(.is-giant) .px-sprite { height: calc(var(--nh) * 2px); margin-left: -92px; }
+}

@@ -410,6 +410,8 @@ export class AppShell {
   private equipModalOpen = false;
   private equipMasterId: MasterDef['id'] | null = null;
   private equipSlotTab: EquipSlot = 'head';
+  /** The fourth tab of the dressing room: tactics style instead of a gear slot */
+  private equipStyleTab = false;
   /** Piece being tried on; null shows what is worn */
   private equipTry: string | null = null;
 
@@ -1757,6 +1759,18 @@ export class AppShell {
             ? `${short}장 더 넣어 주세요`
             : check.reason;
 
+    const miniCurve = `<div class="dk-mini-curve" role="img" aria-label="비용 분포: 1비용 ${costBuckets[0]}장, 2비용 ${costBuckets[1]}장, 3비용 ${costBuckets[2]}장, 4이상 ${costBuckets[3]}장">
+              <em>비용 분포</em>
+              <div class="dk-mini-bars">
+                ${costBuckets
+                  .map(
+                    (n, idx) =>
+                      `<span class="dk-mini-col"><u class="dk-mini-bar"><i style="height:${Math.round((n / peak4) * 100)}%"></i></u><small>${idx === 3 ? '4+' : idx + 1}<b>${n}</b></small></span>`
+                  )
+                  .join('')}
+              </div>
+            </div>`;
+
     return `
       <div class="screen deck-screen el-${activeMaster.el} ${swapIn ? 'is-swapping' : ''}">
         <div class="hp-scene" style="--tall:url('./assets/scenes/${activeMaster.el}_tall.png');--wide:url('./assets/scenes/${activeMaster.el}_wide.png')" aria-hidden="true"></div>
@@ -1776,6 +1790,7 @@ export class AppShell {
           </button>
 
           <div class="dk-title">
+            <button class="dk-chip" data-act="toggleDeckInfo" aria-expanded="${this.deckInfoOpen}" aria-label="${activeMaster.name}, 주인공 바꾸기">${renderFaceHtml(activeMaster.motif, activeMaster.el)}<span><b>${activeMaster.name.split(' ').pop()}</b><em>Lv.${masterLv}</em>${isCatchUpHero(this.save, deck.masterId) ? '<em class="hp-catchup">2.5배</em>' : ''}</span></button>
             <div class="dk-decks" role="tablist" aria-label="덱 슬롯 (최대 ${MAX_DECK_SLOTS}개)">
               ${this.save.decks
                 .map((d, i) => {
@@ -1789,8 +1804,11 @@ export class AppShell {
                   : ''
               }
             </div>
-            <h2>${escapeAttr(deck.name)} <button class="hp-link" data-act="toggleRenameDeck" aria-label="덱 이름 변경">이름 변경</button></h2>
-            <p class="dk-count ${check.ok ? '' : 'is-bad'}"><b>${deck.cards.length}</b> / ${MAX_DECK_SIZE}장</p>
+            <h2><span class="dk-name">${escapeAttr(deck.name)}</span> <button class="hp-link" data-act="toggleRenameDeck" aria-label="덱 이름 변경">이름 변경</button></h2>
+            <div class="dk-stat">
+              <p class="dk-count ${check.ok ? '' : 'is-bad'}"><b>${deck.cards.length}</b> / ${MAX_DECK_SIZE}장</p>
+              ${miniCurve}
+            </div>
           </div>
 
           ${
@@ -1803,23 +1821,11 @@ export class AppShell {
               : ''
           }
 
-          <div class="dk-mini-curve" role="img" aria-label="비용 분포: 1비용 ${costBuckets[0]}장, 2비용 ${costBuckets[1]}장, 3비용 ${costBuckets[2]}장, 4이상 ${costBuckets[3]}장">
-            <em>비용 분포</em>
-            <div class="dk-mini-bars">
-              ${costBuckets
-                .map(
-                  (n, idx) =>
-                    `<span class="dk-mini-col"><u class="dk-mini-bar"><i style="height:${Math.round((n / peak4) * 100)}%"></i></u><small>${idx === 3 ? '4+' : idx + 1}(${n})</small></span>`
-                )
-                .join('')}
-            </div>
-          </div>
-
           <div class="dk-style-bar" aria-label="주인공 전술 유파">
             <span class="dk-hero-lv">${activeMaster.name.split(' ').pop()} <em>Lv.${masterLv}</em>${isCatchUpHero(this.save, deck.masterId) ? ' <em class="hm-lv">따라잡기 2.5배</em>' : ''}</span>
             <div class="dk-style-pills" role="group" aria-label="전술 유파 선택">
-              <button class="${activeStyle === 'A' ? 'on' : ''}" data-pick-style="A" data-style-master="${deck.masterId}" data-style-deck="${this.save.activeDeckIdx}" aria-pressed="${activeStyle === 'A'}">유파 A · ${activeMaster.skillName}</button>
-              <button class="${activeStyle === 'B' ? 'on' : ''} ${styleBOpen ? '' : 'is-locked'}" data-pick-style="B" data-style-master="${deck.masterId}" data-style-deck="${this.save.activeDeckIdx}" aria-pressed="${activeStyle === 'B'}">${styleBOpen ? '' : '🔒 '}유파 B · ${activeMaster.styleBName}${styleBOpen ? '' : '<small>Lv.3 해금</small>'}</button>
+              <button class="${activeStyle === 'A' ? 'on' : ''}" data-pick-style="A" data-style-master="${deck.masterId}" data-style-deck="${this.save.activeDeckIdx}" aria-pressed="${activeStyle === 'A'}"><small>유파 A</small><span>${activeMaster.skillName}</span></button>
+              <button class="${activeStyle === 'B' ? 'on' : ''} ${styleBOpen ? '' : 'is-locked'}" data-pick-style="B" data-style-master="${deck.masterId}" data-style-deck="${this.save.activeDeckIdx}" aria-pressed="${activeStyle === 'B'}"><small>${styleBOpen ? '유파 B' : '🔒 유파 B · Lv.3 해금'}</small><span>${activeMaster.styleBName}</span></button>
             </div>
           </div>
 
@@ -2242,10 +2248,11 @@ export class AppShell {
         ${row('settingsMove', '저장 옮기기', '백업 코드')}
         ${row('settingsLegal', '약관 · 개인정보 · 문의', 'AdMob · 문의처')}
         ${row('settingsCredits', '만든 사람', `v${APP_VERSION}`)}
+        <div class="se-danger">${this.confirmResetSave ? '' : '<button class="se-row sv-reset" data-act="askResetSave"><b>처음부터 다시 하기</b><span>모든 기록 지우기</span></button>'}</div>
       </div>`;
       dock = this.confirmResetSave
         ? '<div class="sv-ask"><p>카드, 보석, 진행 기록이 모두 사라져요</p><button data-act="cancelResetSave">취소</button><button class="is-danger" data-act="confirmResetSave">모두 지우기</button></div>'
-        : '<button class="hp-link sv-reset" data-act="askResetSave">처음부터 다시 하기</button>';
+        : '';
     }
     return `
       <div class="modal-backdrop hero-pick card-room save-room el-light" role="dialog" aria-modal="true" aria-label="${title}">
@@ -2425,17 +2432,15 @@ export class AppShell {
             ? '같은 이름 3장이면 그 카드가, 같은 속성 3장이면 그 속성이 나와요'
             : '남은 자리를 채우면 결과 범위가 정해져요';
 
-    const costLabel =
-      n === 3
-        ? `조합 비용 ${pxIcon('gold', 13)} ${pv.goldCost}골드`
-        : `체급별 비용 ★40 · ★★80 · ★★★160 · ★★★★320G (예상 ${pv.goldCost}G)`;
+    const costLabel = n === 3 ? `조합 비용 ${pxIcon('gold', 13)} ${pv.goldCost}골드` : `예상 ${pxIcon('gold', 13)} ${pv.goldCost}골드`;
     const alwaysOddsBox = `
       <div class="cf-always-odds" aria-label="등급별 확률 및 비용 안내">
         <div class="cf-always-head">
-          <span>${n === 3 ? '현재 등급 확률' : '기본 등급 확률 (재료 선택 시 실시간 반영)'}</span>
+          <span>${n === 3 ? '현재 등급 확률' : '기본 등급 확률'}</span>
           <em>${costLabel}</em>
         </div>
         <span class="cf-odds">${pv.odds.map(o => `<span class="g${o.grade}" style="flex-grow:${Math.max(o.pct, 16)}">${GRADE_NAMES[o.grade]} ${o.pct}%</span>`).join('')}</span>
+        ${n === 3 ? '' : '<small class="cf-cost-table">체급별 비용 ★40 · ★★80 · ★★★160 · ★★★★320G</small>'}
       </div>`;
 
     const status =
@@ -2470,7 +2475,6 @@ export class AppShell {
           <div class="hp-top">
             <button class="hp-link" data-nav="home">홈</button>
             <span class="cf-top-links">
-              <button class="hp-link" data-act="openEquipModal">꾸미기</button>
               <span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span>
             </span>
           </div>
@@ -2792,6 +2796,7 @@ export class AppShell {
     const mid = this.equipMasterId ?? getActiveDeck(this.save).masterId;
     const m = MASTERS[mid];
     const slot = this.equipSlotTab;
+    const styleTab = this.equipStyleTab;
     const worn = getMasterEquippedIds(this.save, mid);
     const shownId = this.equipTry ?? worn[slot];
     const def = getEquipDef(shownId);
@@ -2873,7 +2878,6 @@ export class AppShell {
             <strong>${m.styleBName}</strong>
           </button>
         </div>
-        <p class="gr-style-desc">${curStyle === 'B' ? m.styleBDesc : m.skillDesc}</p>
         <p class="gr-royal ${royalOpen ? 'is-on' : 'is-locked'}">
           <span>${royalOpen ? '✦ Lv.6 왕의 교대 해금' : '🔒 Lv.6 해금 · 왕의 교대'}</span>
           ${m.royalSwapDesc}
@@ -2895,7 +2899,7 @@ export class AppShell {
     </div>`;
 
     return `
-      <div class="modal-backdrop hero-pick gear-room el-${m.el}" role="dialog" aria-modal="true" aria-label="꾸미기">
+      <div class="modal-backdrop hero-pick gear-room el-${m.el} ${styleTab ? 'is-style' : ''}" role="dialog" aria-modal="true" aria-label="꾸미기">
         <div class="hp-scene" style="--tall:url('./assets/scenes/${m.el}_tall.png');--wide:url('./assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-close-equip="1">닫기</button>
@@ -2922,23 +2926,42 @@ export class AppShell {
         </div>
 
         <div class="hp-copy">
-          <h2 class="gr-name">${def.name}</h2>
+          ${
+            styleTab
+              ? `<h2 class="gr-name">${m.name}</h2>
+          <p class="gr-desc">유파를 고르면 전투에서 쓰는 주인공 스킬이 바뀌어요</p>
+          <div class="gr-resonance is-active gr-style-now">
+            <div class="gr-res-head">
+              <span class="gr-aura-label">지금 쓰는 유파 <b>${curStyle}</b></span>
+              <span class="gr-aura-label">소울 <b>${curStyle === 'B' ? m.styleBCost : m.skillCost}</b></span>
+            </div>
+            <div class="gr-res-body">
+              <strong>✦ ${curStyle === 'B' ? m.styleBName : m.skillName}</strong>
+              <p class="gr-style-desc">${curStyle === 'B' ? m.styleBDesc : m.skillDesc}</p>
+            </div>
+          </div>`
+              : `<h2 class="gr-name">${def.name}</h2>
           <p class="gr-desc">${def.desc}</p>
-          ${resonancePanel}
+          ${resonancePanel}`
+          }
         </div>
 
         <div class="hp-dock">
           ${this.toastMsg ? `<p class="gr-toast" role="status">${this.toastMsg}</p>` : mid !== getActiveDeck(this.save).masterId ? `<button class="gr-use" data-act="useHero">${m.name.split(' ').pop()}${/[가-힣]/.test(m.name.slice(-1)) && (m.name.charCodeAt(m.name.length - 1) - 0xac00) % 28 && (m.name.charCodeAt(m.name.length - 1) - 0xac00) % 28 !== 8 ? '으로' : '로'} 싸우기</button>` : ''}
           <div class="gr-tabs" role="tablist">
             ${(['head', 'armor', 'weapon'] as const)
-              .map(id => `<button role="tab" aria-selected="${id === slot}" class="${id === slot ? 'on' : ''}" data-eq-slot="${id}">${EQUIP_SLOT_LABELS[id].name}</button>`)
+              .map(id => `<button role="tab" aria-selected="${!styleTab && id === slot}" class="${!styleTab && id === slot ? 'on' : ''}" data-eq-slot="${id}">${EQUIP_SLOT_LABELS[id].name}</button>`)
               .join('')}
+            <button role="tab" aria-selected="${styleTab}" class="${styleTab ? 'on' : ''}" data-eq-slot="style">유파</button>
           </div>
-          ${picker}
-          ${stylePanel}
+          ${
+            styleTab
+              ? stylePanel
+              : `${picker}
           <div class="hm-go">
             ${main}${upgrade}
-          </div>
+          </div>`
+          }
         </div>
       </div>
     `;
@@ -3863,7 +3886,11 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-eq-slot]').forEach(btn => {
       btn.onclick = () => {
         sfx.play('click');
-        this.equipSlotTab = btn.dataset.eqSlot as EquipSlot;
+        if (btn.dataset.eqSlot === 'style') this.equipStyleTab = true;
+        else {
+          this.equipStyleTab = false;
+          this.equipSlotTab = btn.dataset.eqSlot as EquipSlot;
+        }
         this.equipTry = null;
         this.toastMsg = '';
         this.render();
@@ -4344,6 +4371,7 @@ export class AppShell {
           this.toastMsg = '';
           this.equipMasterId = getActiveDeck(this.save).masterId;
           this.equipTry = null;
+          this.equipStyleTab = false;
           this.equipModalOpen = true;
           this.render();
         } else if (act === 'openDaily') {
