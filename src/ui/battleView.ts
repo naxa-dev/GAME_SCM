@@ -31,6 +31,7 @@ import {
   isSlotRooted,
   newGame,
   predictAttack,
+  RULES,
 } from '../engine/gameEngine';
 import type {
   Action,
@@ -54,9 +55,19 @@ import { applyTwist, changeOpeningHand } from '../engine/setup';
 import type { GateTwist } from '../data/gates';
 import { PixelVfxLayer, projectileStyleForSpell, weaponStyleForMotif, type ProjectileStyle } from './pixelVfx';
 
+/**
+ * 2배속 is sold (and lent for 30 minutes by an ad): only that right opens it. The settings' default speed is a wish,
+ * honoured only while the right holds, so choosing 2배속 there never opens it for free
+ */
+export function fastSpeedOpen(speedOpen?: () => boolean): boolean {
+  return !speedOpen || speedOpen();
+}
+
 export interface BattleResultPayload {
   won: boolean;
   draw: boolean;
+  /** Second report of one battle, after an ad revive: the loss before it was already settled */
+  revived?: boolean;
   turns: number;
   stage?: StageDef;
   telemetry: BattleTelemetry;
@@ -119,6 +130,10 @@ export interface BattleConfig {
   setTapToPlace?: (on: boolean) => void;
   /** Whether double speed is open now (earned by an ad, or bought). Left out, it is always open. */
   speedOpen?: () => boolean;
+  /** The win button's words when it leads on to more than a gate (시련의 탑: "다음 층") */
+  nextLabel?: string;
+  /** After a loss: the deck room, to change the cards */
+  onFixDeck?: () => void;
   /** Watching an ad opens double speed for a while: uses left today, and the ad itself */
   speedAd?: { left: () => number; watch: () => Promise<true | string> };
   /** Watching an ad doubles the stage clear gold reward */
@@ -208,6 +223,11 @@ export class BattleController {
   private fastMode = false;
   /** The offer to watch an ad for double speed is on screen */
   private speedAsk = false;
+  private liveLine!: HTMLElement;
+  /** 끝내기 pressed once while moves were still open */
+  private endAsk = false;
+  /** Hand card whose 바꾸기 was pressed once, -1 when none */
+  private redrawAsk = -1;
   private speedAdPending = false;
   /** Why the last ad gave no speed, shown in the offer */
   private speedAdNote = '';
@@ -322,9 +342,23 @@ export class BattleController {
       }
     }
 
-    this.root.innerHTML = `<div class="scm-battle"><div class="scm-dom-layer"></div></div>`;
+    // The spoken line sits outside the layer that is redrawn, so screen readers hear each change once
+    this.root.innerHTML = `<div class="scm-battle"><p class="sr-only bt-say-live" aria-live="polite"></p><div class="scm-dom-layer"></div></div>`;
     this.battleShell = this.root.querySelector('.scm-battle') as HTMLElement;
     this.domLayer = this.root.querySelector('.scm-dom-layer') as HTMLElement;
+    this.liveLine = this.root.querySelector('.bt-say-live') as HTMLElement;
+    // Keyboard and switch access: Enter or Space on a board spot or a hand card does what a tap does
+    this.domLayer.addEventListener('keydown', e => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const t = e.target as HTMLElement;
+      if (t.classList.contains('iso-cell')) {
+        e.preventDefault();
+        this.handleCellClick(Number(t.dataset.side) as 0 | 1, Number(t.dataset.slot));
+      } else if (t.classList.contains('peek-card')) {
+        e.preventDefault();
+        this.handleHandClick(Number(t.dataset.handIdx));
+      }
+    });
     this.sceneEl = document.createElement('div');
     this.sceneEl.className = 'battle-scene';
     this.sceneEl.innerHTML = '<i></i><i></i>';
@@ -2981,10 +3015,13 @@ export class BattleController {
             await this.beat(900);
             word.remove();
           }
+          // Left mid-animation: the fight is settled by whoever left, never twice
+          if (this.destroyed) return;
           if (!this.finishReported) {
             this.finishReported = true;
-            localStorage.setItem('card_road_fights', String(++fightsSeen));
+            if (!this.reviveUsed) localStorage.setItem('card_road_fights', String(++fightsSeen));
             this.rewardSummary = this.cfg.onFinish({
+              revived: this.reviveUsed,
               won: ev.winner === 0,
               draw: ev.winner === -1,
               turns: this.state.turnNo,
@@ -3024,7 +3061,27 @@ export class BattleController {
     this.arriving.clear();
   }
 
+  /** A move, guarded: an error in its animation unlocks the board instead of freezing the fight, then is reported */
   private async executePlayerAction(action: Action) {
+    try {
+      await this.runPlayerAction(action);
+    } catch (err) {
+      this.recoverAfterError();
+      throw err;
+    }
+  }
+
+  /** After a failed animation: the rules already moved on, so the board is unlocked and redrawn from the state */
+  private recoverAfterError(): void {
+    if (this.destroyed) return;
+    this.pending.clear();
+    this.preActionState = null;
+    if (this.state.winner === null && this.state.cur === 1) applyAction(this.state, { type: 'endTurn' }, true);
+    this.busy = false;
+    this.render();
+  }
+
+  private async runPlayerAction(action: Action) {
     if (this.busy || this.state.cur !== 0 || this.state.winner !== null) return;
     this.busy = true;
     this.sel = { kind: 'none' };
@@ -3074,6 +3131,15 @@ export class BattleController {
   }
 
   private async runAiTurn() {
+    try {
+      await this.playAiTurn();
+    } catch (err) {
+      this.recoverAfterError();
+      throw err;
+    }
+  }
+
+  private async playAiTurn() {
     this.busy = true;
     this.sel = { kind: 'none' };
     this.message = '상대 차례예요';
@@ -3423,8 +3489,11 @@ export class BattleController {
       return;
     }
 
-    // Drag-only play: a tap on the board just puts the card back (a second sacrifice after a drop still taps)
-    if (!tapToPlace && this.sel.kind === 'hand' && this.sel.sacPicked.length === 0) {
+    // Drag-only play: a tap on a lit spot plays the card there, as a drop would; a tap anywhere else puts the card back
+    // (a second sacrifice after a drop still taps)
+    const lit = this.getCellEl(side, slot)?.querySelector(':scope > :first-child');
+    const onLitSpot = Boolean(lit && /\bdia-(summon|sac|orange|ally)\b/.test(lit.className)) || Boolean(this.getCellEl(side, slot)?.classList.contains('tgt-hit'));
+    if (!tapToPlace && this.sel.kind === 'hand' && this.sel.sacPicked.length === 0 && !onLitSpot) {
       this.sel = { kind: 'none' };
       this.message = this.idleHint();
     }
@@ -3895,7 +3964,7 @@ export class BattleController {
       : '';
 
     return `
-      <div class="${classes.join(' ')}" data-side="${side}" data-slot="${slot}" style="left:${x}%;top:${y}%;--z:${zIndex};">
+      <div class="${classes.join(' ')}" data-side="${side}" data-slot="${slot}" style="left:${x}%;top:${y}%;--z:${zIndex};" role="button" tabindex="${this.state.cur === 0 && this.state.winner === null ? 0 : -1}" aria-label="${side === 0 ? '내' : '상대'} ${slot < 3 ? '앞줄' : '뒷줄'} ${(slot % 3) + 1}번, ${isMaster ? `주인공 ${P.name}, 체력 ${P.hp}` : unit ? `${getCard(unit.cardId).name}, 공격 ${unit.atk} 체력 ${unit.hp}` : '빈 칸'}${overlayHtml ? `, ${overlayHtml.replace(/<[^>]+>/g, '')}` : ''}">
         <div class="${diamondCls}"></div>
         ${charHtml}
         ${briarHtml}
@@ -4019,7 +4088,7 @@ export class BattleController {
     const pricey = this.state.cur === 0 && this.state.winner === null && effCost > P0.mana;
     const inlineVars = `--fan-rot:${fanRot};--fan-y:${fanY};${isDealing ? `--deal-delay:${dealDelayMs}ms;` : ''}`;
     return `
-      <div class="peek-card ${c.name.length >= 8 ? 'name-xl' : c.name.length >= 7 ? 'name-l' : ''} ${gradeClass(c.id)} ${playable ? 'playable' : ''} ${selected ? 'selected' : ''} ${justPicked ? 'just-picked' : ''} ${isDealing ? 'is-dealing' : ''} ${isDraggingOut ? 'is-dragging-out' : ''} ${discounted ? 'is-discounted' : ''} ${pricey ? 'is-pricey' : ''}" data-hand-idx="${idx}" data-card-sig="${cardId}|${effCost}" data-gen="${this.handRenderGen}" style="${inlineVars}">
+      <div class="peek-card ${c.name.length >= 8 ? 'name-xl' : c.name.length >= 7 ? 'name-l' : ''} ${gradeClass(c.id)} ${playable ? 'playable' : ''} ${selected ? 'selected' : ''} ${justPicked ? 'just-picked' : ''} ${isDealing ? 'is-dealing' : ''} ${isDraggingOut ? 'is-dragging-out' : ''} ${discounted ? 'is-discounted' : ''} ${pricey ? 'is-pricey' : ''}" data-hand-idx="${idx}" data-card-sig="${cardId}|${effCost}" data-gen="${this.handRenderGen}" style="${inlineVars}" role="button" tabindex="0" aria-pressed="${selected}" aria-label="${c.name}, 소울 ${effCost}${c.type === 'creature' ? `, 공격 ${c.atk} 체력 ${c.hp}` : `, ${cardTypeLabel(c)}`}${playable ? '' : ', 지금은 낼 수 없음'}">
         ${faceHtml}
       </div>
     `;
@@ -4084,6 +4153,10 @@ export class BattleController {
 
   private renderSelectedCardDock(): string {
     if (this.sel.kind === 'unit') return this.renderSelectedUnitDock(this.sel.slot);
+    // Moving, swapping or aiming a hero skill: a way out that back also presses
+    if (this.sel.kind === 'move' || this.sel.kind === 'swap' || this.isSkillSel() || this.isUltSel()) {
+      return `<div class="bt-dock is-mini"><div class="bt-links"><button data-act="deselect">취소</button></div></div>`;
+    }
     if (this.sel.kind !== 'hand') return '';
     const P0 = this.state.p[0];
     const hIdx = this.sel.handIdx;
@@ -4114,7 +4187,7 @@ export class BattleController {
           <p>${c.desc}</p>
         </div>
         <div class="bt-links">
-          ${!P0.redrawUsed && P0.deck.length > 0 && !this.busy && this.state.cur === 0 ? '<button data-act="redrawHand" title="한 차례에 한 번">바꾸기</button>' : ''}
+          ${!P0.redrawUsed && P0.deck.length > 0 && !this.busy && this.state.cur === 0 ? `<button class="${this.redrawAsk === hIdx ? 'is-asking' : ''}" data-act="redrawHand" title="한 차례에 한 번">${this.redrawAsk === hIdx ? '정말 바꾸기' : '바꾸기'}</button>` : ''}
           <button data-inspect-card="${c.id}">자세히</button>
           <button data-act="deselect">취소</button>
         </div>
@@ -4240,8 +4313,9 @@ export class BattleController {
           ${adRowHtml}
           ${adNoteHtml}
           <div class="hm-go">
-            ${canNext ? '<button class="hp-go" data-act="nextStage">다음 관문</button>' : onward ? `<button class="hp-go" data-act="exit">${onward}</button>` : `<button class="hp-go" data-act="rematch">다시 싸우기${rs?.courage ? ` <span>체력 +${rs.courage}</span>` : ''}</button>`}
+            ${canNext ? `<button class="hp-go" data-act="nextStage">${this.cfg.nextLabel ?? '다음 관문'}</button>` : onward ? `<button class="hp-go" data-act="exit">${onward}</button>` : `<button class="hp-go" data-act="rematch">다시 싸우기${rs?.courage ? ` <span>체력 +${rs.courage}</span>` : ''}</button>`}
             ${canNext || onward ? '<button class="hm-duel" data-act="rematch">다시 싸우기</button>' : ''}
+            ${!won && !draw && this.cfg.onFixDeck ? '<button class="hm-duel" data-act="fixDeck">덱 고치기</button>' : ''}
             ${onward ? '' : '<button class="hm-duel" data-act="exit">나가기</button>'}
           </div>
         </div>
@@ -4286,6 +4360,7 @@ export class BattleController {
       .join('');
 
     const terrainDef = this.state.terrain ? TERRAIN_DEFS[this.state.terrain] : null;
+    const canSkill = !this.busy && this.state.cur === 0 && getMasterSkillTargets(this.state, 0).length > 0;
     let tutoBannerHtml = '';
     if (this.cfg.tutorialGuideStage && this.state.winner === null && this.state.cur === 0 && !this.busy) {
       const hasBoardUnit = P0.board.some(Boolean);
@@ -4304,10 +4379,11 @@ export class BattleController {
             ? '내 생물이 선 칸을 누르면 앞줄과 뒷줄을 옮길 수 있어요'
             : handLeft
               ? '카드를 더 낼 수 있어요. 끌어서 내 보세요'
-              : '다 했으면 빛나는 끝내기 버튼을 누르세요';
+              : canSkill
+                ? '소울이 남았어요. 주인공 기술을 쓰거나 끝내기를 누르세요'
+                : '다 했으면 빛나는 끝내기 버튼을 누르세요';
       tutoBannerHtml = hint;
     }
-    const canSkill = !this.busy && this.state.cur === 0 && getMasterSkillTargets(this.state, 0).length > 0;
     const canUlt = !this.busy && this.state.cur === 0 && getUltimateTargets(this.state, 0).length > 0;
     const canEnd = !this.busy && this.state.cur === 0 && this.state.winner === null;
     // Nothing left to play or attack with: the end button asks to be pressed
@@ -4356,12 +4432,12 @@ export class BattleController {
       </div>
 
       <div class="bt-center">
-        <b class="bt-turn">${getRoundNo(this.state.turnNo)}<small>턴</small></b>
+        <b class="bt-turn">${getRoundNo(this.state.turnNo)}<small>턴</small>${getRoundNo(this.state.turnNo) >= RULES.maxTurns - 10 ? `<em class="bt-left" title="${RULES.maxTurns}턴이 지나면 남은 체력으로 승부를 정해요">${RULES.maxTurns - getRoundNo(this.state.turnNo) + 1}턴 남음</em>` : ''}</b>
         <button class="bt-speed ${this.fastMode ? 'on' : ''}" data-act="speed" aria-pressed="${this.fastMode}">${this.fastMode ? '2배속' : '1배속'}</button>
       </div>
       <button class="bt-gear" data-act="openBattleMenu" aria-label="전투 메뉴" title="전투 메뉴">${GEAR_SVG}</button>
       <div class="bt-mid">
-        <p class="scm-yellow-msg ${this.sel.kind === 'none' && tutoBannerHtml ? 'is-guide' : ''}" role="status">${this.sel.kind === 'none' && tutoBannerHtml ? tutoBannerHtml : this.sel.kind === 'none' && canEnd ? (this.state.bossIntent ? '' : this.idleHint()) : this.message}</p>
+        <p class="scm-yellow-msg ${this.sel.kind === 'none' && tutoBannerHtml ? 'is-guide' : ''}" role="status">${this.endAsk ? this.message : this.sel.kind === 'none' && tutoBannerHtml ? tutoBannerHtml : this.sel.kind === 'none' && canEnd ? (this.state.bossIntent ? '' : this.idleHint()) : this.message}</p>
         ${this.state.bossIntent && this.state.winner === null && this.sel.kind === 'none' ? `<p class="bt-alert is-warn">${BOSS_MOVE_TEXT[this.state.bossIntent.kind].name}: ${this.state.bossIntent.text}</p>` : view.chance && this.sel.kind === 'none' ? '<p class="bt-alert is-chance">지금 이길 수 있어요!</p>' : view.danger && this.state.cur === 0 && this.sel.kind === 'none' ? '<p class="bt-alert">위험! 다음 공격에 질 수 있어요</p>' : ''}
         ${landCard || tribePillsHtml || terrainDef ? `<p class="bt-state">${terrainDef ? `<button data-act="terrainInfo" title="${terrainDef.fullDesc}">${pxElementIcon(terrainDef.el, 13)} ${terrainDef.name}</button>` : ''}${landCard ? `<button data-inspect-card="${landCard.id}">${pxElementIcon(landCard.el, 13)} ${landCard.name}</button>` : ''}${tribePillsHtml}</p>` : ''}
       </div>
@@ -4380,14 +4456,14 @@ export class BattleController {
 
       <!-- Souls, master skill and end of turn, next to the hand -->
       <div class="bt-bar">
-        <div class="bt-soul" role="img" aria-label="소울 ${P0.mana}, 최대 ${P0.maxMana}">
-          <p>${pxIcon('mana', 22)}<b>${P0.mana}</b>/ ${Math.max(P0.maxMana, P0.mana)}</p>
+        <div class="bt-soul" role="img" aria-label="소울 ${P0.mana}, 최대 ${P0.maxMana}${P0.mana > P0.maxMana ? `, 이번 차례 보너스 ${P0.mana - P0.maxMana}` : ''}">
+          <p>${pxIcon('mana', 22)}<b>${P0.mana}</b>${P0.mana > P0.maxMana ? `<em class="bt-soul-bonus">+${P0.mana - P0.maxMana} 보너스</em>` : `/ ${P0.maxMana}`}</p>
           <span>${Array.from({ length: gems }, (_, k) => `<i class="${k < P0.mana ? 'on' : ''}"></i>`).join('')}</span>
         </div>
         ${!this.busy && this.sel.kind !== 'swap' && this.stuck() ? '<button class="bt-swap" data-act="startSwap">카드 바꾸기</button>' : ''}
         ${canUlt || this.isUltSel() ? `<button class="bt-act bt-act-ult ${this.isUltSel() ? 'on' : ''}" data-act="toggleUlt" title="결전 기술 ${m0.ultName}: ${m0.ultDesc}" aria-label="결전 기술 ${m0.ultName}">${pxIcon('star', 22)}<span class="bt-act-name">${this.isUltSel() ? (P0.masterId !== 'kain' ? '쓰기' : '취소') : m0.ultName}</span></button>` : ''}
         <button class="bt-act bt-act-skill ${this.isSkillSel() ? 'on' : ''}" data-act="toggleSkill" ${canSkill || this.isSkillSel() ? '' : 'disabled'} title="${skillName}: ${P0.masterStyle === 'B' ? m0.styleBDesc : m0.skillDesc}" aria-label="주인공 기술 ${skillName}, 소울 ${getEffectiveMasterSkillCost(P0)}">${m0.el === 'neutral' ? pxIcon('rally', 22) : pxElementIcon(m0.el, 22)}<span class="bt-act-name">${this.isSkillSel() ? '취소' : skillName}</span><em class="bt-act-cost">${pxIcon('mana', 10)}${getEffectiveMasterSkillCost(P0)}</em></button>
-        <button class="bt-act bt-act-end ${spent ? 'is-due' : ''}" data-act="endTurn" ${canEnd ? '' : 'disabled'} aria-label="${canEnd || this.state.cur === 0 ? '차례 끝내기' : '상대 차례'}">${pxIcon('turnEnd', 22)}<span class="bt-act-name">${canEnd || this.state.cur === 0 ? '끝내기' : '상대 차례'}</span></button>
+        <button class="bt-act bt-act-end ${spent || this.endAsk ? 'is-due' : ''}" data-act="endTurn" ${canEnd ? '' : 'disabled'} aria-label="${this.endAsk ? '정말 차례 끝내기' : canEnd || this.state.cur === 0 ? '차례 끝내기' : '상대 차례'}">${pxIcon('turnEnd', 22)}<span class="bt-act-name">${this.endAsk ? '정말 끝내기' : canEnd || this.state.cur === 0 ? '끝내기' : '상대 차례'}</span></button>
       </div>
 
       <!-- Picked card or figure -->
@@ -4404,12 +4480,15 @@ export class BattleController {
       ${this.battleMenu && !this.confirmExit && this.state.winner === null ? this.renderBattleMenu() : ''}
       ${
         this.confirmExit && this.state.winner === null
-          ? `<div class="modal-backdrop bt-ask"><div><h2 class="cr-name">전투를 그만둘까요?</h2><p>이번 전투의 보상은 받지 못해요</p><div class="hm-go"><button class="hp-go" data-act="stay">계속 싸우기</button><button class="hm-duel" data-act="exit">그만두기</button></div></div></div>`
+          ? `<div class="modal-backdrop bt-ask" role="dialog" aria-modal="true" aria-label="전투를 그만둘까요?"><div><h2 class="cr-name">전투를 그만둘까요?</h2><p>이번 전투의 보상은 받지 못해요</p><div class="hm-go"><button class="hp-go" data-act="stay">계속 싸우기</button><button class="hm-duel" data-act="exit">그만두기</button></div></div></div>`
           : ''
       }
       ${this.renderSpeedAsk()}
     `;
 
+    // Say what changed: the guide line, then the turn's warning, once each
+    const spoken = [this.domLayer.querySelector('.scm-yellow-msg')?.textContent, this.domLayer.querySelector('.bt-alert')?.textContent].filter(Boolean).join('. ');
+    if (spoken && this.liveLine.textContent !== spoken) this.liveLine.textContent = spoken;
     if (canPatchLiveHand && prevHandEl) {
       const freshHand = this.domLayer.querySelector<HTMLElement>('.scm-hand');
       if (freshHand) {
@@ -4420,6 +4499,8 @@ export class BattleController {
           if (!nextCard) return;
           liveCard.dataset.handIdx = String(idx);
           liveCard.dataset.gen = nextCard.dataset.gen;
+          // The kept card also takes the new card's spoken state (playable now, picked)
+          for (const attr of ['aria-label', 'aria-pressed', 'tabindex']) liveCard.setAttribute(attr, nextCard.getAttribute(attr) ?? '');
           for (const cls of ['playable', 'selected', 'just-picked', 'is-dealing', 'is-dragging-out', 'is-discounted', 'is-pricey']) {
             liveCard.classList.toggle(cls, nextCard.classList.contains(cls));
           }
@@ -4445,8 +4526,17 @@ export class BattleController {
     this.prevSelectedHandIdx = this.sel.kind === 'hand' ? this.sel.handIdx : -1;
   }
 
+  /** What is still open this turn, in words ("공격 2 · 카드 1"), or '' when nothing is */
+  private movesLeft(): string {
+    if (this.state.cur !== 0 || this.state.winner !== null) return '';
+    const P0 = this.state.p[0];
+    const attacks = [0, 1, 2, 3, 4, 5].filter(k => canSlotAttack(this.state, 0, k)).length;
+    const cards = P0.hand.filter((_, k) => this.isCardPlayableNow(k)).length;
+    return [attacks ? `공격 ${attacks}` : '', cards ? `카드 ${cards}` : ''].filter(Boolean).join(' · ');
+  }
+
   private speedIsOpen(): boolean {
-    return this.cfg.defaultBattleSpeed === 2 || !this.cfg.speedOpen || this.cfg.speedOpen();
+    return fastSpeedOpen(this.cfg.speedOpen);
   }
 
   private renderSpeedAsk(): string {
@@ -4458,7 +4548,7 @@ export class BattleController {
         ? `<button class="hp-go" data-act="speedAd">광고 보고 30분 2배속 켜기</button>`
         : `<button class="hp-go" disabled>내일 또 볼 수 있어요</button>`;
     const note = this.speedAdNote ? `<br><small>${this.speedAdNote}</small>` : '';
-    return `<div class="modal-backdrop bt-ask"><div><h2 class="cr-name">전투 2배속</h2><p>광고를 보면 30분 동안 전투가 2배로 빨라져요<br><small>오늘 ${left}번 남았어요</small>${note}</p><div class="hm-go">${go}<button class="hm-duel" data-act="speedNo">닫기</button></div></div></div>`;
+    return `<div class="modal-backdrop bt-ask" role="dialog" aria-modal="true" aria-label="전투 2배속"><div><h2 class="cr-name">전투 2배속</h2><p>광고를 보면 30분 동안 전투가 2배로 빨라져요<br><small>오늘 ${left}번 남았어요</small>${note}</p><div class="hm-go">${go}<button class="hm-duel" data-act="speedNo">닫기</button></div></div></div>`;
   }
 
   private clampTooltipDock() {
@@ -4573,6 +4663,20 @@ export class BattleController {
           // A second tap meant for a dock button that just closed lands here: ignore it
           if (performance.now() - this.dockClosedAt < 250) return;
           sfx.play('click');
+          // Moves still open: the first tap says what is left, the second ends the turn
+          const left = this.movesLeft();
+          if (left && !this.endAsk) {
+            this.endAsk = true;
+            this.message = `${left} 남았어요. 한 번 더 누르면 차례를 끝내요`;
+            this.render();
+            window.setTimeout(() => {
+              if (!this.endAsk) return;
+              this.endAsk = false;
+              if (!this.destroyed && !this.busy) this.render();
+            }, 3000);
+            return;
+          }
+          this.endAsk = false;
           this.executePlayerAction({ type: 'endTurn' });
         } else if (act === 'toggleUlt') {
           sfx.play('click');
@@ -4628,6 +4732,15 @@ export class BattleController {
           this.message = '바꿀 카드를 누르세요';
           this.render();
         } else if (act === 'redrawHand' && this.sel.kind === 'hand') {
+          // Once a turn and not to be undone: the first tap asks
+          if (this.redrawAsk !== this.sel.handIdx) {
+            sfx.play('click');
+            this.redrawAsk = this.sel.handIdx;
+            this.message = '한 번 더 누르면 이 카드를 덱의 다른 카드와 바꿔요 (한 차례에 한 번)';
+            this.render();
+            return;
+          }
+          this.redrawAsk = -1;
           this.executePlayerAction({ type: 'redraw', handIdx: this.sel.handIdx });
         } else if (act === 'terrainInfo' && this.state.terrain) {
           sfx.play('click');
@@ -4662,6 +4775,7 @@ export class BattleController {
             BattleController.quick = this.fastMode;
           } else {
             this.speedAsk = true;
+            this.battleMenu = false;
           }
           this.render();
         } else if (act === 'speedAd') {
@@ -4716,14 +4830,21 @@ export class BattleController {
               this.state.winner = null;
               this.state.p[0].hp = Math.max(1, Math.ceil(this.state.p[0].maxHp * 0.5));
               this.setPose(0, this.state.p[0].masterSlot, 'idle');
-              if (this.state.cur === 1) {
-                applyAction(this.state, { type: 'endTurn' }, true);
-              }
+              // Lost on the rival's turn: that turn ends now, and whatever it brings (a draw, the round limit) plays out
+              const evs = this.state.cur === 1 ? applyAction(this.state, { type: 'endTurn' }, true) : [];
               this.message = '다시 일어섰어요! 내 차례예요';
               sfx.play('revive');
               this.showCutin('영혼의 불꽃으로 다시 일어섰어요!', 'normal', 1100);
               this.render();
-              this.showTurnBanner(this.state.cur === 0);
+              if (evs.length) {
+                this.busy = true;
+                void this.handleEvents(evs).finally(() => {
+                  this.busy = false;
+                  if (this.destroyed || this.state.winner !== null) return;
+                  this.render();
+                  this.showTurnBanner(this.state.cur === 0);
+                });
+              } else this.showTurnBanner(this.state.cur === 0);
             } else {
               sfx.play('click');
               this.resultAdNote = res;
@@ -4736,9 +4857,13 @@ export class BattleController {
           this.speedAsk = false;
           this.speedAdNote = '';
           this.render();
+        } else if (act === 'fixDeck' && this.cfg.onFixDeck) {
+          sfx.play('click');
+          this.cfg.onFixDeck();
         } else if (act === 'deselect') {
           sfx.play('click');
           this.dockClosedAt = performance.now();
+          this.redrawAsk = -1;
           this.sel = { kind: 'none' };
           this.message = this.idleHint();
           this.render();

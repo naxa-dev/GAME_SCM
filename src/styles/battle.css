@@ -2222,3 +2222,31 @@
 .bt-flash { background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, .55), rgba(255, 255, 255, .12) 55%, transparent 75%); }
 /* Skill and finishing-move texts may use three lines */
 .mode-portrait .scm-yellow-msg:not(.is-guide) { -webkit-line-clamp: 3; line-clamp: 3; }
+
+/* ==========================================================================
+   BATTLE, release pass: the board stays in sight while a card is picked,
+   words you can read on the cards you choose from, and clear turn-end and soul readouts
+   ========================================================================== */
+/* Phones: the picked card's words are in the dock already, so the big copy that covered the spots and targets goes */
+.mode-portrait .hand-preview, .mode-mobile-landscape .hand-preview { display: none; }
+/* Opening hand and reward cards are read before they are chosen: bigger cards, effect text at a phone's floor */
+.bt-open > div { --tw: min(118px, 29vw, 19vh); }
+.bt-open .tcg-short, .card-room .bt-loot .tcg-short { font-size: max(11px, calc(var(--tw, 100px) * .095)); line-height: 1.2; }
+/* Dock links (바꾸기 · 자세히 · 취소): a full finger to hit without changing their look */
+.bt-links button { position: relative; }
+.bt-links button::after { content: ''; position: absolute; inset: -6px -2px; }
+.bt-links button.is-asking { color: #ffd873; text-decoration-color: #ffd873; }
+/* Moving, swapping or aiming a skill: only a cancel */
+.bt-dock.is-mini { padding: 4px 10px; }
+.bt-dock.is-mini .bt-links { justify-content: center; }
+/* Souls: a bonus soul reads as a bonus, never as a smaller maximum */
+.bt-soul .bt-soul-bonus { margin-left: 4px; color: #9fe6ff; font: 700 11px/1 var(--font-ui); font-style: normal; white-space: nowrap; }
+/* The last ten rounds before the limit */
+.bt-turn .bt-left { display: block; margin-top: 2px; color: #ffb4a8; font: 700 11px/1 var(--font-ui); font-style: normal; white-space: nowrap; }
+.bt-act-name { font-size: max(11px, 1em); }
+/* Short upright screens: land and terrain chips keep only their icons, so they stop covering the rival's back row */
+@media (orientation: portrait) and (max-height: 700px) {
+  .mode-portrait .bt-state { gap: 0 4px; line-height: 24px; }
+  .mode-portrait .bt-state button { font-size: 0; min-width: 32px; min-height: 32px; justify-content: center; }
+  .mode-portrait .bt-state > span { display: none; }
+}

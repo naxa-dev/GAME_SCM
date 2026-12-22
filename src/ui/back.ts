@@ -17,7 +17,7 @@ const STEPS = [
   '[data-act="stay"]',
   '[data-act="closeBattleMenu"]',
   '.bt-log',
-  '.bt-loot:not(.is-open) [data-pick-loot]',
+  // Result screen: back is 나가기, which asks for a card first when one is still to be picked (never picks one itself)
   '.bt-result [data-act="exit"]',
   '[data-act="deselect"]',
   '[data-act="openBattleMenu"]',

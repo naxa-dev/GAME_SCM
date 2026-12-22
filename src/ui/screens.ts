@@ -1306,6 +1306,9 @@ export class AppShell {
         persistSave(this.save);
       },
       speedOpen: () => speedBoostLeftMs(this.save) > 0,
+      nextLabel: opts.tower ? `다음 층 (${opts.tower.floor + 1}층)` : undefined,
+      // After a loss the deck room is one tap away, as the loss tip suggests
+      onFixDeck: getFeatureUnlockStatus(this.save, 'deck').unlocked ? () => this.navigate('deck') : undefined,
       speedAd: {
         left: () => getRemainingDailyAdCount(this.save, 'speedBoost'),
         watch: async () => {
@@ -1339,17 +1342,27 @@ export class AppShell {
       },
       onPickRewardCard: cardId => {
         delete this.save.pendingLoot;
+        // grantCardsToSave writes the save, so the card picked is the card kept even if the app is closed now
         grantCardsToSave(this.save, [cardId]);
       },
       onFinish: fin => {
+        // After an ad revive the battle reports again. The loss before it was settled already:
+        // a second loss changes nothing, a win takes that loss back (its count and its 25 gold) and is counted once
+        if (fin.revived) {
+          if (!fin.won) return { rewardGold: 0, firstClearBonus: 0, courage: ws ? this.courage(ws.id) : 0 };
+          this.save.losses = Math.max(0, this.save.losses - 1);
+          this.save.gold = Math.max(0, this.save.gold - 25);
+        }
         const out = (({ won, draw, stage, telemetry }: typeof fin): BattleResultSummary => {
         let rewardGold = 0;
         let firstClearBonus = 0;
-        recordMissionStat(this.save, 'battles', 1);
-        if (telemetry.playerSkillUses) recordDailyStat(this.save, 'skills', telemetry.playerSkillUses);
-        if (telemetry.playerUltUsed) recordDailyStat(this.save, 'ults', 1);
-        if (telemetry.playerSacSummons) recordDailyStat(this.save, 'sacs', telemetry.playerSacSummons);
-        if (telemetry.playerSpellsCast) recordDailyStat(this.save, 'spells', telemetry.playerSpellsCast);
+        if (!fin.revived) {
+          recordMissionStat(this.save, 'battles', 1);
+          if (telemetry.playerSkillUses) recordDailyStat(this.save, 'skills', telemetry.playerSkillUses);
+          if (telemetry.playerUltUsed) recordDailyStat(this.save, 'ults', 1);
+          if (telemetry.playerSacSummons) recordDailyStat(this.save, 'sacs', telemetry.playerSacSummons);
+          if (telemetry.playerSpellsCast) recordDailyStat(this.save, 'spells', telemetry.playerSpellsCast);
+        }
         if (won && telemetry.playerMaster) recordDailyStat(this.save, `win_${telemetry.playerMaster}`, 1);
         if (opts.tower) {
           if (won) {
@@ -1388,6 +1401,8 @@ export class AppShell {
               ? `오늘의 촛불을 밝혔어요. 연속 ${got.streak}일째! 보석 ${got.gems}개${got.cardId ? `, ${getCard(got.cardId).name} (${GRADE_NAMES[gradeOf(got.cardId)]})` : ''}`
               : '오늘의 촛불은 이미 밝혔어요',
             bossJoinCardId: got?.cardId,
+            // Once a day: the main button leads home, not into the same fight again
+            onward: '홈으로',
           };
         }
         if (ws) {
@@ -1529,7 +1544,8 @@ export class AppShell {
         persistSave(this.save);
         return { rewardGold, firstClearBonus, courage: ws ? this.courage(ws.id) : 0 };
         })(fin);
-        if (!fin.draw) {
+        // A revived battle already earned its hero XP with the first report
+        if (!fin.draw && !fin.revived) {
           const big = Boolean(opts.tower || (ws && ws.nodeKind !== 'normal') || opts.guardian);
           const grow = grantHeroXp(this.save, hero, fin.won, big);
           if (grow) out.unlocked = [out.unlocked, grow].filter(Boolean).join('<br />');
@@ -3092,7 +3108,11 @@ export class AppShell {
           <b>전투 기본 속도</b>
           <span class="se-seg">
             <button class="${btSpd === 1 ? 'on' : ''}" data-bt-speed="1" aria-pressed="${btSpd === 1}">1배속</button>
-            <button class="${btSpd === 2 ? 'on' : ''}" data-bt-speed="2" aria-pressed="${btSpd === 2}">2배속</button>
+            ${
+              speedBoostLeftMs(this.save) > 0
+                ? `<button class="${btSpd === 2 ? 'on' : ''}" data-bt-speed="2" aria-pressed="${btSpd === 2}">2배속</button>`
+                : `<button class="is-locked" data-bt-speed="2" aria-pressed="false" aria-label="2배속, 잠김. 전투 중 속도 버튼에서 열 수 있어요">${pxIcon('lock', 12)} 2배속</button>`
+            }
           </span>
         </div>
         <div class="se-row-seg" role="group" aria-label="카드 내는 방법">
@@ -5945,6 +5965,12 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         const spd = Number(btn.dataset.btSpeed) === 2 ? 2 : 1;
+        // 2배속 is a right (bought, or 30 minutes from an ad), not a setting: without it the choice stays 1배속
+        if (spd === 2 && speedBoostLeftMs(this.save) <= 0) {
+          this.toastMsg = '2배속은 전투 중 속도 버튼에서 광고를 보면 30분 동안 쓸 수 있어요';
+          this.render();
+          return;
+        }
         this.save.defaultBattleSpeed = spd;
         syncDefaultBattleSpeed(spd);
         persistSave(this.save);
