@@ -2138,3 +2138,4 @@
 :is(.mode-desktop, .mode-mobile-landscape) .scm-battle .bt-bar, .scm-battle:is(.mode-desktop, .mode-mobile-landscape) .bt-bar { width: auto; min-width: 148px; grid-template-columns: repeat(3, auto); justify-content: end; align-items: end; }
 :is(.mode-desktop, .mode-mobile-landscape) .bt-bar > :not(.bt-act) { grid-column: 1 / -1; }
 .mode-mobile-landscape .bt-bar .bt-act { width: 54px; min-width: 54px; height: 54px; min-height: 54px; }
+.bt-gear-img { width: 26px; height: 26px; image-rendering: pixelated; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }

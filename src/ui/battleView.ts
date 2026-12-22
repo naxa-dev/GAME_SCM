@@ -166,8 +166,8 @@ export const resetHints = () => {
   fightsSeen = 0;
 };
 
-/** A small cog drawn on a 12px grid to match the pixel icons */
-const GEAR_SVG = '<svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0a0c16" d="M5 0h2v2h1V1h2v2h-1v1h2v4h-2v1h1v2H8v-1H7v2H5v-2H4v1H2V9h1V8H1V4h2V3H2V1h2v1h1z"/><path fill="#e6e9f5" d="M5 1h2v2h1V2h1v1h-1v1h1v1h1v2h-1v1h-1v1h1v1H8V9H7v2H5V9H4v1H3V9h1V8H3V7H2V5h1V4h1V3H3V2h1v1h1z"/><path fill="#0a0c16" d="M5 5h2v2H5z"/></svg>';
+/** The same gold cog the home screen uses for settings */
+const GEAR_SVG = '<img class="bt-gear-img" src="./assets/ui/gear.png" alt="" draggable="false" />';
 
 /** Settings: false (default) plays hand cards only by dragging them onto the board; true also lets a tap on a card then a tile play it */
 let tapToPlace = false;
