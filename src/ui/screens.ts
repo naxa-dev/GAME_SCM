@@ -438,6 +438,13 @@ function focusKey(el: HTMLElement | null | undefined): string {
   return '';
 }
 
+/** Attack on a sword and health on a heart, for the bottom corners of a card face in a box */
+function cornerStatsHtml(c: CardDef): string {
+  return c.type === 'creature'
+    ? `<span class="dk-corner" aria-hidden="true"><span class="dk-ts"><i class="a">${pxIcon('sword', 11)}<b>${c.atk}</b></i><i class="h">${pxIcon('heart', 11)}<b>${c.hp}</b></i></span></span>`
+    : '';
+}
+
 export class AppShell {
   private root: HTMLElement;
   private save: SaveData;
@@ -3041,11 +3048,11 @@ export class AppShell {
       .map(c => {
         // Locked cards stay in view, dimmed, so the player can find them again
         if (isCardLocked(this.save, c.id)) {
-          return `<button class="dk-cell is-have is-locked g${gradeOf(c.id)}" data-rc-locked="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} ${GRADE_NAMES[gradeOf(c.id)]}, 잠긴 카드. 길게 눌러 잠금을 풀 수 있어요">${renderCardFace(c)}<i class="cf-lock" aria-hidden="true">잠김</i><small><span class="g${gradeOf(c.id)}">${GRADE_NAMES[gradeOf(c.id)]}</span> 잠김</small></button>`;
+          return `<button class="dk-cell is-have is-locked g${gradeOf(c.id)}" data-rc-locked="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} ${GRADE_NAMES[gradeOf(c.id)]}, 잠긴 카드. 길게 눌러 잠금을 풀 수 있어요">${renderCardFace(c)}${cornerStatsHtml(c)}<i class="cf-lock" aria-hidden="true">잠김</i><small><span class="g${gradeOf(c.id)}">${GRADE_NAMES[gradeOf(c.id)]}</span> 잠김</small></button>`;
         }
         const spare = getUnlockedSpareCount(this.save, c.id);
         const used = usedInSlots[c.id] ?? 0;
-        return `<button class="dk-cell is-have g${gradeOf(c.id)} ${used >= spare ? 'is-out' : ''} ${used ? 'is-picked' : ''}" data-rc-pick="${c.id}" data-hold-card="${c.id}" ${used >= spare ? 'aria-disabled="true"' : ''} aria-label="${c.name} ${GRADE_NAMES[gradeOf(c.id)]}, 남는 카드 ${spare - used}장${used ? `, ${used}장 넣음` : ''}">${renderCardFace(c)}${this.craftNew.has(c.id) ? '<i class="cf-new" aria-hidden="true">NEW</i>' : ''}<small><span class="g${gradeOf(c.id)}">${GRADE_NAMES[gradeOf(c.id)]}</span> 남는 <b>${spare - used}</b>장${used ? ` <i class="cf-in" aria-hidden="true">${used} 넣음</i>` : ''}</small></button>`;
+        return `<button class="dk-cell is-have g${gradeOf(c.id)} ${used >= spare ? 'is-out' : ''} ${used ? 'is-picked' : ''}" data-rc-pick="${c.id}" data-hold-card="${c.id}" ${used >= spare ? 'aria-disabled="true"' : ''} aria-label="${c.name} ${GRADE_NAMES[gradeOf(c.id)]}, 남는 카드 ${spare - used}장${used ? `, ${used}장 넣음` : ''}">${renderCardFace(c)}${cornerStatsHtml(c)}${this.craftNew.has(c.id) ? '<i class="cf-new" aria-hidden="true">NEW</i>' : ''}<small><span class="g${gradeOf(c.id)}">${GRADE_NAMES[gradeOf(c.id)]}</span> 남는 <b>${spare - used}</b>장${used ? ` <i class="cf-in" aria-hidden="true">${used} 넣음</i>` : ''}</small></button>`;
       })
       .join('');
     const empty = filtered
@@ -3092,7 +3099,7 @@ export class AppShell {
           }
         </section>
         <section class="dk-box" aria-label="카드 고르기">
-          ${this.renderCardFilter(this.deckFilterOpen, 'toggleDeckFilter', true)}
+          ${this.renderDeckFilter(false)}
           <div class="dk-grid">${cells || `<p class="dk-none">${empty}</p>`}</div>
         </section>
         <div class="dk-foot hm-go">${foot}</div>
@@ -3102,7 +3109,7 @@ export class AppShell {
 
   /** Element row plus the fold-out for ★ rarity, type and tribe. */
   /** Deck box: one filter button; sort, element and the other filters live in its panel */
-  private renderDeckFilter(): string {
+  private renderDeckFilter(withSort = true): string {
     const open = this.deckFilterOpen;
     const sorts = { cost: '비용순', rarity: '희귀도(★)순', grade: '등급순', name: '이름순' } as const;
     const picked = [
@@ -3116,15 +3123,15 @@ export class AppShell {
     const chip = (on: boolean, attrs: string, label: string, cls = '') => `<button class="${cls} ${on ? 'on' : ''}" ${attrs} aria-pressed="${on}">${label}</button>`;
     return `
           <div class="dk-fbar">
-            <button class="dk-fbtn ${open || picked.length ? 'on' : ''}" data-act="toggleDeckFilter" aria-expanded="${open}" aria-label="필터와 정렬, ${sorts[this.deckSortBy]}${picked.length ? `, ${picked.join(', ')}` : ''}">
-              ${LOBBY_ICONS.filter}<b>필터 · 정렬</b><small>${[sorts[this.deckSortBy], ...picked].join(' · ')}</small>${picked.length ? `<i class="f-count" aria-hidden="true">${picked.length}</i>` : ''}
+            <button class="dk-fbtn ${open || picked.length ? 'on' : ''}" data-act="toggleDeckFilter" aria-expanded="${open}" aria-label="${withSort ? `필터와 정렬, ${sorts[this.deckSortBy]}` : '필터'}${picked.length ? `, ${picked.join(', ')}` : ''}">
+              ${LOBBY_ICONS.filter}<b>${withSort ? '필터 · 정렬' : '필터'}</b><small>${(withSort ? [sorts[this.deckSortBy], ...picked] : picked.length ? picked : ['전체 카드']).join(' · ')}</small>${picked.length ? `<i class="f-count" aria-hidden="true">${picked.length}</i>` : ''}
             </button>
             ${picked.length ? '<button class="hp-link dk-freset" data-act="resetDeckFilters">모두 풀기</button>' : ''}
           </div>
           ${
             open
               ? `<div class="dk-more is-deck">
-                  <div aria-label="정렬"><em>정렬</em>${(Object.keys(sorts) as (keyof typeof sorts)[]).map(k => chip(this.deckSortBy === k, `data-deck-sort="${k}"`, sorts[k])).join('')}</div>
+                  ${withSort ? `<div aria-label="정렬"><em>정렬</em>${(Object.keys(sorts) as (keyof typeof sorts)[]).map(k => chip(this.deckSortBy === k, `data-deck-sort="${k}"`, sorts[k])).join('')}</div>` : ''}
                   <div aria-label="속성"><em>속성</em>${chip(this.elFilter === 'all', 'data-el-filter="all"', '전체')}${ELEMENT_ORDER.map(el => chip(this.elFilter === el, `data-el-filter="${el}"`, ELEMENTS[el].name, `el-${el}`)).join('')}</div>
                   <div aria-label="등급"><em>등급</em>${chip(this.gradeFilter === 'all', 'data-grade-filter="all"', '전체')}${GRADES.map(g => chip(this.gradeFilter === g, `data-grade-filter="${g}"`, GRADE_NAMES[g], `g${g}`)).join('')}</div>
                   <div aria-label="희귀도"><em>희귀도</em>${(['all', 'N', 'R', 'SR', 'UR'] as const).map(r => chip(this.rarityFilter === r, `data-rarity-filter="${r}"`, r === 'all' ? '전체' : rarityStarsLabel(r))).join('')}</div>

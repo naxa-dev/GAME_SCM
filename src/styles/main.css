@@ -7398,3 +7398,48 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .screen.dkb.is-pick .dk-tray { --tw: 70px; height: 110px !important; gap: 8px !important; }
   .screen.dkb.is-pick .dk-tray > button > .dk-face .tcg .tcg-name { font-size: 10.5px !important; }
 }
+
+/* ==========================================================================
+   CRAFT, rebuilt on the deck's lines: one 필터 button with a floating panel,
+   the box four cards a row with the deck's card face (portrait phones)
+   ========================================================================== */
+.cf-screen .dk-box > .dk-els, .cf-screen .dk-more.is-tabs { display: none !important; }
+.cf-screen .dk-box { position: relative; }
+.cf-screen .dk-fbar { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.cf-screen .dk-fbtn {
+  position: relative; flex: 1 1 auto; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
+  border: 0; border-radius: 10px; background: rgba(10, 11, 19, .62); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); color: #fff; text-align: left;
+}
+.cf-screen .dk-fbtn.on { box-shadow: inset 0 0 0 1.5px rgba(243, 205, 120, .7); }
+.cf-screen .dk-fbtn > :is(svg, img, .px-icon) { flex: none; width: 18px; height: 18px; }
+.cf-screen .dk-fbtn b { flex: none; font: 800 13.5px/1 var(--font-ui); }
+.cf-screen .dk-fbtn small { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #ffd98a; font: 600 12.5px/1 var(--font-ui); }
+.cf-screen .dk-fbtn .f-count { position: static; flex: none; }
+.cf-screen .dk-freset { flex: none; min-height: 44px; }
+.cf-screen .dk-more.is-deck {
+  position: absolute; left: 8px; right: 8px; top: 62px; z-index: 30; max-height: calc(100% - 70px); overflow-y: auto;
+  display: grid; gap: 6px; padding: 8px; border-radius: 12px; background: rgba(12, 13, 22, .97); box-shadow: 0 10px 30px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .14);
+}
+.cf-screen .dk-more.is-deck > div { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cf-screen .dk-more.is-deck > div > em { flex: none; width: 40px; color: #9aa0b4; font: 700 11.5px/1 var(--font-ui); font-style: normal; }
+.cf-screen .dk-more.is-deck > div > button { flex: none; min-height: 40px; padding: 0 11px; }
+.cf-screen .dk-corner { display: none; }
+
+@media (orientation: portrait) and (max-width: 600px) {
+  .cf-screen .dk-grid, .cf-screen .dk-grid .dk-cell { --tw: min(118px, calc((100vw - 82px) / 4)) !important; }
+  .cf-screen .dk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; column-gap: 6px !important; row-gap: 20px !important; justify-items: center; }
+  .cf-screen .dk-grid .dk-cell { position: relative; width: 100%; min-width: 0; }
+  .cf-screen .dk-grid .dk-cell .tcg { width: var(--tw) !important; }
+  .cf-screen .dk-grid .tcg :is(.tcg-short, .tcg-stats, .tcg-top-right, .tcg-tier) { display: none !important; }
+  .cf-screen .dk-grid .tcg .tcg-name { font-family: var(--font-ui); font-size: 11px !important; line-height: 1.15; white-space: normal; word-break: keep-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .cf-screen .dk-grid .tcg .tcg-bottom { padding-bottom: 12px !important; }
+  .cf-screen .dk-grid .dk-cell > small { margin-top: 12px; font-size: 10.5px; white-space: nowrap; }
+  .cf-screen .dk-grid .dk-corner { display: block; position: absolute; left: 50%; top: 0; width: var(--tw); transform: translateX(-50%); aspect-ratio: 5 / 7; z-index: 20; pointer-events: none; }
+  .cf-screen .dk-grid .dk-corner .dk-ts { display: block; position: static; }
+  .cf-screen .dk-grid .dk-corner .dk-ts :is(i.a, i.h) { position: absolute; bottom: -9px; display: grid; place-items: center; width: 24px; height: 24px; font-style: normal; }
+  .cf-screen .dk-grid .dk-corner .dk-ts i.a { left: -2px; }
+  .cf-screen .dk-grid .dk-corner .dk-ts i.h { right: -2px; }
+  .cf-screen .dk-grid .dk-corner .dk-ts i > :is(svg, .px-icon) { position: absolute; inset: 0; width: 24px !important; height: 24px !important; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); }
+  .cf-screen .dk-grid .dk-corner .dk-ts i > b { position: relative; z-index: 1; color: #fff; font: 900 13px/1 var(--font-ui); text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+}
+.cf-screen .dk-box, .screen.dkb .dk-box { position: relative !important; }
