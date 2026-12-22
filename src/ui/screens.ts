@@ -842,7 +842,35 @@ export class AppShell {
     this.playVnScript(id, () => {
       delete this.save.pendingVn;
       persistSave(this.save);
-      then?.();
+      // The first ending hands straight over to the black candles: the land is sealed again
+      if (id === 'star_5_post') this.beginReseal();
+      else {
+        if (id === 'hard_ending_true') this.toastMsg = '진 엔딩을 봤어요. 첫 세계와 검은 촛불 세계 모두 지도 위 토글로 다시 도전할 수 있어요';
+        then?.();
+        if (id === 'hard_ending_true' && !then) this.render();
+      }
+    });
+  }
+
+  /**
+   * After the first sealing: the black candles relight, the world turns to 검은 촛불 by itself and
+   * every land is sealed again, starting from the border village. Happens once; the world map toggle
+   * still lets the player go back to the first world.
+   */
+  private beginReseal() {
+    if (!isHardModeUnlocked(this.save) || hasSeenVn(this.save, 'hard_intro')) {
+      this.render();
+      return;
+    }
+    this.save.worldMode = 'hard';
+    persistSave(this.save);
+    this.navigate('stages');
+    this.worldViewMode = 'world';
+    this.selectedRegionId = WORLD_REGIONS[0].id;
+    this.render();
+    this.playVnScript('hard_intro', () => {
+      this.toastMsg = '검은 촛불이 다시 타올라 모든 지역이 다시 봉인됐어요. 국경 마을부터 다시 정화해요';
+      this.render();
     });
   }
 
