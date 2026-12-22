@@ -52,6 +52,8 @@ import {
   hasClaimableMilestone,
   previewBulkSellDuplicates,
   previewRandomCraft3,
+  planBulkSameCraft,
+  executeBulkSameCraft,
   sellSingleCardCopy,
 } from '../data/crafting';
 import {
@@ -594,6 +596,8 @@ export class AppShell {
   private sellAsk = '';
   /** A craft that may hand back a lower grade waits for a second tap. */
   private craftAsk = false;
+  /** '한 번에 조합' waits for a second tap */
+  private bulkCraftAsk = false;
   private craftAskAt = 0;
   private craftToastTimer = 0;
   /** Portrait: the altar folds into a slim bar while the card box is scrolled. */
@@ -3037,10 +3041,15 @@ export class AppShell {
     const fillable = n || foldOn ? this.fillCraftSlots().length === 3 : autoPickRandomCraft3(this.save, this.elFilter).length === 3;
     // Left: the next step forward (auto fill, fill the rest, craft). Right: always 비우기 (취소 while confirming)
     const clearBtn = `<button class="hm-duel" data-act="clearRandomCraft" ${n ? '' : 'disabled'}>비우기</button>`;
+    const bulk = n === 0 ? planBulkSameCraft(this.save) : null;
+    if (!bulk?.total) this.bulkCraftAsk = false;
+    const bulkBtn = bulk?.total
+      ? `<button class="hm-duel cf-bulk ${this.bulkCraftAsk ? 'is-ask' : ''}" data-act="bulkSameCraft" aria-label="${this.bulkCraftAsk ? `한 번 더 누르면 같은 카드 묶음 ${bulk.total}번을 조합해요, ${bulk.gold}골드` : `같은 카드 3장 묶음 ${bulk.total}번 한 번에 조합`}">${this.bulkCraftAsk ? `한 번 더 눌러 ${bulk.total}번 조합` : '한 번에 조합'}<small>${bulk.total}묶음 · ${pxIcon('gold', 11)}${bulk.gold}</small></button>`
+      : '';
     const foot =
       n === 0
         ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'}>${fillable ? '자동으로 넣기' : '카드 3장을 골라 주세요'}</button>
-      ${clearBtn}`
+      ${bulkBtn || clearBtn}`
         : n < 3
           ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'}>${fillable ? `나머지 ${3 - n}장 자동으로 채우기` : '같은 등급 재료가 모자라요'}</button>
       ${clearBtn}`
@@ -5220,6 +5229,7 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-rc-pick]').forEach(el => {
       el.onclick = () => {
         const cid = el.dataset.rcPick!;
+        this.bulkCraftAsk = false;
         const already = this.randomCraftSlots.filter(x => x === cid).length;
         if (already >= getUnlockedSpareCount(this.save, cid)) {
           this.toastMsg = '이 카드는 남는 장을 모두 넣었어요';
@@ -5770,6 +5780,7 @@ export class AppShell {
           if (replay.spec.pickupUrId) this.gemPickupUrId = replay.spec.pickupUrId;
           this.launchGemSummon(replay.count);
         } else if (act === 'autoPickRandomCraft') {
+          this.bulkCraftAsk = false;
           const foldFiltered = this.rarityFilter !== 'all' || this.typeFilter !== 'all' || this.tribeFilter !== 'all' || this.gradeFilter !== 'all';
           const picks = this.randomCraftSlots.length || foldFiltered ? this.fillCraftSlots() : autoPickRandomCraft3(this.save, this.elFilter);
           if (picks.length < 3) {
@@ -5805,6 +5816,41 @@ export class AppShell {
           this.typeFilter = 'all';
           this.tribeFilter = 'all';
           this.gradeFilter = 'all';
+          this.render();
+        } else if (act === 'bulkSameCraft') {
+          const plan = planBulkSameCraft(this.save);
+          if (!plan.total) return;
+          if (!this.bulkCraftAsk) {
+            sfx.play('click');
+            this.bulkCraftAsk = true;
+            this.toastMsg = `같은 카드 3장 묶음 ${plan.total}개를 한 번에 조합해요 (${plan.gold}골드). 하나씩 실패할 수 있어요`;
+            this.render();
+            return;
+          }
+          this.bulkCraftAsk = false;
+          const res = executeBulkSameCraft(this.save);
+          persistSave(this.save);
+          if (!res.ok) {
+            sfx.play('click');
+            this.toastMsg = res.reason ?? '조합할 묶음이 없어요';
+            this.render();
+            return;
+          }
+          // Tally what came out, by card and grade
+          const got = new Map<string, number>();
+          let fails = 0;
+          for (const r of res.results) {
+            if (r.failed) {
+              fails++;
+              continue;
+            }
+            if (!r.outputCardId) continue;
+            this.craftNew.add(r.outputCardId);
+            got.set(r.outputCardId, (got.get(r.outputCardId) ?? 0) + 1);
+          }
+          const list = [...got].map(([id, k]) => `${getCard(id).name} ${GRADE_NAMES[gradeOf(id)]}${k > 1 ? ` ×${k}` : ''}`);
+          sfx.play(fails === res.results.length ? 'click' : 'summonRare');
+          this.toastMsg = `${res.results.length}번 조합 · 성공 ${res.results.length - fails}${fails ? ` · 실패 ${fails} (재료 1장씩 돌아옴)` : ''}${list.length ? ` — ${list.slice(0, 4).join(', ')}${list.length > 4 ? ` 외 ${list.length - 4}종` : ''}` : ''}${res.outOfGold ? ' · 골드가 떨어져 멈췄어요' : ''}`;
           this.render();
         } else if (act === 'clearRandomCraft') {
           sfx.play('click');

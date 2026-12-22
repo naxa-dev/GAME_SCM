@@ -1061,3 +1061,62 @@ export function executeBulkSellDuplicates(save: SaveData): {
   persistSave(save);
   return { ok: true, soldCards: plan.totalCards, gainedGold: plan.totalGold };
 }
+
+// =========================================================================
+// BULK SAME-CARD CRAFT: every spare set of three identical cards, in one go
+// =========================================================================
+export interface BulkSameCraftPlan {
+  groups: { id: string; times: number; goldEach: number }[];
+  total: number;
+  gold: number;
+}
+
+/** Each exact card with three or more spare, unlocked copies (legends left out) makes floor(spare / 3) crafts */
+export function planBulkSameCraft(save: SaveData): BulkSameCraftPlan {
+  const groups: BulkSameCraftPlan['groups'] = [];
+  for (const id of Object.keys(save.collection)) {
+    if (gradeOf(id) === 5) continue;
+    const spare = getUnlockedSpareCount(save, id);
+    if (spare < 3) continue;
+    const pv = previewRandomCraft3(save, [id, id, id]);
+    if (!pv.canExecute) continue;
+    groups.push({ id, times: Math.floor(spare / 3), goldEach: pv.goldCost });
+  }
+  groups.sort((a, b) => gradeOf(a.id) - gradeOf(b.id) || a.id.localeCompare(b.id));
+  return {
+    groups,
+    total: groups.reduce((n, g) => n + g.times, 0),
+    gold: groups.reduce((n, g) => n + g.times * g.goldEach, 0),
+  };
+}
+
+export interface BulkSameCraftResult {
+  ok: boolean;
+  results: { inputId: string; outputCardId?: string; failed?: boolean; returnedCardId?: string; newlyDiscovered?: string[] }[];
+  goldSpent: number;
+  /** Stopped early because the gold ran out */
+  outOfGold: boolean;
+  reason?: string;
+}
+
+/** Runs the plan one craft at a time (each can fail like any craft); stops when the gold runs out */
+export function executeBulkSameCraft(save: SaveData, rng: () => number = Math.random): BulkSameCraftResult {
+  const plan = planBulkSameCraft(save);
+  if (!plan.total) return { ok: false, results: [], goldSpent: 0, outOfGold: false, reason: '같은 카드 3장 묶음이 없어요' };
+  const results: BulkSameCraftResult['results'] = [];
+  const goldBefore = save.gold;
+  let outOfGold = false;
+  for (const g of plan.groups) {
+    for (let t = 0; t < g.times; t++) {
+      if (save.gold < g.goldEach) {
+        outOfGold = true;
+        break;
+      }
+      const res = executeRandomCraft3(save, [g.id, g.id, g.id], rng);
+      if (!res.ok) break;
+      results.push({ inputId: g.id, outputCardId: res.outputCardId, failed: res.failed, returnedCardId: res.returnedCardId, newlyDiscovered: res.newlyDiscovered });
+    }
+    if (outOfGold) break;
+  }
+  return { ok: results.length > 0, results, goldSpent: goldBefore - save.gold, outOfGold, reason: results.length ? undefined : '골드가 모자라요' };
+}
