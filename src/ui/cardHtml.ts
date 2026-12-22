@@ -473,7 +473,13 @@ export function renderDeckCardHtml(c: CardDef, count: number): string {
 }
 
 /** One card, full screen, on the same stage as the hero select and the dress-up room. */
-export function renderCardDetailModalHtml(cardId: string, owned?: Record<string, number>, lockedCards?: string[]): string {
+/** craft: opened from the craft altar, so the main button puts this card in. */
+export function renderCardDetailModalHtml(
+  cardId: string,
+  owned?: Record<string, number>,
+  lockedCards?: string[],
+  craft?: { left: number; full: boolean }
+): string {
   const c = getCard(cardId);
   const bId = baseId(cardId);
   const isStag = bId === 'd_stag';
@@ -535,9 +541,11 @@ export function renderCardDetailModalHtml(cardId: string, owned?: Record<string,
           }).join('')}
         </div>
         ${
-          owned && !c.tokenOnly && !isStag
-            ? `<div class="hm-go"><button class="hp-go" data-goto-shop="1">소환하러 가기</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합하기</button></div>`
-            : ''
+          craft
+            ? `<div class="hm-go"><button class="hp-go" data-rc-add="${cardId}" ${craft.left && !craft.full ? '' : 'disabled'}>${craft.full ? '세 자리가 다 찼어요' : craft.left ? `재료로 넣기 <small>${craft.left}장 남음</small>` : '남는 카드가 없어요'}</button><button class="hm-duel" data-close-modal="1">닫기</button></div>`
+            : owned && !c.tokenOnly && !isStag
+              ? `<div class="hm-go"><button class="hp-go" data-goto-shop="1">소환하러 가기</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합하기</button></div>`
+              : ''
         }
       </div>
     </div>
