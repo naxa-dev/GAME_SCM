@@ -561,7 +561,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .bk-rewards b { color: #fff; font: 800 15.5px/1.3 var(--font-ui); }
 .bk-rewards p { margin: 0; color: var(--paper-dim); font: 500 13px/1.35 var(--font-ui); }
 .bk-rewards em { color: var(--paper-dim); font: 700 13.5px/1 var(--font-ui); font-style: normal; font-variant-numeric: tabular-nums; }
-.bk-rewards button { min-height: 40px; padding: 0 15px; border-radius: 10px; background: var(--gold-grad); color: #171104; font-size: 14.5px; font-weight: 800; }
+.bk-rewards button { min-height: 44px; padding: 0 15px; border-radius: 10px; background: var(--gold-grad); color: #171104; font-size: 14.5px; font-weight: 800; }
 .bk-rewards .is-done { opacity: .48; }
 .bk-bar { display: block; height: 5px; margin-top: 5px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, .12); }
 .bk-bar i { display: block; height: 100%; background: var(--gold-grad); }
@@ -582,7 +582,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .codex-screen .dk-hero { height: 130px; }
   .cx-star .px-sprite { height: calc(var(--nh) * 1px); }
   .bk-page { padding: 6px 10px 3px; }
-  .bk-slots { --tw: min(29cqw, calc((100cqh - 92px) / 2 / 1.37)); grid-template-columns: repeat(3, auto); }
+  /* Two rows of name tags (about 34px each) and the header come off the page height */
+  .bk-slots { --tw: min(29cqw, calc((100cqh - 118px) / 2 / 1.37)); grid-template-columns: repeat(3, auto); }
   .dk-title { padding-top: 0; }
   .dk-title h2 { margin-top: 2px; font-size: 25px; }
   .dk-hero { top: -14px; height: 160px; }
@@ -5784,7 +5785,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .bk-tabs button small { position: relative; display: block; margin-top: 2px; color: var(--paper-dim); font: 700 9.5px/1.15 var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .bk-tabs button small b { display: none; }
 .bk-tabs .on small { color: #fff; }
-.bk-tabs .is-full::before { border-color: #f3dc99; box-shadow: inset 0 0 0 1px rgba(243, 220, 153, .6); }
+.bk-tabs .is-complete::before { border-color: #f3dc99; box-shadow: inset 0 0 0 1px rgba(243, 220, 153, .6); }
+.bk-tabs .is-complete small { color: #ffe08a; }
 .bk-tabs .on img { top: -4px; }
 .bk-tabs img { top: 0; }
 @media (min-width: 860px) {
@@ -5797,14 +5799,11 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .bk-hbar i { display: block; height: 100%; background: var(--gold-grad); }
 .bk-page footer { color: var(--paper-dim); font-weight: 700; font-size: 13px; }
 .bk-none { align-self: center; margin: 0; color: var(--paper-dim); font: 600 14px/1.5 var(--font-ui); text-align: center; }
-/* Slots: a number tag on every card; under it only how many you hold */
-.bk-no { position: absolute; left: 3px; top: 3px; z-index: 6; padding: 0 4px; border-radius: 4px; background: rgba(9, 11, 20, .78); color: rgba(243, 239, 230, .8); font: 700 9.5px/1.45 var(--font-ui); font-style: normal; font-variant-numeric: tabular-nums; pointer-events: none; }
-.bk-slot:not(.is-empty) .bk-no { top: auto; bottom: calc(1.45em + 10px); left: 50%; translate: -50% 0; }
 .bk-slot small.is-blank { visibility: hidden; }
 .bk-slot small { align-items: center; }
 .bk-slot .tcg-short { display: none !important; }
-/* Phones: three across, nine to a page */
-@media (orientation: portrait) and (max-width: 859px) and (min-height: 640px) {
+/* Tall upright screens: three across, nine to a page (TALL_BOOK) */
+@media (orientation: portrait) and (min-height: 720px) {
   .bk-slots { grid-template-columns: repeat(3, auto); }
   .bk-slot:nth-child(-n+3) { z-index: 3; }
   .bk-slot:nth-child(n+4):nth-child(-n+6) { z-index: 2; }
@@ -5813,12 +5812,11 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 }
 /* Rewards: claim-all in the header; the list clears the page-turn arrows */
 .bk-page.is-rewards { grid-template-rows: auto minmax(0, 1fr); }
-.bk-page header .bk-all { min-height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--gold-grad); color: #171104; font: 800 13.5px/1 var(--font-ui); cursor: pointer; }
 .bk-rewards { align-content: start; padding-bottom: 52px; scroll-padding-bottom: 52px; }
 /* Landscape phone: tabs tall enough to hit */
 @media (orientation: landscape) and (max-height: 500px) {
   .bk-tabs button { height: 44px; padding-top: 6px; }
-  .bk-tabs button small { font-size: 9px; }
+  .bk-tabs button small { font-size: 11px; }
 }
 /* DECK, release pass 11: stats on tray tiles too; tighter phone deck rows with the empty-slot row first;
    one-line box names on phones; first-visit pill hides the tools row while it shows; hero panel title. */
@@ -5859,7 +5857,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 /* Received rewards fade further, with a tick */
 .bk-rewards .is-done { opacity: .42; }
 /* Filter and header buttons: a full finger */
-.cx-filter button, .bk-page header .bk-all { min-height: 44px; }
+.cx-filter button { min-height: 44px; }
 /* Page turn: the arrows sit in their own bar under the cards; the chapter's last page shows where it leads */
 .bk-cover { padding-bottom: 48px; }
 .bk-turn { bottom: 2px; height: 44px; gap: 2px; grid-auto-flow: column; }
@@ -5881,7 +5879,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .bk-slot small .bk-n { font-style: normal; }
 @media (orientation: landscape) and (max-height: 500px) {
   .codex-screen .cx-filter { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .codex-screen .cx-filter button { min-height: 40px; padding: 0 4px; font-size: 12px; }
+  .codex-screen .cx-filter button { min-height: 44px; padding: 0 4px; font-size: 12px; }
   .codex-screen .dk-foot :is(.hp-go, .hm-duel) { white-space: nowrap; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
@@ -5895,7 +5893,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .bk-slot small .bk-name { display: block; max-width: 100%; overflow: hidden; color: #fff; font: 700 12px/1.25 var(--font-ui); text-overflow: ellipsis; white-space: nowrap; }
 .bk-slot small .bk-meta { display: inline-flex; align-items: center; gap: 4px; font: 600 10.5px/1.3 var(--font-ui); font-variant-numeric: tabular-nums; }
 .bk-slot.is-empty small { display: grid; }
-.bk-slot.is-new .new-stamp { top: -9px; padding: 2px 5px 3px; }
+.bk-slot.is-new .new-stamp { top: 2px; padding: 2px 5px 3px; }
 /* Tabs: counts big enough to read */
 /* Filter: solid behind it, wherever the art is */
 .cx-filter { background: rgba(9, 11, 20, .9); }
@@ -6001,7 +5999,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .cr-strip button { position: relative; }
 .cr-strip small { font-size: 11px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; text-align: center; }
 .cr-strip em { position: absolute; top: -6px; right: 4px; z-index: 2; padding: 0 5px; border-radius: 8px; background: #ffd873; color: #1c1406; font: 800 11px/16px var(--font-ui); font-style: normal; }
-@media (orientation: portrait) and (max-width: 859px) and (min-height: 640px) { .bk-slots { --tw: min(29cqw, calc((100cqh - 132px) / 3 / 1.37)); } }
+@media (orientation: portrait) and (min-height: 720px) and (max-width: 859px) { .bk-slots { --tw: min(29cqw, calc((100cqh - 132px) / 3 / 1.37)); } }
 .cr-strip { gap: 4px; } .cr-strip button { width: 60px; } .cr-strip small { max-width: 60px; }
 @media (orientation: landscape) and (max-height: 500px) { .bk-slots { row-gap: 2px; } .bk-slot small { margin-top: 1px; padding: 0 3px 1px; } }
 .dkb .dk-tray .mc u { bottom: -3px; right: -4px; }
@@ -6066,8 +6064,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .dkb .dk-mini-bar { height: 40px !important; width: 16px !important; }
 }
 /* Codex round 5 fixes */
-/* Rewards page: the filter keeps its place, out of use */
-.cx-filter.is-idle { visibility: hidden; }
 /* PC right page: the chapter carries on */
 .bk-page header.is-cont { border-bottom-color: rgba(212, 175, 95, .14); }
 .bk-page header.is-cont h3 { color: var(--paper-dim); font-size: 15px; }
@@ -6740,11 +6736,11 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (orientation: landscape) and (max-height: 500px) {
   .dk-els .el-name { font-size: 11px; }
   .bk-tabs button { height: 50px; padding-top: 6px; }
-  .bk-tabs button small { font-size: 9px; }
+  .bk-tabs button small { font-size: 11px; letter-spacing: -.03em; }
 }
 /* Codex cells sideways: "No.01 · 보유 4장" stays on one line */
 @media (orientation: landscape) and (max-height: 500px) {
-  .bk-slot .bk-meta { white-space: nowrap; font-size: 9.5px; letter-spacing: -.02em; gap: 3px; }
+  .bk-slot .bk-meta { white-space: nowrap; font-size: 11px; letter-spacing: -.03em; gap: 3px; }
 }
 
 /* ==========================================================================
@@ -7762,3 +7758,54 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .st-screen .st-reset { margin-top: 8px; }
 }
 
+
+/* ==========================================================================
+   CODEX, release pass: one row for view, search or the rewards tally; new cards,
+   shut features and the phone layout without the floating hero
+   ========================================================================== */
+.cx-filter .cx-findbtn { flex: 0 0 auto; padding: 0 12px; color: #ffe08a; }
+.cx-rsum, .cx-find { display: flex; flex-basis: 100%; align-items: center; min-height: 48px; margin: 6px 0 0; }
+.cx-rsum { gap: 4px; padding: 0 12px; border-radius: 10px; background: rgba(9, 11, 20, .9); box-shadow: inset 0 0 0 1px rgba(212, 175, 95, .3); color: var(--paper-dim); font: 600 13.5px/1.3 var(--font-ui); }
+.cx-rsum b { color: #fff; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cx-find { gap: 6px; }
+.cx-find input { flex: 1; min-width: 0; height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: rgba(9, 11, 20, .92); box-shadow: inset 0 0 0 1px rgba(212, 175, 95, .45); color: #fff; font: 600 15px/1 var(--font-ui); }
+.cx-find button { flex: 0 0 auto; min-height: 44px; padding: 0 14px; border: 0; border-radius: 10px; font: 800 13.5px/1 var(--font-ui); cursor: pointer; }
+.cx-find button[type="submit"] { background: var(--gold-grad); color: #171104; }
+.cx-find button[type="button"] { background: rgba(255, 255, 255, .1); color: #fff; }
+.codex-screen .dk-status { text-shadow: 0 1px 3px #000, 0 0 8px rgba(0, 0, 0, .9); }
+.cx-newjump { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; margin-left: 8px; padding: 0 10px; border: 0; border-radius: 999px; background: #e8402f; color: #fff; font: 800 12.5px/1 var(--font-ui); vertical-align: middle; cursor: pointer; position: relative; }
+.cx-newjump::after { content: ''; position: absolute; inset: -6px 0; }
+.cx-newjump b { font-size: 15px; }
+/* Home: new cards in the codex wear a count, unlike the red reward dot */
+.hm-new { position: absolute; top: -6px; right: -12px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #e8402f; box-shadow: 0 0 0 2px #0a0b13; color: #fff; font: 800 11px/18px var(--font-ui); font-style: normal; text-align: center; }
+/* A feature still shut: dimmed, with the gate under the label */
+.hm-go :is(.hp-go, .hm-duel).is-locked { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; opacity: .72; background: rgba(255, 255, 255, .08); color: #d3d7e5; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+.hm-go :is(.hp-go, .hm-duel).is-locked small { display: block; color: #b9bfd3; font: 600 11.5px/1.2 var(--font-ui); }
+.hm-go :is(.hp-go, .hm-duel).is-locked img { display: inline-block; vertical-align: -1px; }
+/* Chapter end: a found card held no more has its own chip */
+.bk-end-grades li.is-gone { --rar: #8f97ad; }
+.bk-end-grades { width: min(320px, 100%); }
+/* Upright phones: the codex hero only crowded the purse and the filter; the room goes to the book */
+@media (orientation: portrait) and (max-width: 859px) {
+  .codex-screen .dk-hero { display: none; }
+}
+/* Back to the codex from a region or the world map: the road fills the bottom, so the link sits in the top bar's free middle */
+.screen:is(.rg-screen, .wm-screen) ~ .cf-backlink { top: max(10px, env(safe-area-inset-top)); bottom: auto; min-height: 40px; padding: 0 14px; font-size: 13px; }
+/* The world map's and the summon room's top bars are full: the link sits under them on the left, over open art */
+.screen:is(.wm-screen, .sm-screen) ~ .cf-backlink { top: calc(max(10px, env(safe-area-inset-top)) + 48px); bottom: auto; left: max(10px, env(safe-area-inset-left)); transform: none; min-height: 40px; padding: 0 14px; font-size: 13px; }
+/* Upright tablet: the book column is narrow, so a tab names its element on one line and the count under it, as on phones */
+@media (min-width: 860px) and (orientation: portrait) {
+  .bk-tabs { grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 0 12px; }
+  .bk-tabs button { height: 60px; padding-top: 10px; }
+  .bk-tabs button small b { display: block; margin-bottom: 1px; }
+}
+/* Phone held sideways: the narrow column takes the three views and 찾기 on one row; a card's tag drops its number (still read aloud) so "보유 6장" stays inside it */
+@media (orientation: landscape) and (max-height: 500px) {
+  .codex-screen .cx-filter { grid-template-columns: auto auto auto auto; }
+  .codex-screen .cx-filter button { padding: 0 3px; letter-spacing: -.03em; }
+  .codex-screen .cx-filter .cx-findbtn { padding: 0 4px; }
+  .bk-slot .bk-meta .bk-n { display: none; }
+  .codex-screen .dk-foot :is(.hp-go, .hm-duel) { min-height: 44px; }
+  .codex-screen .cx-rsum, .codex-screen .cx-find { min-height: 44px; margin-top: 4px; }
+  .codex-screen .cx-find button { padding: 0 8px; }
+}

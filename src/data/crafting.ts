@@ -52,10 +52,8 @@ function preservesPlayableDeck(save: SaveData, delta: Record<string, number>): b
 }
 
 export interface CollectionMilestone {
+  /** Saved in claimedMilestones: never renamed, even where the number no longer matches the goal */
   id: string;
-  title: string;
-  reqLabel: string;
-  desc?: string;
   kind: 'species' | 'rarePlus' | 'heroicPlus';
   target: number;
   rewardGold: number;
@@ -63,13 +61,13 @@ export interface CollectionMilestone {
 }
 
 export const COLLECTION_MILESTONES: CollectionMilestone[] = [
-  { id: 'ms_15', title: '입문 수집가', reqLabel: '도감 15종', desc: '카드 15종 모으기', kind: 'species', target: 15, rewardGold: 150, bonusCardId: 'f_mage~2' },
-  { id: 'ms_30', title: '열정의 수집가', reqLabel: '도감 42종', desc: '카드 42종 모으기', kind: 'species', target: 42, rewardGold: 300, bonusCardId: 'n_captain~3' },
-  { id: 'ms_45', title: '카드 박사', reqLabel: '도감 70종', desc: '카드 70종 모으기', kind: 'species', target: 70, rewardGold: 450, bonusCardId: 'l_valkyrie~3' },
-  { id: 'ms_60', title: '성좌 수집가', reqLabel: '도감 95종', desc: '카드 95종 모으기', kind: 'species', target: 95, rewardGold: 650, bonusCardId: 'f_dragon~4' },
-  { id: 'ms_120', title: '대도감의 지배자', reqLabel: '도감 120종', desc: '120종 모든 카드 도감 완성', kind: 'species', target: 120, rewardGold: 1200, bonusCardId: 'l_sol~5' },
-  { id: 'ms_rare8', title: '희귀 보석 수집', reqLabel: '희귀+ 12장', desc: '희귀 등급 이상 카드 12종', kind: 'rarePlus', target: 12, rewardGold: 200, bonusCardId: 'l_valkyrie~4' },
-  { id: 'ms_heroic3', title: '영웅을 모은 사람', reqLabel: '영웅+ 5장', desc: '영웅 등급 이상 카드 5종', kind: 'heroicPlus', target: 5, rewardGold: 320, bonusCardId: 'd_reaper~4' },
+  { id: 'ms_15', kind: 'species', target: 15, rewardGold: 150, bonusCardId: 'f_mage~2' },
+  { id: 'ms_30', kind: 'species', target: 42, rewardGold: 300, bonusCardId: 'n_captain~3' },
+  { id: 'ms_45', kind: 'species', target: 70, rewardGold: 450, bonusCardId: 'l_valkyrie~3' },
+  { id: 'ms_60', kind: 'species', target: 95, rewardGold: 650, bonusCardId: 'f_dragon~4' },
+  { id: 'ms_120', kind: 'species', target: 120, rewardGold: 1200, bonusCardId: 'l_sol~5' },
+  { id: 'ms_rare8', kind: 'rarePlus', target: 12, rewardGold: 200, bonusCardId: 'l_valkyrie~4' },
+  { id: 'ms_heroic3', kind: 'heroicPlus', target: 5, rewardGold: 320, bonusCardId: 'd_reaper~4' },
 ];
 
 /** Computes Codex discovery & grade milestones, preserving 0-copy discovered species. */
@@ -120,6 +118,12 @@ export function getCollectionProgress(
   };
 }
 
+/** The goal as the codex shows it, in the reward list and in an unfound card's clue alike */
+export function milestoneGoalLabel(ms: CollectionMilestone): string {
+  // Species count kinds; the grade goals count copies, so selling one can take the bar back down
+  return ms.kind === 'species' ? `카드 ${ms.target}종` : `${ms.kind === 'rarePlus' ? '희귀' : '영웅'} 이상 카드 ${ms.target}장`;
+}
+
 export function getMilestoneProgressValue(
   ms: CollectionMilestone,
   prog: ReturnType<typeof getCollectionProgress>
@@ -138,7 +142,7 @@ export function hasClaimableMilestone(save: SaveData): boolean {
 export function claimCollectionMilestone(
   save: SaveData,
   milestoneId: string
-): { ok: boolean; rewardGold: number; bonusCardId?: string; refundGold?: number; reason?: string } {
+): { ok: boolean; rewardGold: number; bonusCardId?: string; reason?: string } {
   const ms = COLLECTION_MILESTONES.find(m => m.id === milestoneId);
   if (!ms) return { ok: false, rewardGold: 0, reason: '존재하지 않는 보상이에요' };
   const claimed = save.claimedMilestones ?? [];
@@ -151,14 +155,10 @@ export function claimCollectionMilestone(
 
   save.claimedMilestones = [...claimed, ms.id];
   save.gold += ms.rewardGold;
-  let refundGold = 0;
-  if (ms.bonusCardId) {
-    const res = grantCardsToSave(save, [ms.bonusCardId]);
-    refundGold = res.refundGold;
-  } else {
-    persistSave(save);
-  }
-  return { ok: true, rewardGold: ms.rewardGold, bonusCardId: ms.bonusCardId, refundGold };
+  // Mark, gold and card are written in one save
+  if (ms.bonusCardId) grantCardsToSave(save, [ms.bonusCardId]);
+  else persistSave(save);
+  return { ok: true, rewardGold: ms.rewardGold, bonusCardId: ms.bonusCardId };
 }
 
 export interface CardSourceGuide {

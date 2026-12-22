@@ -2,7 +2,7 @@ import { pxElementIcon, pxIcon, pxSkillIcon } from '../art/pixelIcons';
 import { FACTIONS, factionOf } from '../art/factions';
 import { bossScene, cardImage, creaturePopoutImage, renderCharacterSpriteHtml } from '../art/svgArt';
 import { ELEMENTS, getCard, rarityStarsLabel, SKILLS, TRIBES } from '../data/cards';
-import { COLLECTION_MILESTONES, getCardSourceGuide } from '../data/crafting';
+import { COLLECTION_MILESTONES, getCardSourceGuide, milestoneGoalLabel } from '../data/crafting';
 import { baseId, GRADE_NAMES, gradeGains, gradeOf, GRADES, withGrade } from '../data/grades';
 import { WORLD_REGIONS } from '../data/worldMap';
 import type { ArtMotif, CardDef, Rarity } from '../types';
@@ -352,6 +352,27 @@ const REGION_BY_EL: Record<CardDef['el'], string> = {
   neutral: '국경 마을',
 };
 
+/** A boss whose first defeat gives this card */
+const isBossReward = (bId: string) => WORLD_REGIONS.some(reg => reg.stages.some(st => st.bossRewardCardId && baseId(st.bossRewardCardId) === bId));
+
+/**
+ * Where a card turns up, in the codex's short words: the sea stag only at the story's end, a legend from
+ * summon and craft (and a boss, for some), a neutral card anywhere, the rest in their element's land.
+ * The same places back the clue window, so the slot label and the clue never disagree.
+ */
+export function cardSourcePlaces(c: CardDef): string[] {
+  const bId = baseId(c.id);
+  if (bId === 'd_stag') return ['이야기 끝'];
+  if (c.rarity === 'UR') return [...(isBossReward(bId) ? ['보스'] : []), '소환', '조합'];
+  return [c.el === 'neutral' ? '모든 지역' : REGION_BY_EL[c.el], '소환', '조합'];
+}
+
+/** Slot tag under an unfound card: the first place that is not summon or craft, else "소환·조합" */
+export function cardSourceShort(c: CardDef): string {
+  const places = cardSourcePlaces(c);
+  return places.length === 1 ? places[0] : places.length === 3 && places[0] === '보스' ? '보스·소환·조합' : places[0] === '소환' ? '소환·조합' : places[0];
+}
+
 function buildMysterySourceClues(c: CardDef): {
   bossClue?: string;
   starChestClue?: string;
@@ -406,7 +427,7 @@ function buildMysterySourceClues(c: CardDef): {
   const msHints: string[] = [];
   for (const m of COLLECTION_MILESTONES) {
     if (m.bonusCardId && baseId(m.bonusCardId) === bId) {
-      msHints.push(`도감 보상 '${m.title}'에서 얻어요`);
+      msHints.push(`도감 보상 「${milestoneGoalLabel(m)}」에서 얻어요`);
     }
   }
   const milestoneClue = msHints.length > 0 ? `${msHints.join(', ')}.` : undefined;
@@ -423,7 +444,13 @@ function buildMysterySourceClues(c: CardDef): {
 }
 
 /** A card not found yet: says what it is and where to look, never its name. */
-export function renderMysteryCardModalHtml(c: CardDef, codexNo: number, regionOpen = false): string {
+/** Summon and craft buttons, dimmed with "3관문 후" while the feature is still shut */
+export function gatedGoButtons(el: CardDef['el'], locks: { shop?: string; craft?: string } = {}, short = false): string {
+  const gate = (text: string, note?: string) => (note ? `${pxIcon('lock', 12)} ${text}<small>${note}</small>` : text);
+  return `<button class="${short ? 'hm-duel' : 'hp-go'} ${locks.shop ? 'is-locked' : ''}" data-goto-shop="1"${locks.shop ? ` aria-label="${short ? '소환' : '소환하러 가기'}, ${locks.shop} 열림"` : ''}>${gate(short ? '소환' : '소환하러 가기', locks.shop)}</button><button class="hm-duel ${locks.craft ? 'is-locked' : ''}" data-goto-random-craft="${el}"${locks.craft ? ` aria-label="${short ? '조합' : '조합하기'}, ${locks.craft} 열림"` : ''}>${gate(short ? '조합' : '조합하기', locks.craft)}</button>`;
+}
+
+export function renderMysteryCardModalHtml(c: CardDef, codexNo: number, regionOpen = false, locks: { shop?: string; craft?: string } = {}): string {
   const isStag = baseId(c.id) === 'd_stag';
   const clues = buildMysterySourceClues(c);
   const kind = c.type === 'creature' ? `Lv.${c.tier ?? 1} 생물` : cardTypeLabel(c);
@@ -447,8 +474,8 @@ export function renderMysteryCardModalHtml(c: CardDef, codexNo: number, regionOp
           isStag
             ? ''
             : regionOpen && c.rarity !== 'UR'
-              ? `<div class="hm-go"><button class="hp-go" data-goto-region-el="${c.el}">${REGION_BY_EL[c.el]} 가기</button><button class="hm-duel" data-goto-shop="1">소환</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합</button></div>`
-              : `<div class="hm-go"><button class="hp-go" data-goto-shop="1">소환하러 가기</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합하기</button></div>`
+              ? `<div class="hm-go"><button class="hp-go" data-goto-region-el="${c.el}">${c.el === 'neutral' ? '월드맵 가기' : `${REGION_BY_EL[c.el]} 가기`}</button>${gatedGoButtons(c.el, locks, true)}</div>`
+              : `<div class="hm-go">${gatedGoButtons(c.el, locks)}</div>`
         }
       </div>
     </div>

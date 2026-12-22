@@ -42,15 +42,20 @@ const STEPS = [
   '.dk-back[data-act="toggleDeckInfo"]',
   '.dk-pick-open',
   '[data-act="backToWorldMap"]',
+  // Codex: the name search closes before anything else
+  '[data-act="closeCodexFind"]',
   // Came from craft or summon: back goes there, not home
   '.cf-backlink',
   'button[data-nav="home"]',
 ];
 
+/** A whole screen paused by its own code, never by the dialog rule */
+export const PAUSED_SCREEN = '.screen[inert]:not([data-modal-inert])';
+
 export function backTarget(): HTMLElement | null {
-  // A scene is about to start: nothing to step out of yet
-  // (a screen made inert behind an open dialog does not count)
-  if (document.querySelector('[inert]:not([data-modal-inert])') && !document.querySelector('.cine')) return document.createElement('i');
+  // A scene is about to start (a whole screen paused, like craft while its cards fly together): nothing to step out of yet.
+  // A screen made inert behind an open dialog does not count, nor does a part of a screen
+  if (document.querySelector(PAUSED_SCREEN) && !document.querySelector('.cine')) return document.createElement('i');
   for (const scene of ['.cine', '[data-vn-close-log]', '[data-vn-act="skip"]']) {
     const el = document.querySelector<HTMLElement>(scene);
     if (el) return el;

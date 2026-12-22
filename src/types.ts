@@ -614,6 +614,8 @@ export interface SaveData {
   packPitySr?: Record<string, number>;
   collection: Record<string, number>;
   discoveredCards?: string[];
+  /** Cards the codex has already shown as found; a found card missing here wears a NEW mark. Unset until the first codex visit */
+  codexSeen?: string[];
   lockedCards?: string[];
   decks: { name: string; masterId: MasterDef['id']; style?: MasterStyle; cards: string[] }[];
   masterStyles?: Partial<Record<MasterDef['id'], MasterStyle>>;

@@ -284,6 +284,7 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     packPitySr: cleanPackPity,
     collection,
     discoveredCards: Array.from(discSet),
+    codexSeen: Array.isArray(parsed.codexSeen) ? [...new Set(texts(parsed.codexSeen).map(baseId).filter(id => Boolean(CARD_MAP[id] && !CARD_MAP[id].tokenOnly)))] : undefined,
     lockedCards: texts(parsed.lockedCards),
     decks: sanitizedDecks,
     masterStyles: {
@@ -297,7 +298,7 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     clearedStages: cleared,
     duelCardDay: typeof parsed.duelCardDay === 'string' ? nearDate(parsed.duelCardDay) : undefined,
     pendingVn: typeof parsed.pendingVn === 'string' ? parsed.pendingVn : undefined,
-    claimedMilestones: texts(parsed.claimedMilestones),
+    claimedMilestones: [...new Set(texts(parsed.claimedMilestones))],
     // Every worn piece must exist, fit its slot and be owned; anything else becomes an empty slot
     masterEquip: Object.fromEntries(
       (Object.keys(DEFAULT_MASTER_EQUIP) as MasterDef['id'][]).map(h => [h, sanitizeWornGear(parsed.masterEquip?.[h] ?? DEFAULT_MASTER_EQUIP[h], { unlockedEquip })])
