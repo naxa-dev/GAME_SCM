@@ -2,7 +2,8 @@
  * What "back" means right now, for the phone back button and for Esc alike:
  * the cutscene or story scene on top, else the top layer's close button, else the next step out.
  */
-const LAYERS = ['close-modal', 'close-craft-reveal', 'close-pack', 'close-odds', 'close-equip', 'close-briefing', 'close-mission']
+// Inside a layer, its pending question (the gear room's second tap) comes after its close button in the page, so it is pressed first
+const LAYERS = ['close-modal', 'close-craft-reveal', 'close-pack', 'close-odds', 'close-equip', 'cancel-equip-ask', 'close-briefing', 'close-mission']
   // Only the plain close (value 1): a layer may hold other buttons with the same attribute,
   // like the craft result's "다음 재료 채우기", which back must never press
   .map(name => `button[data-${name}="1"]`)
@@ -10,6 +11,8 @@ const LAYERS = ['close-modal', 'close-craft-reveal', 'close-pack', 'close-odds',
 /** Tried in order once no layer is open */
 const STEPS = [
   '[data-act="skipToPackSummary"]',
+  // The last card of a pull: back goes on to the results page, never out of the summon
+  '.turn-room .hm-go [data-act="nextSpotCard"]',
   '[data-act="speedNo"]',
   '[data-act="stay"]',
   '[data-act="closeBattleMenu"]',
@@ -52,12 +55,21 @@ export function backTarget(): HTMLElement | null {
   }
   const layer = [...document.querySelectorAll<HTMLElement>(LAYERS)].pop();
   if (layer) return layer;
+  // With a dialog open, back may only press something inside it: a button of the screen behind it
+  // (홈, say) would throw away what the dialog shows, like the results of a pull
+  const dialogs = document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]');
+  const dialog = dialogs.length ? dialogs[dialogs.length - 1] : null;
+  let behind = false;
   for (const step of STEPS) {
     // A deck control the layout hides (완료 on a wide screen) is not a step anyone can see
-    const el = step.includes('dk-') || step.includes('Deck')
-      ? [...document.querySelectorAll<HTMLElement>(step)].find(e => e.checkVisibility?.() ?? e.getClientRects().length > 0)
-      : document.querySelector<HTMLElement>(step);
+    const all = [...document.querySelectorAll<HTMLElement>(step)].filter(e =>
+      step.includes('dk-') || step.includes('Deck') ? (e.checkVisibility?.() ?? e.getClientRects().length > 0) : true
+    );
+    const el = all.find(e => !dialog || dialog.contains(e));
     if (el) return el;
+    if (all.length) behind = true;
   }
+  // Only steps behind the dialog were found: back does nothing, rather than act on the hidden screen
+  if (behind) return document.createElement('i');
   return null;
 }

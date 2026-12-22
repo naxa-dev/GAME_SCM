@@ -171,7 +171,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     firstDeathGainMana: true,
   },
 
-  // ===================== ARMOR (등 장식 6종 · 전부 체력 +3 · 해금 300G) =====================
+  // ===================== ARMOR (등 장식 6종 · 전부 체력 +3 · 해금 150G) =====================
   {
     id: 'eq_armor_leather',
     slot: 'armor',
@@ -203,7 +203,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'water',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +3 · 매 차례 주인공이 처음 받는 피해가 1 줄어요 (마법 포함)',
+    desc: '체력 +3 · 매 차례 주인공이 처음 받는 피해가 1 줄어요 (마법 포함, 1 피해는 그대로)',
     auraColor: '#4eb8ff',
     bonusHp: 3,
     armorDamageReduct: 1,
@@ -247,7 +247,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     firstPactMitigate: 2,
   },
 
-  // ===================== WEAPON (발밑 소환진 6종 · 전부 공격력 +1 · 해금 600G) =====================
+  // ===================== WEAPON (발밑 소환진 6종 · 전부 공격력 +1 · 해금 150G) =====================
   {
     id: 'eq_weapon_steel',
     slot: 'weapon',
@@ -292,7 +292,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'forest',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '공격력 +1 · 주인공이 때린 적 생물을 중독시켜요',
+    desc: '공격력 +1 · 주인공이 때린 적 생물을 중독시켜요 (3차례 동안 차례마다 피해 1)',
     auraColor: '#72e056',
     bonusAtk: 1,
     onMasterHitPoison: 3,
@@ -329,19 +329,49 @@ export function getEquipDef(id: string): EquipItemDef {
   return EQUIP_MAP.get(id) ?? EQUIP_ITEMS[0];
 }
 
+/** The piece with this id, or undefined for an empty slot ('') or an id that no longer exists */
+export function findEquipDef(id: string | undefined): EquipItemDef | undefined {
+  return id ? EQUIP_MAP.get(id) : undefined;
+}
+
+/** An empty slot: nothing worn there */
+export const NO_GEAR = '';
+
+/** Owned: a free starter piece, or one bought (shared by every hero) */
+export function isEquipOwned(save: Pick<SaveData, 'unlockedEquip'>, id: string): boolean {
+  const def = findEquipDef(id);
+  return Boolean(def && (def.unlockGold === 0 || save.unlockedEquip?.includes(id)));
+}
+
+/** A worn set with every slot either empty or a piece that exists, fits that slot and is owned */
+export function sanitizeWornGear(
+  raw: unknown,
+  save: Pick<SaveData, 'unlockedEquip'>
+): { head: string; armor: string; weapon: string } {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const pick = (slot: EquipSlot) => {
+    const id = typeof r[slot] === 'string' ? (r[slot] as string) : NO_GEAR;
+    const def = findEquipDef(id);
+    return def && def.slot === slot && isEquipOwned(save, id) ? id : NO_GEAR;
+  };
+  return { head: pick('head'), armor: pick('armor'), weapon: pick('weapon') };
+}
+
 export const STARTER_UNLOCKED_EQUIP: string[] = [
   'eq_head_iron',
   'eq_armor_leather',
   'eq_weapon_steel',
 ];
 
+/** Every hero starts with nothing on: the three free starter pieces are owned but not worn */
+const EMPTY_GEAR = { head: NO_GEAR, armor: NO_GEAR, weapon: NO_GEAR };
 export const DEFAULT_MASTER_EQUIP: Record<MasterDef['id'], { head: string; armor: string; weapon: string }> = {
-  kain: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
-  sera: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
-  nox: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
-  roan: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
-  erin: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
-  chloe: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
+  kain: { ...EMPTY_GEAR },
+  sera: { ...EMPTY_GEAR },
+  nox: { ...EMPTY_GEAR },
+  roan: { ...EMPTY_GEAR },
+  erin: { ...EMPTY_GEAR },
+  chloe: { ...EMPTY_GEAR },
 };
 
 export function getMasterEquippedIds(
@@ -380,20 +410,10 @@ export function equipLookTiers(save: SaveData, eq: { head: string; armor: string
   return { headTier: equipTierOf(save, eq.head), armorTier: equipTierOf(save, eq.armor), weaponTier: equipTierOf(save, eq.weapon) };
 }
 
-/** The floor summon circle's tier (row of floor.png): the purchase tier of the worn floor emblem. */
-export function equipVisualGradeOf(
-  save: SaveData,
-  masterId: MasterDef['id'],
-  override?: { head: string; armor: string; weapon: string }
-): EquipTier {
-  const eq = override ?? getMasterEquippedIds(save, masterId);
-  return equipTierOf(save, eq.weapon);
-}
-
 export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id']): MasterEquipBonus {
   const eq = getMasterEquippedIds(save, masterId);
-  const items = [getEquipDef(eq.head), getEquipDef(eq.armor), getEquipDef(eq.weapon)];
-  const visualGrade = equipVisualGradeOf(save, masterId, eq);
+  // Empty slots add nothing
+  const items = [eq.head, eq.armor, eq.weapon].map(findEquipDef).filter((it): it is EquipItemDef => Boolean(it));
 
   const out: MasterEquipBonus = {
     bonusHp: 0,
@@ -414,7 +434,6 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
     headId: eq.head,
     armorId: eq.armor,
     weaponId: eq.weapon,
-    weaponGrade: visualGrade,
   };
 
   addHeroLevelBonus(out, heroLevel(save, masterId));

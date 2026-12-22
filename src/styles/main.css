@@ -1348,7 +1348,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .sm-pips button { height: 26px; }
   .sm-pips.is-boss-pips button { height: 32px; }
   .new-stamp { font-size: 13px; }
-  .sum-grid .new-stamp { font-size: 10px; padding: 2px 4px; }
+  .sum-grid .new-stamp { font-size: 11px; padding: 2px 4px; }
 }
 @media (min-width: 860px) and (min-height: 501px) {
   .st-screen .cf-altar { --tw: 104px; flex-wrap: wrap; align-content: flex-end; }
@@ -3188,13 +3188,9 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .gear-room .hp-copy,
 .gear-room .hp-dock,
 .gear-room .gr-heroes,
-.gear-room .gr-picks,
-.gear-room .gr-row,
-.gear-room .gr-tabs,
 .gear-room .gr-items,
 .gear-room .gr-items button,
 .gear-room .gr-items span,
-.gear-room .gr-runes,
 .gear-room .gr-resonance,
 .gear-room .gr-style-panel,
 .gear-room .gr-style-toggle,
@@ -3214,7 +3210,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .gear-room .hp-figure .px-sprite { flex-shrink: 0; max-width: 100%; object-fit: contain; animation: hpBreathe 2.2s steps(2) infinite; }
 .gear-room .hp-shadow { display: none; }
 .gear-room .hp-scene, .gear-room .hp-copy { animation: none; }
-.gr-heroes { position: absolute; left: 0; top: 4px; display: grid; grid-template-columns: repeat(2, minmax(0, auto)); gap: 6px; z-index: 2; }
+.gr-heroes { position: absolute; left: 0; top: 4px; display: grid; gap: 6px; z-index: 2; }
 .gr-heroes .hp-face { min-width: 0; padding: 2px; }
 .gr-heroes .hp-face > span { display: none; }
 .gr-heroes .hp-face .face { width: 42px; height: 42px; border-radius: 13px; }
@@ -3227,9 +3223,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .gr-stats .down { color: #ff9a8d; }
 .gr-name { margin: 0; color: #fff; font: 800 25px/1.25 var(--font-ui); letter-spacing: -.02em; }
 .hp-copy .gr-desc { margin-top: 3px; color: #d3d7e5; font: 400 14.5px/1.45 var(--font-ui); text-wrap: balance; }
-.gr-grade { margin-top: 8px; color: #b9bfd3; font: 400 14px/1.5 var(--font-ui); }
-.gr-grade > p:first-child { display: flex; align-items: center; justify-content: center; gap: 9px; }
-.gr-grade > p:first-child b { color: var(--g); font-size: 15px; }
 .gr-pips { display: inline-flex; gap: 6px; }
 .gr-pips i { width: 9px; height: 9px; transform: rotate(45deg); background: rgba(255, 255, 255, .16); }
 .gr-pips i.on { background: var(--g); }
@@ -3248,11 +3241,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .gr-items .on { color: #fff; }
 .gr-items .on span { box-shadow: inset 0 0 0 2.5px var(--el); }
 .gr-items .on img { opacity: 1; }
-.gr-runes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; min-height: 84px; align-content: center; }
-.gr-runes button { grid-column: span 2; min-height: 38px; padding: 0 4px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .1); color: #fff; font: 600 13.5px/1.2 var(--font-ui); cursor: pointer; }
-.gr-runes button:nth-child(n+4) { grid-column: span 3; }
-.gr-runes button:disabled { opacity: .55; cursor: default; }
-.gr-runes button.on { opacity: 1; background: rgba(255, 255, 255, .26); }
 .gear-room .hm-go { margin-top: 0; }
 .gear-room .hp-go { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 8px; font-size: 17px; }
 .gear-room .hp-go span { display: inline-flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; }
@@ -3286,7 +3274,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .gear-room .gr-name { font-size: 21px; }
   .gear-room .hp-copy .gr-desc { font-size: 13.5px; line-height: 1.38; }
   .gear-room .hp-dock { gap: 7px; padding-top: 4px; }
-  .gear-room .gr-tabs button { min-height: 36px; font-size: 14px; }
   .gear-room .gr-items {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px 8px;
@@ -3315,26 +3302,20 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .gear-room .hp-dock { gap: 8px; }
 }
 @media (orientation: landscape) {
-  .gr-grade > p:first-child { justify-content: flex-start; }
   .gear-room .gr-toast { text-align: left; }
 }
 @media (orientation: landscape) and (min-height: 600px) {
   .gr-name { font-size: 36px; }
   .hp-copy .gr-desc { font-size: 17px; }
-  .gr-grade { font-size: 16px; }
-  .gr-grade > p:first-child b { font-size: 18px; }
   .gr-stats dd { font-size: 32px; }
   .gr-heroes .hp-face .face { width: 52px; height: 52px; }
 }
 @media (orientation: landscape) and (max-height: 599px) {
   .gr-name { font-size: 20px; }
   .hp-copy .gr-desc { margin-top: 0; font-size: 13px; }
-  .gr-grade { display: flex; gap: 14px; margin-top: 2px; font-size: 13px; }
   .gr-tabs button { min-height: 34px; }
   .gear-room .gr-items { min-height: 66px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .gear-room .gr-items span { width: 100%; height: auto; }
-  .gr-runes { min-height: 66px; gap: 5px; }
-  .gr-runes button { min-height: 30px; }
   .gr-items small { font-size: 12px; }
 }
 /* One card: same stage, the creature takes the hero's place */
@@ -3453,7 +3434,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .wm-hero::after { display: none; }
   .card-room:not(.brief-room, .bt-result, .save-room, .open-room) .hp-figure .tcg { --tw: min(136px, 21vh); }
 }
-.sm-odds { justify-self: center; min-height: 36px; margin: 0 !important; }
 @media (max-height: 700px) and (orientation: portrait) { .save-room { --mn: 3; } .save-room .se-text { max-height: 50vh; } }
 /* Notes that go on below fade out, so it shows there is more */
 .cr-notes { -webkit-mask: linear-gradient(#000 calc(100% - 18px), transparent); mask: linear-gradient(#000 calc(100% - 18px), transparent); padding-bottom: 12px; }
@@ -3856,7 +3836,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   bottom: -2px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 8.5px;
+  font-size: 11px;
   padding: 0 4px;
   z-index: 3;
 }
@@ -4334,7 +4314,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .gear-room .hp-copy .gr-desc { font-size: 11.5px; line-height: 1.28; margin-top: 1px; }
   .gear-room .gr-resonance { margin-top: 3px; padding: 4px 8px; }
   .gear-room .gr-res-body strong { font-size: 11.5px; }
-  .gear-room .gr-res-body p, .gear-room .gr-res-body small { font-size: 10.5px; line-height: 1.24; }
+  .gear-room .gr-res-body p, .gear-room .gr-res-body small { font-size: 11px; line-height: 1.24; }
   .gear-room .hp-dock {
     grid-column: 2;
     grid-row: 3;
@@ -4342,7 +4322,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
     gap: 4px;
     padding: 2px 0 0;
   }
-  .gear-room .gr-tabs button { min-height: 26px; font-size: 12.5px; }
   .gear-room .gr-items {
     grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 4px;
@@ -4350,12 +4329,12 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   }
   .gear-room .gr-items button { padding: 2px; gap: 1px; }
   .gear-room .gr-items span { width: 32px; height: 32px; padding: 2px; border-radius: 8px; }
-  .gear-room .gr-items small { font-size: 10px; }
+  .gear-room .gr-items small { font-size: 11px; }
   .gear-room .gr-style-panel { padding: 2px 0; gap: 2px; }
   .gear-room .gr-style-btn { padding: 3px 6px; border-radius: 7px; }
   .gear-room .gr-style-btn strong { font-size: 11px; }
-  .gear-room .gr-style-btn .gs-top { font-size: 9.5px; }
-  .gear-room .gr-style-desc, .gear-room .gr-royal { font-size: 10.2px; line-height: 1.22; }
+  .gear-room .gr-style-btn .gs-top { font-size: 11px; }
+  .gear-room .gr-style-desc, .gear-room .gr-royal { font-size: 11px; line-height: 1.22; }
   .gear-room .hp-go { min-height: 36px; font-size: 14px; border-radius: 10px; }
   .gear-room .gr-use { min-height: 28px; font-size: 12px; padding: 0 12px; }
 }
@@ -4583,7 +4562,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 }
 @media (orientation: landscape) and (max-height: 480px) {
   .se-seg button { min-height: 32px; padding: 0 10px; }
-  .gear-room .gr-tabs button { min-height: 32px; }
 }
 
 /* ==========================================================================
@@ -4611,9 +4589,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .save-room:has(.hp-dock:empty) .se-list { max-height: min(64vh, 470px); }
 
 /* Dressing room style tab: the two styles get room to breathe */
-.gear-room .gr-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.gear-room .gr-tabs [data-eq-slot="style"] { position: relative; }
-.gear-room .gr-tabs [data-eq-slot="style"]::before { content: ''; position: absolute; left: 0; top: 25%; bottom: 25%; width: 1px; background: rgba(255, 255, 255, .18); }
 .gear-room.is-style .gr-style-panel { gap: 8px; padding-top: 4px; }
 .gear-room.is-style .gr-style-btn { min-height: 52px; }
 
@@ -4713,7 +4688,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .gear-room .gr-res-body strong { font-size: 12px; }
   .gear-room .gr-res-body p, .gear-room .gr-res-body small { font-size: 11.5px; line-height: 1.3; }
   .gear-room .hp-dock { gap: 6px; }
-  .gear-room .gr-tabs button { min-height: 38px; font-size: 13.5px; }
   .gear-room .gr-items button { min-height: 54px; }
   .gear-room .gr-items span { width: 38px; height: 38px; }
   .gear-room .gr-items small { font-size: 11px; }
@@ -5410,8 +5384,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
 /* ── Summon screen, release pass ─────────────────────────────────────────── */
 /* Gems lead to the store's free gems; gold is shown only */
-.sm-screen .sm-gems { padding: 0 2px; border: 0; background: none; cursor: pointer; }
-.sm-screen .sm-gems i { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 2px; border-radius: 5px; background: #f2cf7c; color: #1c1406; font: 900 15px/1 var(--font-ui); font-style: normal; }
 /* Sub choices sit under the kind they belong to; a short second row is centred */
 .sm-screen .hp-dock > .sm-tiles { margin-bottom: 2px; }
 .sm-pips.is-boss-pips { grid-template-columns: repeat(10, minmax(0, 1fr)); }
@@ -5501,7 +5473,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .sm-pips.is-boss-pips { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
 }
 /* Header targets */
-.sm-screen .sm-gems, .sm-screen .hp-top .hp-link { min-height: 44px; padding: 0 8px; }
 .sm-screen .hp-go.is-tall small { font-size: 12px; color: #3a2a08; }
 .sm-screen .hp-go.is-tall.is-short small { color: #ffe08a; }
 /* Front card stays clear of the top bar */
@@ -5586,8 +5557,9 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .sm-screen .hp-copy .cr-name { font-size: 40px; }
 }
 @media (orientation: portrait) {
-  .sum-grid.n10 { --sw: min(calc((100vw - 64px) / 3), calc((100dvh - 420px) / 5.6), 104px); gap: 20px 14px; }
-  .sum-grid.n10 > :first-child { --sw: min(calc((100vw - 64px) / 3 * 1.25), calc((100dvh - 420px) / 5.6 * 1.25), 130px); }
+  /* never below 64px on short phones: the grid scrolls instead (a fade at the bottom says so) */
+  .sum-grid.n10 { --sw: max(64px, min(calc((100vw - 64px) / 3), calc((100dvh - 420px) / 5.6), 104px)); gap: 20px 14px; }
+  .sum-grid.n10 > :first-child { --sw: max(80px, min(calc((100vw - 64px) / 3 * 1.25), calc((100dvh - 420px) / 5.6 * 1.25), 130px)); }
 }
 /* Short on gems after a pull: the replay becomes a calm store link */
 :is(.sum-room, .turn-room) .hp-go.is-short { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: #1b1f36; box-shadow: inset 0 0 0 2px #f2cf7c; color: #fff; font-size: 16px; }
@@ -5658,7 +5630,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .sm-pips.is-boss-pips button { flex: 0 0 52px; height: 40px; }
   .screen.sm-screen { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
 }
-.sm-sample { bottom: -24px; }
+.sm-sample { bottom: 6px; }
 .sm-screen .sm-ad-pull.is-hop { gap: 0; } .sm-screen .sm-ad-pull.is-hop em { margin: 0 1px 0 5px; } .sm-ad-pull.is-hop b { margin-left: 8px; }
 /* DECK, release pass 8: denser box everywhere (tiles on PC too), cost badges in the chart, toasts let taps through
    and fade, 출전 keeps its slot, home link shares the tab row on every size. */
@@ -7665,3 +7637,129 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 }
 /* every size: the deck tabs stop short of the hero chip in the corner, and fade where more tabs scroll in */
 .screen.dkb .dk-title .dk-decks { margin-right: 96px !important; padding-right: 18px !important; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 22px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 22px), transparent); }
+
+/* ==========================================================================
+   GEAR ROOM, release pass: three worn slots + style in one row, toast and
+   "싸우기" over the picture (out of the flow), names on the pieces
+   ========================================================================== */
+.gear-room .hp-top { display: flex; align-items: center; gap: 8px; }
+.gear-room .gr-hero-name { flex: 1 1 auto; min-width: 0; overflow: hidden; color: #fff; font: 800 16px/1.2 var(--font-ui); text-align: center; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 5px #000; }
+.gear-room .gr-hero-name .hm-lv { margin-left: 4px; font-size: 12px; }
+.gear-room .gr-top-meta { flex: none; }
+
+.gear-room .gr-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; width: 100%; }
+.gear-room .gr-slot { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; align-items: center; column-gap: 6px; min-width: 0; min-height: 52px; padding: 4px 6px; border: 0; border-radius: 12px; background: rgba(16, 19, 34, .6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); color: #d3d7e5; text-align: left; cursor: pointer; }
+.gear-room .gr-slot.on { background: rgba(44, 48, 72, .85); box-shadow: inset 0 0 0 2px #fff; color: #fff; }
+.gear-room .gr-slot-art { grid-row: 1 / 3; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: rgba(255, 255, 255, .08); }
+.gear-room .gr-slot-art img { max-width: 30px; max-height: 30px; object-fit: contain; image-rendering: pixelated; }
+.gear-room .gr-slot-art i { color: #f3dc99; font: 800 18px/1 var(--font-ui); font-style: normal; }
+.gear-room .gr-slot-art b { color: #f3dc99; font: 900 16px/1 var(--font-ui); }
+.gear-room .gr-slot.is-empty .gr-slot-art { background: none; box-shadow: inset 0 0 0 1.5px rgba(243, 205, 120, .6); }
+.gear-room .gr-slot em { color: #aeb6cc; font: 700 11px/1.2 var(--font-ui); font-style: normal; }
+.gear-room .gr-slot small { min-width: 0; overflow: hidden; color: #fff; font: 700 12px/1.25 var(--font-ui); text-overflow: ellipsis; white-space: nowrap; }
+.gear-room .gr-slot.is-empty small { color: #ffd98a; }
+.gear-room .gr-slot.is-style { box-shadow: inset 0 0 0 1px rgba(243, 205, 120, .4); }
+.gear-room .gr-slot.is-style.on { box-shadow: inset 0 0 0 2px #fff; }
+@media (max-width: 430px) {
+  .gear-room .gr-slot { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 4px 3px; text-align: center; row-gap: 2px; }
+  .gear-room .gr-slot-art { grid-row: auto; width: 30px; height: 30px; }
+  .gear-room .gr-slot-art img { max-width: 26px; max-height: 26px; }
+  .gear-room .gr-slot em { display: none; }
+  .gear-room .gr-slot small { max-width: 100%; font-size: 11px; }
+}
+
+.gear-room .gr-items button { position: relative; }
+.gear-room .gr-items .gr-el { position: absolute; top: 3px; right: 3px; z-index: 1; line-height: 0; }
+.gear-room .gr-items em { max-width: 100%; overflow: hidden; color: #e6e9f3; font: 600 11px/1.2 var(--font-ui); font-style: normal; text-overflow: ellipsis; white-space: nowrap; }
+.gear-room .gr-items small { display: inline-flex; align-items: center; gap: 2px; }
+.gear-room .gr-items .is-unowned img { opacity: .85; }
+.gear-room .gr-items .is-worn span { box-shadow: inset 0 0 0 2px #7fe3a0; }
+.gear-room .gr-items .is-worn small { color: #7fe3a0; }
+/* floor emblems are wide: a wide box so they read */
+.gear-room .gr-items[aria-label^="발밑"] span { aspect-ratio: auto; width: 100% !important; height: 34px !important; }
+
+/* toast and the "싸우기" button sit over the picture, so nothing below moves */
+.gear-room .hp-figure { position: relative; }
+.gear-room .gr-use { position: absolute; left: 50%; bottom: 2px; z-index: 4; transform: translateX(-50%); min-height: 44px; white-space: nowrap; }
+.gear-room .gr-use.is-ask { background: linear-gradient(180deg, #ffe39a, #f2c45a 55%, #e0a93a); color: #241703; }
+.gear-room .gr-toast { position: absolute; left: 6px; right: 6px; bottom: 2px; z-index: 5; display: flex; align-items: center; gap: 8px; margin: 0; padding: 8px 10px 8px 12px; border-radius: 12px; background: rgba(14, 15, 26, .95); box-shadow: inset 0 0 0 1px rgba(243, 205, 120, .45), 0 6px 16px rgba(0, 0, 0, .55); color: #ffe2a0; font: 600 13px/1.4 var(--font-ui); text-align: left; animation: dkHintOut .4s ease 4s forwards; }
+.gear-room .gr-toast.is-ask { animation: none; }
+.gear-room .gr-toast-x { flex: none; min-height: 40px; margin-left: auto; padding: 0 12px; border: 0; border-radius: 8px; background: rgba(255, 255, 255, .14); color: #fff; font: 700 13px/1 var(--font-ui); cursor: pointer; }
+.gear-room .gr-toast-x::before { content: ''; position: absolute; }
+
+/* buttons: a short purse says so on tap, 겉모습 올리기 says it is looks only */
+.gear-room .hm-go > * { min-height: 46px; }
+.gear-room .hp-go.is-short { background: rgba(255, 255, 255, .14); color: #ffb3a8; }
+.gear-room .gr-up { display: grid; align-content: center; justify-items: center; gap: 2px; }
+.gear-room .gr-up small { display: inline-flex; align-items: center; gap: 3px; color: #c3c8d9; font: 600 11px/1.1 var(--font-ui); }
+.gear-room .gr-up.is-ask { background: linear-gradient(180deg, #ffe39a, #f2c45a 55%, #e0a93a); color: #241703; }
+.gear-room .gr-up.is-ask small { color: #5d4817; }
+.gear-room .gr-up.is-short small { color: #ffb3a8; }
+.gear-room .gr-note { margin: 0; color: #aeb6cc; font: 500 11.5px/1.3 var(--font-ui); text-align: center; }
+.gear-room .gr-tier { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: #d3d7e5; font: 700 11px/1.3 var(--font-ui); vertical-align: middle; }
+.gear-room .gr-tier.t2 { color: #e2ebf8; box-shadow: inset 0 0 0 1px rgba(214, 224, 240, .6); }
+.gear-room .gr-tier.t3 { color: #ffd054; box-shadow: inset 0 0 0 1px rgba(255, 208, 84, .7); }
+.gear-room .gr-res-diff { margin: 0 0 3px; font: 700 12px/1.3 var(--font-ui); }
+.gear-room .gr-res-diff.down, .gear-room .gr-res-lose { color: #ff9a8d; }
+.gear-room .gr-res-diff.up { color: #7fe3a0; }
+.gear-room .gr-res-lose { margin: 3px 0 0; font: 500 11.5px/1.3 var(--font-ui); }
+
+/* 44px targets */
+.gear-room .gr-heroes .hp-face { position: relative; display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+
+/* short upright phones: the hero is drawn one step smaller so the hat and the name are never cut */
+@media (orientation: portrait) and (max-height: 700px) {
+  .modal-backdrop.gear-room { --n: 2; }
+  .gear-room .hp-figure { min-height: 0; }
+}
+/* tall tablets: a bigger hero instead of an empty top */
+@media (orientation: portrait) and (min-width: 700px) and (min-height: 950px) {
+  .modal-backdrop.gear-room { --n: 6; }
+}
+/* low landscape: keep clear of the notch, and room under the floor emblem */
+@media (orientation: landscape) and (max-height: 480px) {
+  .modal-backdrop.gear-room { padding: max(4px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); }
+  .gear-room .hp-figure { padding-bottom: 16px; }
+  .gear-room .gr-slot { min-height: 44px; padding: 2px 4px; }
+  .gear-room .gr-slot-art { width: 28px; height: 28px; }
+  .gear-room .gr-slot-art img { max-width: 24px; max-height: 24px; }
+  .gear-room .hm-go > * { min-height: 44px; }
+}
+
+/* locked heroes: a dim face you can tell apart, the lock in the corner */
+.gear-room .gr-heroes .hp-face.is-locked .face { opacity: .7; filter: grayscale(1) brightness(.6); }
+.gear-room .gr-heroes .hp-face.is-locked .hp-lock { top: auto; left: auto; right: -2px; bottom: -2px; translate: none; width: 18px; height: 18px; }
+/* the floor emblem spreads 10 art pixels below the feet: the picture keeps that much room under it at every size */
+.gear-room .hp-figure { padding-bottom: calc(var(--px) * 10 + 4px); }
+.gear-room .hp-top .hp-link { position: relative; }
+.gear-room .hp-top .hp-link::after { content: ''; position: absolute; inset: -6px -8px; }
+
+/* ==========================================================================
+   SUMMON, release pass
+   ========================================================================== */
+.sum-own { font-size: 11px !important; }
+.sum-own.is-grade { background: #2b4a8a !important; color: #e6f0ff !important; }
+.sum-room .sum-head .sum-deck { display: inline-flex; align-items: center; min-height: 40px; margin-top: 2px; color: #ffd98a; font: 700 13px/1 var(--font-ui); }
+.sum-room .sum-grid { overflow-y: auto; -webkit-mask: linear-gradient(180deg, #000 calc(100% - 18px), transparent); mask: linear-gradient(180deg, #000 calc(100% - 18px), transparent); padding-bottom: 14px; }
+/* the boss row scrolls sideways on phones: a fade shows there is more */
+@media (orientation: portrait) {
+  .sm-pips.is-boss-pips { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 26px), transparent); padding-right: 22px; }
+  .sm-pips.is-boss-pips button { min-width: 44px; }
+}
+/* element shortcuts on 상시: 40px marks, 44px to tap */
+.sm-hop button { width: 40px !important; height: 40px !important; }
+.sm-hop button::after { inset: -2px !important; }
+/* odds: the grade table's first column stays on one line; the first free ten is told apart */
+.od-holo table td:first-child, .od-holo table th:first-child { width: 22%; white-space: nowrap; }
+.od-body .od-free { padding: 8px 10px; border-radius: 10px; background: rgba(243, 205, 120, .1); box-shadow: inset 0 0 0 1px rgba(243, 205, 120, .35); }
+/* upright tablets: the stage keeps a readable width and a bigger card */
+@media (orientation: portrait) and (min-width: 700px) {
+  .sm-screen .hp-copy, .sm-screen .sm-pity, .sm-screen .hp-dock { width: 100%; max-width: 520px; justify-self: center; margin-inline: auto; }
+  .sm-screen .sm-fan { --tw: min(300px, 30vh); --pw: min(320px, 33vh); }
+}
+/* short sideways screens: the second row of results is behind a fade, not hidden */
+@media (orientation: landscape) and (max-height: 500px) {
+  .sum-room .sum-grid { max-height: calc(100dvh - 150px); }
+}
+.sum-grid .sum-sure { position: absolute; left: -4px; top: -6px; z-index: 21; padding: 1px 5px; border-radius: 6px; background: #f3cd78; color: #241703; font: 800 11px/1.3 var(--font-ui); font-style: normal; box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.new-stamp { white-space: nowrap; }

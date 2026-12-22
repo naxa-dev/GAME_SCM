@@ -5,6 +5,7 @@ import { canRelightDailyCandle, relightDailyCandle } from '../data/daily';
 import {
   DEFAULT_MASTER_EQUIP,
   EQUIP_ITEMS,
+  sanitizeWornGear,
   STARTER_UNLOCKED_EQUIP,
 } from '../data/equipment';
 import { baseId, Grade, gradeOf, GRADES, PACK_ODDS, rollGrade, withGrade } from '../data/grades';
@@ -95,7 +96,7 @@ export function createDefaultSave(): SaveData {
     },
     unlockedEquip: [...STARTER_UNLOCKED_EQUIP],
     missions: {
-      stats: { battles: 0, wins: 0, summons: 0, crafts: 0, engraves: 0, candles: 0 },
+      stats: { battles: 0, wins: 0, summons: 0, crafts: 0, candles: 0 },
       claimed: [],
       dailyDate: todayDateKey(),
       weekKey: weekDateKey(),
@@ -227,6 +228,10 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
       : def.decks;
 
   const activeDeckIdx = Math.min(count(parsed.activeDeckIdx, 0), sanitizedDecks.length - 1);
+  // Owned pieces: the free starters plus bought ones that still exist
+  const unlockedEquip = Array.from(
+    new Set([...STARTER_UNLOCKED_EQUIP, ...(Array.isArray(parsed.unlockedEquip) ? parsed.unlockedEquip : [])])
+  ).filter(id => EQUIP_ITEMS.some(it => it.id === id));
 
   const cleanPackPity: Record<string, number> = {};
   if (parsed.packPitySr && typeof parsed.packPitySr === 'object') {
@@ -255,6 +260,8 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
 
   // The craft pity counter is retired; old saves drop it here
   delete (parsed as Record<string, unknown>).craftPityCount;
+  // The old weapon grades went away with the look tiers
+  delete (parsed as Record<string, unknown>).weaponGrades;
   const merged: SaveData = {
     ...def,
     ...parsed,
@@ -291,22 +298,13 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     duelCardDay: typeof parsed.duelCardDay === 'string' ? nearDate(parsed.duelCardDay) : undefined,
     pendingVn: typeof parsed.pendingVn === 'string' ? parsed.pendingVn : undefined,
     claimedMilestones: texts(parsed.claimedMilestones),
-    masterEquip: {
-      kain: { ...DEFAULT_MASTER_EQUIP.kain, ...(parsed.masterEquip?.kain ?? {}) },
-      sera: { ...DEFAULT_MASTER_EQUIP.sera, ...(parsed.masterEquip?.sera ?? {}) },
-      nox: { ...DEFAULT_MASTER_EQUIP.nox, ...(parsed.masterEquip?.nox ?? {}) },
-      roan: { ...DEFAULT_MASTER_EQUIP.roan, ...(parsed.masterEquip?.roan ?? {}) },
-      erin: { ...DEFAULT_MASTER_EQUIP.erin, ...(parsed.masterEquip?.erin ?? {}) },
-      chloe: { ...DEFAULT_MASTER_EQUIP.chloe, ...(parsed.masterEquip?.chloe ?? {}) },
-    },
-    unlockedEquip: Array.from(
-      new Set([...STARTER_UNLOCKED_EQUIP, ...(Array.isArray(parsed.unlockedEquip) ? parsed.unlockedEquip : [])])
-    ),
+    // Every worn piece must exist, fit its slot and be owned; anything else becomes an empty slot
+    masterEquip: Object.fromEntries(
+      (Object.keys(DEFAULT_MASTER_EQUIP) as MasterDef['id'][]).map(h => [h, sanitizeWornGear(parsed.masterEquip?.[h] ?? DEFAULT_MASTER_EQUIP[h], { unlockedEquip })])
+    ) as SaveData['masterEquip'],
+    unlockedEquip,
     equipTiers: parsed.equipTiers
       ? Object.fromEntries(Object.entries(parsed.equipTiers).filter(([id, t]) => EQUIP_ITEMS.some(it => it.id === id) && (t === 2 || t === 3)))
-      : undefined,
-    weaponGrades: parsed.weaponGrades
-      ? Object.fromEntries(Object.entries(parsed.weaponGrades).filter(([, g]) => GRADES.includes(g)))
       : undefined,
     missions,
     attendance: parsed.attendance
@@ -900,16 +898,16 @@ export const UR_PITY_LIMIT = 60;
 export const GEM_COST_SINGLE = 100;
 export const GEM_COST_TEN = 900;
 
-export const PICKUP_UR_BOSSES: { cardId: string; title: string; subtitle: string }[] = [
-  { cardId: 'f_dragon', title: '적염 용왕 · 염제 바하무트', subtitle: '★★★★ 당첨 시 50% 확률로 바하무트가 꼭 나와요' },
-  { cardId: 'f_surt', title: '잿빛 전쟁군주 · 수르트', subtitle: '★★★★ 당첨 시 50% 확률로 수르트가 꼭 나와요' },
-  { cardId: 'w_leviathan', title: '만년설 해왕 · 심연룡 레비아탄', subtitle: '★★★★ 당첨 시 50% 확률로 레비아탄이 꼭 나와요' },
-  { cardId: 'w_skadi', title: '극야 빙해의 여제 · 스카디', subtitle: '★★★★ 당첨 시 50% 확률로 스카디가 꼭 나와요' },
-  { cardId: 'g_treant', title: '신록의 주인 · 고대 세계수', subtitle: '★★★★ 당첨 시 50% 확률로 고대 세계수가 꼭 나와요' },
-  { cardId: 'g_fenrir', title: '태고의 포식수 · 펜리르', subtitle: '★★★★ 당첨 시 50% 확률로 펜리르가 꼭 나와요' },
-  { cardId: 'l_seraph', title: '천상 수호자 · 대천사 미카엘', subtitle: '★★★★ 당첨 시 50% 확률로 미카엘이 꼭 나와요' },
-  { cardId: 'l_sol', title: '태양성검 대단장 · 솔', subtitle: '★★★★ 당첨 시 50% 확률로 대단장 솔이 꼭 나와요' },
-  { cardId: 'd_demon', title: '타락 군주 · 마왕 루시퍼', subtitle: '★★★★ 당첨 시 50% 확률로 루시퍼가 꼭 나와요' },
+export const PICKUP_UR_BOSSES: { cardId: string }[] = [
+  { cardId: 'f_dragon' },
+  { cardId: 'f_surt' },
+  { cardId: 'w_leviathan' },
+  { cardId: 'w_skadi' },
+  { cardId: 'g_treant' },
+  { cardId: 'g_fenrir' },
+  { cardId: 'l_seraph' },
+  { cardId: 'l_sol' },
+  { cardId: 'd_demon' },
 ];
 
 export function buildGemBannerPool(spec: GemBannerSpec) {
@@ -1098,7 +1096,7 @@ export function getGemSummonOddsDisclosure(spec: GemBannerSpec): {
       ? `기간 픽업 소환 (${getCard(spec.pickupUrId ?? 'f_dragon').name} 50% 픽업)`
       : spec.kind === 'element' && spec.element
         ? `${ELEMENTS[spec.element].name} 속성 선택 소환`
-        : '일반 성좌 소환';
+        : '상시 소환';
 
   const rarityOrder: Record<Rarity, number> = { UR: 0, SR: 1, R: 2, N: 3 };
   const sorted = pool.slice().sort((a, b) => rarityOrder[a.rarity] - rarityOrder[b.rarity]);
@@ -1395,8 +1393,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_equip',
     category: 'achievement',
-    title: '새 장비 세 개 열기',
-    desc: '새 장비 세 개 열기',
+    title: '새 꾸미기 세 개 열기',
+    desc: '새 꾸미기 세 개 열기',
     target: 3,
     rewardGems: 150,
     progressOf: s => Math.max(0, (s.unlockedEquip?.length ?? 3) - 3),
@@ -1543,7 +1541,7 @@ export function syncMissionPeriods(save: SaveData, now: Date = new Date()): bool
   const curWeek = weekDateKey(now);
   if (!save.missions) {
     const fresh: MissionsRuntimeState = {
-      stats: { battles: 0, wins: 0, summons: 0, crafts: 0, engraves: 0, candles: 0 },
+      stats: { battles: 0, wins: 0, summons: 0, crafts: 0, candles: 0 },
       claimed: [],
       dailyDate: today,
       weekKey: curWeek,
@@ -1643,7 +1641,7 @@ const ATTENDANCE_DAY7_UR_POOL = new Set([
   'd_demon',
 ]);
 
-export function recordMissionStat(save: SaveData, key: 'battles' | 'wins' | 'summons' | 'crafts' | 'engraves', delta = 1) {
+export function recordMissionStat(save: SaveData, key: 'battles' | 'wins' | 'summons' | 'crafts', delta = 1) {
   syncMissionPeriods(save);
   save.missions!.stats[key] = (save.missions!.stats[key] ?? 0) + delta;
 }

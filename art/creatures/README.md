@@ -1,4 +1,4 @@
-# 생물 27종 동작 에셋 (게임에 넣었음: `public/assets/units/`, `svgArt.ts`의 `MOVING_RIVALS`)
+# 생물 27종 동작 에셋 (게임에 넣었음: `public/assets/units/`, `svgArt.ts`의 `MOVING_UNITS_160`)
 
 `<이름>_moves.png`
 - 자주 나오는 14종: imp, wolf, mage, knight, phoenix, sprout, mushroom, archer, golem, beast, slime, crab, siren, glacier (`preview.gif`)

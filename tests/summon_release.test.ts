@@ -1,0 +1,98 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { getCard } from '../src/data/cards';
+import { baseId } from '../src/data/grades';
+import {
+  claimRewardedAd,
+  createDefaultSave,
+  executeGemSummon,
+  GEM_COST_TEN,
+  getGemSummonOddsDisclosure,
+  PICKUP_UR_BOSSES,
+} from '../src/state/storage';
+
+/** A seeded random source (mulberry32), so runs are the same every time */
+function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function stubStorage() {
+  const data = new Map<string, string>();
+  (globalThis as { localStorage?: unknown }).localStorage = {
+    getItem: (k: string) => (data.has(k) ? data.get(k)! : null),
+    setItem: (k: string, v: string) => void data.set(k, String(v)),
+    removeItem: (k: string) => void data.delete(k),
+    clear: () => data.clear(),
+    key: (i: number) => [...data.keys()][i] ?? null,
+    get length() {
+      return data.size;
+    },
+  };
+}
+
+const units = (s: string) => (s === '—' ? 0 : Math.round(parseFloat(s) * 10000));
+
+describe('summon: what the screen shows is what happens', () => {
+  beforeEach(() => stubStorage());
+  afterEach(() => {
+    delete (globalThis as { localStorage?: unknown }).localStorage;
+  });
+
+  it('the per-card odds the table shows add up to exactly 100% on every banner', () => {
+    const banners = [
+      { kind: 'standard' as const },
+      ...(['fire', 'water', 'forest', 'light', 'dark'] as const).map(element => ({ kind: 'element' as const, element })),
+      ...PICKUP_UR_BOSSES.map(p => ({ kind: 'pickup' as const, pickupUrId: p.cardId })),
+    ];
+    for (const spec of banners) {
+      const { rows } = getGemSummonOddsDisclosure(spec);
+      expect(rows.reduce((n, r) => n + units(r.normalPct), 0)).toBe(1_000_000);
+      expect(rows.reduce((n, r) => n + units(r.tenSlotPct), 0)).toBe(1_000_000);
+    }
+  });
+
+  it('an element summon gives only cards of that element (no neutral ones)', () => {
+    const { rows } = getGemSummonOddsDisclosure({ kind: 'element', element: 'fire' });
+    expect(new Set(rows.map(r => r.elName)).size).toBe(1);
+  });
+
+  it('the first free ten gives, outside ★★★★, only cards not owned yet (as the odds table now says)', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const save = createDefaultSave();
+      save.freeTenPullAvailable = true;
+      const owned = new Set(Object.keys(save.collection).map(baseId));
+      const res = executeGemSummon(save, { kind: 'standard' }, 10, { rng: seeded(seed) });
+      expect(res.ok).toBe(true);
+      for (const id of res.cards!) if (getCard(id).rarity !== 'UR') expect(owned.has(baseId(id))).toBe(false);
+      expect(save.freeTenPullAvailable).toBe(false);
+    }
+  });
+
+  it('the free ten is used once; the next ten asks for gems', () => {
+    const save = createDefaultSave();
+    save.freeTenPullAvailable = true;
+    save.gems = 0;
+    expect(executeGemSummon(save, { kind: 'standard' }, 10, { rng: seeded(7) }).ok).toBe(true);
+    const again = executeGemSummon(save, { kind: 'standard' }, 10, { rng: seeded(8) });
+    expect(again.ok).toBe(false);
+    expect(save.gems).toBe(0);
+    save.gems = GEM_COST_TEN;
+    expect(executeGemSummon(save, { kind: 'standard' }, 10, { rng: seeded(9) }).ok).toBe(true);
+    expect(save.gems).toBe(0);
+  });
+
+  it('an ad pull counts toward the ★★★★ pity like any summon', () => {
+    const save = createDefaultSave();
+    save.pityUrCount = 0;
+    const before = save.pityUrCount ?? 0;
+    const res = claimRewardedAd(save, 'freePull', () => 0.99);
+    expect(res.ok).toBe(true);
+    expect(save.pityUrCount).toBe(before + 1);
+  });
+});

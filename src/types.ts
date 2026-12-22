@@ -389,7 +389,6 @@ export interface MasterEquipBonus {
   headId?: string;
   armorId?: string;
   weaponId?: string;
-  weaponGrade?: 1 | 2 | 3 | 4 | 5;
 }
 
 export interface PlayerState {
@@ -610,6 +609,8 @@ export interface SaveData {
   gems?: number;
   freeTenPullAvailable?: boolean;
   pityUrCount?: number;
+  /** The summon kind last used, so the summon screen opens on it */
+  lastGemBanner?: { kind: 'standard' | 'element' | 'pickup'; el?: ElementType; pickup?: string };
   packPitySr?: Record<string, number>;
   collection: Record<string, number>;
   discoveredCards?: string[];
@@ -625,7 +626,6 @@ export interface SaveData {
   equipTiers?: Record<string, 2 | 3>;
   /** Legacy fields preserved silently on old saves */
   equipRunes?: Record<string, EquipCustomRuneId>;
-  weaponGrades?: Record<string, 1 | 2 | 3 | 4 | 5>;
   missions?: { stats: Record<string, number>; claimed: string[] };
   attendance?: { daysClaimed: number; lastClaimDate: string };
   dailyAds?: {

@@ -118,13 +118,15 @@ const lookKey = (l: HeroLook) => `${l.head}:${l.armor}:${l.weapon}:${l.headTier}
 
 function drawFigure(id: HeroId, look: HeroLook, withBack: boolean): CanvasRenderingContext2D {
   const ctx = newCanvas(C, C);
-  if (withBack) cell(ctx, id, col(look.armor), gearRow(id, look.armorTier, 0));
+  // An empty slot ('') draws nothing there: the bare body shows
+  if (withBack && look.armor) cell(ctx, id, col(look.armor), gearRow(id, look.armorTier, 0));
   cell(ctx, id, COLS.length, 0);
-  cell(ctx, id, col(look.head), gearRow(id, look.headTier, 1));
+  if (look.head) cell(ctx, id, col(look.head), gearRow(id, look.headTier, 1));
   return ctx;
 }
 
 function drawFloor(ctx: CanvasRenderingContext2D, look: HeroLook, x: number, feet: number): void {
+  if (!look.weapon) return;
   ctx.drawImage(atlas.get('floor')!, col(look.weapon) * FW, floorRow(look.weaponTier) * FH, FW, FH, x - FW / 2, feet - 18, FW, FH);
 }
 
@@ -354,11 +356,11 @@ export function heroMoveSheet(id: HeroId, look = looks.get(id)): HeroPicture | n
   return cached(`moves:${id}:${cw}:${lookKey(look)}`, () => {
     const out = newCanvas(MOVE_COLS * cw, MOVE_ROWS * ch);
     const wingSrc = newCanvas(C, C);
-    cell(wingSrc, id, col(look.armor), gearRow(id, look.armorTier, 0));
+    if (look.armor) cell(wingSrc, id, col(look.armor), gearRow(id, look.armorTier, 0));
     const wingData = wingSrc.getImageData(0, 0, C, C).data;
 
     const hatSrc = newCanvas(C, C);
-    cell(hatSrc, id, col(look.head), gearRow(id, look.headTier, 1));
+    if (look.head) cell(hatSrc, id, col(look.head), gearRow(id, look.headTier, 1));
     const hatData = hatSrc.getImageData(0, 0, C, C).data;
 
     const xformCtx = newCanvas(C, C);

@@ -144,7 +144,7 @@ export const SPEED_BOOST_MS = 30 * 60 * 1000;
 
 export const DAILY_AD_LIMITS: Record<RewardedAdPlacement, { maxPerDay: number; label: string; rewardDesc: string }> = {
   gems: { maxPerDay: 1, label: '무료 보석 충전', rewardDesc: '하루 한 번 보석 100개' },
-  freePull: { maxPerDay: 3, label: '무료 성좌 단차 소환', rewardDesc: '일반 소환 1회 즉시 제공' },
+  freePull: { maxPerDay: 3, label: '광고 무료 소환', rewardDesc: '상시 소환 1회' },
   doubleReward: { maxPerDay: 5, label: '전투 승리 보상 2배', rewardDesc: '스테이지 클리어 골드 2배' },
   revive: { maxPerDay: 2, label: '패배 시 영혼 부활', rewardDesc: '해당 전투 마스터 체력 회복 후 속행' },
   speedBoost: { maxPerDay: 3, label: '전투 2배속', rewardDesc: '30분 동안 전투 2배속' },

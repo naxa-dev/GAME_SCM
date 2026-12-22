@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EQUIP_ITEMS, EQUIP_SET_RESONANCES, EQUIP_TIER_PRICE, equipVisualGradeOf, nextEquipTierPrice, resolveMasterEquipBonus } from '../src/data/equipment';
-import type { Grade } from '../src/data/grades';
+import { EQUIP_ITEMS, EQUIP_SET_RESONANCES, EQUIP_TIER_PRICE, equipTierOf, nextEquipTierPrice, resolveMasterEquipBonus } from '../src/data/equipment';
 import { HERO_LEVEL_XP } from '../src/data/heroLevel';
 import { createDefaultSave, normalizeLoadedSave } from '../src/state/storage';
 
@@ -40,15 +39,15 @@ describe('horizontal tactical equipment & set resonance (replacing legacy weapon
     expect(threeSet.setCount).toBe(3);
     expect(threeSet.ephemeralAtkBonus).toBe(1);
     expect(threeSet.firstReviveOrPactDraw).toBe(true);
-    expect(equipVisualGradeOf(save, 'nox')).toBe(1);
+    expect(equipTierOf(save, 'eq_weapon_dark')).toBe(1);
     save.heroXp = { nox: HERO_LEVEL_XP[9] }; // Lv.10 does not change looks
-    expect(equipVisualGradeOf(save, 'nox')).toBe(1);
+    expect(equipTierOf(save, 'eq_weapon_dark')).toBe(1);
     expect(nextEquipTierPrice(save, 'eq_weapon_dark')).toBe(300);
     save.equipTiers = { eq_weapon_dark: 2 };
-    expect(equipVisualGradeOf(save, 'nox')).toBe(2);
+    expect(equipTierOf(save, 'eq_weapon_dark')).toBe(2);
     expect(nextEquipTierPrice(save, 'eq_weapon_dark')).toBe(600);
     save.equipTiers = { eq_weapon_dark: 3 };
-    expect(equipVisualGradeOf(save, 'nox')).toBe(3);
+    expect(equipTierOf(save, 'eq_weapon_dark')).toBe(3);
     expect(nextEquipTierPrice(save, 'eq_weapon_dark')).toBeNull();
 
     // 3. 3 Distinct Elements -> Rainbow Strategist Set
@@ -60,9 +59,18 @@ describe('horizontal tactical equipment & set resonance (replacing legacy weapon
     expect(rainbow.rainbowExtraMove).toBe(true);
   });
 
-  it('preserves legacy weaponGrades silently on save normalization while dropping out-of-range values', () => {
+  it('a look tier changes only the looks: the numbers stay the same', () => {
     const save = createDefaultSave();
-    save.weaponGrades = { eq_weapon_steel: 3, eq_weapon_fire: 9 as Grade };
-    expect(normalizeLoadedSave(JSON.parse(JSON.stringify(save))).weaponGrades).toEqual({ eq_weapon_steel: 3 });
+    save.unlockedEquip = [...(save.unlockedEquip ?? []), 'eq_weapon_dark'];
+    save.masterEquip!.nox = { head: 'eq_head_dark', armor: 'eq_armor_dark', weapon: 'eq_weapon_dark' };
+    const before = resolveMasterEquipBonus(save, 'nox');
+    save.equipTiers = { eq_weapon_dark: 3, eq_head_dark: 3, eq_armor_dark: 2 };
+    expect(resolveMasterEquipBonus(save, 'nox')).toEqual(before);
+  });
+
+  it('drops the old weapon grade data on load', () => {
+    const save = createDefaultSave() as ReturnType<typeof createDefaultSave> & { weaponGrades?: unknown };
+    save.weaponGrades = { eq_weapon_steel: 3 };
+    expect('weaponGrades' in normalizeLoadedSave(JSON.parse(JSON.stringify(save)))).toBe(false);
   });
 });

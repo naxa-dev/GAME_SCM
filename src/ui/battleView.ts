@@ -4187,7 +4187,7 @@ export class BattleController {
     ].filter(Boolean);
     const join =
       won && rs?.bossJoinCardId
-        ? `<p class="sm-sure">${josa(getCard(rs.bossJoinCardId).name, '이', '가')} 함께해요${rs.unlockedEquipName ? `. 장비 '${rs.unlockedEquipName}'도 얻었어요` : ''}</p>`
+        ? `<p class="sm-sure">${josa(getCard(rs.bossJoinCardId).name, '이', '가')} 함께해요${rs.unlockedEquipName ? `. 꾸미기 '${rs.unlockedEquipName}'도 얻었어요` : ''}</p>`
         : '';
     const picked = this.pickedRewardCardId;
     const loot =

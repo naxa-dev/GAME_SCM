@@ -66,8 +66,10 @@ import {
   EQUIP_SET_RESONANCES,
   EQUIP_SLOT_LABELS,
   EQUIP_TIER_NAMES,
-  EQUIP_TIERS,
   equipLookTiers,
+  findEquipDef,
+  isEquipOwned,
+  NO_GEAR,
   equipTierOf,
   type EquipTier,
   getEquipDef,
@@ -75,6 +77,7 @@ import {
   nextEquipTierPrice,
   resolveMasterEquipBonus,
 } from '../data/equipment';
+import type { MasterEquipBonus } from '../types';
 import { ALL_HEROES, HERO_SOON, HERO_UNLOCK_NOTE, HERO_UNLOCK_SHORT, isHeroOpen } from '../data/heroes';
 import { baseId, Grade, GRADE_NAMES, gradeGains, gradeOf, GRADES, withGrade } from '../data/grades';
 import {
@@ -171,6 +174,10 @@ import {
   unlockHeroForClearedStage,
   upgradeDeckToBestGrades,
   UR_PITY_LIMIT,
+  GEM_RARITY_ODDS,
+  GEM_TEN_GUARANTEE_ODDS,
+  GEM_FOIL_ODDS_NORMAL,
+  GEM_FOIL_ODDS_TEN_SLOT,
   deckRoomFor,
   validateDeck,
 } from '../state/storage';
@@ -279,7 +286,7 @@ function renderPackHtml(skin: string): string {
 const isFirstFind = (cards: string[], found: string[], i: number) =>
   found.includes(baseId(cards[i])) && cards.findIndex(id => baseId(id) === baseId(cards[i])) === i;
 
-const NEW_STAMP = '<em class="new-stamp">NEW</em>';
+const NEW_STAMP = '<em class="new-stamp">새 카드</em>';
 /** How many results pages have shown the stars vs grade legend */
 const SUM_KEY_SEEN = 'card_road_sum_key_seen';
 
@@ -308,10 +315,10 @@ function storeResetLeft(now = new Date()): string {
   return `새 선물까지 ${h ? `${h}시간 ` : ''}${min % 60}분`;
 }
 
-const SPENDS = '[data-unlock-equip], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad], [data-act="deleteDeck"], [data-act="autoDeck"], [data-act="newDeck"], [data-act="bulkSameCraft"], [data-act="bulkCraftGo"], [data-act="execRandomCraft"], [data-act="autoPickRandomCraft"], [data-rc-add3], [data-close-craft-reveal="again"]';
+const SPENDS = '[data-unlock-equip], [data-upgrade-equip], [data-act="useHero"], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad], [data-act="deleteDeck"], [data-act="autoDeck"], [data-act="newDeck"], [data-act="bulkSameCraft"], [data-act="bulkCraftGo"], [data-act="execRandomCraft"], [data-act="autoPickRandomCraft"], [data-rc-add3], [data-close-craft-reveal="again"]';
 
 /** Menus that open during the first land */
-const NEW_DOORS = [['deck', '덱'], ['equip', '장비'], ['shop', '소환과 상점'], ['missions', '미션'], ['craft', '조합'], ['skirmish', '자유 대전']] as const;
+const NEW_DOORS = [['deck', '덱'], ['equip', '꾸미기'], ['shop', '소환과 상점'], ['missions', '미션'], ['craft', '조합'], ['skirmish', '자유 대전']] as const;
 const APP_VERSION = '0.3.0';
 const SUPPORT_EMAIL = 'support@cardroad.game';
 const PLAY_STORE_WEB_URL = 'https://play.google.com/store/apps/details?id=com.cardroad.sealofcandle';
@@ -521,6 +528,8 @@ export class AppShell {
     down?: boolean;
     /** No cards fly together on the altar (한 번에 조합 never used the altar) */
     noMerge?: boolean;
+    /** An ad pull: how many more are left today, for "광고 보고 1번 더" */
+    adAgain?: number;
   } | null = null;
 
   // Gem Summon Sanctum & Legal Odds Modal
@@ -535,6 +544,8 @@ export class AppShell {
   /** Card already turned over, so a re-render does not play it again */
   private flipShown = '';
   private turnUntil = 0;
+  /** The saved summon kind is read once, on the first visit to the summon screen */
+  private gemBannerRestored = false;
   private gemBannerKind: GemBannerKind = 'standard';
   private gemBannerEl: Exclude<ElementType, 'neutral'> = 'fire';
   private gemPickupUrId: string = PICKUP_UR_BOSSES[0].cardId;
@@ -547,6 +558,10 @@ export class AppShell {
   private equipSlotTab: EquipSlot = 'head';
   /** The fourth tab of the dressing room: tactics style instead of a gear slot */
   private equipStyleTab = false;
+  /** 겉모습 올리기 asked once on this piece: the second tap pays */
+  private equipUpAsk: string | null = null;
+  /** "지금 덱을 ○○로" asked once: the second tap changes the deck's hero */
+  private equipUseAsk = false;
   /** Piece being tried on; null shows what is worn */
   private equipTry: string | null = null;
 
@@ -587,6 +602,8 @@ export class AppShell {
     newlyDiscovered: string[];
     refundGold: number;
     pityTriggered?: boolean;
+    /** The 10th card of a 10-pull: the one sure to be ★★★ or better */
+    sureId?: string;
     gemReplay?: { spec: GemBannerSpec; count: 1 | 10 };
     stage: 'sealed' | 'spotlight' | 'summary';
     slashing: boolean;
@@ -1473,7 +1490,7 @@ export class AppShell {
     const nextUnlock = fullyUnlocked
       ? ''
       : borderCleared < 2
-        ? '2관문을 깨면 덱과 장비가 열려요'
+        ? '2관문을 깨면 덱과 꾸미기가 열려요'
         : borderCleared === 2
           ? '3관문을 깨면 소환과 상점, 첫 10회 무료 소환이 열려요'
           : borderCleared === 3
@@ -1518,7 +1535,7 @@ export class AppShell {
         <section class="hm-stage" aria-label="출전 중인 주인공">
           <h1 class="hm-logo"><span class="hm-logo-en" lang="en">Card Road</span>카드 로드<small>촛불의 봉인</small></h1>
           <i class="hp-light"></i>
-          <button class="hm-hero" data-act="openEquipModal" aria-label="${m.name} 장비${equipUnlocked ? '' : ', 잠김'}">
+          <button class="hm-hero" data-act="openEquipModal" aria-label="${m.name} 꾸미기${equipUnlocked ? '' : ', 잠김'}">
             ${renderCharacterSpriteHtml(m.motif)}
           </button>
           <span class="hp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -1526,8 +1543,8 @@ export class AppShell {
             <button class="${missionUnlocked ? '' : 'is-locked'}" data-act="openMissionModal" aria-label="미션${missionUnlocked ? (missionsLeft ? `, 오늘 ${missionsLeft}개 남음` : '') : ', 잠김'}">
               <span>${homeIcon('mission')}${hasMissionDot ? '<i class="hm-dot"></i>' : ''}${lock(missionUnlocked)}</span>미션
             </button>
-            <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal"${equipUnlocked ? '' : ` aria-disabled="true" aria-label="장비, ${gateOf('equip')} 열림"`}>
-              <span>${homeIcon('dress')}${lock(equipUnlocked)}</span>장비
+            <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal"${equipUnlocked ? '' : ` aria-disabled="true" aria-label="꾸미기, ${gateOf('equip')} 열림"`}>
+              <span>${homeIcon('dress')}${lock(equipUnlocked)}</span>꾸미기
             </button>
             ${
               chestRegion
@@ -2060,7 +2077,9 @@ export class AppShell {
     const inStore = this.screen === 'store';
     const coin = (kind: 'gem' | 'gold', n: number, up = 0, cls = '') => {
       const name = kind === 'gem' ? '보석' : '골드';
-      const go = inStore ? (kind === 'gem' ? '소환으로 이동' : '조합으로 이동') : '상점에서 무료로 받기';
+      // The gold button in the store goes to craft, or to the gear room while craft is still locked: say which
+      const goldDoor = getFeatureUnlockStatus(this.save, 'craft').unlocked ? '조합으로 이동' : getFeatureUnlockStatus(this.save, 'equip').unlocked ? '꾸미기로 이동' : '골드 쓰는 곳 안내';
+      const go = inStore ? (kind === 'gem' ? '소환으로 이동' : goldDoor) : '상점에서 무료로 받기';
       const target = inStore ? `data-act="${kind === 'gem' ? 'goGemShop' : 'goGoldShop'}"` : 'data-nav="store"';
       return `<button class="gr-gold ab-coin ${cls} ${up ? 'st-up' : ''}" ${target} aria-label="${name} ${n.toLocaleString()}, ${go}">${pxIcon(kind, 15)} ${n.toLocaleString()}${up ? `<i class="st-plus" aria-hidden="true">+${up.toLocaleString()}</i>` : ''}</button>`;
     };
@@ -2439,9 +2458,21 @@ export class AppShell {
   }
 
   /** Summon Sanctum: Gem Summon only (Standard / Element / Boss Pickup) + Free 10-Pull & Rewarded Ad Free Pull */
+  /** The summon kind last used comes back on entering (saved), else 상시 with the leading hero's element ready */
+  private restoreGemBanner() {
+    if (this.gemBannerRestored) return;
+    this.gemBannerRestored = true;
+    const last = this.save.lastGemBanner;
+    const heroEl = MASTERS[getActiveDeck(this.save).masterId]?.el;
+    if (heroEl && heroEl !== 'neutral' && heroEl in ELEMENT_COVER) this.gemBannerEl = heroEl as Exclude<ElementType, 'neutral'>;
+    if (!last) return;
+    if (last.kind === 'standard' || last.kind === 'element' || last.kind === 'pickup') this.gemBannerKind = last.kind;
+    if (last.el && last.el in ELEMENT_COVER) this.gemBannerEl = last.el as Exclude<ElementType, 'neutral'>;
+    if (last.pickup && PICKUP_UR_BOSSES.some(p => p.cardId === last.pickup)) this.gemPickupUrId = last.pickup;
+  }
+
   private renderShop(): string {
-    const pr = this.packReveal;
-    const gold = this.save.gold - (pr && pr.stage !== 'summary' ? pr.refundGold : 0);
+    this.restoreGemBanner();
     const gems = this.save.gems ?? 0;
     const freeTen = Boolean(this.save.freeTenPullAvailable);
     const pullAdLeft = getRemainingDailyAdCount(this.save, 'freePull');
@@ -2508,7 +2539,17 @@ export class AppShell {
         ? pips(els, this.gemBannerEl, 'data-gem-el', e => pxElementIcon(e as ElementType, 20), e => ELEMENTS[e as ElementType].name)
         : tab === 'pickup'
           ? pips(bosses, boss.id, 'data-gem-pickup', id => `<span class="face el-${elOf(id)} face-boss32"><img src="./assets/ui/icons/boss_${getCard(id).motif}.png" width="32" height="32" alt="" draggable="false" /></span>`, id => getCard(id).name, 'is-boss-pips')
-          : `<p class="sm-pips-note"><span class="sm-hop" role="group" aria-label="속성 소환으로 가기">${els.map(e => `<button data-gem-hop="${e}" aria-label="${ELEMENTS[e].name} 소환으로" title="${ELEMENTS[e].name} 소환으로">${pxElementIcon(e, 16)}</button>`).join('')}</span><span>속성만 골라 뽑기 ›</span></p>`;
+          : `<p class="sm-pips-note"><span class="sm-hop" role="group" aria-label="속성 소환으로 가기">${els.map(e => `<button data-gem-hop="${e}" aria-label="${ELEMENTS[e].name} 소환으로" title="${ELEMENTS[e].name} 소환으로">${pxElementIcon(e, 16)}</button>`).join('')}</span><span>속성 골라 소환 ›</span></p>`;
+    // Short of gems: one button to where gems come from. The store while its free gems are left, else the stages
+    const storeGems = getRemainingDailyAdCount(this.save, 'gems') > 0;
+    const gemDoor = (need: number, small: boolean) => {
+      const what = need === GEM_COST_TEN ? '10회' : '1회';
+      const attr = storeGems ? 'data-nav="store"' : 'data-nav="stages"';
+      const where = storeGems ? '상점에서 무료 보석 받기' : '별 상자 · 오늘의 촛불에서 모아요';
+      // The big button keeps saying 10회 소환, so the summon buttons never swap places
+      const label = small ? '보석 얻기' : `10회 소환 · ${need - gems}개 부족`;
+      return `<button class="${small ? 'hm-duel' : 'hp-go is-tall is-short'}" ${attr} aria-label="${what} 소환까지 보석 ${need - gems}개 더 필요, ${where}">${label} ›<small>${where}</small></button>`;
+    };
     const body = `
       <div class="hp-figure">
         <i class="hp-light"></i>
@@ -2516,7 +2557,7 @@ export class AppShell {
       </div>
       <div class="hp-copy">
         <h2 class="cr-name">${title}</h2>
-        <p class="cr-desc">${note || desc}</p>
+        <p class="cr-desc" aria-live="polite">${note || (freeTen && tab !== 'standard' ? '처음 무료 10회는 여기서도 돼요 · 상시에서 쓰면 여러 속성을 고루 받아요' : desc)}</p>
         <div class="sm-pity">
           <p>★★★★ <b>${left}번</b> 안에 확정 <span class="sm-common">· 모든 소환 공통</span></p>
           <button class="hp-link" data-act="openOddsModal">확률 보기</button>
@@ -2527,7 +2568,9 @@ export class AppShell {
         ${menu}
         ${dots}
         ${
-          adFirst
+          freeTen
+            ? ''
+            : adFirst
             ? '<p class="sm-ad-note">보석이 모자라도 광고로 상시 소환 1회를 받을 수 있어요</p>'
             : pullAdLeft > 0 && tab !== 'standard'
               ? `<button class="sm-ad-pull is-hop" data-shop-pick="standard" aria-label="광고 무료 1회는 상시 소환에서 받아요, 오늘 ${pullAdLeft}회 남음, 상시 소환으로 가기">광고 무료 1회는 <em>상시 소환</em>에서 받아요<b>${pullAdLeft} / ${DAILY_AD_LIMITS.freePull.maxPerDay}</b><i aria-hidden="true">›</i></button>`
@@ -2537,22 +2580,20 @@ export class AppShell {
           ${
             adFirst
               ? `<button class="hp-go is-tall" data-claim-ad="freePull">광고 보고 무료 1회<small>상시 소환 · 오늘 ${pullAdLeft} / ${DAILY_AD_LIMITS.freePull.maxPerDay}</small></button>
-          <button class="hm-duel is-short" data-nav="store" aria-label="보석 얻기, 지금 ${gems}개">보석 얻기<small>1회까지 ${GEM_COST_SINGLE - gems}개</small></button>`
-              : `
-          ${
-            !freeTen && gems < GEM_COST_TEN && gems >= GEM_COST_SINGLE
-              ? `<button class="hp-go is-tall" data-act="gemSummon1">1회 소환 <span>${pxIcon('gem', 15)} ${GEM_COST_SINGLE}</span><small>보석 ${gems.toLocaleString()}개 · ${Math.floor(gems / GEM_COST_SINGLE)}번 뽑을 수 있어요</small></button>
-          <button class="hm-duel is-short" data-nav="store" aria-label="10회 소환, 보석 ${GEM_COST_TEN - gems}개 부족, 상점에서 보석 얻기">10회 소환<small>${GEM_COST_TEN - gems}개 부족 ›</small></button>`
+          ${gemDoor(GEM_COST_SINGLE, true)}`
               : `${
-            !freeTen && gems < GEM_COST_TEN
-              ? `<button class="hp-go is-tall is-short" data-nav="store" aria-label="보석 얻기, 10회 소환까지 보석 ${GEM_COST_TEN - gems}개 더 필요, 상점으로">보석 얻기 <span class="sm-short-to">›</span><small>10회 소환(${pxIcon('gem', 11)} ${GEM_COST_TEN})까지 ${GEM_COST_TEN - gems}개 더 필요</small></button>`
-              : `<button class="hp-go is-tall ${freeTen ? 'is-free' : ''}" data-act="gemSummon10">${freeTen ? '10회 소환 <span>무료</span>' : `10회 소환 <span>${pxIcon('gem', 15)} ${GEM_COST_TEN}</span>`}<small>${freeTen ? '처음 한 번 무료 · ★★★ 이상 1장 확정' : '★★★ 이상 1장 확정'}</small></button>`
-          }
+                  freeTen
+                    ? `<button class="hp-go is-tall is-free" data-act="gemSummon10">10회 소환 <span>무료</span><small>★★★ 이상 확정 · 없는 카드 먼저</small></button>`
+                    : gems >= GEM_COST_TEN
+                      ? `<button class="hp-go is-tall" data-act="gemSummon10">10회 소환 <span>${pxIcon('gem', 15)} ${GEM_COST_TEN}</span><small>★★★ 이상 1장 확정 · 소환 뒤 보석 ${(gems - GEM_COST_TEN).toLocaleString()}개</small></button>`
+                      : gemDoor(GEM_COST_TEN, false)
+                }
           ${
-            gems < GEM_COST_SINGLE
-              ? `<button class="hm-duel is-short" data-nav="store" aria-label="1회 소환, 보석 ${GEM_COST_SINGLE - gems}개 부족, 상점으로">보석 얻기<small>1회까지 ${GEM_COST_SINGLE - gems}개</small></button>`
-              : `<button class="hm-duel" data-act="gemSummon1">1회 소환<small>${pxIcon('gem', 12)} ${GEM_COST_SINGLE}</small></button>`
-          }`
+            gems >= GEM_COST_SINGLE
+              ? `<button class="hm-duel" data-act="gemSummon1">1회 소환<small>${pxIcon('gem', 12)} ${GEM_COST_SINGLE} · ${Math.floor(gems / GEM_COST_SINGLE)}번 가능</small></button>`
+              : gems < GEM_COST_TEN && !freeTen
+                ? `<button class="hm-duel" data-act="openOddsModal">확률 보기<small>천장 ${left}번 남음</small></button>`
+                : gemDoor(GEM_COST_SINGLE, true)
           }`
           }
         </div>
@@ -2561,7 +2602,7 @@ export class AppShell {
     return `
       <div class="screen sm-screen el-${el} is-${tab}">
         <div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
-        ${this.appBar('소환', { gold })}
+        ${this.appBar('소환')}
         ${body}
       </div>
       ${this.renderPackOpeningModal()}
@@ -2649,7 +2690,7 @@ export class AppShell {
           tag: gemsLeft ? '하루 1회' : '내일 다시',
           name: '오늘의 무료 보석',
           desc: gemsLeft ? '광고를 보면 보석 100개를 드려요' : '오늘 보석을 받았어요. 내일 다시 열려요',
-          use: '받은 보석은 소환에서 새 카드를 뽑을 때 써요',
+          use: '받은 보석은 소환에서 새 카드를 부를 때 써요',
           go: '광고 보고 보석 100개 받기',
         },
         {
@@ -3065,10 +3106,11 @@ export class AppShell {
         <div class="sum-head">
           <p class="hp-role">${pr.packName}</p>
           <h2 class="cr-name">${firsts ? `새 카드 ${firsts}종을 찾았어요` : `카드 ${pr.cards.length}장을 얻었어요`}</h2>
+          ${getFeatureUnlockStatus(this.save, 'deck').unlocked && pr.newCards.length ? '<button class="hp-link sum-deck" data-nav="deck">덱에 넣으러 가기 ›</button>' : ''}
           ${(() => {
             const top = pr.cards[pr.cards.length - 1];
             const tc = getCard(top);
-            return pr.cards.length > 1 ? `${showKey ? '<p class="sum-key">별은 카드의 체급, 홀로는 같은 카드의 반짝임 등급이에요</p>' : ''}<p class="sum-best">가장 좋은 카드 <b>${tc.name}</b> <span class="chip-star">${rarityStarsLabel(tc.rarity)}</span><span class="chip-holo g${gradeOf(top)}">홀로 · ${GRADE_NAMES[gradeOf(top)]}</span></p>` : '';
+            return pr.cards.length > 1 ? `${showKey ? '<p class="sum-key">별은 카드의 체급, 홀로는 같은 카드의 반짝임 등급이에요 · 중복 카드는 조합 재료가 돼요</p>' : ''}<p class="sum-best">가장 좋은 카드 <b>${tc.name}</b> <span class="chip-star">${rarityStarsLabel(tc.rarity)}</span><span class="chip-holo g${gradeOf(top)}">홀로 · ${GRADE_NAMES[gradeOf(top)]}</span></p>` : '';
           })()}
         </div>
         <div class="sum-grid n${pr.cards.length}">
@@ -3078,8 +3120,10 @@ export class AppShell {
             .map((id, k, shown) => {
               const c = getCard(id);
               const g = gradeOf(id);
+              // The sure slot is marked once, on the first card that matches it
+              const sure = Boolean(pr.sureId) && id === pr.sureId && shown.indexOf(id) === k;
               const first = isFirstFind(shown, pr.newlyDiscovered, k);
-              return `<button class="g${g} t${showTier(id)}" data-inspect-card="${id}" style="--i:${k}" aria-label="${c.name}, ${rarityStarsLabel(c.rarity)}, ${GRADE_NAMES[g]} 등급${first ? ', 새 카드' : ''}">${renderCardFace(c)}${first ? NEW_STAMP : `<em class="sum-own">중복${this.save.collection[id] ? ` · 보유 ${this.save.collection[id]}` : ''}</em>`}<small><b>${c.name}</b>${rarityStarsLabel(c.rarity)} · ${GRADE_NAMES[g]} 등급</small></button>`;
+              return `<button class="g${g} t${showTier(id)}" data-inspect-card="${id}" style="--i:${k}" aria-label="${c.name}, ${rarityStarsLabel(c.rarity)}, ${GRADE_NAMES[g]} 등급${first ? ', 새 카드' : pr.newCards.includes(id) ? ', 새 등급' : ', 중복'}">${renderCardFace(c)}${first ? NEW_STAMP : pr.newCards.includes(id) ? '<em class="sum-own is-grade">새 등급</em>' : `<em class="sum-own">중복${this.save.collection[id] ? ` · 보유 ${this.save.collection[id]}` : ''}</em>`}${sure ? '<i class="sum-sure" aria-hidden="true">확정</i>' : ''}<small><b>${c.name}</b>${rarityStarsLabel(c.rarity)} · ${GRADE_NAMES[g]} 등급</small></button>`;
             })
             .join('')}
         </div>
@@ -3806,21 +3850,36 @@ export class AppShell {
     );
   }
 
-  /** Gear room: the hero fills the screen with Set Resonance, Tactical Styles A/B, and 18 horizontal gear items. */
+  /** Opens the gear room the same way from every door: this hero, the first empty slot (or the hat), nothing pending */
+  private openEquipRoom() {
+    const mid = getActiveDeck(this.save).masterId;
+    const worn = getMasterEquippedIds(this.save, mid);
+    this.equipMasterId = mid;
+    this.equipSlotTab = (['head', 'armor', 'weapon'] as const).find(sl => !worn[sl]) ?? 'head';
+    this.equipStyleTab = false;
+    this.equipTry = null;
+    this.equipUpAsk = null;
+    this.equipUseAsk = false;
+    this.toastMsg = '';
+    this.equipModalOpen = true;
+  }
+
+  /** Gear room: the hero fills the screen; three worn slots and the tactical style sit in one row above the pieces. */
   private renderEquipModal(): string {
     if (!this.equipModalOpen) return '';
     const mid = this.equipMasterId ?? getActiveDeck(this.save).masterId;
     const m = MASTERS[mid];
+    const heroName = m.name.split(' ').pop() ?? m.name;
     const slot = this.equipSlotTab;
     const styleTab = this.equipStyleTab;
     const worn = getMasterEquippedIds(this.save, mid);
+    // '' is an empty slot
     const shownId = this.equipTry ?? worn[slot];
-    const def = getEquipDef(shownId);
-    const owned = (id: string) => getEquipDef(id).unlockGold === 0 || Boolean(this.save.unlockedEquip?.includes(id));
-    /** Iron, silver and gold trim, like the art. */
-    const tierRgb: Record<EquipTier, string> = { 1: 'rgb(168 174 190)', 2: 'rgb(214 224 240)', 3: 'rgb(255 208 84)' };
+    const def = findEquipDef(shownId);
+    const owned = (id: string) => isEquipOwned(this.save, id);
+    const tierKey = `${slot}Tier` as 'headTier' | 'armorTier' | 'weaponTier';
 
-    // Numbers & set resonance now vs with the piece being previewed
+    // Numbers & set effect now vs with the piece being looked at
     const trying = { ...worn, [slot]: shownId };
     const now = resolveMasterEquipBonus(this.save, mid);
     const next = resolveMasterEquipBonus(
@@ -3830,9 +3889,12 @@ export class AppShell {
     const stat = (label: string, base: number, a: number, b: number) =>
       `<div><dt>${label}</dt><dd>${base + b}${b === a ? '' : `<em class="${b > a ? 'up' : 'down'}">${b > a ? '+' : ''}${b - a}</em>`}</dd></div>`;
 
+    const shownTier = def ? equipTierOf(this.save, shownId) : 1;
+    const upPrice = def && owned(shownId) ? nextEquipTierPrice(this.save, shownId) : null;
+    // While 겉모습 올리기 waits for its second tap, the hero already wears the next look
+    const asking = Boolean(def) && this.equipUpAsk === shownId && upPrice !== null;
     const look = { ...trying, ...equipLookTiers(this.save, trying) };
-    const shownTier = equipTierOf(this.save, shownId);
-    const upPrice = owned(shownId) ? nextEquipTierPrice(this.save, shownId) : null;
+    if (asking) look[tierKey] = (shownTier + 1) as EquipTier;
     const pic = heroPicture(mid, look);
     const figure = pic
       ? `<img class="px-sprite" src="${pic.url}" alt="" draggable="false" style="--nh:${pic.height};translate:0 ${(pic.below * 100).toFixed(2)}%" />`
@@ -3844,44 +3906,46 @@ export class AppShell {
     const activeDeck = getActiveDeck(this.save);
     const eqDeckIdx = activeDeck.masterId === mid ? this.save.activeDeckIdx : this.save.decks.findIndex(d => d.masterId === mid);
     const styleDeckAttr = eqDeckIdx >= 0 ? ` data-style-deck="${eqDeckIdx}"` : '';
-    const curStyle: MasterStyle = styleBOpen
-      ? getMasterStyle(this.save, mid, eqDeckIdx >= 0 ? eqDeckIdx : undefined)
-      : 'A';
+    const curStyle: MasterStyle = styleBOpen ? getMasterStyle(this.save, mid, eqDeckIdx >= 0 ? eqDeckIdx : undefined) : 'A';
 
-    const isWorn = worn[slot] === shownId;
+    const isWorn = Boolean(def) && worn[slot] === shownId;
     const gold = this.save.gold;
     const price = (n: number) => `${pxIcon('gold', 15)} ${n}`;
-    const main = !owned(shownId)
-      ? `<button class="hp-go" data-unlock-equip="${shownId}" ${gold < def.unlockGold ? 'disabled' : ''}>${gold < def.unlockGold ? '골드가 부족해요' : '사서 쓰기'} <span>${price(def.unlockGold)}</span></button>`
-      : !isWorn
-        ? `<button class="hp-go" data-equip-item="${shownId}">쓰기</button>`
-        : `<button class="hp-go" disabled>쓰고 있어요</button>`;
+    const main = !def
+      ? ''
+      : !owned(shownId)
+        ? `<button class="hp-go ${gold < def.unlockGold ? 'is-short' : ''}" data-unlock-equip="${shownId}">사서 쓰기 <span>${price(def.unlockGold)}</span></button>`
+        : isWorn
+          ? `<button class="hm-duel" data-unequip="${slot}">벗기</button>`
+          : `<button class="hp-go" data-try-gear="${shownId}">쓰기</button>`;
+    const nextTierName = upPrice === null ? '' : EQUIP_TIER_NAMES[(shownTier + 1) as EquipTier];
     const upgrade =
       upPrice === null
         ? ''
-        : `<button class="hm-duel" data-upgrade-equip="${shownId}" ${gold < upPrice ? 'disabled' : ''}>${shownTier === 1 ? '고급으로' : '전설로'} 올리기<small>${price(upPrice)}</small></button>`;
+        : `<button class="hm-duel gr-up ${asking ? 'is-ask' : ''} ${gold < upPrice ? 'is-short' : ''}" data-upgrade-equip="${shownId}">${asking ? '한 번 더 눌러 바꾸기' : `겉모습 ${josaRo(nextTierName)}`}<small>${price(upPrice)} · 능력은 그대로</small></button>`;
+    const note = def && !owned(shownId) ? '<p class="gr-note">한 번 사면 모든 주인공이 써요</p>' : '';
 
-    const setElInfo = EQUIP_SET_RESONANCES[def.el];
+    // The set effect: what is on now, and what it becomes with this piece
+    const setName = (b: MasterEquipBonus) => b.setBonusTitle ?? '세트 효과 없음';
+    const setChanged = (now.setBonusTitle ?? '') !== (next.setBonusTitle ?? '');
+    const setLost = (now.setCount ?? 0) > (next.setCount ?? 0) || (Boolean(now.setBonusTitle) && !next.setBonusTitle);
+    const setElInfo = def ? EQUIP_SET_RESONANCES[def.el] : null;
     const resonancePanel = `
       <div class="gr-resonance ${next.setBonusTitle ? `is-active el-${next.setElement ?? 'neutral'}` : ''}">
-        <div class="gr-res-head">
-          <span class="gr-aura-label" style="--g:${tierRgb[shownTier]}">${EQUIP_SLOT_LABELS[slot].name} 단계 <b>${EQUIP_TIER_NAMES[shownTier]}</b></span>
-          <span class="gr-pips" aria-hidden="true">${EQUIP_TIERS.map(t => `<i class="${t <= shownTier ? 'on' : ''}" style="--g:${tierRgb[t]}"></i>`).join('')}</span>
-        </div>
+        ${setChanged ? `<p class="gr-res-diff ${setLost ? 'down' : 'up'}">지금 ${setName(now)} → 바꾸면 ${setName(next)}</p>` : ''}
         ${
           next.setBonusTitle && next.setBonusDesc
-            ? `<div class="gr-res-body">
-                <strong>✦ ${next.setBonusTitle}</strong>
-                <p>${next.setBonusDesc}</p>
-              </div>`
+            ? `<div class="gr-res-body"><strong>✦ ${next.setBonusTitle}</strong><p>${next.setBonusDesc}</p></div>`
             : `<div class="gr-res-body is-empty">
-                <strong>세트 공명 미발동 · ${setElInfo.name}</strong>
-                <p>같은 속성 2·3부위 또는 3속성 '떠돌이 전략가' 조합 시 공명이 열려요</p>
-                ${setElInfo.twoSetDesc ? `<small>2세트: ${setElInfo.twoSetDesc} · 3세트: ${setElInfo.threeSetDesc}</small>` : ''}
+                <strong>세트 효과 없음</strong>
+                <p>같은 속성 2·3부위, 또는 세 부위를 모두 다른 속성으로 맞추면 세트 효과가 생겨요</p>
+                ${setElInfo?.twoSetDesc ? `<small>${setElInfo.name} · 2세트: ${setElInfo.twoSetDesc} · 3세트: ${setElInfo.threeSetDesc}</small>` : ''}
               </div>`
         }
+        ${setChanged && setLost && now.setBonusDesc ? `<p class="gr-res-lose">잃는 효과: ${now.setBonusDesc}</p>` : ''}
       </div>`;
 
+    const lockIc = pxIcon('lock', 11);
     const stylePanel = `
       <div class="gr-style-panel">
         <div class="gr-style-toggle" role="group" aria-label="주인공 전술 유파">
@@ -3889,15 +3953,16 @@ export class AppShell {
             <span class="gs-top"><em>유파 A</em><small>소울 ${m.skillCost}</small></span>
             <strong>${m.skillName}</strong>
           </button>
-          <button class="gr-style-btn ${curStyle === 'B' ? 'on' : ''} ${styleBOpen ? '' : 'is-locked'}" data-pick-style="B" data-style-master="${mid}"${styleDeckAttr} aria-pressed="${curStyle === 'B'}">
-            <span class="gs-top"><em>${styleBOpen ? '유파 B' : '🔒 Lv.3 해금'}</em><small>소울 ${m.styleBCost}</small></span>
+          <button class="gr-style-btn ${curStyle === 'B' ? 'on' : ''} ${styleBOpen ? '' : 'is-locked'}" ${styleBOpen ? '' : 'aria-disabled="true"'} data-pick-style="B" data-style-master="${mid}"${styleDeckAttr} aria-pressed="${curStyle === 'B'}">
+            <span class="gs-top"><em>${styleBOpen ? '유파 B' : `${lockIc} Lv.3에 열림`}</em><small>소울 ${m.styleBCost}</small></span>
             <strong>${m.styleBName}</strong>
           </button>
         </div>
         <p class="gr-royal ${royalOpen ? 'is-on' : 'is-locked'}">
-          <span>${royalOpen ? '✦ Lv.6 왕의 교대 해금' : '🔒 Lv.6 해금 · 왕의 교대'}</span>
+          <span>${royalOpen ? '✦ 왕의 교대' : `${lockIc} 왕의 교대 · Lv.6에 열림`}</span>
           ${m.royalSwapDesc}
         </p>
+        <p class="gr-note">${eqDeckIdx >= 0 ? `「${escapeAttr(this.save.decks[eqDeckIdx].name)}」 덱에 적용돼요` : `${heroName}의 덱을 만들면 그 덱에 적용돼요`}</p>
       </div>`;
 
     const picker = `<div class="gr-items" role="group" aria-label="${EQUIP_SLOT_LABELS[slot].name} 고르기">
@@ -3906,32 +3971,64 @@ export class AppShell {
           const have = owned(it.id);
           const tier = equipTierOf(this.save, it.id);
           const art = gearPicture(mid, it.id, slot, tier);
-          return `<button class="el-${it.el} ${it.id === shownId ? 'on' : ''} ${have ? '' : 'is-unowned'}" data-try-gear="${it.id}" aria-label="${it.name}${have ? '' : `, ${it.unlockGold}골드`}" aria-pressed="${it.id === shownId}">
+          const on = worn[slot] === it.id;
+          const state = on ? '사용 중' : have ? (tier > 1 ? EQUIP_TIER_NAMES[tier] : '보유') : `${pxIcon('gold', 11)}${it.unlockGold}`;
+          return `<button class="el-${it.el} ${it.id === shownId ? 'on' : ''} ${on ? 'is-worn' : ''} ${have ? '' : 'is-unowned'}" data-try-gear="${it.id}" aria-label="${it.name}, ${ELEMENTS[it.el].name}, ${on ? '사용 중' : have ? `${EQUIP_TIER_NAMES[tier]}, 누르면 입기` : `${it.unlockGold}골드, 누르면 미리 보기`}" aria-pressed="${it.id === shownId}">
+            <i class="gr-el" aria-hidden="true">${pxElementIcon(it.el, 12)}</i>
             <span>${art ? `<img src="${art.url}" alt="" draggable="false" />` : pxElementIcon(it.el, 20)}</span>
-            <small>${worn[slot] === it.id ? '사용 중' : have ? (tier > 1 ? EQUIP_TIER_NAMES[tier] : '보유') : `${it.unlockGold}`}</small>
+            <em>${it.name.split(' ').slice(-2).join(' ')}</em>
+            <small>${state}</small>
           </button>`;
         })
         .join('')}
     </div>`;
 
+    // Three worn slots and the style: they show what is on and pick what the list below changes
+    const slots = `<div class="gr-slots" role="group" aria-label="부위 고르기">
+      ${(['head', 'armor', 'weapon'] as const)
+        .map(sl => {
+          const d = findEquipDef(worn[sl]);
+          const art = d ? gearPicture(mid, d.id, sl, equipTierOf(this.save, d.id)) : null;
+          const on = !styleTab && sl === slot;
+          return `<button class="gr-slot ${d ? `el-${d.el}` : 'is-empty'} ${on ? 'on' : ''}" data-eq-slot="${sl}" aria-pressed="${on}" aria-label="${EQUIP_SLOT_LABELS[sl].name}, ${d ? d.name : '비어 있음'}">
+            <span class="gr-slot-art">${art ? `<img src="${art.url}" alt="" draggable="false" />` : '<i aria-hidden="true">+</i>'}</span>
+            <em>${EQUIP_SLOT_LABELS[sl].name}</em><small>${d ? d.name.split(' ').slice(-2).join(' ') : '비어 있음'}</small>
+          </button>`;
+        })
+        .join('')}
+      <button class="gr-slot is-style ${styleTab ? 'on' : ''}" data-eq-slot="style" aria-pressed="${styleTab}" aria-label="유파 ${curStyle}, ${curStyle === 'B' ? m.styleBName : m.skillName}">
+        <span class="gr-slot-art"><b>${curStyle}</b></span>
+        <em>유파</em><small>${curStyle === 'B' ? m.styleBName : m.skillName}</small>
+      </button>
+    </div>`;
+
+    const allEmpty = !worn.head && !worn.armor && !worn.weapon;
+    const ownDeck = this.save.decks.some(d => d.masterId === mid);
+    const useBtn =
+      mid !== activeDeck.masterId
+        ? `<button class="gr-use ${this.equipUseAsk ? 'is-ask' : ''}" data-act="useHero">${this.equipUseAsk ? '한 번 더 눌러 바꾸기' : ownDeck ? `${josaRo(heroName)} 싸우기` : `지금 덱을 ${josaRo(heroName)}`}</button>`
+        : '';
+    const askCancel = asking || this.equipUseAsk ? '<button class="gr-toast-x" data-cancel-equip-ask="1">취소</button>' : '';
+
     return `
-      <div class="modal-backdrop hero-pick gear-room el-${m.el} ${styleTab ? 'is-style' : ''}" role="dialog" aria-modal="true" aria-label="장비">
+      <div class="modal-backdrop hero-pick gear-room el-${m.el} ${styleTab ? 'is-style' : ''}" role="dialog" aria-modal="true" aria-label="꾸미기, ${heroName}">
         <div class="hp-scene" style="--tall:url('./assets/scenes/${m.el}_tall.png');--wide:url('./assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-close-equip="1">닫기</button>
-          <span class="gr-top-meta"><em class="hm-lv">Lv.${lv}</em><span class="gr-gold">${pxIcon('gold', 15)} ${gold.toLocaleString()}</span></span>
+          <span class="gr-hero-name">${heroName} <em class="hm-lv">Lv.${lv}</em></span>
+          <span class="gr-top-meta"><span class="gr-gold">${pxIcon('gold', 15)} ${gold.toLocaleString()}</span></span>
         </div>
 
         <div class="hp-figure">
           <i class="hp-light"></i>
           <i class="hp-shadow"></i>
           ${figure}
-          <div class="gr-heroes" role="group" aria-label="주인공 고르기 (3×2)">
+          <div class="gr-heroes" role="group" aria-label="주인공 고르기">
             ${ALL_HEROES
               .map(id => {
                 if (!isHeroOpen(this.save, id)) return this.lockedHeroFace(id);
                 const catchUp = isCatchUpHero(this.save, id);
-                return `<button class="hp-face el-${MASTERS[id].el} ${id === mid ? 'on' : ''}" data-eq-master="${id}" aria-label="${MASTERS[id].name}" aria-pressed="${id === mid}">${renderFaceHtml(MASTERS[id].motif, MASTERS[id].el)}${catchUp ? '<em class="hp-catchup">2.5x</em>' : ''}</button>`;
+                return `<button class="hp-face el-${MASTERS[id].el} ${id === mid ? 'on' : ''}" data-eq-master="${id}" aria-label="${MASTERS[id].name}${catchUp ? ', 경험치 2.5배 따라잡기 중' : ''}" aria-pressed="${id === mid}">${renderFaceHtml(MASTERS[id].motif, MASTERS[id].el)}${catchUp ? '<em class="hp-catchup" aria-hidden="true">2.5x</em>' : ''}</button>`;
               })
               .join('')}
           </div>
@@ -3939,13 +4036,15 @@ export class AppShell {
             ${stat('체력', m.hp, now.bonusHp, next.bonusHp)}
             ${stat('공격력', m.atk, now.bonusAtk, next.bonusAtk)}
           </dl>
+          ${useBtn}
+          ${this.toastMsg ? `<p class="gr-toast ${asking || this.equipUseAsk ? 'is-ask' : ''}">${this.toastMsg}${askCancel}</p>` : ''}
         </div>
 
         <div class="hp-copy">
           ${
             styleTab
               ? `<h2 class="gr-name">${m.name}</h2>
-          <p class="gr-desc">유파를 고르면 전투에서 쓰는 주인공 스킬이 바뀌어요</p>
+          <p class="gr-desc">유파를 고르면 전투에서 쓰는 주인공 기술이 바뀌어요</p>
           <div class="gr-resonance is-active gr-style-now">
             <div class="gr-res-head">
               <span class="gr-aura-label">지금 쓰는 유파 <b>${curStyle}</b></span>
@@ -3956,27 +4055,24 @@ export class AppShell {
               <p class="gr-style-desc">${curStyle === 'B' ? m.styleBDesc : m.skillDesc}</p>
             </div>
           </div>`
-              : `<h2 class="gr-name">${def.name}</h2>
+              : def
+                ? `<h2 class="gr-name">${def.name}${owned(shownId) ? ` <span class="gr-tier t${shownTier}">겉모습 ${EQUIP_TIER_NAMES[shownTier]}</span>` : ''}</h2>
           <p class="gr-desc">${def.desc}</p>
+          ${resonancePanel}`
+                : `<h2 class="gr-name">${EQUIP_SLOT_LABELS[slot].name} 비어 있어요</h2>
+          <p class="gr-desc">아래에서 누르면 바로 입어요. 꾸미기마다 작은 능력이 붙고, 같은 속성을 맞추면 세트 효과가 생겨요.${allEmpty ? ' 시작 꾸미기 3개는 무료예요.' : ''}</p>
           ${resonancePanel}`
           }
         </div>
 
         <div class="hp-dock">
-          ${this.toastMsg ? `<p class="gr-toast" role="status">${this.toastMsg}</p>` : mid !== getActiveDeck(this.save).masterId ? `<button class="gr-use" data-act="useHero">${m.name.split(' ').pop()}${/[가-힣]/.test(m.name.slice(-1)) && (m.name.charCodeAt(m.name.length - 1) - 0xac00) % 28 && (m.name.charCodeAt(m.name.length - 1) - 0xac00) % 28 !== 8 ? '으로' : '로'} 싸우기</button>` : ''}
-          <div class="gr-tabs" role="tablist">
-            ${(['head', 'armor', 'weapon'] as const)
-              .map(id => `<button role="tab" aria-selected="${!styleTab && id === slot}" class="${!styleTab && id === slot ? 'on' : ''}" data-eq-slot="${id}">${EQUIP_SLOT_LABELS[id].name}</button>`)
-              .join('')}
-            <button role="tab" aria-selected="${styleTab}" class="${styleTab ? 'on' : ''}" data-eq-slot="style">유파</button>
-          </div>
+          ${slots}
           ${
             styleTab
               ? stylePanel
               : `${picker}
-          <div class="hm-go">
-            ${main}${upgrade}
-          </div>`
+          ${main || upgrade ? `<div class="hm-go">${main}${upgrade}</div>` : ''}
+          ${note}`
           }
         </div>
       </div>
@@ -4081,7 +4177,7 @@ export class AppShell {
           : `${getCard(this.gemPickupUrId).name} 소환`;
     // From the exact chance: same odds read the same; five decimals, no trailing zeros (0.09375%, 7.5%)
     const oneEl = new Set(rows.map(x => x.elName)).size === 1;
-    const pct = (p: number) => `${parseFloat((p * 100).toFixed(5))}%`;
+    const pctOf = (p: number) => `${parseFloat((p * 100).toFixed(2))}%`;
     const table = (head: string[], lines: string[][]) =>
       `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${lines.map(l => `<tr>${l.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 
@@ -4094,10 +4190,11 @@ export class AppShell {
           <div class="od-pity"><span>★★★★ 천장 · <b class="od-left">${UR_PITY_LIMIT - (this.save.pityUrCount ?? 0)}번 남음</b></span><b>${this.save.pityUrCount ?? 0} / ${UR_PITY_LIMIT}</b><i style="--v:${((this.save.pityUrCount ?? 0) / UR_PITY_LIMIT) * 100}%"></i></div>
           <p>★★★★가 ${UR_PITY_LIMIT - 1}번 연속 안 나오면 ${UR_PITY_LIMIT}번째에는 꼭 나와요. 천장은 모든 소환이 함께 세요.${this.gemBannerKind === 'pickup' ? ` 천장으로 나온 ★★★★도 절반은 ${josa(getCard(this.gemPickupUrId).name, '이에요', '예요')}.` : ''}</p>
           <h3>별(★) 확률</h3>
-          ${table(['', '★', '★★', '★★★', '★★★★'], [['1~9번째', '60%', '30%', '8.5%', '1.5%'], ['10번째', '0%', '0%', '85%', '15%']])}
+          ${table(['', '★', '★★', '★★★', '★★★★'], [['1~9번째', ...(['N', 'R', 'SR', 'UR'] as const).map(r => pctOf(GEM_RARITY_ODDS[r]))], ['10번째', ...(['N', 'R', 'SR', 'UR'] as const).map(r => pctOf(r === 'SR' || r === 'UR' ? GEM_TEN_GUARANTEE_ODDS[r] : 0))]])}
           <h3>홀로 등급 확률</h3>
-          ${table(['', ...GRADES.map(g => GRADE_NAMES[g])], [['1~9번째', '70%', '20%', '7%', '2.5%', '0.5%'], ['10번째', '0%', '0%', '70%', '25%', '5%']])}
-          <p>카드마다 확률은 소수 다섯째 자리까지 보여요. 별과 홀로 등급은 따로 정해져요. 촛불 사슴왕은 소환에서 나오지 않고 스토리 엔딩 보상으로 얻어요.</p>
+          <div class="od-holo">${table(['', ...GRADES.map(g => GRADE_NAMES[g])], [['1~9번째', ...GEM_FOIL_ODDS_NORMAL.map(pctOf)], ['10번째', ...GEM_FOIL_ODDS_TEN_SLOT.map(pctOf)]])}</div>
+          <p>카드마다 확률은 소수 넷째 자리까지 보이고, 더하면 100%예요. 별과 홀로 등급은 따로 정해져요. 촛불 사슴왕은 소환에서 나오지 않고 스토리 엔딩 보상으로 얻어요.</p>
+          <p class="od-free"><b>처음 무료 10회</b>는 ★★★★가 아닌 칸에서 아직 없는 카드가 먼저 나와요. 그래서 그때만 아래 카드별 확률과 달라요. 별과 홀로 등급 확률은 같아요.</p>
           <h3>카드마다 나올 확률</h3>
           ${(['UR', 'SR', 'R', 'N'] as Rarity[])
             .map(r => {
@@ -4105,8 +4202,8 @@ export class AppShell {
               return part.length
                 ? `<h4>${rarityStarsLabel(r)} <small>${part.length}종</small></h4>${
                     oneEl
-                      ? table(['카드', '1~9번째', '10번째'], part.map(x => [x.name, pct(x.normalExact), pct(x.tenExact)]))
-                      : table(['카드', '속성', '1~9번째', '10번째'], part.map(x => [x.name, x.elName, pct(x.normalExact), pct(x.tenExact)]))
+                      ? table(['카드', '1~9번째', '10번째'], part.map(x => [x.name, x.normalPct, x.tenSlotPct === '—' ? '0%' : x.tenSlotPct]))
+                      : table(['카드', '속성', '1~9번째', '10번째'], part.map(x => [x.name, x.elName, x.normalPct, x.tenSlotPct === '—' ? '0%' : x.tenSlotPct]))
                   }`
                 : '';
             })
@@ -4193,7 +4290,9 @@ export class AppShell {
                 ? ''
                 : this.screen === 'craft'
                   ? '<button class="hm-duel" data-close-craft-reveal="again">다음 재료 채우기</button>'
-                  : `<button class="hm-duel" data-inspect-card="${c.id}">자세히</button>`
+                  : this.craftReveal.adAgain
+                    ? `<button class="hm-duel" data-claim-ad="freePull">광고 보고 1번 더<small>오늘 ${this.craftReveal.adAgain}회 남음</small></button>`
+                    : `<button class="hm-duel" data-inspect-card="${c.id}">자세히</button>`
             }
           </div>
         </div>
@@ -4590,6 +4689,8 @@ export class AppShell {
     // Taps meant for the reveal that just closed must not buy again
     if (performance.now() - this.revealClosedAt < 700) return;
     const spec = this.getCurrentGemBannerSpec();
+    // The kind used opens next time too (saved with the pull itself)
+    this.save.lastGemBanner = { kind: this.gemBannerKind, el: this.gemBannerEl, pickup: this.gemPickupUrId };
     const res = executeGemSummon(this.save, spec, count);
     if (!res.ok || !res.cards) {
       this.toastMsg = res.reason ?? '소환에 실패했습니다.';
@@ -4617,6 +4718,7 @@ export class AppShell {
       isRoyal: count === 10 || spec.kind === 'pickup',
       coverId,
       cards: res.cards.slice().sort((a, b) => revealRank(a) - revealRank(b)),
+      sureId: count === 10 ? res.cards[9] : undefined,
       newCards: res.newCards ?? [],
       newlyDiscovered: res.newlyDiscovered ?? [],
       refundGold: 0,
@@ -4643,6 +4745,7 @@ export class AppShell {
         pr.stage = 'spotlight';
         pr.slashing = false;
         pr.spotIdx = 0;
+        this.turnUntil = Math.max(this.turnUntil, Date.now() + 450);
         this.render();
       });
     }, 480);
@@ -5169,6 +5272,7 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.gemBannerEl = btn.dataset.gemEl as Exclude<ElementType, 'neutral'>;
+        this.toastMsg = '';
         this.render();
       };
     });
@@ -5179,6 +5283,7 @@ export class AppShell {
         sfx.play('click');
         this.gemBannerKind = 'element';
         this.gemBannerEl = btn.dataset.gemHop as Exclude<ElementType, 'neutral'>;
+        this.toastMsg = '';
         this.render();
       };
     });
@@ -5187,6 +5292,7 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.gemPickupUrId = btn.dataset.gemPickup!;
+        this.toastMsg = '';
         this.render();
       };
     });
@@ -5359,8 +5465,22 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-close-equip]').forEach(el => {
       el.onclick = e => {
         if (el.classList.contains('modal-backdrop') && (e.target as HTMLElement).closest('[data-modal-body]')) return;
+        sfx.play('click');
         this.equipModalOpen = false;
         this.equipTry = null;
+        this.equipUpAsk = null;
+        this.equipUseAsk = false;
+        this.toastMsg = '';
+        this.render();
+      };
+    });
+
+    // A pending second tap in the gear room (겉모습 올리기, 덱 주인공 바꾸기) is called off; back presses this first
+    this.root.querySelectorAll<HTMLElement>('[data-cancel-equip-ask]').forEach(el => {
+      el.onclick = () => {
+        sfx.play('click');
+        this.equipUpAsk = null;
+        this.equipUseAsk = false;
         this.toastMsg = '';
         this.render();
       };
@@ -5389,6 +5509,8 @@ export class AppShell {
         const mid = btn.dataset.eqMaster as MasterDef['id'];
         this.equipMasterId = mid;
         this.equipTry = null;
+        this.equipUpAsk = null;
+        this.equipUseAsk = false;
         this.toastMsg = '';
         this.render();
       };
@@ -5403,89 +5525,117 @@ export class AppShell {
           this.equipSlotTab = btn.dataset.eqSlot as EquipSlot;
         }
         this.equipTry = null;
+        this.equipUpAsk = null;
         this.toastMsg = '';
         this.render();
       };
     });
 
-    this.root.querySelectorAll<HTMLElement>('[data-equip-item]').forEach(btn => {
+    /** Puts a piece (or nothing, '') on a slot of the hero in the gear room and saves at once */
+    const wear = (slotId: EquipSlot, eqId: string) => {
+      const mid = this.equipMasterId ?? getActiveDeck(this.save).masterId;
+      const all = this.save.masterEquip ?? { ...DEFAULT_MASTER_EQUIP };
+      all[mid] = { ...getMasterEquippedIds(this.save, mid), [slotId]: eqId };
+      this.save.masterEquip = all;
+      setHeroLooks(this.save);
+      persistSave(this.save);
+    };
+    const goldShort = (need: number) => `골드가 ${(need - this.save.gold).toLocaleString()} 모자라요 · 관문과 자유 대전에서 이기면 모여요`;
+
+    // A tap on a piece: owned ones go on at once (free, and back with one more tap), others are shown on the hero first
+    this.root.querySelectorAll<HTMLElement>('[data-try-gear]').forEach(btn => {
       btn.onclick = () => {
-        const eqId = btn.dataset.equipItem!;
-        const def = getEquipDef(eqId);
+        const id = btn.dataset.tryGear!;
+        const def = findEquipDef(id);
+        if (!def) return;
         const mid = this.equipMasterId ?? getActiveDeck(this.save).masterId;
-        if (!this.save.masterEquip) {
-          this.save.masterEquip = {
-            kain: getMasterEquippedIds(this.save, 'kain'),
-            sera: getMasterEquippedIds(this.save, 'sera'),
-            nox: getMasterEquippedIds(this.save, 'nox'),
-            roan: getMasterEquippedIds(this.save, 'roan'),
-            erin: getMasterEquippedIds(this.save, 'erin'),
-            chloe: getMasterEquippedIds(this.save, 'chloe'),
-          };
+        this.equipUpAsk = null;
+        if (isEquipOwned(this.save, id)) {
+          this.equipTry = null;
+          if (getMasterEquippedIds(this.save, mid)[def.slot] !== id) {
+            const setBefore = resolveMasterEquipBonus(this.save, mid).setBonusTitle ?? '세트 효과 없음';
+            wear(def.slot, id);
+            const setAfter = resolveMasterEquipBonus(this.save, mid).setBonusTitle ?? '세트 효과 없음';
+            sfx.play('move');
+            this.toastMsg = `${josa(def.name, '을', '를')} 썼어요${setBefore !== setAfter ? ` · 세트: ${setBefore} → ${setAfter}` : ''}`;
+          } else {
+            sfx.play('click');
+            this.toastMsg = '';
+          }
+        } else {
+          sfx.play('click');
+          this.equipTry = id;
+          this.toastMsg = '';
         }
-        this.save.masterEquip[mid] = { ...getMasterEquippedIds(this.save, mid), [def.slot]: def.id };
-        recordMissionStat(this.save, 'engraves', 1);
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-unequip]').forEach(btn => {
+      btn.onclick = () => {
+        const slotId = btn.dataset.unequip as EquipSlot;
+        const mid = this.equipMasterId ?? getActiveDeck(this.save).masterId;
+        const was = findEquipDef(getMasterEquippedIds(this.save, mid)[slotId]);
+        if (!was) return;
+        wear(slotId, NO_GEAR);
+        sfx.play('click');
         this.equipTry = null;
-        this.toastMsg = '';
-        sfx.play('move');
-        persistSave(this.save);
+        this.equipUpAsk = null;
+        this.toastMsg = `${josa(was.name, '을', '를')} 벗었어요`;
         this.render();
       };
     });
 
     this.root.querySelectorAll<HTMLElement>('[data-unlock-equip]').forEach(btn => {
       btn.onclick = () => {
-        if ((btn as HTMLButtonElement).disabled) return;
-        const eqId = btn.dataset.unlockEquip!;
-        const def = getEquipDef(eqId);
-        if (this.save.gold < def.unlockGold) return;
-        this.save.gold -= def.unlockGold;
-        const set = new Set(this.save.unlockedEquip ?? []);
-        set.add(def.id);
-        this.save.unlockedEquip = Array.from(set);
-        const mid = this.equipMasterId ?? getActiveDeck(this.save).masterId;
-        if (!this.save.masterEquip) {
-          this.save.masterEquip = {
-            kain: getMasterEquippedIds(this.save, 'kain'),
-            sera: getMasterEquippedIds(this.save, 'sera'),
-            nox: getMasterEquippedIds(this.save, 'nox'),
-            roan: getMasterEquippedIds(this.save, 'roan'),
-            erin: getMasterEquippedIds(this.save, 'erin'),
-            chloe: getMasterEquippedIds(this.save, 'chloe'),
-          };
+        const def = findEquipDef(btn.dataset.unlockEquip);
+        if (!def || isEquipOwned(this.save, def.id)) return;
+        if (this.save.gold < def.unlockGold) {
+          sfx.play('click');
+          this.toastMsg = goldShort(def.unlockGold);
+          this.render();
+          return;
         }
-        this.save.masterEquip[mid] = { ...getMasterEquippedIds(this.save, mid), [def.slot]: def.id };
-        recordMissionStat(this.save, 'engraves', 1);
+        this.save.gold -= def.unlockGold;
+        this.save.unlockedEquip = Array.from(new Set([...(this.save.unlockedEquip ?? []), def.id]));
         this.equipTry = null;
-        this.toastMsg = `${josa(def.name, '을', '를')} 샀어요`;
-        sfx.play('summonSR');
-        persistSave(this.save);
+        this.equipUpAsk = null;
+        wear(def.slot, def.id);
+        this.toastMsg = `${josa(def.name, '을', '를')} 사서 썼어요`;
+        sfx.play('move');
         this.render();
       };
     });
 
+    // 겉모습 올리기: the first tap shows the next look on the hero and asks, the second pays
     this.root.querySelectorAll<HTMLElement>('[data-upgrade-equip]').forEach(btn => {
       btn.onclick = () => {
-        if ((btn as HTMLButtonElement).disabled) return;
-        const def = getEquipDef(btn.dataset.upgradeEquip!);
+        const def = findEquipDef(btn.dataset.upgradeEquip);
+        if (!def || !isEquipOwned(this.save, def.id)) return;
         const cost = nextEquipTierPrice(this.save, def.id);
-        if (cost === null || this.save.gold < cost) return;
+        if (cost === null) return;
         const tier = (equipTierOf(this.save, def.id) + 1) as 2 | 3;
+        if (this.save.gold < cost) {
+          sfx.play('click');
+          this.equipUpAsk = null;
+          this.toastMsg = goldShort(cost);
+          this.render();
+          return;
+        }
+        if (this.equipUpAsk !== def.id) {
+          sfx.play('click');
+          this.equipUpAsk = def.id;
+          this.toastMsg = `${josa(def.name, '을', '를')} 겉모습 ${josaRo(EQUIP_TIER_NAMES[tier])} 바꿔요 · ${cost}골드, 능력은 그대로예요. 한 번 더 누르면 바꿔요`;
+          this.render();
+          return;
+        }
         this.save.gold -= cost;
         this.save.equipTiers = { ...(this.save.equipTiers ?? {}), [def.id]: tier };
+        this.equipUpAsk = null;
         setHeroLooks(this.save);
-        this.toastMsg = `${josa(def.name, '을', '를')} ${tier === 2 ? '고급으로' : '전설로'} 올렸어요`;
-        sfx.play('summonSR');
+        this.toastMsg = `${josa(def.name, '을', '를')} 겉모습 ${josaRo(EQUIP_TIER_NAMES[tier])} 바꿨어요`;
+        sfx.play('move');
         persistSave(this.save);
-        this.render();
-      };
-    });
-
-    this.root.querySelectorAll<HTMLElement>('[data-try-gear]').forEach(btn => {
-      btn.onclick = () => {
-        sfx.play('click');
-        this.equipTry = btn.dataset.tryGear!;
-        this.toastMsg = '';
         this.render();
       };
     });
@@ -5745,7 +5895,8 @@ export class AppShell {
           const g = gradeOf(c.id);
           this.toastMsg = '';
           const reveal = {
-            kicker: '오늘의 무료 카드',
+            kicker: '광고 무료 소환',
+            adAgain: res.remaining ?? 0,
             title: c.name,
             subtitle: `${rarityStarsLabel(c.rarity)} · ${GRADE_NAMES[g]} 등급. ${res.remaining ? `오늘 ${res.remaining}번 더 받을 수 있어요` : '오늘 무료 카드는 다 받았어요'}`,
             cardId: res.pulledCard,
@@ -5944,9 +6095,7 @@ export class AppShell {
           if (craftGate.unlocked) {
             this.navigate('craft');
           } else if (equipGate.unlocked) {
-            this.equipMasterId = getActiveDeck(this.save).masterId;
-            this.equipTry = null;
-            this.equipModalOpen = true;
+            this.openEquipRoom();
             this.render();
           } else {
             this.toastMsg = `${equipGate.reqText}`;
@@ -6083,11 +6232,7 @@ export class AppShell {
             return;
           }
           sfx.play('click');
-          this.toastMsg = '';
-          this.equipMasterId = getActiveDeck(this.save).masterId;
-          this.equipTry = null;
-          this.equipStyleTab = false;
-          this.equipModalOpen = true;
+          this.openEquipRoom();
           this.render();
         } else if (act === 'openDaily') {
           sfx.play('click');
@@ -6495,11 +6640,28 @@ export class AppShell {
           this.render();
         } else if (act === 'useHero') {
           const id = this.equipMasterId!;
+          const name = MASTERS[id].name.split(' ').pop()!;
           const at = this.save.decks.findIndex(d => d.masterId === id);
-          if (at >= 0) this.save.activeDeckIdx = at;
-          else getActiveDeck(this.save).masterId = id;
-          sfx.play('summonRare');
-          this.toastMsg = `이제 ${MASTERS[id].name.split(' ').pop()}의 덱으로 싸워요`;
+          if (at >= 0) {
+            // The hero has a deck of its own: just switch to it
+            this.save.activeDeckIdx = at;
+            this.toastMsg = `이제 ${name}의 덱 「${this.save.decks[at].name}」으로 싸워요`;
+          } else if (!this.equipUseAsk) {
+            // No deck of its own: the active deck's hero would change, so ask once
+            sfx.play('click');
+            this.equipUseAsk = true;
+            this.toastMsg = `지금 덱 「${getActiveDeck(this.save).name}」의 주인공을 ${josaRo(name)} 바꿔요. 한 번 더 누르면 바꿔요`;
+            this.render();
+            return;
+          } else {
+            const deck = getActiveDeck(this.save);
+            deck.masterId = id;
+            deck.style = isStyleBUnlocked(this.save, id) ? getMasterStyle(this.save, id) : 'A';
+            this.toastMsg = `「${deck.name}」 덱의 주인공을 ${josaRo(name)} 바꿨어요`;
+          }
+          this.equipUseAsk = false;
+          sfx.play('move');
+          setHeroLooks(this.save);
           persistSave(this.save);
           this.render();
         } else if (act === 'toggleVibrate') {
