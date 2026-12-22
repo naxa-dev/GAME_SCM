@@ -1161,6 +1161,39 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .cf-screen .dk-cell.is-out :is(.tcg-frame, .tcg-popout, .tcg-ornaments) { filter: brightness(.42) saturate(.65); }
 .cf-screen .dk-cell.is-picked .tcg-box { box-shadow: 0 0 0 3px #fff, 0 0 20px rgba(255, 240, 200, .6); border-radius: 10px; }
 .cf-screen .hm-duel { text-align: center; }
+/* Warnings, the short purse and the second tap */
+.cf-screen .dk-status b.is-warn { display: block; margin: 0; color: #ffb36b; }
+.cf-screen .dk-status.is-nudge { animation: cfNudge .36s ease-in-out; }
+@keyframes cfNudge { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.cf-always-odds.is-risky { border-color: rgba(255, 160, 80, .7); box-shadow: 0 0 0 1px rgba(255, 160, 80, .25), 0 0 14px rgba(255, 140, 60, .18); }
+.cf-always-head em.is-short { color: #ff8c7a; }
+.cf-always-head em small { margin-left: 4px; padding: 1px 6px; border-radius: 6px; background: rgba(255, 92, 72, .22); color: #ffb3a6; font: 700 11.5px/1.4 var(--font-ui); }
+.cf-screen .dk-foot .hp-go.is-short { filter: saturate(.35) brightness(.8); }
+.cf-screen .dk-foot .hp-go.is-ask { background: linear-gradient(#ffb35c, #e2702c); color: #2a1406; animation: cfAsk 1s ease-in-out infinite alternate; }
+@keyframes cfAsk { to { box-shadow: 0 0 18px rgba(255, 150, 60, .6); } }
+.cf-screen .dk-count { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; }
+.cf-screen .dk-status { min-height: 42px; }
+.cf-head { flex: 1; min-width: 0; margin: 0; color: #fff; font: 800 21px/1.2 var(--font-title, var(--font-ui)); letter-spacing: -.02em; text-align: center; text-shadow: 0 2px 8px #000; white-space: nowrap; }
+.cf-screen .hp-top .cf-top-links { justify-content: flex-end; min-width: 72px; }
+.cf-screen .hp-top .hp-link { min-width: 72px; }
+.cf-screen .dk-cell small .g1 { color: #c3c8d9; }
+.cf-screen .dk-cell small :is(.g2, .g3, .g4, .g5) { color: var(--rar, #ffd873); font-weight: 700; }
+/* PC: the three cards in a row, the result below them, big enough to lead the screen */
+@media (min-width: 860px) and (min-height: 600px) {
+  .cf-altar.is-random { --tw: 112px; flex: none; flex-wrap: wrap; gap: 6px 14px; padding: 10px 0 6px; }
+  .cf-altar.is-random .cf-arrow { flex-basis: 100%; max-width: 14px; margin: 0 calc(50% - 7px); transform: rotate(90deg); }
+  .cf-altar.is-random .cf-result { --rw: calc(var(--tw) * 1.12); width: var(--rw); }
+  .cf-screen .dk-mine > .dk-count { margin-top: auto; }
+  .cf-screen .dk-mine > .dk-status { margin-bottom: auto; }
+  .cf-screen .cf-always-head { font-size: 14px; }
+  .cf-screen .cf-always-odds .cf-odds > span { font-size: 13.5px; padding: 5px 6px; }
+  .cf-screen .cf-cost-table { font-size: 12.5px; }
+}
+/* The reveal's buttons wait for the card to turn */
+.turn-room.is-fresh .hp-dock { animation: opDockLate .3s calc(var(--d, 0ms) + var(--hold, .1s) + .2s) ease-out both; }
+@keyframes opDockLate { from { opacity: 0; visibility: hidden; } }
+.cine.is-over > span { opacity: 0; }
+.turn-room .cr-notes p { text-align: center; }
 
 @media (max-height: 760px) and (orientation: portrait) {
   .sm-screen .hp-dock { gap: 7px; }
@@ -1198,6 +1231,10 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .cf-screen .dk-count { font-size: 12px; margin-top: 2px; }
   .cf-screen .dk-status { min-height: 34px; font-size: 12.5px; }
   .cf-note { font-size: 13px; }
+  .cf-altar.is-random { --tw: 58px; justify-content: center; gap: 6px; }
+  .cf-screen .cf-cost-table { display: none; }
+  .cf-screen .dk-foot { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .cf-screen .dk-foot :is(.hp-go, .hm-duel) { min-height: 44px; }
   .cf-note b { font-size: 18px; }
 }
 @media (min-width: 860px) and (min-height: 501px) {

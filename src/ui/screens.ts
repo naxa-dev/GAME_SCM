@@ -471,6 +471,8 @@ export class AppShell {
   private revealClosedAt = 0;
   private skipAsk = false;
   private sellAsk = '';
+  /** A craft that may hand back a lower grade waits for a second tap. */
+  private craftAsk = false;
   private lastSpend = 0;
   /** Losses in a row at one gate; kept across reloads so the comeback help is not lost */
   private lossRun: { id: string; n: number } = (() => {
@@ -2430,15 +2432,15 @@ export class AppShell {
     const left = CRAFT_PITY_LIMIT - (this.save.craftPityCount ?? 0);
     const n = this.randomCraftSlots.length;
     const title = '3장 조합';
-    const side = `<span class="cf-gauge" role="img" aria-label="등급 상승 확정까지 ${left}번">${Array.from({ length: CRAFT_PITY_LIMIT }, (_, i) => `<i class="${i < CRAFT_PITY_LIMIT - left ? 'on' : ''}"></i>`).join('')}</span>${left > 1 ? `<b>${left}번</b> 안에 등급이 꼭 올라요` : '<b>이번 조합은 등급이 꼭 올라요</b>'}`;
+    const side = `<span class="cf-gauge" role="img" aria-label="등급 상승 확정까지 ${left}번">${Array.from({ length: CRAFT_PITY_LIMIT }, (_, i) => `<i class="${i < CRAFT_PITY_LIMIT - left ? 'on' : ''}"></i>`).join('')}</span><span>${left > 1 ? `<b>${left}번</b> 안에 등급이 꼭 올라요` : '<b>이번 조합은 등급이 꼭 올라요</b>'}</span>`;
     const top = pv.odds.length ? pv.odds[pv.odds.length - 1].grade : 1;
     const altar =
       [0, 1, 2]
         .map(i => {
           const id = this.randomCraftSlots[i];
           return id
-            ? `<button data-rc-unslot="${i}" aria-label="${getCard(id).name} 빼기">${renderCardFace(getCard(id))}</button>`
-            : `<span class="cf-hole" aria-label="빈 자리"></span>`;
+            ? `<button data-rc-unslot="${i}" aria-label="${i + 1}번 자리 ${getCard(id).name} ${GRADE_NAMES[gradeOf(id)]}, 누르면 빠져요">${renderCardFace(getCard(id))}</button>`
+            : `<span class="cf-hole" role="img" aria-label="빈 자리 ${i + 1}/3"></span>`;
         })
         .join('') +
       `<i class="cf-arrow" aria-hidden="true"></i>
@@ -2446,36 +2448,50 @@ export class AppShell {
         pv.allSameBase && pv.fixedBaseId ? renderCardFace(getCard(pv.fixedBaseId)) : '<img src="./assets/cards/back.png" alt="" draggable="false" />'
       }<b>?</b></span>`;
 
+    // What comes out, said once and plainly
+    const sameName = pv.allSameBase && pv.fixedBaseId ? getCard(pv.fixedBaseId).name : '';
     const bonus = pv.allLegend
-      ? '다른 전설 등급 카드가 나와요'
-      : pv.allSameBase && pv.fixedBaseId
-        ? `${getCard(pv.fixedBaseId).name} 카드가 꼭 나와요`
+      ? '다른 전설 카드가 나와요'
+      : sameName
+        ? `${josa(sameName, '이', '가')} 한 등급 올라서 나와요`
         : pv.allSameElement && pv.fixedElement
-          ? `${ELEMENTS[pv.fixedElement].name} 속성 카드가 나와요`
-          : n === 0
-            ? '같은 이름 3장이면 그 카드가, 같은 속성 3장이면 그 속성이 나와요'
-            : '남은 자리를 채우면 결과 범위가 정해져요';
+          ? `${ELEMENTS[pv.fixedElement].name} 속성 카드 중에서 나와요`
+          : n === 3
+            ? '어떤 카드가 나올지는 무작위예요'
+            : '같은 카드 3장은 그 카드가, 같은 속성 3장은 그 속성 카드가 나와요';
 
-    const costLabel = n === 3 ? `조합 비용 ${pxIcon('gold', 13)} ${pv.goldCost}골드` : `예상 ${pxIcon('gold', 13)} ${pv.goldCost}골드`;
+    // Cards better than the worst outcome may come back lower: say so, and ask twice
+    const floor = pv.odds.length ? pv.odds[0].grade : 1;
+    const risky = this.randomCraftSlots.filter(id => gradeOf(id) > floor);
+    const riskyGrade = (risky.length ? Math.max(...risky.map(gradeOf)) : 1) as Grade;
+    const short = n === 3 ? Math.max(0, pv.goldCost - this.save.gold) : 0;
+    if (this.craftAsk && (n < 3 || !risky.length)) this.craftAsk = false;
+
     const alwaysOddsBox = `
-      <div class="cf-always-odds" aria-label="등급별 확률 및 비용 안내">
+      <div class="cf-always-odds ${risky.length ? 'is-risky' : ''}" aria-label="등급별 확률과 비용">
         <div class="cf-always-head">
-          <span>${n === 3 ? '현재 등급 확률' : '기본 등급 확률'}</span>
-          <em>${costLabel}</em>
+          <span>${n === 3 ? '이번 조합 결과 확률' : '기본 등급 확률'}</span>
+          <em class="${short ? 'is-short' : ''}">조합 비용 ${pxIcon('gold', 13)} ${pv.goldCost}${short ? ` <small>${short} 부족</small>` : ''}</em>
         </div>
         <span class="cf-odds">${pv.odds.map(o => `<span class="g${o.grade}" style="flex-grow:${Math.max(o.pct, 16)}">${GRADE_NAMES[o.grade]} ${o.pct}%</span>`).join('')}</span>
-        ${n === 3 ? '' : '<small class="cf-cost-table">체급별 비용 ★40 · ★★80 · ★★★160 · ★★★★320G</small>'}
+        ${n ? '' : '<small class="cf-cost-table">재료 ★별 비용 ★40 · ★★80 · ★★★160 · ★★★★320골드</small>'}
       </div>`;
 
     const status =
       said ||
-      (pv.canExecute
-        ? pv.allSameGrade
-          ? bonus
-          : `등급이 섞이면 가장 낮은 등급을 기준으로 올라요. ${bonus}`
-        : n === 3 && this.save.gold < pv.goldCost
-          ? '골드가 모자라요'
-          : `${pv.reason ?? '재료 카드 세 장을 골라 주세요'} · ${bonus}`);
+      (short
+        ? `<b class="is-warn">골드가 ${short} 모자라요</b>전투 보상, 미션, 카드 판매로 모을 수 있어요`
+        : risky.length
+          ? `<b class="is-warn">${GRADE_NAMES[riskyGrade]} 재료가 더 낮은 등급으로 나올 수 있어요</b>${bonus}`
+          : n === 3
+            ? pv.canExecute
+              ? pv.allSameGrade || pv.allSameBase
+                ? bonus
+                : `등급이 섞이면 가장 낮은 등급 기준이에요. ${bonus}`
+              : (pv.reason ?? bonus)
+            : n === 0
+              ? `재료 카드 세 장을 골라 주세요. ${bonus}`
+              : `${3 - n}장 더 넣으면 결과 확률이 정해져요`);
 
     const cells = all
       .filter(c => fits(c) && getUnlockedSpareCount(this.save, c.id) > 0)
@@ -2484,13 +2500,21 @@ export class AppShell {
       .map(c => {
         const spare = getUnlockedSpareCount(this.save, c.id);
         const used = usedInSlots[c.id] ?? 0;
-        return `<button class="dk-cell is-have ${used >= spare ? 'is-out' : ''}" data-rc-pick="${c.id}" data-hold-card="${c.id}" aria-label="${c.name}, 남는 카드 ${spare - used}장">${renderCardFace(c)}<small><b>${spare - used}</b>장 남음</small></button>`;
+        return `<button class="dk-cell is-have ${used >= spare ? 'is-out' : ''}" data-rc-pick="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} ${GRADE_NAMES[gradeOf(c.id)]}, 남는 카드 ${spare - used}장">${renderCardFace(c)}<small><span class="g${gradeOf(c.id)}">${GRADE_NAMES[gradeOf(c.id)]}</span> <b>${spare - used}</b>장</small></button>`;
       })
       .join('');
     const empty = '조합할 수 있는 남는 카드가 없어요';
-    const foot = `
-      <button class="hp-go" data-act="execRandomCraft" ${pv.canExecute ? '' : 'disabled'}>${n === 3 ? `3장 조합하기 ${cost(pv.goldCost)}` : `${3 - n}장 더 넣어 주세요 (${pv.goldCost}G)`}</button>
-      ${n > 0 ? '<button class="hm-duel" data-act="clearRandomCraft">비우기</button>' : '<button class="hm-duel" data-act="autoPickRandomCraft">자동으로 넣기</button>'}`;
+    // The big button always does the next useful thing: pick, fill, then craft.
+    // A short purse keeps it live so a tap can say why.
+    const foot =
+      n === 0
+        ? `<button class="hp-go" disabled>카드 3장을 골라 주세요</button>
+      <button class="hm-duel" data-act="autoPickRandomCraft">자동으로 넣기</button>`
+        : n < 3
+          ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft">나머지 ${3 - n}장 자동으로 채우기</button>
+      <button class="hm-duel" data-act="clearRandomCraft">비우기</button>`
+          : `<button class="hp-go ${short ? 'is-short' : ''} ${this.craftAsk ? 'is-ask' : ''}" data-act="execRandomCraft" ${pv.canExecute || short ? '' : 'disabled'}>${this.craftAsk ? '한 번 더 누르면 조합해요' : `3장 조합하기 ${cost(pv.goldCost)}`}</button>
+      <button class="hm-duel" data-act="clearRandomCraft">비우기</button>`;
 
     return `
       <div class="screen deck-screen cf-screen el-neutral">
@@ -2498,15 +2522,15 @@ export class AppShell {
         <section class="dk-mine" aria-label="${title}">
           <div class="hp-top">
             <button class="hp-link" data-nav="home">홈</button>
+            <h2 class="cf-head">3장 카드 조합</h2>
             <span class="cf-top-links">
               <span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span>
             </span>
           </div>
-          <div class="dk-title"><h2>3장 카드 조합</h2></div>
           <p class="dk-count">${side}</p>
-          <div class="cf-altar is-random n${n}">${altar}</div>
+          <div class="cf-altar is-random n${n}" role="group" aria-label="재료 ${n}/3장">${altar}</div>
           ${alwaysOddsBox}
-          <p class="dk-status" role="status">${status}</p>
+          <p class="dk-status" role="status" aria-live="polite">${status}</p>
         </section>
         <section class="dk-box" aria-label="카드 고르기">
           ${this.renderCardFilter(this.deckFilterOpen, 'toggleDeckFilter')}
@@ -3135,7 +3159,7 @@ export class AppShell {
     const g = gradeOf(c.id);
     const gains = gradeGains(getCard(baseId(c.id)), c);
     return `
-      <div class="modal-backdrop hero-pick card-room open-room turn-room el-${c.el} g${g} t${showTier(c.id)}" role="dialog" aria-modal="true" aria-label="${title}">
+      <div class="modal-backdrop hero-pick card-room open-room turn-room el-${c.el} g${g} t${showTier(c.id)}" style="--d:${TURN_DELAY[showTier(c.id)]}ms" role="dialog" aria-modal="true" aria-label="${title}">
         <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
         <i class="op-veil" aria-hidden="true"></i>
         <div class="hp-top"></div>
@@ -3249,6 +3273,36 @@ export class AppShell {
       if (tier >= 2) sfx.play('cineBoom');
       burstAt(flip, tier);
     }, TURN_DELAY[tier]);
+  }
+
+  /**
+   * Fills the empty altar places around what the player already chose:
+   * the same card first, then the same element at the same grade, then the same grade.
+   * Leaves rare kinds and legends to the player, like the empty-altar auto pick.
+   */
+  private fillCraftSlots(): string[] {
+    const picks = [...this.randomCraftSlots];
+    const used: Record<string, number> = {};
+    for (const id of picks) used[id] = (used[id] ?? 0) + 1;
+    const first = getCard(picks[0]);
+    const grade = gradeOf(first.id);
+    const pool = COLLECTIBLE_CARDS.flatMap(b => GRADES.map(g => getCard(withGrade(b.id, g)))).filter(
+      c => c.rarity !== 'SR' && c.rarity !== 'UR' && gradeOf(c.id) < 5 && getUnlockedSpareCount(this.save, c.id) > 0
+    );
+    const rank = (c: CardDef) =>
+      (baseId(c.id) === baseId(first.id) && gradeOf(c.id) === grade ? 0 : 4) +
+      (c.el === first.el ? 0 : 2) +
+      (gradeOf(c.id) === grade ? 0 : 1) +
+      gradeOf(c.id) * 0.01;
+    pool.sort((a, b) => rank(a) - rank(b));
+    for (const c of pool) {
+      while (picks.length < 3 && (used[c.id] ?? 0) < getUnlockedSpareCount(this.save, c.id)) {
+        picks.push(c.id);
+        used[c.id] = (used[c.id] ?? 0) + 1;
+      }
+      if (picks.length >= 3) break;
+    }
+    return picks;
   }
 
   /** The cards on the altar are drawn together, the film plays, then the result is shown. */
@@ -3853,6 +3907,8 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-close-craft-reveal]').forEach(el => {
       el.onclick = e => {
         if (el.classList.contains('modal-backdrop') && (e.target as HTMLElement).closest('[data-modal-body]')) return;
+        // Not before the card has turned face up
+        if (Date.now() < this.turnUntil) return;
         this.craftReveal = null;
         this.render();
       };
@@ -4070,15 +4126,20 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-rc-pick]').forEach(el => {
       el.onclick = () => {
         const cid = el.dataset.rcPick!;
+        const already = this.randomCraftSlots.filter(x => x === cid).length;
+        if (already >= getUnlockedSpareCount(this.save, cid)) {
+          this.toastMsg = '이 카드는 남는 장이 없어요';
+          this.render();
+          return;
+        }
         if (this.randomCraftSlots.length >= 3) {
           this.toastMsg = '세 자리가 다 찼어요. 위의 카드를 누르면 빠져요';
           this.render();
           return;
         }
-        const already = this.randomCraftSlots.filter(x => x === cid).length;
-        if (already >= getUnlockedSpareCount(this.save, cid)) return;
         sfx.play('click');
         this.randomCraftSlots.push(cid);
+        this.craftAsk = false;
         this.toastMsg = '';
         this.render();
       };
@@ -4090,6 +4151,7 @@ export class AppShell {
         if (idx >= 0 && idx < this.randomCraftSlots.length) {
           sfx.play('click');
           this.randomCraftSlots.splice(idx, 1);
+          this.craftAsk = false;
           this.toastMsg = '';
           this.render();
         }
@@ -4483,7 +4545,7 @@ export class AppShell {
           if (replay.spec.pickupUrId) this.gemPickupUrId = replay.spec.pickupUrId;
           this.launchGemSummon(replay.count);
         } else if (act === 'autoPickRandomCraft') {
-          const picks = autoPickRandomCraft3(this.save, this.elFilter);
+          const picks = this.randomCraftSlots.length ? this.fillCraftSlots() : autoPickRandomCraft3(this.save, this.elFilter);
           if (picks.length < 3) {
             this.toastMsg = '남는 카드가 3장보다 적어요';
             sfx.play('click');
@@ -4496,9 +4558,27 @@ export class AppShell {
         } else if (act === 'clearRandomCraft') {
           sfx.play('click');
           this.randomCraftSlots = [];
+          this.craftAsk = false;
           this.toastMsg = '';
           this.render();
         } else if (act === 'execRandomCraft') {
+          const pv = previewRandomCraft3(this.save, this.randomCraftSlots);
+          if (this.save.gold < pv.goldCost) {
+            sfx.play('click');
+            this.toastMsg = '';
+            this.render();
+            this.root.querySelector('.cf-screen .dk-status')?.classList.add('is-nudge');
+            return;
+          }
+          const floor = pv.odds.length ? pv.odds[0].grade : 1;
+          if (!this.craftAsk && this.randomCraftSlots.some(id => gradeOf(id) > floor)) {
+            sfx.play('click');
+            this.craftAsk = true;
+            this.toastMsg = '';
+            this.render();
+            return;
+          }
+          this.craftAsk = false;
           const res = executeRandomCraft3(this.save, this.randomCraftSlots);
           if (!res.ok || !res.outputCardId) {
             this.toastMsg = res.reason ?? '랜덤 조합에 실패했습니다.';
@@ -4506,6 +4586,7 @@ export class AppShell {
             return;
           }
           this.randomCraftSlots = [];
+          this.craftAsk = false;
           this.toastMsg = '';
           const c = getCard(res.outputCardId);
           const g = gradeOf(c.id);
@@ -4568,6 +4649,7 @@ export class AppShell {
           this.saveRoomOpen = false;
           this.exportedBackupCode = '';
           this.randomCraftSlots = [];
+          this.craftAsk = false;
           this.day7BossChoice = 'd_demon';
           this.worldViewMode = 'region';
           this.selectedRegionId = 'reg_border';
