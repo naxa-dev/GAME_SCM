@@ -1998,7 +1998,15 @@ export class AppShell {
             </div>
             <h2><button class="dk-name" data-act="toggleRenameDeck" aria-label="${escapeAttr(deck.name)}, 덱 이름 바꾸기">${escapeAttr(deck.name)}</button> <button class="hp-link dk-rename" data-act="toggleRenameDeck" aria-label="덱 이름 변경">이름 변경</button></h2>
             <div class="dk-stat">
-              <p class="dk-count ${check.ok ? '' : 'is-bad'}"><b>${deck.cards.length}</b> / ${MAX_DECK_SIZE}장<small>${short > 0 ? `최소 ${MIN_DECK_SIZE} · <em>${short}장 부족</em>` : `최소 ${MIN_DECK_SIZE}`}</small></p>
+              <p class="dk-count ${check.ok ? '' : 'is-bad'}"><b>${deck.cards.length}</b> / ${MAX_DECK_SIZE}장<small>${
+                MIN_DECK_SIZE === MAX_DECK_SIZE
+                  ? short > 0
+                    ? `<em>${short}장 부족</em>`
+                    : ''
+                  : short > 0
+                    ? `최소 ${MIN_DECK_SIZE} · <em>${short}장 부족</em>`
+                    : `최소 ${MIN_DECK_SIZE}`
+              }</small></p>
               ${miniCurve}
             </div>
           </div>
