@@ -1823,6 +1823,30 @@ export class AppShell {
   }
 
   /** v3.0 Variable Deck Builder (24 Cards, Same<=3, Same-Card g5<=1, UR<=1 + Master Equip Studio Trigger) */
+  /**
+   * The one top bar every sub-screen shares: back to home, the screen's name (the same word as the
+   * bottom nav), then gems and gold in the same place. The purse leads to the store, where both are
+   * earned; on the store itself it keeps its shortcuts to summon and craft.
+   */
+  private appBar(title: string, opts: { extra?: string; gemUp?: number; goldUp?: number; goldShort?: boolean; gold?: number } = {}): string {
+    const gems = this.save.gems ?? 0;
+    // Summon passes a lower number while a reveal still owes its duplicate refund
+    const gold = opts.gold ?? this.save.gold;
+    const inStore = this.screen === 'store';
+    const coin = (kind: 'gem' | 'gold', n: number, up = 0, cls = '') => {
+      const name = kind === 'gem' ? '보석' : '골드';
+      const go = inStore ? (kind === 'gem' ? '소환으로 이동' : '조합으로 이동') : '상점에서 무료로 받기';
+      const target = inStore ? `data-act="${kind === 'gem' ? 'goGemShop' : 'goGoldShop'}"` : 'data-nav="store"';
+      return `<button class="gr-gold ab-coin ${cls} ${up ? 'st-up' : ''}" ${target} aria-label="${name} ${n.toLocaleString()}, ${go}">${pxIcon(kind, 15)} ${n.toLocaleString()}${up ? `<i class="st-plus" aria-hidden="true">+${up.toLocaleString()}</i>` : ''}</button>`;
+    };
+    return `<div class="hp-top app-bar">
+            <button class="hp-link" data-nav="home">홈</button>
+            <h2 class="ab-title">${title}</h2>
+            ${opts.extra ?? ''}
+            <span class="ab-purse">${coin('gem', gems, opts.gemUp)}${coin('gold', gold, opts.goldUp, opts.goldShort ? 'is-short' : '')}</span>
+          </div>`;
+  }
+
   private renderDeck(): string {
     const deck = getActiveDeck(this.save);
     const activeMaster = MASTERS[deck.masterId];
@@ -1969,12 +1993,7 @@ export class AppShell {
         <div class="hp-scene" style="--tall:url('./assets/scenes/${activeMaster.el}_tall.png');--wide:url('./assets/scenes/${activeMaster.el}_wide.png')" aria-hidden="true"></div>
 
         <section class="dk-mine" aria-label="내 덱">
-          <div class="hp-top">
-            <button class="hp-link" data-nav="home">홈</button>
-            <span>
-              ${canUpgrade ? '<button class="hp-link" data-act="upgradeDeckGrades">좋은 등급 교체</button>' : ''}
-            </span>
-          </div>
+          ${this.appBar('덱', { extra: canUpgrade ? '<button class="hp-link ab-extra" data-act="upgradeDeckGrades">좋은 등급 교체</button>' : '' })}
 
           <button class="dk-hero" data-act="toggleDeckInfo" aria-expanded="${this.deckInfoOpen}" aria-label="${activeMaster.name}, 주인공 바꾸기와 덱 구성">
             <i class="hp-light"></i>
@@ -2228,10 +2247,7 @@ export class AppShell {
     return `
       <div class="screen sm-screen el-${el} is-${tab}">
         <div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
-        <div class="hp-top">
-          <button class="hp-link" data-nav="home">홈</button>
-          <span class="sm-purse"><button class="gr-gold sm-gems" data-nav="store" aria-label="보석 ${gems.toLocaleString()}개, 상점에서 무료 보석 받기">${pxIcon('gem', 15)} ${gems.toLocaleString()}<i aria-hidden="true">+</i></button><span class="gr-gold" aria-label="골드 ${gold.toLocaleString()}">${pxIcon('gold', 15)} ${gold.toLocaleString()}</span></span>
-        </div>
+        ${this.appBar('소환', { gold })}
         ${body}
       </div>
       ${this.renderPackOpeningModal()}
@@ -2339,7 +2355,7 @@ export class AppShell {
           : `<button class="hp-go ${asking ? 'is-ask' : ''}" data-sell-card="${pick.id}" ${spare > 0 ? '' : 'disabled'}>${asking ? '정말 팔까요?' : '1장 팔기'} ${cost(getCardSellPrice(pick.id))}</button>`;
       } else {
         foot = `<button class="hp-go" disabled>${list.length ? '팔 카드를 고르세요' : '팔 카드가 없어요'}</button>`;
-        altar = buyer + (list.length ? '<p class="cf-note"><b>팔 카드를 고르세요</b>오른쪽에서 카드를 누르면 값과 남은 장수가 보여요</p>' : '<p class="cf-note"><b>지금은 팔 카드가 없어요</b>덱에 넣고도 남는 카드가 생기면 여기서 골드로 바꿀 수 있어요</p>');
+        altar = buyer + (list.length ? '<p class="cf-note"><b>팔 카드를 고르세요</b>오른쪽에서 카드를 누르면 값과 남는 장수가 보여요</p>' : '<p class="cf-note"><b>지금은 팔 카드가 없어요</b>덱에 넣고도 남는 카드가 생기면 여기서 골드로 바꿀 수 있어요</p>');
       }
       foot += `<button class="hm-duel" data-act="execBulkSell" ${bulk.totalCards > 0 ? '' : 'disabled'}>한 번에 팔기<small>${bulk.totalCards ? `${bulk.totalCards}장 · ${bulk.totalGold.toLocaleString()}골드` : '3장 넘는 카드 없음'}</small></button>`;
       status = note || '덱에 넣은 카드와 잠근 카드는 팔리지 않아요';
@@ -2348,7 +2364,7 @@ export class AppShell {
         .slice(0, this.gridCap)
         .map(c => {
           const locked = isCardLocked(this.save, c.id);
-          return `<button class="dk-cell is-have ${c.id === pick?.id ? 'is-picked' : ''} ${locked ? 'is-out is-locked' : ''}" data-sell-pick="${c.id}" data-hold-card="${c.id}" aria-pressed="${c.id === pick?.id}" aria-label="${c.name}${locked ? ', 잠금' : `, 팔 수 있는 카드 ${getSpareCount(this.save, c.id)}장, 한 장에 ${getCardSellPrice(c.id)}골드`}">${renderCardFace(c)}<small>${locked ? `${pxIcon('lock', 11)} 잠금` : `<b>${getSpareCount(this.save, c.id)}</b>장 남음 · ${pxIcon('gold', 11)}${getCardSellPrice(c.id)}`}</small></button>`;
+          return `<button class="dk-cell is-have ${c.id === pick?.id ? 'is-picked' : ''} ${locked ? 'is-out is-locked' : ''}" data-sell-pick="${c.id}" data-hold-card="${c.id}" aria-pressed="${c.id === pick?.id}" aria-label="${c.name}${locked ? ', 잠금' : `, 남는 카드 ${getSpareCount(this.save, c.id)}장, 한 장에 ${getCardSellPrice(c.id)}골드`}">${renderCardFace(c)}<small>${locked ? `${pxIcon('lock', 11)} 잠금` : `남는 <b>${getSpareCount(this.save, c.id)}</b>장 · ${pxIcon('gold', 11)}${getCardSellPrice(c.id)}`}</small></button>`;
         })
         .join('');
       const filtered = this.elFilter !== 'all' || this.rarityFilter !== 'all' || this.typeFilter !== 'all' || this.tribeFilter !== 'all';
@@ -2364,8 +2380,8 @@ export class AppShell {
         ask = `
           <div class="modal-backdrop st-ask-backdrop" role="dialog" aria-modal="true" aria-label="한 번에 팔기">
             <div class="st-ask">
-              <h3>카드마다 3장만 남기고 팔까요?</h3>
-              <p><span>3장이 넘는 ${bulk.totalCards}장을 팔아요.</span> <span>덱에 넣은 카드, 잠근 카드,</span> <span>★★★★ 카드와 전설 등급은 남겨요</span></p>
+              <h3>같은 이름은 3장씩만 남기고 팔까요?</h3>
+              <p><span>등급을 합쳐 이름마다 3장을, 높은 등급부터 남겨요.</span> <span>넘는 ${bulk.totalCards}장을 팔아요.</span> <span>덱에 넣은 카드, 잠근 카드,</span> <span>★★★★ 카드와 전설 등급은 늘 남겨요</span></p>
               <ul class="st-ask-list">${rows}</ul>
               <p class="st-ask-sum">받는 골드 <b>${pxIcon('gold', 15)} ${bulk.totalGold.toLocaleString()}</b></p>
               <div class="rating-actions">
@@ -2389,10 +2405,7 @@ export class AppShell {
       <div class="screen deck-screen cf-screen st-screen is-${this.storeTab} el-neutral">
         <div class="hp-scene" style="--tall:url('./assets/scenes/store_tall.png');--wide:url('./assets/scenes/store_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="상점">
-          <div class="hp-top">
-            <button class="hp-link" data-nav="home">홈</button>
-            <span class="sm-purse"><button class="gr-gold ${gemUp ? 'st-up' : ''}" data-act="goGemShop" aria-label="보석 ${gems.toLocaleString()}, 소환으로 이동">${pxIcon('gem', 15)} ${gems.toLocaleString()}${gemUp ? `<i class="st-plus" aria-hidden="true">+${gemUp.toLocaleString()}</i>` : ''}</button><button class="gr-gold ${goldUp ? 'st-up' : ''}" data-act="goGoldShop" aria-label="골드 ${this.save.gold.toLocaleString()}, 조합으로 이동">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}${goldUp ? `<i class="st-plus" aria-hidden="true">+${goldUp.toLocaleString()}</i>` : ''}</button></span>
-          </div>
+          ${this.appBar('상점', { gemUp, goldUp })}
           <div class="dk-decks" role="tablist" aria-label="상점 메뉴">${tab('buy', '무료 선물', giftDot)}${tab('sell', '카드 팔기')}</div>
           <div class="cf-altar is-sell"><img class="cf-seller" src="./assets/sprites/merchant.png" alt="떠돌이 상인" draggable="false" />${altar}</div>
           ${this.storeTab === 'sell' ? `<p class="dk-status ${note ? 'is-said' : ''}" role="status">${status}</p>` : ''}
@@ -2857,7 +2870,7 @@ export class AppShell {
         }
         const spare = getUnlockedSpareCount(this.save, c.id);
         const used = usedInSlots[c.id] ?? 0;
-        return `<button class="dk-cell is-have g${gradeOf(c.id)} ${used >= spare ? 'is-out' : ''} ${used ? 'is-picked' : ''}" data-rc-pick="${c.id}" data-hold-card="${c.id}" ${used >= spare ? 'aria-disabled="true"' : ''} aria-label="${c.name} ${GRADE_NAMES[gradeOf(c.id)]}, 남는 카드 ${spare - used}장${used ? `, ${used}장 넣음` : ''}">${renderCardFace(c)}${this.craftNew.has(c.id) ? '<i class="cf-new" aria-hidden="true">NEW</i>' : ''}<small><span class="g${gradeOf(c.id)}">${GRADE_NAMES[gradeOf(c.id)]}</span> <b>${spare - used}</b>장${used ? ` <i class="cf-in" aria-hidden="true">${used} 넣음</i>` : ''}</small></button>`;
+        return `<button class="dk-cell is-have g${gradeOf(c.id)} ${used >= spare ? 'is-out' : ''} ${used ? 'is-picked' : ''}" data-rc-pick="${c.id}" data-hold-card="${c.id}" ${used >= spare ? 'aria-disabled="true"' : ''} aria-label="${c.name} ${GRADE_NAMES[gradeOf(c.id)]}, 남는 카드 ${spare - used}장${used ? `, ${used}장 넣음` : ''}">${renderCardFace(c)}${this.craftNew.has(c.id) ? '<i class="cf-new" aria-hidden="true">NEW</i>' : ''}<small><span class="g${gradeOf(c.id)}">${GRADE_NAMES[gradeOf(c.id)]}</span> 남는 <b>${spare - used}</b>장${used ? ` <i class="cf-in" aria-hidden="true">${used} 넣음</i>` : ''}</small></button>`;
       })
       .join('');
     const empty = filtered
@@ -2882,13 +2895,7 @@ export class AppShell {
       <div class="screen deck-screen cf-screen el-neutral ${this.craftCompact || this.deckFilterOpen ? 'is-compact' : ''} ${this.deckFilterOpen ? 'is-filtering' : ''}">
         <div class="hp-scene" style="--tall:url('./assets/scenes/altar_tall.png');--wide:url('./assets/scenes/altar_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="${title}">
-          <div class="hp-top">
-            <button class="hp-link" data-nav="home">홈</button>
-            <h2 class="cf-head">3장 카드 조합</h2>
-            <span class="cf-top-links">
-              <span class="gr-gold ${short ? 'is-short' : ''}">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span>
-            </span>
-          </div>
+          ${this.appBar('조합', { goldShort: Boolean(short || shortBase) })}
           <p class="dk-count ${n === 3 && !pv.allSameGrade ? 'is-idle' : ''}">${side}</p>
           <div class="cf-altar is-random n${n}" role="group" aria-label="재료 ${n}/3장">${altar}</div>
           ${alwaysOddsBox}
@@ -3075,7 +3082,7 @@ export class AppShell {
       const total = GRADES.reduce((n, g) => n + (this.save.collection[withGrade(c.id, g)] ?? 0), 0);
       const locked = GRADES.some(g => isCardLocked(this.save, withGrade(c.id, g)));
       const isNew = stamped.has(c.id);
-      return `<button class="bk-slot ${total ? '' : 'is-gone'} ${isNew ? 'is-new' : ''}" data-inspect-card="${bestOf(c) ?? c.id}" data-codex-seen="${c.id}" aria-label="No.${String(no).padStart(2, '0')} ${c.name}${isNew ? ', 새 카드' : ''}, ${total ? `${total}장 보유` : '지금은 없음'}${locked ? ', 잠금' : ''}">${isNew ? NEW_STAMP : ''}${renderCardMiniHtml(bestOf(c) ?? c.id)}<small><b class="bk-name">${c.name}</b><span class="bk-meta"><i class="bk-n">No.${String(no).padStart(2, '0')}</i>${total ? `${total}장${locked ? ` ${pxIcon('lock', 10)}` : ''}` : '없음'}</span></small></button>`;
+      return `<button class="bk-slot ${total ? '' : 'is-gone'} ${isNew ? 'is-new' : ''}" data-inspect-card="${bestOf(c) ?? c.id}" data-codex-seen="${c.id}" aria-label="No.${String(no).padStart(2, '0')} ${c.name}${isNew ? ', 새 카드' : ''}, ${total ? `${total}장 보유` : '지금은 없음'}${locked ? ', 잠금' : ''}">${isNew ? NEW_STAMP : ''}${renderCardMiniHtml(bestOf(c) ?? c.id)}<small><b class="bk-name">${c.name}</b><span class="bk-meta"><i class="bk-n">No.${String(no).padStart(2, '0')}</i>${total ? `보유 ${total}장${locked ? ` ${pxIcon('lock', 10)}` : ''}` : '없음'}</span></small></button>`;
     };
 
     const rewardRows = rewards
@@ -3101,7 +3108,7 @@ export class AppShell {
       if (el === 'rewards') return `<button class="bk-nextch" data-codex-page="${to}">${pxIcon('star', 14)}<span>수집 보상 보기</span><b>›</b></button>`;
       const of = COLLECTIBLE_CARDS.filter(c => c.el === el);
       const got = of.filter(c => isCardDiscovered(this.save, c.id)).length;
-      return `<button class="bk-nextch" data-codex-page="${to}">${pxElementIcon(el, 14)}<span>다음 장 · ${ELEMENTS[el].name} ${got === of.length ? '모두 모음' : `${of.length - got}장 남음`}</span><b>›</b></button>`;
+      return `<button class="bk-nextch" data-codex-page="${to}">${pxElementIcon(el, 14)}<span>다음 장 · ${ELEMENTS[el].name} ${got === of.length ? '모두 모음' : `${of.length - got}종 못 찾음`}</span><b>›</b></button>`;
     };
 
     const page = (i: number): string => {
@@ -3150,7 +3157,7 @@ export class AppShell {
         : '';
       return `
         <div class="bk-page">
-          <header class="${rightHalf ? 'is-cont' : ''}">${rightHalf ? `<h3>${ELEMENTS[pg.el].name} <small>이어서</small></h3><p></p>` : `<h3>${ELEMENTS[pg.el].name}</h3><p>${this.codexFilter === 'missing' ? `${all.length - have}장 남음 · ${have}/${all.length}` : this.codexFilter === 'owned' ? `찾은 ${have}장` : `${have} / ${all.length}`}${this.codexFilter === 'missing' ? '' : `<span class="bk-hbar"><i style="width:${(have / all.length) * 100}%"></i></span>`}</p>`}</header>
+          <header class="${rightHalf ? 'is-cont' : ''}">${rightHalf ? `<h3>${ELEMENTS[pg.el].name} <small>이어서</small></h3><p></p>` : `<h3>${ELEMENTS[pg.el].name}</h3><p>${this.codexFilter === 'missing' ? `${all.length - have}종 못 찾음 · ${have}/${all.length}` : this.codexFilter === 'owned' ? `찾은 ${have}종` : `${have} / ${all.length}`}${this.codexFilter === 'missing' ? '' : `<span class="bk-hbar"><i style="width:${(have / all.length) * 100}%"></i></span>`}</p>`}</header>
           <div class="bk-slots">${empty || pg.cards.map(slot).join('')}</div>
           ${this.codexFilter !== 'all' && spread === 1 && pg.cards.length < 4 && nth === chapter.length ? nextChapter(i) : ''}
           <footer>${chapter.length > 1 ? `${nth} / ${chapter.length}` : ''}</footer>
@@ -3172,18 +3179,14 @@ export class AppShell {
         <div class="hp-scene" style="--tall:url('./assets/scenes/${sceneEl}_tall.png');--wide:url('./assets/scenes/${sceneEl}_wide.png')" aria-hidden="true"></div>
 
         <section class="dk-mine" aria-label="모은 정도">
-          <div class="hp-top">
-            <button class="hp-link" data-nav="home">홈</button>
-            <span class="gr-gold" aria-label="골드 ${this.save.gold.toLocaleString()}">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span>
-          </div>
+          ${this.appBar('도감')}
           ${
             star
               ? `<button class="dk-hero cx-star ${bossScene(star.motif) ? 'is-giant' : ''}" data-inspect-card="${bestOf(star) ?? star.id}" aria-label="${star.name} 자세히 보기"><i class="hp-light"></i><i class="hp-shadow"></i>${renderCharacterSpriteHtml(star.motif, true)}</button>`
               : '<div class="dk-hero"></div>'
           }
           <div class="dk-title">
-            <h2>카드 도감</h2>
-            <p class="dk-count"><b>${found.length}</b> / ${COLLECTIBLE_CARDS.length}종</p>
+            <p class="dk-count cx-total" aria-label="모은 카드 ${found.length}종, 전체 ${COLLECTIBLE_CARDS.length}종"><b>${found.length}</b> / ${COLLECTIBLE_CARDS.length}종 모음</p>
             <div class="cx-filter ${here.el === 'rewards' ? 'is-idle' : ''}" role="group" aria-label="보기" ${here.el === 'rewards' ? 'aria-hidden="true" inert' : ''}>
               ${(
                 [

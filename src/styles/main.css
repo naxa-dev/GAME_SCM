@@ -6862,3 +6862,29 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .modal-backdrop.card-room > .cdm-nav { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; width: 250px; margin: 0; transform: translateX(-50%); grid-template-columns: 44px 1fr 44px; }
   .modal-backdrop.card-room > .cdm-nav .cdm-pos { white-space: nowrap; font-size: 12px; padding: 6px 8px; }
 }
+
+/* ==========================================================================
+   SHARED TOP BAR (deck, summon, craft, store, codex): 홈 | screen name | gems · gold
+   ========================================================================== */
+.hp-top.app-bar { position: relative; z-index: 4; display: flex; align-items: center; gap: 8px; min-height: 44px; pointer-events: auto; }
+.screen .dk-mine > .hp-top.app-bar, .screen.dkb .dk-mine > .hp-top.app-bar { position: relative; top: auto; left: auto; width: 100%; translate: none; }
+.app-bar .hp-link:first-child { flex: none; margin-left: 0; translate: none; }
+.app-bar .ab-title { flex: 1 1 auto; min-width: 0; margin: 0; overflow: hidden; color: #fff; font: 800 19px/1.2 var(--font-ui); letter-spacing: -.01em; text-align: left; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 2px 8px #000; }
+.app-bar .ab-extra { flex: none; min-height: 44px; font-size: 13px; }
+.app-bar .ab-purse { flex: none; display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.app-bar .gr-gold.ab-coin { position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 36px; padding: 0 10px; border: 0; border-radius: 999px; background: rgba(10, 11, 19, .62); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); color: #fff; font: 700 14.5px/1 var(--font-ui); font-variant-numeric: tabular-nums; text-shadow: none; cursor: pointer; }
+.app-bar .gr-gold.ab-coin::after { content: ''; position: absolute; inset: -4px -2px; }
+.app-bar .gr-gold.ab-coin:hover { background: rgba(26, 28, 42, .8); }
+.app-bar .gr-gold.ab-coin.is-short { color: #ff8c7a; box-shadow: inset 0 0 0 1px rgba(255, 140, 122, .6); }
+.app-bar .gr-gold.ab-coin .st-plus { margin-left: 2px; }
+/* Narrow phones: the title gives way first, then the extra link shrinks */
+@media (max-width: 380px) {
+  .app-bar .ab-title { font-size: 17px; }
+  .app-bar .gr-gold.ab-coin { padding: 0 8px; font-size: 13.5px; }
+}
+/* Codex on phones held sideways: its left column is narrow, so the purse takes a second line */
+@media (orientation: landscape) and (max-height: 500px) {
+  .codex-screen .app-bar { flex-wrap: wrap; row-gap: 2px; }
+  .codex-screen .app-bar .ab-title { flex: 1 1 auto; }
+  .codex-screen .app-bar .ab-purse { flex: 1 1 100%; margin-left: 0; }
+}
