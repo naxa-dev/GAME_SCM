@@ -135,4 +135,23 @@ describe('summon: what the screen shows is what happens', () => {
     expect(save.gems).toBe(gemsBefore);
     expect(save.pityUrCount ?? 0).toBe(pityBefore);
   });
+
+  it('a failed ad summon also takes back the day record it created', () => {
+    const save = createDefaultSave();
+    save.freeTenPullAvailable = false;
+    delete (save as { dailyAds?: unknown }).dailyAds;
+    const col = save.collection;
+    Object.defineProperty(save, 'collection', {
+      get() {
+        if ((save as { dailyAds?: unknown }).dailyAds) throw new Error('boom');
+        return col;
+      },
+      set() {},
+      configurable: true,
+      enumerable: true,
+    });
+    const res = executeGemSummon(save, { kind: 'standard' }, 1, { useFreeAdPull: true, rng: seeded(3) });
+    expect(res.ok).toBe(false);
+    expect((save as { dailyAds?: unknown }).dailyAds).toBeUndefined();
+  });
 });
