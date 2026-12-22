@@ -580,6 +580,10 @@ export class AppShell {
   private exportedBackupCode = '';
   /** A pasted code kept between redraws of the move page */
   private importDraft = '';
+  /** Why the last code could not be read, shown in the receive box */
+  private importError = '';
+  /** 되돌리기 pressed once: the confirm shows */
+  private undoAsk = false;
   /** The record replaced by the last import can still be brought back (this run only) */
   private importUndoReady = false;
   /** Why 2배속 is locked, said under the speed row where it was tapped */
@@ -823,6 +827,8 @@ export class AppShell {
     });
     window.addEventListener('app-resume', dayCheck);
     window.setInterval(dayCheck, 60_000);
+    // 불러오기 되돌리기 is offered for the run that imported: an older copy is not kept on the device
+    dropBeforeImport();
     if (syncMissionPeriods(this.save)) persistSave(this.save);
     window.addEventListener('pagehide', saveNow);
     // A quick second tap must not confirm, buy or upgrade what the first one just changed
@@ -1025,6 +1031,23 @@ export class AppShell {
     // The way back to the codex lasts while the trip stays on the screens it was offered for
     if (next === 'collection' || !['stages', 'shop', 'store', 'craft', 'deck'].includes(next)) this.backToCodex = null;
     this.render();
+  }
+
+  /** Puts a whole record in place (an import, or taking one back): its sound and vibration settings apply at once,
+   *  nothing from the old record's screens carries over, and it is written to the device */
+  private applyLoadedSave(next: SaveData): void {
+    this.save = next;
+    this.randomCraftSlots = [];
+    this.craftAsk = false;
+    this.lossRun = { id: '', n: 0 };
+    this.exportedBackupCode = '';
+    sfx.buzzOn = !next.vibrateOff;
+    sfx.enabled = next.soundOn;
+    bgm.enabled = next.soundOn;
+    sfx.volume = next.sfxVol ?? 1;
+    bgm.volume = next.musicVol ?? 1;
+    this.worldViewMode = isOnboardingFullyUnlocked(next) ? 'world' : 'region';
+    persistSave(next);
   }
 
   /** Leaving the codex by one of its own buttons: remember the page, so the way back lands on it */
@@ -3134,15 +3157,18 @@ export class AppShell {
           </section>`;
       const receive = `<section class="sv-half" aria-label="다른 기기 기록 받기">
           <h3 class="se-head">다른 기기 기록 받기</h3>
+          ${this.importError ? `<p class="sv-err" role="alert">${this.importError}</p>` : ''}
           <textarea id="backup-code-input" class="sv-code" rows="3" aria-label="받을 옮기기 코드" placeholder="CR3_로 시작하는 코드를 붙여 넣어요">${escapeAttr(this.importDraft)}</textarea>
-          <div class="hm-go"><button class="hp-go" data-act="importBackupCode">불러오기</button></div>
+          <div class="hm-go"><button class="hp-go" data-act="importBackupCode" ${this.importDraft.trim() ? '' : 'disabled'}>불러오기</button></div>
         </section>`;
-      body = `<p class="cr-desc sv-note" role="status">${note || (this.moveFromWelcome ? '전에 쓰던 기기에서 만든 옮기기 코드를 붙여 넣어요' : '코드를 만들어 새 기기로 보내고, 새 기기에서 붙여 넣어 불러와요')}</p>
+      body = `<p class="cr-desc sv-note" role="status">${(this.importError ? '' : note) || (this.moveFromWelcome ? '전에 쓰던 기기에서 만든 옮기기 코드를 붙여 넣어요' : '코드를 만들어 새 기기로 보내고, 새 기기에서 붙여 넣어 불러와요')}</p>
         <div class="sv-move">
-          ${before ? `<div class="sv-undo"><p>불러오기 전 기록: ${sum(before)}</p><button class="hm-duel" data-act="undoImport">불러오기 되돌리기</button></div>` : ''}
+          ${before && !this.undoAsk ? `<div class="sv-undo"><p>불러오기 전 기록: ${sum(before)}</p><button class="hm-duel" data-act="undoImport">불러오기 되돌리기</button></div>` : ''}
           ${send}${receive}
         </div>`;
-      dock = ask
+      dock = this.undoAsk && before
+        ? `<div class="sv-ask" role="dialog" aria-modal="true" aria-label="되돌리기 확인"><p>지금 기록: ${sum(this.save)}<br />되돌릴 기록: ${sum(before)}<br />지금 기록은 다시 보관해 두어 또 바꿀 수 있어요</p><button data-act="cancelUndoImport">취소</button><button class="is-danger" data-act="undoImport">되돌리기</button></div>`
+        : ask
         ? `<div class="sv-ask" role="dialog" aria-modal="true" aria-label="기록 바꾸기 확인"><p>지금 기록: ${sum(this.save)}<br />불러올 기록: ${sum(ask)}<br />지금 기록은 이 기기에 한 번 보관해 두고, 되돌릴 수 있어요</p><button data-act="cancelImport">취소</button><button class="is-danger" data-act="importBackupCode">바꾸기</button></div>`
         : '';
     } else if (page === 'legal') {
@@ -3169,6 +3195,8 @@ export class AppShell {
         ${this.save.soundOn ? row('cycleMusicVol', '배경 음악 크기', vol(this.save.musicVol)) : ''}
         ${this.save.soundOn ? row('cycleSfxVol', '효과음 크기', vol(this.save.sfxVol)) : ''}
         ${toggle('toggleVibrate', '진동', !this.save.vibrateOff)}
+        ${head('기록')}
+        ${row('settingsMove', '기록 옮기기', '옮기기 코드', true)}
         ${head('플레이')}
         <div class="se-row-seg" role="group" aria-label="대사 속도">
           <b>대사 속도</b>
@@ -3198,13 +3226,11 @@ export class AppShell {
           </span>
         </div>
         ${!isOnboardingFullyUnlocked(this.save) ? row('skipOnboarding', '튜토리얼 건너뛰기', this.skipAsk ? '한 번 더 누르면 열림' : '모든 메뉴 열기') : ''}
-        ${head('기록')}
-        ${row('settingsMove', '기록 옮기기', '옮기기 코드', true)}
         ${head('도움말 · 정보')}
-        ${row('contactSupport', '문의하기', '메일 보내기', true)}
+        ${row('contactSupport', '문의하기', SUPPORT_EMAIL, true)}
         <button class="se-row is-go" data-nav="guide"><b>게임 규칙</b><span>카드 · 전투<i aria-hidden="true">›</i></span></button>
-        ${row('replayPrologue', '서막 이야기 다시 보기', '로안의 출정', true)}
-        ${hasSeenVn(this.save, 'hard_intro') ? row('replayHardIntro', '검은 촛불 서막 다시 보기', '다시 켜진 촛불', true) : ''}
+        ${row('replayPrologue', '서막 이야기 다시 보기', '로안의 출정 ▶')}
+        ${hasSeenVn(this.save, 'hard_intro') ? row('replayHardIntro', '검은 촛불 서막 다시 보기', '다시 켜진 촛불 ▶') : ''}
         ${adPrivacyOptionsNeeded() ? row('adPrivacy', '광고 개인정보 선택', '다시 고르기', true) : ''}
         ${row('settingsLegal', '약관 · 개인정보', '', true)}
         ${row('settingsCredits', '만든 사람', `v${APP_VERSION}`, true)}
@@ -5157,6 +5183,15 @@ export class AppShell {
       };
     });
 
+    // What is pasted is kept as it is typed, so any redraw keeps it, and 불러오기 wakes only with something to read
+    this.root.querySelectorAll<HTMLTextAreaElement>('#backup-code-input').forEach(t => {
+      t.oninput = () => {
+        this.importDraft = t.value;
+        const go = this.root.querySelector<HTMLButtonElement>('[data-act="importBackupCode"]');
+        if (go) go.disabled = !t.value.trim();
+      };
+    });
+
     // A made code selects whole at a tap, ready to copy by hand when the clipboard is not allowed
     this.root.querySelectorAll<HTMLTextAreaElement>('#backup-code-out').forEach(t => {
       t.onfocus = () => t.select();
@@ -7047,6 +7082,8 @@ export class AppShell {
           this.moveFromWelcome = false;
           this.importAsk = null;
           this.importDraft = '';
+          this.importError = '';
+          this.undoAsk = false;
           this.confirmResetSave = false;
           this.speedNote = '';
           this.toastMsg = '';
@@ -7103,16 +7140,30 @@ export class AppShell {
           this.render();
         } else if (act === 'adPrivacy') {
           sfx.play('click');
-          void showAdPrivacyOptions();
+          void showAdPrivacyOptions().then(ok => {
+            if (ok || !this.saveRoomOpen) return;
+            this.toastMsg = '지금은 광고 개인정보 선택을 열 수 없어요. 잠시 뒤 다시 해 주세요';
+            this.render();
+          });
         } else if (act === 'undoImport') {
           const before = recordBeforeImport();
           if (!before) return;
           sfx.play('click');
-          this.save = before;
-          dropBeforeImport();
-          this.importUndoReady = false;
-          persistSave(this.save);
+          // Asked first: what is played since the import would go
+          if (!this.undoAsk) {
+            this.undoAsk = true;
+            this.render();
+            return;
+          }
+          this.undoAsk = false;
+          // The record being left is kept in its place, so the swap can be made again
+          keepBeforeImport(this.save);
+          this.applyLoadedSave(before);
           this.toastMsg = saveErrorState.failed ? '되돌렸지만 이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요' : '불러오기 전 기록으로 되돌렸어요';
+          this.render();
+        } else if (act === 'cancelUndoImport') {
+          sfx.play('click');
+          this.undoAsk = false;
           this.render();
         } else if (act === 'cancelImport') {
           sfx.play('click');
@@ -7170,6 +7221,9 @@ export class AppShell {
                   ? 'credits'
                   : 'main';
           this.importAsk = null;
+          this.importError = '';
+          this.undoAsk = false;
+          this.speedNote = '';
           this.confirmResetSave = false;
           this.toastMsg = '';
           this.render();
@@ -7180,10 +7234,11 @@ export class AppShell {
           this.importDraft = raw;
           const res = this.importAsk ? null : importVerifiedBackupCode(raw);
           if (res && (!res.ok || !res.data)) {
-            this.toastMsg = res.reason ?? '코드가 맞지 않아요. 다시 확인해 주세요';
+            this.importError = res.reason ?? '코드가 맞지 않아요. 다시 확인해 주세요';
             sfx.play('click');
           } else if (res) {
             this.importAsk = normalizeLoadedSave(res.data!);
+            this.importError = '';
             this.toastMsg = '';
             sfx.play('click');
           } else {
@@ -7191,20 +7246,10 @@ export class AppShell {
             keepBeforeImport(this.save);
             this.importUndoReady = true;
             this.importDraft = '';
-            this.save = this.importAsk!;
+            this.importError = '';
+            const next = this.importAsk!;
             this.importAsk = null;
-            // Nothing from the old record's screens carries over
-            this.randomCraftSlots = [];
-            this.craftAsk = false;
-            this.lossRun = { id: '', n: 0 };
-            this.exportedBackupCode = '';
-            sfx.buzzOn = !this.save.vibrateOff;
-            sfx.enabled = this.save.soundOn;
-            bgm.enabled = this.save.soundOn;
-            sfx.volume = this.save.sfxVol ?? 1;
-            bgm.volume = this.save.musicVol ?? 1;
-            this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
-            persistSave(this.save);
+            this.applyLoadedSave(next);
             this.toastMsg = saveErrorState.failed ? '불러왔지만 이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요' : '기록을 불러왔어요';
             sfx.play('victory');
           }

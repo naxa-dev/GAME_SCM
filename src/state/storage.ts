@@ -343,7 +343,7 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     hardClearedStages: texts(parsed.hardClearedStages),
     hardStageStars: cleanStars(parsed.hardStageStars),
     hardRegionStarClaims: texts(parsed.hardRegionStarClaims),
-    stageRewardPity: count(parsed.stageRewardPity, 0),
+    stageRewardPity: Math.min(count(parsed.stageRewardPity, 0), 100),
     seenVnScripts: texts(parsed.seenVnScripts),
     heroesUnlocked,
     titles: texts(parsed.titles),

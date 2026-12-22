@@ -85,7 +85,7 @@ export function importVerifiedBackupCode(code: string): { ok: boolean; data?: Pa
     try {
       parsed = JSON.parse(new TextDecoder().decode(bytes)) as typeof parsed;
     } catch {
-      return { ok: false, reason: '코드가 중간에 잘린 것 같아요. 전체를 다시 복사해 주세요' };
+      return { ok: false, reason: '코드 일부가 바뀌었거나 잘렸어요. 전체를 다시 복사해 주세요' };
     }
     if (!parsed || parsed.v !== 3 || typeof parsed.sig !== 'string' || !parsed.data || typeof parsed.data !== 'object' || Array.isArray(parsed.data)) {
       return { ok: false, reason: '다른 버전이거나 망가진 코드예요' };
