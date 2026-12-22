@@ -473,7 +473,9 @@ export function renderDeckCardHtml(c: CardDef, count: number): string {
 }
 
 /** One card, full screen, on the same stage as the hero select and the dress-up room. */
-export function renderCardDetailModalHtml(cardId: string, owned?: Record<string, number>, lockedCards?: string[]): string {
+/** `dock` replaces the default go-summon / craft buttons, for screens with their own action (store: sell one);
+ *  `sellable` makes the grade tabs count copies that can be sold instead of copies owned */
+export function renderCardDetailModalHtml(cardId: string, owned?: Record<string, number>, lockedCards?: string[], dock?: string, sellable?: (id: string) => number): string {
   const c = getCard(cardId);
   const bId = baseId(cardId);
   const isStag = bId === 'd_stag';
@@ -531,13 +533,17 @@ export function renderCardDetailModalHtml(cardId: string, owned?: Record<string,
           ${GRADES.map(g => {
             const id = withGrade(cardId, g);
             const n = owned?.[id] ?? 0;
-            return `<button class="g${g} ${g === grade ? 'on' : ''}" data-inspect-card="${id}" aria-pressed="${g === grade}">${GRADE_NAMES[g]}${owned ? `<small>${n ? `${n}장` : '없음'}</small>` : ''}</button>`;
+            const s = sellable && n ? sellable(id) : 0;
+            const count = sellable ? (s ? `<small class="cr-sell">${s}장 남음</small>` : `<small>${n ? '팔 수 없음' : '없음'}</small>`) : `<small>${n ? `${n}장` : '없음'}</small>`;
+            return `<button class="g${g} ${g === grade ? 'on' : ''} ${sellable && !s ? 'is-dim' : ''}" data-inspect-card="${id}" aria-pressed="${g === grade}">${GRADE_NAMES[g]}${owned ? count : ''}</button>`;
           }).join('')}
         </div>
         ${
-          owned && !c.tokenOnly && !isStag
-            ? `<div class="hm-go"><button class="hp-go" data-goto-shop="1">소환하러 가기</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합하기</button></div>`
-            : ''
+          dock !== undefined
+            ? dock
+            : owned && !c.tokenOnly && !isStag
+              ? `<div class="hm-go"><button class="hp-go" data-goto-shop="1">소환하러 가기</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합하기</button></div>`
+              : ''
         }
       </div>
     </div>
