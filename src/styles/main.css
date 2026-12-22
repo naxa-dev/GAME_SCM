@@ -6809,3 +6809,56 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .wm-pin.is-top .wm-hero { bottom: 6px; }
   .rg-stone.is-goal::before { border-width: 2.5px; box-shadow: 0 0 8px rgba(255, 216, 115, .55), inset 0 0 6px rgba(255, 216, 115, .35); }
 }
+
+/* ==========================================================================
+   OVERLAP FIXES (whole-game review): home rail, codex detail top, deck portrait
+   ========================================================================== */
+/* Upright phones: the title keeps the left, the rail stands on the right edge */
+@media (orientation: portrait) {
+  .home-screen .hm-side { left: auto; right: 0; top: 6px; }
+  .home-screen .hm-side .hm-chest .hm-dot { right: auto; left: -6px; }
+}
+/* Narrow phones: the wallet drops its "+" circles so the name and level stay clear */
+@media (orientation: portrait) and (max-width: 420px) {
+  .home-screen .hm-coin i { display: none; }
+  .home-screen .hm-coin { padding: 0 8px !important; }
+  .hm-me { flex: 1 1 auto; }
+}
+/* Codex card detail: the prev / position / next row gets its own grid row above the card,
+   and the top bar stays above a card whose art breaks out of its frame */
+.modal-backdrop.card-room:has(> .cdm-nav) { grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+.modal-backdrop.card-room > .cdm-nav { position: relative; z-index: 12; margin: 6px auto 4px; min-height: 44px; }
+.modal-backdrop.card-room > .cdm-nav .cdm-pos { justify-self: center; padding: 6px 10px; border-radius: 999px; background: rgba(9, 11, 20, .72); }
+.modal-backdrop.card-room > .hp-top { position: relative; z-index: 12; }
+.modal-backdrop.card-room:has(> .cdm-nav) .cdm-card { padding-top: 6px; }
+/* With that row taking 50px, the card steps down a size so it stays in its own row */
+@media (orientation: portrait) {
+  .modal-backdrop.card-room:has(> .cdm-nav) .cdm-card .tcg { --tw: min(176px, 19vh); }
+  .modal-backdrop.card-room:has(> .cdm-nav) .cdm-card .tcg-boss { --tw: min(176px, 19vh); margin-top: 12px; }
+}
+/* Deck on upright phones: a smaller hero (still the button for hero and deck settings),
+   and the search gets a full-width line at 16px so phones do not zoom into it */
+@media (orientation: portrait) and (max-width: 600px) {
+  /* The big sprite gives way to the face chip, which opens the same hero and deck panel */
+  .dkb .dk-hero { display: none; }
+  .dkb .dk-chip { position: absolute; top: 1px; right: 0; z-index: 2; display: flex; align-items: center; gap: 6px; min-height: 44px; color: #fff; cursor: pointer; }
+  .dkb .dk-chip .face { width: 34px; height: 34px; border: 0; border-radius: 10px; flex-shrink: 0; }
+  .dkb .dk-chip span { display: grid; gap: 1px; text-align: left; text-shadow: 0 1px 5px #000; }
+  .dkb .dk-chip b { font: 800 13px/1.1 var(--font-ui); }
+  .dkb .dk-chip em { color: #ffd873; font: 800 11.5px/1.1 var(--font-ui); font-style: normal; }
+  .dkb .dk-title { position: relative; }
+  .dkb .dk-tools { flex-wrap: wrap; row-gap: 6px; }
+  .dkb .dk-tools .dk-search-wrap, .dkb .dk-tools > .dk-search { flex: 1 1 100%; }
+  .dkb .dk-tools .dk-search { width: 100%; font-size: 16px; }
+  .dkb .dk-tools :is(.dk-addable, .dk-sort) { flex: 1 1 0; }
+  /* Count and cost curve share one row, as on the other sizes */
+  .dkb .dk-stat { display: flex; align-items: center; gap: 10px; margin-top: 2px; }
+  .dkb .dk-stat .dk-count { flex-shrink: 0; margin: 0; }
+  .dkb .dk-stat .dk-mini-curve { flex: 1; min-width: 0; margin: 0; }
+}
+/* Phones on their side: the prev / position / next row rides in the middle of the top bar */
+@media (orientation: landscape) and (max-height: 500px) {
+  .modal-backdrop.card-room:has(> .cdm-nav) { grid-template-rows: auto minmax(0, 1fr) auto auto; }
+  .modal-backdrop.card-room > .cdm-nav { position: absolute; top: max(10px, env(safe-area-inset-top)); left: 50%; width: 250px; margin: 0; transform: translateX(-50%); grid-template-columns: 44px 1fr 44px; }
+  .modal-backdrop.card-room > .cdm-nav .cdm-pos { white-space: nowrap; font-size: 12px; padding: 6px 8px; }
+}
