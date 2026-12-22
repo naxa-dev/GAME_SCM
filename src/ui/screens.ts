@@ -1395,6 +1395,13 @@ export class AppShell {
     const selStars = getRegionEarnedStars(this.save, sel.id, hard);
     const done = cleared(sel);
     const hero = MASTERS[getActiveDeck(this.save).masterId];
+    // Where the road goes on in the picked region, and whether a star chest is waiting there
+    const selNext = lock ? undefined : sel.stages.find(x => !clearedNow.includes(x.id) && isWorldStageUnlocked(this.save, x.id, hard));
+    const selChest = !lock && hasClaimableRegionStarChest(this.save, sel.id, hard);
+    const nextKind = selNext?.nodeKind === 'boss' ? ' (보스)' : selNext?.nodeKind === 'elite' ? ' (강적)' : '';
+    const nextLine = lock
+      ? ''
+      : `<p class="wm-next">${selNext ? `<b>다음</b><span>${selNext.stageNo}관문 ${selNext.name}${nextKind}</span>` : '<b class="is-done">완료</b><span>모든 관문을 지났어요</span>'}${selChest ? `<em>${pxIcon('star', 12)} 받을 별 보상이 있어요</em>` : ''}</p>`;
 
     const pins = WORLD_REGIONS.map(reg => {
       const [x, y] = MAP_SPOTS[reg.id];
@@ -1402,7 +1409,7 @@ export class AppShell {
       const n = cleared(reg);
       const on = reg.id === sel.id;
       return `
-        <button class="wm-pin el-${reg.el} ${on ? 'on' : ''} ${shut ? 'is-shut' : ''} ${n >= reg.stages.length ? 'is-done' : ''}" style="left:${x}%;top:${y}%" data-pick-region="${reg.id}" aria-pressed="${on}" aria-label="${reg.name}, ${shut ? this.regionLock(reg.id, hard) : `${reg.stages.length}관문 중 ${n}관문 통과`}">
+        <button class="wm-pin el-${reg.el} ${on ? 'on' : ''} ${shut ? 'is-shut' : ''} ${y < 30 ? 'is-top' : ''} ${n >= reg.stages.length ? 'is-done' : ''}" style="left:${x}%;top:${y}%" data-pick-region="${reg.id}" aria-pressed="${on}" aria-label="${reg.name}, ${shut ? this.regionLock(reg.id, hard) : `${reg.stages.length}관문 중 ${n}관문 통과`}">
           ${on && !shut ? `<span class="wm-hero">${renderCharacterSpriteHtml(hero.motif)}</span>` : ''}
           <strong>${reg.name}</strong>
           ${
@@ -1423,17 +1430,18 @@ export class AppShell {
 
     const modeBar = `
       <div class="wm-modes" role="group" aria-label="월드맵 난이도 선택">
-        <button class="${!hard ? 'on' : ''}" data-world-mode="normal" aria-pressed="${!hard}">
+        <button class="wm-mode-btn ${!hard ? 'on' : ''}" data-world-mode="normal" aria-pressed="${!hard}">
           보통 ${comb.normal}/${comb.maxNormal}★${hasClaimableRegionStarChest(this.save, undefined, false) ? '<i class="hm-dot"></i>' : ''}
         </button>
-        <button class="is-hard-btn ${hard ? 'on' : ''} ${hardUnlocked ? '' : 'is-locked'}" data-world-mode="hard" aria-pressed="${hard}" aria-disabled="${!hardUnlocked}">
-          ${hardUnlocked ? `검은 촛불 (어려움) ${comb.hard}/${comb.maxHard}★` : '🔒 보통 완주 시 검은 촛불 열림'}${hardUnlocked && hasClaimableRegionStarChest(this.save, undefined, true) ? '<i class="hm-dot"></i>' : ''}
+        <button class="wm-mode-btn is-hard is-hard-btn ${hard ? 'on' : ''} ${hardUnlocked ? '' : 'is-locked'}" data-world-mode="hard" aria-pressed="${hard}" aria-disabled="${!hardUnlocked}" ${hardUnlocked ? '' : 'aria-label="검은 촛불 (어려움), 보통을 끝까지 지나면 열려요"'}>
+          ${hardUnlocked ? `검은 촛불 ${comb.hard}/${comb.maxHard}★` : `${pxIcon('lock', 12)} 검은 촛불`}${hardUnlocked && hasClaimableRegionStarChest(this.save, undefined, true) ? '<i class="hm-dot"></i>' : ''}
         </button>
-        <span class="wm-total-stars">합계 <b>${comb.total}</b>/${comb.maxTotal}★</span>
+        ${hardUnlocked ? `<span class="wm-total-stars">합계 <b>${comb.total}</b>/${comb.maxTotal}★</span>` : ''}
       </div>`;
 
     return `
       <div class="screen wm-screen el-${sel.el} ${hard ? 'is-hard' : ''}">
+        <div class="hp-scene wm-scene" style="--tall:url('./assets/map/${landOf(sel)}.png');--wide:url('./assets/scenes/${sel.sceneKey}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-nav="home">홈</button>
           ${modeBar}
@@ -1447,9 +1455,10 @@ export class AppShell {
           <p class="hp-role">${hard ? '검은 촛불 · ' : ''}수호자 ${sel.guardianName}</p>
           <h2>${sel.name}</h2>
           ${lock ? '' : regionStats(done, sel.stages.length, selStars)}
+          ${nextLine}
           <p class="wm-text">${text}</p>
           <div class="hm-go">
-            <button class="hp-go" data-enter-region="${sel.id}" ${lock ? 'disabled' : ''}>${lock ? '아직 잠겨 있어요' : '들어가기'}</button>
+            <button class="hp-go" data-enter-region="${sel.id}" ${lock ? 'disabled' : ''}>${lock ? '아직 잠겨 있어요' : `<span>${pxIcon('sword', 18)}들어가기</span>`}</button>
             ${sel.id === 'reg_border' ? `<button class="hm-duel" data-play-vn="${hard ? 'hard_intro' : 'prologue'}">${hard ? '검은 촛불 서막' : '서막 보기'}</button>` : '<button class="hm-duel" data-nav="deck">덱 바꾸기</button>'}
           </div>
         </section>
@@ -1469,12 +1478,16 @@ export class AppShell {
     const hero = MASTERS[getActiveDeck(this.save).masterId];
     const last = reg.stages.length - 1;
     const boss = reg.stages[last];
+    // Once the road is walked, the button and the ringed gate point at the first gate still missing stars
+    const starGap = next ? undefined : reg.stages.find(x => getStageStarArray(this.save, x.id, hard).filter(Boolean).length < 3);
 
     // Stones sway left and right; the guardian stands in the middle at the top
     const STEP = 136;
-    const TOP = 250;
+    // Room above the guardian so a big boss is never cut by the top fade
+    const TOP = 290;
     const height = TOP + last * STEP + 130;
-    const spot = (i: number): [number, number] => [i === last ? 50 : 50 + 25 * Math.sin(i * 1.15 + 0.4), TOP + (last - i) * STEP];
+    // x is the sway from the middle (-1 to 1); CSS turns it into a distance, narrower on short phones
+    const spot = (i: number): [number, number] => [i === last ? 0 : Math.sin(i * 1.15 + 0.4), TOP + (last - i) * STEP];
 
     const trail = reg.stages
       .slice(1)
@@ -1484,7 +1497,7 @@ export class AppShell {
         const walked = clearedNow.includes(reg.stages[k].id);
         // The dots stop short of the guardian's name
         return (k + 1 === last ? [0.22, 0.34, 0.46] : [0.3, 0.43, 0.57, 0.7])
-          .map(t => `<i class="${walked ? 'open' : ''}" style="left:${(x1 + (x2 - x1) * t).toFixed(1)}%;top:${Math.round(y1 + (y2 - y1) * t)}px"></i>`)
+          .map(t => `<i class="${walked ? 'open' : ''}" style="--x:${(x1 + (x2 - x1) * t).toFixed(3)};top:${Math.round(y1 + (y2 - y1) * t)}px"></i>`)
           .join('');
       })
       .join('');
@@ -1495,14 +1508,16 @@ export class AppShell {
         const done = clearedNow.includes(x.id);
         const open = isWorldStageUnlocked(this.save, x.id, hard);
         const isNext = next?.id === x.id;
+        const isGoal = !next && starGap?.id === x.id;
         const got = getStageStarArray(this.save, x.id, hard).filter(Boolean).length;
         const kind = x.nodeKind === 'boss' ? '보스' : x.nodeKind === 'elite' ? '강적' : '';
         const label = done
           ? `<span class="rg-stars">${[0, 1, 2].map(n => `<em class="${n < got ? 'on' : ''}">${pxIcon('star', 12)}</em>`).join('')}</span>`
           : `${isNext ? `<strong>${x.name}</strong>` : ''}${kind ? `<small>${kind}</small>` : ''}`;
         return `
-          <button class="rg-stone kind-${x.nodeKind} ${done ? 'is-done' : ''} ${isNext ? 'is-next' : ''} ${open ? '' : 'is-shut'}" style="left:${left.toFixed(1)}%;top:${top}px" data-open-briefing="${x.id}" ${open ? '' : 'disabled'} aria-label="${x.stageNo}관문 ${open ? x.name : '아직 모르는 상대'}${kind ? `, ${kind}` : ''}, ${done ? `통과, 별 ${got}개` : open ? '도전할 수 있음' : '잠김'}">
+          <button class="rg-stone kind-${x.nodeKind} ${done ? 'is-done' : ''} ${isNext ? 'is-next' : ''} ${isGoal ? 'is-goal' : ''} ${open ? '' : 'is-shut'}" style="--x:${left.toFixed(3)};top:${top}px" data-open-briefing="${x.id}" ${open ? '' : 'aria-disabled="true"'} aria-label="${x.stageNo}관문 ${open ? x.name : '아직 모르는 상대'}${kind ? `, ${kind}` : ''}, ${done ? `통과, 별 ${got}개` : open ? '도전할 수 있음' : '잠김'}">
             <img class="rg-pad" src="./assets/map/stone_${landOf(reg)}.png" alt="" draggable="false" />
+            ${done && i === last ? `<span class="rg-foe is-beaten">${renderRivalFullSprite(x)}</span>` : ''}
             ${done ? '<img class="rg-flag" src="./assets/map/flag.png" alt="" draggable="false" />' : open ? `<span class="rg-foe">${renderRivalFullSprite(x)}</span>` : '<img class="rg-unknown" src="./assets/ui/unknown.png" alt="" draggable="false" />'}
             ${isNext ? `<span class="rg-me">${renderCharacterSpriteHtml(hero.motif)}</span>` : ''}
             <span class="rg-label"><b>${x.stageNo}</b>${label}</span>
@@ -1515,9 +1530,9 @@ export class AppShell {
         const got = isChestClaimed(ch.id);
         const can = !got && stars.earned >= ch.reqStars;
         return `
-          <button class="${got ? 'is-done' : can ? 'is-ready' : ''}" ${can ? `data-claim-reg-chest="${ch.id}"` : `data-chest-info="${ch.id}"`} aria-label="별 ${ch.reqStars}개 보상, ${got ? '받음' : can ? '받기' : '아직'}">
+          <button class="${got ? 'is-done' : can ? 'is-ready' : ''} ${this.chestInfo === ch.id ? 'is-picked' : ''}" ${can ? `data-claim-reg-chest="${ch.id}"` : `data-chest-info="${ch.id}"`} aria-label="별 ${ch.reqStars}개 보상, ${got ? '받음' : can ? '받기' : `별 ${stars.earned}/${ch.reqStars}`}">
             ${renderDeckCardHtml(getCard(ch.rewardCardId), 1)}
-            <small>${got ? '받음' : can ? '받기' : `${pxIcon('star', 10)} ${ch.reqStars}`}</small>
+            <small>${got ? '✓ 받음' : can ? '받기' : `${pxIcon('star', 10)} ${stars.earned}/${ch.reqStars}`}</small>
             ${can ? '<i class="hm-dot"></i>' : ''}
           </button>`;
       })
@@ -1529,6 +1544,19 @@ export class AppShell {
       : info
         ? `별 ${info.reqStars}개: 보석 ${info.rewardGems}개, ${info.rewardGold.toLocaleString()}골드, ${getCard(info.rewardCardId).name} (${GRADE_NAMES[gradeOf(info.rewardCardId)]})${info.titleBadge ? `, 칭호 '${info.titleBadge}'` : ''}`
         : `${TERRAIN_DEFS[reg.terrain].name}: ${TERRAIN_DEFS[reg.terrain].shortDesc}`;
+    // How far the guardian still is; once the road is walked, the first gate still missing stars
+    const togo = next ? last - reg.stages.indexOf(next) : 0;
+    const goStage = next ?? starGap ?? boss;
+    const goLabel = next
+      ? `${next.stageNo}관문 ${next.nodeKind === 'boss' ? '보스 ' : ''}도전`
+      : starGap
+        ? `${starGap.stageNo}관문 별 모으기`
+        : '보스와 다시 싸우기';
+    const chip = next
+      ? togo > 0
+        ? `<span class="rg-togo">보스까지 <b>${togo}</b>관문</span>`
+        : '<span class="rg-togo is-boss">보스 관문</span>'
+      : `<span class="rg-togo is-done">${stars.earned >= stars.max ? '별을 모두 모았어요' : `별 ${stars.max - stars.earned}개 남았어요`}</span>`;
 
     return `
       <div class="screen deck-screen rg-screen el-${reg.el} ${hard ? 'is-hard' : ''}">
@@ -1537,14 +1565,20 @@ export class AppShell {
         <section class="dk-mine" aria-label="${reg.name}">
           <div class="hp-top">
             <button class="hp-link" data-act="backToWorldMap">지도</button>
-            <span>${hard ? '<em class="hm-lv">검은 촛불 (어려움)</em>' : ''}</span>
+            ${chip}
           </div>
           <div class="dk-title">
+            <p class="hp-role rg-role">${hard ? '검은 촛불 · ' : ''}수호자 ${reg.guardianName}</p>
             <h2>${reg.name}</h2>
           </div>
           ${regionStats(reg.stages.filter(x => clearedNow.includes(x.id)).length, reg.stages.length, stars)}
+          <p class="rg-chests-h">별 보상</p>
           <div class="rg-chests" role="group" aria-label="별 보상">${chests}</div>
-          <p class="dk-status" role="status">${status}</p>
+          <p class="dk-status ${this.toastMsg ? 'is-toast' : ''}" role="status">${status}</p>
+          <div class="dk-foot hm-go">
+            <button class="hp-go" data-open-briefing="${goStage.id}"><span>${pxIcon('sword', 18)}${goLabel}</span></button>
+            ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? '<button class="hm-duel" data-nav="deck">덱 바꾸기</button>' : ''}
+          </div>
         </section>
 
         <section class="dk-box rg-box" aria-label="관문">
@@ -1553,11 +1587,6 @@ export class AppShell {
             <div class="rg-road" style="height:${height}px">${trail}${stones}</div>
           </div>
         </section>
-
-        <div class="dk-foot hm-go">
-          <button class="hp-go" data-open-briefing="${(next ?? boss).id}">${next ? `${next.stageNo}관문 도전` : '보스와 다시 싸우기'}</button>
-          ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? '<button class="hm-duel" data-nav="deck">덱 바꾸기</button>' : ''}
-        </div>
       </div>
     `;
   }
@@ -3280,10 +3309,13 @@ export class AppShell {
   /** One line of what is left to do today: the candle, today's missions and the next tower floor */
   /** The region the road continues in: the first open one with a gate still to clear */
   private roadRegion() {
+    // Follows the mode being played, so 검은 촛불 never sends the player to a region that is still shut there
+    const hard = this.isHardWorld();
+    const cleared = this.clearedStageList(hard);
     return (
       WORLD_REGIONS.find(r => {
-        if (!isRegionUnlocked(this.save, r.id).unlocked) return false;
-        return r.stages.some(s => !this.save.clearedStages.includes(s.id));
+        if (!isRegionUnlocked(this.save, r.id, hard).unlocked) return false;
+        return r.stages.some(s => !cleared.includes(s.id));
       }) ?? WORLD_REGIONS[WORLD_REGIONS.length - 1]
     );
   }
@@ -3937,8 +3969,10 @@ export class AppShell {
   /** Scrolls the region road to the next gate, or to the guardian once every gate is cleared. */
   private showNextStone() {
     const path = this.root.querySelector<HTMLElement>('.rg-path');
-    const target = path?.querySelector<HTMLElement>('.is-next') ?? path?.querySelector<HTMLElement>('.kind-boss');
-    if (path && target) path.scrollTop = target.offsetTop - path.clientHeight * 0.56;
+    const target = path?.querySelector<HTMLElement>('.is-next') ?? path?.querySelector<HTMLElement>('.is-goal') ?? path?.querySelector<HTMLElement>('.kind-boss');
+    // Short screens set the next gate a little lower so the gates ahead of it stay clear of the top fade
+    const low = path && path.clientHeight < 420 && !target?.classList.contains('kind-boss');
+    if (path && target) path.scrollTop = target.offsetTop - path.clientHeight * (low ? 0.62 : 0.56);
   }
 
   private launchGemSummon(count: 1 | 10) {
@@ -4121,7 +4155,10 @@ export class AppShell {
         const stId = btn.dataset.openBriefing!;
         if (!isWorldStageUnlocked(this.save, stId, this.isHardWorld())) {
           sfx.play('click');
-          this.toastMsg = '앞 관문을 먼저 지나야 해요';
+          const hw = this.isHardWorld();
+          const cl = this.clearedStageList(hw);
+          const gate = WORLD_REGIONS.find(r => r.stages.some(x => x.id === stId))?.stages.find(x => !cl.includes(x.id) && isWorldStageUnlocked(this.save, x.id, hw));
+          this.toastMsg = gate ? `${gate.stageNo}관문을 먼저 지나야 열려요` : '앞 관문을 먼저 지나야 해요';
           this.render();
           return;
         }
