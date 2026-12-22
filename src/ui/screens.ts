@@ -2500,13 +2500,15 @@ export class AppShell {
       n === 3 ? pv.odds : [{ grade: 1, pct: 55 }, { grade: 2, pct: 40 }, { grade: 3, pct: 5 }];
     const riskyGrade = (risky.length ? Math.max(...risky.map(gradeOf)) : 1) as Grade;
     const short = n === 3 ? Math.max(0, pv.goldCost - this.save.gold) : 0;
+    // Before any card goes in, say it if even the cheapest craft is out of reach
+    const shortBase = n < 3 && this.save.gold < RANDOM_CRAFT_GOLD_COST[1];
     if (this.craftAsk && (n < 3 || (!risky.length && !precious.length))) this.craftAsk = false;
 
     const alwaysOddsBox = `
       <div class="cf-always-odds ${risky.length ? 'is-risky' : ''}" aria-label="등급별 확률과 비용">
         <div class="cf-always-head">
           <span>${n === 3 ? '이번 조합 결과 확률' : '기본 등급 확률'}</span>
-          <em class="${short ? 'is-short' : ''}">조합 비용 ${pxIcon('gold', 13)} ${n === 3 ? pv.goldCost : `${RANDOM_CRAFT_GOLD_COST[1]}부터`}</em>
+          <em class="${short || shortBase ? 'is-short' : ''}">조합 비용 ${pxIcon('gold', 13)} ${n === 3 ? pv.goldCost : `${RANDOM_CRAFT_GOLD_COST[1]}부터`}</em>
         </div>
         <span class="cf-odds">${shownOdds.map(o => `<span class="g${o.grade}" style="flex-grow:${Math.max(o.pct, 16)}">${GRADE_NAMES[o.grade]} ${o.pct}%</span>`).join('')}</span>
         <small class="cf-cost-table ${n ? 'is-later' : ''}">비용은 재료의 ★와 등급에 따라 40~320골드예요</small>
@@ -2515,7 +2517,9 @@ export class AppShell {
     const status =
       said ||
       (short
-        ? `<b class="is-warn">골드를 더 모아야 해요</b>전투 보상, 미션, 카드 판매로 모을 수 있어요 <button class="cf-link" data-act="goSellCards">카드 팔러 가기</button>`
+        ? `<b class="is-warn">골드를 더 모아야 해요</b>전투·미션 보상이나 <button class="cf-link" data-act="goSellCards">카드 팔기</button>로 모아요`
+        : shortBase
+          ? `<b class="is-warn">조합하려면 골드가 ${RANDOM_CRAFT_GOLD_COST[1]} 이상 필요해요</b>전투·미션 보상이나 <button class="cf-link" data-act="goSellCards">카드 팔기</button>로 모아요`
         : precious.length
           ? `<b class="is-warn">${getCard(precious[0]).name}${josa(getCard(precious[0]).name, '은', '는').slice(getCard(precious[0]).name.length)} 마지막 남은 귀한 카드예요</b>${bonus}`
           : risky.length
@@ -2532,9 +2536,13 @@ export class AppShell {
 
     // Book order, each card's grades side by side: places never jump after a craft
     const cells = all
-      .filter(c => fits(c) && getUnlockedSpareCount(this.save, c.id) > 0)
+      .filter(c => fits(c) && (getUnlockedSpareCount(this.save, c.id) > 0 || (isCardLocked(this.save, c.id) && getSpareCount(this.save, c.id) > 0)))
       .slice(0, this.gridCap)
       .map(c => {
+        // Locked cards stay in view, dimmed, so the player can find them again
+        if (isCardLocked(this.save, c.id)) {
+          return `<button class="dk-cell is-have is-locked g${gradeOf(c.id)}" data-rc-locked="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} ${GRADE_NAMES[gradeOf(c.id)]}, 잠긴 카드. 길게 눌러 잠금을 풀 수 있어요">${renderCardFace(c)}<i class="cf-lock" aria-hidden="true">잠김</i><small><span class="g${gradeOf(c.id)}">${GRADE_NAMES[gradeOf(c.id)]}</span> 잠김</small></button>`;
+        }
         const spare = getUnlockedSpareCount(this.save, c.id);
         const used = usedInSlots[c.id] ?? 0;
         return `<button class="dk-cell is-have g${gradeOf(c.id)} ${used >= spare ? 'is-out' : ''} ${used ? 'is-picked' : ''}" data-rc-pick="${c.id}" data-hold-card="${c.id}" ${used >= spare ? 'aria-disabled="true"' : ''} aria-label="${c.name} ${GRADE_NAMES[gradeOf(c.id)]}, 남는 카드 ${spare - used}장${used ? `, ${used}장 넣음` : ''}">${renderCardFace(c)}${this.craftNew.has(c.id) ? '<i class="cf-new" aria-hidden="true">NEW</i>' : ''}<small><span class="g${gradeOf(c.id)}">${GRADE_NAMES[gradeOf(c.id)]}</span> <b>${spare - used}</b>장${used ? ` <i class="cf-in" aria-hidden="true">${used} 넣음</i>` : ''}</small></button>`;
@@ -2547,7 +2555,7 @@ export class AppShell {
     // A short purse keeps it live so a tap can say why.
     const foldOn = this.rarityFilter !== 'all' || this.typeFilter !== 'all' || this.tribeFilter !== 'all' || this.gradeFilter !== 'all';
     // Fill buttons are off when the shown cards cannot make three
-    const fillable = n || foldOn ? this.fillCraftSlots().length === 3 : Boolean(cells);
+    const fillable = n || foldOn ? this.fillCraftSlots().length === 3 : autoPickRandomCraft3(this.save, this.elFilter).length === 3;
     const foot =
       n === 0
         ? `<button class="hp-go" disabled>카드 3장을 골라 주세요</button>
@@ -2555,7 +2563,7 @@ export class AppShell {
         : n < 3
           ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'}>${fillable ? `나머지 ${3 - n}장 자동으로 채우기` : '조건에 맞는 카드가 모자라요'}</button>
       <button class="hm-duel" data-act="clearRandomCraft">비우기</button>`
-          : `<button class="hp-go ${short ? 'is-short' : ''} ${this.craftAsk ? 'is-ask' : ''}" data-act="execRandomCraft" aria-label="${this.craftAsk ? '한 번 더 누르면 조합해요' : `3장 조합하기, ${pv.goldCost}골드`}" ${pv.canExecute || short ? '' : 'disabled'}>${short ? `골드 ${short} 부족` : this.craftAsk ? `한 번 더 누르면 조합 ${cost(pv.goldCost)}` : `3장 조합하기 ${cost(pv.goldCost)}`}</button>
+          : `<button class="hp-go ${short ? 'is-short' : ''} ${this.craftAsk ? 'is-ask' : ''}" data-act="execRandomCraft" aria-label="${this.craftAsk ? '한 번 더 누르면 조합해요' : `3장 조합하기, ${pv.goldCost}골드`}" ${pv.canExecute || short ? '' : 'disabled'}>${short ? `골드 ${short} 부족` : this.craftAsk ? `한 번 더 눌러 조합 ${cost(pv.goldCost)}` : `3장 조합하기 ${cost(pv.goldCost)}`}</button>
       ${this.craftAsk ? '<button class="hm-duel" data-act="cancelCraftAsk">취소</button>' : '<button class="hm-duel" data-act="clearRandomCraft">비우기</button>'}`;
 
     return `
@@ -3316,6 +3324,7 @@ export class AppShell {
                 ? {
                     left: Math.max(0, getUnlockedSpareCount(this.save, this.modalCardId) - this.randomCraftSlots.filter(x => x === this.modalCardId).length),
                     full: this.randomCraftSlots.length >= 3,
+                    locked: isCardLocked(this.save, this.modalCardId),
                     spare: Object.fromEntries(
                       GRADES.map(g => {
                         const gid = withGrade(this.modalCardId!, g);
@@ -3463,8 +3472,8 @@ export class AppShell {
   }
 
   /** A short note right on the card that was refused, so the reason shows where the finger is. */
-  private craftTapNote(cardId: string, text: string) {
-    const cell = this.root.querySelector<HTMLElement>(`[data-rc-pick="${cardId}"]`);
+  private craftTapNote(cardId: string, text: string, attr = '[data-rc-pick]') {
+    const cell = this.root.querySelector<HTMLElement>(`${attr.slice(0, -1)}="${cardId}"]`);
     if (!cell) return;
     cell.classList.remove('is-nudge');
     void cell.offsetWidth;
@@ -4416,6 +4425,15 @@ export class AppShell {
         this.toastMsg = `${getCard(cid).name}${josa(getCard(cid).name, '을', '를').slice(getCard(cid).name.length)} 재료로 넣었어요`;
         this.render();
         this.nudgePulse('.cf-altar');
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-rc-locked]').forEach(el => {
+      el.onclick = () => {
+        sfx.play('click');
+        this.toastMsg = '잠긴 카드예요. 길게 눌러 잠금을 풀면 재료로 쓸 수 있어요';
+        this.render();
+        this.craftTapNote(el.dataset.rcLocked!, '잠긴 카드예요', '[data-rc-locked]');
       };
     });
 
