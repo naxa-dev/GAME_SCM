@@ -3722,10 +3722,10 @@ export class BattleController {
         ? 1
         : Number(
             (
-              0.92 +
-              ((unit.tier ?? 1) === 2 ? 0.14 : (unit.tier ?? 1) === 3 ? 0.26 : 0) +
-              (def.rarity === 'SR' ? 0.10 : def.rarity === 'R' ? 0.04 : 0) +
-              (unitGrade - 1) * 0.035
+              // Small creatures stand clearly smaller so the big ones (Lv.3 and the giant boss cards) feel big
+              ((unit.tier ?? 1) === 3 ? 1.12 : (unit.tier ?? 1) === 2 ? 0.94 : 0.78) +
+              (def.rarity === 'SR' ? 0.06 : def.rarity === 'R' ? 0.02 : 0) +
+              (unitGrade - 1) * 0.02
             ).toFixed(3)
           );
 
