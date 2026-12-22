@@ -2032,8 +2032,18 @@ export class AppShell {
     const swapIn = this.pendingSwapCardId;
     const canSwapOut = (outId: string) => swapIn !== null && canReplaceDeckCardWith(deck.cards, outId, swapIn);
 
-    const deckEntries = Object.entries(inDeck)
-      .map(([id, count]) => ({ id, count, card: getCard(id), grade: gradeOf(id) }))
+    // One entry per card: its grades together, shown as the best one, a tap takes out the lowest
+    const byBase = new Map<string, string[]>();
+    for (const id of Object.keys(inDeck)) byBase.set(baseId(id), [...(byBase.get(baseId(id)) ?? []), id]);
+    const deckEntries = [...byBase.values()]
+      .map(ids => {
+        ids.sort((a, b) => gradeOf(a) - gradeOf(b));
+        const best = ids[ids.length - 1];
+        const count = ids.reduce((n, x) => n + inDeck[x], 0);
+        const outId = (swapIn ? ids.find(x => canSwapOut(x)) : undefined) ?? ids[0];
+        const grades = ids.map(x => `${GRADE_NAMES[gradeOf(x)]} ${inDeck[x]}`).join(', ');
+        return { id: best, ids, outId, count, grades, card: getCard(best), grade: gradeOf(best) };
+      })
       .sort((x, y) => x.card.cost - y.card.cost || (x.card.tier ?? 1) - (y.card.tier ?? 1) || x.card.name.localeCompare(y.card.name, 'ko'));
 
     const q = this.deckSearchQuery.trim().toLowerCase();
@@ -2248,7 +2258,7 @@ export class AppShell {
             ${deckEntries
               .map(
                 e => `
-              <button class="g${e.grade} ${swapIn ? (canSwapOut(e.id) ? 'swap-cand' : 'no-swap') : ''} ${this.deckLastAdded === e.id || this.deckFilled.includes(e.id) ? 'is-new' : ''}" data-deck-tray-tap="${e.id}" data-hold-card="${e.id}" title="${e.card.name}" aria-label="${e.card.name} (${GRADE_NAMES[e.grade as Grade]}) ${e.count}장, ${swapIn ? (canSwapOut(e.id) ? `누르면 ${josa(getCard(swapIn).name, '과', '와')} 바꾸기` : '바꿀 수 없음') : '누르면 한 장 빼기'}">
+              <button class="g${e.grade} ${swapIn ? (e.ids.some(canSwapOut) ? 'swap-cand' : 'no-swap') : ''} ${e.ids.some(x => this.deckLastAdded === x || this.deckFilled.includes(x)) ? 'is-new' : ''}" data-deck-tray-tap="${e.outId}" data-hold-card="${e.id}" title="${e.card.name}" aria-label="${e.card.name} (${e.grades}) ${e.count}장, ${swapIn ? (e.ids.some(canSwapOut) ? `누르면 ${GRADE_NAMES[gradeOf(e.outId)]} 한 장을 ${josa(getCard(swapIn).name, '과', '와')} 바꾸기` : '바꿀 수 없음') : e.ids.length > 1 ? `누르면 ${GRADE_NAMES[gradeOf(e.outId)]} 한 장 빼기` : '누르면 한 장 빼기'}">
                 <span class="dk-art">${renderDeckCardHtml(e.card, e.count)}${tileStats(e.card)}</span>
                 <span class="dk-face">${renderCardMiniHtml(e.id)}</span>
                 <span class="dk-strip"><em>${e.card.name}</em>${tileStats(e.card)}</span>${e.count > 1 ? `<b class="dk-x">×${e.count}</b>` : ''}
@@ -4757,7 +4767,7 @@ export class AppShell {
         timer = 0;
         sfx.play('click');
         this.modalCardId = el.dataset.holdCard!;
-        this.modalReturn = el.matches('[data-deck-tray-tap]') ? `.dk-tray [data-deck-tray-tap="${el.dataset.holdCard}"]` : `[data-deck-add="${el.dataset.holdCard}"]`;
+        this.modalReturn = el.matches('[data-deck-tray-tap]') ? `.dk-tray [data-hold-card="${el.dataset.holdCard}"]` : `[data-deck-add="${el.dataset.holdCard}"]`;
         this.render();
       };
       const stop = () => {

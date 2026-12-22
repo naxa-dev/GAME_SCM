@@ -7510,3 +7510,13 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .cf-screen .dk-foot:has(.cf-bulk) > .hp-go { flex: 1 1 auto; min-width: 0; padding-inline: 10px; white-space: nowrap; font-size: 14.5px; }
 .cf-screen .dk-foot:has(.cf-bulk) > .hm-duel:not(.cf-bulk) { flex: none; min-width: 0; padding-inline: 12px; }
 .cf-screen .dk-foot:has(.cf-bulk) > .cf-bulk { flex: none; min-width: 96px; padding-inline: 8px; }
+
+/* DECK WALL: attack and health in the card's own stats row (as in the box and craft), not on the corners */
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb.is-view .dk-tray > button > .dk-face .tcg .tcg-stats { display: flex !important; }
+  .screen.dkb.is-view .dk-tray > button > .dk-face .tcg .tcg-top-right { display: flex !important; }
+  .screen.dkb.is-view .dk-tray > button > .dk-face .tcg .tcg-tier { display: revert !important; }
+  .screen.dkb.is-view .dk-tray > button > .dk-face .tcg .tcg-bottom { padding-bottom: revert !important; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip { display: none !important; }
+  .screen.dkb.is-view .dk-tray, .screen.dkb.is-view .dk-tray.is-dense, .screen.dkb.is-view .dk-tray.is-few, .screen.dkb.is-view .dk-tray.is-many { row-gap: 10px !important; }
+}
