@@ -2984,7 +2984,7 @@ export class AppShell {
         pv.allSameBase && pv.fixedBaseId
           ? renderCardFace(getCard(withGrade(pv.fixedBaseId, pv.odds[0]?.grade ?? 1)))
           : '<img src="./assets/cards/back.png" alt="" draggable="false" />'
-      }${pv.allSameBase && pv.fixedBaseId ? '<em class="cf-up">등급 UP</em>' : '<b>?</b>'}</span>`;
+      }${pv.allSameBase && pv.fixedBaseId ? '<em class="cf-up">등급 UP</em>' : '<b>?</b>'}<!--cf-odds--></span>`;
 
     // What comes out, said once and plainly
     const sameName = pv.allSameBase && pv.fixedBaseId ? getCard(pv.fixedBaseId).name : '';
@@ -3011,16 +3011,11 @@ export class AppShell {
     const shortBase = n < 3 && this.save.gold < RANDOM_CRAFT_GOLD_COST[1];
     if (this.craftAsk && (n < 3 || (!risky.length && !precious.length))) this.craftAsk = false;
 
-    const alwaysOddsBox = `
-      <div class="cf-always-odds ${risky.length ? 'is-risky' : ''}" aria-label="등급별 확률과 비용">
-        <div class="cf-always-head">
-          <span>${n === 3 ? '이번 조합 결과 확률' : '기본 등급 확률'}</span>
-          <em class="${short || shortBase ? 'is-short' : ''}">조합 비용 ${pxIcon('gold', 13)} ${n === 3 ? pv.goldCost : `${RANDOM_CRAFT_GOLD_COST[1]}부터`}</em>
-        </div>
-        <span class="cf-odds">${shownOdds.map(o => `<span class="g${o.grade}" style="flex-grow:${Math.max(o.pct, 16)}">${GRADE_NAMES[o.grade]} ${o.pct}%</span>`).join('')}</span>
-        <small class="cf-cost-table ${n ? 'is-later' : ''}">비용은 재료의 ★와 등급에 따라 40~320골드예요</small>
-      </div>`;
-
+    // The odds sit right under the card that comes out, with the price
+    const oddsCol = `<span class="cf-rodds ${risky.length ? 'is-risky' : ''}" role="list" aria-label="${n === 3 ? '이번 조합 결과 확률' : '기본 등급 확률'}">
+        ${shownOdds.map(o => `<i class="g${o.grade}" role="listitem"><s aria-hidden="true"></s>${GRADE_NAMES[o.grade]}<b>${o.pct}%</b></i>`).join('')}
+        <em class="${short || shortBase ? 'is-short' : ''}" role="listitem">${pxIcon('gold', 12)}${n === 3 ? pv.goldCost : `${RANDOM_CRAFT_GOLD_COST[1]}~`}</em>
+      </span>`;
     const status =
       said ||
       (short
@@ -3081,8 +3076,7 @@ export class AppShell {
         <section class="dk-mine" aria-label="${title}">
           ${this.appBar('조합', { goldShort: Boolean(short || shortBase) })}
           <p class="dk-count ${n === 3 && !pv.allSameGrade ? 'is-idle' : ''}">${side}</p>
-          <div class="cf-altar is-random n${n}" role="group" aria-label="재료 ${n}/3장">${altar}</div>
-          ${alwaysOddsBox}
+          <div class="cf-altar is-random n${n}" role="group" aria-label="재료 ${n}/3장">${altar.replace('<!--cf-odds-->', oddsCol)}</div>
           <p class="dk-status" role="status" aria-live="polite">${status}</p>
           ${
             n === 3
