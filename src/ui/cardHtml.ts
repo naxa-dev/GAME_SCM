@@ -431,14 +431,14 @@ function buildMysterySourceClues(c: CardDef): {
 }
 
 /** A card not found yet: says what it is and where to look, never its name. */
-export function renderMysteryCardModalHtml(c: CardDef, codexNo: number): string {
+export function renderMysteryCardModalHtml(c: CardDef, codexNo: number, regionOpen = false): string {
   const isStag = baseId(c.id) === 'd_stag';
   const clues = buildMysterySourceClues(c);
   const kind = c.type === 'creature' ? `Lv.${c.tier ?? 1} 생물` : cardTypeLabel(c);
   const stars = rarityStarsLabel(c.rarity);
   const row = (label: string, text?: string) => (text ? `<p><b>${label}</b> ${text}</p>` : '');
   return `
-    <div class="modal-backdrop hero-pick card-room el-${c.el}" role="dialog" aria-modal="true" aria-label="아직 못 찾은 카드 ${codexNo}번">
+    <div class="modal-backdrop hero-pick card-room el-${c.el}" role="dialog" aria-modal="true" aria-label="아직 못 찾은 카드 No.${String(codexNo).padStart(2, '0')}">
       <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
       <div class="hp-top"><button class="hp-link" data-close-modal="1">닫기</button></div>
       <div class="hp-figure"><i class="hp-light"></i>${renderMysteryCardHtml(c, codexNo, { hidePlate: true })}</div>
@@ -454,7 +454,9 @@ export function renderMysteryCardModalHtml(c: CardDef, codexNo: number): string 
         ${
           isStag
             ? ''
-            : `<div class="hm-go"><button class="hp-go" data-goto-shop="1">소환하러 가기</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합하기</button></div>`
+            : regionOpen && c.rarity !== 'UR'
+              ? `<div class="hm-go"><button class="hp-go" data-goto-region-el="${c.el}">${REGION_BY_EL[c.el]} 가기</button><button class="hm-duel" data-goto-shop="1">소환</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합</button></div>`
+              : `<div class="hm-go"><button class="hp-go" data-goto-shop="1">소환하러 가기</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합하기</button></div>`
         }
       </div>
     </div>
@@ -473,7 +475,13 @@ export function renderDeckCardHtml(c: CardDef, count: number): string {
 }
 
 /** One card, full screen, on the same stage as the hero select and the dress-up room. */
-export function renderCardDetailModalHtml(cardId: string, owned?: Record<string, number>, lockedCards?: string[]): string {
+export function renderCardDetailModalHtml(
+  cardId: string,
+  owned?: Record<string, number>,
+  lockedCards?: string[],
+  /** Codex only: the found cards before and after this one, and where it sits */
+  nav?: { prev?: string; next?: string; pos: string }
+): string {
   const c = getCard(cardId);
   const bId = baseId(cardId);
   const isStag = bId === 'd_stag';
@@ -511,8 +519,13 @@ export function renderCardDetailModalHtml(cardId: string, owned?: Record<string,
       <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
       <div class="hp-top">
         <button class="hp-link" data-close-modal="1">닫기</button>
-        ${have > 0 ? `<button class="hp-link" data-toggle-lock="${cardId}" aria-pressed="${locked}" title="잠그면 한 번에 팔기와 자동으로 넣기에서 빠져요">${locked ? '잠금 풀기' : '잠그기'}</button>` : ''}
+        ${have > 0 ? `<button class="cdm-lock ${locked ? 'is-on' : ''}" data-toggle-lock="${cardId}" role="switch" aria-checked="${locked}" aria-label="판매 잠금, ${locked ? '켜짐' : '꺼짐'}. 잠그면 팔기와 자동 넣기에 안 쓰여요" title="잠그면 팔기와 자동 넣기에 안 쓰여요">${pxIcon('lock', 14)}<span><b>판매 잠금 ${locked ? '켜짐' : '꺼짐'}</b><small>잠그면 팔기·자동 넣기에 안 쓰여요</small></span><i aria-hidden="true"></i></button>` : ''}
       </div>
+      ${
+        nav
+          ? `<div class="cdm-nav">${nav.prev ? `<button class="cdm-step is-prev" data-inspect-card="${nav.prev}" data-codex-seen="${baseId(nav.prev)}" aria-label="앞 카드, ${getCard(nav.prev).name}">‹</button>` : '<span></span>'}<span class="cdm-pos">찾은 카드 ${nav.pos}</span>${nav.next ? `<button class="cdm-step is-next" data-inspect-card="${nav.next}" data-codex-seen="${baseId(nav.next)}" aria-label="다음 카드, ${getCard(nav.next).name}">›</button>` : '<span></span>'}</div>`
+          : ''
+      }
 
       <div class="hp-figure cdm-card">
         <i class="hp-light"></i>

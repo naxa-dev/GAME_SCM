@@ -5150,6 +5150,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .dkb .dk-sort { appearance: none; -webkit-appearance: none; padding: 0 30px 0 12px; border: 0; border-radius: 10px; background: rgba(10, 11, 19, .62) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffd98a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); color: #fff; font-weight: 600; }
 .dkb .dk-decks button { min-height: 44px; }
 .dkb .dk-title h2 .hp-link { min-height: 40px; }
+
 /* Phones on their side */
 @media (orientation: landscape) and (max-height: 500px) {
   .dkb .dk-decks button { height: 40px; min-height: 40px; }
@@ -5336,7 +5337,111 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (orientation: landscape) and (min-height: 600px) and (max-aspect-ratio: 3/2) {
   .screen.dkb .dk-grid { --tw: 146px; gap: 24px 12px; }
 }
+
+/* ── Summon screen, release pass ─────────────────────────────────────────── */
+/* Gems lead to the store's free gems; gold is shown only */
+.sm-screen .sm-gems { padding: 0 2px; border: 0; background: none; cursor: pointer; }
+.sm-screen .sm-gems i { display: inline-grid; place-items: center; width: 18px; height: 18px; margin-left: 2px; border-radius: 5px; background: #f2cf7c; color: #1c1406; font: 900 15px/1 var(--font-ui); font-style: normal; }
+/* Sub choices sit under the kind they belong to; a short second row is centred */
+.sm-screen .hp-dock > .sm-tiles { margin-bottom: 2px; }
+.sm-pips.is-boss-pips { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+.sm-pips.is-boss-pips .face { opacity: .82; }
+.sm-pips > button > img { opacity: .85; }
+/* Small choices keep their look but take a full finger */
+.sm-pips button { position: relative; height: 40px; }
+.sm-pips button::after, .sm-pity .hp-link::after { content: ''; position: absolute; inset: -4px -3px; }
+.sm-pity .hp-link { position: relative; min-height: 44px; margin: -6px 0; padding: 0 2px; }
+/* Ad pull: says what it gives and how many are left */
+.sm-screen .sm-ad-pull { min-height: 44px; font-size: 14px; }
+.sm-ad-pull b { margin-left: 6px; padding: 2px 7px; border-radius: 99px; background: rgba(243, 220, 153, .16); font-variant-numeric: tabular-nums; }
+/* First ten free: a price tag, not a sentence */
+.hp-go.is-free > span { padding: 3px 9px 4px; border-radius: 8px; background: #1c1406; color: #ffe08a; font-size: 15px; }
+/* Odds: where the pity stands, and a close button under the thumb */
+.modal-backdrop.hero-pick.odds-room { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.od-lead { margin: 4px 0 10px; color: #c3c8d9; }
+.od-lead b { color: #fff; }
+.od-pity { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 10px; padding: 12px 14px; border-radius: 12px; background: rgba(255, 255, 255, .06); }
+.od-pity span { color: #d3d7e5; font-weight: 600; }
+.od-pity b { color: #ffe08a; font-size: 18px; font-variant-numeric: tabular-nums; }
+.od-pity i { grid-column: 1 / -1; height: 4px; border-radius: 2px; background: linear-gradient(90deg, #ffd873 var(--v), rgba(255, 255, 255, .18) var(--v)); }
+.od-body td:not(:first-child) { white-space: nowrap; }
+.od-foot { justify-self: center; width: 100%; max-width: 620px; padding: 10px 0 max(6px, env(safe-area-inset-bottom)); }
+/* Reveal: the skip link is a real target */
+.open-room .op-skip { min-height: 44px; padding: 0 4px; }
+/* Results: best card first, and the last row clears the buttons */
+.sum-grid { padding-bottom: 24px; }
+/* Wide screens: the copy, pity bar and buttons share one column edge */
+@media (orientation: landscape) {
+  .sm-screen .hp-copy, .sm-pity, .sm-screen .hp-dock { width: 100%; max-width: 480px; }
+}
+@media (orientation: landscape) and (max-height: 599px) {
+  .sm-screen .hp-go.is-tall { min-height: 48px; }
+  .sm-screen .hp-go.is-tall small { display: block; font-size: 11px; }
+  .sm-screen .hm-duel { align-self: stretch; }
+  .sm-pips button { height: 30px; }
+  .sm-screen .sm-ad-pull { font-size: 12.5px; }
+  .sm-screen .sm-pity p { font-size: 13.5px; }
+  .sm-screen .cr-desc { font-size: 13px; }
+}
+/* One row of sub choices on every kind, so the kind tiles never move */
+.sm-pips.is-boss-pips { position: relative; display: flex; gap: 6px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding: 3px 0; margin: -3px 0; }
+.sm-pips.is-boss-pips::-webkit-scrollbar { display: none; }
+.sm-pips.is-boss-pips button { flex: 0 0 calc((100% - 5 * 6px) / 5.5 - 6px); grid-column: auto; scroll-snap-align: center; }
+.sm-pips.is-boss-pips button:nth-child(6) { grid-column: auto; }
+.sm-pips-note { display: grid; place-items: center; height: 46px; margin: 0; color: #98a0b9; font: 600 13.5px/1.3 var(--font-ui); text-align: center; }
+@media (orientation: landscape) and (max-height: 599px) {
+  .sm-pips-note { height: 36px; font-size: 12.5px; }
+}
 @media (orientation: landscape) and (max-height: 500px) { .dkb .dk-stat .dk-mini-curve > em { display: none; } }
+/* Portrait: the line under the title keeps two lines' room, so changing banners never moves the menu */
+@media (orientation: portrait) {
+  .sm-screen .hp-copy .cr-desc { display: grid; place-items: center; min-height: 2.9em; margin-block: 2px; text-wrap: balance; }
+  .sm-screen .hp-copy .cr-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(22px, 7.4vw, 30px); }
+}
+.modal-backdrop.odds-room.hero-pick > .od-foot { width: 100%; }
+.od-foot .hp-go { width: 100%; }
+@media (orientation: landscape) {
+  .sm-pips.is-boss-pips { overflow: visible; gap: 5px; }
+  .sm-pips.is-boss-pips button { flex: 1 1 0; min-width: 0; }
+}
+/* Round 2 */
+/* Ten results fit one phone screen: the best card alone on top, nine under it; tap a card for its words */
+@media (orientation: portrait) {
+  .sum-grid.n10 { padding-top: 14px; overflow-y: auto; }
+  .sum-grid.n10 > :first-child { grid-column: 1 / -1; justify-self: center; }
+}
+.sum-best { margin: 6px 0 0; color: #c3c8d9; font: 600 14px/1.4 var(--font-ui); }
+.sum-best b { color: #ffe08a; }
+/* Reveal: grade in its own colour (plain grades are not gold), first find as a chip */
+.op-grade .op-g { color: var(--rar, #d3d7e5); }
+.g1 .op-grade .op-g { color: #b9bfd3; }
+.op-grade .op-new { padding: 2px 9px 3px; border-radius: 99px; background: rgba(255, 216, 115, .16); color: #ffe2a0; font-size: 13.5px; }
+/* Pack: white title, the hint large enough to be read first */
+.open-room .cr-name { color: #fff; }
+.open-room .hp-copy > .hp-role { display: inline-block; padding: 4px 12px; border-radius: 99px; background: rgba(0, 0, 0, .45); font-size: 15px; }
+/* Short on gems: still a button, leading to the free gems */
+.sm-screen .hp-go.is-short { background: #1b1f36; box-shadow: inset 0 0 0 2px #f2cf7c; color: #fff; }
+.sm-screen .hp-go.is-short small { color: #ffe08a; }
+.sm-screen .hm-duel.is-short small { color: #ffb3a8; }
+/* Ad pull is the lighter, secondary action; the banner it pulls from is named */
+.sm-screen .sm-ad-pull { border-style: dashed; background: rgba(12, 14, 26, .55); font-weight: 600; }
+.sm-ad-pull em { margin: 0 3px; padding: 1px 7px 2px; border-radius: 6px; background: #3d4580; color: #fff; font-style: normal; font-weight: 700; }
+/* The boss row fades at its edge so it reads as more to the side */
+@media (orientation: portrait) {
+  .sm-pips.is-boss-pips { -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
+}
+/* Header targets */
+.sm-screen .sm-gems, .sm-screen .hp-top .hp-link { min-height: 44px; padding: 0 8px; }
+.sm-screen .hp-go.is-tall small { font-size: 12px; color: #3a2a08; }
+.sm-screen .hp-go.is-tall.is-short small { color: #ffe08a; }
+/* Front card stays clear of the top bar */
+.sm-screen .hp-figure { margin-top: 10px; }
+/* Odds: table heads stay in view */
+.od-body table:last-of-type thead th { top: 0; z-index: 1; background: #07080f; }
+/* Reveal: the card is the moment, so it takes the room it has */
+@media (orientation: portrait) {
+  .turn-room .hp-figure .tcg { --tw: min(250px, 64vw, 33vh); }
+}
 /* DECK, release pass 6: one count format, the shortfall in red under it; tablet/PC give the deck room
    (smaller hero, 54px tray tiles, a plate); phone hero panel keeps the count and has a real back button. */
 .dkb .dk-count small em { color: #ff9a8d; font-style: normal; font-weight: 700; }
@@ -5373,6 +5478,50 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .deck-screen.dkb .dk-tray .mc { --w: 48px; }
   .dkb .dk-tray .dk-empty { width: 48px; }
 }
+/* Round 3 */
+/* Results: each card's name on one line under it; the card's own small print is hidden here */
+@media (orientation: portrait) {
+  .sum-grid.n10 small { display: block; margin-top: 4px; font-size: 0; }
+  .sum-grid.n10 small b { margin: 0; font: 700 11.5px/1.25 var(--font-ui); }
+}
+.sum-room .sum-grid .tcg-short { display: none; }
+/* Ad line: on = solid gold edge, off = faded */
+.sm-screen .sm-ad-pull:not(:disabled) { border: 1px solid rgba(243, 220, 153, .75); background: rgba(40, 34, 18, .6); color: #ffe2a0; font-weight: 700; }
+.sm-screen .sm-ad-pull:disabled { opacity: .4; border-style: dashed; }
+.sm-screen .sm-ad-pull em { margin-left: 4px; }
+/* Pity line names it shared */
+.sm-common { color: #98a0b9; font-size: 12.5px; font-weight: 600; }
+/* Odds: close at the top too, star groups */
+.odds-room .hp-top { display: flex; justify-content: space-between; }
+.od-x { min-height: 44px; padding: 0 6px; }
+.od-pity .od-left { font-size: 14px; }
+.od-body h4 { margin: 16px 0 2px; color: #ffe08a; font: 700 15px/1.4 var(--font-ui); }
+.od-body h4 small { margin-left: 6px; color: #98a0b9; font-size: 12.5px; font-weight: 600; }
+.od-body table:last-of-type thead th { position: static; }
+/* Pack: bigger, without a line repeating the button */
+.open-room:not(.turn-room) .hp-copy .cr-desc { display: none; }
+@media (orientation: portrait) {
+  .open-room .op-pack { --pw: min(300px, 72vw, 44vh); }
+}
+/* Landscape phone: small choices still a finger tall */
+@media (orientation: landscape) and (max-height: 599px) {
+  .sm-pips button, .sm-pips.is-boss-pips button { height: 36px; }
+  .sm-pips button::after { inset: -4px -3px; }
+  .sm-screen .sm-ad-pull { min-height: 40px; }
+  .sm-screen .sm-fan { --tw: min(230px, 36vh, 18vw); }
+}
+/* PC: a wider right column, a bigger title */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .sm-screen .hp-copy, .sm-pity, .sm-screen .hp-dock { max-width: 560px; }
+  .sm-screen .hp-copy .cr-name { font-size: 40px; }
+}
+@media (orientation: portrait) {
+  .sum-grid.n10 { --sw: min(calc((100vw - 64px) / 3), calc((100dvh - 420px) / 5.6), 104px); gap: 20px 14px; }
+  .sum-grid.n10 > :first-child { --sw: min(calc((100vw - 64px) / 3 * 1.25), calc((100dvh - 420px) / 5.6 * 1.25), 130px); }
+}
+/* Short on gems after a pull: the replay becomes a calm store link */
+:is(.sum-room, .turn-room) .hp-go.is-short { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: #1b1f36; box-shadow: inset 0 0 0 2px #f2cf7c; color: #fff; font-size: 16px; }
+:is(.sum-room, .turn-room) .hp-go.is-short small { color: #ffe08a; font: 600 12px/1.2 var(--font-ui); }
 /* DECK, release pass 7: tablet/PC give the hero's room to the deck (the hero becomes a chip beside the tabs),
    tablets use the readable tile box, quieter "+", count and minimum on one line on phones. */
 .dkb .dk-status .dk-msg { text-wrap: balance; }
@@ -5411,6 +5560,36 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .dkb .in-deck.is-full .dk-tile { position: relative; }
   .dkb .in-deck.is-full .dk-tile::after { content: '가득'; position: absolute; top: -6px; right: 4px; padding: 1px 6px; border-radius: 6px; background: #f3cd78; color: #241703; font: 800 11.5px/1.3 var(--font-ui); }
 }
+/* Round 4 */
+/* The showcase card says which look it shows */
+.sm-fan .is-front { position: relative; }
+.sm-sample { position: absolute; left: 50%; translate: -50% 0; z-index: 3; padding: 2px 9px 3px; border-radius: 99px; background: rgba(10, 11, 20, .82); box-shadow: 0 0 0 1px rgba(255, 216, 115, .6); color: #ffe08a; font: 700 11.5px/1.3 var(--font-ui); white-space: nowrap; pointer-events: none; }
+/* Ad line on other banners: a hop to 상시, not a pull */
+.sm-screen .sm-ad-pull.is-hop { display: flex; align-items: center; justify-content: center; border-style: solid; border-color: rgba(255, 255, 255, .18); background: rgba(12, 14, 26, .55); color: #d3d7e5; font-weight: 600; }
+.sm-ad-pull.is-hop i { margin-left: 4px; font-style: normal; font-size: 18px; line-height: 1; }
+.sm-ad-note { display: grid; place-items: center; min-height: 44px; margin: 0; color: #c3c8d9; font: 600 13px/1.35 var(--font-ui); text-align: center; }
+/* Results legend */
+.sum-key { margin: 4px 0 0; color: #98a0b9; font: 500 12px/1.4 var(--font-ui); }
+/* The best result glows behind */
+.sum-grid.n10 > :first-child::before { content: ''; position: absolute; inset: -18% -30%; z-index: -1; background: radial-gradient(closest-side, color-mix(in srgb, var(--rar, #ffd873) 55%, transparent), transparent); pointer-events: none; }
+.sum-grid.n10 > :first-child { isolation: isolate; }
+/* Portrait: kind tiles a little shorter, room goes to the card */
+@media (orientation: portrait) {
+  .sm-tiles span { height: 54px; }
+  .sm-tiles img { width: 48px; height: 48px; }
+}
+/* Landscape phone: kind tabs as labelled pixel buttons; the boss row scrolls with full-size cells */
+@media (orientation: landscape) and (max-height: 599px) {
+  .sm-tiles button { min-height: 40px; grid-auto-flow: column; align-items: center; justify-content: center; gap: 6px; margin: 3px; background: #262a49; box-shadow: -3px 0 #0c0d18, 3px 0 #0c0d18, 0 -3px #0c0d18, 0 3px #0c0d18; }
+  .sm-tiles button.on { background: #3d4580; box-shadow: -3px 0 #fff, 3px 0 #fff, 0 -3px #fff, 0 3px #fff; }
+  .sm-tiles span { width: 26px; height: 26px; margin: 0; background: none; box-shadow: none; }
+  .sm-tiles img { width: 26px; height: 26px; }
+  .sm-pips.is-boss-pips { overflow-x: auto; }
+  .sm-pips.is-boss-pips button { flex: 0 0 52px; height: 40px; }
+  .screen.sm-screen { padding-bottom: max(10px, env(safe-area-inset-bottom)); }
+}
+.sm-sample { bottom: -24px; }
+.sm-screen .sm-ad-pull.is-hop { gap: 0; } .sm-screen .sm-ad-pull.is-hop em { margin: 0 1px 0 5px; } .sm-ad-pull.is-hop b { margin-left: 8px; }
 /* DECK, release pass 8: denser box everywhere (tiles on PC too), cost badges in the chart, toasts let taps through
    and fade, 출전 keeps its slot, home link shares the tab row on every size. */
 .dkb .dk-mini-col > b { color: #ffd98a; }
@@ -5461,6 +5640,27 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .dkb .dk-tile em { width: 88px; }
   .screen.dkb .dk-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)) !important; }
 }
+/* Round 6 */
+/* Notch and island: landscape phones keep the summon screens out of the side safe areas */
+@media (orientation: landscape) {
+  .screen.sm-screen { padding-left: max(4vw, calc((100vw - 1100px) / 2), env(safe-area-inset-left)); padding-right: max(4vw, calc((100vw - 1100px) / 2), env(safe-area-inset-right)); }
+  .modal-backdrop.hero-pick:is(.odds-room, .open-room, .sum-room) { padding-left: max(24px, env(safe-area-inset-left)); padding-right: max(24px, env(safe-area-inset-right)); }
+}
+@media (orientation: landscape) and (max-width: 920px) {
+  .screen.sm-screen { padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+}
+/* Results: cards show art, stars and grade only; names get two short lines */
+.sum-room .sum-grid .tcg-short { display: none !important; }
+@media (orientation: portrait) {
+  .sum-grid.n10 small b { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-overflow: clip; word-break: keep-all; line-height: 1.2; }
+}
+/* Gem balance on the reveal and results, read only */
+.op-purse { position: absolute; top: max(12px, env(safe-area-inset-top)); right: max(24px, env(safe-area-inset-right)); z-index: 5; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; color: #fff; font: 700 15px/1 var(--font-ui); font-variant-numeric: tabular-nums; text-shadow: 0 1px 5px #000; pointer-events: none; }
+.turn-room .hp-top .op-purse { position: static; }
+/* Short on gems: the big words say where the button goes */
+.hp-go.is-short .sm-short-to { color: #ffe08a; }
+/* Results: a card already owned says how many you now hold */
+.sum-own { position: absolute; left: 50%; translate: -50% 0; z-index: 6; padding: 1px 6px 2px; border-radius: 6px; background: rgba(10, 11, 20, .88); box-shadow: 0 0 0 1px rgba(255, 255, 255, .28); color: #d3d7e5; font: 700 10.5px/1.3 var(--font-ui); font-style: normal; white-space: nowrap; }
 /* DECK, release pass 9: phone tray as a named two-column list, first-visit hint over the box (phones),
    aligned box names, hero panel shows the makeup first, bigger tablet/PC tray tiles. */
 .dkb .dk-strip, .dkb .dk-firsthint { display: none; }
@@ -5495,12 +5695,60 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .dkb .dk-tray .dk-empty { width: 58px; }
   .dkb .dk-info-head { order: -1; }
 }
+/* Round 7 */
+/* Standard banner row: the five elements, each a shortcut to its own summon */
+.sm-pips-note:has(.sm-hop) { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.sm-hop { display: inline-flex; }
+.sm-hop button { position: relative; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .07); cursor: pointer; }
+.sm-hop button::after { content: ''; position: absolute; }
+.sm-hop img { width: 16px; height: 16px; image-rendering: pixelated; }
+/* Results: the repeat badge sits under the card, out of the stars' way; captions a touch larger */
+.sum-own { top: calc(var(--sw) * 0.86); }
+@media (orientation: portrait) {
+  .sum-grid.n10 small b { font-size: 11.5px; }
+}
+.sum-room .sum-grid .tcg-name { visibility: hidden; }
+/* Buy row: a short ten is a quiet outline beside the main pull */
+.sm-screen .hm-duel.is-short { box-shadow: inset 0 0 0 1px rgba(242, 207, 124, .6); }
+.sm-screen .hm-duel small { font-size: 13px; }
+/* Odds: every star group lines its columns up the same */
+.od-body table { table-layout: fixed; }
+.od-body h4 + table th:first-child, .od-body h4 + table td:first-child { width: 42%; }
+.od-body h4 + table th:nth-child(2), .od-body h4 + table td:nth-child(2) { width: 14%; }
+/* PC: the right column sits in the middle of the height */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .screen.sm-screen { align-content: center; }
+}
+.sum-grid .sum-own { z-index: 20; background: #0a0b14; color: #e6e9f4; }
 @media (orientation: landscape) and (max-height: 500px) {
   .dkb .dk-info .dk-faces { order: -1; margin-bottom: 6px; }
   .dkb .dk-info .dk-pills { order: 0; }
   .screen.dkb .dk-faces .hp-face { min-height: 0; }
   .screen.dkb .dk-faces .hp-face span { display: none; }
 }
+/* Round 8 */
+/* Stars and holo grade are two different chips */
+.chip-star, .chip-holo { display: inline-flex; align-items: center; margin: 0 3px; padding: 2px 8px 3px; border-radius: 99px; font: 700 13px/1.25 var(--font-ui); letter-spacing: 0; vertical-align: 2px; white-space: nowrap; }
+.chip-star { background: rgba(255, 216, 115, .14); color: #ffd873; }
+.chip-holo { background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); color: #d3d7e5; }
+.chip-holo.g2 { color: #8fe0a2; box-shadow: inset 0 0 0 1px rgba(143, 224, 162, .5); }
+.chip-holo.g3 { color: #8fc6ff; box-shadow: inset 0 0 0 1px rgba(143, 198, 255, .55); }
+.chip-holo.g4 { color: #d6a4ff; box-shadow: inset 0 0 0 1px rgba(214, 164, 255, .6); }
+.chip-holo.g5 { color: #ffd873; box-shadow: inset 0 0 0 1px rgba(255, 216, 115, .7); }
+.op-grade:is(.t2, .t3) .chip-star, .op-grade:is(.t2, .t3) .chip-holo { font-size: 14.5px; }
+.op-grade > .chip-star { margin-left: 0; }
+/* The reveal burst plays behind the card, so the card itself stays clear */
+.turn-room > .cine-burst { z-index: 0; }
+.turn-room > .hp-figure { position: relative; z-index: 2; }
+/* Standard row shortcuts: a full finger each */
+.sm-hop { gap: 4px; }
+.sm-hop button { width: 34px; height: 34px; }
+.sm-hop button::after { inset: -5px -3px; }
+/* Odds: the list ends clear of the button, under a soft fade */
+.od-body { padding-bottom: 32px; }
+.od-foot { position: relative; }
+.od-foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; background: linear-gradient(transparent, #07080f); pointer-events: none; }
+.od-body h4 + table:not(:has(th:nth-child(4))) :is(th, td):nth-child(2) { width: auto; } .od-body th { white-space: nowrap; }
 /* DECK, release pass 10: every tile shows cost (badge), attack and health (or the card kind) like the full card */
 .dkb .dk-art { position: relative; display: block; }
 .dkb .dk-ts { position: absolute; left: -2px; right: -2px; bottom: -3px; display: flex; justify-content: space-between; pointer-events: none; }
@@ -5522,6 +5770,55 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .dkb .dk-ts i { font-size: 14px; padding: 3px 6px 3px 4px; }
   .dkb .dk-ts .px-icon { width: 13px; height: 13px; }
   .dkb .dk-tile em { margin-top: 5px; }
+}
+
+/* ── Codex, release pass ─────────────────────────────────────────────────── */
+/* Filter: every card, the found ones, the missing ones */
+.cx-filter { display: inline-flex; gap: 0; margin-top: 6px; padding: 2px; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(212, 175, 95, .3); }
+.cx-filter button { padding: 0 12px; border: 0; border-radius: 8px; background: none; color: var(--paper-dim); font: 700 13px/1 var(--font-ui); cursor: pointer; }
+.cx-filter button.on { background: rgba(212, 175, 95, .24); color: #fff; }
+.codex-screen .dk-title { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 12px; }
+.codex-screen .dk-title h2 { flex-basis: 100%; }
+/* Tabs: icon, name and how many found */
+.bk-tabs button { height: 52px; align-content: start; padding-top: 12px; }
+.bk-tabs button small { position: relative; display: block; margin-top: 2px; color: var(--paper-dim); font: 700 9.5px/1.15 var(--font-ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bk-tabs button small b { display: none; }
+.bk-tabs .on small { color: #fff; }
+.bk-tabs .is-full::before { border-color: #f3dc99; box-shadow: inset 0 0 0 1px rgba(243, 220, 153, .6); }
+.bk-tabs .on img { top: -4px; }
+.bk-tabs img { top: 0; }
+@media (min-width: 860px) {
+  .bk-tabs { grid-template-columns: repeat(7, minmax(0, 96px)); }
+  .bk-tabs button small b { display: inline; font-weight: 700; }
+}
+/* Page header: name, count and a thin bar together */
+.bk-page header p { display: grid; justify-items: end; gap: 3px; }
+.bk-hbar { display: block; width: 72px; height: 4px; overflow: hidden; border-radius: 2px; background: rgba(255, 255, 255, .12); }
+.bk-hbar i { display: block; height: 100%; background: var(--gold-grad); }
+.bk-page footer { color: var(--paper-dim); font-weight: 700; font-size: 13px; }
+.bk-none { align-self: center; margin: 0; color: var(--paper-dim); font: 600 14px/1.5 var(--font-ui); text-align: center; }
+/* Slots: a number tag on every card; under it only how many you hold */
+.bk-no { position: absolute; left: 3px; top: 3px; z-index: 6; padding: 0 4px; border-radius: 4px; background: rgba(9, 11, 20, .78); color: rgba(243, 239, 230, .8); font: 700 9.5px/1.45 var(--font-ui); font-style: normal; font-variant-numeric: tabular-nums; pointer-events: none; }
+.bk-slot:not(.is-empty) .bk-no { top: auto; bottom: calc(1.45em + 10px); left: 50%; translate: -50% 0; }
+.bk-slot small.is-blank { visibility: hidden; }
+.bk-slot small { align-items: center; }
+.bk-slot .tcg-short { display: none !important; }
+/* Phones: three across, nine to a page */
+@media (orientation: portrait) and (max-width: 859px) and (min-height: 640px) {
+  .bk-slots { grid-template-columns: repeat(3, auto); }
+  .bk-slot:nth-child(-n+3) { z-index: 3; }
+  .bk-slot:nth-child(n+4):nth-child(-n+6) { z-index: 2; }
+  .bk-slot:nth-child(n+7) { z-index: 1; }
+  .bk-slot small { font-size: 11.5px; }
+}
+/* Rewards: claim-all in the header; the list clears the page-turn arrows */
+.bk-page.is-rewards { grid-template-rows: auto minmax(0, 1fr); }
+.bk-page header .bk-all { min-height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: var(--gold-grad); color: #171104; font: 800 13.5px/1 var(--font-ui); cursor: pointer; }
+.bk-rewards { align-content: start; padding-bottom: 52px; scroll-padding-bottom: 52px; }
+/* Landscape phone: tabs tall enough to hit */
+@media (orientation: landscape) and (max-height: 500px) {
+  .bk-tabs button { height: 44px; padding-top: 6px; }
+  .bk-tabs button small { font-size: 9px; }
 }
 /* DECK, release pass 11: stats on tray tiles too; tighter phone deck rows with the empty-slot row first;
    one-line box names on phones; first-visit pill hides the tools row while it shows; hero panel title. */
@@ -5554,7 +5851,73 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .dkb .dk-firsthint { top: 4px; min-height: 40px; display: flex; align-items: center; background: #0e0f1a; }
   .dkb .dk-box:has(.dk-firsthint) .dk-tools { visibility: hidden; animation: dkShowLate 0s 5.4s forwards; }
 }
+.bk-slot small .bk-n { color: var(--paper-dim); font-weight: 600; margin-right: 2px; }
 @media (orientation: landscape) and (max-height: 500px) and (min-width: 800px) { .screen.deck-screen.dkb:not(.codex-screen):not(.rg-screen) { grid-template-columns: 320px minmax(0, 1fr); } }
+/* Codex round 2 */
+/* Rewards tab: a number, not just a dot */
+.bk-badge { position: absolute; top: 2px; right: 0; z-index: 2; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #ff5b4d; box-shadow: 0 0 0 2px #0a0b13; color: #fff; font: 800 11px/18px var(--font-ui); font-style: normal; text-align: center; }
+/* Received rewards fade further, with a tick */
+.bk-rewards .is-done { opacity: .42; }
+/* Filter and header buttons: a full finger */
+.cx-filter button, .bk-page header .bk-all { min-height: 44px; }
+/* Page turn: the arrows sit in their own bar under the cards; the chapter's last page shows where it leads */
+.bk-cover { padding-bottom: 48px; }
+.bk-turn { bottom: 2px; height: 44px; gap: 2px; grid-auto-flow: column; }
+.bk-turn.is-chapter { width: auto; padding: 0 8px; border-radius: 10px; background: rgba(212, 175, 95, .14); }
+.bk-turn.is-chapter img { width: 14px; height: 14px; image-rendering: pixelated; }
+.bk-spread:not(:has(.bk-page + .bk-page)) .bk-page footer { position: absolute; left: 0; right: 0; bottom: -40px; line-height: 36px; }
+/* Filtered pages pack the cards to the top */
+.bk-slots:has(> :only-child), .bk-slots:not(:has(> :nth-child(7))) { align-content: start; row-gap: 14px; padding-top: 10px; }
+/* Landscape phone: a narrow side column, four across */
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen.codex-screen { column-gap: 16px; }
+  .codex-screen .dk-hero { display: none; }
+  .codex-screen .cx-filter { display: grid; width: 100%; }
+  .codex-screen .dk-mine > .hp-top .gr-gold { margin-left: auto; }
+  .bk-slots { grid-template-columns: repeat(4, auto); }
+  .bk-cover { padding-bottom: 40px; }
+  .bk-spread:not(:has(.bk-page + .bk-page)) .bk-page footer { bottom: -36px; }
+}
+.bk-slot small .bk-n { font-style: normal; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .codex-screen .cx-filter { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .codex-screen .cx-filter button { min-height: 40px; padding: 0 4px; font-size: 12px; }
+  .codex-screen .dk-foot :is(.hp-go, .hm-duel) { white-space: nowrap; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .codex-screen .dk-foot { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 6px; }
+  .codex-screen .dk-foot :is(.hp-go, .hm-duel) { min-width: 0; padding: 0 4px; font-size: 13px; }
+}
+/* Codex round 3 */
+/* Slots: the name you can read, then number and copies */
+.bk-slot .tcg-name { visibility: hidden; }
+.bk-slot small { display: grid; justify-items: center; gap: 0; width: calc(var(--tw) + 10px); max-width: calc(var(--tw) + 10px); padding: 2px 4px 3px; }
+.bk-slot small .bk-name { display: block; max-width: 100%; overflow: hidden; color: #fff; font: 700 12px/1.25 var(--font-ui); text-overflow: ellipsis; white-space: nowrap; }
+.bk-slot small .bk-meta { display: inline-flex; align-items: center; gap: 4px; font: 600 10.5px/1.3 var(--font-ui); font-variant-numeric: tabular-nums; }
+.bk-slot.is-empty small { display: grid; }
+.bk-slot.is-new .new-stamp { top: -9px; padding: 2px 5px 3px; }
+/* Tabs: counts big enough to read */
+/* Filter: solid behind it, wherever the art is */
+.cx-filter { background: rgba(9, 11, 20, .9); }
+.cx-filter button { min-height: 44px; }
+/* Unfound card number reads the same as in the book */
+.mys-no { text-transform: none !important; }
+/* Claim-all reveal: every card received, in a row you can tap */
+.cr-strip { display: flex; flex-wrap: wrap; justify-content: center; margin-top: 10px; }
+.cr-strip button { padding: 0; border: 0; background: none; cursor: pointer; animation: crArrive .35s calc(var(--i) * 70ms) ease-out backwards; }
+/* Rewards page: the list ends above the page-turn bar */
+.bk-page.is-rewards .bk-rewards { padding-bottom: 8px; }
+/* PC: title, count and filter at the top of the left column; the secondary button reads as live */
+@media (min-width: 860px) {
+  .codex-screen .dk-mine > .dk-title { order: -1; }
+  .codex-screen .dk-mine > .hp-top { order: -2; }
+  .codex-screen .dk-mine > .dk-status { order: -1; }
+  .codex-screen .dk-foot .hm-duel { background: #1b1f36; box-shadow: inset 0 0 0 1px rgba(243, 220, 153, .55); color: #fff; }
+}
+.cr-strip .mc > i { display: none; }
+.cr-strip button { display: grid; justify-items: center; gap: 3px; }
+.cr-strip small { overflow: hidden; color: #d3d7e5; font: 600 10.5px/1.2 var(--font-ui); text-overflow: ellipsis; } .cr-strip .mc { --w: 44px; }
+@media (min-width: 860px) { .bk-page footer { padding-top: 6px; } }
 /* DECK, release pass 12: the deck is a named two-line list on every size (name; attack/health or kind),
    copies on the art; tidy badges in the box; hero panel ends above the foot. */
 .screen.dkb .dk-tray, .screen.dkb .dk-tray.is-dense { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 5px 6px; align-content: start; }
@@ -5595,6 +5958,52 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .dkb .dk-strip .dk-ts i { font-size: 13px; }
   .dkb .dk-strip .dk-ts .px-icon { width: 12px; height: 12px; }
 }
+/* Codex round 4 */
+/* Phones: title and count on one line, a slimmer book header; the room goes to the cards */
+@media (orientation: portrait) and (max-width: 859px) and (min-height: 640px) {
+  .codex-screen .dk-title { row-gap: 4px; }
+  .codex-screen .dk-title h2 { flex-basis: auto; margin: 0; font-size: 27px; }
+  .codex-screen .dk-title .dk-count { margin: 0; }
+  .codex-screen .cx-filter { flex-basis: 100%; margin-top: 2px; }
+  .codex-screen .cx-filter button { flex: 1; }
+  .codex-screen .dk-status { min-height: 20px; margin: 2px 0 4px; }
+  .codex-screen .dk-hero { height: 120px; }
+  .bk-page { padding: 6px 8px 4px; }
+  .bk-page header { min-height: 26px; padding-bottom: 2px; }
+  .bk-page h3 { font-size: 17px; }
+  .bk-slots { row-gap: 2px; column-gap: 4px; }
+  .bk-slot small { margin-top: 2px; padding: 1px 3px 2px; }
+  .bk-slot small .bk-name { line-height: 1.2; }
+}
+/* PC: three across, nine a page */
+@media (min-width: 860px) {
+  .bk-slots { grid-template-columns: repeat(3, auto); --tw: min(29cqw, calc((100cqh - 236px) / 3 / 1.37)); }
+  .bk-slot:nth-child(-n+3) { z-index: 3; }
+  .bk-slot:nth-child(n+4):nth-child(-n+6) { z-index: 2; }
+  .bk-slot:nth-child(n+7) { z-index: 1; }
+}
+/* Landscape phone: the last row clears the page bar; tabs keep their names */
+@media (orientation: landscape) and (max-height: 500px) {
+  .codex-screen .dk-foot .hm-duel { background: #1b1f36; box-shadow: inset 0 0 0 1px rgba(243, 220, 153, .55); color: #fff; }
+}
+/* Missing view: where each card comes from */
+.bk-slot small .bk-from { display: block; max-width: 100%; overflow: hidden; color: var(--paper-dim); font: 600 11px/1.25 var(--font-ui); text-overflow: ellipsis; white-space: nowrap; }
+.bk-slot small .bk-from.is-open { color: #ffe08a; }
+/* Empty slots read on the dark page */
+.bk-slot.is-empty span { border-color: rgba(212, 175, 95, .5); color: rgba(243, 220, 153, .62); }
+/* Smallest print a phone can carry */
+.bk-tabs button small { font-size: 11.5px; }
+.bk-slot small .bk-meta { font-size: 11px; }
+.bk-slot.is-new .new-stamp { font-size: 11px; }
+.bk-rewards .bk-got { color: #a8f0b8; }
+/* Claim-all: names never break inside; a repeat is one card with a count */
+.nw { white-space: nowrap; }
+.cr-strip button { position: relative; }
+.cr-strip small { font-size: 11px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; text-align: center; }
+.cr-strip em { position: absolute; top: -6px; right: 4px; z-index: 2; padding: 0 5px; border-radius: 8px; background: #ffd873; color: #1c1406; font: 800 11px/16px var(--font-ui); font-style: normal; }
+@media (orientation: portrait) and (max-width: 859px) and (min-height: 640px) { .bk-slots { --tw: min(29cqw, calc((100cqh - 132px) / 3 / 1.37)); } }
+.cr-strip { gap: 4px; } .cr-strip button { width: 60px; } .cr-strip small { max-width: 60px; }
+@media (orientation: landscape) and (max-height: 500px) { .bk-slots { row-gap: 2px; } .bk-slot small { margin-top: 1px; padding: 0 3px 1px; } }
 .dkb .dk-tray .mc u { bottom: -3px; right: -4px; }
 /* DECK, release pass 13: compact phone header so the list gets more rows, bigger numbers in deck rows,
    copies at the row end, two-line box names, the shortfall said once. */
@@ -5623,6 +6032,14 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .dkb .dk-tile em { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal !important; height: 2.5em; min-height: 0; line-height: 1.25; }
   .dkb .dk-cell small { font-size: 12px; }
 }
+/* Codex: the page that closes a chapter on a two-page spread */
+.bk-page.is-end header { border-bottom-color: transparent; }
+.bk-end { display: grid; place-content: center; justify-items: center; gap: 8px; padding: 0 16px; text-align: center; }
+.bk-end img { width: 48px; height: 48px; image-rendering: pixelated; opacity: .9; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .7)); }
+.bk-end b { color: var(--gold-hi); font: 800 20px/1.3 var(--font-serif); }
+.bk-end p { margin: 0; color: var(--paper); font: 700 15px/1.4 var(--font-ui); }
+.bk-end .bk-end-sub { max-width: 260px; color: var(--paper-dim); font-weight: 600; font-size: 13.5px; }
+.bk-end .bk-end-sub.is-done { color: #ffe08a; }
 /* DECK, release pass 14: names sit on the count line (bottom-aligned two-line slot), cost is the biggest number,
    the phone chart is cost chips and counts, the tablet chart gets real height, phone stats in small boxes. */
 .dkb .dk-tile em { display: flex !important; align-items: flex-end; justify-content: center; height: 2.5em; overflow: hidden; }
@@ -5648,6 +6065,21 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (orientation: landscape) and (min-height: 600px) {
   .dkb .dk-mini-bar { height: 40px !important; width: 16px !important; }
 }
+/* Codex round 5 fixes */
+/* Rewards page: the filter keeps its place, out of use */
+.cx-filter.is-idle { visibility: hidden; }
+/* PC right page: the chapter carries on */
+.bk-page header.is-cont { border-bottom-color: rgba(212, 175, 95, .14); }
+.bk-page header.is-cont h3 { color: var(--paper-dim); font-size: 15px; }
+.bk-page header.is-cont h3 small { font: 600 12px/1 var(--font-ui); }
+/* Card detail from the codex: step to the next found card */
+.cdm-nav { position: relative; z-index: 3; display: grid; grid-template-columns: 52px 1fr 52px; align-items: center; justify-self: center; width: min(100%, 360px); margin-top: -4px; }
+.cdm-step { min-height: 44px; border: 0; border-radius: 12px; background: rgba(9, 11, 20, .7); box-shadow: inset 0 0 0 1px rgba(212, 175, 95, .4); color: var(--gold-hi); font: 800 24px/1 var(--font-ui); cursor: pointer; }
+.cdm-pos { color: var(--paper-dim); font: 700 13px/1 var(--font-ui); text-align: center; font-variant-numeric: tabular-nums; }
+/* Lock: says what it does */
+.hp-link.cdm-lock { display: grid; justify-items: end; gap: 1px; text-align: right; }
+.hp-link.cdm-lock small { color: var(--paper-dim); font: 600 11px/1.2 var(--font-ui); }
+.cr-strip small i { display: block; color: var(--rar, #98a0b9); font-style: normal; font-size: 10.5px; }
 /* DECK, release pass 15: tiles read as one unit (art, name, count, top-aligned), "+" means "can add",
    smaller phone tiles so two full rows show, a spaced cost readout, bigger PC tiles. */
 .dkb .dk-tile em { align-items: flex-start !important; height: auto !important; margin-top: 3px !important; }
@@ -5670,6 +6102,47 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .dkb .dk-tile .mc { --w: 100px !important; width: 100px !important; }
   .dkb .dk-tile em { width: 116px !important; }
   .screen.dkb .dk-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)) !important; gap: 18px 8px; }
+}
+/* Codex round 6 fixes */
+/* Sale lock: a switch that shows on or off */
+.cdm-lock { display: grid; grid-template-columns: auto auto 34px; align-items: center; gap: 8px; min-height: 44px; padding: 4px 8px 4px 10px; border: 0; border-radius: 12px; background: rgba(9, 11, 20, .72); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); color: var(--paper-dim); text-align: left; cursor: pointer; }
+.cdm-lock img { width: 14px; height: 14px; image-rendering: pixelated; opacity: .55; }
+.cdm-lock b { display: block; color: #fff; font: 700 13px/1.2 var(--font-ui); }
+.cdm-lock small { display: block; color: var(--paper-dim); font: 600 11.5px/1.25 var(--font-ui); }
+.cdm-lock i { position: relative; width: 34px; height: 20px; border-radius: 10px; background: rgba(255, 255, 255, .2); }
+.cdm-lock i::after { content: ''; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #d3d7e5; transition: left .15s; }
+.cdm-lock.is-on { box-shadow: inset 0 0 0 1px rgba(243, 220, 153, .8); }
+.cdm-lock.is-on img { opacity: 1; }
+.cdm-lock.is-on i { background: #c89d46; }
+.cdm-lock.is-on i::after { left: 16px; background: #fff; }
+/* Chapter end page: progress, grades held, the way on */
+.bk-end-bar { display: block; width: min(220px, 80%); height: 6px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, .12); }
+.bk-end-bar i { display: block; height: 100%; background: var(--gold-grad); }
+.bk-end-grades { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; width: min(280px, 100%); margin: 4px 0 0; padding: 0; list-style: none; }
+.bk-end-grades li { display: grid; justify-items: center; padding: 6px 0 5px; border-radius: 8px; background: rgba(9, 11, 20, .6); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rar, #8f97ad) 55%, transparent); }
+.bk-end-grades b { color: #fff; font: 800 16px/1.1 var(--font-ui); }
+.bk-end-grades small { color: var(--rar, var(--paper-dim)); font: 700 11px/1.3 var(--font-ui); }
+.bk-nextch { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin: 6px auto 0; padding: 0 14px; border: 0; border-radius: 12px; background: rgba(212, 175, 95, .16); box-shadow: inset 0 0 0 1px rgba(212, 175, 95, .45); color: #fff; font: 700 13.5px/1 var(--font-ui); cursor: pointer; }
+.bk-nextch img { width: 14px; height: 14px; image-rendering: pixelated; }
+.bk-nextch b { color: var(--gold-hi); font-size: 18px; }
+.bk-page > .bk-nextch { justify-self: center; align-self: start; }
+.bk-page:has(> .bk-nextch) { grid-template-rows: auto auto auto 1fr; }
+/* Landscape phone: names and counts at a readable size */
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen.codex-screen { grid-template-columns: 180px minmax(0, 1fr); }
+  .bk-slots { --tw: min(21cqw, calc((100cqh - 104px) / 2 / 1.37)); }
+  .bk-slot small .bk-name { font-size: 12px; }
+  .bk-slot small .bk-meta { color: var(--paper); font-size: 11px; }
+}
+.bk-slot small .bk-meta { color: #c9cdd9; }
+/* PC: the page-turn arrows sit at the book's sides, halfway down; no bar under the book */
+@media (min-width: 860px) {
+  .bk-cover { padding-bottom: 16px; }
+  .bk-turn { top: 50%; bottom: auto; width: 44px; height: 72px; margin-top: -36px; border-radius: 12px; background: rgba(9, 11, 20, .78); box-shadow: inset 0 0 0 1px rgba(212, 175, 95, .45); }
+  .bk-turn:hover { background: rgba(42, 34, 18, .92); }
+  .bk-turn.is-prev { left: -22px; }
+  .bk-turn.is-next { right: -22px; }
+  .bk-turn.is-chapter { width: 44px; padding: 0; grid-auto-flow: row; }
 }
 /* DECK, release pass 16: one marker slot with three states ("+" can add, "✓n" in the deck, "가득" no room),
    an in-deck ring no card frame has, one-line names, phone text floor, a calmer tablet/PC box. */
@@ -5702,6 +6175,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .dkb .dk-tile em { width: 100px !important; margin-inline: auto; }
   .screen.dkb .dk-grid { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)) !important; gap: 16px 6px; }
 }
+.bk-end-cap { order: 5; color: var(--paper-dim); font: 600 12px/1.3 var(--font-ui); } .bk-end > .bk-end-grades { order: 4; } .bk-end > .bk-end-sub, .bk-end > .bk-nextch { order: 6; }
 @media (orientation: landscape) and (max-height: 500px) { .dkb .dk-info .dk-info-sub { order: 3; } .dkb .dk-info .dk-stats { order: 2; } .dkb .dk-info .dk-pills { order: 1; } }
 @media (orientation: landscape) and (max-height: 380px) {
   .dkb .dk-stat .dk-count small { display: none !important; }

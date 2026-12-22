@@ -204,13 +204,13 @@ const PACK_COVER: Record<string, string> = {
   neutral: 'n_captain',
 };
 
-/** Card shown for each element's own summon */
+/** Card shown for each element's own summon: its best (★★★★) card */
 const ELEMENT_COVER: Record<Exclude<ElementType, 'neutral'>, string> = {
-  fire: 'f_phoenix',
-  water: 'w_knight',
-  forest: 'g_beast',
-  light: 'l_valkyrie',
-  dark: 'd_reaper',
+  fire: 'f_surt',
+  water: 'w_skadi',
+  forest: 'g_fenrir',
+  light: 'l_sol',
+  dark: 'd_demon',
 };
 
 /** Pixel menu icons of the home screen (28 art pixels, drawn for the gold and navy UI) */
@@ -270,6 +270,8 @@ const isFirstFind = (cards: string[], found: string[], i: number) =>
   found.includes(baseId(cards[i])) && cards.findIndex(id => baseId(id) === baseId(cards[i])) === i;
 
 const NEW_STAMP = '<em class="new-stamp">NEW</em>';
+/** How many results pages have shown the stars vs grade legend */
+const SUM_KEY_SEEN = 'card_road_sum_key_seen';
 
 /** How grand a card's entrance should be */
 function showTier(cardId: string): ShowTier {
@@ -277,6 +279,10 @@ function showTier(cardId: string): ShowTier {
   const r = getCard(cardId).rarity;
   return g === 5 || r === 'UR' ? 3 : g === 4 ? 2 : g === 3 || r === 'SR' ? 1 : 0;
 }
+
+const STAR_RANK: Record<Rarity, number> = { N: 0, R: 1, SR: 2, UR: 3 };
+/** Reveal order: stars first, then holo grade, so the best card by stars is always last */
+const revealRank = (cardId: string) => STAR_RANK[getCard(cardId).rarity] * 10 + gradeOf(cardId);
 
 /** Face-down card that turns over; is-fresh is added once, when it first appears */
 function renderTurningCard(cardId: string, key: string, isNew: boolean): string {
@@ -330,10 +336,35 @@ const regionStats = (done: number, total: number, stars: { earned: number; max: 
 interface CodexPage {
   el: ElementType | 'rewards';
   cards: CardDef[];
+  /** Blank right-hand page that closes a chapter, so the next chapter opens on a left page */
+  end?: boolean;
 }
 
 /** Two pages side by side when there is room */
 const WIDE_BOOK = typeof window === 'undefined' ? null : window.matchMedia('(min-width: 860px)');
+/** Cards the codex has already shown as found; anything found since gets a NEW mark until opened */
+const CODEX_SEEN_KEY = 'card_road_codex_seen';
+const codexSeen = (): Set<string> | null => {
+  try {
+    const raw = localStorage.getItem(CODEX_SEEN_KEY);
+    return raw ? new Set(JSON.parse(raw) as string[]) : null;
+  } catch {
+    return null;
+  }
+};
+const saveCodexSeen = (ids: Set<string>) => {
+  try {
+    localStorage.setItem(CODEX_SEEN_KEY, JSON.stringify([...ids]));
+  } catch {
+    /* storage blocked: no NEW marks */
+  }
+};
+/** The world region whose wins drop each element's cards */
+const REGION_OF_EL: Record<ElementType, string> = { fire: 'reg_fire', water: 'reg_water', forest: 'reg_forest', light: 'reg_light', dark: 'reg_dark', neutral: 'reg_border' };
+/** Landscape phone: the codex shows 4 x 2 cards a page */
+const LOW_BOOK = typeof window === 'undefined' ? null : window.matchMedia('(orientation: landscape) and (max-height: 500px)');
+/** Tall phone: the codex shows 3 x 3 cards a page instead of 2 x 3 */
+const TALL_BOOK = typeof window === 'undefined' ? null : window.matchMedia('(orientation: portrait) and (max-width: 859px) and (min-height: 640px)');
 
 const TYPE_NAMES = { creature: '생물', spell: '마법', trap: '함정', land: '땅' } as const;
 
@@ -392,6 +423,12 @@ export class AppShell {
   private deckLastAdded: string | null = null;
   private pendingSwapCardId: string | null = null;
   private codexPage = 0;
+  /** Codex filter: every card, only the ones owned, or only the ones still missing */
+  private codexFilter: 'all' | 'owned' | 'missing' = 'all';
+  /** Cards shown as NEW during this codex visit: they stay stamped until you leave */
+  private codexNewVisit = new Set<string>();
+  /** Chapter on screen, so a layout change keeps it */
+  private codexEl: CodexPage['el'] = 'fire';
   private codexTurn: 'next' | 'prev' | '' = '';
 
   // Unified 3-Card Synthesis Altar
@@ -399,7 +436,7 @@ export class AppShell {
   /** First tap on bulk sell asks, the second sells */
   private bulkAsk = false;
   private randomCraftSlots: string[] = [];
-  private craftReveal: { kicker?: string; title: string; subtitle: string; cardId: string; newlyDiscovered?: boolean } | null = null;
+  private craftReveal: { kicker?: string; title: string; subtitle: string; cardId: string; newlyDiscovered?: boolean; extra?: string[] } | null = null;
 
   // Gem Summon Sanctum & Legal Odds Modal
   private storeTab: 'buy' | 'sell' = 'buy';
@@ -465,6 +502,8 @@ export class AppShell {
     stage: 'sealed' | 'spotlight' | 'summary';
     slashing: boolean;
     spotIdx: number;
+    /** The results legend was counted for this opening already */
+    keyCounted?: boolean;
   } | null = null;
   private skirmishStageIdx = 0;
   private skirmishDiff: 'easy' | 'normal' | 'hard' = 'normal';
@@ -512,9 +551,38 @@ export class AppShell {
     this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
     this.render();
     this.playPendingVn();
-    WIDE_BOOK?.addEventListener('change', () => {
-      if (this.screen === 'collection') this.render();
+    window.addEventListener('keydown', e => {
+      // Codex detail: arrow keys step to the card before or after
+      if (this.screen === 'collection' && this.modalCardId && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+        this.root.querySelector<HTMLElement>(e.key === 'ArrowLeft' ? '.cdm-step.is-prev' : '.cdm-step.is-next')?.click();
+        return;
+      }
+      // Codex: arrow keys and Page Up / Down turn the book
+      if (this.screen === 'collection' && !this.mysteryModalCard && !this.modalCardId && !this.craftReveal && /^(ArrowLeft|ArrowRight|PageUp|PageDown)$/.test(e.key)) {
+        const step = (WIDE_BOOK?.matches ? 2 : 1) * (e.key === 'ArrowLeft' || e.key === 'PageUp' ? -1 : 1);
+        this.turnCodex(this.codexPage + step);
+        return;
+      }
+      if (e.key !== 'Escape') return;
+      if (this.oddsModalOpen) {
+        this.oddsModalOpen = false;
+        this.render();
+      } else if (this.mysteryModalCard || (this.screen === 'collection' && this.modalCardId)) {
+        this.mysteryModalCard = null;
+        this.modalCardId = null;
+        this.render();
+      }
     });
+    // Page counts change with the layout: stay in the same chapter
+    const relayoutBook = () => {
+      if (this.screen !== 'collection') return;
+      const at = this.codexPages().findIndex(pg => pg.el === this.codexEl);
+      if (at >= 0) this.codexPage = at;
+      this.render();
+    };
+    WIDE_BOOK?.addEventListener('change', relayoutBook);
+    TALL_BOOK?.addEventListener('change', relayoutBook);
+    LOW_BOOK?.addEventListener('change', relayoutBook);
     // A quick second tap must not confirm, buy or upgrade what the first one just changed
     root.addEventListener('click', e => {
       if (!(e.target as HTMLElement).closest?.(SPENDS)) return;
@@ -575,6 +643,7 @@ export class AppShell {
   }
 
   private navigate(next: ScreenId) {
+    if (next !== 'collection') this.codexNewVisit.clear();
     // Check progressive onboarding lock on gated menus
     if (next === 'deck' || next === 'craft' || next === 'shop' || next === 'store' || next === 'skirmish') {
       const gate = getFeatureUnlockStatus(this.save, next === 'store' ? 'shop' : next);
@@ -1951,18 +2020,20 @@ export class AppShell {
     const freeTen = Boolean(this.save.freeTenPullAvailable);
     const pullAdLeft = getRemainingDailyAdCount(this.save, 'freePull');
     const tab = this.gemBannerKind;
+    // Short of even one pull but an ad pull is left: that is the thing to do now
+    const adFirst = !freeTen && gems < GEM_COST_SINGLE && pullAdLeft > 0;
     const note = this.toastMsg.replace(/^[^\p{L}\p{N}[]+/u, '');
 
     const tiles = (
       [
-        ['standard', '일반', 'star', freeTen],
-        ['element', '속성', 'elem', false],
-        ['pickup', '보스', 'boss', false],
+        ['standard', '상시', 'star'],
+        ['element', '속성', 'elem'],
+        ['pickup', '보스', 'boss'],
       ] as const
     )
       .map(
-        ([id, label, art, dot]) =>
-          `<button class="${tab === id ? 'on' : ''}" data-shop-pick="${id}" aria-pressed="${tab === id}"><span><img src="./assets/ui/menu_${art}.png" alt="" draggable="false" /></span>${label}${dot ? '<i class="hm-dot"></i>' : ''}</button>`
+        ([id, label, art]) =>
+          `<button class="${tab === id ? 'on' : ''}" data-shop-pick="${id}" aria-pressed="${tab === id}"><span><img src="./assets/ui/menu_${art}.png" alt="" draggable="false" /></span>${label}</button>`
       )
       .join('');
     const menu = `<div class="sm-tiles" role="group" aria-label="소환 종류">${tiles}</div>`;
@@ -1975,34 +2046,34 @@ export class AppShell {
       return `<div class="sm-fan" data-fan="1">${side(-1)}${side(1)}${front}</div>`;
     };
     const pips = (ids: string[], on: string, attr: string, icon: (id: string) => string, names: (id: string) => string, extraCls = '') =>
-      `<div class="sm-pips ${extraCls}" role="group">${ids.map(id => `<button class="${id === on ? 'on' : ''}" ${attr}="${id}" aria-pressed="${id === on}" aria-label="${names(id)}" title="${names(id)}">${icon(id)}</button>`).join('')}</div>`;
+      `<div class="sm-pips ${extraCls}" role="group" aria-label="${extraCls ? '보스 고르기' : '속성 고르기'}">${ids.map(id => `<button class="${id === on ? 'on' : ''}" ${attr}="${id}" aria-pressed="${id === on}" aria-label="${names(id)}" title="${names(id)}">${icon(id)}</button>`).join('')}</div>`;
 
     const validPickup = PICKUP_UR_BOSSES.some(p => p.cardId === this.gemPickupUrId)
       ? this.gemPickupUrId
       : PICKUP_UR_BOSSES[0].cardId;
     this.gemPickupUrId = validPickup;
     const boss = getCard(validPickup);
-    const coverId = tab === 'pickup' ? boss.id : tab === 'element' ? ELEMENT_COVER[this.gemBannerEl] : 'l_valkyrie';
+    const coverId = tab === 'pickup' ? boss.id : tab === 'element' ? ELEMENT_COVER[this.gemBannerEl] : 'l_seraph';
     const cover = getCard(coverId);
     const el: ElementType = cover.el;
     const scene = tab === 'standard' ? 'summon' : cover.el;
     const left = UR_PITY_LIMIT - (this.save.pityUrCount ?? 0);
     const elName = ELEMENTS[this.gemBannerEl].name;
-    const title = tab === 'standard' ? '일반 소환' : tab === 'element' ? `${elName} 소환` : `${boss.name} 소환`;
+    const title = tab === 'standard' ? '상시 소환' : tab === 'element' ? `${elName} 소환` : `${boss.name} 소환`;
     const desc =
       tab === 'standard'
-        ? '촛불 사슴왕을 제외한 모든 카드가 나와요'
+        ? '모든 카드가 나오는 기본 소환이에요'
         : tab === 'element'
-          ? `${elName} 속성 전용 카드만 나와요`
-          : `★★★★ 보스 카드가 나오면 절반은 ${boss.name}예요`;
+          ? `${elName} 속성 카드만 나와요`
+          : `★★★★가 나오면 절반은 ${josa(boss.name, '이에요', '예요')}`;
     const card = (id: string, g: Grade) => renderCardFace(getCard(withGrade(id, g)));
-    const front = `<button class="is-front" data-inspect-card="${withGrade(coverId, 5)}" aria-label="${cover.name} 자세히">${card(coverId, 5)}</button>`;
+    const front = `<button class="is-front" data-inspect-card="${withGrade(coverId, 5)}" aria-label="${cover.name} 자세히, 전설 등급 모습">${card(coverId, 5)}<span class="sm-sample">전설 등급 모습</span></button>`;
     const els = Object.keys(ELEMENT_COVER) as Exclude<ElementType, 'neutral'>[];
     const bosses = PICKUP_UR_BOSSES.map(p => p.cardId);
     const elOf = (id: string) => getCard(id).el;
     const fan =
       tab === 'element'
-        ? stage(els, els.indexOf(this.gemBannerEl), 'data-gem-el', e => renderPackHtml(e), `<div class="is-front">${renderPackHtml(this.gemBannerEl)}</div>`, e => ELEMENTS[e as ElementType].name)
+        ? stage(els, els.indexOf(this.gemBannerEl), 'data-gem-el', e => card(ELEMENT_COVER[e as Exclude<ElementType, 'neutral'>], 4), front, e => `${ELEMENTS[e as ElementType].name} 소환`)
         : tab === 'pickup'
           ? stage(bosses, Math.max(0, bosses.indexOf(boss.id)), 'data-gem-pickup', id => card(id, 4), front, id => getCard(id).name)
           : `<div class="sm-fan"><span class="is-prev">${card('f_dragon', 4)}</span><span class="is-next">${card('d_demon', 4)}</span>${front}</div>`;
@@ -2011,7 +2082,7 @@ export class AppShell {
         ? pips(els, this.gemBannerEl, 'data-gem-el', e => pxElementIcon(e as ElementType, 18), e => ELEMENTS[e as ElementType].name)
         : tab === 'pickup'
           ? pips(bosses, boss.id, 'data-gem-pickup', id => renderFaceHtml(getCard(id).motif, elOf(id)), id => getCard(id).name, 'is-boss-pips')
-          : '';
+          : `<p class="sm-pips-note"><span class="sm-hop" role="group" aria-label="속성 소환으로 가기">${els.map(e => `<button data-gem-hop="${e}" aria-label="${ELEMENTS[e].name} 소환으로" title="${ELEMENTS[e].name} 소환으로">${pxElementIcon(e, 16)}</button>`).join('')}</span><span>속성만 골라 뽑기 ›</span></p>`;
     const body = `
       <div class="hp-figure">
         <i class="hp-light"></i>
@@ -2021,18 +2092,43 @@ export class AppShell {
         <h2 class="cr-name">${title}</h2>
         <p class="cr-desc">${note || desc}</p>
         <div class="sm-pity">
-          <p>★★★★ 확정까지 <b>${left}번</b></p>
+          <p>★★★★ <b>${left}번</b> 안에 확정 <span class="sm-common">· 모든 소환 공통</span></p>
           <button class="hp-link" data-act="openOddsModal">확률 보기</button>
           <i style="--v:${((UR_PITY_LIMIT - left) / UR_PITY_LIMIT) * 100}%"></i>
         </div>
       </div>
       <div class="hp-dock">
-        ${dots}
         ${menu}
-        <button class="sm-ad-pull" data-claim-ad="freePull" ${pullAdLeft > 0 ? '' : 'disabled'}>${pullAdLeft > 0 ? `광고 보고 무료 소환 받기 (오늘 ${pullAdLeft}회 남음)` : '오늘 무료 광고 소환을 모두 받았어요'}</button>
+        ${dots}
+        ${
+          adFirst
+            ? '<p class="sm-ad-note">보석이 모자라도 광고로 상시 소환 1회를 받을 수 있어요</p>'
+            : pullAdLeft > 0 && tab !== 'standard'
+              ? `<button class="sm-ad-pull is-hop" data-shop-pick="standard" aria-label="광고 무료 1회는 상시 소환에서 받아요, 오늘 ${pullAdLeft}회 남음, 상시 소환으로 가기">광고 무료 1회는 <em>상시 소환</em>에서 받아요<b>${pullAdLeft} / ${DAILY_AD_LIMITS.freePull.maxPerDay}</b><i aria-hidden="true">›</i></button>`
+              : `<button class="sm-ad-pull" data-claim-ad="freePull" ${pullAdLeft > 0 ? '' : 'disabled'}>${pullAdLeft > 0 ? `광고 보고 무료 1회${tab === 'standard' ? '' : ' · <em>상시 소환</em>'}<b>${pullAdLeft} / ${DAILY_AD_LIMITS.freePull.maxPerDay}</b>` : '광고 무료 소환은 내일 다시 열려요'}</button>`
+        }
         <div class="hm-go">
-          <button class="hp-go is-tall" data-act="gemSummon10" ${!freeTen && gems < GEM_COST_TEN ? 'disabled' : ''}>${freeTen ? '첫 10회 무료 소환' : `10회 소환 <span>${pxIcon('gem', 15)} ${GEM_COST_TEN}</span>`}<small>마지막 카드는 희귀 등급 이상</small></button>
-          <button class="hm-duel" data-act="gemSummon1" ${gems < GEM_COST_SINGLE ? 'disabled' : ''}>1회 소환<small>${pxIcon('gem', 11)} ${GEM_COST_SINGLE}</small></button>
+          ${
+            adFirst
+              ? `<button class="hp-go is-tall" data-claim-ad="freePull">광고 보고 무료 1회<small>상시 소환 · 오늘 ${pullAdLeft} / ${DAILY_AD_LIMITS.freePull.maxPerDay}</small></button>
+          <button class="hm-duel is-short" data-nav="store" aria-label="보석 얻기, 지금 ${gems}개">보석 얻기<small>1회까지 ${GEM_COST_SINGLE - gems}개</small></button>`
+              : `
+          ${
+            !freeTen && gems < GEM_COST_TEN && gems >= GEM_COST_SINGLE
+              ? `<button class="hp-go is-tall" data-act="gemSummon1">1회 소환 <span>${pxIcon('gem', 15)} ${GEM_COST_SINGLE}</span><small>보석 ${gems.toLocaleString()}개 · ${Math.floor(gems / GEM_COST_SINGLE)}번 뽑을 수 있어요</small></button>
+          <button class="hm-duel is-short" data-nav="store" aria-label="10회 소환, 보석 ${GEM_COST_TEN - gems}개 부족, 상점에서 보석 얻기">10회 소환<small>${GEM_COST_TEN - gems}개 부족 ›</small></button>`
+              : `${
+            !freeTen && gems < GEM_COST_TEN
+              ? `<button class="hp-go is-tall is-short" data-nav="store" aria-label="보석 얻기, 10회 소환까지 보석 ${GEM_COST_TEN - gems}개 더 필요, 상점으로">보석 얻기 <span class="sm-short-to">›</span><small>10회 소환(${pxIcon('gem', 11)} ${GEM_COST_TEN})까지 ${GEM_COST_TEN - gems}개 더 필요</small></button>`
+              : `<button class="hp-go is-tall ${freeTen ? 'is-free' : ''}" data-act="gemSummon10">${freeTen ? '10회 소환 <span>무료</span>' : `10회 소환 <span>${pxIcon('gem', 15)} ${GEM_COST_TEN}</span>`}<small>${freeTen ? '처음 한 번 무료 · ★★★ 이상 1장 확정' : '★★★ 이상 1장 확정'}</small></button>`
+          }
+          ${
+            gems < GEM_COST_SINGLE
+              ? `<button class="hm-duel is-short" data-nav="store" aria-label="1회 소환, 보석 ${GEM_COST_SINGLE - gems}개 부족, 상점으로">보석 얻기<small>1회까지 ${GEM_COST_SINGLE - gems}개</small></button>`
+              : `<button class="hm-duel" data-act="gemSummon1">1회 소환<small>${pxIcon('gem', 12)} ${GEM_COST_SINGLE}</small></button>`
+          }`
+          }`
+          }
         </div>
       </div>`;
 
@@ -2041,7 +2137,7 @@ export class AppShell {
         <div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-nav="home">홈</button>
-          <span class="sm-purse"><span class="gr-gold">${pxIcon('gem', 15)} ${gems.toLocaleString()}</span><button class="gr-gold" data-act="goGoldShop" aria-label="골드 ${gold.toLocaleString()}, 조합으로 이동">${pxIcon('gold', 15)} ${gold.toLocaleString()}</button></span>
+          <span class="sm-purse"><button class="gr-gold sm-gems" data-nav="store" aria-label="보석 ${gems.toLocaleString()}개, 상점에서 무료 보석 받기">${pxIcon('gem', 15)} ${gems.toLocaleString()}<i aria-hidden="true">+</i></button><span class="gr-gold" aria-label="골드 ${gold.toLocaleString()}">${pxIcon('gold', 15)} ${gold.toLocaleString()}</span></span>
         </div>
         ${body}
       </div>
@@ -2077,7 +2173,7 @@ export class AppShell {
           art: 'pack_star',
           tag: pullLeft ? `${pullLeft}회 남음` : '완료',
           name: '오늘의 무료 카드',
-          desc: pullLeft ? `광고를 보면 일반 소환 1회를 바로 드려요 (오늘 ${pullLeft}회 남음)` : '오늘 무료 카드를 모두 받았어요. 내일 다시 열려요',
+          desc: pullLeft ? `광고를 보면 상시 소환 1회를 바로 드려요 (오늘 ${pullLeft}회 남음)` : '오늘 무료 카드를 모두 받았어요. 내일 다시 열려요',
           dot: false,
         },
       ];
@@ -2340,14 +2436,14 @@ export class AppShell {
       const el = pr.packEl ?? (pickup ? cover.el : 'neutral');
       const hint = pr.pityTriggered
         ? pr.gemReplay
-          ? '보스 카드 확정'
-          : '5팩 천장 · 아주 드문(SR+) 카드 확정'
+          ? '★★★★ 확정'
+          : '★★★ 이상 확정'
         : best >= 5
-          ? '보석이 금빛으로 떨려요'
+          ? '금빛: 전설 등급이 들어 있어요'
           : hasBoss
-            ? '안에서 거대한 기척이 느껴져요'
+            ? '★★★★ 카드가 들어 있어요'
             : best === 4
-              ? '보석이 보랏빛으로 물들어요'
+              ? '보랏빛: 영웅 등급이 들어 있어요'
               : `카드 ${pr.cards.length}장`;
       return `
         <div class="modal-backdrop hero-pick card-room open-room el-${el} g${hasBoss ? 5 : best} ${pr.slashing ? 'is-slashing' : ''}" role="dialog" aria-modal="true" aria-label="${pr.packName} 열기">
@@ -2366,7 +2462,7 @@ export class AppShell {
           <div class="hp-dock">
             <div class="hm-go">
               <button class="hp-go" data-act="slashOpenPack">봉인 풀기</button>
-              <button class="hm-duel" data-act="skipToPackSummary">바로 보기</button>
+              <button class="hm-duel" data-act="skipToPackSummary">건너뛰기</button>
             </div>
           </div>
         </div>`;
@@ -2377,15 +2473,19 @@ export class AppShell {
       const c = getCard(cid);
       const g = gradeOf(cid);
       const grand = showTier(cid) >= 2;
-      const fresh = isFirstFind(pr.cards, pr.newlyDiscovered, pr.spotIdx) ? '처음 얻은 카드' : pr.newCards.includes(cid) ? '처음 얻은 등급' : '';
+      const fresh = isFirstFind(pr.cards, pr.newlyDiscovered, pr.spotIdx) ? '' : pr.newCards.includes(cid) ? '새 홀로 등급' : '';
       const last = pr.spotIdx >= pr.cards.length - 1;
+      const solo = pr.cards.length === 1;
+      const soloCost = GEM_COST_SINGLE;
+      const soloAgain = solo && Boolean(pr.gemReplay);
+      const soloShort = (this.save.gems ?? 0) < soloCost;
       return `
         <div class="modal-backdrop hero-pick card-room open-room turn-room el-${c.el} g${g} t${showTier(cid)} ${grand ? 'is-grand' : ''}" role="dialog" aria-modal="true" aria-label="${c.name}, ${GRADE_NAMES[g]}">
           ${stage(c.el)}
           <i class="op-veil" aria-hidden="true"></i>
           <div class="hp-top">
-            <span class="op-count">${pr.spotIdx + 1} / ${pr.cards.length}</span>
-            <button class="hp-link" data-act="skipToPackSummary">모두 보기</button>
+            ${solo ? '<span></span>' : `<span class="op-count">${pr.spotIdx + 1} / ${pr.cards.length}</span>`}
+            ${last ? `<span class="op-purse" aria-label="보석 ${(this.save.gems ?? 0).toLocaleString()}개">${pxIcon('gem', 15)} ${(this.save.gems ?? 0).toLocaleString()}</span>` : '<button class="hp-link op-skip" data-act="skipToPackSummary">건너뛰기</button>'}
           </div>
           <div class="hp-figure" data-act="nextSpotCard">
             ${grand ? '<i class="op-rays" aria-hidden="true"></i>' : ''}
@@ -2394,40 +2494,69 @@ export class AppShell {
             ${grand ? '<span class="hp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>' : ''}
           </div>
           <div class="hp-copy">
-            <p class="op-grade t${showTier(cid)}">${c.rarity === 'UR' ? `보스 카드<span>${GRADE_NAMES[g]} 등급</span>` : GRADE_NAMES[g]}${fresh ? `<span>${fresh}</span>` : ''}</p>
+            <p class="op-grade t${showTier(cid)}"><span class="chip-star" aria-label="별 ${rarityStarsLabel(c.rarity).length}개">${rarityStarsLabel(c.rarity)}</span><span class="chip-holo g${g}">홀로 · ${GRADE_NAMES[g]}</span>${fresh ? `<span class="op-new">${fresh}</span>` : ''}</p>
             <h2 class="cr-name">${c.name}</h2>
             <p class="cr-desc">${c.desc}</p>
           </div>
           <div class="hp-dock">
             <div class="hm-go">
-              <button class="hp-go" data-act="nextSpotCard">${last ? '모두 보기' : '다음 카드'}</button>
+              ${
+                solo
+                  ? `${soloAgain ? (soloShort ? `<button class="hp-go is-short" data-nav="store">보석 얻기 ›<small>1회 더 소환까지 ${soloCost - (this.save.gems ?? 0)}개 더 필요</small></button>` : `<button class="hp-go" data-act="replayGemSummon">1회 더 소환 <span>${pxIcon('gem', 15)} ${soloCost}</span></button>`) : ''}
               <button class="hm-duel" data-inspect-card="${cid}">자세히</button>
+              <button class="${soloAgain ? 'hm-duel' : 'hp-go'}" data-close-pack="1">확인</button>`
+                  : `<button class="hp-go" data-act="nextSpotCard">${last ? '결과 보기' : '다음 카드'}</button>
+              <button class="hm-duel" data-inspect-card="${cid}">자세히</button>`
+              }
             </div>
           </div>
         </div>`;
     }
 
     const gemCost = pr.gemReplay?.count === 10 ? GEM_COST_TEN : GEM_COST_SINGLE;
-    const again =
-      pr.gemReplay && (this.save.gems ?? 0) >= gemCost
+    const again = !pr.gemReplay
+      ? ''
+      : (this.save.gems ?? 0) >= gemCost
         ? `<button class="hp-go" data-act="replayGemSummon">${pr.gemReplay.count}회 더 소환 <span>${pxIcon('gem', 15)} ${gemCost}</span></button>`
-        : '';
+        : pr.gemReplay.count === 10 && (this.save.gems ?? 0) >= GEM_COST_SINGLE
+          ? `<button class="hp-go" data-act="replayGemSummonOne">1회 더 소환 <span>${pxIcon('gem', 15)} ${GEM_COST_SINGLE}</span></button>`
+          : `<button class="hp-go is-short" data-nav="store">보석 얻기 ›<small>${pr.gemReplay.count}회 더 소환까지 ${gemCost - (this.save.gems ?? 0)}개 더 필요</small></button>`;
     const firsts = pr.newlyDiscovered.length;
+    // The stars vs grade legend shows on the first three results pages only
+    let showKey = true;
+    try {
+      const seen = Number(localStorage.getItem(SUM_KEY_SEEN) ?? 0);
+      showKey = seen < 3;
+      if (showKey && !pr.keyCounted) {
+        localStorage.setItem(SUM_KEY_SEEN, String(seen + 1));
+        pr.keyCounted = true;
+      }
+    } catch {
+      /* storage blocked: keep the legend */
+    }
     const el = pr.packEl ?? (pickup ? cover.el : 'neutral');
     return `
       <div class="modal-backdrop hero-pick card-room sum-room el-${el}" role="dialog" aria-modal="true" aria-label="${pr.packName} 결과">
         ${stage(pr.packEl ?? (pickup ? cover.el : 'summon'))}
+        <span class="op-purse" aria-label="보석 ${(this.save.gems ?? 0).toLocaleString()}개">${pxIcon('gem', 15)} ${(this.save.gems ?? 0).toLocaleString()}</span>
         <div class="sum-head">
           <p class="hp-role">${pr.packName}</p>
           <h2 class="cr-name">${firsts ? `새 카드 ${firsts}종을 찾았어요` : `카드 ${pr.cards.length}장을 얻었어요`}</h2>
+          ${(() => {
+            const top = pr.cards[pr.cards.length - 1];
+            const tc = getCard(top);
+            return pr.cards.length > 1 ? `${showKey ? '<p class="sum-key">별은 카드의 체급, 홀로는 같은 카드의 반짝임 등급이에요</p>' : ''}<p class="sum-best">가장 좋은 카드 <b>${tc.name}</b> <span class="chip-star">${rarityStarsLabel(tc.rarity)}</span><span class="chip-holo g${gradeOf(top)}">홀로 · ${GRADE_NAMES[gradeOf(top)]}</span></p>` : '';
+          })()}
         </div>
         <div class="sum-grid n${pr.cards.length}">
           ${pr.cards
-            .map((id, i) => {
+            .slice()
+            .reverse()
+            .map((id, k, shown) => {
               const c = getCard(id);
               const g = gradeOf(id);
-              const first = isFirstFind(pr.cards, pr.newlyDiscovered, i);
-              return `<button class="g${g} t${showTier(id)}" data-inspect-card="${id}" style="--i:${i}" aria-label="${c.name}, ${rarityStarsLabel(c.rarity)}, ${GRADE_NAMES[g]}${first ? ', 새 카드' : ''}">${renderCardFace(c)}${first ? NEW_STAMP : ''}<small><b>${c.name}</b>${rarityStarsLabel(c.rarity)} · ${GRADE_NAMES[g]}</small></button>`;
+              const first = isFirstFind(shown, pr.newlyDiscovered, k);
+              return `<button class="g${g} t${showTier(id)}" data-inspect-card="${id}" style="--i:${k}" aria-label="${c.name}, ${rarityStarsLabel(c.rarity)}, ${GRADE_NAMES[g]} 등급${first ? ', 새 카드' : ''}">${renderCardFace(c)}${first ? NEW_STAMP : `<em class="sum-own">중복${this.save.collection[id] ? ` · 보유 ${this.save.collection[id]}` : ''}</em>`}<small><b>${c.name}</b>${rarityStarsLabel(c.rarity)} · ${GRADE_NAMES[g]} 등급</small></button>`;
             })
             .join('')}
         </div>
@@ -2579,12 +2708,33 @@ export class AppShell {
   /** The book, page by page: six places a page, so one element fills an open spread. Rewards come last. */
   private codexPages(): CodexPage[] {
     const pages: CodexPage[] = [];
+    const per = TALL_BOOK?.matches || WIDE_BOOK?.matches ? 9 : LOW_BOOK?.matches ? 8 : 6;
+    const keep = (c: CardDef) =>
+      this.codexFilter === 'all' ? true : this.codexFilter === 'owned' ? isCardDiscovered(this.save, c.id) : !isCardDiscovered(this.save, c.id);
     for (const el of ELEMENT_ORDER) {
-      const cards = COLLECTIBLE_CARDS.filter(c => c.el === el);
-      for (let i = 0; i < cards.length; i += 6) pages.push({ el, cards: cards.slice(i, i + 6) });
+      const start = pages.length;
+      const cards = COLLECTIBLE_CARDS.filter(c => c.el === el && keep(c));
+      if (!cards.length) pages.push({ el, cards: [] });
+      for (let i = 0; i < cards.length; i += per) pages.push({ el, cards: cards.slice(i, i + per) });
+      // Two-page spreads: every chapter fills whole spreads, so no spread shows two chapters
+      if (WIDE_BOOK?.matches && (pages.length - start) % 2) pages.push({ el, cards: [], end: true });
     }
     pages.push({ el: 'rewards', cards: [] });
     return pages;
+  }
+
+  /** Found cards of the same chapter around this one, best grade held, for the detail popup's arrows */
+  private codexNeighbors(cardId: string): { prev?: string; next?: string; pos: string } | undefined {
+    const el = getCard(cardId).el;
+    const best = (c: CardDef) => [...GRADES].reverse().map(g => withGrade(c.id, g)).find(id => (this.save.collection[id] ?? 0) > 0) ?? c.id;
+    const list = COLLECTIBLE_CARDS.filter(c => c.el === el && isCardDiscovered(this.save, c.id));
+    const at = list.findIndex(c => c.id === baseId(cardId));
+    if (at < 0) return undefined;
+    return {
+      prev: at > 0 ? best(list[at - 1]) : undefined,
+      next: at < list.length - 1 ? best(list[at + 1]) : undefined,
+      pos: `${ELEMENTS[el].name} ${at + 1} / ${list.length}`,
+    };
   }
 
   private turnCodex(to: number): void {
@@ -2603,13 +2753,35 @@ export class AppShell {
   private renderCollection(): string {
     const prog = getCollectionProgress(this.save);
     const found = COLLECTIBLE_CARDS.filter(c => isCardDiscovered(this.save, c.id));
+    // First visit: everything found so far counts as seen, so only later finds are NEW
+    let seen = codexSeen();
+    if (!seen) {
+      seen = new Set(found.map(c => c.id));
+      saveCodexSeen(seen);
+    }
+    const fresh = new Set(found.filter(c => !seen!.has(c.id)).map(c => c.id));
+    const stamped = new Set([...fresh, ...this.codexNewVisit]);
     const bestOf = (c: CardDef) => [...GRADES].reverse().map(g => withGrade(c.id, g)).find(id => (this.save.collection[id] ?? 0) > 0);
 
     const pages = this.codexPages();
+    this.codexPage = Math.max(0, Math.min(this.codexPage, pages.length - 1));
     const spread = WIDE_BOOK?.matches ? 2 : 1;
     const at = spread === 2 ? this.codexPage - (this.codexPage % 2) : this.codexPage;
     const here = pages[this.codexPage];
+    this.codexEl = here.el;
     const openEls = new Set(pages.slice(at, at + spread).map(pg => pg.el));
+    // A NEW card counts as seen once its page is open; the stamp stays until the codex is left
+    const shownNew = pages
+      .slice(at, at + spread)
+      .flatMap(pg => pg.cards)
+      .filter(c => fresh.has(c.id));
+    if (shownNew.length) {
+      shownNew.forEach(c => {
+        seen!.add(c.id);
+        this.codexNewVisit.add(c.id);
+      });
+      saveCodexSeen(seen);
+    }
 
     const chapterEl = here.el === 'rewards' ? null : here.el;
     const star = found
@@ -2623,26 +2795,30 @@ export class AppShell {
       return { ms, value, done: claimed.has(ms.id), ready: !claimed.has(ms.id) && value >= ms.target };
     });
     const ready = rewards.find(x => x.ready);
+    const readyCount = rewards.filter(x => x.ready).length;
     const next = rewards.find(x => !x.done && !x.ready && x.ms.kind === 'species');
     const status = this.toastMsg
       ? this.toastMsg.replace(/^[^\p{L}\p{N}[]+/u, '')
-      : ready
-        ? '받을 수 있는 보상이 있어요'
-        : next
-          ? `${next.ms.target - next.value}종 더 찾으면 보상을 받아요`
-          : '';
+      : next
+        ? `${next.ms.target - next.value}종 더 모으면 ${next.ms.rewardGold.toLocaleString()}골드${next.ms.bonusCardId ? `와 ${getCard(next.ms.bonusCardId).name}${isCardDiscovered(this.save, next.ms.bonusCardId) ? ' 한 장 더' : ''}` : ''}`
+        : '모든 카드를 모았어요';
 
     const slot = (c: CardDef): string => {
       const no = CODEX_NO_MAP.get(c.id) ?? 1;
       if (!isCardDiscovered(this.save, c.id)) {
-        return `<button class="bk-slot is-empty" data-inspect-mystery="${c.id}" data-codex-no="${no}" aria-label="빈 자리, ${no}번 카드"><span>?</span><small>${no}번</small></button>`;
+        const from = c.rarity === 'UR' ? '소환·조합' : getWorldRegion(REGION_OF_EL[c.el]).name;
+        const fromOpen = c.rarity !== 'UR' && isRegionUnlocked(this.save, REGION_OF_EL[c.el], false).unlocked;
+        return `<button class="bk-slot is-empty" data-inspect-mystery="${c.id}" data-codex-no="${no}" aria-label="No.${String(no).padStart(2, '0')}, 아직 못 찾은 카드, ${from}에서 나와요"><span>?</span><small><i class="bk-n">No.${String(no).padStart(2, '0')}</i>${this.codexFilter === 'missing' ? `<b class="bk-from ${fromOpen ? 'is-open' : ''}">${from}</b>` : ''}</small></button>`;
       }
       const total = GRADES.reduce((n, g) => n + (this.save.collection[withGrade(c.id, g)] ?? 0), 0);
       const locked = GRADES.some(g => isCardLocked(this.save, withGrade(c.id, g)));
-      return `<button class="bk-slot ${total ? '' : 'is-gone'}" data-inspect-card="${bestOf(c) ?? c.id}" aria-label="${c.name}, ${total}장">${renderCardMiniHtml(bestOf(c) ?? c.id)}<small>${total ? `${total}장${locked ? ', 잠금' : ''}` : '지금은 없음'}</small></button>`;
+      const isNew = stamped.has(c.id);
+      return `<button class="bk-slot ${total ? '' : 'is-gone'} ${isNew ? 'is-new' : ''}" data-inspect-card="${bestOf(c) ?? c.id}" data-codex-seen="${c.id}" aria-label="No.${String(no).padStart(2, '0')} ${c.name}${isNew ? ', 새 카드' : ''}, ${total ? `${total}장 보유` : '지금은 없음'}${locked ? ', 잠금' : ''}">${isNew ? NEW_STAMP : ''}${renderCardMiniHtml(bestOf(c) ?? c.id)}<small><b class="bk-name">${c.name}</b><span class="bk-meta"><i class="bk-n">No.${String(no).padStart(2, '0')}</i>${total ? `${total}장${locked ? ` ${pxIcon('lock', 10)}` : ''}` : '없음'}</span></small></button>`;
     };
 
     const rewardRows = rewards
+      .slice()
+      .sort((x, y) => Number(y.ready) - Number(x.ready) || Number(x.done) - Number(y.done))
       .map(({ ms, value, done, ready: can }) => {
         const goal = ms.kind === 'species' ? `카드 ${ms.target}종` : `${ms.kind === 'rarePlus' ? '희귀' : '영웅'} 이상 ${ms.target}장`;
         const card = ms.bonusCardId ? getCard(ms.bonusCardId) : null;
@@ -2650,32 +2826,83 @@ export class AppShell {
           <li class="${done ? 'is-done' : can ? 'is-ready' : ''}">
             ${card ? renderDeckCardHtml(card, 1) : ''}
             <div><b>${goal}</b><p>${ms.rewardGold.toLocaleString()}골드${card ? `, ${card.name} (${GRADE_NAMES[gradeOf(card.id)]})` : ''}</p>${done ? '' : `<span class="bk-bar"><i style="width:${(value / ms.target) * 100}%"></i></span>`}</div>
-            ${done ? '<em>받음</em>' : can ? `<button data-claim-ms="${ms.id}">받기</button>` : `<em>${value}/${ms.target}</em>`}
+            ${done ? '<em class="bk-got">✓ 받음</em>' : can ? `<button data-claim-ms="${ms.id}">받기</button>` : `<em>${value}/${ms.target}</em>`}
           </li>`;
       })
       .join('');
+
+    // Link to the chapter after page i, with what is left to find there
+    const nextChapter = (i: number): string => {
+      const to = pages.findIndex((p, k) => k > i && p.el !== pages[i].el);
+      if (to < 0) return '';
+      const el = pages[to].el;
+      if (el === 'rewards') return `<button class="bk-nextch" data-codex-page="${to}">${pxIcon('star', 14)}<span>수집 보상 보기</span><b>›</b></button>`;
+      const of = COLLECTIBLE_CARDS.filter(c => c.el === el);
+      const got = of.filter(c => isCardDiscovered(this.save, c.id)).length;
+      return `<button class="bk-nextch" data-codex-page="${to}">${pxElementIcon(el, 14)}<span>다음 장 · ${ELEMENTS[el].name} ${got === of.length ? '모두 모음' : `${of.length - got}장 남음`}</span><b>›</b></button>`;
+    };
 
     const page = (i: number): string => {
       const pg = pages[i];
       if (!pg) return '<div class="bk-page is-blank"></div>';
       if (pg.el === 'rewards') {
-        return `<div class="bk-page"><header><h3>수집 보상</h3></header><ul class="bk-rewards">${rewardRows}</ul><footer>${i + 1}</footer></div>`;
+        const doneCount = rewards.filter(x => x.done).length;
+        return `<div class="bk-page is-rewards"><header><h3>수집 보상</h3>${readyCount >= 2 ? `<button class="bk-all" data-act="claimAllMs">모두 받기 (${readyCount})</button>` : `<p>${doneCount} / ${rewards.length} 받음</p>`}</header><ul class="bk-rewards">${rewardRows}</ul></div>`;
       }
       const all = COLLECTIBLE_CARDS.filter(c => c.el === pg.el);
-      // One chapter across both pages: title on the left, count on the right
+      const have = all.filter(c => isCardDiscovered(this.save, c.id)).length;
+      const chapter = pages.map((p, k) => ({ p, k })).filter(x => x.p.el === pg.el && !x.p.end);
+      const nth = chapter.findIndex(x => x.k === i) + 1;
+      // One chapter across both pages: the right page carries on without repeating the title
       const rightHalf = spread === 2 && i > at && pages[at].el === pg.el;
-      const leftHalf = spread === 2 && i === at && pages[i + 1]?.el === pg.el;
+      if (pg.end) {
+        const left = all.length - have;
+        return `
+        <div class="bk-page is-end">
+          <header><h3></h3><p></p></header>
+          <div class="bk-end">
+            ${pxElementIcon(pg.el, 48)}
+            <b>${ELEMENTS[pg.el].name} 장 끝</b>
+            <p>${have} / ${all.length}장 찾았어요</p>
+            <small class="bk-end-cap">가장 높은 등급으로 센 수</small><span class="bk-end-bar"><i style="width:${(have / all.length) * 100}%"></i></span>
+            <ul class="bk-end-grades" aria-label="카드마다 가진 가장 높은 등급">${GRADES.map(g => {
+              // Each found card counts once, at the best grade held, so the chips add up to the found count
+              const n = all.filter(c => {
+                const best = [...GRADES].reverse().find(x => (this.save.collection[withGrade(c.id, x)] ?? 0) > 0);
+                return best === g;
+              }).length;
+              return `<li class="g${g}"><b>${n}</b><small>${GRADE_NAMES[g]}</small></li>`;
+            }).join('')}</ul>
+            ${
+              left
+                ? `<p class="bk-end-sub">못 찾은 ${left}장은 ${getWorldRegion(REGION_OF_EL[pg.el]).name}, 소환, 조합에서 나와요</p>`
+                : '<p class="bk-end-sub is-done">이 장을 모두 모았어요</p>'
+            }
+            ${nextChapter(i)}
+          </div>
+          <footer></footer>
+        </div>`;
+      }
+      const empty = !pg.cards.length
+        ? `<p class="bk-none">${this.codexFilter === 'missing' ? `${ELEMENTS[pg.el].name} 카드는 모두 찾았어요` : `아직 찾은 ${ELEMENTS[pg.el].name} 카드가 없어요`}</p>`
+        : '';
       return `
         <div class="bk-page">
-          <header><h3>${rightHalf ? '' : ELEMENTS[pg.el].name}</h3><p>${leftHalf ? '' : `${all.filter(c => isCardDiscovered(this.save, c.id)).length} / ${all.length}`}</p></header>
-          <div class="bk-slots">${pg.cards.map(slot).join('')}</div>
-          <footer>${i + 1}</footer>
+          <header class="${rightHalf ? 'is-cont' : ''}">${rightHalf ? `<h3>${ELEMENTS[pg.el].name} <small>이어서</small></h3><p></p>` : `<h3>${ELEMENTS[pg.el].name}</h3><p>${this.codexFilter === 'missing' ? `${all.length - have}장 남음 · ${have}/${all.length}` : this.codexFilter === 'owned' ? `찾은 ${have}장` : `${have} / ${all.length}`}${this.codexFilter === 'missing' ? '' : `<span class="bk-hbar"><i style="width:${(have / all.length) * 100}%"></i></span>`}</p>`}</header>
+          <div class="bk-slots">${empty || pg.cards.map(slot).join('')}</div>
+          ${this.codexFilter !== 'all' && spread === 1 && pg.cards.length < 4 && nth === chapter.length ? nextChapter(i) : ''}
+          <footer>${chapter.length > 1 ? `${nth} / ${chapter.length}` : ''}</footer>
         </div>`;
     };
 
     const tab = (el: CodexPage['el'], label: string, icon: string, dot = false): string => {
       const first = pages.findIndex(pg => pg.el === el);
-      return `<button role="tab" aria-selected="${openEls.has(el)}" class="el-${el} ${openEls.has(el) ? 'on' : ''}" data-codex-page="${first}" aria-label="${label}" title="${label}">${icon}${dot ? '<i class="hm-dot"></i>' : ''}</button>`;
+      const of = el === 'rewards' ? null : COLLECTIBLE_CARDS.filter(c => c.el === el);
+      const got = of ? of.filter(c => isCardDiscovered(this.save, c.id)).length : 0;
+      const full = of ? got === of.length : false;
+      const hasNew = of ? of.some(c => fresh.has(c.id) && !this.codexNewVisit.has(c.id)) : false;
+      const sub = of ? `${got}/${of.length}` : '';
+      return `<button role="tab" aria-controls="codex-book" aria-selected="${here.el === el}" class="el-${el} ${openEls.has(el) ? 'on' : ''} ${full ? 'is-full' : ''}" data-codex-page="${first}" aria-label="${label}${of ? `, ${got} / ${of.length}` : readyCount ? `, 받을 보상 ${readyCount}개` : ''}" title="${label}">${icon}<small><b>${label}</b> ${sub}</small>${dot && !of ? `<i class="bk-badge">${readyCount}</i>` : dot || hasNew ? '<i class="hm-dot"></i>' : ''}</button>`;
     };
 
     return `
@@ -2685,7 +2912,7 @@ export class AppShell {
         <section class="dk-mine" aria-label="모은 정도">
           <div class="hp-top">
             <button class="hp-link" data-nav="home">홈</button>
-            <span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span>
+            <span class="gr-gold" aria-label="골드 ${this.save.gold.toLocaleString()}">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span>
           </div>
           ${
             star
@@ -2695,28 +2922,50 @@ export class AppShell {
           <div class="dk-title">
             <h2>카드 도감</h2>
             <p class="dk-count"><b>${found.length}</b> / ${COLLECTIBLE_CARDS.length}종</p>
+            <div class="cx-filter ${here.el === 'rewards' ? 'is-idle' : ''}" role="group" aria-label="보기" ${here.el === 'rewards' ? 'aria-hidden="true" inert' : ''}>
+              ${(
+                [
+                  ['all', '전체'],
+                  ['owned', '찾은 것'],
+                  ['missing', '못 찾은 것'],
+                ] as const
+              )
+                .map(([id, label]) => `<button class="${this.codexFilter === id ? 'on' : ''}" data-codex-filter="${id}" aria-pressed="${this.codexFilter === id}">${label}</button>`)
+                .join('')}
+            </div>
           </div>
-          <p class="dk-status" role="status">${status}</p>
+          <p class="dk-status" ${this.toastMsg ? 'role="status"' : ''}>${status}</p>
         </section>
 
         <section class="dk-box bk" aria-label="도감 책" data-codex-swipe="1">
           <div class="bk-tabs" role="tablist" aria-label="장 고르기">
             ${ELEMENT_ORDER.map(el => tab(el, ELEMENTS[el].name, pxElementIcon(el, 16))).join('')}
-            ${tab('rewards', '수집 보상', pxIcon('star', 16), Boolean(ready))}
+            ${tab('rewards', '보상', pxIcon('star', 16), Boolean(ready))}
           </div>
-          <div class="bk-cover">
+          <div class="bk-cover" id="codex-book" role="tabpanel">
             <div class="bk-spread ${this.codexTurn ? `turn-${this.codexTurn}` : ''}">
               ${Array.from({ length: spread }, (_, k) => page(at + k)).join('')}
             </div>
-            ${at > 0 ? `<button class="bk-turn is-prev" data-codex-page="${at - spread}" aria-label="앞 장">${LOBBY_ICONS.chevron}</button>` : ''}
-            ${at + spread < pages.length ? `<button class="bk-turn is-next" data-codex-page="${at + spread}" aria-label="다음 장">${LOBBY_ICONS.chevron}</button>` : ''}
+            ${at > 0 ? `<button class="bk-turn is-prev" data-codex-page="${at - spread}" aria-label="앞 쪽">${LOBBY_ICONS.chevron}</button>` : ''}
+            ${
+              at + spread < pages.length
+                ? (() => {
+                    const to = pages[at + spread];
+                    const newChapter = to.el !== pages[at + spread - 1].el;
+                    const toName = to.el === 'rewards' ? '보상' : ELEMENTS[to.el].name;
+                    return `<button class="bk-turn is-next ${newChapter ? 'is-chapter' : ''}" data-codex-page="${at + spread}" aria-label="${newChapter ? `다음 장, ${toName}` : '다음 쪽'}">${newChapter ? (to.el === 'rewards' ? pxIcon('star', 14) : pxElementIcon(to.el, 14)) : ''}${LOBBY_ICONS.chevron}</button>`;
+                  })()
+                : ''
+            }
           </div>
         </section>
 
         <div class="dk-foot hm-go">
           ${
-            ready
-              ? `<button class="hp-go" data-claim-ms="${ready.ms.id}">보상 받기</button>`
+            this.codexFilter === 'missing' && chapterEl && here.el !== 'rewards'
+              ? `<button class="hp-go" data-goto-region-el="${chapterEl}">${getWorldRegion(REGION_OF_EL[chapterEl]).name} 가기${isRegionUnlocked(this.save, REGION_OF_EL[chapterEl], false).unlocked ? '' : ` ${pxIcon('lock', 14)}`}</button>`
+              : ready && here.el !== 'rewards'
+              ? `<button class="hp-go" data-act="claimAllMs">보상 받기${readyCount > 1 ? ` (${readyCount})` : ''}</button>`
               : '<button class="hp-go" data-goto-shop="1">소환하러 가기</button>'
           }
           <button class="hm-duel" data-goto-random-craft="${chapterEl ?? 'all'}">조합하기</button>
@@ -3105,26 +3354,44 @@ export class AppShell {
     const { rows } = getGemSummonOddsDisclosure(this.getCurrentGemBannerSpec());
     const name =
       this.gemBannerKind === 'standard'
-        ? '일반 소환'
+        ? '상시 소환'
         : this.gemBannerKind === 'element'
           ? `${ELEMENTS[this.gemBannerEl].name} 소환`
           : `${getCard(this.gemPickupUrId).name} 소환`;
+    // From the exact chance: same odds read the same; five decimals, no trailing zeros (0.09375%, 7.5%)
+    const oneEl = new Set(rows.map(x => x.elName)).size === 1;
+    const pct = (p: number) => `${parseFloat((p * 100).toFixed(5))}%`;
     const table = (head: string[], lines: string[][]) =>
       `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${lines.map(l => `<tr>${l.map(x => `<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 
     return `
       <div class="modal-backdrop hero-pick odds-room" role="dialog" aria-modal="true" aria-label="소환 확률">
-        <div class="hp-top"><button class="hp-link" data-close-odds="1">닫기</button></div>
+        <div class="hp-top"><button class="hp-link od-x" data-close-odds="1" aria-label="확률 닫기">닫기</button></div>
         <div class="od-body">
           <h2 class="cr-name">${name} 확률</h2>
-          <h3>카드 태생 체급 (★)</h3>
-          ${table(['', '★', '★★', '★★★', '★★★★'], [['1~9회째', '60%', '30%', '8.5%', '1.5%'], ['10회째', '0%', '0%', '85%', '15%']])}
-          <h3>카드 홀로그램 등급</h3>
-          ${table(['', ...GRADES.map(g => GRADE_NAMES[g])], [['1~9회째', '70%', '20%', '7%', '2.5%', '0.5%'], ['10회째', '0%', '0%', '70%', '25%', '5%']])}
-          <p>★★★★ 카드가 59번 연속 안 나오면 60번째에는 꼭 나와요. 촛불 사슴왕은 소환에서 나오지 않고 스토리 엔딩 보상으로 얻어요.</p>
+          <p class="od-lead">10회 소환의 <b>10번째 카드</b>는 ★★★ 이상이 확정이에요. 1회 소환과 1~9번째 카드는 같은 확률이에요.</p>
+          <div class="od-pity"><span>★★★★ 천장 · <b class="od-left">${UR_PITY_LIMIT - (this.save.pityUrCount ?? 0)}번 남음</b></span><b>${this.save.pityUrCount ?? 0} / ${UR_PITY_LIMIT}</b><i style="--v:${((this.save.pityUrCount ?? 0) / UR_PITY_LIMIT) * 100}%"></i></div>
+          <p>★★★★가 ${UR_PITY_LIMIT - 1}번 연속 안 나오면 ${UR_PITY_LIMIT}번째에는 꼭 나와요. 천장은 모든 소환이 함께 세요.${this.gemBannerKind === 'pickup' ? ` 천장으로 나온 ★★★★도 절반은 ${josa(getCard(this.gemPickupUrId).name, '이에요', '예요')}.` : ''}</p>
+          <h3>별(★) 확률</h3>
+          ${table(['', '★', '★★', '★★★', '★★★★'], [['1~9번째', '60%', '30%', '8.5%', '1.5%'], ['10번째', '0%', '0%', '85%', '15%']])}
+          <h3>홀로 등급 확률</h3>
+          ${table(['', ...GRADES.map(g => GRADE_NAMES[g])], [['1~9번째', '70%', '20%', '7%', '2.5%', '0.5%'], ['10번째', '0%', '0%', '70%', '25%', '5%']])}
+          <p>카드마다 확률은 소수 다섯째 자리까지 보여요. 별과 홀로 등급은 따로 정해져요. 촛불 사슴왕은 소환에서 나오지 않고 스토리 엔딩 보상으로 얻어요.</p>
           <h3>카드마다 나올 확률</h3>
-          ${table(['카드', '속성', '체급', '1~9회째', '10회째'], rows.map(x => [x.name, x.elName, rarityStarsLabel(x.rarity as Rarity), x.normalPct, x.tenSlotPct]))}
+          ${(['UR', 'SR', 'R', 'N'] as Rarity[])
+            .map(r => {
+              const part = rows.filter(x => x.rarity === r);
+              return part.length
+                ? `<h4>${rarityStarsLabel(r)} <small>${part.length}종</small></h4>${
+                    oneEl
+                      ? table(['카드', '1~9번째', '10번째'], part.map(x => [x.name, pct(x.normalExact), pct(x.tenExact)]))
+                      : table(['카드', '속성', '1~9번째', '10번째'], part.map(x => [x.name, x.elName, pct(x.normalExact), pct(x.tenExact)]))
+                  }`
+                : '';
+            })
+            .join('')}
         </div>
+        <div class="od-foot"><button class="hp-go" data-close-odds="1">확인</button></div>
       </div>
     `;
   }
@@ -3163,7 +3430,8 @@ export class AppShell {
 
   private renderCraftRevealModal(): string {
     if (!this.craftReveal) return '';
-    const { kicker, title, subtitle, cardId, newlyDiscovered } = this.craftReveal;
+    const { kicker, title, subtitle, cardId, newlyDiscovered, extra } = this.craftReveal;
+    const many = extra && extra.length > 1;
     const c = getCard(cardId);
     const g = gradeOf(c.id);
     const gains = gradeGains(getCard(baseId(c.id)), c);
@@ -3182,12 +3450,22 @@ export class AppShell {
           <p class="hp-role">${kicker ?? '조합 결과'}</p>
           <h2 class="cr-name">${title}</h2>
           <p class="cr-desc">${subtitle}</p>
-          <div class="cr-notes">${newlyDiscovered ? '<p>도감에 새로 기록했어요</p>' : ''}${gains.length ? `<p>${GRADE_NAMES[g]} 등급: ${gains.join(', ')}</p>` : ''}</div>
+          ${
+            many
+              ? `<div class="cr-strip" aria-label="받은 카드, 눌러서 자세히">${[...new Set(extra!)]
+                  .map((id, k) => {
+                    // Only the very same card and grade merge; different grades stay separate
+                    const n = extra!.filter(x => x === id).length;
+                    return `<button data-inspect-card="${id}" style="--i:${k}" aria-label="${getCard(id).name}${n > 1 ? ` ${n}장` : ''} 자세히">${renderDeckCardHtml(getCard(id), 1)}${n > 1 ? `<em>×${n}</em>` : ''}<small>${getCard(id).name}<i>${GRADE_NAMES[gradeOf(id)]}</i></small></button>`;
+                  })
+                  .join('')}</div>`
+              : `<div class="cr-notes">${newlyDiscovered ? '<p>도감에 새로 기록했어요</p>' : ''}${gains.length ? `<p>${GRADE_NAMES[g]} 등급: ${gains.join(', ')}</p>` : ''}</div>`
+          }
         </div>
         <div class="hp-dock">
           <div class="hm-go">
             <button class="hp-go" data-close-craft-reveal="1">확인</button>
-            <button class="hm-duel" data-inspect-card="${c.id}">자세히</button>
+            ${many ? '' : `<button class="hm-duel" data-inspect-card="${c.id}">자세히</button>`}
           </div>
         </div>
       </div>
@@ -3234,8 +3512,8 @@ export class AppShell {
       ${this.oddsModalOpen ? this.renderOddsModal() : ''}
       ${this.saveRoomOpen ? this.renderSettings() : ''}
       ${this.craftReveal ? this.renderCraftRevealModal() : ''}
-      ${this.mysteryModalCard ? renderMysteryCardModalHtml(getCard(this.mysteryModalCard.id), this.mysteryModalCard.codexNo) : ''}
-      ${this.modalCardId ? renderCardDetailModalHtml(this.modalCardId, this.save.collection, this.save.lockedCards) : ''}
+      ${this.mysteryModalCard ? renderMysteryCardModalHtml(getCard(this.mysteryModalCard.id), this.mysteryModalCard.codexNo, isRegionUnlocked(this.save, REGION_OF_EL[getCard(this.mysteryModalCard.id).el], false).unlocked) : ''}
+      ${this.modalCardId ? renderCardDetailModalHtml(this.modalCardId, this.save.collection, this.save.lockedCards, this.screen === 'collection' ? this.codexNeighbors(this.modalCardId) : undefined) : ''}
       ${this.renderRatingModal()}
     `;
     if (kept) {
@@ -3326,7 +3604,7 @@ export class AppShell {
         ? `${getCard(spec.pickupUrId ?? 'f_dragon').name} 소환`
         : spec.kind === 'element' && spec.element
           ? `${ELEMENTS[spec.element].name} 소환`
-          : '일반 소환';
+          : '상시 소환';
     sfx.play('packShake');
     this.toastMsg = '';
     this.packReveal = {
@@ -3335,7 +3613,7 @@ export class AppShell {
       packEl: spec.element,
       isRoyal: count === 10 || spec.kind === 'pickup',
       coverId,
-      cards: res.cards.slice().sort((a, b) => showTier(a) - showTier(b)),
+      cards: res.cards.slice().sort((a, b) => revealRank(a) - revealRank(b)),
       newCards: res.newCards ?? [],
       newlyDiscovered: res.newlyDiscovered ?? [],
       refundGold: 0,
@@ -3358,7 +3636,7 @@ export class AppShell {
     window.setTimeout(() => {
       if (this.packReveal !== pr || pr.stage !== 'sealed') return;
       playFilm('summon', best, () => {
-        if (this.packReveal !== pr) return;
+        if (this.packReveal !== pr || pr.stage !== 'sealed') return;
         pr.stage = 'spotlight';
         pr.slashing = false;
         pr.spotIdx = 0;
@@ -3795,6 +4073,16 @@ export class AppShell {
       };
     });
 
+    // Standard banner: an element icon is a shortcut to that element's summon
+    this.root.querySelectorAll<HTMLElement>('[data-gem-hop]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        this.gemBannerKind = 'element';
+        this.gemBannerEl = btn.dataset.gemHop as Exclude<ElementType, 'neutral'>;
+        this.render();
+      };
+    });
+
     this.root.querySelectorAll<HTMLElement>('[data-gem-pickup]').forEach(btn => {
       btn.onclick = () => {
         sfx.play('click');
@@ -3832,6 +4120,13 @@ export class AppShell {
       };
     });
 
+    // The boss row scrolls sideways: keep the chosen boss in view after each render
+    const bossOn = this.root.querySelector<HTMLElement>('.is-boss-pips .on');
+    if (bossOn?.parentElement) {
+      const row = bossOn.parentElement;
+      row.scrollLeft = bossOn.offsetLeft - (row.clientWidth - bossOn.offsetWidth) / 2;
+    }
+
     // Swiping the stage steps to the neighbour, same as tapping it
     this.root.querySelectorAll<HTMLElement>('[data-fan]').forEach(fan => {
       let x = 0;
@@ -3856,6 +4151,11 @@ export class AppShell {
       el.onclick = e => {
         e.stopPropagation();
         sfx.play('click');
+        if (el.dataset.codexSeen) {
+          const seen = codexSeen() ?? new Set<string>();
+          seen.add(el.dataset.codexSeen);
+          saveCodexSeen(seen);
+        }
         this.mysteryModalCard = null;
         this.modalCardId = el.dataset.inspectCard!;
         this.render();
@@ -4239,6 +4539,37 @@ export class AppShell {
       });
     });
 
+    this.root.querySelectorAll<HTMLElement>('[data-codex-filter]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        // Stay in the same chapter when the filter changes
+        const el = this.codexPages()[this.codexPage]?.el;
+        this.codexFilter = btn.dataset.codexFilter as 'all' | 'owned' | 'missing';
+        const pages = this.codexPages();
+        this.codexPage = Math.max(0, pages.findIndex(pg => pg.el === el));
+        this.render();
+      };
+    });
+
+    // Unfound card: straight to the region whose wins drop it
+    this.root.querySelectorAll<HTMLElement>('[data-goto-region-el]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        const regionId = REGION_OF_EL[btn.dataset.gotoRegionEl as ElementType];
+        this.mysteryModalCard = null;
+        this.modalCardId = null;
+        this.navigate('stages');
+        const open = isRegionUnlocked(this.save, regionId, false);
+        if (open.unlocked) {
+          this.selectedRegionId = regionId;
+          this.worldViewMode = 'region';
+        } else {
+          this.toastMsg = open.reason ?? '아직 열리지 않은 지역이에요';
+        }
+        this.render();
+      };
+    });
+
     this.root.querySelectorAll<HTMLElement>('[data-claim-ms]').forEach(btn => {
       btn.onclick = () => {
         const res = claimCollectionMilestone(this.save, btn.dataset.claimMs!);
@@ -4520,6 +4851,43 @@ export class AppShell {
           this.launchGemSummon(1);
         } else if (act === 'gemSummon10') {
           this.launchGemSummon(10);
+        } else if (act === 'claimAllMs') {
+          // Every reward that is ready, in one go and one reveal
+          const prog = getCollectionProgress(this.save);
+          const claimed = new Set(this.save.claimedMilestones ?? []);
+          const ids = COLLECTION_MILESTONES.filter(ms => !claimed.has(ms.id) && getMilestoneProgressValue(ms, prog) >= ms.target).map(ms => ms.id);
+          let gold = 0;
+          const cards: string[] = [];
+          for (const id of ids) {
+            const res = claimCollectionMilestone(this.save, id);
+            if (!res.ok) continue;
+            gold += res.rewardGold;
+            if (res.bonusCardId) cards.push(res.bonusCardId);
+          }
+          if (!gold && !cards.length) return;
+          sfx.play('victory');
+          this.toastMsg = '';
+          const best = cards.slice().sort((a, b) => revealRank(b) - revealRank(a))[0];
+          if (best) {
+            this.craftReveal = {
+              kicker: '도감 수집 보상',
+              title: cards.length > 1 ? `보상 ${ids.length}개를 받았어요` : '보상을 받았어요',
+              // The strip below names the cards; this line only counts them
+              subtitle: `+${gold.toLocaleString()}골드 · 카드 ${cards.length}장`,
+              cardId: best,
+              extra: cards.slice().sort((a, b) => revealRank(b) - revealRank(a)),
+            };
+          } else {
+            this.toastMsg = `${gold.toLocaleString()}골드를 받았어요`;
+          }
+          this.render();
+        } else if (act === 'replayGemSummonOne') {
+          const replay = this.packReveal?.gemReplay;
+          if (!replay) return;
+          this.gemBannerKind = replay.spec.kind;
+          if (replay.spec.element) this.gemBannerEl = replay.spec.element;
+          if (replay.spec.pickupUrId) this.gemPickupUrId = replay.spec.pickupUrId;
+          this.launchGemSummon(1);
         } else if (act === 'replayGemSummon') {
           const replay = this.packReveal?.gemReplay;
           if (!replay) return;
@@ -4743,9 +5111,14 @@ export class AppShell {
         } else if (act === 'skipToPackSummary') {
           const pr = this.packReveal;
           if (!pr || Date.now() < this.turnUntil) return;
-          // Skipping still stops at each heroic or better card
-          const great = pr.stage === 'spotlight' ? pr.cards.findIndex((id, i) => i > pr.spotIdx && showTier(id) >= 2) : -1;
-          if (great > 0) {
+          // Skipping still stops at each heroic or better card, from the sealed pack too
+          const from = pr.stage === 'spotlight' ? pr.spotIdx : -1;
+          // A single pull has no results page: skipping the seal shows the card itself
+          const great =
+            pr.stage === 'summary' ? -1 : pr.cards.length === 1 && pr.stage === 'sealed' ? 0 : pr.cards.findIndex((id, i) => i > from && showTier(id) >= 2);
+          if (great >= 0) {
+            pr.stage = 'spotlight';
+            pr.slashing = false;
             pr.spotIdx = great;
             this.render();
             return;

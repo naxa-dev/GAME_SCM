@@ -1030,6 +1030,9 @@ export interface CardOddsRow {
   rarity: Rarity;
   normalPct: string;
   tenSlotPct: string;
+  /** Exact chance (0..1), so cards with the same odds always read the same */
+  normalExact: number;
+  tenExact: number;
 }
 
 function allocatePercentUnits(weights: number[], totalUnits = 1_000_000): number[] {
@@ -1097,13 +1100,15 @@ export function getGemSummonOddsDisclosure(spec: GemBannerSpec): {
   const normalUnits = allocatePercentUnits(rawProbs.map(x => x.normalProb));
   const tenUnits = allocatePercentUnits(rawProbs.map(x => x.tenProb));
 
-  const rows: CardOddsRow[] = rawProbs.map(({ c, tenProb }, idx) => ({
+  const rows: CardOddsRow[] = rawProbs.map(({ c, normalProb, tenProb }, idx) => ({
     cardId: c.id,
     name: c.name,
     elName: ELEMENTS[c.el].name,
     rarity: c.rarity,
     normalPct: `${(normalUnits[idx] / 10000).toFixed(4)}%`,
     tenSlotPct: tenProb > 0 ? `${(tenUnits[idx] / 10000).toFixed(4)}%` : '—',
+    normalExact: normalProb,
+    tenExact: tenProb,
   }));
 
   return { bannerTitle, rows };
