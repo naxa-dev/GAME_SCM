@@ -7393,3 +7393,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (orientation: portrait) and (max-width: 600px) {
   .screen.dkb.is-pick .dk-grid .dk-cell > small { margin-top: 12px; }
 }
+@media (orientation: portrait) and (max-width: 600px) {
+  /* picking strip, a size up: names read further */
+  .screen.dkb.is-pick .dk-tray { --tw: 70px; height: 110px !important; gap: 8px !important; }
+  .screen.dkb.is-pick .dk-tray > button > .dk-face .tcg .tcg-name { font-size: 10.5px !important; }
+}
