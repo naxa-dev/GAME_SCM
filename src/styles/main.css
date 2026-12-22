@@ -5112,3 +5112,211 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .home-screen .hm-side .hm-ic { width: 42px; height: 42px; }
   .home-screen .hm-gear .hm-ic { width: 26px; height: 26px; }
 }
+/* =========================================================================
+   MAP UX PASS (round 1): world map mode toggle, next-gate line, labels over the hero;
+   region road kicker, star reward heading and claim pill, roomier tap targets
+   ========================================================================= */
+.wm-screen > .hp-top { align-items: center; gap: 10px; }
+.wm-screen .wm-modes { flex-wrap: nowrap; gap: 6px; }
+.wm-screen .wm-mode-btn { position: relative; min-height: 40px; padding: 0 14px; white-space: nowrap; font-size: 13px; }
+.wm-screen .wm-mode-btn.is-locked { font-size: 13px; }
+.wm-screen .wm-mode-btn .hm-dot { top: -2px; right: -2px; }
+.wm-screen .wm-total-stars { min-height: 32px; white-space: nowrap; }
+/* Other regions' labels stay readable when the hero stands near them */
+.wm-pin:not(.on) { z-index: 3; }
+.wm-next { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 2px 0 0; color: #eef0f8; font: 600 14px/1.35 var(--font-ui); text-shadow: 0 1px 5px #000; }
+.wm-next b { padding: 2px 7px; border-radius: 6px; background: rgba(255, 216, 115, .16); color: #ffd873; font-size: 12px; font-weight: 800; text-shadow: none; }
+.wm-next b.is-done { background: rgba(143, 227, 170, .16); color: #8fe3aa; }
+.wm-next em { display: inline-flex; align-items: center; gap: 3px; padding: 2px 8px 2px 6px; border-radius: 6px; background: rgba(255, 91, 77, .18); color: #ffcf8a; font-size: 12px; font-style: normal; font-weight: 800; text-shadow: none; }
+.rg-screen .rg-role { margin: 0; font-size: 13px; text-shadow: 0 1px 5px #000; }
+.rg-screen .dk-title h2 { margin-top: 2px; }
+.rg-chests-h { display: none; }
+.rg-chests .is-ready small { width: max-content; margin: 6px auto 0; padding: 3px 9px; border-radius: 9px; background: #f3cd78; color: #221a08; }
+.rg-chests button { min-height: 44px; }
+@media (min-width: 860px), (orientation: landscape) and (max-height: 500px) {
+  .rg-chests-h { display: block; margin: 12px 0 0; color: #c3c8da; font: 600 12.5px/1.2 var(--font-ui); text-shadow: 0 1px 5px #000; }
+  .rg-screen .rg-chests { padding-top: 6px; }
+  /* The hero and the rival on the next stone stand apart instead of on top of each other */
+  .rg-stone.is-next:not(.kind-boss) .rg-me { left: 20px; }
+  .rg-stone.is-next:not(.kind-boss) .rg-foe { left: 100px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .rg-screen.deck-screen .hp-top .hp-link { min-height: 44px; }
+  .rg-chests-h { margin-top: 6px; font-size: 12px; }
+  .rg-screen .rg-chests { padding-top: 4px; }
+  .rg-screen .rg-role { font-size: 12.5px; }
+  .wm-next { font-size: 13px; }
+}
+@media (min-width: 860px) and (min-height: 600px) {
+  .wm-screen .wm-mode-btn { min-height: 44px; padding: 0 18px; font-size: 15px; }
+  .wm-screen .wm-total-stars { min-height: 36px; padding: 0 12px; font-size: 14px; }
+  .wm-next { margin-top: 4px; font-size: 17px; }
+  .wm-next b, .wm-next em { font-size: 14px; }
+  .rg-screen .rg-role { font-size: 16px; }
+  .rg-screen .dk-title h2 { font-size: 40px; }
+  .rg-screen .rg-stats dt { font-size: 14px; }
+  .rg-chests-h { font-size: 14px; }
+  .rg-chests small { font-size: 13.5px; }
+  .rg-screen .dk-status { font-size: 15px; }
+}
+/* =========================================================================
+   MAP UX PASS (round 2): road panel centred like the map's, distance to the guardian,
+   chest progress and claimed state, beaten guardian, toggle aligned with the panel
+   ========================================================================= */
+/* Road: "보스까지 N관문" sits where the back link's row has room */
+.rg-screen .dk-mine > .hp-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rg-togo { display: inline-block; height: 28px; padding: 0 11px; border-radius: 14px; background: rgba(8, 10, 20, .78); box-shadow: inset 0 0 0 1px rgba(255, 216, 115, .32); color: #e3e6f0; font: 700 12.5px/28px var(--font-ui); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.rg-togo b { color: #ffd873; font-size: 14px; font-weight: 800; }
+.rg-togo.is-boss { background: rgba(120, 24, 30, .72); box-shadow: inset 0 0 0 1px rgba(255, 140, 110, .5); color: #ffd9c2; font-weight: 800; }
+.rg-togo.is-done { box-shadow: inset 0 0 0 1px rgba(143, 227, 170, .4); color: #8fe3aa; }
+.rg-screen.is-hard .rg-role, .wm-screen.is-hard .wm-info .hp-role { color: #ff9fae; }
+.wm-screen .wm-total-stars { gap: 0; }
+.wm-screen .wm-total-stars b { margin: 0 1px 0 4px; }
+/* Star rewards: progress on the locked ones, a clear "받음", and the one being read is ringed */
+.rg-chests .is-done { opacity: 1; }
+.rg-chests .is-done .mc { filter: brightness(.42) saturate(.4); }
+.rg-chests .is-done small { color: #8fe3aa; font-weight: 800; }
+.rg-chests button:not(.is-ready):not(.is-done) small { color: #e3e6f0; }
+.rg-chests .is-picked .mc { outline: 2px solid #ffd873; outline-offset: 2px; border-radius: 6px; filter: none; }
+.rg-chests .is-picked small { color: #ffd873; }
+.wm-pin.is-shut .wm-lock-badge { font-size: 12px; }
+/* The other mode reads as a button too, not a dark hole in the bar */
+.wm-screen .wm-mode-btn:not(.on) { border-color: rgba(255, 255, 255, .24); background: rgba(22, 26, 44, .9); color: #e3e6f0; }
+.wm-screen .wm-mode-btn.is-locked { opacity: 1; color: #b9bfd3; }
+/* The guardian stays on its stone once beaten, darker, with the flag planted beside it */
+.rg-stone.kind-boss.is-done .rg-foe.is-beaten .px-sprite { filter: brightness(.55) saturate(.45) drop-shadow(0 2px 3px rgba(0, 0, 0, .8)); }
+.rg-stone.kind-boss.is-done .rg-flag { left: 108px; bottom: 34px; width: 40px; }
+@media (min-width: 860px), (orientation: landscape) and (max-height: 500px) {
+  /* The panel and its buttons sit together in the middle, like the world map's */
+  .rg-screen .dk-mine { grid-row: 1 / -1; justify-content: flex-start; }
+  .rg-screen .dk-mine > .dk-foot { margin: 14px 0 auto; }
+  .rg-screen .dk-status { min-height: 0; }
+  /* The mode toggle ends where the panel below it ends */
+  .wm-screen > .hp-top { max-width: 480px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .rg-screen .dk-mine > .dk-foot { margin-top: 10px; }
+  .rg-screen .dk-status { margin-top: 8px; }
+  .rg-togo { height: 26px; padding: 0 9px; font-size: 12px; line-height: 26px; }
+  .rg-chests { gap: 20px; }
+  .rg-togo b { font-size: 13px; }
+  /* Region labels on short phones: numbers at 12px, every label at least 40px tall */
+  .wm-pin { min-height: 40px; align-content: center; }
+  .wm-pin small, .wm-pin.is-shut small { font-size: 12px; }
+}
+@media (min-width: 860px) and (min-height: 600px) {
+  .rg-chests button { width: 76px; }
+  .rg-chests .mc { --w: 76px; }
+  .rg-chests small { margin-top: 8px; }
+  .rg-togo { height: 34px; padding: 0 14px; font-size: 14px; line-height: 34px; }
+  .wm-pin.is-shut .wm-lock-badge { font-size: 14px; }
+  .rg-togo b { font-size: 16px; }
+  .rg-screen .dk-mine > .dk-foot { margin-top: 22px; }
+}
+/* =========================================================================
+   MAP UX PASS (round 3): road sway narrower on short phones, locked gates say why,
+   picked star reward easier to see, beaten guardian lighter, hard-mode pills fit
+   ========================================================================= */
+/* Stones and trail dots sway from the middle by --x (-1 to 1) */
+.rg-road { --sway: 25%; }
+.rg-road > i, .rg-stone { left: calc(50% + var(--x, 0) * var(--sway)); }
+/* Locked gates can be tapped (they answer "앞 관문을 먼저 지나야 해요") but look and feel locked */
+.rg-stone.is-shut { cursor: default; }
+/* The guardian once beaten: dimmed, still readable; the flag stands on the stone */
+.rg-stone.kind-boss.is-done .rg-foe.is-beaten .px-sprite { filter: brightness(.72) saturate(.6) drop-shadow(0 2px 3px rgba(0, 0, 0, .8)); }
+.rg-stone.kind-boss.is-done .rg-flag { left: 96px; bottom: 44px; width: 40px; }
+/* The star reward being read: a thick gold ring and a gold label */
+.rg-chests .is-picked .mc { outline: 3px solid #ffd873; outline-offset: 2px; box-shadow: 0 0 12px rgba(255, 216, 115, .55); }
+.rg-chests button.is-picked:not(.is-ready) small { color: #ffd873; font-weight: 800; }
+/* With 검은 촛불 open the three pills fit the panel's width at desktop size */
+@media (min-width: 860px) and (min-height: 600px) {
+  .wm-screen .wm-modes:has(.wm-total-stars) .wm-mode-btn { padding: 0 13px; font-size: 14px; }
+  .wm-screen .wm-modes:has(.wm-total-stars) .wm-total-stars { padding: 0 10px; font-size: 13.5px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Short phones: the road sways less, so the next gate sits near the middle */
+  .rg-road { --sway: 17%; }
+  /* The hero on the world map stands a size smaller so the trail by its region stays visible */
+  .wm-hero { --up: 54px; }
+  .wm-hero .px-sprite { left: -37px; height: calc(var(--nh) * .8px); }
+}
+/* =========================================================================
+   MAP UX PASS (round 4): the picked region's scene behind the map panel, the home's
+   gold main button on both screens, header pills and chip beside the back link,
+   the gate the button points at is ringed, locked-gate notes light up, hero at 1x
+   ========================================================================= */
+/* The picked region's scene glows behind the panel; portrait keeps the plain night sky */
+.wm-scene { display: none; animation: none; }
+@media (min-width: 860px), (orientation: landscape) and (max-height: 500px) {
+  .wm-screen > .wm-scene { display: block; background: var(--wide) left center / cover; -webkit-mask: linear-gradient(90deg, #000 18%, rgba(0, 0, 0, .55) 42%, transparent 62%); mask: linear-gradient(90deg, #000 18%, rgba(0, 0, 0, .55) 42%, transparent 62%); }
+  .wm-screen > .wm-scene::after { background: linear-gradient(90deg, rgba(7, 8, 15, .5), rgba(7, 8, 15, .72) 34%, rgba(7, 8, 15, .9)); }
+  .wm-screen.is-hard > .wm-scene::after { background: linear-gradient(90deg, rgba(26, 8, 24, .58), rgba(16, 6, 18, .8) 34%, rgba(10, 5, 14, .94)); }
+  /* Mode pills and the distance chip sit right after the back link, on the title's line */
+  .wm-screen > .hp-top, .rg-screen .dk-mine > .hp-top { justify-content: flex-start; gap: 14px; }
+}
+/* The main button reads like the home's: deep gold, bevel, slow glow, a sword */
+.wm-screen .hp-go:not(:disabled), .rg-screen .dk-foot .hp-go { background: linear-gradient(180deg, #ffe39a, #f2c45a 55%, #e0a93a); box-shadow: inset 0 -4px 0 rgba(120, 72, 10, .45), inset 0 1px 0 rgba(255, 255, 255, .6), 0 6px 18px rgba(0, 0, 0, .35); color: #241703; font-weight: 800; letter-spacing: -.01em; animation: hmGoGlow 2.6s ease-in-out infinite; }
+.wm-screen .hp-go:not(:disabled):hover, .rg-screen .dk-foot .hp-go:hover { background: linear-gradient(180deg, #fff0bd, #f7d06c 55%, #e8b444); }
+.wm-screen .hp-go:not(:disabled):active, .rg-screen .dk-foot .hp-go:active { box-shadow: inset 0 -2px 0 rgba(120, 72, 10, .45), 0 3px 10px rgba(0, 0, 0, .35); transform: translateY(2px); }
+.wm-screen .hp-go > span, .rg-screen .dk-foot .hp-go > span { display: inline-flex; align-items: center; gap: 8px; }
+.wm-screen .hp-go .px-icon, .rg-screen .dk-foot .hp-go .px-icon { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .5)); }
+@media (prefers-reduced-motion: reduce) { .wm-screen .hp-go, .rg-screen .dk-foot .hp-go { animation: none; } }
+/* Walked road: the gate the button points at wears a gold ring and a gold number */
+.rg-stone.is-goal .rg-pad { filter: drop-shadow(0 0 2px #ffe7ac) drop-shadow(0 0 10px rgba(255, 214, 120, .7)); }
+.rg-stone.is-goal .rg-label { box-shadow: 0 0 0 2px #ffd873; }
+.rg-stone.is-goal::before { content: ''; position: absolute; left: 10px; bottom: 8px; width: 100px; height: 40px; border: 2px solid rgba(255, 216, 115, .85); border-radius: 50%; animation: rgGoal 1.6s ease-in-out infinite; pointer-events: none; }
+@keyframes rgGoal { 50% { opacity: .35; transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .rg-stone.is-goal::before { animation: none; } }
+/* A tapped locked gate: the note turns gold and flashes once so it is seen */
+.rg-screen .dk-status.is-toast { align-self: flex-start; padding: 4px 10px; border-radius: 8px; background: rgba(255, 216, 115, .14); box-shadow: inset 0 0 0 1px rgba(255, 216, 115, .45); color: #ffe7ac; font-weight: 700; animation: rgToast .6s ease-out; }
+@keyframes rgToast { 0% { background: rgba(255, 216, 115, .5); transform: translateX(-4px); } 30% { transform: translateX(4px); } 60% { transform: translateX(-2px); } }
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Short phones: the hero on the map at its true size (whole pixels), lifted clear of its label */
+  .wm-hero { --up: 66px; }
+  .wm-hero .px-sprite { left: -46px; height: calc(var(--nh) * 1px); }
+  .rg-screen .dk-status.is-toast { padding: 3px 8px; }
+}
+@media (min-width: 860px) and (min-height: 600px) {
+  .wm-screen .hp-go:not(:disabled), .rg-screen .dk-foot .hp-go { font-size: 20px; }
+}
+/* Squarer tablets and PCs: the island gives the panel a little more width */
+@media (min-width: 860px) and (max-aspect-ratio: 3/2) {
+  .wm-map { height: min(calc(100vh - 36px), 62vw); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  /* The top label (the star isle) has no room above it on short phones: the hero stands beside it */
+  .wm-pin.is-top .wm-hero { left: calc(100% + 30px); bottom: 0; }
+}
+/* =========================================================================
+   MAP UX PASS (round 5): road panel at the map's size on tall screens, the hero
+   beside the top label everywhere, one look for "덱 바꾸기", phone buttons 46px
+   ========================================================================= */
+/* The second button reads the same over the night sky and over a bright road */
+.wm-screen .hm-go .hm-duel, .rg-screen .dk-foot .hm-duel { background: linear-gradient(rgba(255, 255, 255, .13), rgba(255, 255, 255, .13)), rgba(12, 14, 24, .6); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.wm-screen .hm-go .hm-duel:hover, .rg-screen .dk-foot .hm-duel:hover { background: linear-gradient(rgba(255, 255, 255, .2), rgba(255, 255, 255, .2)), rgba(12, 14, 24, .6); }
+/* The top label (the star isle) keeps its art in view: the hero stands beside it */
+.wm-pin.is-top .wm-hero { left: calc(100% + 30px); bottom: 0; }
+@media (min-width: 860px) and (min-height: 600px) {
+  .wm-pin.is-top .wm-hero { left: calc(100% + 96px); }
+  /* Tall screens: the road's panel uses the world map's type and fills the column */
+  .rg-screen .rg-role { font-size: 18px; }
+  .rg-screen .dk-title h2 { font-size: 52px; line-height: 1.2; }
+  .rg-screen .rg-stats { max-width: 400px; gap: 28px; margin: 10px 0 2px; }
+  .rg-screen .rg-stats dt { font-size: 15px; }
+  .rg-screen .rg-stats b { font-size: 36px; }
+  .rg-screen .rg-stats i { height: 6px; }
+  .rg-chests-h { margin-top: 18px; font-size: 15px; }
+  .rg-screen .rg-chests { gap: 22px; padding-top: 10px; }
+  .rg-chests button { width: 92px; }
+  .rg-chests .mc { --w: 92px; }
+  .rg-chests small { font-size: 14.5px; }
+  .rg-screen .dk-status { font-size: 17px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Short phones: both screens' buttons at the home's 46px */
+  .wm-screen .hm-go .hp-go, .wm-screen .hm-go .hm-duel, .rg-screen .dk-foot .hp-go, .rg-screen .dk-foot .hm-duel { min-height: 46px; font-size: 15.5px; }
+  /* The ring under the gate the button points at stays visible at its faintest */
+  /* The hero beside the star isle stands a little higher, clear of the label below it */
+  .wm-pin.is-top .wm-hero { bottom: 6px; }
+  .rg-stone.is-goal::before { border-width: 2.5px; box-shadow: 0 0 8px rgba(255, 216, 115, .55), inset 0 0 6px rgba(255, 216, 115, .35); }
+}
