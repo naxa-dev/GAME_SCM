@@ -310,7 +310,7 @@ const visitedMenus = (): string => localStorage.getItem(VISITED) ?? '';
 const markVisited = (menu: string) => visitedMenus().includes(menu) || localStorage.setItem(VISITED, `${visitedMenus()} ${menu}`);
 
 /** Menus that open during the first land */
-const NEW_DOORS = [['deck', '덱'], ['equip', '꾸미기'], ['shop', '소환과 상점'], ['missions', '미션'], ['craft', '조합'], ['skirmish', '자유 대전']] as const;
+const NEW_DOORS = [['deck', '덱'], ['equip', '장비'], ['shop', '소환과 상점'], ['missions', '미션'], ['craft', '조합'], ['skirmish', '자유 대전']] as const;
 const APP_VERSION = '0.3.0';
 const SUPPORT_EMAIL = 'support@cardroad.game';
 const PLAY_STORE_WEB_URL = 'https://play.google.com/store/apps/details?id=com.cardroad.sealofcandle';
@@ -1392,7 +1392,7 @@ export class AppShell {
     const nextUnlock = fullyUnlocked
       ? ''
       : borderCleared < 2
-        ? '2관문을 깨면 덱과 꾸미기가 열려요'
+        ? '2관문을 깨면 덱과 장비가 열려요'
         : borderCleared === 2
           ? '3관문을 깨면 소환과 상점, 첫 10회 무료 소환이 열려요'
           : borderCleared === 3
@@ -1437,7 +1437,7 @@ export class AppShell {
         <section class="hm-stage" aria-label="출전 중인 주인공">
           <h1 class="hm-logo"><span class="hm-logo-en" lang="en">Card Road</span>카드 로드<small>촛불의 봉인</small></h1>
           <i class="hp-light"></i>
-          <button class="hm-hero" data-act="openEquipModal" aria-label="${m.name} 꾸미기${equipUnlocked ? '' : ', 잠김'}">
+          <button class="hm-hero" data-act="openEquipModal" aria-label="${m.name} 장비${equipUnlocked ? '' : ', 잠김'}">
             ${renderCharacterSpriteHtml(m.motif)}
           </button>
           <span class="hp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -1445,8 +1445,8 @@ export class AppShell {
             <button class="${missionUnlocked ? '' : 'is-locked'}" data-act="openMissionModal" aria-label="미션${missionUnlocked ? (missionsLeft ? `, 오늘 ${missionsLeft}개 남음` : '') : ', 잠김'}">
               <span>${homeIcon('mission')}${hasMissionDot ? '<i class="hm-dot"></i>' : ''}${lock(missionUnlocked)}</span>미션
             </button>
-            <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal"${equipUnlocked ? '' : ` aria-disabled="true" aria-label="꾸미기, ${gateOf('equip')} 열림"`}>
-              <span>${homeIcon('dress')}${lock(equipUnlocked)}</span>꾸미기
+            <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal"${equipUnlocked ? '' : ` aria-disabled="true" aria-label="장비, ${gateOf('equip')} 열림"`}>
+              <span>${homeIcon('dress')}${lock(equipUnlocked)}</span>장비
             </button>
             ${
               chestRegion
@@ -3661,7 +3661,7 @@ export class AppShell {
     </div>`;
 
     return `
-      <div class="modal-backdrop hero-pick gear-room el-${m.el} ${styleTab ? 'is-style' : ''}" role="dialog" aria-modal="true" aria-label="꾸미기">
+      <div class="modal-backdrop hero-pick gear-room el-${m.el} ${styleTab ? 'is-style' : ''}" role="dialog" aria-modal="true" aria-label="장비">
         <div class="hp-scene" style="--tall:url('./assets/scenes/${m.el}_tall.png');--wide:url('./assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-close-equip="1">닫기</button>
