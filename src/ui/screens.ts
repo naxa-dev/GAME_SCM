@@ -478,6 +478,8 @@ export class AppShell {
   private craftAsk = false;
   private craftAskAt = 0;
   private craftToastTimer = 0;
+  /** Portrait: the altar folds into a slim bar while the card box is scrolled. */
+  private craftCompact = false;
   private lastSpend = 0;
   /** Losses in a row at one gate; kept across reloads so the comeback help is not lost */
   private lossRun: { id: string; n: number } = (() => {
@@ -2540,7 +2542,7 @@ export class AppShell {
       ${this.craftAsk ? '<button class="hm-duel" data-act="cancelCraftAsk">취소</button>' : '<button class="hm-duel" data-act="clearRandomCraft">비우기</button>'}`;
 
     return `
-      <div class="screen deck-screen cf-screen el-neutral">
+      <div class="screen deck-screen cf-screen el-neutral ${this.craftCompact ? 'is-compact' : ''}">
         <div class="hp-scene" style="--tall:url('./assets/scenes/altar_tall.png');--wide:url('./assets/scenes/altar_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="${title}">
           <div class="hp-top">
@@ -3289,6 +3291,23 @@ export class AppShell {
     const pathKey = this.root.querySelector<HTMLElement>('.rg-path')?.dataset.pathKey ?? '';
     if (pathKey && this.pathShown !== pathKey) this.showNextStone();
     this.pathShown = pathKey;
+    // Craft: fold the altar while the box is scrolled, open it again at the top
+    const craftGrid = this.root.querySelector<HTMLElement>('.cf-screen .dk-grid');
+    if (craftGrid) {
+      const screen = craftGrid.closest<HTMLElement>('.cf-screen')!;
+      if (craftGrid.scrollTop < 8) this.craftCompact = false;
+      screen.classList.toggle('is-compact', this.craftCompact);
+      craftGrid.addEventListener(
+        'scroll',
+        () => {
+          const want = this.craftCompact ? craftGrid.scrollTop > 8 : craftGrid.scrollTop > 48;
+          if (want === this.craftCompact) return;
+          this.craftCompact = want;
+          screen.classList.toggle('is-compact', want);
+        },
+        { passive: true }
+      );
+    }
     this.root.querySelectorAll<HTMLElement>('.deck-screen .dk-grid').forEach(grid => {
       const shown = grid.childElementCount;
       if (shown < this.gridCap) return;
@@ -3364,6 +3383,19 @@ export class AppShell {
       if (picks.length >= 3) break;
     }
     return picks;
+  }
+
+  /** A short note right on the card that was refused, so the reason shows where the finger is. */
+  private craftTapNote(cardId: string, text: string) {
+    const cell = this.root.querySelector<HTMLElement>(`[data-rc-pick="${cardId}"]`);
+    if (!cell) return;
+    cell.classList.add('is-nudge');
+    const note = document.createElement('span');
+    note.className = 'cf-tap-note';
+    note.setAttribute('aria-hidden', 'true');
+    note.textContent = text;
+    cell.appendChild(note);
+    window.setTimeout(() => note.remove(), 1600);
   }
 
   /** Altar cards that are the last spare copy of something rare (★★★ and up, or 희귀 grade and up). */
@@ -4001,6 +4033,17 @@ export class AppShell {
       };
     });
 
+    // A tap while the result is still turning shows it at once instead of being lost
+    const turning = this.root.querySelector<HTMLElement>('.turn-room');
+    if (turning && this.craftReveal) {
+      turning.addEventListener('pointerdown', e => {
+        if (turning.classList.contains('is-ready') || (e.target as HTMLElement).closest('button:not([data-close-craft-reveal])')) return;
+        turning.classList.add('is-ready');
+        this.turnUntil = 0;
+      });
+      window.setTimeout(() => turning.classList.add('is-ready'), 1600);
+    }
+
     this.root.querySelectorAll<HTMLElement>('[data-close-craft-reveal]').forEach(el => {
       el.onclick = e => {
         if (el.classList.contains('modal-backdrop') && (e.target as HTMLElement).closest('[data-modal-body]')) return;
@@ -4233,13 +4276,14 @@ export class AppShell {
         if (already >= getUnlockedSpareCount(this.save, cid)) {
           this.toastMsg = '이 카드는 남는 장을 모두 넣었어요';
           this.render();
-          this.root.querySelector(`[data-rc-pick="${cid}"]`)?.classList.add('is-nudge');
+          this.craftTapNote(cid, '남는 장이 없어요');
           return;
         }
         if (this.randomCraftSlots.length >= 3) {
           this.toastMsg = '세 자리가 다 찼어요. 제단의 카드를 누르면 빠져요';
           this.render();
           this.root.querySelector('.cf-altar')?.classList.add('is-nudge');
+          this.craftTapNote(cid, '자리가 다 찼어요');
           return;
         }
         sfx.play('click');
