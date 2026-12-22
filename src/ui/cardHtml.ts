@@ -525,7 +525,7 @@ export function renderCardDetailModalHtml(
       <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
       <div class="hp-top">
         <button class="hp-link" data-close-modal="1">닫기</button>
-        ${have > 0 ? `<button class="cdm-lock ${locked ? 'is-on' : ''}" data-toggle-lock="${cardId}" role="switch" aria-checked="${locked}" aria-label="판매 잠금, ${locked ? '켜짐' : '꺼짐'}. 잠그면 팔기와 자동 넣기에 안 쓰여요" title="잠그면 팔기와 자동 넣기에 안 쓰여요">${pxIcon('lock', 14)}<span><b>판매 잠금 ${locked ? '켜짐' : '꺼짐'}</b><small>잠그면 팔기·자동 넣기에 안 쓰여요</small></span><i aria-hidden="true"></i></button>` : ''}
+        ${have > 0 ? `<button class="cdm-lock ${locked ? 'is-on' : ''}" data-toggle-lock="${cardId}" role="switch" aria-checked="${locked}" aria-label="판매 잠금, ${locked ? '켜짐' : '꺼짐'}. 잠그면 팔기와 조합 재료로 안 쓰여요" title="잠그면 팔기와 조합 재료로 안 쓰여요">${pxIcon('lock', 14)}<span><b>판매 잠금 ${locked ? '켜짐' : '꺼짐'}</b><small>잠그면 팔기·조합 재료로 안 쓰여요</small></span><i aria-hidden="true"></i></button>` : ''}
       </div>
       ${
         nav

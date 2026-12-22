@@ -7012,3 +7012,47 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .dkb .dk-rename-bar .dk-del { color: #ff9a8d; }
 .dkb .dk-rename-bar .dk-del.is-ask { background: rgba(255, 92, 72, .22); color: #fff; }
 .dkb .dk-foot .hm-duel.is-ask { background: linear-gradient(#ffb35c, #e2702c); color: #2a1406; }
+
+/* DECK RELEASE PASS (round 2) */
+@media (orientation: portrait) and (max-width: 600px) {
+  /* style lives in the hero panel; the box gets the room */
+  .screen.dkb:not(.is-info) .dk-style-bar { display: none; }
+  .dkb .dk-tray { min-height: 124px; max-height: 124px; }
+  /* box tiles: the art, cost and stats read; the rules text waits for the detail */
+  .screen.dkb .dk-grid .tcg-short { display: none; }
+  .screen.dkb .dk-grid .dk-tile em { font-size: 11.5px; }
+  .screen.dkb .dk-grid .dk-cell > small { font-size: 11px; }
+}
+/* 44px targets everywhere on the deck screen */
+.screen.dkb .dk-els button,
+.screen.dkb .dk-filter-panel button,
+.screen.dkb .dk-rename-bar button,
+.screen.dkb .dk-style-pills button { min-height: 44px !important; }
+.screen.dkb .dk-name { min-height: 44px; }
+.screen.dkb .dk-rename-bar input { min-height: 44px; }
+/* swap mode: the cards that can leave glow, the rest step back */
+.screen.dkb .dk-tray .swap-cand { box-shadow: 0 0 0 2px #f3cd78, 0 0 12px rgba(243, 205, 120, .55); animation: dkSwapPulse .9s ease-in-out infinite alternate; }
+.screen.dkb .dk-tray .no-swap { opacity: .35; filter: grayscale(.6); }
+@keyframes dkSwapPulse { to { box-shadow: 0 0 0 2px #ffe3a3, 0 0 18px rgba(243, 205, 120, .85); } }
+@media (prefers-reduced-motion: reduce) { .screen.dkb .dk-tray .swap-cand { animation: none; } }
+.screen.dkb .dk-tray .is-new { animation: dkNewIn .7s ease-out 2; }
+@keyframes dkNewIn { 50% { box-shadow: 0 0 0 2px #8ee6a8, 0 0 14px rgba(142, 230, 168, .7); } }
+.dkb .dk-style-desc { color: #d3d7e5; font-size: 12.5px; line-height: 1.45; }
+.dkb .dk-style-desc b { color: #ffd98a; margin-right: 4px; }
+.cdm-why { margin: 6px 0 0; color: #c3c8d9; font: 600 12.5px/1.4 var(--font-ui); text-align: center; }
+/* PC: the box fills its column instead of leaving a gap per column */
+@media (min-width: 1024px) and (min-height: 600px) {
+  .screen.dkb .dk-grid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)) !important; justify-items: center; }
+}
+.screen.dkb .dk-more button { min-height: 44px !important; }
+@media (orientation: portrait) and (max-width: 600px) {
+  /* filter rows scroll sideways instead of wrapping a lone chip */
+  .screen.dkb .dk-more > div { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+  .screen.dkb .dk-more > div > button { flex: none; }
+  /* while the filters are open the deck list steps aside, so the box keeps two rows */
+  .screen.dkb:has(.dk-more) .dk-tray { display: none; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  /* a message at the foot of the deck column sits under the list, not over its last row */
+  .screen.dkb .dk-mine:has(> .dk-status:is(.is-bad, .is-note)) .dk-tray { margin-bottom: 42px; padding-bottom: 0; }
+}
