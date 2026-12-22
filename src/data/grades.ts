@@ -24,8 +24,8 @@ export function withGrade(id: string, grade: Grade): string {
 }
 
 // index = grade - 1
-const ATK = [0, 0, 1, 1, 2];
-const HP = [0, 1, 1, 2, 2];
+const ATK_GAIN = [0, 0, 1, 1, 2];
+const HP_GAIN = [0, 1, 1, 2, 2];
 const ARRIVAL = [0, 0, 0, 1, 1];
 const VALUE = [0, 1, 1, 2, 2];
 // Non-flat spells/traps drop cost by at most -1 (preventing simultaneous -2 cost & +2 damage 4x explosion)
@@ -37,7 +37,9 @@ function retell(desc: string, from: number, to: number): string {
   if (from === to) return desc;
   const after = new RegExp(`(^|[^+\\-\\d])${from}( 피해| 회복)`);
   if (after.test(desc)) return desc.replace(after, `$1${to}$2`);
-  const before = new RegExp(`(피해 |체력을 |체력 |HP |ATK -|\\+)${from}(으로|로|을|를)?(?![\\d번중])`);
+  const before = new RegExp(
+    `(피해 |공격력을 영구히 |공격력을 |공격력 -|공격력 \\+|공격력 |체력을 |체력 \\+|체력 |\\+)${from}(으로|로|을|를)?(?![\\d번중])`
+  );
   return desc.replace(before, (_m, word: string, particle?: string) => {
     if (!particle) return `${word}${to}`;
     const numStr = String(to);
@@ -52,9 +54,28 @@ function retell(desc: string, from: number, to: number): string {
 }
 
 function retellBuff(desc: string, atk0: number, hp0: number, atk1: number, hp1: number): string {
+  if (atk0 === atk1 && hp0 === hp1) return desc;
   let out = desc;
-  const pair = new RegExp(`\\+${atk0}/\\+${hp0}`);
-  if (pair.test(out)) return out.replace(pair, `+${atk1}/+${hp1}`);
+  if (atk0 > 0 && hp0 > 0) {
+    const pair = new RegExp(`\\+${atk0}/\\+${hp0}`);
+    if (pair.test(out)) return out.replace(pair, `+${atk1}/+${hp1}`);
+  }
+  if (atk0 === 0 && hp0 > 0) {
+    if (atk1 > 0 && out.includes(`체력 +${hp0}`)) {
+      return out.replace(`체력 +${hp0}`, `+${atk1}/+${hp1}`);
+    }
+    if (hp1 !== hp0 && out.includes(`체력 +${hp0}`)) {
+      return out.replace(`체력 +${hp0}`, `체력 +${hp1}`);
+    }
+  }
+  if (hp0 === 0 && atk0 > 0) {
+    if (hp1 > 0 && out.includes(`공격력 +${atk0}`)) {
+      return out.replace(`공격력 +${atk0}`, `+${atk1}/+${hp1}`);
+    }
+    if (atk1 !== atk0 && out.includes(`공격력 +${atk0}`)) {
+      return out.replace(`공격력 +${atk0}`, `공격력 +${atk1}`);
+    }
+  }
   if (atk0 > 0 && atk1 !== atk0) out = out.replace(`공격력 +${atk0}`, `공격력 +${atk1}`);
   if (hp0 > 0 && hp1 !== hp0) out = out.replace(`체력 +${hp0}`, `체력 +${hp1}`);
   return out;
@@ -100,12 +121,13 @@ export function gradeCard(base: CardDef, grade: Grade): CardDef {
   const c: CardDef = { ...base, id: withGrade(base.id, grade) };
 
   if (c.type === 'creature') {
-    c.atk = (base.atk ?? 0) + ATK[g];
-    c.hp = (base.hp ?? 0) + HP[g];
+    c.atk = (base.atk ?? 0) + ATK_GAIN[g];
+    c.hp = (base.hp ?? 0) + HP_GAIN[g];
     const arrival = base.onSummon;
     if (arrival && arrival.scales !== false && ARRIVAL_SCALES_KINDS.has(arrival.kind) && ARRIVAL[g]) {
       c.onSummon = { ...arrival, value: arrival.value + ARRIVAL[g] };
       c.desc = retell(c.desc, arrival.value, c.onSummon.value);
+      if (c.shortDesc) c.shortDesc = retell(c.shortDesc, arrival.value, c.onSummon.value);
     }
     if (grade === 5) {
       const skills = base.skills ?? [];
@@ -116,6 +138,8 @@ export function gradeCard(base: CardDef, grade: Grade): CardDef {
   }
 
   if (c.type === 'land' && base.landFx) {
+    const a0 = base.landFx.allyAtkBonus ?? 0;
+    const h0 = base.landFx.allyHpBonus ?? 0;
     const l = { ...base.landFx };
     if (grade >= 3) l.allyHpBonus = (l.allyHpBonus ?? 0) + 1;
     if (grade >= 5) l.allyAtkBonus = (l.allyAtkBonus ?? 0) + 1;
@@ -123,9 +147,13 @@ export function gradeCard(base: CardDef, grade: Grade): CardDef {
     const floor = base.landFx.minCostFloor ?? 1;
     c.cost = Math.max(floor, base.cost - (grade >= 3 ? 1 : 0));
     if (grade >= 2 && c.cost === base.cost && grade < 3) {
-      // Grade 2 on minCostFloor=2 lands grants +1 HP early so every step strictly improves
+      // Grade 2 on minCostFloor=2 lands grants +1 체력 early so every step strictly improves
       c.landFx = { ...l, allyHpBonus: (l.allyHpBonus ?? 0) + 1 };
     }
+    const a1 = c.landFx.allyAtkBonus ?? 0;
+    const h1 = c.landFx.allyHpBonus ?? 0;
+    c.desc = retellBuff(c.desc, a0, h0, a1, h1);
+    if (c.shortDesc) c.shortDesc = retellBuff(c.shortDesc, a0, h0, a1, h1);
     return c;
   }
 
@@ -146,10 +174,15 @@ export function gradeCard(base: CardDef, grade: Grade): CardDef {
 
   if (flat) {
     // Draw cap guardrail: NEVER jump to 3-card draw; grant +1/+2 Master heal bonus on high grades instead!
-    if (base.spellFx && (base.spellFx.kind === 'draw' || base.spellFx.kind === 'sacDrawRequiem' || base.spellFx.kind === 'formationCleanse') && grade >= 3) {
+    if (
+      base.spellFx &&
+      (base.spellFx.kind === 'draw' || base.spellFx.kind === 'sacDrawRequiem' || base.spellFx.kind === 'formationCleanse') &&
+      grade >= 3
+    ) {
       const bonusHeal = grade >= 5 ? 2 : 1;
       c.spellFx = { ...base.spellFx, bonusHealMaster: bonusHeal };
-      if (!c.desc.includes('주인공 +')) c.desc = `${c.desc} (주인공 +${bonusHeal}HP)`;
+      if (!c.desc.includes('주인공 체력')) c.desc = `${c.desc} (내 주인공 체력 ${bonusHeal} 회복)`;
+      if (c.shortDesc && !c.shortDesc.includes('체력')) c.shortDesc = `${c.shortDesc}·체력 ${bonusHeal} 회복`;
     } else if (base.trapFx && base.trapFx.value === undefined && grade >= 4) {
       c.trapFx = { ...base.trapFx, value: grade === 5 ? 2 : 1 };
     }
@@ -158,17 +191,27 @@ export function gradeCard(base: CardDef, grade: Grade): CardDef {
 
   if (base.spellFx) {
     const fx = { ...base.spellFx };
-    if (fx.kind === 'buff' || fx.kind === 'chargeAdvance' || fx.kind === 'bloomGrowHeal' || fx.kind === 'knightOathCol' || fx.kind === 'formationCleanse') {
+    if (
+      fx.kind === 'buff' ||
+      fx.kind === 'chargeAdvance' ||
+      fx.kind === 'bloomGrowHeal' ||
+      fx.kind === 'knightOathCol' ||
+      fx.kind === 'formationCleanse'
+    ) {
       const a0 = fx.atk ?? 0;
       const h0 = fx.hp ?? 0;
       fx.atk = a0 + (a0 ? (grade >= 4 ? 1 : 0) : 0);
       fx.hp = h0 + (h0 ? VALUE[g] : 0);
       c.desc = retellBuff(c.desc, a0, h0, fx.atk, fx.hp);
+      if (c.shortDesc) c.shortDesc = retellBuff(c.shortDesc, a0, h0, fx.atk, fx.hp);
     } else if (fx.value !== undefined) {
       fx.value += VALUE[g];
       c.desc = retell(c.desc, base.spellFx.value!, fx.value);
+      if (c.shortDesc) c.shortDesc = retell(c.shortDesc, base.spellFx.value!, fx.value);
       if (fx.kind === 'holyRayPurge') {
-        c.desc = c.desc.replace(/(속성에 )\d+( 피해)/, `$1${Math.ceil(fx.value * 1.5)}$2`);
+        const vsDark = Math.ceil(fx.value * 1.5);
+        c.desc = c.desc.replace(/(어둠[^0-9]*?)\d+( 피해)/, `$1${vsDark}$2`);
+        if (c.shortDesc) c.shortDesc = c.shortDesc.replace(/(어둠[^0-9]*?)\d+( 피해)/, `$1${vsDark}$2`);
       }
     }
     if (grade === 5 && fx.bonusHealMaster === undefined) {
@@ -177,9 +220,15 @@ export function gradeCard(base: CardDef, grade: Grade): CardDef {
     c.spellFx = fx;
   }
   if (base.trapFx && base.trapFx.value !== undefined) {
-    const add = VALUE[g] + (grade === 5 && base.cost === 1 ? 1 : 0);
-    c.trapFx = { ...base.trapFx, value: base.trapFx.value + add };
-    c.desc = retell(c.desc, base.trapFx.value, c.trapFx.value!);
+    const fromVal = base.trapFx.value;
+    const toVal = fromVal + VALUE[g] + (grade === 5 && base.cost === 1 ? 1 : 0);
+    c.trapFx = { ...base.trapFx, value: toVal };
+    c.desc = retell(c.desc, fromVal, toVal);
+    if (c.shortDesc) c.shortDesc = retell(c.shortDesc, fromVal, toVal);
+    if (base.trapFx.kind === 'barkHardenRoot') {
+      c.desc = c.desc.replace(`체력 +${fromVal}`, `체력 +${toVal}`);
+      if (c.shortDesc) c.shortDesc = c.shortDesc.replace(`체력 +${fromVal}`, `체력 +${toVal}`);
+    }
   }
   return c;
 }

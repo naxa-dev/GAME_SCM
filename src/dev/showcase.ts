@@ -97,17 +97,36 @@ export function openShowcase(root: HTMLElement, boss: string) {
  */
 export async function openStage(root: HTMLElement, stageId: string, hero: string) {
   const { getStageFor, WORLD_REGIONS } = await import('../data/worldMap');
-  const { STARTER_DECK_SPIRIT, STARTER_DECK_UNDEAD } = await import('../data/stages');
+  const { STARTER_DECK_FOREST, STARTER_DECK_FROST, STARTER_DECK_SPIRIT, STARTER_DECK_TACTICAL, STARTER_DECK_UNDEAD } = await import('../data/stages');
   const { withoutLookalikes } = await import('../engine/setup');
   const { resolveMasterEquipBonus } = await import('../data/equipment');
-  const id = (hero === 'sera' || hero === 'nox' ? hero : 'kain') as 'kain' | 'sera' | 'nox';
-  const deck = id === 'sera' ? STARTER_DECK_SPIRIT : id === 'nox' ? STARTER_DECK_UNDEAD : STARTER_DECK;
+  const { setHeroLooks } = await import('../art/heroLook');
+  setHeroLooks({ masterEquip: NATIVE_HERO_GEAR } as never);
+  const validHeroes = ['kain', 'sera', 'nox', 'roan', 'erin', 'chloe'] as const;
+  type HeroKey = (typeof validHeroes)[number];
+  const id: HeroKey = (validHeroes as readonly string[]).includes(hero) ? (hero as HeroKey) : 'kain';
+  const deckMap: Record<HeroKey, string[]> = {
+    kain: STARTER_DECK,
+    sera: STARTER_DECK_SPIRIT,
+    nox: STARTER_DECK_UNDEAD,
+    roan: STARTER_DECK_TACTICAL,
+    erin: STARTER_DECK_FOREST,
+    chloe: STARTER_DECK_FROST,
+  };
+  const deck = deckMap[id];
   const region = stageId.split('_')[0];
   const cleared = WORLD_REGIONS.flatMap(r => r.stages.map(s => s.id)).filter(s => !s.startsWith(region) || Number(s.split('_')[1]) < Number(stageId.split('_')[1]));
   const st = getStageFor({ clearedStages: cleared } as never, stageId);
   if (!st) return;
   root.classList.add('in-battle');
-  const names = { kain: '카인', sera: '세라', nox: '녹스' };
+  const names: Record<HeroKey, string> = {
+    kain: '카인',
+    sera: '세라',
+    nox: '녹스',
+    roan: '로안',
+    erin: '에린',
+    chloe: '클로에',
+  };
   const battle = new BattleController(root, {
     playerName: names[id],
     playerMaster: id,
@@ -147,15 +166,18 @@ interface MotionEntry {
   group: 'hero' | 'boss' | 'creature' | 'rival';
   badge?: string;
   url: string;
-  heroId?: 'kain' | 'sera' | 'nox';
+  heroId?: 'kain' | 'sera' | 'nox' | 'roan' | 'erin' | 'chloe';
   flipDefault?: boolean;
 }
 
 const MOTION_ROSTER: MotionEntry[] = [
-  // Protagonists (3)
+  // Protagonists (6)
+  { id: 'kain', name: '적염의 검사 카인', sub: '주인공 · 120×92 32프레임 + 모자/날개 머리 추적', group: 'hero', url: './assets/gear/kain_moves.png', heroId: 'kain' },
   { id: 'sera', name: '성광의 사제 세라', sub: '주인공 · 160×96 32프레임 + 모자/날개 머리 추적', group: 'hero', badge: '신규 모션 연결', url: './assets/gear/sera_moves.png', heroId: 'sera' },
   { id: 'nox', name: '심연의 소환사 녹스', sub: '주인공 · 160×96 32프레임 + 모자/날개 머리 추적', group: 'hero', badge: '신규 모션 연결', url: './assets/gear/nox_moves.png', heroId: 'nox' },
-  { id: 'kain', name: '적염의 검사 카인', sub: '주인공 · 120×92 32프레임 + 모자/날개 머리 추적', group: 'hero', url: './assets/gear/kain_moves.png', heroId: 'kain' },
+  { id: 'roan', name: '잿빛 전술가 로안', sub: '주인공 · 160×96 32프레임 + 모자/날개 머리 추적', group: 'hero', badge: '신규 주인공', url: './assets/gear/roan_moves.png', heroId: 'roan' },
+  { id: 'erin', name: '고대숲의 조련사 에린', sub: '주인공 · 160×96 32프레임 + 모자/날개 머리 추적', group: 'hero', badge: '신규 주인공', url: './assets/gear/erin_moves.png', heroId: 'erin' },
+  { id: 'chloe', name: '만년설의 마도사 클로에', sub: '주인공 · 160×96 32프레임 + 모자/날개 머리 추적', group: 'hero', badge: '신규 주인공', url: './assets/gear/chloe_moves.png', heroId: 'chloe' },
 
   // UR Giant Bosses (11)
   { id: 'surt', name: '잿빛 전쟁군주 수르트', sub: '화염 신규 UR · 240×155 32프레임 전용 도트', group: 'boss', badge: '신규 전용 도트', url: './assets/units/surt_moves.png' },
@@ -197,7 +219,9 @@ const MOTION_ROSTER: MotionEntry[] = [
   { id: 'bat', name: '흡혈 박쥐', sub: '어둠·타락 N · 160×96 다크판타지 리메이크', group: 'creature', badge: '레거시 리메이크', url: './assets/units/bat_moves.png' },
   { id: 'sellsword', name: '떠돌이 용병', sub: '무속성 N · 160×96', group: 'creature', url: './assets/units/sellsword_moves.png' },
   { id: 'mercenary', name: '회색 망토 용병', sub: '관문/용병 · 160×96', group: 'creature', url: './assets/units/mercenary_moves.png' },
-  { id: 'token', name: '영혼 토큰 / 백골혼', sub: '언데드 토큰 · 160×96', group: 'creature', url: './assets/units/token_moves.png' },
+  { id: 'token', name: '영혼 토큰', sub: '언데드 토큰 · 160×96', group: 'creature', url: './assets/units/token_moves.png' },
+  { id: 'bone_soul', name: '백골혼', sub: '언데드 유언 토큰 · 160×96 신규 전용 도트', group: 'creature', badge: '신규 토큰 도트', url: './assets/units/bone_soul_moves.png' },
+  { id: 'vine_beast', name: '가시덩굴수', sub: '대지 포자 토큰 · 160×96 신규 전용 도트', group: 'creature', badge: '신규 토큰 도트', url: './assets/units/vine_beast_moves.png' },
 
   // 34 Dedicated Expansion Species & Elemental Creatures (19 Brand-New Hand-Authored Species + 15 Unified Class Variants)
   { id: 'whelp_fire', name: '화룡 새끼', sub: '화염 N · 160×96 신규 전용 도트', group: 'creature', badge: '신규 전용 도트', url: './assets/units/whelp_fire_moves.png' },
@@ -239,9 +263,9 @@ const MOTION_ROSTER: MotionEntry[] = [
   { id: 'twins', name: '성광과 심연의 쌍둥이', sub: '제7관문 라이벌 · 160×96', group: 'rival', url: './assets/units/twins_moves.png' },
   { id: 'draco', name: '용혈 폭군 드라코', sub: '제6관문 라이벌 · 160×96', group: 'rival', url: './assets/units/draco_moves.png' },
   { id: 'morgan', name: '사령 군주 모르간', sub: '제5관문 라이벌 · 160×96', group: 'rival', url: './assets/units/morgan_moves.png' },
-  { id: 'chloe', name: '빙결 마녀 클로에', sub: '제4관문 라이벌 · 160×96', group: 'rival', url: './assets/units/chloe_moves.png' },
+  { id: 'chloe_rival', name: '빙결 마녀 클로에', sub: '제4관문 라이벌 · 160×96', group: 'rival', url: './assets/units/chloe_moves.png' },
   { id: 'leon', name: '백은 성기사 레온', sub: '제3관문 라이벌 · 160×96 백은 갑주 리메이크', group: 'rival', badge: '레거시 리메이크', url: './assets/units/leon_moves.png' },
-  { id: 'erin', name: '숲의 정찰자 에린', sub: '제2관문 라이벌 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/erin_moves.png' },
+  { id: 'erin_rival', name: '숲의 정찰자 에린', sub: '제2관문 라이벌 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/erin_moves.png' },
   { id: 'gawain', name: '노련한 수비대장 가웨인', sub: '국경 관문장 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/gawain_moves.png' },
   { id: 'lancer', name: '서리 창기병', sub: '냉기 라이벌/생물 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/lancer_moves.png' },
   { id: 'captain', name: '백전노장 대장', sub: '무속성 R / 관문장 · 160×96', group: 'rival', badge: '신규 모션 연결', url: './assets/units/captain_moves.png' },
@@ -270,6 +294,15 @@ const GEAR_PRESETS: { label: string; head: string; armor: string; weapon: string
   { label: '어둠 심연 3세트', head: 'eq_head_dark', armor: 'eq_armor_dark', weapon: 'eq_weapon_dark', grade: 5 },
 ];
 
+const NATIVE_HERO_GEAR: Record<NonNullable<MotionEntry['heroId']>, (typeof GEAR_PRESETS)[number]> = {
+  kain: GEAR_PRESETS[1],  // fire
+  sera: GEAR_PRESETS[4],  // light
+  nox: GEAR_PRESETS[5],   // dark
+  roan: GEAR_PRESETS[0],  // neutral
+  erin: GEAR_PRESETS[3],  // forest
+  chloe: GEAR_PRESETS[2], // water
+};
+
 /**
  * Development only: http://localhost:5173/?gallery=cards or ?gallery=motions
  * Interactive visual inspector for all 60 new cards (and full 120 codex) + all 46 8x4 pixel motion sheets.
@@ -280,8 +313,12 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
   const { GRADE_NAMES, withGrade } = await import('../data/grades');
   const { renderCardDetailModalHtml, renderCardFace } = await import('../ui/cardHtml');
   const { heroMoveSheet, setHeroLooks } = await import('../art/heroLook');
+  const { pxIcon } = await import('../art/pixelIcons');
+  const { FACTIONS } = await import('../art/factions');
 
-  let tab: 'cards' | 'motions' = initialTab === 'motions' ? 'motions' : 'cards';
+  let tab: 'cards' | 'motions' | 'icons' = initialTab === 'motions' ? 'motions' : initialTab === 'icons' ? 'icons' : 'cards';
+  let testSoulMana = 6;
+  let testShopPick: 'standard' | 'element' | 'pickup' | 'gold' = 'pickup';
   let scope: 'new60' | 'legacy60' | 'all120' = 'new60';
   let elFilter = 'all';
   let kwFilter = 'all';
@@ -294,7 +331,7 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
   let zoom = 3;
   let speed = 1;
   let showSheet = true;
-  let gearPresetIdx = 4; // Light 3-set looks great on Sera/Nox/Kain!
+  let customGearPresetIdx: number | null = null; // null = each hero wears their own native element's gear set
 
   const imgCache = new Map<string, HTMLImageElement>();
   const getImg = (url: string) => {
@@ -308,9 +345,22 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
   };
 
   const applyGearPreset = () => {
-    const gp = GEAR_PRESETS[gearPresetIdx];
+    if (customGearPresetIdx === null) {
+      setHeroLooks({
+        masterEquip: {
+          kain: NATIVE_HERO_GEAR.kain,
+          sera: NATIVE_HERO_GEAR.sera,
+          nox: NATIVE_HERO_GEAR.nox,
+          roan: NATIVE_HERO_GEAR.roan,
+          erin: NATIVE_HERO_GEAR.erin,
+          chloe: NATIVE_HERO_GEAR.chloe,
+        },
+      } as never);
+      return;
+    }
+    const gp = GEAR_PRESETS[customGearPresetIdx];
     setHeroLooks({
-      masterEquip: { kain: gp, sera: gp, nox: gp },
+      masterEquip: { kain: gp, sera: gp, nox: gp, roan: gp, erin: gp, chloe: gp },
     } as never);
   };
   applyGearPreset();
@@ -319,7 +369,8 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
 
   const styleEl = document.createElement('style');
   styleEl.textContent = `
-    .dev-gal { min-height: 100dvh; max-height: 100dvh; overflow-y: auto; background: radial-gradient(circle at 50% 0%, #1b1730 0%, #080912 65%); color: #f4efe4; font-family: Pretendard, sans-serif; padding: 16px 20px 48px; box-sizing: border-box; }
+    #app:has(.dev-gal) { max-width: none; width: 100%; }
+    .dev-gal { width: 100%; min-height: 100dvh; max-height: 100dvh; overflow-y: auto; background: radial-gradient(circle at 50% 0%, #1b1730 0%, #080912 65%); color: #f4efe4; font-family: Pretendard, sans-serif; padding: 16px 20px 48px; box-sizing: border-box; }
     .dev-gal * { box-sizing: border-box; }
     .dg-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid rgba(212,175,95,.28); margin-bottom: 14px; }
     .dg-title h1 { margin: 0; font: 700 22px/1.2 'Noto Serif KR', serif; color: #f5df9e; }
@@ -332,7 +383,7 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
     .dg-chip.on { background: rgba(212,175,95,.24); border-color: #f3dc99; color: #fff4cf; }
     .dg-note { padding: 10px 14px; border-radius: 12px; background: rgba(24,28,46,.78); border: 1px solid rgba(212,175,95,.25); font-size: 12.5px; line-height: 1.5; color: #d8dcef; margin-bottom: 16px; }
     .dg-note b { color: #f7df9c; }
-    .dg-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 22px 14px; padding-top: 14px; }
+    .dg-cards { width: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 22px 14px; padding-top: 14px; }
     .dg-card-cell { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px 10px; border-radius: 14px; background: rgba(16,19,33,.72); border: 1px solid rgba(255,255,255,.08); cursor: pointer; transition: transform .14s, border-color .14s; }
     .dg-card-cell:hover { transform: translateY(-3px); border-color: rgba(243,220,153,.55); }
     .dg-card-cell .tcg { width: 118px; pointer-events: none; }
@@ -342,15 +393,15 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
     .dg-tag.is-new { background: rgba(102,204,255,.2); color: #8fe0ff; border: 1px solid rgba(102,204,255,.4); }
     .dg-tag.is-fb { background: rgba(255,186,92,.16); color: #ffd48a; border: 1px solid rgba(255,186,92,.35); }
     .dg-tag.is-own { background: rgba(101,212,110,.18); color: #9df0a4; border: 1px solid rgba(101,212,110,.38); }
-    .dg-motion-layout { display: grid; grid-template-columns: minmax(300px, 440px) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .dg-motion-layout { width: 100%; display: grid; grid-template-columns: minmax(300px, 440px) minmax(0, 1fr); gap: 18px; align-items: start; }
     @media (max-width: 860px) { .dg-motion-layout { grid-template-columns: 1fr; } }
     .dg-stage-card { position: sticky; top: 12px; padding: 16px; border-radius: 16px; background: rgba(15,18,32,.88); border: 1px solid rgba(212,175,95,.32); display: flex; flex-direction: column; gap: 12px; }
-    .dg-canvas-box { position: relative; display: grid; place-items: center; min-height: 250px; border-radius: 12px; background: radial-gradient(circle at 50% 68%, rgba(212,175,95,.22) 0%, rgba(10,12,22,.95) 68%); border: 1px solid rgba(255,255,255,.08); overflow: hidden; }
-    .dg-canvas-box canvas { image-rendering: pixelated; }
+    .dg-canvas-box { position: relative; display: grid; place-items: center; min-height: 250px; padding: 12px; border-radius: 12px; background: radial-gradient(circle at 50% 68%, rgba(212,175,95,.22) 0%, rgba(10,12,22,.95) 68%); border: 1px solid rgba(255,255,255,.08); overflow: hidden; }
+    .dg-canvas-box canvas { image-rendering: pixelated; max-width: 100%; height: auto; }
     .dg-frame-info { position: absolute; left: 10px; top: 8px; font: 700 11.5px/1.4 monospace; color: #f3dc99; background: rgba(0,0,0,.55); padding: 3px 8px; border-radius: 6px; }
     .dg-sheet-box { padding: 8px; border-radius: 10px; background: rgba(8,10,18,.9); border: 1px solid rgba(255,255,255,.08); overflow-x: auto; }
     .dg-sheet-box canvas { width: 100%; height: auto; image-rendering: pixelated; display: block; }
-    .dg-unit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
+    .dg-unit-grid { width: 100%; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: 10px; }
     .dg-unit-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px; border-radius: 12px; background: rgba(16,19,33,.76); border: 1px solid rgba(255,255,255,.09); cursor: pointer; text-align: center; color: #e9e4f5; }
     .dg-unit-tile.on { border-color: #f3dc99; background: rgba(48,39,22,.62); box-shadow: 0 0 0 1px rgba(243,220,153,.4); }
     .dg-unit-tile canvas { image-rendering: pixelated; height: 84px; width: auto; max-width: 100%; }
@@ -400,6 +451,7 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
             <div class="dg-tabs">
               <button class="dg-btn on" data-tab="cards">🃏 카드 쇼케이스 (${list.length}장)</button>
               <button class="dg-btn" data-tab="motions">🎞️ 도트 모션 플레이어 (${MOTION_ROSTER.length}종)</button>
+              <button class="dg-btn" data-tab="icons">💎 12_아이콘 & 모션 (57+5종)</button>
               <button class="dg-btn" data-go-home="1">← 게임 로비로</button>
             </div>
           </header>
@@ -472,6 +524,142 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
           ${inspectCardId ? renderCardDetailModalHtml(inspectCardId) : ''}
         </div>
       `;
+    } else if (tab === 'icons') {
+      const uiMenuIcons = [
+        ['bell', '성소 알림 종 (26×28)', './assets/ui/bell.png', 26, 28],
+        ['daily_candle', '오늘의 촛불 (9×16)', './assets/ui/daily_candle.png', 9, 16],
+        ['gem_off', '소울젬 비활성 (18×18)', './assets/ui/gem_off.png', 18, 18],
+        ['gem_on', '소울젬 점등 (18×18)', './assets/ui/gem_on.png', 18, 18],
+        ['menu_star', '일반 소환 성좌 (28×28)', './assets/ui/menu_star.png', 28, 28],
+        ['menu_elem', '6속성 아케인 휠 (28×28)', './assets/ui/menu_elem.png', 28, 28],
+        ['menu_boss', '보스 픽업 고룡 (28×28)', './assets/ui/menu_boss.png', 28, 28],
+        ['menu_deck', '골드 카드팩 덱 (28×28)', './assets/ui/menu_deck.png', 28, 28],
+      ] as const;
+      const factionIds = ['inferno', 'abyss', 'grove', 'heaven', 'undead', 'fallen', 'none'] as const;
+      const skillIconIds = [
+        'fire', 'water', 'forest', 'light', 'dark', 'neutral',
+        'sword', 'heart', 'mana', 'manaEmpty', 'card', 'gold', 'gem',
+        'helm', 'armor', 'crown', 'skull', 'shield', 'lock', 'scroll', 'move', 'redraw', 'turnEnd', 'star',
+        'taunt', 'thorns', 'chivalry', 'revive', 'ranged', 'flying', 'swift', 'double', 'pierce',
+        'poison', 'regen', 'lifesteal', 'rally', 'burn', 'frostbite', 'growth', 'freeze', 'sleep',
+        'artillery', 'flank', 'charge', 'root', 'deathrattle',
+      ] as const;
+
+      root.innerHTML = `
+        <div class="dev-gal">
+          <header class="dg-head">
+            <div class="dg-title">
+              <h1>12_아이콘 HD-2D 리마스터 & 라이브 마이크로 모션 검수관 (57종 PNG + 5종 전술 도트)</h1>
+              <p>1px 흑요석 먹선 · 좌상단 5~7단 셀 셰이딩 · 실전 UI 크기(1×) & 확대(3×) 및 실시간 모션 테스트베드</p>
+            </div>
+            <div class="dg-tabs">
+              <button class="dg-btn" data-tab="cards">🃏 카드 쇼케이스 (120장)</button>
+              <button class="dg-btn" data-tab="motions">🎞️ 도트 모션 플레이어 (${MOTION_ROSTER.length}종)</button>
+              <button class="dg-btn on" data-tab="icons">💎 12_아이콘 & 모션 (57+5종)</button>
+              <button class="dg-btn" data-go-home="1">← 게임 로비로</button>
+            </div>
+          </header>
+
+          <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-bottom:22px">
+            <div style="padding:14px;border-radius:14px;background:rgba(16,19,34,.85);border:1px solid rgba(212,175,95,.3)">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+                <b style="color:#f5df9e;font-size:13.5px">① 전투 소울젬 파동 & 점등 트랜지션</b>
+                <div style="display:flex;gap:6px">
+                  <button class="dg-chip" data-soul-delta="-1">-1 소모</button>
+                  <button class="dg-chip on" data-soul-delta="1">+1 충전</button>
+                </div>
+              </div>
+              <div class="bt-soul" style="padding:8px 10px;border-radius:10px;background:#090b14">
+                <p>${pxIcon('mana', 15)} 소울 <b>${testSoulMana}</b> / 10</p>
+                <span>${Array.from({ length: 10 }, (_, i) => `<i class="${i < testSoulMana ? 'on' : ''}"></i>`).join('')}</span>
+              </div>
+            </div>
+
+            <div style="padding:14px;border-radius:14px;background:rgba(16,19,34,.85);border:1px solid rgba(212,175,95,.3)">
+              <b style="display:block;color:#f5df9e;font-size:13.5px;margin-bottom:10px">② 성소 촛불 비대칭 불꽃 일렁임 & 지갑 보석</b>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-radius:10px;background:#090b14">
+                <div class="daily-room"><div class="dc-pips" style="margin:0"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on is-gift"></i><i></i></div></div>
+                <div class="hm-wallet" style="margin:0">
+                  <button type="button">${pxIcon('gem', 15)}<span>1,250</span></button>
+                  <button type="button">${pxIcon('gold', 15)}<span>4,800</span></button>
+                </div>
+              </div>
+            </div>
+
+            <div style="padding:14px;border-radius:14px;background:rgba(16,19,34,.85);border:1px solid rgba(212,175,95,.3)">
+              <b style="display:block;color:#f5df9e;font-size:13.5px;margin-bottom:10px">③ 소환소 4대 성유물 탭 부유 & 호버</b>
+              <div class="sm-tiles">
+                ${([
+                  ['standard', '일반', 'star'],
+                  ['element', '속성', 'elem'],
+                  ['pickup', '보스', 'boss'],
+                  ['gold', '카드팩', 'deck'],
+                ] as const).map(([id, label, art]) => `
+                  <button type="button" class="${testShopPick === id ? 'on' : ''}" data-test-shop="${id}">
+                    <span><img src="./assets/ui/menu_${art}.png" alt="" draggable="false" /></span>${label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div style="padding:14px;border-radius:14px;background:rgba(16,19,34,.85);border:1px solid rgba(212,175,95,.3)">
+              <b style="display:block;color:#f5df9e;font-size:13.5px;margin-bottom:10px">④ 전장 오버헤드 상태이상 호흡 & 7대 진영 메달</b>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px;border-radius:10px;background:#090b14;margin-bottom:8px">
+                <span class="oh-fx" style="gap:8px">
+                  ${pxIcon('burn', 15)}
+                  ${pxIcon('poison', 15)}
+                  ${pxIcon('freeze', 15)}
+                  ${pxIcon('frostbite', 15)}
+                  ${pxIcon('shield', 15)}
+                  ${pxIcon('revive', 15)}
+                  ${pxIcon('sleep', 15)}
+                  ${pxIcon('taunt', 15)}
+                </span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center">
+                ${factionIds.map(f => `<span class="tcg" style="display:inline-block"><span class="tcg-fac" style="width:24px;height:24px" title="${FACTIONS[f].name}"><img src="./assets/ui/fac_${f}.png" alt="${f}" /></span></span>`).join('')}
+              </div>
+            </div>
+          </section>
+
+          <h2 style="margin:0 0 10px;font:700 16px/1.3 'Noto Serif KR',serif;color:#ffe49c">1. 소울젬 & 메뉴 아이콘 (8종) + 진영·종족 문장 (7종)</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px;margin-bottom:22px">
+            ${uiMenuIcons.map(([id, desc, url, w, h]) => `
+              <div style="padding:10px;border-radius:12px;background:rgba(16,19,32,.86);border:1px solid rgba(212,175,95,.22);display:grid;justify-items:center;gap:6px">
+                <div style="display:flex;align-items:end;gap:10px;min-height:72px">
+                  <img src="${url}" width="${w * (w <= 18 ? 3 : 2)}" height="${h * (w <= 18 ? 3 : 2)}" style="image-rendering:pixelated" alt="${id}" />
+                  <img src="${url}" width="${w}" height="${h}" style="image-rendering:pixelated;opacity:.92" alt="${id} 1x" />
+                </div>
+                <b style="font-size:12px;color:#fff2c6">${id}.png</b>
+                <small style="font-size:11px;color:#9da5be;text-align:center">${desc}</small>
+              </div>
+            `).join('')}
+            ${factionIds.map(f => `
+              <div style="padding:10px;border-radius:12px;background:rgba(16,19,32,.86);border:1px solid rgba(212,175,95,.22);display:grid;justify-items:center;gap:6px">
+                <div style="display:flex;align-items:end;gap:10px;min-height:72px">
+                  <img src="./assets/ui/fac_${f}.png" width="57" height="57" style="image-rendering:pixelated" alt="fac_${f}" />
+                  <span class="tcg-fac" style="width:22px;height:22px"><img src="./assets/ui/fac_${f}.png" alt="fac_${f} card" /></span>
+                </div>
+                <b style="font-size:12px;color:#fff2c6">fac_${f}.png</b>
+                <small style="font-size:11px;color:#9da5be">${FACTIONS[f].name} 진영 (57×57)</small>
+              </div>
+            `).join('')}
+          </div>
+
+          <h2 style="margin:0 0 10px;font:700 16px/1.3 'Noto Serif KR',serif;color:#ffe49c">2. 스킬 · 스탯 · 속성 도트 아이콘 (42종 PNG + 5종 전술 키워드 = 47종 20×20 통일)</h2>
+          <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px">
+            ${skillIconIds.map(id => `
+              <div style="padding:9px 6px;border-radius:10px;background:rgba(16,19,32,.86);border:1px solid rgba(255,255,255,.1);display:grid;justify-items:center;gap:5px">
+                <div style="display:flex;align-items:end;gap:8px;height:44px">
+                  ${pxIcon(id, 32)}
+                  ${pxIcon(id, 15)}
+                </div>
+                <b style="font-size:11.5px;color:#efe9d8">${id}</b>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
     } else {
       const visibleUnits = MOTION_ROSTER.filter(m => motionGroup === 'all' || m.group === motionGroup);
       const active = MOTION_ROSTER.find(m => m.id === selectedMotionId) ?? visibleUnits[0] ?? MOTION_ROSTER[0];
@@ -486,6 +674,7 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
             <div class="dg-tabs">
               <button class="dg-btn" data-tab="cards">🃏 카드 쇼케이스 (120장)</button>
               <button class="dg-btn on" data-tab="motions">🎞️ 도트 모션 플레이어 (${MOTION_ROSTER.length}종)</button>
+              <button class="dg-btn" data-tab="icons">💎 12_아이콘 & 모션 (57+5종)</button>
               <button class="dg-btn" data-go-home="1">← 게임 로비로</button>
             </div>
           </header>
@@ -493,7 +682,7 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
           <div class="dg-bar">
             ${([
               ['all', `전체 (${MOTION_ROSTER.length}종)`],
-              ['hero', '👑 주인공 3인 (세라·녹스 신규 연결)'],
+              ['hero', '👑 주인공 6인 (로안·에린·클로에 합류)'],
               ['boss', '🐉 UR 대형 보스 11종 (신규 UR 4종·사슴왕·진신 포함)'],
               ['creature', '⚔️ 생물 도트 시트 (160×96)'],
               ['rival', '🛡️ 관문 라이벌 9인 (160×96)'],
@@ -513,7 +702,7 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
               [1, '1x 실전 속도'],
             ] as const).map(([s, label]) => `<button class="dg-chip ${speed === s ? 'on' : ''}" data-speed="${s}">${label}</button>`).join('')}
             <button class="dg-chip ${showSheet ? 'on' : ''}" data-toggle-sheet="1">8×4 원본 시트 보기</button>
-            ${active.heroId ? `<button class="dg-chip on" data-cycle-gear="1">장비 외형 변경: ${GEAR_PRESETS[gearPresetIdx].label}</button>` : ''}
+            ${active.heroId ? `<button class="dg-chip on" data-cycle-gear="1">장비 외형 변경: ${customGearPresetIdx === null ? `고유 속성 (${NATIVE_HERO_GEAR[active.heroId].label})` : GEAR_PRESETS[customGearPresetIdx].label}</button>` : ''}
           </div>
 
           <div class="dg-motion-layout">
@@ -633,7 +822,19 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
 
     // Bind events
     root.querySelectorAll<HTMLElement>('[data-tab]').forEach(b => {
-      b.onclick = () => { tab = b.dataset.tab as 'cards' | 'motions'; render(); };
+      b.onclick = () => { tab = b.dataset.tab as 'cards' | 'motions' | 'icons'; render(); };
+    });
+    root.querySelectorAll<HTMLElement>('[data-soul-delta]').forEach(b => {
+      b.onclick = () => {
+        testSoulMana = Math.max(0, Math.min(10, testSoulMana + Number(b.dataset.soulDelta)));
+        render();
+      };
+    });
+    root.querySelectorAll<HTMLElement>('[data-test-shop]').forEach(b => {
+      b.onclick = () => {
+        testShopPick = b.dataset.testShop as typeof testShopPick;
+        render();
+      };
     });
     root.querySelectorAll<HTMLElement>('[data-go-home]').forEach(b => {
       b.onclick = () => { cancelAnimationFrame(rafId); location.assign('/'); };
@@ -687,7 +888,9 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
     });
     root.querySelectorAll<HTMLElement>('[data-cycle-gear]').forEach(b => {
       b.onclick = () => {
-        gearPresetIdx = (gearPresetIdx + 1) % GEAR_PRESETS.length;
+        if (customGearPresetIdx === null) customGearPresetIdx = 0;
+        else if (customGearPresetIdx + 1 >= GEAR_PRESETS.length) customGearPresetIdx = null;
+        else customGearPresetIdx++;
         applyGearPreset();
         imgCache.clear();
         render();

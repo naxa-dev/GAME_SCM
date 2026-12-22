@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "test": "vitest run",
     "android": "tsc && vite build --mode testads && cap sync android && cd android && gradlew.bat assembleDebug",
-    "android:release": "npm run build && cap sync android && cd android && gradlew.bat bundleRelease"
+    "android:release": "npm run build && cap sync android && cd android && gradlew.bat bundleRelease",
+    "art:export": "node scripts/sync-art-catalog.mjs --from-public",
+    "art:apply": "node scripts/sync-art-catalog.mjs --to-public",
+    "art:watch": "node scripts/sync-art-catalog.mjs --watch"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.0",

@@ -232,11 +232,13 @@ export function chooseAiAction(
 
     if (isAwakenedBoss) {
       if (action.type === 'masterSkill') {
-        if (aiView.p[side].masterId === 'sera' && (aiView.p[side].masterStyle ?? 'A') === 'A') {
+        const mId = aiView.p[side].masterId;
+        const stMode = aiView.p[side].masterStyle ?? 'A';
+        if ((mId === 'sera' || mId === 'erin' || mId === 'roan') && stMode === 'A') {
           const tgt = action.target;
           const healsMaster = Boolean(tgt && tgt.slot === aiView.p[side].masterSlot && aiView.p[side].hp < aiView.p[side].maxHp);
           const targetUnit = tgt && tgt.slot !== aiView.p[side].masterSlot ? aiView.p[side].board[tgt.slot] : null;
-          const buffsUnit = Boolean(targetUnit && (!targetUnit.shield || targetUnit.hp < targetUnit.maxHp));
+          const buffsUnit = Boolean(targetUnit);
           sc += healsMaster || buffsUnit ? 3.2 : -0.6;
         } else {
           sc += 3.2;

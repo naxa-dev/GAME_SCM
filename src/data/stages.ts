@@ -8,13 +8,11 @@ export const MAX_MYTHIC_PER_CARD = 1;
 export const MAX_UR_PER_CARD = 1;
 
 export const STARTER_DECK: string[] = [
-  // 카인 · 적염 용기사단 돌격·화상 밸런스 덱 (24장)
+  // 카인 · 적염 용기사단 돌격·화상 밸런스 덱 (24장 · 태생 UR 없음)
   'f_imp', 'f_imp', 'f_whelp', 'f_wolf', 'f_wolf', 'f_vanguard', 'f_vanguard', 'f_mage',
   'l_wisp', 'l_squire', 'n_merc', 'n_merc',
-  // Lv.2 제물 생물 (5장)
-  'f_knight', 'f_knight', 'f_wyvern', 'l_paladin', 'f_phoenix',
-  // Lv.3 에이스 (1장: UR 염제 바하무트)
-  'f_dragon',
+  // Lv.2 제물 생물 (6장)
+  'f_knight', 'f_knight', 'f_wyvern', 'l_paladin', 'f_phoenix', 'f_cerberus',
   // 마법 / 함정 / 랜드 (6장)
   'f_fireball', 'f_fireball', 'f_charge_cmd',
   'f_trap_mine', 'l_trap_mirror',
@@ -22,45 +20,98 @@ export const STARTER_DECK: string[] = [
 ];
 
 export const STARTER_DECK_SPIRIT: string[] = [
-  // 세라 · 성광/냉기 천벌·방진 수호 덱 (24장)
+  // 세라 · 성광/냉기 천벌·방진 수호 덱 (24장 · 태생 UR 없음)
   'l_wisp', 'l_wisp', 'l_squire', 'l_cleric', 'l_cleric', 'l_cherub', 'l_griffin',
   'w_slime', 'w_slime', 'w_crab', 'w_acolyte', 'n_merc',
-  // Lv.2~3 생물 (5장)
-  'l_paladin', 'l_paladin', 'l_valkyrie', 'n_captain', 'l_seraph',
+  // Lv.2 생물 (5장)
+  'l_paladin', 'l_paladin', 'l_valkyrie', 'n_captain', 'l_archon',
   // 마법 / 함정 / 랜드 (7장)
   'l_formation', 'l_ray', 'l_ray', 'w_icebolt',
   'l_trap_mirror', 'w_trap_ice', 'l_land',
 ];
 
 export const STARTER_DECK_UNDEAD: string[] = [
-  // 녹스 · 순혈 언데드 백골 묘지 & 유언 제물 덱 (24장 · 화염 카드 0장!)
+  // 녹스 · 순혈 언데드 백골 묘지 & 유언 제물 덱 (24장 · 화염 0장 · 태생 UR 없음)
   'd_bone_pawn', 'd_bone_pawn', 'd_bone_pawn',
   'd_skeleton', 'd_skeleton', 'd_skeleton',
   'd_grave_hound', 'd_grave_hound',
   'd_lantern_wraith', 'd_lantern_wraith',
   'n_merc', 'n_merc',
-  // Lv.2 제물 생물 (5장)
-  'd_bone_knight', 'd_bone_knight', 'd_reaper', 'd_reaper', 'n_captain',
-  // Lv.3 에이스 (1장: UR 촛불 사슴왕)
-  'd_stag',
+  // Lv.2 제물 생물 (6장)
+  'd_bone_knight', 'd_bone_knight', 'd_reaper', 'd_reaper', 'n_captain', 'd_vampire',
   // 마법 / 함정 / 랜드 (6장)
   'd_soul_offering', 'd_soul_offering', 'n_scroll',
   'd_trap_grave', 'd_trap_grave',
   'd_land',
 ];
 
+export const STARTER_DECK_TACTICAL: string[] = [
+  // 로안 · 잿빛 다속성 유격대 (24장 · 6속성 혼합 · STARTER_COLLECTION 18종 100% 호환)
+  'n_merc', 'n_merc', 'n_scout', 'n_shifter',
+  'f_vanguard', 'f_vanguard',
+  'w_crab',
+  'g_wolf', 'g_wolf', 'g_archer',
+  'l_squire',
+  'd_bat',
+  // Lv.2 제물 생물 (5장)
+  'n_captain', 'f_knight', 'f_knight', 'l_paladin', 'l_paladin',
+  // 마법 / 함정 (7장)
+  'n_scroll', 'f_fireball', 'f_fireball', 'w_icebolt', 'l_formation',
+  'g_trap_thorn', 'd_trap_curse',
+];
+
+export const STARTER_DECK_FOREST: string[] = [
+  // 에린 · 신록 야수·정령 성장 & 속박 덱 (24장 · 태생 UR 없음)
+  'g_sprout', 'g_sprout', 'g_shroom', 'g_shroom', 'g_wolf', 'g_wolf',
+  'l_wisp', 'l_wisp', 'l_griffin', 'l_griffin', 'n_merc', 'n_scout',
+  // Lv.2 제물 생물 (5장)
+  'n_captain', 'n_captain', 'l_paladin', 'l_valkyrie', 'f_phoenix',
+  // 마법 / 함정 / 랜드 (7장)
+  'g_bloom', 'g_bloom', 'l_formation', 'n_scroll',
+  'g_trap_thorn', 'l_trap_mirror', 'g_land',
+];
+
+export const STARTER_DECK_FROST: string[] = [
+  // 클로에 · 만년설 빙결·해류 제어 덱 (24장 · 태생 UR 없음)
+  'w_slime', 'w_slime', 'w_crab', 'w_crab', 'w_acolyte', 'w_acolyte',
+  'l_wisp', 'l_cleric', 'l_cherub', 'n_merc', 'n_merc', 'n_shifter',
+  // Lv.2 생물 (5장)
+  'l_paladin', 'l_paladin', 'l_valkyrie', 'n_captain', 'l_archon',
+  // 마법 / 함정 / 랜드 (7장)
+  'w_icebolt', 'w_icebolt', 'w_riptide', 'n_scroll',
+  'w_trap_ice', 'l_trap_mirror', 'w_land',
+];
+
+/**
+ * Brand-new player starter collection:
+ * Exact 18 distinct card species across all 6 elements (total 34 copies = 24 in Roan's starter deck + 10 spares),
+ * with ZERO UR (★★★★) cards so early discovery & pulls feel genuinely exciting.
+ */
 export const STARTER_COLLECTION: Record<string, number> = {
-  // 시작 시 3가지 마스터 아키타입 덱 및 커스터마이징 여유분 제공
-  f_imp: 3, f_whelp: 2, f_wolf: 3, f_vanguard: 2, f_mage: 2, f_knight: 2, f_wyvern: 1, f_phoenix: 1, f_dragon: 1,
-  f_fireball: 3, f_charge_cmd: 2, f_trap_mine: 2, f_land: 2,
-  w_slime: 2, w_crab: 2, w_acolyte: 2, w_icebolt: 2, w_riptide: 1, w_trap_ice: 1, w_land: 1,
-  g_sprout: 2, g_shroom: 2, g_wolf: 2, g_bloom: 2, g_trap_thorn: 1, g_land: 1,
-  l_wisp: 3, l_squire: 2, l_cleric: 2, l_cherub: 2, l_griffin: 2, l_paladin: 2, l_valkyrie: 1, l_seraph: 1,
-  l_formation: 2, l_ray: 2, l_trap_mirror: 1, l_land: 1,
-  d_bone_pawn: 3, d_skeleton: 3, d_grave_hound: 2, d_lantern_wraith: 2, d_bone_knight: 2, d_reaper: 2, d_stag: 1,
-  d_soul_offering: 2, d_trap_grave: 2, d_land: 2,
-  d_bat: 2, d_pact_imp: 2, d_assassin: 1, d_vampire: 1, d_drain: 2, d_trap_curse: 1,
-  n_merc: 3, n_scout: 1, n_shifter: 1, n_captain: 2, n_scroll: 3,
+  // 무속성 (5종)
+  n_merc: 3,
+  n_scout: 2,
+  n_shifter: 2,
+  n_captain: 2,
+  n_scroll: 2,
+  // 화염 (3종)
+  f_vanguard: 2,
+  f_knight: 2,
+  f_fireball: 2,
+  // 냉기 (2종)
+  w_crab: 2,
+  w_icebolt: 2,
+  // 대지 (3종)
+  g_wolf: 2,
+  g_archer: 2,
+  g_trap_thorn: 1,
+  // 성광 (3종)
+  l_squire: 2,
+  l_paladin: 2,
+  l_formation: 1,
+  // 어둠 (2종)
+  d_bat: 2,
+  d_trap_curse: 1,
 };
 
 export const STAGES: StageDef[] = [
@@ -183,14 +234,5 @@ export interface PackDef {
   guaranteedRarity?: 'R' | 'SR';
 }
 
-export const SHOP_PACKS: PackDef[] = [
-  { id: 'pack_basic', name: '모험가의 카드팩', desc: '전체 120종 공용 5장 · 고급 등급 이상 1장 확정', price: 220, count: 5, guaranteedRarity: 'R' },
-  { id: 'pack_royal', name: '왕실 소울 팩', desc: '전체 120종 5장 · 마지막 슬롯 SR+ 및 희귀 등급 확정', price: 650, count: 5, guaranteedRarity: 'SR' },
-  { id: 'pack_fire', name: '순수 화염 봉인 팩', desc: '화염 22종 전용 5장 (무속성 제외 · 5팩 SR+ 천장)', price: 280, count: 5, element: 'fire', pureElement: true, guaranteedRarity: 'R' },
-  { id: 'pack_water', name: '순수 냉기 봉인 팩', desc: '냉기 22종 전용 5장 (무속성 제외 · 5팩 SR+ 천장)', price: 280, count: 5, element: 'water', pureElement: true, guaranteedRarity: 'R' },
-  { id: 'pack_forest', name: '순수 대지 봉인 팩', desc: '대지 22종 전용 5장 (무속성 제외 · 5팩 SR+ 천장)', price: 280, count: 5, element: 'forest', pureElement: true, guaranteedRarity: 'R' },
-  { id: 'pack_light', name: '순수 성광 봉인 팩', desc: '성광 22종 전용 5장 (무속성 제외 · 5팩 SR+ 천장)', price: 280, count: 5, element: 'light', pureElement: true, guaranteedRarity: 'R' },
-  { id: 'pack_undead', name: '망자의 언데드 팩', desc: '어둠 언데드 진영 11종 전용 5장 (5팩 SR+ 천장)', price: 280, count: 5, element: 'dark', faction: 'undead', pureElement: true, guaranteedRarity: 'R' },
-  { id: 'pack_fallen', name: '심연 혈계약 타락 팩', desc: '어둠 타락 진영 11종 전용 5장 (5팩 SR+ 천장)', price: 280, count: 5, element: 'dark', faction: 'fallen', pureElement: true, guaranteedRarity: 'R' },
-  { id: 'pack_neutral', name: '떠돌이 전술 조커 팩', desc: '무속성 기물·전술 카드 10종 전용 5장 (5팩 SR+ 천장)', price: 250, count: 5, element: 'neutral', pureElement: true, guaranteedRarity: 'R' },
-];
+/** Gold Card Packs abolished: Gold is reserved exclusively for 3-card crafting & dress-up equipment unlocks. */
+export const SHOP_PACKS: PackDef[] = [];

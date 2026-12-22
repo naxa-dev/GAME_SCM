@@ -1,4 +1,6 @@
-import type { SaveData } from '../types';
+import type { RewardedAdPlacement, SaveData } from '../types';
+
+export type { RewardedAdPlacement };
 
 const CHECKSUM_SALT = 'CARD_ROAD_V3_OBSIDIAN_SEAL_2026';
 
@@ -137,8 +139,6 @@ export const ADMOB_IDS = {
   rewarded: TEST_ADS ? 'ca-app-pub-3940256099942544/5224354917' : 'ca-app-pub-7090845684640158/8361542338',
 } as const;
 
-export type RewardedAdPlacement = 'gems' | 'freePull' | 'doubleReward' | 'revive' | 'speedBoost';
-
 /** One ad opens battle double speed for this long. */
 export const SPEED_BOOST_MS = 30 * 60 * 1000;
 
@@ -148,6 +148,7 @@ export const DAILY_AD_LIMITS: Record<RewardedAdPlacement, { maxPerDay: number; l
   doubleReward: { maxPerDay: 5, label: '전투 승리 보상 2배', rewardDesc: '스테이지 클리어 골드 2배' },
   revive: { maxPerDay: 2, label: '패배 시 영혼 부활', rewardDesc: '해당 전투 마스터 체력 회복 후 속행' },
   speedBoost: { maxPerDay: 3, label: '전투 2배속', rewardDesc: '30분 동안 전투 2배속' },
+  candleRelight: { maxPerDay: 1, label: '광고 보고 촛불 되살리기', rewardDesc: '끊어진 오늘의 촛불 연속 기록 복구 (하루 한 번)' },
 };
 
 export interface GemProductSlot {
@@ -205,10 +206,19 @@ export function ensureFreshDailyAds(
   const today = todayDateKey(now);
   const cur = save.dailyAds;
   if (!cur || !cur.date || today > cur.date) {
-    const fresh = { date: today, gems: 0, freePull: 0, doubleReward: 0, revive: 0, speedBoost: 0 };
+    const fresh = {
+      date: today,
+      gems: 0,
+      freePull: 0,
+      doubleReward: 0,
+      revive: 0,
+      speedBoost: 0,
+      candleRelight: 0,
+    };
     save.dailyAds = fresh;
     return fresh;
   }
+  if (cur.candleRelight === undefined) cur.candleRelight = 0;
   return cur;
 }
 

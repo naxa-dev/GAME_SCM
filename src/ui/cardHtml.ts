@@ -1,13 +1,51 @@
 import { pxElementIcon, pxIcon, pxSkillIcon } from '../art/pixelIcons';
 import { FACTIONS, factionOf } from '../art/factions';
 import { bossScene, cardImage, creaturePopoutImage, renderCharacterSpriteHtml } from '../art/svgArt';
-import { ELEMENTS, getCard, SKILLS, TRIBES } from '../data/cards';
+import { ELEMENTS, getCard, rarityStarsLabel, SKILLS, TRIBES } from '../data/cards';
 import { COLLECTION_MILESTONES, getCardSourceGuide } from '../data/crafting';
 import { baseId, GRADE_NAMES, gradeGains, gradeOf, GRADES, withGrade } from '../data/grades';
 import { WORLD_REGIONS } from '../data/worldMap';
 import type { ArtMotif, CardDef, Rarity } from '../types';
 
-const FLOAT_MOTIFS = new Set<ArtMotif>(['wisp', 'token', 'phoenix', 'bat', 'griffin']);
+const STAG_SOURCE_GUIDE =
+  '보통 모드 최종관문(영혼의 성좌) 완주 보상이에요. 검은 촛불(어려움) 최종관문을 깨면 전설 등급을 받아요.';
+
+const STAR_PILL_STYLE: Record<Rarity, string> = {
+  N: 'color:#d8def2;border-color:rgba(196,204,234,0.34);',
+  R: 'color:#b4e2ff;border-color:rgba(116,204,255,0.46);',
+  SR: 'color:#ffe19c;border-color:rgba(246,204,116,0.56);',
+  UR: 'color:#ffd55e;border-color:rgba(255,216,102,0.78);text-shadow:0 1px 3px #000,0 0 6px rgba(255,204,72,0.55);',
+};
+
+function renderRarityStarsBadge(r: Rarity): string {
+  const stars = rarityStarsLabel(r);
+  return `<span class="tcg-stars rar-${r}" title="태생 ${stars}" style="display:inline-flex;align-items:center;padding:1px 3.5px;border-radius:4px;background:rgba(10,12,24,0.88);border:1px solid;font-size:clamp(7px,calc(var(--tw,108px)*0.075),10px);font-weight:900;line-height:1.1;letter-spacing:-0.06em;box-shadow:0 2px 4px rgba(0,0,0,0.72);${STAR_PILL_STYLE[r]}">${stars}</span>`;
+}
+
+const FLOAT_MOTIFS = new Set<ArtMotif>([
+  'wisp',
+  'wisp_fire',
+  'wisp_water',
+  'wisp_cherub',
+  'wisp_undead',
+  'token',
+  'bone_soul',
+  'phoenix',
+  'bat',
+  'griffin',
+  'griffin_neutral',
+  'wyvern_fire',
+  'wyrm_water',
+  'pegasus_light',
+  'mage_light',
+  'siren',
+  'reaper',
+  'seraph',
+  'sol',
+  'dragon',
+  'leviathan',
+  'demon',
+]);
 
 /** Grade decides frame prestige, foil sheen, gem count, and accent color. */
 export function gradeClass(cardId: string): string {
@@ -40,7 +78,7 @@ export function cardShortKind(c: CardDef): string {
 /**
  * Power-to-Size Pop-Out Ratio:
  * Weak Lv.1 creatures stay compact inside the card frame (~0.62),
- * Lv.2 knights/elites break past the top & side borders (~0.88 - 1.14),
+ * Lv.2 knights/champions break past the top & side borders (~0.88 - 1.14),
  * and UR Lv.3 Bosses & Mythic (g5) cards burst massively wider & taller than the card (~1.34 - 1.54)!
  */
 export function cardPowerPopRatio(c: CardDef): number {
@@ -75,7 +113,7 @@ export function renderCardFace(c: CardDef, opts?: CardFaceOpts): string {
   const g = gradeOf(c.id);
   const isBoss = c.type === 'creature' && (bossScene(c.motif) !== null || c.rarity === 'UR');
   const pop = cardPowerPopRatio(c);
-  const isFloat = !isBoss && FLOAT_MOTIFS.has(c.motif);
+  const isFloat = FLOAT_MOTIFS.has(c.motif);
 
   const leftTierTag =
     c.type === 'creature' && (c.tier ?? 1) >= 2
@@ -85,6 +123,11 @@ export function renderCardFace(c: CardDef, opts?: CardFaceOpts): string {
     c.type !== 'creature'
       ? `<span class="tcg-kind-pill">${cardShortKind(c)}</span>`
       : '';
+  const starsBadge = renderRarityStarsBadge(c.rarity);
+  const facBadge = `<span class="tcg-fac" title="${FACTIONS[fac].name} 진영"><img src="./assets/ui/fac_${fac}.png" alt="" draggable="false" /></span>`;
+  const topRightHtml = rightKindTag
+    ? `<div class="tcg-top-right" style="flex-direction:column;align-items:flex-end;gap:2px;"><span style="display:inline-flex;align-items:center;gap:2.5px;">${starsBadge}${facBadge}</span>${rightKindTag}</div>`
+    : `<div class="tcg-top-right">${starsBadge}${facBadge}</div>`;
 
   const stats =
     c.type === 'creature'
@@ -145,8 +188,10 @@ export function renderCardFace(c: CardDef, opts?: CardFaceOpts): string {
             ? `<div class="tcg-ornaments ord-g2" aria-hidden="true"><i></i><i></i><i></i><i></i></div>`
             : '';
 
+  const shortText = c.shortDesc ?? c.desc;
+
   return `
-    <div class="tcg el-${c.el} fac-card-${fac} ${gradeClass(c.id)} type-${c.type} ${isBoss ? 'tcg-boss' : ''} ${opts?.off ? 'off' : ''} ${plateHtml ? 'has-plate' : ''}">
+    <div class="tcg el-${c.el} fac-card-${fac} ${gradeClass(c.id)} rar-${c.rarity} type-${c.type} ${isBoss ? 'tcg-boss' : ''} ${opts?.off ? 'off' : ''} ${plateHtml ? 'has-plate' : ''}">
       <div class="tcg-box">
         <div class="tcg-frame">
           <div class="tcg-art-wrap">
@@ -163,14 +208,15 @@ export function renderCardFace(c: CardDef, opts?: CardFaceOpts): string {
             <div class="tcg-cost" title="소울 ${c.cost}">${costCrownHtml}<span>${c.cost}</span></div>
             ${leftTierTag}
           </div>
-          <div class="tcg-top-right">
-            ${rightKindTag}
-            <span class="tcg-fac" title="${FACTIONS[fac].name} 진영"><img src="./assets/ui/fac_${fac}.png" alt="" draggable="false" /></span>
-          </div>
+          ${topRightHtml}
         </div>
         <div class="tcg-bottom">
           ${gradeGems(c.id)}
-          ${opts?.nameless ? '' : `<div class="tcg-name">${c.name}</div>`}
+          ${
+            opts?.nameless
+              ? ''
+              : `<div class="tcg-name">${c.name}</div><div class="tcg-short" style="padding:0 1.5px;font-family:var(--font-ui);font-size:clamp(7px,calc(var(--tw,108px)*0.076),10.5px);font-weight:600;line-height:1.18;letter-spacing:-0.02em;color:rgba(238,241,252,0.92);text-shadow:0 1px 2px rgba(0,0,0,0.96);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all;">${shortText}</div>`
+          }
           <div class="tcg-stats">${stats}</div>
         </div>
       </div>
@@ -259,7 +305,7 @@ const MYSTERY_RARITY_THEMES: Record<Rarity, MysteryRarityTheme> = {
 
 /**
  * v3.0 Undiscovered Mystery Sealed Card (`?`) — Hides artwork, real name, and stats until discovered!
- * Adds subtle rarity-coded seal glow (N/R/SR/UR) to spark collection desire without spoiling card identity.
+ * Shows innate star tier (`★`~`★★★★`) and seal glow to spark collection desire without spoiling card identity.
  */
 export function renderMysteryCardHtml(c: CardDef, codexNo: number, opts?: { hidePlate?: boolean }): string {
   const noTxt = `No.${String(codexNo).padStart(2, '0')}`;
@@ -281,6 +327,7 @@ export function renderMysteryCardHtml(c: CardDef, codexNo: number, opts?: { hide
             <div class="tcg-cost mystery-cost"${theme.costStyle ? ` style="${theme.costStyle}"` : ''}><span style="${theme.costSpanStyle}">?</span></div>
           </div>
           <div class="tcg-top-right">
+            ${renderRarityStarsBadge(c.rarity)}
             <span class="tcg-kind-pill">${pxElementIcon(c.el, 10)}</span>
           </div>
         </div>
@@ -311,6 +358,10 @@ function buildMysterySourceClues(c: CardDef): {
   lootAndSummonClue: string;
 } {
   const bId = baseId(c.id);
+  if (bId === 'd_stag') {
+    return { lootAndSummonClue: STAG_SOURCE_GUIDE };
+  }
+
   const elName = ELEMENTS[c.el].name;
   const regionName = REGION_BY_EL[c.el];
 
@@ -333,9 +384,9 @@ function buildMysterySourceClues(c: CardDef): {
   let bossClue: string | undefined;
   if (primaryBossHit) {
     if (c.rarity === 'UR' && primaryBossHit.stageNo === 15) {
-      bossClue = `${primaryBossHit.regionName}의 보스를 처음 이기면 함께해요`;
+      bossClue = `${primaryBossHit.regionName}의 보스를 처음 이기면 함께해요.`;
     } else {
-      bossClue = `${primaryBossHit.regionName} ${primaryBossHit.stageNo}관문 보스를 처음 이기면 얻어요 (${GRADE_NAMES[primaryBossHit.grade as 1 | 2 | 3 | 4 | 5]})`;
+      bossClue = `${primaryBossHit.regionName} ${primaryBossHit.stageNo}관문 보스를 처음 이기면 얻어요 (${GRADE_NAMES[primaryBossHit.grade as 1 | 2 | 3 | 4 | 5]}).`;
     }
   }
 
@@ -344,7 +395,7 @@ function buildMysterySourceClues(c: CardDef): {
   let recipeClue: string | undefined;
   if (src.craftRecipe) {
     const outGrade = GRADE_NAMES[src.craftRecipe.outputGrade];
-    recipeClue = `조합의 특별 조합에서 ${src.craftRecipe.goldCost}골드로 만들어요 (${outGrade})`;
+    recipeClue = `조합의 특별 조합에서 ${src.craftRecipe.goldCost}골드로 만들어요 (${outGrade}).`;
   }
 
   // 3. Check World Region Star Chest & Collection Milestone rewards without leaking card names
@@ -356,7 +407,7 @@ function buildMysterySourceClues(c: CardDef): {
       }
     }
   }
-  const starChestClue = chestHints.length > 0 ? chestHints.join(', ') : undefined;
+  const starChestClue = chestHints.length > 0 ? `${chestHints.join(', ')}.` : undefined;
 
   const msHints: string[] = [];
   for (const m of COLLECTION_MILESTONES) {
@@ -364,39 +415,45 @@ function buildMysterySourceClues(c: CardDef): {
       msHints.push(`도감 보상 '${m.title}'에서 얻어요`);
     }
   }
-  const milestoneClue = msHints.length > 0 ? msHints.join(', ') : undefined;
+  const milestoneClue = msHints.length > 0 ? `${msHints.join(', ')}.` : undefined;
 
   // 4. Accurate loot / gem sanctum / 3-card random craft clue
   const lootAndSummonClue =
     c.rarity === 'UR'
-      ? `보석 소환이나 ${elName} 카드 3장 조합에서 나와요`
+      ? `보석 소환이나 ${elName} 카드 3장 조합에서 나와요.`
       : c.el === 'neutral'
-        ? '어느 지역이든 이기면 나올 수 있어요. 소환과 조합에서도 나와요'
-        : `${regionName}에서 이기면 나올 수 있어요. 소환과 조합에서도 나와요`;
+        ? '어느 지역이든 이기면 나올 수 있어요. 소환과 조합에서도 나와요.'
+        : `${regionName}에서 이기면 나올 수 있어요. 소환과 조합에서도 나와요.`;
 
   return { bossClue, recipeClue, starChestClue, milestoneClue, lootAndSummonClue };
 }
 
 /** A card not found yet: says what it is and where to look, never its name. */
 export function renderMysteryCardModalHtml(c: CardDef, codexNo: number): string {
+  const isStag = baseId(c.id) === 'd_stag';
   const clues = buildMysterySourceClues(c);
   const kind = c.type === 'creature' ? `Lv.${c.tier ?? 1} 생물` : cardTypeLabel(c);
+  const stars = rarityStarsLabel(c.rarity);
   const row = (label: string, text?: string) => (text ? `<p><b>${label}</b> ${text}</p>` : '');
   return `
     <div class="modal-backdrop hero-pick card-room el-${c.el}" role="dialog" aria-modal="true" aria-label="아직 못 찾은 카드 ${codexNo}번">
-      <div class="hp-scene" style="--tall:url('/assets/scenes/${c.el}_tall.png');--wide:url('/assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
+      <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
       <div class="hp-top"><button class="hp-link" data-close-modal="1">닫기</button></div>
       <div class="hp-figure"><i class="hp-light"></i>${renderMysteryCardHtml(c, codexNo, { hidePlate: true })}</div>
       <div class="hp-copy">
-        <p class="hp-role">${ELEMENTS[c.el].name}, ${kind}</p>
+        <p class="hp-role">${ELEMENTS[c.el].name}, ${stars}, ${kind}</p>
         <h2 class="cr-name">아직 못 찾은 카드</h2>
-        <p class="cr-desc">처음 얻으면 이름과 능력이 도감에 나타나요</p>
+        <p class="cr-desc">처음 얻으면 이름과 능력이 도감에 나타나요.</p>
         <div class="cr-notes">
           ${row('보스', clues.bossClue)}${row('특별 조합', clues.recipeClue)}${row('별 상자', clues.starChestClue)}${row('도감 보상', clues.milestoneClue)}${row('얻는 곳', clues.lootAndSummonClue)}
         </div>
       </div>
       <div class="hp-dock">
-        <div class="hm-go"><button class="hp-go" data-goto-shop="1">소환하러 가기</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합하기</button></div>
+        ${
+          isStag
+            ? ''
+            : `<div class="hm-go"><button class="hp-go" data-goto-shop="1">소환하러 가기</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합하기</button></div>`
+        }
       </div>
     </div>
   `;
@@ -416,14 +473,17 @@ export function renderDeckCardHtml(c: CardDef, count: number): string {
 /** One card, full screen, on the same stage as the hero select and the dress-up room. */
 export function renderCardDetailModalHtml(cardId: string, owned?: Record<string, number>, lockedCards?: string[]): string {
   const c = getCard(cardId);
+  const bId = baseId(cardId);
+  const isStag = bId === 'd_stag';
   const grade = gradeOf(cardId);
-  const gains = gradeGains(getCard(baseId(cardId)), c);
+  const gains = gradeGains(getCard(bId), c);
   const have = owned?.[cardId] ?? 0;
   const locked = Boolean(lockedCards?.includes(cardId));
 
   const kind = c.type === 'creature' ? `Lv.${c.tier ?? 1} 생물` : cardTypeLabel(c);
+  const stars = rarityStarsLabel(c.rarity);
   const sacrifice = c.type === 'creature' && (c.tier ?? 1) > 1 ? `제물 ${(c.tier ?? 1) - 1}장 필요` : '';
-  const role = [ELEMENTS[c.el].name, c.tribe ? TRIBES[c.tribe].name : '', kind, sacrifice].filter(Boolean).join(', ');
+  const role = [ELEMENTS[c.el].name, stars, c.tribe ? TRIBES[c.tribe].name : '', kind, sacrifice].filter(Boolean).join(', ');
 
   const notes = [
     ...(c.skills ?? [])
@@ -434,23 +494,25 @@ export function renderCardDetailModalHtml(cardId: string, owned?: Record<string,
   ].join('');
 
   let source = '';
-  if (owned && !c.tokenOnly) {
+  if (isStag) {
+    source = `<details open><summary>얻는 방법</summary><p>${STAG_SOURCE_GUIDE}</p></details>`;
+  } else if (owned && !c.tokenOnly) {
     const src = getCardSourceGuide(cardId);
     const recipe = src.craftRecipe
-      ? `<p><b>특별 조합</b> ${src.craftRecipe.ingredients.map(x => getCard(x.baseCardId).name).join(' + ')} + ${src.craftRecipe.goldCost}골드로 ${GRADE_NAMES[src.craftRecipe.outputGrade]} 확정</p>`
+      ? `<p><b>특별 조합</b> ${src.craftRecipe.ingredients.map(x => getCard(x.baseCardId).name).join(' + ')} + ${src.craftRecipe.goldCost}골드로 ${GRADE_NAMES[src.craftRecipe.outputGrade]} 등급을 확정으로 만들어요.</p>`
       : '';
-    source = `<details><summary>얻는 방법</summary><p><b>소환</b> 일반 소환, ${ELEMENTS[c.el].name} 속성 소환, ${src.packNames.slice(0, 2).join(', ')}</p><p><b>조합</b> 같은 이름 3장을 조합하면 이 카드의 등급을 올릴 수 있어요</p>${recipe}</details>`;
+    source = `<details><summary>얻는 방법</summary><p><b>소환</b> 일반 소환, ${ELEMENTS[c.el].name} 속성 소환, ${src.packNames.slice(0, 2).join(', ')}에서 나와요.</p><p><b>조합</b> 같은 이름 3장을 조합하면 이 카드의 등급을 올릴 수 있어요.</p>${recipe}</details>`;
   }
 
   return `
     <div class="modal-backdrop hero-pick card-room el-${c.el} g${grade}" role="dialog" aria-modal="true" aria-label="${c.name}">
-      <div class="hp-scene" style="--tall:url('/assets/scenes/${c.el}_tall.png');--wide:url('/assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
+      <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
       <div class="hp-top">
         <button class="hp-link" data-close-modal="1">닫기</button>
         ${have > 0 ? `<button class="hp-link" data-toggle-lock="${cardId}" aria-pressed="${locked}" title="잠그면 한 번에 팔기와 자동으로 넣기에서 빠져요">${locked ? '잠금 풀기' : '잠그기'}</button>` : ''}
       </div>
 
-      <div class="hp-figure">
+      <div class="hp-figure cdm-card">
         <i class="hp-light"></i>
         ${renderCardFace(c)}
       </div>
@@ -471,7 +533,7 @@ export function renderCardDetailModalHtml(cardId: string, owned?: Record<string,
           }).join('')}
         </div>
         ${
-          owned && !c.tokenOnly
+          owned && !c.tokenOnly && !isStag
             ? `<div class="hm-go"><button class="hp-go" data-goto-shop="1">소환하러 가기</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합하기</button></div>`
             : ''
         }

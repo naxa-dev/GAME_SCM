@@ -1,6 +1,7 @@
 import { factionOf } from '../art/factions';
-import { ALL_HEROES, RELEASED_HEROES } from '../data/heroes';
-import { CARD_MAP, COLLECTIBLE_CARDS, ELEMENTS, getCard } from '../data/cards';
+import { ALL_HEROES, HERO_UNLOCK_STAGE, isHeroOpen } from '../data/heroes';
+import { CARD_MAP, COLLECTIBLE_CARDS, ELEMENTS, getCard, MASTERS } from '../data/cards';
+import { canRelightDailyCandle, relightDailyCandle } from '../data/daily';
 import {
   DEFAULT_MASTER_EQUIP,
   STARTER_UNLOCKED_EQUIP,
@@ -15,10 +16,13 @@ import {
   MIN_DECK_SIZE,
   PackDef,
   STARTER_COLLECTION,
-  STARTER_DECK,
-  STARTER_DECK_SPIRIT,
-  STARTER_DECK_UNDEAD,
+  STARTER_DECK_TACTICAL,
 } from '../data/stages';
+import {
+  getCombinedWorldStars,
+  isHardModeActive,
+  type RegionStarRewardDef,
+} from '../data/worldMap';
 import {
   DAILY_AD_LIMITS,
   ensureFreshDailyAds,
@@ -30,15 +34,19 @@ import {
   verifySaveChecksum,
   weekDateKey,
 } from './platformServices';
-import type { RegionStarRewardDef } from '../data/worldMap';
 import type { ElementType, MasterDef, MasterStyle, Rarity, SaveData, Tribe } from '../types';
 
 const STORAGE_KEY = 'soul_card_chronicle_save_v1';
 const GOOD_KEY = `${STORAGE_KEY}_good`;
 const BROKEN_KEY = `${STORAGE_KEY}_broken`;
 
+export const MAX_DECK_SLOTS = 10;
+
 /** Told to the player once when the last save could not be read */
 export const loadReport: { note: string } = { note: '' };
+
+/** Surfaces localStorage write failures (quota exceeded / restricted storage) so UI can prompt backup copy */
+export const saveErrorState: { failed: boolean; message: string } = { failed: false, message: '' };
 
 function nearDate(d: string, now = new Date()): string {
   const limit = new Date(now);
@@ -62,7 +70,7 @@ export function createDefaultSave(): SaveData {
   const collection = { ...STARTER_COLLECTION };
   const save: SaveData = {
     gold: 250,
-    gems: 1200,
+    gems: 300,
     freeTenPullAvailable: true,
     pityUrCount: 0,
     craftPityCount: 0,
@@ -71,11 +79,10 @@ export function createDefaultSave(): SaveData {
     discoveredCards: extractOwnedBaseIds(collection),
     lockedCards: [],
     decks: [
-      { name: '적염 용기사단', masterId: 'kain', style: 'A', cards: STARTER_DECK.slice() },
-      { name: '성광 정령수호', masterId: RELEASED_HEROES.includes('sera') ? 'sera' : 'kain', style: 'A', cards: STARTER_DECK_SPIRIT.slice() },
-      { name: '심연 언데드', masterId: RELEASED_HEROES.includes('nox') ? 'nox' : 'kain', style: 'A', cards: STARTER_DECK_UNDEAD.slice() },
+      { name: '잿빛 다속성 유격대', masterId: 'roan', style: 'A', cards: STARTER_DECK_TACTICAL.slice() },
     ],
-    masterStyles: { kain: 'A', sera: 'A', nox: 'A' },
+    masterStyles: { kain: 'A', sera: 'A', nox: 'A', roan: 'A', erin: 'A', chloe: 'A' },
+    chosenStarterMaster: 'roan',
     heroesUnlocked: [],
     activeDeckIdx: 0,
     clearedStages: [],
@@ -84,10 +91,13 @@ export function createDefaultSave(): SaveData {
       kain: { ...DEFAULT_MASTER_EQUIP.kain },
       sera: { ...DEFAULT_MASTER_EQUIP.sera },
       nox: { ...DEFAULT_MASTER_EQUIP.nox },
+      roan: { ...DEFAULT_MASTER_EQUIP.roan },
+      erin: { ...DEFAULT_MASTER_EQUIP.erin },
+      chloe: { ...DEFAULT_MASTER_EQUIP.chloe },
     },
     unlockedEquip: [...STARTER_UNLOCKED_EQUIP],
     missions: {
-      stats: { battles: 0, wins: 0, summons: 0, crafts: 0, engraves: 0 },
+      stats: { battles: 0, wins: 0, summons: 0, crafts: 0, engraves: 0, candles: 0 },
       claimed: [],
       dailyDate: todayDateKey(),
       weekKey: weekDateKey(),
@@ -103,6 +113,7 @@ export function createDefaultSave(): SaveData {
       doubleReward: 0,
       revive: 0,
       speedBoost: 0,
+      candleRelight: 0,
     },
     wins: 0,
     losses: 0,
@@ -111,8 +122,15 @@ export function createDefaultSave(): SaveData {
     onboardingSkipped: false,
     stageStars: {},
     regionStarClaims: [],
+    worldMode: 'normal',
+    hardClearedStages: [],
+    hardStageStars: {},
+    hardRegionStarClaims: [],
     stageRewardPity: 0,
     seenVnScripts: [],
+    vnSpeed: 'normal',
+    defaultBattleSpeed: 1,
+    ratingPromptHandled: false,
   };
   stampSaveChecksum(save);
   return save;
@@ -168,14 +186,19 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
   const rawAds = parsed.dailyAds?.date ? { ...parsed.dailyAds, date: nearDate(String(parsed.dailyAds.date)) } : undefined;
   const dailyAds =
     rawAds && rawAds.date && (rawAds.date === today || today < rawAds.date)
-      ? { ...def.dailyAds!, ...rawAds }
-      : { date: today, gems: 0, freePull: 0, doubleReward: 0, revive: 0, speedBoost: 0 };
+      ? {
+          ...def.dailyAds!,
+          ...rawAds,
+          candleRelight: count(rawAds.candleRelight, 0),
+        }
+      : { date: today, gems: 0, freePull: 0, doubleReward: 0, revive: 0, speedBoost: 0, candleRelight: 0 };
 
   const wins = typeof parsed.wins === 'number' && Number.isFinite(parsed.wins) ? Math.max(0, Math.floor(parsed.wins)) : 0;
   const losses = typeof parsed.losses === 'number' && Number.isFinite(parsed.losses) ? Math.max(0, Math.floor(parsed.losses)) : 0;
+  const cleared = texts(parsed.clearedStages);
 
   const legacyExperienced =
-    (Array.isArray(parsed.clearedStages) && parsed.clearedStages.length > 0) ||
+    cleared.length > 0 ||
     wins > 0 ||
     Boolean(parsed.tutorialSeen && parsed.onboardingSkipped === undefined && parsed.chosenStarterMaster === undefined);
 
@@ -191,13 +214,20 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
 
   const sanitizedDecks =
     Array.isArray(parsed.decks) && parsed.decks.length > 0
-      ? parsed.decks.map((d, idx) => ({
-          name: typeof d?.name === 'string' && d.name.trim() ? d.name.replace(/[<>&"'`]/g, '').slice(0, 20) : def.decks[idx % def.decks.length].name,
-          masterId: d?.masterId === 'kain' || d?.masterId === 'sera' || d?.masterId === 'nox' ? d.masterId : 'kain',
+      ? parsed.decks.slice(0, MAX_DECK_SLOTS).map((d, idx) => ({
+          name:
+            typeof d?.name === 'string' && d.name.replace(/[<>&"'`]/g, '').trim()
+              ? d.name.replace(/[<>&"'`]/g, '').trim().slice(0, 18)
+              : idx === 0
+                ? def.decks[0].name
+                : `덱 ${idx + 1}`,
+          masterId: d?.masterId && ALL_HEROES.includes(d.masterId) ? d.masterId : 'roan',
           style: sanitizeStyle(d?.style),
           cards: sanitizeDeckCards(d?.cards),
         }))
       : def.decks;
+
+  const activeDeckIdx = Math.min(count(parsed.activeDeckIdx, 0), sanitizedDecks.length - 1);
 
   const cleanPackPity: Record<string, number> = {};
   if (parsed.packPitySr && typeof parsed.packPitySr === 'object') {
@@ -206,6 +236,24 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     }
   }
 
+  const heroesUnlocked = (() => {
+    const set = new Set<MasterDef['id']>(
+      Array.isArray(parsed.heroesUnlocked) ? parsed.heroesUnlocked.filter(id => ALL_HEROES.includes(id)) : []
+    );
+    for (const [hid, reqStage] of Object.entries(HERO_UNLOCK_STAGE) as [MasterDef['id'], string][]) {
+      if (reqStage && cleared.includes(reqStage)) set.add(hid);
+    }
+    // Legacy save protection: preserve active deck's Kain/Sera/Nox when player already has progress
+    const activeMasterId = sanitizedDecks[activeDeckIdx]?.masterId;
+    if (
+      (wins > 0 || cleared.length > 0) &&
+      (activeMasterId === 'kain' || activeMasterId === 'sera' || activeMasterId === 'nox')
+    ) {
+      set.add(activeMasterId);
+    }
+    return Array.isArray(parsed.heroesUnlocked) || set.size > 0 ? Array.from(set) : [];
+  })();
+
   const merged: SaveData = {
     ...def,
     ...parsed,
@@ -213,7 +261,11 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     losses,
     gold: count(parsed.gold, def.gold),
     gems: count(parsed.gems, def.gems ?? 0),
-    activeDeckIdx: Math.min(count(parsed.activeDeckIdx, 0), sanitizedDecks.length - 1),
+    activeDeckIdx,
+    chosenStarterMaster:
+      parsed.chosenStarterMaster && ALL_HEROES.includes(parsed.chosenStarterMaster)
+        ? parsed.chosenStarterMaster
+        : def.chosenStarterMaster,
     soundOn: parsed.soundOn !== false,
     musicVol: typeof parsed.musicVol === 'number' && Number.isFinite(parsed.musicVol) ? Math.max(0, Math.min(1, parsed.musicVol)) : undefined,
     sfxVol: typeof parsed.sfxVol === 'number' && Number.isFinite(parsed.sfxVol) ? Math.max(0, Math.min(1, parsed.sfxVol)) : undefined,
@@ -231,8 +283,11 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
       kain: sanitizeStyle(parsed.masterStyles?.kain),
       sera: sanitizeStyle(parsed.masterStyles?.sera),
       nox: sanitizeStyle(parsed.masterStyles?.nox),
+      roan: sanitizeStyle(parsed.masterStyles?.roan),
+      erin: sanitizeStyle(parsed.masterStyles?.erin),
+      chloe: sanitizeStyle(parsed.masterStyles?.chloe),
     },
-    clearedStages: texts(parsed.clearedStages),
+    clearedStages: cleared,
     duelCardDay: typeof parsed.duelCardDay === 'string' ? nearDate(parsed.duelCardDay) : undefined,
     pendingVn: typeof parsed.pendingVn === 'string' ? parsed.pendingVn : undefined,
     claimedMilestones: texts(parsed.claimedMilestones),
@@ -240,6 +295,9 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
       kain: { ...DEFAULT_MASTER_EQUIP.kain, ...(parsed.masterEquip?.kain ?? {}) },
       sera: { ...DEFAULT_MASTER_EQUIP.sera, ...(parsed.masterEquip?.sera ?? {}) },
       nox: { ...DEFAULT_MASTER_EQUIP.nox, ...(parsed.masterEquip?.nox ?? {}) },
+      roan: { ...DEFAULT_MASTER_EQUIP.roan, ...(parsed.masterEquip?.roan ?? {}) },
+      erin: { ...DEFAULT_MASTER_EQUIP.erin, ...(parsed.masterEquip?.erin ?? {}) },
+      chloe: { ...DEFAULT_MASTER_EQUIP.chloe, ...(parsed.masterEquip?.chloe ?? {}) },
     },
     unlockedEquip: Array.from(
       new Set([...STARTER_UNLOCKED_EQUIP, ...(Array.isArray(parsed.unlockedEquip) ? parsed.unlockedEquip : [])])
@@ -259,11 +317,13 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     tutorialSeen: Boolean(parsed.tutorialSeen || legacyExperienced),
     stageStars: parsed.stageStars && typeof parsed.stageStars === 'object' ? parsed.stageStars : {},
     regionStarClaims: texts(parsed.regionStarClaims),
+    worldMode: parsed.worldMode === 'hard' && cleared.includes('star_5') ? 'hard' : 'normal',
+    hardClearedStages: texts(parsed.hardClearedStages),
+    hardStageStars: parsed.hardStageStars && typeof parsed.hardStageStars === 'object' ? parsed.hardStageStars : {},
+    hardRegionStarClaims: texts(parsed.hardRegionStarClaims),
     stageRewardPity: typeof parsed.stageRewardPity === 'number' ? parsed.stageRewardPity : 0,
     seenVnScripts: texts(parsed.seenVnScripts),
-    heroesUnlocked: Array.isArray(parsed.heroesUnlocked)
-      ? parsed.heroesUnlocked.filter(id => ALL_HEROES.includes(id))
-      : undefined,
+    heroesUnlocked,
     titles: texts(parsed.titles),
     title: typeof parsed.title === 'string' ? parsed.title.replace(/[<>&"'`]/g, '').slice(0, 20) : undefined,
     dailyCandle:
@@ -277,9 +337,22 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
         : undefined,
     heroXp:
       parsed.heroXp && typeof parsed.heroXp === 'object'
-        ? { kain: count(parsed.heroXp.kain, 0), sera: count(parsed.heroXp.sera, 0), nox: count(parsed.heroXp.nox, 0) }
+        ? {
+            kain: count(parsed.heroXp.kain, 0),
+            sera: count(parsed.heroXp.sera, 0),
+            nox: count(parsed.heroXp.nox, 0),
+            roan: count(parsed.heroXp.roan, 0),
+            erin: count(parsed.heroXp.erin, 0),
+            chloe: count(parsed.heroXp.chloe, 0),
+          }
         : undefined,
     tower: parsed.tower && typeof parsed.tower === 'object' ? { best: Math.min(999, count(parsed.tower.best, 0)) } : undefined,
+    vnSpeed:
+      parsed.vnSpeed === 'fast' || parsed.vnSpeed === 'instant' || parsed.vnSpeed === 'normal'
+        ? parsed.vnSpeed
+        : 'normal',
+    defaultBattleSpeed: parsed.defaultBattleSpeed === 2 ? 2 : 1,
+    ratingPromptHandled: Boolean(parsed.ratingPromptHandled),
   };
   syncMissionPeriods(merged);
   stampSaveChecksum(merged);
@@ -303,9 +376,13 @@ export function loadSave(): SaveData {
   };
   const save = read(STORAGE_KEY);
   if (save) return save;
-  const broken = localStorage.getItem(STORAGE_KEY);
-  if (!broken) return createDefaultSave();
-  localStorage.setItem(BROKEN_KEY, broken);
+  try {
+    const broken = localStorage.getItem(STORAGE_KEY);
+    if (!broken) return createDefaultSave();
+    localStorage.setItem(BROKEN_KEY, broken);
+  } catch {
+    return createDefaultSave();
+  }
   const back = read(GOOD_KEY);
   loadReport.note = back ? '저장이 망가져서 지난번 기록으로 되돌렸어요' : '저장을 읽지 못해 처음부터 시작해요';
   return back ?? createDefaultSave();
@@ -315,8 +392,12 @@ export function persistSave(save: SaveData) {
   try {
     stampSaveChecksum(save);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
+    saveErrorState.failed = false;
+    saveErrorState.message = '';
   } catch {
-    // Ignore storage quota issues
+    saveErrorState.failed = true;
+    saveErrorState.message =
+      '저장 공간이 부족하거나 브라우저 설정 때문에 자동 저장에 실패했어요. 설정에서 백업 코드를 복사해 두세요.';
   }
 }
 
@@ -328,6 +409,117 @@ export function resetSave(): SaveData {
 
 export function resetSaveData(): SaveData {
   return resetSave();
+}
+
+// =========================================================================
+// DECK SLOTS (UP TO 10), DECK RENAMING & BOSS HERO UNLOCK HELPERS
+// =========================================================================
+
+export function renameDeck(
+  save: SaveData,
+  deckIdx: number,
+  rawName: string
+): { ok: boolean; name?: string; reason?: string } {
+  if (deckIdx < 0 || deckIdx >= save.decks.length) {
+    return { ok: false, reason: '존재하지 않는 덱 슬롯이에요' };
+  }
+  const cleaned = (typeof rawName === 'string' ? rawName : '')
+    .replace(/[<>&"'`]/g, '')
+    .trim()
+    .slice(0, 18);
+  if (cleaned.length < 1) {
+    return { ok: false, reason: '덱 이름을 한 글자 이상 입력해 주세요' };
+  }
+  save.decks[deckIdx].name = cleaned;
+  persistSave(save);
+  return { ok: true, name: cleaned };
+}
+
+export function addDeckSlot(
+  save: SaveData,
+  opts?: { name?: string; masterId?: MasterDef['id']; cards?: string[] }
+): { ok: boolean; deckIdx?: number; reason?: string } {
+  if (save.decks.length >= MAX_DECK_SLOTS) {
+    return { ok: false, reason: `덱은 최대 ${MAX_DECK_SLOTS}개까지 만들 수 있어요` };
+  }
+  const currentMaster = getActiveDeck(save)?.masterId ?? 'roan';
+  const masterId =
+    opts?.masterId && isHeroOpen(save, opts.masterId)
+      ? opts.masterId
+      : isHeroOpen(save, currentMaster)
+        ? currentMaster
+        : 'roan';
+  const cleanedName = opts?.name ? opts.name.replace(/[<>&"'`]/g, '').trim().slice(0, 18) : '';
+  const name = cleanedName || `덱 ${save.decks.length + 1}`;
+  const cards = opts?.cards ? opts.cards.slice() : buildAutoDeck(save.collection, MASTERS[masterId]?.el);
+  save.decks.push({
+    name,
+    masterId,
+    style: getMasterStyle(save, masterId),
+    cards,
+  });
+  save.activeDeckIdx = save.decks.length - 1;
+  persistSave(save);
+  return { ok: true, deckIdx: save.activeDeckIdx };
+}
+
+export function createNewDeck(
+  save: SaveData,
+  masterId?: MasterDef['id'],
+  name?: string
+): { ok: boolean; deckIdx?: number; reason?: string } {
+  return addDeckSlot(save, { masterId, name });
+}
+
+export function deleteDeckSlot(
+  save: SaveData,
+  deckIdx: number
+): { ok: boolean; reason?: string } {
+  if (save.decks.length <= 1) {
+    return { ok: false, reason: '최소 한 개의 덱은 남겨 두어야 해요' };
+  }
+  if (deckIdx < 0 || deckIdx >= save.decks.length) {
+    return { ok: false, reason: '존재하지 않는 덱 슬롯이에요' };
+  }
+  save.decks.splice(deckIdx, 1);
+  if (save.activeDeckIdx >= save.decks.length) {
+    save.activeDeckIdx = save.decks.length - 1;
+  } else if (deckIdx < save.activeDeckIdx) {
+    save.activeDeckIdx -= 1;
+  }
+  persistSave(save);
+  return { ok: true };
+}
+
+/** Unlocks the corresponding hero when a regional guardian boss stage (*_15) is cleared. */
+export function unlockHeroForClearedStage(save: SaveData, stageId: string): MasterDef['id'] | null {
+  for (const [hid, reqStage] of Object.entries(HERO_UNLOCK_STAGE) as [MasterDef['id'], string][]) {
+    if (reqStage === stageId) {
+      if (save.heroesUnlocked?.includes(hid)) return null;
+      const set = new Set<MasterDef['id']>(save.heroesUnlocked ?? []);
+      set.add(hid);
+      save.heroesUnlocked = Array.from(set);
+      persistSave(save);
+      return hid;
+    }
+  }
+  return null;
+}
+
+/** Grants the ending-exclusive Stag King ('d_stag' on Normal star_5, 'd_stag~5' on Hard star_5) at most once each. */
+export function grantEndingStagReward(
+  save: SaveData,
+  hardMode: boolean
+): { granted: boolean; cardId: string } {
+  const milestoneKey = hardMode ? 'ending_hard_stag' : 'ending_normal_stag';
+  const cardId = hardMode ? 'd_stag~5' : 'd_stag';
+  const claimed = save.claimedMilestones ?? [];
+  if (claimed.includes(milestoneKey)) {
+    return { granted: false, cardId };
+  }
+  save.claimedMilestones = [...claimed, milestoneKey];
+  grantCardsToSave(save, [cardId]);
+  return { granted: true, cardId };
 }
 
 // =========================================================================
@@ -376,7 +568,7 @@ export function recordDiscoveredCards(save: SaveData, cardIds: string[]): string
 }
 
 // =========================================================================
-// v3.0 VARIABLE DECK VALIDATION (20~30 Cards, Same<=3, Same-Card g5<=1, UR<=1)
+// VARIABLE DECK VALIDATION (20~30 Cards, Same<=3, Same-Card g5<=1, UR<=1)
 // =========================================================================
 
 export function deckRoomFor(cards: string[], collection: Record<string, number>, id: string): number {
@@ -492,6 +684,7 @@ export const PACK_SR_PITY_LIMIT = 5;
 
 export function getPackCandidatePool(pack: PackDef) {
   return COLLECTIBLE_CARDS.filter(c => {
+    if (c.id === 'd_stag') return false;
     if (pack.faction) return factionOf(c) === pack.faction;
     if (!pack.element) return true;
     if (pack.pureElement) return c.el === pack.element;
@@ -499,7 +692,7 @@ export function getPackCandidatePool(pack: PackDef) {
   });
 }
 
-/** Gold Booster Pack opener with pure element/faction support and optional 5-pack SR+ pity override. */
+/** Legacy booster pack opener helper kept exported for type/test compatibility (NEVER yields 'd_stag'). */
 export function openCardPack(
   pack: PackDef,
   rng: () => number = Math.random,
@@ -542,7 +735,6 @@ export function openCardPack(
   return results.map((id, i) => withGrade(id, rollGrade(odds, rng, i === results.length - 1 ? finalFloor : 1)));
 }
 
-/** Opens a Gold Booster Pack with 5-pack SR+ pity tracking on themed packs, granting all pulled cards. */
 export function openAndGrantCardPack(
   save: SaveData,
   pack: PackDef,
@@ -642,7 +834,7 @@ export function upgradeDeckToBestGrades(
 }
 
 // =========================================================================
-// v3.0 GEM SUMMON SANCTUM (N 60% / R 30% / SR 8.5% / UR 1.5% + 60 UR Pity + Direct Foil Bonus!)
+// GEM SUMMON SANCTUM (N 60% / R 30% / SR 8.5% / UR 1.5% + 60 UR Pity · 'd_stag' Excluded!)
 // =========================================================================
 
 export type GemBannerKind = 'standard' | 'element' | 'pickup';
@@ -673,25 +865,29 @@ export const GEM_COST_SINGLE = 100;
 export const GEM_COST_TEN = 900;
 
 export const PICKUP_UR_BOSSES: { cardId: string; title: string; subtitle: string }[] = [
-  { cardId: 'f_dragon', title: '적염 용왕 · 염제 바하무트', subtitle: 'UR 당첨 시 50% 확률로 바하무트 확정 출현!' },
-  { cardId: 'f_surt', title: '잿빛 전쟁군주 · 수르트', subtitle: 'UR 당첨 시 50% 확률로 수르트 확정 출현!' },
-  { cardId: 'w_leviathan', title: '만년설 해왕 · 심연룡 레비아탄', subtitle: 'UR 당첨 시 50% 확률로 레비아탄 확정 출현!' },
-  { cardId: 'w_skadi', title: '극야 빙해의 여제 · 스카디', subtitle: 'UR 당첨 시 50% 확률로 스카디 확정 출현!' },
-  { cardId: 'g_treant', title: '신록의 주인 · 고대 세계수', subtitle: 'UR 당첨 시 50% 확률로 고대 세계수 확정 출현!' },
-  { cardId: 'g_fenrir', title: '태고의 포식수 · 펜리르', subtitle: 'UR 당첨 시 50% 확률로 펜리르 확정 출현!' },
-  { cardId: 'l_seraph', title: '천상 수호자 · 대천사 미카엘', subtitle: 'UR 당첨 시 50% 확률로 미카엘 확정 출현!' },
-  { cardId: 'l_sol', title: '태양성검 대단장 · 솔', subtitle: 'UR 당첨 시 50% 확률로 대단장 솔 확정 출현!' },
-  { cardId: 'd_demon', title: '타락 군주 · 마왕 루시퍼', subtitle: 'UR 당첨 시 50% 확률로 루시퍼 확정 출현!' },
-  { cardId: 'd_stag', title: '망자의 성좌 · 촛불 사슴왕', subtitle: 'UR 당첨 시 50% 확률로 촛불 사슴왕 확정 출현!' },
+  { cardId: 'f_dragon', title: '적염 용왕 · 염제 바하무트', subtitle: '★★★★ 당첨 시 50% 확률로 바하무트가 꼭 나와요' },
+  { cardId: 'f_surt', title: '잿빛 전쟁군주 · 수르트', subtitle: '★★★★ 당첨 시 50% 확률로 수르트가 꼭 나와요' },
+  { cardId: 'w_leviathan', title: '만년설 해왕 · 심연룡 레비아탄', subtitle: '★★★★ 당첨 시 50% 확률로 레비아탄이 꼭 나와요' },
+  { cardId: 'w_skadi', title: '극야 빙해의 여제 · 스카디', subtitle: '★★★★ 당첨 시 50% 확률로 스카디가 꼭 나와요' },
+  { cardId: 'g_treant', title: '신록의 주인 · 고대 세계수', subtitle: '★★★★ 당첨 시 50% 확률로 고대 세계수가 꼭 나와요' },
+  { cardId: 'g_fenrir', title: '태고의 포식수 · 펜리르', subtitle: '★★★★ 당첨 시 50% 확률로 펜리르가 꼭 나와요' },
+  { cardId: 'l_seraph', title: '천상 수호자 · 대천사 미카엘', subtitle: '★★★★ 당첨 시 50% 확률로 미카엘이 꼭 나와요' },
+  { cardId: 'l_sol', title: '태양성검 대단장 · 솔', subtitle: '★★★★ 당첨 시 50% 확률로 대단장 솔이 꼭 나와요' },
+  { cardId: 'd_demon', title: '타락 군주 · 마왕 루시퍼', subtitle: '★★★★ 당첨 시 50% 확률로 루시퍼가 꼭 나와요' },
 ];
 
-export function getGemBannerPool(spec: GemBannerSpec) {
+export function buildGemBannerPool(spec: GemBannerSpec) {
   return COLLECTIBLE_CARDS.filter(c => {
+    if (c.id === 'd_stag') return false;
     if (spec.kind === 'element' && spec.element) {
       return c.el === spec.element;
     }
     return true;
   });
+}
+
+export function getGemBannerPool(spec: GemBannerSpec) {
+  return buildGemBannerPool(spec);
 }
 
 function rollFoilGrade(odds: readonly [number, number, number, number, number], rng: () => number): Grade {
@@ -722,16 +918,16 @@ export function executeGemSummon(
   const rng = opts?.rng ?? Math.random;
   if (opts?.useFreeAdPull) {
     if (count !== 1) {
-      return { ok: false, reason: '광고 무료 소환은 1회 단차만 지원합니다.' };
+      return { ok: false, reason: '광고 무료 소환은 1회 단차만 지원해요.' };
     }
     const today = todayDateKey();
     if (save.dailyAds?.date && today < save.dailyAds.date) {
-      return { ok: false, reason: '시스템 시간이 과거로 변경되어 광고 소환을 이용할 수 없습니다.' };
+      return { ok: false, reason: '기기 시간이 과거로 바뀌어 광고 소환을 이용할 수 없어요.' };
     }
     if (getRemainingDailyAdCount(save, 'freePull') <= 0) {
       return {
         ok: false,
-        reason: `오늘 ${DAILY_AD_LIMITS.freePull.label} 한도(${DAILY_AD_LIMITS.freePull.maxPerDay}회)를 모두 사용했습니다.`,
+        reason: `오늘 ${DAILY_AD_LIMITS.freePull.label} 한도(${DAILY_AD_LIMITS.freePull.maxPerDay}회)를 모두 사용했어요.`,
       };
     }
   }
@@ -744,7 +940,7 @@ export function executeGemSummon(
     return { ok: false, reason: `보석이 모자라요 (${cost}개 필요, 지금 ${gems}개)` };
   }
 
-  const pool = getGemBannerPool(spec);
+  const pool = buildGemBannerPool(spec);
   const byRarity = (r: Rarity) => {
     const arr = pool.filter(c => c.rarity === r);
     return arr.length > 0 ? arr : pool;
@@ -761,7 +957,11 @@ export function executeGemSummon(
     return pickFrom(urList);
   };
 
-  const ownedBases = new Set(Object.keys(save.collection ?? {}).filter(k => (save.collection[k] ?? 0) > 0).map(k => k.split('~')[0]));
+  const ownedBases = new Set(
+    Object.keys(save.collection ?? {})
+      .filter(k => (save.collection[k] ?? 0) > 0)
+      .map(k => k.split('~')[0])
+  );
   let pity = save.pityUrCount ?? 0;
   let pityTriggered = false;
   const cards: string[] = [];
@@ -848,7 +1048,7 @@ export function getGemSummonOddsDisclosure(spec: GemBannerSpec): {
   bannerTitle: string;
   rows: CardOddsRow[];
 } {
-  const pool = getGemBannerPool(spec);
+  const pool = buildGemBannerPool(spec);
   const urList = pool.filter(c => c.rarity === 'UR');
   const srList = pool.filter(c => c.rarity === 'SR');
   const rList = pool.filter(c => c.rarity === 'R');
@@ -906,7 +1106,7 @@ export function getGemSummonOddsDisclosure(spec: GemBannerSpec): {
 }
 
 // =========================================================================
-// v3.0 MISSIONS (DAILY / WEEKLY / ACHIEVEMENT) & 7-DAY ATTENDANCE
+// MISSIONS (DAILY 50×3 + CANDLE 80 = 230 GEMS / 5 WEEKLY / 510★ ACHIEVEMENTS) & ATTENDANCE
 // =========================================================================
 
 type MissionsRuntimeState = NonNullable<SaveData['missions']> & {
@@ -915,7 +1115,7 @@ type MissionsRuntimeState = NonNullable<SaveData['missions']> & {
 };
 
 function rawTotalBattles(s: SaveData): number {
-  return (s.missions?.stats.battles ?? 0) + s.wins + s.losses;
+  return Math.max(s.missions?.stats.battles ?? 0, s.wins + s.losses);
 }
 
 function rawTotalWins(s: SaveData): number {
@@ -924,6 +1124,10 @@ function rawTotalWins(s: SaveData): number {
 
 function rawTotalSummonsCrafts(s: SaveData): number {
   return (s.missions?.stats.summons ?? 0) + (s.missions?.stats.crafts ?? 0);
+}
+
+function rawTotalCandles(s: SaveData): number {
+  return Math.max(s.dailyCandle?.total ?? 0, s.missions?.stats.candles ?? 0);
 }
 
 export interface MissionDef {
@@ -937,7 +1141,6 @@ export interface MissionDef {
   progressOf: (save: SaveData) => number;
 }
 
-const totalStars = (s: SaveData) => Object.values(s.stageStars ?? {}).flat().filter(Boolean).length;
 const guardians = (s: SaveData) => s.clearedStages.filter(id => /^(forest|fire|water|light|dark)_15$/.test(id)).length;
 
 function todayCount(s: SaveData, key: string): number {
@@ -946,12 +1149,31 @@ function todayCount(s: SaveData, key: string): number {
   return ms?.stats[`d_${key}`] ?? 0;
 }
 
-export type DailyStatKey = 'skills' | 'ults' | 'sacs' | 'spells' | 'stars3' | 'candle' | 'win_kain' | 'win_sera' | 'win_nox' | 'bossdodge';
+export type DailyStatKey =
+  | 'skills'
+  | 'ults'
+  | 'sacs'
+  | 'spells'
+  | 'stars3'
+  | 'candle'
+  | 'win_kain'
+  | 'win_sera'
+  | 'win_nox'
+  | 'win_roan'
+  | 'win_erin'
+  | 'win_chloe'
+  | 'bossdodge';
 
 export function recordDailyStat(save: SaveData, key: DailyStatKey, delta = 1) {
   syncMissionPeriods(save);
   const k = `d_${key}`;
   save.missions!.stats[k] = (save.missions!.stats[k] ?? 0) + delta;
+  if (key === 'candle') {
+    save.missions!.stats.candles = Math.max(
+      save.dailyCandle?.total ?? 0,
+      (save.missions!.stats.candles ?? 0) + delta
+    );
+  }
 }
 
 const daily = (id: string, title: string, desc: string, target: number, rewardGems: number, key: DailyStatKey): MissionDef => ({
@@ -988,27 +1210,25 @@ export function activeMissionDefs(now: Date = new Date()): MissionDef[] {
   return MISSION_DEFS.filter(m => m.category !== 'daily' || today.has(m.id));
 }
 
-export function heroOfDay(now: Date = new Date()): ['kain' | 'sera' | 'nox', string] {
-  const day = todayDateKey(now);
-  const n = Number(day.slice(-2)) + Number(day.slice(5, 7));
-  return HERO_OF_DAY[n % 3];
+export function heroOfDay(_now: Date = new Date()): [MasterDef['id'], string] {
+  return ['roan', '로안'];
 }
 
-const HERO_OF_DAY: Record<number, ['kain' | 'sera' | 'nox', string]> = { 0: ['kain', '카인'], 1: ['sera', '세라'], 2: ['nox', '녹스'] };
-
 export const MISSION_DEFS: MissionDef[] = [
+  // Daily rotating missions (all 50 gems each -> 3 × 50 = 150 gems/day + 80 candle = 230 baseline!)
   daily('m_daily_skill3', '주인공 기술 세 번', '전투에서 주인공 기술을 세 번 쓰기', 3, 50, 'skills'),
-  daily('m_daily_ult1', '결전 기술', '주황 막대를 채워 결전 기술을 한 번 쓰기', 1, 60, 'ults'),
+  daily('m_daily_ult1', '결전 기술', '주황 막대를 채워 결전 기술을 한 번 쓰기', 1, 50, 'ults'),
   daily('m_daily_sac2', '제물 소환 두 번', '생물을 제물로 바쳐 Lv.2 이상을 두 번 부르기', 2, 50, 'sacs'),
-  daily('m_daily_spell3', '마법 세 번', '전투에서 마법 카드를 세 번 쓰기', 3, 40, 'spells'),
-  daily('m_daily_star3', '별 셋', '관문 하나를 별 세 개로 이기기', 1, 60, 'stars3'),
-  daily('m_daily_candle', '오늘의 촛불', '오늘의 촛불 전투에서 이기기', 1, 60, 'candle'),
+  daily('m_daily_spell3', '마법 세 번', '전투에서 마법 카드를 세 번 쓰기', 3, 50, 'spells'),
+  daily('m_daily_star3', '별 셋', '관문 하나를 별 세 개로 이기기', 1, 50, 'stars3'),
+  daily('m_daily_candle', '오늘의 촛불', '오늘의 촛불 전투에서 이기기', 1, 50, 'candle'),
   {
     id: 'm_daily_hero',
     category: 'daily',
     title: '오늘의 주인공',
     get desc() {
-      return `${heroOfDay()[1]}${heroOfDay()[0] === 'kain' ? '으로' : '로'} 한 번 이기기`;
+      const [hid, hname] = heroOfDay();
+      return `${hname}${hid === 'kain' || hid === 'roan' ? '으로' : '로'} 한 번 이기기`;
     },
     target: 1,
     rewardGems: 50,
@@ -1020,7 +1240,7 @@ export const MISSION_DEFS: MissionDef[] = [
     title: '한 판 싸우기',
     desc: '관문이나 자유 대전에서 한 번 싸우기',
     target: 1,
-    rewardGems: 40,
+    rewardGems: 50,
     progressOf: s => {
       const ms = s.missions as MissionsRuntimeState | undefined;
       if (ms?.dailyDate && todayDateKey() > ms.dailyDate) return 0;
@@ -1046,20 +1266,22 @@ export const MISSION_DEFS: MissionDef[] = [
     title: '소환이나 조합 한 번',
     desc: '보석 소환이나 3장 조합 해 보기',
     target: 1,
-    rewardGems: 40,
+    rewardGems: 50,
     progressOf: s => {
       const ms = s.missions as MissionsRuntimeState | undefined;
       if (ms?.dailyDate && todayDateKey() > ms.dailyDate) return 0;
       return Math.max(0, rawTotalSummonsCrafts(s) - (ms?.stats.dailyBaseSummonsCrafts ?? 0));
     },
   },
+
+  // 5 Weekly Missions
   {
-    id: 'm_weekly_win3',
+    id: 'm_weekly_win5',
     category: 'weekly',
-    title: '세 번 이기기',
-    desc: '이번 주에 모두 세 번 이기기',
-    target: 3,
-    rewardGems: 180,
+    title: '이번 주 다섯 번 이기기',
+    desc: '이번 주에 모두 다섯 번 이기기',
+    target: 5,
+    rewardGems: 150,
     progressOf: s => {
       const ms = s.missions as MissionsRuntimeState | undefined;
       if (ms?.weekKey && weekDateKey() > ms.weekKey) return 0;
@@ -1069,16 +1291,57 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_weekly_craft3',
     category: 'weekly',
-    title: '세 번 조합하기',
-    desc: '이번 주에 카드 조합 세 번 하기',
+    title: '이번 주 세 번 조합하기',
+    desc: '이번 주에 3장 카드 조합 세 번 하기',
     target: 3,
-    rewardGems: 160,
+    rewardGems: 120,
     progressOf: s => {
       const ms = s.missions as MissionsRuntimeState | undefined;
       if (ms?.weekKey && weekDateKey() > ms.weekKey) return 0;
       return Math.max(0, (ms?.stats.crafts ?? 0) - (ms?.stats.weeklyBaseCrafts ?? 0));
     },
   },
+  {
+    id: 'm_weekly_candle3',
+    category: 'weekly',
+    title: '이번 주 오늘의 촛불 세 번 켜기',
+    desc: '이번 주에 오늘의 촛불 전투 세 번 이기기',
+    target: 3,
+    rewardGems: 150,
+    progressOf: s => {
+      const ms = s.missions as MissionsRuntimeState | undefined;
+      if (ms?.weekKey && weekDateKey() > ms.weekKey) return 0;
+      return Math.max(0, rawTotalCandles(s) - (ms?.stats.weeklyBaseCandles ?? 0));
+    },
+  },
+  {
+    id: 'm_weekly_summon3',
+    category: 'weekly',
+    title: '이번 주 보석 소환 세 번 하기',
+    desc: '이번 주에 성좌 보석 소환 세 번 하기',
+    target: 3,
+    rewardGems: 120,
+    progressOf: s => {
+      const ms = s.missions as MissionsRuntimeState | undefined;
+      if (ms?.weekKey && weekDateKey() > ms.weekKey) return 0;
+      return Math.max(0, (ms?.stats.summons ?? 0) - (ms?.stats.weeklyBaseSummons ?? 0));
+    },
+  },
+  {
+    id: 'm_weekly_battle10',
+    category: 'weekly',
+    title: '이번 주 열 판 싸우기',
+    desc: '이번 주에 어디서든 열 판 싸우기',
+    target: 10,
+    rewardGems: 140,
+    progressOf: s => {
+      const ms = s.missions as MissionsRuntimeState | undefined;
+      if (ms?.weekKey && weekDateKey() > ms.weekKey) return 0;
+      return Math.max(0, rawTotalBattles(s) - (ms?.stats.weeklyBaseBattles ?? 0));
+    },
+  },
+
+  // Achievements (Dress-up unlocks + 255/510★ Split Stars + Hard Mode Stag King)
   {
     id: 'm_ach_disc40',
     category: 'achievement',
@@ -1091,11 +1354,11 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_equip',
     category: 'achievement',
-    title: '전술 장비 맞추기',
-    desc: '새 주인공 장비를 해금하거나 갈아입기',
-    target: 1,
-    rewardGems: 120,
-    progressOf: s => Math.max(s.missions?.stats.engraves ?? 0, Math.max(0, (s.unlockedEquip?.length ?? 3) - 3)),
+    title: '새 꾸미기 장비 세 개 열기',
+    desc: '새 꾸미기 장비 세 개 열기',
+    target: 3,
+    rewardGems: 150,
+    progressOf: s => Math.max(0, (s.unlockedEquip?.length ?? 3) - 3),
   },
   {
     id: 'm_ach_mythic1',
@@ -1140,7 +1403,7 @@ export const MISSION_DEFS: MissionDef[] = [
     desc: '스토리에서 별 30개 모으기',
     target: 30,
     rewardGems: 120,
-    progressOf: s => totalStars(s),
+    progressOf: s => getCombinedWorldStars(s).total,
   },
   {
     id: 'm_ach_star120',
@@ -1149,16 +1412,16 @@ export const MISSION_DEFS: MissionDef[] = [
     desc: '스토리에서 별 120개 모으기',
     target: 120,
     rewardGems: 300,
-    progressOf: s => totalStars(s),
+    progressOf: s => getCombinedWorldStars(s).total,
   },
   {
     id: 'm_ach_star255',
     category: 'achievement',
-    title: '모든 별',
-    desc: '스토리의 별 255개를 모두 모으기',
+    title: '보통의 별 255개',
+    desc: '보통 모드의 별 255개를 모두 모으기',
     target: 255,
     rewardGems: 1000,
-    progressOf: s => totalStars(s),
+    progressOf: s => getCombinedWorldStars(s).normal,
   },
   {
     id: 'm_ach_boss1',
@@ -1182,10 +1445,28 @@ export const MISSION_DEFS: MissionDef[] = [
     id: 'm_ach_king',
     category: 'achievement',
     title: '촛불이 꺼진 날',
-    desc: '촛불 사슴왕 이기기',
+    desc: '보통 모드에서 촛불 사슴왕 이기기',
     target: 1,
     rewardGems: 800,
     progressOf: s => Number(s.clearedStages.includes('star_5')),
+  },
+  {
+    id: 'm_ach_hard_king',
+    category: 'achievement',
+    title: '검은 촛불 재봉인',
+    desc: '검은 촛불(어려움) 모드에서 촛불 사슴왕 이기기',
+    target: 1,
+    rewardGems: 1000,
+    progressOf: s => Number(Boolean(s.hardClearedStages?.includes('star_5'))),
+  },
+  {
+    id: 'm_ach_star510',
+    category: 'achievement',
+    title: '모든 별 510개',
+    desc: '보통과 어려움의 별 510개를 모두 모으기',
+    target: 510,
+    rewardGems: 1500,
+    progressOf: s => getCombinedWorldStars(s).total,
   },
   {
     id: 'm_ach_craft30',
@@ -1221,7 +1502,7 @@ export function syncMissionPeriods(save: SaveData, now: Date = new Date()): bool
   const curWeek = weekDateKey(now);
   if (!save.missions) {
     const fresh: MissionsRuntimeState = {
-      stats: { battles: 0, wins: 0, summons: 0, crafts: 0, engraves: 0 },
+      stats: { battles: 0, wins: 0, summons: 0, crafts: 0, engraves: 0, candles: 0 },
       claimed: [],
       dailyDate: today,
       weekKey: curWeek,
@@ -1264,19 +1545,24 @@ export function syncMissionPeriods(save: SaveData, now: Date = new Date()): bool
     changed = true;
   }
 
+  const resetWeeklyBaselines = () => {
+    ms.claimed = ms.claimed.filter(id => !weeklyIds.has(id));
+    ms.stats.weeklyBaseBattles = rawTotalBattles(save);
+    ms.stats.weeklyBaseWins = rawTotalWins(save);
+    ms.stats.weeklyBaseCrafts = ms.stats.crafts ?? 0;
+    ms.stats.weeklyBaseSummons = ms.stats.summons ?? 0;
+    ms.stats.weeklyBaseCandles = rawTotalCandles(save);
+  };
+
   if (!ms.weekKey) {
     ms.weekKey = curWeek;
     if (legacyAdsWeek && curWeek > legacyAdsWeek) {
-      ms.claimed = ms.claimed.filter(id => !weeklyIds.has(id));
-      ms.stats.weeklyBaseWins = rawTotalWins(save);
-      ms.stats.weeklyBaseCrafts = ms.stats.crafts ?? 0;
+      resetWeeklyBaselines();
     }
     changed = true;
   } else if (curWeek > ms.weekKey) {
     ms.weekKey = curWeek;
-    ms.claimed = ms.claimed.filter(id => !weeklyIds.has(id));
-    ms.stats.weeklyBaseWins = rawTotalWins(save);
-    ms.stats.weeklyBaseCrafts = ms.stats.crafts ?? 0;
+    resetWeeklyBaselines();
     changed = true;
   }
 
@@ -1301,8 +1587,8 @@ export const ATTENDANCE_DAYS: AttendanceDayDef[] = [
   { day: 6, label: '300 G', gold: 300 },
   {
     day: 7,
-    label: '보석 300개 + UR 보스(희귀)',
-    desc: '보석 300개 + 원하는 태생 UR 보스(희귀) 확정 선택',
+    label: '보석 300개 + ★★★★ 보스(희귀)',
+    desc: '보석 300개 + 원하는 ★★★★ 보스(희귀) 확정 선택',
     bonusCardId: 'd_demon~3',
     gems: 300,
   },
@@ -1313,7 +1599,7 @@ const ATTENDANCE_DAY7_UR_POOL = new Set([
   'w_leviathan', 'w_skadi',
   'g_treant', 'g_fenrir',
   'l_seraph', 'l_sol',
-  'd_demon', 'd_stag',
+  'd_demon',
 ]);
 
 export function recordMissionStat(save: SaveData, key: 'battles' | 'wins' | 'summons' | 'crafts' | 'engraves', delta = 1) {
@@ -1333,7 +1619,7 @@ export function claimAttendanceToday(
   opts?: { chosenBossBaseId?: string }
 ): { ok: boolean; reward?: AttendanceDayDef; reason?: string } {
   if (!canClaimAttendanceToday(save)) {
-    return { ok: false, reason: '오늘 출석 보상을 이미 수령했습니다.' };
+    return { ok: false, reason: '오늘 출석 보상을 이미 받았어요.' };
   }
   const att = save.attendance ?? { daysClaimed: 0, lastClaimDate: '' };
   const slotIdx = att.daysClaimed % ATTENDANCE_DAYS.length;
@@ -1361,10 +1647,10 @@ export function claimAttendanceToday(
 
 export function claimMissionReward(save: SaveData, missionId: string): { ok: boolean; rewardGems?: number; reason?: string } {
   const def = MISSION_DEFS.find(m => m.id === missionId);
-  if (!def) return { ok: false, reason: '존재하지 않는 미션입니다.' };
+  if (!def) return { ok: false, reason: '존재하지 않는 미션이에요.' };
   syncMissionPeriods(save);
-  if (save.missions!.claimed.includes(missionId)) return { ok: false, reason: '이미 수령한 미션 보상입니다.' };
-  if (def.progressOf(save) < def.target) return { ok: false, reason: '아직 달성 조건을 충족하지 못했습니다.' };
+  if (save.missions!.claimed.includes(missionId)) return { ok: false, reason: '이미 받은 미션 보상이에요.' };
+  if (def.progressOf(save) < def.target) return { ok: false, reason: '아직 달성 조건에 도달하지 못했어요.' };
 
   save.missions!.claimed.push(missionId);
   save.gems = (save.gems ?? 0) + def.rewardGems;
@@ -1412,12 +1698,12 @@ export function claimRewardedAd(
 } {
   const today = todayDateKey();
   if (save.dailyAds?.date && today < save.dailyAds.date) {
-    return { ok: false, reason: '시스템 시간이 과거로 변경되어 광고 보상을 이용할 수 없습니다.' };
+    return { ok: false, reason: '기기 시간이 과거로 바뀌어 광고 보상을 이용할 수 없어요.' };
   }
   const ads = ensureFreshDailyAds(save);
   const max = DAILY_AD_LIMITS[placement].maxPerDay;
   if ((ads[placement] ?? 0) >= max) {
-    return { ok: false, reason: `오늘 ${DAILY_AD_LIMITS[placement].label} 한도(${max}회)를 모두 사용했습니다.`, remaining: 0 };
+    return { ok: false, reason: `오늘 ${DAILY_AD_LIMITS[placement].label} 한도(${max}회)를 모두 사용했어요.`, remaining: 0 };
   }
 
   if (placement === 'freePull') {
@@ -1429,6 +1715,16 @@ export function claimRewardedAd(
       newCard: Boolean(res.newCards && res.newCards.length > 0),
       remaining: Math.max(0, max - (save.dailyAds?.freePull ?? 0)),
     };
+  }
+
+  if (placement === 'candleRelight') {
+    if (!canRelightDailyCandle(save, today)) {
+      return { ok: false, reason: '되살릴 수 있는 끊어진 오늘의 촛불 연속 기록이 없어요.' };
+    }
+    relightDailyCandle(save, today);
+    ads.candleRelight = (ads.candleRelight ?? 0) + 1;
+    persistSave(save);
+    return { ok: true, remaining: Math.max(0, max - ads.candleRelight) };
   }
 
   ads[placement] = (ads[placement] ?? 0) + 1;
@@ -1444,7 +1740,7 @@ export function claimRewardedAd(
   }
 
   persistSave(save);
-  return { ok: true, remaining: Math.max(0, max - ads[placement]) };
+  return { ok: true, remaining: Math.max(0, max - (ads[placement] ?? 0)) };
 }
 
 export function hasClaimableMissionOrAttendance(save: SaveData): boolean {
@@ -1455,14 +1751,26 @@ export function hasClaimableMissionOrAttendance(save: SaveData): boolean {
 }
 
 // =========================================================================
-// v3.0 PHASE 2: CUMULATIVE STAGE STARS, REGION CHESTS, VN LOGS & ONBOARDING
+// CUMULATIVE STAGE STARS (255 + 255 = 510★), REGION CHESTS, VN LOGS & ONBOARDING
 // =========================================================================
 
 export function recordStageStars(
   save: SaveData,
   stageId: string,
-  stars: [boolean, boolean, boolean]
+  stars: [boolean, boolean, boolean],
+  hardMode = false
 ): [boolean, boolean, boolean] {
+  if (hardMode) {
+    if (!save.hardStageStars) save.hardStageStars = {};
+    const prev = save.hardStageStars[stageId] ?? [false, false, false];
+    const merged: [boolean, boolean, boolean] = [
+      Boolean(prev[0] || stars[0]),
+      Boolean(prev[1] || stars[1]),
+      Boolean(prev[2] || stars[2]),
+    ];
+    save.hardStageStars[stageId] = merged;
+    return merged;
+  }
   if (!save.stageStars) save.stageStars = {};
   const prev = save.stageStars[stageId] ?? [false, false, false];
   const merged: [boolean, boolean, boolean] = [
@@ -1477,15 +1785,36 @@ export function recordStageStars(
 export function claimRegionStarChest(
   save: SaveData,
   chest: RegionStarRewardDef,
-  currentRegionStars: number
+  currentRegionStars: number,
+  hardMode = isHardModeActive(save)
 ): { ok: boolean; reason?: string } {
-  const claimed = new Set(save.regionStarClaims ?? []);
-  if (claimed.has(chest.id)) return { ok: false, reason: '이미 수령한 별 보상 상자입니다.' };
-  if (currentRegionStars < chest.reqStars) {
-    return { ok: false, reason: `지역 별 ${currentRegionStars}개 / 필요 ${chest.reqStars}개` };
+  const isHard = hardMode || chest.id.startsWith('hard_');
+  const baseChestId = chest.id.startsWith('hard_') ? chest.id.slice(5) : chest.id;
+  const hardChestId = `hard_${baseChestId}`;
+
+  if (isHard) {
+    const claimed = new Set(save.hardRegionStarClaims ?? []);
+    if (claimed.has(baseChestId) || claimed.has(hardChestId)) {
+      return { ok: false, reason: '이미 받은 별 보상 상자예요.' };
+    }
+    if (currentRegionStars < chest.reqStars) {
+      return { ok: false, reason: `지역 별 ${currentRegionStars}개 / 필요 ${chest.reqStars}개` };
+    }
+    claimed.add(baseChestId);
+    if (chest.id.startsWith('hard_')) claimed.add(hardChestId);
+    save.hardRegionStarClaims = Array.from(claimed);
+  } else {
+    const claimed = new Set(save.regionStarClaims ?? []);
+    if (claimed.has(baseChestId)) {
+      return { ok: false, reason: '이미 받은 별 보상 상자예요.' };
+    }
+    if (currentRegionStars < chest.reqStars) {
+      return { ok: false, reason: `지역 별 ${currentRegionStars}개 / 필요 ${chest.reqStars}개` };
+    }
+    claimed.add(baseChestId);
+    save.regionStarClaims = Array.from(claimed);
   }
-  claimed.add(chest.id);
-  save.regionStarClaims = Array.from(claimed);
+
   if (chest.titleBadge) {
     save.titles = Array.from(new Set([...(save.titles ?? []), chest.titleBadge]));
     if (!save.title) save.title = chest.titleBadge;
@@ -1514,8 +1843,8 @@ export function completePrologueMasterChoice(
   masterId: MasterDef['id'],
   skipTutorial = false
 ) {
-  const idx = masterId === 'kain' ? 0 : masterId === 'sera' ? 1 : 2;
-  if (idx < save.decks.length) save.activeDeckIdx = idx;
+  const idx = save.decks.findIndex(d => d.masterId === masterId);
+  if (idx >= 0) save.activeDeckIdx = idx;
   save.chosenStarterMaster = masterId;
   save.tutorialSeen = true;
   if (skipTutorial) save.onboardingSkipped = true;

@@ -26,7 +26,7 @@ const FH = 28;
 /** Rows of the picture that lie below the feet, so the emblem can spread out in front */
 const BELOW = 10;
 const COLS: ElementType[] = ['neutral', 'fire', 'water', 'forest', 'light', 'dark'];
-const HEROES: HeroId[] = ['kain', 'sera', 'nox'];
+const HEROES: HeroId[] = ['kain', 'sera', 'nox', 'roan', 'erin', 'chloe'];
 
 /** Same colours as the card grades. */
 export const GRADE_RGB: Record<Grade, [number, number, number]> = {
@@ -153,13 +153,14 @@ export function heroPicture(id: HeroId, look = looks.get(id)): HeroPicture | nul
   });
 }
 
-/** Body and hat only: portraits and story scenes. */
+/** Body and hat only: portraits and story scenes, centered horizontally on BODY_X so wide lateral staves never push faces off-center. */
 export function heroFace(id: HeroId, look = looks.get(id)): HeroPicture | null {
   if (!look || !ready(id)) return null;
   return cached(`face:${id}:${look.head}`, () => {
     const ctx = drawFigure(id, look, false);
     const b = bounds(ctx);
-    return crop(ctx, b.x, b.y, b.w, b.h);
+    const halfW = Math.max(12, Math.min(BODY_X, C - BODY_X, Math.max(BODY_X - b.x, b.x + b.w - BODY_X)));
+    return crop(ctx, BODY_X - halfW, b.y, halfW * 2, b.h);
   });
 }
 
@@ -199,7 +200,128 @@ export function heroMovesIsWide(id: string): boolean {
   return Boolean(sheet && Math.round(sheet.width / MOVE_COLS) === 160);
 }
 
-/** The motion sheet, dressed: the back ornament follows the body, the hat the head, the emblem stays on the floor. */
+interface HeroGearPivot {
+  wx: number;
+  wy: number;
+  hx: number;
+  hy: number;
+  fallDir: 1 | -1;
+}
+
+const HERO_PIVOTS: Record<HeroId, HeroGearPivot> = {
+  kain:  { wx: 45.5, wy: 55, hx: 46.0, hy: 33, fallDir: 1 },
+  sera:  { wx: 48.0, wy: 57, hx: 50.0, hy: 37, fallDir: -1 },
+  nox:   { wx: 48.5, wy: 55, hx: 49.5, hy: 33, fallDir: -1 },
+  roan:  { wx: 45.0, wy: 55, hx: 47.0, hy: 32, fallDir: -1 },
+  erin:  { wx: 46.5, wy: 54, hx: 47.0, hy: 32, fallDir: -1 },
+  chloe: { wx: 47.5, wy: 54, hx: 48.5, hy: 32, fallDir: -1 },
+};
+
+interface PartPose {
+  spanX: number;
+  scaleY: number;
+  tipLift: number;
+  angle: number;
+  ox: number;
+  oy: number;
+}
+
+function wingPoseForFrame(n: number, fallDir: 1 | -1): PartPose {
+  if (n <= 7) {
+    // Seamless 14-step ping-pong breathing flap (0..7..1)
+    const phase = (1 - Math.cos((n / 7) * Math.PI)) / 2;
+    return { spanX: 0.94 + phase * 0.10, scaleY: 1.01 - phase * 0.02, tipLift: 1.1 - phase * 2.5, angle: 0, ox: 0, oy: 0 };
+  }
+  if (n <= 12) {
+    // Wind-up: wings coil back & lift slightly as the hero gathers power
+    const t = (n - 7) / 5;
+    return { spanX: 1 - 0.11 * t, scaleY: 1 + 0.02 * t, tipLift: -1.8 * t, angle: -0.07 * t, ox: Math.round(-t), oy: 0 };
+  }
+  if (n <= 15) {
+    // Step back / recovery settle
+    const t = (16 - n) / 4;
+    return { spanX: 1 + 0.05 * t, scaleY: 1, tipLift: -0.8 * t, angle: 0.05 * t, ox: 0, oy: 0 };
+  }
+  if (n <= 19) {
+    // Strike burst: wings flare wide open with forward momentum, then follow through
+    const burst = [
+      { spanX: 1.09, scaleY: 1.02, tipLift: -2.2, angle: 0.09, ox: 1, oy: -1 },
+      { spanX: 1.12, scaleY: 1.02, tipLift: -2.5, angle: 0.11, ox: 1, oy: -1 },
+      { spanX: 1.06, scaleY: 1.00, tipLift: -1.0, angle: 0.07, ox: 0, oy: 0 },
+      { spanX: 1.01, scaleY: 1.00, tipLift: 0.0, angle: 0.03, ox: 0, oy: 0 },
+    ];
+    return burst[n - 16];
+  }
+  if (n <= 23) {
+    // Hurt recoil: wings flinch inward from impact
+    const hurt = [
+      { spanX: 0.90, scaleY: 0.96, tipLift: 1.2, angle: -0.09, ox: -1, oy: 0 },
+      { spanX: 0.85, scaleY: 0.94, tipLift: 1.8, angle: -0.13, ox: -1, oy: 1 },
+      { spanX: 0.87, scaleY: 0.95, tipLift: 1.5, angle: -0.11, ox: -1, oy: 1 },
+      { spanX: 0.93, scaleY: 0.98, tipLift: 0.6, angle: -0.05, ox: 0, oy: 0 },
+    ];
+    return hurt[n - 20];
+  }
+  if (n === 24) return { spanX: 0.88, scaleY: 0.88, tipLift: 1.0, angle: fallDir * 0.24, ox: 0, oy: 1 };
+  if (n === 25) return { spanX: 0.76, scaleY: 0.72, tipLift: 1.6, angle: fallDir * 0.52, ox: fallDir, oy: 3 };
+  return { spanX: 0.64, scaleY: 0.52, tipLift: 2.0, angle: fallDir * 0.85, ox: fallDir * 2, oy: 6 };
+}
+
+function hatAngleForFrame(n: number, fallDir: 1 | -1): number {
+  if (n <= 7) return 0;
+  if (n <= 12) return -0.05 * ((n - 7) / 5);
+  if (n <= 15) return 0.04;
+  if (n <= 19) return n <= 17 ? 0.08 : 0.05;
+  if (n <= 23) return -0.10;
+  if (n === 24) return fallDir * 0.22;
+  if (n === 25) return fallDir * 0.50;
+  return fallDir * 0.80;
+}
+
+/**
+ * Inverse nearest-neighbor pixel transformer: rotates, scales, and arches a 96x96 pixel part
+ * around (px, py) with ZERO anti-alias blur and ZERO pinhole gaps.
+ */
+function transformPixelPart(
+  srcData: Uint8ClampedArray,
+  px: number,
+  py: number,
+  pose: PartPose,
+  scratchCtx: CanvasRenderingContext2D
+): HTMLCanvasElement {
+  const outImg = scratchCtx.createImageData(C, C);
+  const dst = outImg.data;
+  const cos = Math.cos(-pose.angle);
+  const sin = Math.sin(-pose.angle);
+  const invSpanX = 1 / Math.max(0.25, pose.spanX);
+  const invScaleY = 1 / Math.max(0.25, pose.scaleY);
+
+  for (let dy = 0; dy < C; dy++) {
+    const vy = dy - py - pose.oy;
+    for (let dx = 0; dx < C; dx++) {
+      const vx = dx - px - pose.ox;
+      const rx = vx * cos - vy * sin;
+      const ry = vx * sin + vy * cos;
+      const sx = Math.round(px + rx * invSpanX);
+      if (sx < 0 || sx >= C) continue;
+      const distRatio = Math.min(1.25, Math.abs(sx - px) / 28);
+      const sy = Math.round(py + (ry - pose.tipLift * distRatio) * invScaleY);
+      if (sy < 0 || sy >= C) continue;
+      const si = (sy * C + sx) * 4;
+      const sa = srcData[si + 3];
+      if (!sa) continue;
+      const di = (dy * C + dx) * 4;
+      dst[di] = srcData[si];
+      dst[di + 1] = srcData[si + 1];
+      dst[di + 2] = srcData[si + 2];
+      dst[di + 3] = sa;
+    }
+  }
+  scratchCtx.putImageData(outImg, 0, 0);
+  return scratchCtx.canvas;
+}
+
+/** The motion sheet, dressed: wings breathe, flare and fold naturally; hats track and tilt with the head; the floor emblem pulses. */
 export function heroMoveSheet(id: HeroId, look = looks.get(id)): HeroPicture | null {
   const sheet = atlas.get(`${id}_moves`);
   const moves = HERO_MOVES[id];
@@ -212,7 +334,17 @@ export function heroMoveSheet(id: HeroId, look = looks.get(id)): HeroPicture | n
   const floorFeet = wide ? 86 : 82;
   return cached(`moves:${id}:${cw}:${look.head}:${look.armor}:${look.weapon}:${look.grade}`, () => {
     const out = newCanvas(MOVE_COLS * cw, MOVE_ROWS * ch);
-    const part = (x: number, y: number, left: number, top: number) => out.drawImage(atlas.get(id)!, x * C, y * C, C, C, left, top, C, C);
+    const wingSrc = newCanvas(C, C);
+    cell(wingSrc, id, col(look.armor), 0);
+    const wingData = wingSrc.getImageData(0, 0, C, C).data;
+
+    const hatSrc = newCanvas(C, C);
+    cell(hatSrc, id, col(look.head), 1);
+    const hatData = hatSrc.getImageData(0, 0, C, C).data;
+
+    const xformCtx = newCanvas(C, C);
+    const piv = HERO_PIVOTS[id];
+
     moves.heads.forEach((head, n) => {
       const left = (n % MOVE_COLS) * cw;
       const top = Math.floor(n / MOVE_COLS) * ch;
@@ -220,10 +352,40 @@ export function heroMoveSheet(id: HeroId, look = looks.get(id)): HeroPicture | n
       out.beginPath();
       out.rect(left, top, cw, ch);
       out.clip();
+
+      // Subtle breathing & strike resonance on floor summon circle
+      const isStrike = n >= 16 && n <= 18;
+      const idlePhase = n <= 7 ? (1 - Math.cos((n / 7) * Math.PI)) / 2 : 0.5;
+      out.globalAlpha = isStrike ? 1 : 0.90 + idlePhase * 0.10;
       drawFloor(out, look, left + dx + BODY_X, top + floorFeet);
-      if (head) part(col(look.armor), 0, left + dx + Math.round(head[0] * 0.8), top + dy + Math.round(head[1] * 0.9));
+      if (isStrike) {
+        out.save();
+        out.globalCompositeOperation = 'lighter';
+        out.globalAlpha = n === 17 ? 0.28 : 0.18;
+        drawFloor(out, look, left + dx + BODY_X, top + floorFeet);
+        out.restore();
+      }
+      out.globalAlpha = 1;
+
+      if (head) {
+        const wp = wingPoseForFrame(n, piv.fallDir);
+        const wingLayer = transformPixelPart(wingData, piv.wx, piv.wy, wp, xformCtx);
+        out.drawImage(wingLayer, left + dx + Math.round(head[0] * 0.82), top + dy + Math.round(head[1] * 0.88));
+      }
+
       out.drawImage(sheet, left, top, cw, ch, left, top, cw, ch);
-      if (head) part(col(look.head), 1, left + dx + head[0], top + dy + head[1]);
+
+      if (head) {
+        const hAng = hatAngleForFrame(n, piv.fallDir);
+        const hatLayer = transformPixelPart(
+          hatData,
+          piv.hx,
+          piv.hy,
+          { spanX: 1, scaleY: 1, tipLift: 0, angle: hAng, ox: 0, oy: 0 },
+          xformCtx
+        );
+        out.drawImage(hatLayer, left + dx + head[0], top + dy + head[1]);
+      }
       out.restore();
     });
     return { url: out.canvas.toDataURL(), height: ch, below: 0 };

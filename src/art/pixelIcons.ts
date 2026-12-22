@@ -766,88 +766,128 @@ export const GRIDS: Record<PxIconName, { pal: Record<string, string>; rows: stri
     ],
   },
   artillery: {
-    pal: { W: '#fff2be', G: '#e8b64c', S: '#7c849e', D: '#383d52', F: '#ff6a3d', O: '#100d18' },
+    pal: { O: '#0c0914', A: '#fff6c4', B: '#ffffff', C: '#f0c256', D: '#1b1626', E: '#e2ecfc', F: '#b4c3dc', G: '#7e8fa8', H: '#4d5b73', I: '#be8428', J: '#2c3547' },
     rows: [
-      '.......OOO..',
-      '......OFFWO.',
-      '....OOOSSFO.',
-      '...OGGSSDDO.',
-      '..OGGSSDDO..',
-      '.OOGSSDDO...',
-      '.ODDDDDO....',
-      '..OGOGGO....',
-      '.OGOOOGO....',
-      '..OO..OO....',
-      '............',
-      '............',
+      '............OOOOO...',
+      '...........OOAAAOO..',
+      '..........OOABBBAO..',
+      '........OOOCABBBAO..',
+      '.......OOAACDABAOO..',
+      '......OOABBEECDOO...',
+      '.....OOEBBBEEFFGOO..',
+      '....OOEBBBEEEFFGHO..',
+      '...OOEBBBEEEFFGGHO..',
+      '..OOABBBEEEFFGGGHO..',
+      '..OAACBEEEFFGGGHHO..',
+      '..OACIDAAAACCGGHHO..',
+      '..OCIIDABBBBADHHOO..',
+      '..OOJJDBACCABDJJO...',
+      '...OOJDBACICBDJJO...',
+      '....OJDAAAAAADJOO...',
+      '....OODCCCCCCDOO....',
+      '.....OOOOOOOOOO.....',
+      '....................',
+      '....................',
     ],
   },
   flank: {
-    pal: { W: '#ffffff', C: '#7ce8ff', Y: '#ffd562', O: '#101424' },
+    pal: { O: '#0b0714', A: '#faf0ff', B: '#e2adff', C: '#b86bff', D: '#1d1136', E: '#ffe999', F: '#d4a23b', G: '#8438d4', H: '#531e91' },
     rows: [
-      '......OOOO..',
-      '.....OYYWWO.',
-      '......OOYWO.',
-      '.....OCWYWO.',
-      '....OCWOO...',
-      '...OCWO.....',
-      '..OCWO......',
-      '..OCWOOOO...',
-      '..OCCCCCCOO.',
-      '...OOOOOOOO.',
-      '............',
-      '............',
+      '...........OOOO.....',
+      '...........OAAOO....',
+      '......OOOOOOABCOO...',
+      '....OOOAAAAAAABCOO..',
+      '...OOAABBBBBAAABCO..',
+      '..OOAABBDDDDAAABCO..',
+      '..OAABDOOOOOAACOOO..',
+      '.OOABDOO...OACOO....',
+      '.OAABDO..OOOOOO.....',
+      '.OABBDO.OOEAAFOO....',
+      '.OABBDO.OEAAAAFO....',
+      '.OOABDOOOOEAAFOO....',
+      '..OAABDOOOOOOOO.....',
+      '..OOAABDOOOOO.......',
+      '...OOGGCCCCCO.......',
+      '....OOOHHHHHO.......',
+      "......OOOOOOO.......",
+      '....................',
+      '....................',
+      '....................',
     ],
   },
   charge: {
-    pal: { W: '#ffffff', Y: '#ffd966', R: '#ff6438', O: '#180b0a' },
+    pal: { O: '#140806', A: '#fffde8', B: '#ffad33', C: '#ffe869', D: '#f05a22', E: '#b52418' },
     rows: [
-      '............',
-      '..OOOO......',
-      '.OYYWWO.OOO.',
-      '..OOYYWOWWRO',
-      '.OOOOYYWWRRO',
-      'OYYYYWWWWWRRO',
-      '.OOOOYYWWRRO',
-      '..OOYYWOWWRO',
-      '.OYYWWO.OOO.',
-      '..OOOO......',
-      '............',
-      '............',
+      '....................',
+      '........OOOOO.......',
+      '..OOOO.OOAABOO......',
+      '..OAAOOOAACCBOOO....',
+      '..OOAAOOAAACCBBOOO..',
+      '.OOOOAAOOAAACCBBDOOO',
+      '.OAAAAAAAAAAACCBBDEO',
+      '.OODDDDDDDDAAAAACBDO',
+      '..OOOAAOOBBBBAAACBDO',
+      '..OOAAOOBBBDDDAACBOO',
+      '..OAAOOOBBDDDOODBOO.',
+      '..OOOO.OOBDDOOOOOO..',
+      '........OBDOO.......',
+      '........OOOO........',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
     ],
   },
   root: {
-    pal: { H: '#c8ff8c', G: '#56c85e', D: '#236630', O: '#0b180e' },
+    pal: { O: '#0a140c', A: '#f4ffd9', B: '#c2f578', C: '#7fd14b', D: '#489e32', E: '#276922', F: '#8c5a2b', G: '#162e1a', H: '#523216' },
     rows: [
-      '..OO....OO..',
-      '.OHGO..OGHO.',
-      '..OGGOOGGO..',
-      '.OOGGGGGGOO.',
-      'OHGGDOODGGHO',
-      '.OOGGGGGGOO.',
-      '..OGGOOGGO..',
-      '.OGDO..ODGO.',
-      '.ODO....ODO.',
-      '..O......O..',
-      '............',
-      '............',
+      '..OOOO........OOOO..',
+      '.OOABOO......OOCDOO.',
+      '.OAABCOOOOOOOOCDDEO.',
+      '.OOAABCOOBBOOCDDEOO.',
+      '..OOAABCBAACCDEEOO..',
+      '..OOOAABAAAADDEOOO..',
+      '.OOFFGAAAAAAAAGHHOO.',
+      '.OFFFFGAAAAAAGHHHHO.',
+      '.OOHHGDDCCCCDDEHHOO.',
+      '..OOODDCGOOGCDDEOO..',
+      '..OODDCEOOOOECDDEOO.',
+      '.OODDCEOOFFOOECDDEOO',
+      '.ODDCEOOOFHOOOECDDEO',
+      '.OODEOO.OFHO.OOEDEOO',
+      '..OOOO..OHHO..OOOOO.',
+      '........OOOO........',
+      '....................',
+      '....................',
+      '....................',
+      '....................',
     ],
   },
   deathrattle: {
-    pal: { W: '#f2f0ff', C: '#43cbb8', S: '#9c96b8', O: '#100c1a' },
+    pal: { O: '#0c0a12', A: '#78ffea', B: '#ffffff', C: '#2ad4be', D: '#137570', E: '#faf5eb', F: '#dfd6c7', G: '#b0a494', H: '#786d61', I: '#211c2b' },
     rows: [
-      '....OOOO....',
-      '...OCCCCO...',
-      '..OCWWWWCO..',
-      '.OCWWCCWWCO.',
-      '.OCCCCCCCCO.',
-      '..OWWWWWWO..',
-      '..OWOOWOOW..',
-      '...OSSSSO...',
-      '....OOOO....',
-      '............',
-      '............',
-      '............',
+      '........OOO.........',
+      '.......OOAOO........',
+      '......OOABAOO.......',
+      '.....OOAABACOO......',
+      '....OOAABBBCCOO.....',
+      '....OAABBBBBCCO.....',
+      '.OOOOACBBBBBDCOOOO..',
+      'OOBEOOACBBBDCOOFFOO.',
+      'OBBEFOOACCCDOOFFGHO.',
+      'OOBBEFOOIDDIOFFGHHO.',
+      '.OOOBEFFEEEEFFGHHOO.',
+      '...OOBEEIFFIGGHHOO..',
+      '...OOBEIBIIDIGGHOO..',
+      '.OOOBBEFIIIIFGGHHOO.',
+      'OOBBEFFOEFGHOFFGGHOO',
+      'OBBEFHOOHHHHOOHFGGHO',
+      'OOBHHOOOOOOOOOOHHGHO',
+      '.OOOOO........OOOOOO',
+      '....................',
+      '....................',
     ],
   },
 };
@@ -859,6 +899,7 @@ function gridToSvgDataUri(name: PxIconName): string {
   let uri = INLINE_SVG_CACHE.get(name);
   if (uri) return uri;
   const g = GRIDS[name];
+  const dim = g.rows.length || 20;
   const rects: string[] = [];
   g.rows.forEach((row, y) => {
     for (let x = 0; x < row.length; x++) {
@@ -867,7 +908,7 @@ function gridToSvgDataUri(name: PxIconName): string {
       rects.push(`<rect x="${x}" y="${y}" width="1" height="1" fill="${g.pal[ch]}"/>`);
     }
   });
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" shape-rendering="crispEdges">${rects.join('')}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${dim} ${dim}" shape-rendering="crispEdges">${rects.join('')}</svg>`;
   uri = `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
   INLINE_SVG_CACHE.set(name, uri);
   return uri;
@@ -875,18 +916,17 @@ function gridToSvgDataUri(name: PxIconName): string {
 
 
 /**
- * Shaded 20px icons drawn with the same pipeline as the figures (public/assets/icons).
- * Shown a little larger than the old 12px grids; at 20px they keep their exact pixels.
+ * Shaded 20px icons drawn with the unified HD-2D dark-fantasy pipeline (public/assets/icons).
+ * Sizes 12~16 snap cleanly to native 20px (1:1 integer pixel grid) for zero fractional downscale loss.
  */
 export function pxIcon(name: PxIconName, size = 14, extraCls = ''): string {
-  // A moon reads as the dark element; sleep is spelled out
-  if (name === 'sleep') return `<span class="px-zz ${extraCls}">Zz</span>`;
-  const px = size >= 16 ? Math.round(size * 1.25) : Math.min(20, size + 5);
+  const px = size >= 12 && size <= 16 ? 20 : size > 16 ? Math.round(size * 1.25) : Math.min(20, size + 5);
+  const cls = `px-icon px-ic-${name}${extraCls ? ` ${extraCls}` : ''}`;
   if (INLINE_GRID_ICONS.has(name)) {
-    return `<img class="px-icon ${extraCls}" src="${gridToSvgDataUri(name)}" width="${px}" height="${px}" alt="" draggable="false" style="image-rendering:pixelated;vertical-align:middle" />`;
+    return `<img class="${cls}" src="${gridToSvgDataUri(name)}" width="${px}" height="${px}" alt="" draggable="false" style="image-rendering:pixelated;vertical-align:middle" />`;
   }
-  const crisp = px === 20 || px === 40 ? 'pixelated' : 'auto';
-  return `<img class="px-icon ${extraCls}" src="./assets/icons/${name}.png" width="${px}" height="${px}" alt="" draggable="false" style="image-rendering:${crisp};vertical-align:middle" />`;
+  const crisp = px >= 20 ? 'pixelated' : 'auto';
+  return `<img class="${cls}" src="./assets/icons/${name}.png" width="${px}" height="${px}" alt="" draggable="false" style="image-rendering:${crisp};vertical-align:middle" />`;
 }
 
 export function pxElementIcon(el: ElementType, size = 14): string {

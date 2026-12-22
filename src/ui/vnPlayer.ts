@@ -1,7 +1,8 @@
 import { heroFace, isHero } from '../art/heroLook';
 import { sfx } from '../audio/sfx';
 import { SPRITE_HEIGHT } from '../art/spriteSizes';
-import type { VnActor, VnScript } from '../data/vnScripts';
+import { getVnScript, type VnActor, type VnScript } from '../data/vnScripts';
+import type { SaveData, VnTextSpeed } from '../types';
 
 function actorSpriteSrc(actor: VnActor): string {
   if (actor.isBoss) return `./assets/boss/${actor.sprite}.png`;
@@ -9,10 +10,31 @@ function actorSpriteSrc(actor: VnActor): string {
   return hero?.url ?? `./assets/sprites/${actor.sprite}.png`;
 }
 
+export interface VnPlayerOptions {
+  save?: SaveData;
+  vnSpeed?: VnTextSpeed;
+  speed?: VnTextSpeed;
+  onComplete?: () => void;
+}
+
+const SPEED_LABELS: Record<VnTextSpeed, string> = {
+  normal: '보통',
+  fast: '빠름',
+  instant: '즉시',
+};
+
+const NEXT_SPEED: Record<VnTextSpeed, VnTextSpeed> = {
+  normal: 'fast',
+  fast: 'instant',
+  instant: 'normal',
+};
+
 export class VnPlayer {
   private host: HTMLElement;
   private script: VnScript;
   private onComplete: () => void;
+  private save?: SaveData;
+  private vnSpeed: VnTextSpeed;
 
   private overlay: HTMLDivElement;
   private lineIdx = 0;
@@ -24,10 +46,31 @@ export class VnPlayer {
   private destroyed = false;
   private keyHandler: (e: KeyboardEvent) => void;
 
-  constructor(host: HTMLElement, script: VnScript, onComplete: () => void) {
+  constructor(
+    host: HTMLElement,
+    scriptOrId: VnScript | string,
+    onCompleteOrOpts?: (() => void) | VnPlayerOptions,
+    opts?: VnPlayerOptions
+  ) {
     this.host = host;
-    this.script = script;
-    this.onComplete = onComplete;
+    const resolvedOpts: VnPlayerOptions | undefined =
+      typeof onCompleteOrOpts === 'function' ? opts : onCompleteOrOpts ?? opts;
+    this.onComplete =
+      typeof onCompleteOrOpts === 'function'
+        ? onCompleteOrOpts
+        : resolvedOpts?.onComplete ?? (() => {});
+    this.save = resolvedOpts?.save;
+    this.vnSpeed =
+      resolvedOpts?.vnSpeed ?? resolvedOpts?.speed ?? resolvedOpts?.save?.vnSpeed ?? 'normal';
+
+    const resolvedScript =
+      typeof scriptOrId === 'string'
+        ? getVnScript(scriptOrId, this.save)
+        : this.save
+          ? getVnScript(scriptOrId.id, this.save) ?? scriptOrId
+          : scriptOrId;
+
+    this.script = resolvedScript ?? { id: 'empty', title: '', chapterLabel: '', lines: [] };
 
     this.overlay = document.createElement('div');
     this.overlay.className = 'vn-overlay';
@@ -71,18 +114,28 @@ export class VnPlayer {
       return;
     }
     this.lineIdx = idx;
-    this.shownChars = 0;
     const line = this.script.lines[idx];
+    const fullLen = line.text.length;
+
     if (line.fx === 'bossEntrance') sfx.play('summonUR');
     else if (line.fx === 'shake' || line.fx === 'flash') sfx.play('summonSR');
     else sfx.play('click');
 
+    if (this.vnSpeed === 'instant' || fullLen === 0) {
+      this.shownChars = fullLen;
+      this.renderFrame();
+      this.scheduleAutoIfNeeded();
+      return;
+    }
+
+    this.shownChars = 0;
     this.renderFrame();
 
-    const fullLen = line.text.length;
+    // 'normal': ~26ms/char, 'fast': ~10ms/char
+    const tickMs = this.vnSpeed === 'fast' ? 10 : 26;
     this.typingTimer = window.setInterval(() => {
       if (this.destroyed) return;
-      this.shownChars = Math.min(fullLen, this.shownChars + 2);
+      this.shownChars = Math.min(fullLen, this.shownChars + 1);
       const textEl = this.overlay.querySelector<HTMLElement>('.vn-text');
       const nextInd = this.overlay.querySelector<HTMLElement>('.vn-next');
       if (textEl) textEl.textContent = line.text.slice(0, this.shownChars);
@@ -94,7 +147,7 @@ export class VnPlayer {
         if (nextInd) nextInd.classList.add('ready');
         this.scheduleAutoIfNeeded();
       }
-    }, 24);
+    }, tickMs);
   }
 
   private scheduleAutoIfNeeded() {
@@ -202,11 +255,12 @@ export class VnPlayer {
     const total = this.script.lines.length;
     const narrator = line.speakerSlot === 'narrator';
     this.overlay.innerHTML = `
-      <div class="vn-stage ${line.fx ? `fx-${line.fx}` : ''} ${this.logOpen ? 'is-log' : ''}" style="--tall:url('/assets/scenes/${line.bg}_tall.png');--wide:url('/assets/scenes/${line.bg}_wide.png')">
+      <div class="vn-stage ${line.fx ? `fx-${line.fx}` : ''} ${this.logOpen ? 'is-log' : ''}" style="--tall:url('./assets/scenes/${line.bg}_tall.png');--wide:url('./assets/scenes/${line.bg}_wide.png')">
         <header class="hp-top">
           <span>
             <button class="hp-link" data-vn-act="openLog">지난 대사</button>
             <button class="hp-link ${this.autoMode ? 'on' : ''}" data-vn-act="toggleAuto" aria-pressed="${this.autoMode}">${this.autoMode ? '자동 켜짐' : '자동'}</button>
+            <button class="hp-link" data-vn-act="cycleSpeed">속도: ${SPEED_LABELS[this.vnSpeed]}</button>
           </span>
           <button class="hp-link" data-vn-act="skip">건너뛰기</button>
         </header>
@@ -260,6 +314,14 @@ export class VnPlayer {
               this.scheduleAutoIfNeeded();
             }
           }
+        } else if (act === 'cycleSpeed') {
+          this.vnSpeed = NEXT_SPEED[this.vnSpeed];
+          if (this.save) this.save.vnSpeed = this.vnSpeed;
+          sfx.play('click');
+          if (this.vnSpeed === 'instant') {
+            this.completeCurrentTyping();
+          }
+          this.renderFrame();
         } else if (act === 'openLog') {
           this.openLog();
         } else if (act === 'skip') {
@@ -282,4 +344,23 @@ export class VnPlayer {
       window.requestAnimationFrame(() => this.scrollLogToCurrent());
     }
   }
+}
+
+export function playVnScript(
+  host: HTMLElement,
+  scriptIdOrScript: string | VnScript,
+  onComplete?: () => void,
+  opts?: VnPlayerOptions
+): VnPlayer | null {
+  const script =
+    typeof scriptIdOrScript === 'string'
+      ? getVnScript(scriptIdOrScript, opts?.save)
+      : opts?.save
+        ? getVnScript(scriptIdOrScript.id, opts.save) ?? scriptIdOrScript
+        : scriptIdOrScript;
+  if (!script || script.lines.length === 0) {
+    onComplete?.();
+    return null;
+  }
+  return new VnPlayer(host, script, onComplete, opts);
 }

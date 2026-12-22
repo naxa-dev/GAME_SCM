@@ -3,7 +3,7 @@ import { COLLECTIBLE_CARDS, getCard } from './cards';
 const cardCost = (id: string) => getCard(id).cost;
 import { AGAIN } from './midScenes';
 import { DeckKind, RIVAL_AT, gateDeck, GateTwist, gateTwist, KIND_TEXT, bandDeck, hardLifts, raiseDeck, tuneGate } from './gates';
-import { Grade, GRADES, withGrade } from './grades';
+import { Grade, gradeOf, GRADES, withGrade } from './grades';
 import type {
   BattleTelemetry,
   ElementType,
@@ -875,27 +875,88 @@ export function getWorldStage(stageId: string): WorldStageDef | undefined {
   return WORLD_STAGE_MAP.get(stageId);
 }
 
+export function isHardModeUnlocked(save: SaveData): boolean {
+  return save.clearedStages.includes('star_5');
+}
+
+export function isHardModeActive(save: SaveData): boolean {
+  return save.worldMode === 'hard' && isHardModeUnlocked(save);
+}
+
 /**
  * Guardians beaten when the player meets this gate. A gate already passed keeps the strength it had then,
  * so replays stay the same; the rest of the land grows with the player.
  */
-export function getGateTier(save: SaveData, stageId: string): number {
-  const at = save.clearedStages.indexOf(stageId);
-  const before = at < 0 ? save.clearedStages : save.clearedStages.slice(0, at);
+export function getGateTier(save: SaveData, stageId: string, hardMode = false): number {
+  const cleared = hardMode ? (save.hardClearedStages ?? []) : save.clearedStages;
+  const at = cleared.indexOf(stageId);
+  const before = at < 0 ? cleared : cleared.slice(0, at);
   return Math.min(4, before.filter(id => (ELEMENTAL_BOSS_STAGE_IDS as readonly string[]).includes(id)).length);
 }
 
-/** The gate as this player meets it. */
-export function getStageFor(save: SaveData, stageId: string): WorldStageDef | undefined {
+function upgradeHardModeDeck(deck: string[], nodeKind: WorldStageDef['nodeKind']): string[] {
+  const bump = nodeKind === 'normal' ? 1 : 2;
+  const rarityRank: Record<string, number> = { UR: 4, SR: 3, R: 2, N: 1 };
+  let aceIdx = 0;
+  let bestScore = -1;
+  deck.forEach((cid, idx) => {
+    const c = getCard(cid);
+    const g = gradeOf(cid);
+    const score = (g === 5 ? 1000 : 0) + (rarityRank[c.rarity] ?? 1) * 100 + c.cost * 10 + g;
+    if (score > bestScore) {
+      bestScore = score;
+      aceIdx = idx;
+    }
+  });
+  return deck.map((cid, idx) => {
+    const cur = gradeOf(cid);
+    if (nodeKind === 'boss' && idx === aceIdx) return withGrade(cid, 5);
+    const cap: Grade = idx === aceIdx ? 5 : 4;
+    const next = Math.max(cur, Math.min(cap, cur + bump)) as Grade;
+    return withGrade(cid, next);
+  });
+}
+
+/** The gate as this player meets it (supports Normal Mode and Hard Mode '검은 촛불'). */
+export function getStageFor(
+  save: SaveData,
+  stageId: string,
+  hardMode = isHardModeActive(save)
+): WorldStageDef | undefined {
   const st = getWorldStage(stageId);
-  const tiers = st && LAND_TIERS.get(st.regionId);
-  if (!tiers) return st;
-  const gate = tiers[getGateTier(save, stageId)][st.stageNo - 1];
-  // The twins change sides in the light and dark lands; met afterwards, they come as friends
-  const turned = save.clearedStages.includes('light_10') || save.clearedStages.includes('dark_10');
-  if (turned && (stageId === 'forest_10' || stageId === 'water_10'))
-    return { ...gate, preVnId: 'twins_friend_pre', quote: '사슴왕 앞에 서려면 더 강해져야 해. 봐주지 않을 거야!' };
-  return gate;
+  if (!st) return undefined;
+  const tiers = LAND_TIERS.get(st.regionId);
+  let base: WorldStageDef = st;
+  if (tiers) {
+    const gate = tiers[getGateTier(save, stageId, hardMode)][st.stageNo - 1];
+    const cleared = hardMode ? (save.hardClearedStages ?? []) : save.clearedStages;
+    // The twins change sides in the light and dark lands; met afterwards, they come as friends
+    const turned =
+      save.clearedStages.includes('light_10') ||
+      save.clearedStages.includes('dark_10') ||
+      cleared.includes('light_10') ||
+      cleared.includes('dark_10');
+    base =
+      turned && (stageId === 'forest_10' || stageId === 'water_10')
+        ? { ...gate, preVnId: 'twins_friend_pre', quote: '사슴왕 앞에 서려면 더 강해져야 해. 봐주지 않을 거야!' }
+        : gate;
+  }
+  if (!hardMode) return base;
+
+  const hardStage: WorldStageDef = {
+    ...base,
+    hp: Math.round(base.hp * 1.28) + (base.nodeKind === 'boss' ? 4 : 2),
+    difficulty: 'hard',
+    manaBonus: Math.max(base.manaBonus, base.nodeKind === 'boss' ? 1 : 0),
+    rewardGold: Math.round(base.rewardGold * 1.5),
+    firstClearGold: Math.round(base.firstClearGold * 1.5),
+    deck: upgradeHardModeDeck(base.deck, base.nodeKind),
+  };
+  if (stageId === 'star_5') {
+    hardStage.preVnId = 'hard_stag_pre';
+    hardStage.postVnId = 'hard_ending_true';
+  }
+  return hardStage;
 }
 
 export function getNextWorldStageInRegion(stageId: string): WorldStageDef | undefined {
@@ -947,7 +1008,28 @@ export function getFeatureUnlockStatus(
   };
 }
 
-export function isRegionUnlocked(save: SaveData, regionId: string): { unlocked: boolean; reason?: string } {
+export function isRegionUnlocked(
+  save: SaveData,
+  regionId: string,
+  hardMode = isHardModeActive(save)
+): { unlocked: boolean; reason?: string } {
+  if (hardMode) {
+    if (!isHardModeUnlocked(save)) {
+      return { unlocked: false, reason: '보통 모드 최종관문을 깨면 검은 촛불이 열려요' };
+    }
+    if (regionId === 'reg_border') return { unlocked: true };
+    const hardCleared = save.hardClearedStages ?? [];
+    if (regionId !== 'reg_constellation') {
+      return hardCleared.includes('border_5')
+        ? { unlocked: true }
+        : { unlocked: false, reason: '검은 촛불 국경 마을 5관문을 깨면 열려요' };
+    }
+    const hardPurifiedCount = ELEMENTAL_BOSS_STAGE_IDS.filter(id => hardCleared.includes(id)).length;
+    return hardPurifiedCount >= 5
+      ? { unlocked: true }
+      : { unlocked: false, reason: `검은 촛불 다섯 지역의 보스를 모두 이기면 열려요 (지금 ${hardPurifiedCount}/5)` };
+  }
+
   if (regionId === 'reg_border') return { unlocked: true };
   const borderDone = isOnboardingFullyUnlocked(save);
   if (regionId !== 'reg_constellation') {
@@ -961,14 +1043,19 @@ export function isRegionUnlocked(save: SaveData, regionId: string): { unlocked: 
     : { unlocked: false, reason: `다섯 지역의 보스를 모두 이기면 열려요 (지금 ${purifiedCount}/5)` };
 }
 
-export function isWorldStageUnlocked(save: SaveData, stageId: string): boolean {
+export function isWorldStageUnlocked(
+  save: SaveData,
+  stageId: string,
+  hardMode = isHardModeActive(save)
+): boolean {
   const st = getWorldStage(stageId);
   if (!st) return false;
-  if (!isRegionUnlocked(save, st.regionId).unlocked) return false;
+  if (!isRegionUnlocked(save, st.regionId, hardMode).unlocked) return false;
   if (st.stageNo === 1) return true;
   const reg = getWorldRegion(st.regionId);
   const prev = reg.stages.find(s => s.stageNo === st.stageNo - 1);
-  return prev ? save.clearedStages.includes(prev.id) : true;
+  const cleared = hardMode ? (save.hardClearedStages ?? []) : save.clearedStages;
+  return prev ? cleared.includes(prev.id) : true;
 }
 
 export function evaluateStageStars(
@@ -989,40 +1076,84 @@ export function evaluateStageStars(
   return [star1, star2, star3];
 }
 
-export function getStageStarArray(save: SaveData, stageId: string): [boolean, boolean, boolean] {
-  const rec = save.stageStars?.[stageId];
+export function getStageStarArray(
+  save: SaveData,
+  stageId: string,
+  hardMode = false
+): [boolean, boolean, boolean] {
+  const starsMap = hardMode ? save.hardStageStars : save.stageStars;
+  const cleared = hardMode ? (save.hardClearedStages ?? []) : save.clearedStages;
+  const rec = starsMap?.[stageId];
   if (rec) return [Boolean(rec[0]), Boolean(rec[1]), Boolean(rec[2])];
-  if (save.clearedStages.includes(stageId)) return [true, false, false];
+  if (cleared.includes(stageId)) return [true, false, false];
   return [false, false, false];
 }
 
-export function getRegionEarnedStars(save: SaveData, regionId: string): { earned: number; max: number } {
+export function getRegionEarnedStars(
+  save: SaveData,
+  regionId: string,
+  hardMode = false
+): { earned: number; max: number } {
   const reg = getWorldRegion(regionId);
   let earned = 0;
   for (const st of reg.stages) {
-    const arr = getStageStarArray(save, st.id);
+    const arr = getStageStarArray(save, st.id, hardMode);
     earned += Number(arr[0]) + Number(arr[1]) + Number(arr[2]);
   }
   return { earned, max: reg.stages.length * 3 };
 }
 
-export function getTotalWorldStars(save: SaveData): { earned: number; max: number } {
+export function getTotalWorldStars(
+  save: SaveData,
+  hardMode = false
+): { earned: number; max: number } {
   let earned = 0;
   let max = 0;
   for (const reg of WORLD_REGIONS) {
-    const r = getRegionEarnedStars(save, reg.id);
+    const r = getRegionEarnedStars(save, reg.id, hardMode);
     earned += r.earned;
     max += r.max;
   }
   return { earned, max };
 }
 
-export function hasClaimableRegionStarChest(save: SaveData, regionId?: string): boolean {
-  const claimed = new Set(save.regionStarClaims ?? []);
+export function getCombinedWorldStars(save: SaveData): {
+  normal: number;
+  hard: number;
+  total: number;
+  maxNormal: 255;
+  maxHard: 255;
+  maxTotal: 510;
+} {
+  const normal = getTotalWorldStars(save, false).earned;
+  const hard = getTotalWorldStars(save, true).earned;
+  return {
+    normal,
+    hard,
+    total: normal + hard,
+    maxNormal: 255,
+    maxHard: 255,
+    maxTotal: 510,
+  };
+}
+
+export function hasClaimableRegionStarChest(
+  save: SaveData,
+  regionId?: string,
+  hardMode = isHardModeActive(save)
+): boolean {
+  if (hardMode && !isHardModeUnlocked(save)) return false;
+  const claimed = new Set(hardMode ? (save.hardRegionStarClaims ?? []) : (save.regionStarClaims ?? []));
   const regions = regionId ? [getWorldRegion(regionId)] : WORLD_REGIONS;
   for (const reg of regions) {
-    const { earned } = getRegionEarnedStars(save, reg.id);
-    if (reg.starChests.some(ch => !claimed.has(ch.id) && earned >= ch.reqStars)) return true;
+    const { earned } = getRegionEarnedStars(save, reg.id, hardMode);
+    if (
+      reg.starChests.some(
+        ch => !claimed.has(ch.id) && !claimed.has(`hard_${ch.id}`) && earned >= ch.reqStars
+      )
+    ) {
+      return true;
+    }
   }
   return false;
 }
@@ -1033,8 +1164,17 @@ export function hasClaimableRegionStarChest(save: SaveData, regionId?: string): 
 
 export const STAGE_REWARD_PITY_LIMIT = 10;
 
-/** Returns [g1%, g2%, g3%, g4%, g5%] according to GAME_DESIGN.md 4-3 stage band table. */
-export function getStageBandOdds(stage: WorldStageDef): readonly [number, number, number, number, number] {
+/** Returns [g1%, g2%, g3%, g4%, g5%] according to stage band & Normal/Hard ('검은 촛불') mode. */
+export function getStageBandOdds(
+  stage: WorldStageDef,
+  hardMode = false
+): readonly [number, number, number, number, number] {
+  if (hardMode) {
+    if (stage.nodeKind === 'boss') return [0, 0, 35, 45, 20];
+    if (stage.stageNo >= 11 || stage.regionId === 'reg_constellation') return [0, 25, 45, 22, 8];
+    if (stage.stageNo >= 6) return [15, 35, 32, 15, 3];
+    return [30, 40, 22, 8, 0];
+  }
   if (stage.nodeKind === 'boss') return [0, 40, 35, 20, 5];
   if (stage.stageNo >= 11 || stage.regionId === 'reg_constellation') return [45, 32, 17, 6, 0];
   if (stage.stageNo >= 6) return [55, 33, 12, 0, 0];
@@ -1055,7 +1195,7 @@ function rollBandGrade(
 
 /**
  * Generates 3 distinct reward card candidates for the player's 3-Pick-1 Victory Loot choice:
- * - 80% region element / 20% other elements & neutral
+ * - 80% region element / 20% other elements & neutral (NEVER includes ending-exclusive 'd_stag')
  * - First clear bumps each rolled grade by +1 (up to g5)
  * - 10-consecutive clears without Rare+ (g3+) triggers 100% Rare+ pity on slot 0!
  */
@@ -1063,14 +1203,16 @@ export function rollStageRewardChoices(
   save: SaveData,
   stage: WorldStageDef,
   firstClear: boolean,
-  rng: () => number = Math.random
+  rng: () => number = Math.random,
+  hardMode = false
 ): { choices: string[]; pityTriggered: boolean } {
   const reg = getWorldRegion(stage.regionId);
-  const odds = getStageBandOdds(stage);
-  const regionalPool = COLLECTIBLE_CARDS.filter(c =>
-    reg.el === 'neutral' || reg.id === 'reg_constellation' ? c.rarity !== 'UR' : c.el === reg.el && c.rarity !== 'UR'
+  const odds = getStageBandOdds(stage, hardMode);
+  const eligible = COLLECTIBLE_CARDS.filter(c => c.id !== 'd_stag' && c.rarity !== 'UR');
+  const regionalPool = eligible.filter(c =>
+    reg.el === 'neutral' || reg.id === 'reg_constellation' ? true : c.el === reg.el
   );
-  const offPool = COLLECTIBLE_CARDS.filter(c => c.el !== reg.el && c.rarity !== 'UR');
+  const offPool = eligible.filter(c => c.el !== reg.el);
 
   const usedBases = new Set<string>();
   const grades: Grade[] = [];
@@ -1079,9 +1221,9 @@ export function rollStageRewardChoices(
   for (let i = 0; i < 3; i++) {
     const useRegional = regionalPool.length > 0 && (offPool.length === 0 || rng() < 0.8);
     const pool = (useRegional ? regionalPool : offPool).filter(c => !usedBases.has(c.id));
-    const fallbackPool = COLLECTIBLE_CARDS.filter(c => !usedBases.has(c.id) && c.rarity !== 'UR');
+    const fallbackPool = eligible.filter(c => !usedBases.has(c.id));
     const src = pool.length > 0 ? pool : fallbackPool;
-    const picked = src[Math.floor(rng() * src.length)] ?? COLLECTIBLE_CARDS[i];
+    const picked = src[Math.floor(rng() * src.length)] ?? eligible[i % eligible.length];
     usedBases.add(picked.id);
     baseIds.push(picked.id);
 

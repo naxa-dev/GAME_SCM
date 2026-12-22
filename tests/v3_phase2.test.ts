@@ -189,9 +189,9 @@ describe('v3.0 Phase 2 — 7-Region World Map, HD-2D VN Scripts, Terrain & Boss 
 
   it('supports progressive onboarding feature unlocks and 1-tap full tutorial skip', () => {
     const save = createDefaultSave();
-    completePrologueMasterChoice(save, 'sera', false);
-    expect(save.activeDeckIdx).toBe(1);
-    expect(save.chosenStarterMaster).toBe('sera');
+    completePrologueMasterChoice(save, 'roan', false);
+    expect(save.activeDeckIdx).toBe(0);
+    expect(save.chosenStarterMaster).toBe('roan');
     expect(getFeatureUnlockStatus(save, 'deck').unlocked).toBe(false);
     expect(getFeatureUnlockStatus(save, 'shop').unlocked).toBe(false);
     expect(getFeatureUnlockStatus(save, 'craft').unlocked).toBe(false);

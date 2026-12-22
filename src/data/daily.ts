@@ -4,10 +4,11 @@
  * and the day of the week sets the rule. Winning keeps a streak of days alive.
  */
 import { openHeroes } from './heroes';
-import { COLLECTIBLE_CARDS } from './cards';
+import { COLLECTIBLE_CARDS, MASTERS } from './cards';
 import type { GateTwist } from './gates';
 import { withGrade } from './grades';
 import { getStageFor, isOnboardingFullyUnlocked, WORLD_REGIONS, type WorldStageDef } from './worldMap';
+import { todayDateKey } from '../state/platformServices';
 import type { MasterDef, SaveData } from '../types';
 
 export interface DailyCandle {
@@ -29,7 +30,6 @@ const WEEK_RULES: { name: string; twist: GateTwist }[] = [
   { name: '번개 승부의 날', twist: { kind: 'quick', text: '짧은 승부! 둘 다 체력이 낮아요' } },
 ];
 
-
 /** Small, stable hash so a date always gives the same fight */
 function hashDay(day: string): number {
   let h = 2166136261;
@@ -48,7 +48,7 @@ export function dailyCandleFor(save: SaveData, day: string): DailyCandle {
     .flatMap(r => r.stages)
     .filter(s => s.nodeKind !== 'boss' && (open || s.stageNo <= 4));
   const base = pool[h % pool.length];
-  const stage = getStageFor(save, base.id) ?? base;
+  const stage = getStageFor(save, base.id, false) ?? base;
   const [y, m, d] = day.split('-').map(Number);
   const weekday = new Date(y, (m ?? 1) - 1, d ?? 1).getDay();
   const rule = WEEK_RULES[weekday];
@@ -75,8 +75,8 @@ export function nextDay(day: string): string {
 
 /** Every third day in a row also gives a rare (grade 3) creature of the day's hero's element */
 export function dailyStreakCard(hero: MasterDef['id'], day: string, grade: 3 | 4 = 3): string {
-  const el = hero === 'kain' ? 'fire' : hero === 'sera' ? 'light' : 'dark';
-  const pool = COLLECTIBLE_CARDS.filter(c => c.el === el && c.type === 'creature' && c.rarity !== 'UR');
+  const el = MASTERS[hero].el;
+  const pool = COLLECTIBLE_CARDS.filter(c => c.el === el && c.type === 'creature' && c.rarity !== 'UR' && c.id !== 'd_stag');
   return withGrade(pool[hashDay(day + hero) % pool.length].id, grade);
 }
 
@@ -101,8 +101,26 @@ export function liveStreak(save: SaveData, today: string): number {
   return c.lastWonDay === today || c.lastWonDay === previousDay(today) ? c.streak : 0;
 }
 
+/** True when a prior daily candle streak (>= 1) broke due to missing 1+ days and can be rescued via rewarded ad. */
+export function canRelightDailyCandle(save: SaveData, today: string = todayDateKey()): boolean {
+  const c = save.dailyCandle;
+  if (!c || c.streak <= 0 || !c.lastWonDay) return false;
+  return c.lastWonDay < previousDay(today);
+}
+
+/** Restores a broken daily candle streak so winning today's candle continues the streak seamlessly. */
+export function relightDailyCandle(save: SaveData, today: string = todayDateKey()): boolean {
+  if (!canRelightDailyCandle(save, today)) return false;
+  save.dailyCandle!.lastWonDay = previousDay(today);
+  return true;
+}
+
 /** Records today's win once. Returns the rewards given, or null when today was already won. */
-export function winDailyCandle(save: SaveData, today: string, hero: MasterDef['id']): { gems: number; gold: number; cardId?: string; streak: number } | null {
+export function winDailyCandle(
+  save: SaveData,
+  today: string,
+  hero: MasterDef['id']
+): { gems: number; gold: number; cardId?: string; streak: number } | null {
   const c: DailyCandleSave = save.dailyCandle ?? { lastWonDay: '', streak: 0, best: 0, total: 0 };
   if (c.lastWonDay === today) return null;
   c.streak = c.lastWonDay === previousDay(today) ? c.streak + 1 : 1;
@@ -114,7 +132,12 @@ export function winDailyCandle(save: SaveData, today: string, hero: MasterDef['i
   save.gems = (save.gems ?? 0) + gems;
   save.gold += DAILY_REWARD.gold;
   // Every third day a rare card; every seventh day a heroic one instead
-  const cardId = c.streak % 7 === 0 ? dailyStreakCard(hero, today, 4) : c.streak % 3 === 0 ? dailyStreakCard(hero, today) : undefined;
+  const cardId =
+    c.streak % 7 === 0
+      ? dailyStreakCard(hero, today, 4)
+      : c.streak % 3 === 0
+        ? dailyStreakCard(hero, today)
+        : undefined;
   return { gems, gold: DAILY_REWARD.gold, cardId, streak: c.streak };
 }
 

@@ -4,11 +4,13 @@
  * that unlocks horizontal tactical playstyles (Style B at Lv.3, Royal Swap at Lv.6, Awakening at Lv.10)
  * instead of snowballing raw HP/Mana stats over card strategy.
  */
+import { ALL_HEROES } from './heroes';
 import type { MasterDef, MasterEquipBonus, SaveData } from '../types';
 
 /** Total experience needed to reach each level (index 0 is level 1, max level 10) */
 export const HERO_LEVEL_XP = [0, 20, 50, 90, 140, 200, 275, 360, 460, 580] as const;
 export const HERO_MAX_LEVEL = HERO_LEVEL_XP.length;
+export const CATCH_UP_XP_MULTIPLIER = 2.5;
 
 export const HERO_PERKS: { level: number; text: string }[] = [
   { level: 2, text: '주인공 체력 +1' },
@@ -30,6 +32,19 @@ export function heroLevel(save: SaveData, hero: MasterDef['id']): number {
   let lv = 1;
   for (let i = 0; i < HERO_LEVEL_XP.length; i++) if (xp >= HERO_LEVEL_XP[i]) lv = i + 1;
   return lv;
+}
+
+export function maxHeroLevel(save: SaveData): number {
+  let highest = 1;
+  for (const h of ALL_HEROES) {
+    const lv = heroLevel(save, h);
+    if (lv > highest) highest = lv;
+  }
+  return highest;
+}
+
+export function isCatchUpHero(save: SaveData, hero: MasterDef['id']): boolean {
+  return heroLevel(save, hero) < maxHeroLevel(save);
 }
 
 export function isStyleBUnlocked(save: SaveData, hero: MasterDef['id']): boolean {
@@ -60,14 +75,17 @@ export function addHeroLevelBonus(out: MasterEquipBonus, level: number) {
   if (level >= 10) out.bonusAtk += 1;
 }
 
-/** Wins teach more than losses; harder fights teach more. Returns a line for the result screen. */
+/** Wins teach more than losses; harder fights teach more. Newly joined heroes below maxHeroLevel get 2.5x catch-up XP. */
 export function grantHeroXp(save: SaveData, hero: MasterDef['id'], won: boolean, big: boolean): string {
   const before = heroLevel(save, hero);
   if (before >= HERO_MAX_LEVEL) return '';
-  const gain = won ? (big ? 20 : 10) : 3;
+  const catchUp = before < maxHeroLevel(save);
+  const baseGain = won ? (big ? 20 : 10) : 3;
+  const gain = catchUp ? Math.round(baseGain * CATCH_UP_XP_MULTIPLIER) : baseGain;
+  const catchUpTag = catchUp ? ' (따라잡기 2.5배)' : '';
   save.heroXp = { ...(save.heroXp ?? {}), [hero]: heroXp(save, hero) + gain };
   const after = heroLevel(save, hero);
   const perks = HERO_PERKS.filter(p => p.level > before && p.level <= after).map(p => p.text);
-  if (after > before) return `주인공 레벨 ${after}!${perks.length ? ` ${perks.join(', ')}` : ''}`;
-  return `주인공 경험치 +${gain}`;
+  if (after > before) return `주인공 레벨 ${after}!${perks.length ? ` ${perks.join(', ')}` : ''}${catchUpTag}`;
+  return `주인공 경험치 +${gain}${catchUpTag}`;
 }

@@ -104,13 +104,14 @@ export function weaponStyleForMotif(motif: ArtMotif): WeaponStyle {
       'dragon', 'demon', 'imp', 'whelp_fire', 'imp_dark',
       'leviathan', 'bat', 'vampire', 'vampire_usurer',
       'wyvern_fire', 'wyrm_water', 'griffin_neutral',
+      'master_erin', 'vine_beast', 'bone_soul',
     ].includes(motif)
   ) return 'claw';
   if (
     [
       'seraph', 'griffin', 'pegasus_light',
       'lancer', 'lancer_fire', 'lancer_aqua', 'lancer_light', 'lancer_neutral',
-      'valkyrie', 'skadi',
+      'valkyrie', 'skadi', 'master_chloe',
     ].includes(motif)
   ) return 'lance';
   if (['reaper', 'mantis_forest', 'master_nox'].includes(motif)) return 'scythe';
@@ -262,6 +263,81 @@ export class PixelVfxLayer {
     }
   }
 
+  /** Crisp takeoff footstep dust puffs, directional dash wind streaks, and landing dust ring for board movement. */
+  public spawnMoveFootsteps(fromX: number, fromY: number, toX: number, toY: number, el: ElementType) {
+    const p1 = this.toVirtual(fromX, fromY);
+    const p2 = this.toVirtual(toX, toY);
+    const pal = EL_COLORS[el];
+    const dx = p2.x - p1.x;
+    const dy = p2.y - p1.y;
+    const dist = Math.max(1, Math.hypot(dx, dy));
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const nx = -uy;
+    const ny = ux;
+
+    // Takeoff footstep dust puffs at feet
+    const dustCols = ['#e8dfd0', '#c7bba8', pal.hi, '#9e9282'];
+    for (let i = 0; i < 10; i++) {
+      const spread = (i / 9 - 0.5) * 14;
+      this.particles.push({
+        x: p1.x + nx * spread * 0.7 + (Math.random() - 0.5) * 4,
+        y: p1.y + 7 + (Math.random() - 0.5) * 3,
+        vx: -ux * (14 + Math.random() * 20) + nx * spread * 1.4,
+        vy: -6 - Math.random() * 12,
+        size: i % 3 === 0 ? 3 : 2,
+        color: dustCols[i % dustCols.length],
+        life: 0,
+        maxLife: 0.22 + Math.random() * 0.14,
+        gravity: 32,
+      });
+    }
+
+    // Crisp directional dash wind streaks along the hop trajectory
+    this.effects.push({
+      start: performance.now(),
+      dur: 240,
+      draw: (ctx, t) => {
+        const alpha = Math.sin(t * Math.PI) * 0.72;
+        if (alpha <= 0.02) return;
+        ctx.globalAlpha = alpha;
+        for (const lane of [-5, 0, 5]) {
+          const head = Math.min(1, t * 1.25);
+          const tail = Math.max(0, t * 1.25 - 0.42);
+          const steps = 7;
+          for (let s = 0; s <= steps; s++) {
+            const f = tail + (head - tail) * (s / steps);
+            const arc = Math.sin(f * Math.PI) * 9;
+            const sx = Math.round(p1.x + dx * f + nx * lane);
+            const sy = Math.round(p1.y + 2 + dy * f + ny * lane * 0.55 - arc);
+            ctx.fillStyle = s >= steps - 1 ? '#ffffff' : pal.hi;
+            ctx.fillRect(sx, sy, s === steps ? 2 : 1, 1);
+          }
+        }
+      },
+    });
+
+    // Subtle low landing dust puff & footstep ring scheduled near touch-down
+    window.setTimeout(() => {
+      if (this.destroyed) return;
+      this.rings.push({ x: p2.x, y: p2.y + 7, t: 0, dur: 0.24, maxR: 13, color: '#e8dfd0' });
+      for (let i = 0; i < 7; i++) {
+        const side = i % 2 === 0 ? 1 : -1;
+        this.particles.push({
+          x: p2.x + side * (3 + Math.random() * 6),
+          y: p2.y + 7,
+          vx: side * (14 + Math.random() * 16),
+          vy: -5 - Math.random() * 9,
+          size: 2,
+          color: i % 2 === 0 ? '#e8dfd0' : pal.hi,
+          life: 0,
+          maxLife: 0.18 + Math.random() * 0.1,
+          gravity: 38,
+        });
+      }
+    }, 150);
+  }
+
   public spawnWeaponSwing(pctX: number, pctY: number, style: WeaponStyle, el: ElementType, heavy = false, flipDir = 1) {
     const { x, y } = this.toVirtual(pctX, pctY);
     const pal = EL_COLORS[el];
@@ -393,28 +469,97 @@ export class PixelVfxLayer {
     });
   }
 
-  /** Bursts champagne-gold & starlight-cyan hexagonal aegis shards when a shield blocks an attack. */
-  public spawnShieldShatter(pctX: number, pctY: number) {
+  /** Crisp HD-2D hexagonal & diamond rune crest burst for turn-start ward and shield block (`방어!`). */
+  public spawnWardCrest(pctX: number, pctY: number, el: ElementType = 'light') {
     const { x, y } = this.toVirtual(pctX, pctY - 6);
-    const cols = ['#ffffff', '#9ef8ff', '#fff0b8', '#e8be62'];
-    this.rings.push({ x, y, t: 0, dur: 0.36, maxR: 30, color: '#9ef8ff' });
-    this.rings.push({ x, y, t: 0.04, dur: 0.34, maxR: 21, color: '#e8be62' });
-    for (let i = 0; i < 18; i++) {
-      const ang = (Math.PI * 2 * i) / 18 + (Math.random() - 0.5) * 0.24;
-      const spd = 42 + Math.random() * 58;
+    const pal = EL_COLORS[el];
+    const rimGold = '#ffd966';
+    const starCyan = '#9ef8ff';
+    this.rings.push({ x, y, t: 0, dur: 0.38, maxR: 26, color: starCyan, isCast: true });
+    this.rings.push({ x, y, t: 0.04, dur: 0.36, maxR: 18, color: rimGold });
+
+    this.effects.push({
+      start: performance.now(),
+      dur: 420,
+      draw: (ctx, t) => {
+        const ease = 1 - Math.pow(1 - Math.min(1, t * 1.35), 3);
+        const fade = t < 0.55 ? 1 : Math.max(0, 1 - (t - 0.55) / 0.45);
+        const hexR = 9 + ease * 11;
+        const diaR = Math.round(5 + ease * 6);
+
+        const plotLine = (x0: number, y0: number, x1: number, y1: number, col: string, sz = 1) => {
+          const steps = Math.max(2, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+          ctx.fillStyle = col;
+          for (let s = 0; s <= steps; s++) {
+            const f = s / steps;
+            ctx.fillRect(Math.round(x0 + (x1 - x0) * f), Math.round(y0 + (y1 - y0) * f), sz, sz);
+          }
+        };
+
+        // 1. Outer 6-sided hexagonal rune barrier (with 1px dark rim, never a blocky + cross)
+        const verts: [number, number][] = [];
+        for (let k = 0; k < 6; k++) {
+          const a = -Math.PI / 2 + (Math.PI * 2 * k) / 6 + t * 0.35;
+          verts.push([x + Math.cos(a) * hexR, y + Math.sin(a) * hexR * 0.86]);
+        }
+        ctx.globalAlpha = fade * 0.88;
+        for (let k = 0; k < 6; k++) {
+          const [ax, ay] = verts[k];
+          const [bx, by] = verts[(k + 1) % 6];
+          plotLine(ax, ay, bx, by, '#12101c', 3);
+        }
+        for (let k = 0; k < 6; k++) {
+          const [ax, ay] = verts[k];
+          const [bx, by] = verts[(k + 1) % 6];
+          plotLine(ax, ay, bx, by, k % 2 === 0 ? starCyan : rimGold, 1);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(Math.round(ax) - 1, Math.round(ay) - 1, 2, 2);
+        }
+
+        // 2. Inner stepped diamond rune crest (|dx| + |dy| === diaR contour + subtle hollow core)
+        ctx.globalAlpha = fade * 0.94;
+        for (let dx = -diaR; dx <= diaR; dx++) {
+          const dy = diaR - Math.abs(dx);
+          for (const sy of dy === 0 ? [0] : [-dy, dy]) {
+            ctx.fillStyle = '#12101c';
+            ctx.fillRect(x + dx - 1, y + sy - 1, 3, 3);
+          }
+        }
+        for (let dx = -diaR; dx <= diaR; dx++) {
+          const dy = diaR - Math.abs(dx);
+          for (const sy of dy === 0 ? [0] : [-dy, dy]) {
+            ctx.fillStyle = Math.abs(dx) <= 1 || Math.abs(sy) <= 1 ? '#ffffff' : pal.hi;
+            ctx.fillRect(x + dx, y + sy, 1, 1);
+          }
+        }
+        // Tiny 2x2 central rune jewel
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(x - 1, y - 1, 2, 2);
+      },
+    });
+
+    const cols = ['#ffffff', starCyan, '#fff0b8', rimGold];
+    for (let i = 0; i < 14; i++) {
+      const ang = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.2;
+      const spd = 34 + Math.random() * 46;
       this.particles.push({
-        x: x + Math.cos(ang) * 6,
-        y: y + Math.sin(ang) * 6,
+        x: x + Math.cos(ang) * 5,
+        y: y + Math.sin(ang) * 5,
         vx: Math.cos(ang) * spd,
-        vy: Math.sin(ang) * spd - 16,
-        size: i % 2 === 0 ? 3 : 2,
+        vy: Math.sin(ang) * spd - 12,
+        size: i % 3 === 0 ? 3 : 2,
         color: cols[i % cols.length],
-        outline: '#2b1d08',
+        outline: '#18120a',
         life: 0,
-        maxLife: 0.30 + Math.random() * 0.20,
-        gravity: 115,
+        maxLife: 0.28 + Math.random() * 0.18,
+        gravity: 95,
       });
     }
+  }
+
+  /** Bursts champagne-gold & starlight-cyan hexagonal aegis shards when a shield blocks an attack. */
+  public spawnShieldShatter(pctX: number, pctY: number) {
+    this.spawnWardCrest(pctX, pctY, 'light');
   }
 
   /** Crisp directional cannon muzzle flash + gunpowder smoke puffs for artillery attacks. */
@@ -691,17 +836,38 @@ export class PixelVfxLayer {
     }
     const dst = this.toVirtual(pctX, pctY);
     const pal = EL_COLORS[el];
+    const mainCol = isSacrifice ? '#ffd966' : pal.main;
+    const hiCol = isSacrifice ? '#fff6d8' : pal.hi;
+
+    // Tapered translucent rising pixel motes & feathered aura threads (replaces harsh solid white i-bar)
     this.beams.push({
       x: dst.x,
       y: dst.y + 8,
       t: 0,
-      dur: isSacrifice ? 0.56 : 0.38,
-      width: isSacrifice ? 32 : 18,
-      color: isSacrifice ? '#ffd966' : pal.main,
-      hi: '#ffffff',
+      dur: isSacrifice ? 0.54 : 0.38,
+      width: isSacrifice ? 28 : 18,
+      color: mainCol,
+      hi: hiCol,
     });
-    this.rings.push({ x: dst.x, y: dst.y + 6, t: 0, dur: isSacrifice ? 0.5 : 0.34, maxR: isSacrifice ? 38 : 22, color: isSacrifice ? '#ffd966' : pal.hi });
-    this.spawnExplosion(dst.x, dst.y + 4, el, isSacrifice ? 26 : 12);
+    // Crisp dual isometric summon magic rings + rising elemental rune sparks
+    this.rings.push({ x: dst.x, y: dst.y + 6, t: 0, dur: isSacrifice ? 0.5 : 0.36, maxR: isSacrifice ? 36 : 22, color: hiCol, isCast: true });
+    this.rings.push({ x: dst.x, y: dst.y + 6, t: 0.05, dur: isSacrifice ? 0.46 : 0.34, maxR: isSacrifice ? 24 : 15, color: mainCol });
+    const moteCount = isSacrifice ? 22 : 14;
+    for (let i = 0; i < moteCount; i++) {
+      const ang = (Math.PI * 2 * i) / moteCount;
+      const rad = (isSacrifice ? 14 : 10) * (0.45 + Math.random() * 0.65);
+      this.particles.push({
+        x: dst.x + Math.cos(ang) * rad,
+        y: dst.y + 6 + Math.sin(ang) * rad * 0.55,
+        vx: -Math.cos(ang) * (8 + Math.random() * 10),
+        vy: -34 - Math.random() * (isSacrifice ? 42 : 30),
+        size: i % 3 === 0 ? 3 : 2,
+        color: i % 4 === 0 ? '#ffffff' : i % 2 === 0 ? hiCol : mainCol,
+        life: 0,
+        maxLife: 0.30 + Math.random() * 0.22,
+      });
+    }
+    this.spawnExplosion(dst.x, dst.y + 4, el, isSacrifice ? 20 : 10);
   }
 
   private spawnExplosion(vx: number, vy: number, el: ElementType, count: number) {
@@ -1204,12 +1370,17 @@ export class PixelVfxLayer {
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(px + (d > 4 ? 0 : 1), py + (d > 4 ? 0 : 1), 2, 2);
       }
-      ctx.fillStyle = '#080911';
-      ctx.fillRect(s.x - 9, s.y - 2, 19, 4);
-      ctx.fillRect(s.x - 2, s.y - 9, 4, 19);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(s.x - 8, s.y - 1, 17, 2);
-      ctx.fillRect(s.x - 1, s.y - 8, 2, 17);
+      if (frame === 1 || frame === 2) {
+        const tipX = Math.round(s.x + 14 * s.flipDir + thrust * 0.34);
+        const tipY = Math.round(s.y + 14 * 0.42);
+        ctx.fillStyle = '#080911';
+        ctx.fillRect(tipX - 3, tipY - 3, 7, 7);
+        ctx.fillStyle = s.hi;
+        ctx.fillRect(tipX - 2, tipY - 2, 5, 5);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(tipX - 4, tipY, 9, 1);
+        ctx.fillRect(tipX, tipY - 4, 1, 9);
+      }
     } else {
       // Heavy ground slam crater shockwave + obsidian-outlined rock/elemental chunks!
       const rad = Math.round(8 + p * 25);
@@ -1250,30 +1421,75 @@ export class PixelVfxLayer {
       fx.draw(ctx, Math.max(0, t), this.vw, this.vh);
     }
 
-    // 1. Beams
+    // 1. Tapered Translucent Aura Spires & Rising Pixel Motes (no harsh opaque white vertical rectangle)
     for (let i = this.beams.length - 1; i >= 0; i--) {
       const b = this.beams[i];
       b.t += dt;
       if (b.t >= b.dur) { this.beams.splice(i, 1); continue; }
       const p = b.t / b.dur;
-      const w = Math.max(2, Math.round(b.width * (1 - p * 0.68)));
-      // A column of soul light: solid at the feet, breaking into rising shards towards the top
-      ctx.globalAlpha = 1;
-      const tall = Math.min(b.y, 96 * this.artScale);
-      const gone = p * tall;
-      for (let y = 0; y < tall; y += 3) {
+      const lifeFade = Math.sin(Math.min(1, p * 1.15) * Math.PI);
+      const maxSpan = Math.max(4, b.width * (1 - p * 0.55));
+      const tall = Math.min(b.y, 74 * this.artScale);
+
+      // Soft feathered elemental ground glow cone (tapers smoothly to 1px toward the top AND feathers at the bottom base)
+      for (let y = 0; y < tall; y += 2) {
         const up = y / tall;
-        if (y < gone * 0.8) continue;
-        const keep = 1 - up * up;
-        const row = Math.floor((y + p * 90) / 6);
-        const jag = Math.abs(Math.sin(row * 12.9898) * 43758.5) % 1;
-        if (jag > keep + 0.12) continue;
-        const half = Math.max(1, (w / 2) * (0.55 + jag * 0.6) * (1 - up * 0.35));
-        const Y = Math.round(b.y - y);
+        const taper = Math.pow(1 - up, 1.65);
+        const baseEase = up < 0.14 ? 0.55 + 0.45 * (up / 0.14) : 1;
+        const half = Math.max(1, Math.round((maxSpan * 0.44) * taper * baseEase));
+        const alpha = lifeFade * taper * baseEase * 0.30;
+        if (alpha <= 0.025) continue;
+        ctx.globalAlpha = alpha * 0.55;
         ctx.fillStyle = b.color;
-        ctx.fillRect(Math.round(b.x - half), Y, Math.round(half * 2), 3);
-        ctx.fillStyle = b.hi;
-        ctx.fillRect(Math.round(b.x - half * 0.45), Y, Math.max(1, Math.round(half * 0.9)), 3);
+        ctx.fillRect(Math.round(b.x - half), Math.round(b.y - y), half * 2, 2);
+        const coreHalf = Math.max(1, Math.round(half * 0.56));
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = up < 0.32 ? b.hi : b.color;
+        ctx.fillRect(Math.round(b.x - coreHalf), Math.round(b.y - y), coreHalf * 2, 2);
+      }
+
+      // Feathered bottom base rows + glowing isometric ellipse ring (eliminates any flat horizontal cutline)
+      const baseDepth = Math.max(5, Math.round(maxSpan * 0.36));
+      for (let dy = 1; dy <= baseDepth; dy++) {
+        const frac = dy / (baseDepth + 1);
+        const ellipseK = Math.sqrt(Math.max(0, 1 - frac * frac));
+        const rowHalf = Math.max(1, Math.round((maxSpan * 0.38) * ellipseK * (1 - frac * 0.35)));
+        const rowAlpha = lifeFade * Math.pow(1 - frac, 1.45) * 0.28;
+        if (rowAlpha <= 0.02) continue;
+        ctx.globalAlpha = rowAlpha;
+        ctx.fillStyle = dy <= 2 ? b.hi : b.color;
+        ctx.fillRect(Math.round(b.x - rowHalf), Math.round(b.y + dy), rowHalf * 2, 1);
+      }
+      const ringRx = Math.max(4, maxSpan * 0.56);
+      const ringRy = Math.max(2, maxSpan * 0.25);
+      const ringSteps = 18;
+      for (let k = 0; k < ringSteps; k++) {
+        const ang = (Math.PI * 2 * k) / ringSteps + p * 2.2;
+        const ex = Math.round(b.x + Math.cos(ang) * ringRx);
+        const ey = Math.round(b.y + 1 + Math.sin(ang) * ringRy);
+        const frontBoost = 0.72 + 0.28 * Math.sin(ang);
+        ctx.globalAlpha = lifeFade * 0.48 * frontBoost;
+        ctx.fillStyle = k % 2 === 0 ? b.hi : b.color;
+        ctx.fillRect(ex - 1, ey, 2, 1);
+      }
+
+      // Scattered rising translucent pixel motes & rune sparks spiraling inward
+      const moteStreams = 9;
+      for (let m = 0; m < moteStreams; m++) {
+        const seed = (m * 0.6180339887) % 1;
+        const travel = ((p * 1.35 + seed) % 1);
+        const y = travel * tall;
+        const up = y / tall;
+        const taper = 1 - up * 0.62;
+        const sway = Math.sin(travel * Math.PI * 2.4 + m * 1.9) * (maxSpan * 0.52) * taper;
+        const mx = Math.round(b.x + sway);
+        const my = Math.round(b.y - y);
+        const moteAlpha = lifeFade * (1 - up * 0.8) * 0.78;
+        if (moteAlpha <= 0.04) continue;
+        ctx.globalAlpha = moteAlpha;
+        const sz = m % 3 === 0 && up < 0.55 ? 2 : 1;
+        ctx.fillStyle = m % 3 === 0 ? '#ffffff' : m % 2 === 0 ? b.hi : b.color;
+        ctx.fillRect(mx, my, sz, sz);
       }
     }
 

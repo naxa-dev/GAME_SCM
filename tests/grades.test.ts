@@ -37,11 +37,11 @@ describe('Five card grades', () => {
     const save = createDefaultSave();
     const deck = save.decks[0].cards.slice();
     const at = deck.indexOf('f_fireball');
-    save.collection['f_imp~3'] = 2;
-    save.collection['f_imp'] = 3;
-    deck[at] = 'f_imp~3';
+    save.collection['n_merc~3'] = 2;
+    save.collection['n_merc'] = 3;
+    deck[at] = 'n_merc~3';
     expect(validateDeck(deck, save.collection).ok).toBe(true);
-    deck[deck.indexOf('f_fireball')] = 'f_imp~3';
+    deck[deck.indexOf('f_fireball')] = 'n_merc~3';
     expect(validateDeck(deck, save.collection).ok).toBe(false);
     expect(validateDeck(buildAutoDeck(save.collection), save.collection).ok).toBe(true);
   });

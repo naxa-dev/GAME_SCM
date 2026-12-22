@@ -13,7 +13,10 @@ describe('horizontal tactical equipment & set resonance (replacing legacy weapon
       if (it.slot === 'weapon') expect(it.bonusAtk).toBe(1);
       if (it.el !== 'neutral') {
         expect(it.rarity).toBe('SR');
-        expect(it.unlockGold).toBe(150);
+        const expectedGold = it.slot === 'head' ? 150 : it.slot === 'armor' ? 300 : 600;
+        expect(it.unlockGold).toBe(expectedGold);
+      } else {
+        expect(it.unlockGold).toBe(0);
       }
     }
   });

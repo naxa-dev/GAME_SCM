@@ -45,17 +45,17 @@ describe('v2.0 Phase 2 — 5-Grade Architectural Ornaments & Deck Best-Grade Aut
     const deck = [...save.decks[0].cards];
     expect(deck.length).toBe(DECK_SIZE);
 
-    // Grant higher-grade copies of cards present in Deck 1 (e.g. f_wolf x2 in Deck 1)
-    save.collection['f_wolf~5'] = 1;
-    save.collection['f_wolf~3'] = 1;
-    save.collection['f_mage~4'] = 1;
+    // Grant higher-grade copies of cards present in Deck 1 (g_wolf x2, n_scout x1 in STARTER_DECK_TACTICAL)
+    save.collection['g_wolf~5'] = 1;
+    save.collection['g_wolf~3'] = 1;
+    save.collection['n_scout~4'] = 1;
 
     const res = upgradeDeckToBestGrades(deck, save.collection);
     expect(res.upgradedCount).toBe(3);
     expect(res.cards.length).toBe(DECK_SIZE);
-    expect(res.cards).toContain('f_wolf~5');
-    expect(res.cards).toContain('f_wolf~3');
-    expect(res.cards).toContain('f_mage~4');
+    expect(res.cards).toContain('g_wolf~5');
+    expect(res.cards).toContain('g_wolf~3');
+    expect(res.cards).toContain('n_scout~4');
     expect(validateDeck(res.cards, save.collection).ok).toBe(true);
 
     // Running again when already optimal reports 0 upgrades

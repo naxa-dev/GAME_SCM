@@ -53,14 +53,14 @@ export type ArtMotif =
   | 'lancer_light' | 'archer_light' | 'mage_light'
   | 'bat' | 'skeleton' | 'skeleton_pawn' | 'assassin' | 'vampire' | 'vampire_usurer' | 'reaper' | 'demon' | 'stag'
   | 'wolf_undead' | 'wisp_undead' | 'knight_undead' | 'imp_dark'
-  | 'token' | 'mercenary'
+  | 'token' | 'mercenary' | 'vine_beast' | 'bone_soul'
   | 'lancer' | 'lancer_neutral' | 'beast' | 'valkyrie' | 'captain' | 'griffin_neutral' | 'golem_neutral' | 'archer_neutral'
   | 'fireball' | 'meteor' | 'icebolt' | 'blizzard' | 'vines' | 'bloom'
   | 'holyray' | 'blessing' | 'shadowbolt' | 'soulharvest' | 'scroll' | 'elixir'
   | 'trap_mirror' | 'trap_ice' | 'trap_flame' | 'trap_abyss' | 'trap_counter' | 'trap_revive' | 'trap_thorn' | 'trap_curse'
   | 'nova' | 'trap_ember' | 'trap_bark'
   | 'land_volcano' | 'land_glacier' | 'land_worldtree' | 'land_sanctuary' | 'land_graveyard'
-  | 'master_kain' | 'master_sera' | 'master_nox';
+  | 'master_kain' | 'master_sera' | 'master_nox' | 'master_roan' | 'master_erin' | 'master_chloe';
 
 export type MasterStyle = 'A' | 'B';
 
@@ -259,6 +259,8 @@ export interface CardDef {
   artFallbackId?: string;
   flavor: string;
   desc: string;
+  /** Compact 1-line summary shown on the card face; full `desc` is shown in the detail modal. */
+  shortDesc?: string;
   // Creature fields
   tier?: 1 | 2 | 3;
   tribe?: Tribe;
@@ -275,7 +277,7 @@ export interface CardDef {
 }
 
 export interface MasterDef {
-  id: 'kain' | 'sera' | 'nox';
+  id: 'kain' | 'sera' | 'nox' | 'roan' | 'erin' | 'chloe';
   name: string;
   title: string;
   el: ElementType;
@@ -552,7 +554,7 @@ export interface BattleTelemetry {
   playerSkillUses?: number;
   playerUltUsed?: boolean;
   playerSacSummons?: number;
-  playerMaster?: 'kain' | 'sera' | 'nox';
+  playerMaster?: MasterDef['id'];
 }
 
 export interface StageDef {
@@ -599,6 +601,10 @@ export interface StoryChapterDef {
   episodes: StoryEpisodeDef[];
 }
 
+export type RewardedAdPlacement = 'gems' | 'freePull' | 'doubleReward' | 'revive' | 'speedBoost' | 'candleRelight';
+
+export type VnTextSpeed = 'normal' | 'fast' | 'instant';
+
 export interface SaveData {
   gold: number;
   gems?: number;
@@ -614,14 +620,22 @@ export interface SaveData {
   activeDeckIdx: number;
   clearedStages: string[];
   claimedMilestones?: string[];
-  masterEquip?: Record<MasterDef['id'], { head: string; armor: string; weapon: string }>;
+  masterEquip?: Partial<Record<MasterDef['id'], { head: string; armor: string; weapon: string }>>;
   unlockedEquip?: string[];
   /** Legacy fields preserved silently on old saves */
   equipRunes?: Record<string, EquipCustomRuneId>;
   weaponGrades?: Record<string, 1 | 2 | 3 | 4 | 5>;
   missions?: { stats: Record<string, number>; claimed: string[] };
   attendance?: { daysClaimed: number; lastClaimDate: string };
-  dailyAds?: { date: string; gems: number; freePull: number; doubleReward: number; revive: number; speedBoost: number };
+  dailyAds?: {
+    date: string;
+    gems: number;
+    freePull: number;
+    doubleReward: number;
+    revive: number;
+    speedBoost: number;
+    candleRelight?: number;
+  };
   /** Battle double speed is open until this time (ms since epoch), earned by watching an ad */
   speedBoostUntil?: number;
   saveChecksum?: string;
@@ -636,6 +650,11 @@ export interface SaveData {
   heroesUnlocked?: MasterDef['id'][];
   stageStars?: Record<string, [boolean, boolean, boolean]>;
   regionStarClaims?: string[];
+  /** Hard Mode ('검은 촛불') progression & separate 255★ star tracking (255 + 255 = 510★) */
+  worldMode?: 'normal' | 'hard';
+  hardClearedStages?: string[];
+  hardStageStars?: Record<string, [boolean, boolean, boolean]>;
+  hardRegionStarClaims?: string[];
   stageRewardPity?: number;
   seenVnScripts?: string[];
   pendingLoot?: string[];
@@ -643,8 +662,12 @@ export interface SaveData {
   pendingVn?: string;
   duelCardDay?: string;
   dailyCandle?: { lastWonDay: string; streak: number; best: number; total: number };
-  heroXp?: Partial<Record<'kain' | 'sera' | 'nox', number>>;
+  heroXp?: Partial<Record<MasterDef['id'], number>>;
   tower?: { best: number };
   title?: string;
   titles?: string[];
+  /** User preferences & release flags */
+  vnSpeed?: VnTextSpeed;
+  defaultBattleSpeed?: 1 | 2;
+  ratingPromptHandled?: boolean;
 }

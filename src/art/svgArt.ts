@@ -6,6 +6,7 @@ import { SPRITE_HEIGHT } from './spriteSizes';
 /** Every creature and master has its own sprite, drawn to docs/STYLE_GUIDE.md. */
 const CHARACTER_FILES: Partial<Record<ArtMotif, string>> = {
   master_kain: 'kain', master_sera: 'sera', master_nox: 'nox',
+  master_roan: 'roan', master_erin: 'erin', master_chloe: 'chloe',
   imp: 'imp', whelp_fire: 'whelp_fire', wolf: 'wolf', mage: 'mage', knight: 'knight', phoenix: 'phoenix', dragon: 'dragon', surt: 'surt',
   lancer_fire: 'lancer_fire', wisp_fire: 'wisp_fire', archer_fire: 'archer_fire', wyvern_fire: 'wyvern_fire', cerberus: 'cerberus',
   slime: 'slime', crab: 'crab', siren: 'siren', glacier: 'glacier', glacier_cannon: 'glacier_cannon', lancer: 'lancer', leviathan: 'leviathan', skadi: 'skadi',
@@ -17,7 +18,7 @@ const CHARACTER_FILES: Partial<Record<ArtMotif, string>> = {
   bat: 'bat', skeleton: 'skeleton', skeleton_pawn: 'skeleton_pawn', assassin: 'assassin', vampire: 'vampire', vampire_usurer: 'vampire_usurer', reaper: 'reaper', demon: 'demon', stag: 'stag',
   wolf_undead: 'wolf_undead', wisp_undead: 'wisp_undead', knight_undead: 'knight_undead', imp_dark: 'imp_dark',
   // The sellsword card wears red, so it never looks like Luke, the first rival, who keeps the grey cloak
-  mercenary: 'sellsword', captain: 'captain', token: 'token',
+  mercenary: 'sellsword', captain: 'captain', token: 'token', vine_beast: 'vine_beast', bone_soul: 'bone_soul',
   griffin_neutral: 'griffin_neutral', golem_neutral: 'golem_neutral', lancer_neutral: 'lancer_neutral', archer_neutral: 'archer_neutral',
 };
 
@@ -57,11 +58,11 @@ const MOVING_UNITS_160 = new Set<string>([
   'mercenary', 'mushroom',
   'paladin', 'paladin_forest', 'squire_light',
   'phoenix', 'reaper', 'sellsword',
-  'siren', 'skeleton', 'skeleton_pawn', 'slime', 'sprout', 'token', 'valkyrie',
+  'siren', 'skeleton', 'skeleton_pawn', 'slime', 'sprout', 'token', 'bone_soul', 'vine_beast', 'valkyrie',
   'vampire', 'vampire_usurer',
   'wisp', 'wisp_fire', 'wisp_water', 'wisp_cherub', 'wisp_undead',
   'wolf', 'wolf_forest', 'panther_forest', 'wolf_undead',
-  'captain', 'chloe', 'draco', 'erin', 'gawain', 'leon', 'morgan', 'twins',
+  'captain', 'chloe', 'draco', 'erin', 'gawain', 'leon', 'morgan', 'roan', 'twins',
 ]);
 
 /** Dedicated card art files in public/assets/cards/ (all 120 collectible cards + 3 tokens). */
@@ -133,12 +134,14 @@ export function renderFieldUnitHtml(motif: ArtMotif, facingLeft: boolean, opts?:
   const cls = `field-unit${needsFlip ? ' flip' : ''}${bossCls}`;
   if (baseKey in MOVING_BOSSES)
     return `<div class="${cls} moves" data-pose="idle" style="background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
-  if (!opts?.rivalColors && MOVING_UNITS_160.has(baseKey))
-    return `<div class="${cls} moves moves-160" data-pose="idle" style="background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
   const moving = opts?.ownHero && isHero(file) ? heroMoveSheet(file) : null;
   const wideHero = Boolean(moving && heroMovesIsWide(file));
   const own = moving ?? (opts?.ownHero && isHero(file) ? heroSheet(file) : null);
-  return `<div class="${cls}${moving ? ` moves${wideHero ? ' moves-160' : ''}` : ''}" data-pose="idle" style="background-image:url('${own?.url ?? `./assets/units/${file}.png`}')"></div><div class="unit-hit"></div>`;
+  if (own)
+    return `<div class="${cls}${moving ? ` moves${wideHero ? ' moves-160' : ''}` : ''}" data-pose="idle" style="background-image:url('${own.url}')"></div><div class="unit-hit"></div>`;
+  if (!opts?.rivalColors && MOVING_UNITS_160.has(baseKey))
+    return `<div class="${cls} moves moves-160" data-pose="idle" style="background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
+  return `<div class="${cls}" data-pose="idle" style="background-image:url('./assets/units/${file}.png')"></div><div class="unit-hit"></div>`;
 }
 
 /** Visual growth only: Bahamut's lava cracks widen as he is hurt, the World Tree fills out each turn. */

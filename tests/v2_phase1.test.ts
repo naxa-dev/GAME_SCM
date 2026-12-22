@@ -4,11 +4,9 @@ import {
   ARCANE_RECIPES,
   claimCollectionMilestone,
   COLLECTION_MILESTONES,
-  executeArcaneRecipe,
   executeGradeAscension,
   getAscensionStatus,
   getCardSourceGuide,
-  getRecipeStatus,
 } from '../src/data/crafting';
 import { STARTER_DECK } from '../src/data/stages';
 import { STORY_CHAPTERS } from '../src/data/story';
@@ -176,33 +174,24 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
     expect(sprout.maxHp).toBe(6);
   });
 
-  it('crafts Arcane Recipes and ascends card grades safely without ever invalidating saved decks', () => {
+  it('crafts unified 3-Card Synthesis and ascends card grades safely without ever invalidating saved decks', () => {
     const save = createDefaultSave();
     save.gold = 1000;
+    expect(ARCANE_RECIPES.length).toBe(0);
 
-    // 1. Deck protection blocks recipe when all owned copies of f_mage are locked in Deck 1
-    save.collection['f_mage'] = 1; // Deck 1 uses 1 copy -> 0 spares
-    const phoenixRecipe = ARCANE_RECIPES.find(r => r.id === 'rec_phoenix')!;
-    expect(getRecipeStatus(save, phoenixRecipe).canCraft).toBe(false);
+    // 1. Deck protection blocks 3-card synthesis when copies of g_wolf are locked in Deck 1 (2 in Deck 1, 2 owned -> 0 spares)
+    expect(validateDeck(save.decks[0].cards, save.collection).ok).toBe(true);
 
-    // Grant 1 spare f_mage -> now rec_phoenix succeeds!
-    save.collection['f_mage'] = 2;
-    expect(getRecipeStatus(save, phoenixRecipe).canCraft).toBe(true);
-    const craftRes = executeArcaneRecipe(save, 'rec_phoenix');
-    expect(craftRes.ok).toBe(true);
-    expect(craftRes.outputCardId).toBe('f_phoenix~3');
-    expect(save.collection['f_phoenix~3']).toBe(1);
-    for (const d of save.decks) expect(validateDeck(d.cards, save.collection).ok).toBe(true);
-
-    // 2. Grade Ascension with safe 1-copy in-place deck auto-upgrade (f_wolf: 3 owned, 2 in Deck 1 & Deck 3 -> 1 upgraded in-place!)
-    const wolfSt = getAscensionStatus(save, 'f_wolf')!;
+    // 2. Grade Ascension with safe 1-copy in-place deck auto-upgrade (g_wolf: grant 1 extra -> 3 owned, 2 in Deck 1 -> 1 upgraded in-place!)
+    save.collection['g_wolf'] = 3;
+    const wolfSt = getAscensionStatus(save, 'g_wolf')!;
     expect(wolfSt.canGold2).toBe(true);
     expect(wolfSt.autoUpgradesDeck).toBe(true);
-    const ascRes = executeGradeAscension(save, 'f_wolf', 'gold2');
+    const ascRes = executeGradeAscension(save, 'g_wolf', 'gold2');
     expect(ascRes.ok).toBe(true);
-    expect(ascRes.targetCardId).toBe('f_wolf~2');
-    expect(save.collection['f_wolf~2']).toBe(1);
-    expect(save.decks[0].cards).toContain('f_wolf~2');
+    expect(ascRes.targetCardId).toBe('g_wolf~2');
+    expect(save.collection['g_wolf~2']).toBe(1);
+    expect(save.decks[0].cards).toContain('g_wolf~2');
     for (const d of save.decks) expect(validateDeck(d.cards, save.collection).ok).toBe(true);
 
     // 3. Free 3-copy ascension all the way up to Mythic (g5)!
@@ -217,7 +206,7 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
     const save = createDefaultSave();
     const goldBefore = save.gold;
 
-    // Default starter collection has 37 unique species -> ms_15 and ms_30 are immediately claimable!
+    // Default starter collection has 18 unique species -> ms_15 is immediately claimable!
     expect(COLLECTION_MILESTONES.length).toBeGreaterThanOrEqual(4);
     const c15 = claimCollectionMilestone(save, 'ms_15');
     expect(c15.ok).toBe(true);
@@ -226,10 +215,11 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
     // Cannot double-claim
     expect(claimCollectionMilestone(save, 'ms_15').ok).toBe(false);
 
-    // Card acquisition source guide links recipes & booster packs
+    // Card acquisition source guide points to Gem Summon & 3-Card Synthesis (and marks Stag King ending-exclusive)
     const dragonGuide = getCardSourceGuide('f_dragon');
-    expect(dragonGuide.packNames.length).toBeGreaterThan(0);
-    expect(dragonGuide.craftRecipe?.id).toBe('rec_bahamut');
+    expect(dragonGuide.packNames).toEqual(['보석 소환', '3장 조합']);
+    expect(dragonGuide.craftRecipe).toBeUndefined();
+    expect(getCardSourceGuide('d_stag').endingExclusive).toBe(true);
 
     // Story Chronicle architecture check
     expect(STORY_CHAPTERS.length).toBeGreaterThanOrEqual(3);

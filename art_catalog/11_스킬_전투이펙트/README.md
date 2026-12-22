@@ -1,0 +1,24 @@
+# 11_스킬_전투이펙트 — 스킬 및 전투 이펙트 (타격/폭발/속박/빙결/화상/맹독 VFX · 보호막 오버레이)
+
+총 **18개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
+
+| 카탈로그 내 경로 | 설명 (카드/캐릭터명) | 실제 런타임 경로 (`public/assets/`) |
+| :--- | :--- | :--- |
+| `상태이상_필드오버레이/foe_candle.png` | 전장 상태이상/함정/광원 오버레이 (foe_candle) | `public/assets/ui/foe_candle.png` |
+| `상태이상_필드오버레이/ice.png` | 전장 상태이상/함정/광원 오버레이 (ice) | `public/assets/ui/ice.png` |
+| `상태이상_필드오버레이/rays.png` | 전장 상태이상/함정/광원 오버레이 (rays) | `public/assets/ui/rays.png` |
+| `상태이상_필드오버레이/ward.png` | 전장 상태이상/함정/광원 오버레이 (ward) | `public/assets/ui/ward.png` |
+| `전투이펙트_FX/blast.png` | 전투 스킬/상태이상 이펙트 시트 (blast) | `public/assets/fx/blast.png` |
+| `전투이펙트_FX/briar_mine.png` | 전투 스킬/상태이상 이펙트 시트 (briar_mine) | `public/assets/fx/briar_mine.png` |
+| `전투이펙트_FX/burn_loop.png` | 전투 스킬/상태이상 이펙트 시트 (burn_loop) | `public/assets/fx/burn_loop.png` |
+| `전투이펙트_FX/ice_crystal_burst.png` | 전투 스킬/상태이상 이펙트 시트 (ice_crystal_burst) | `public/assets/fx/ice_crystal_burst.png` |
+| `전투이펙트_FX/poison_loop.png` | 전투 스킬/상태이상 이펙트 시트 (poison_loop) | `public/assets/fx/poison_loop.png` |
+| `전투이펙트_FX/puff.png` | 전투 스킬/상태이상 이펙트 시트 (puff) | `public/assets/fx/puff.png` |
+| `전투이펙트_FX/root_snare_burst.png` | 전투 스킬/상태이상 이펙트 시트 (root_snare_burst) | `public/assets/fx/root_snare_burst.png` |
+| `전투이펙트_FX/root_vines.png` | 전투 스킬/상태이상 이펙트 시트 (root_vines) | `public/assets/fx/root_vines.png` |
+| `전투이펙트_FX/root.png` | 전투 스킬/상태이상 이펙트 시트 (root) | `public/assets/fx/root.png` |
+| `전투이펙트_FX/roots.png` | 전투 스킬/상태이상 이펙트 시트 (roots) | `public/assets/fx/roots.png` |
+| `전투이펙트_FX/soul_blast.png` | 전투 스킬/상태이상 이펙트 시트 (soul_blast) | `public/assets/fx/soul_blast.png` |
+| `전투이펙트_FX/soul_puff.png` | 전투 스킬/상태이상 이펙트 시트 (soul_puff) | `public/assets/fx/soul_puff.png` |
+| `전투이펙트_FX/splash.png` | 전투 스킬/상태이상 이펙트 시트 (splash) | `public/assets/fx/splash.png` |
+| `전투이펙트_FX/wave.png` | 전투 스킬/상태이상 이펙트 시트 (wave) | `public/assets/fx/wave.png` |

@@ -4,7 +4,6 @@ import {
   ARCANE_RECIPES,
   COLLECTION_MILESTONES,
   CRAFT_PITY_LIMIT,
-  executeArcaneRecipe,
   executeGradeAscension,
   executeRandomCraft3,
   getCardSellPrice,
@@ -55,7 +54,7 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
         pickupUrId: p.cardId,
       })),
     ];
-    expect(specs.length).toBe(16);
+    expect(specs.length).toBe(15);
 
     for (const spec of specs) {
       const disc = getGemSummonOddsDisclosure(spec);
@@ -106,30 +105,31 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
 
   it('never resurrects sold or consumed 0-count starter cards on F5 reload or backup code restore', () => {
     const save = createDefaultSave();
-    // Remove f_dragon from any starter decks using it so it becomes a sellable spare, then sell it to 0 copies
+    // Remove n_captain from starter decks using it so all 2 starter copies become sellable spares, then sell both to 0 copies
     for (const d of save.decks) {
-      if (d.cards.includes('f_dragon')) {
-        d.cards = d.cards.filter(id => id !== 'f_dragon');
+      if (d.cards.includes('n_captain')) {
+        d.cards = d.cards.filter(id => id !== 'n_captain');
         d.cards.push('n_scroll');
       }
     }
-    expect(save.collection['f_dragon']).toBe(1);
+    expect(save.collection['n_captain']).toBe(2);
 
-    const sold = sellSingleCardCopy(save, 'f_dragon');
+    expect(sellSingleCardCopy(save, 'n_captain').ok).toBe(true);
+    const sold = sellSingleCardCopy(save, 'n_captain');
     expect(sold.ok).toBe(true);
-    expect(save.collection['f_dragon'] ?? 0).toBe(0);
+    expect(save.collection['n_captain'] ?? 0).toBe(0);
 
     // Simulate F5 browser reload from JSON
     const rawJson = JSON.parse(JSON.stringify(save));
     const reloaded = normalizeLoadedSave(rawJson);
-    expect(reloaded.collection['f_dragon'] ?? 0).toBe(0);
+    expect(reloaded.collection['n_captain'] ?? 0).toBe(0);
 
     // Simulate CR3_ backup export & import round-trip
     const backup = exportVerifiedBackupCode(reloaded);
     const imported = importVerifiedBackupCode(backup);
     expect(imported.ok).toBe(true);
     const restored = normalizeLoadedSave(imported.data!);
-    expect(restored.collection['f_dragon'] ?? 0).toBe(0);
+    expect(restored.collection['n_captain'] ?? 0).toBe(0);
   });
 
   it('prevents empty-deck liquidation soft-locks across sell, random craft, recipe, ascension, and bulk sell', () => {
@@ -179,27 +179,19 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
     expect(exec10th.outputCardId).toBe('f_imp~2');
     expect(save.craftPityCount).toBe(0);
 
-    // Arcane Recipe respects ★ card locks, unlocks undiscovered Codex entry, and increments crafts mission stat
-    const luciferRecipe = ARCANE_RECIPES.find(r => r.outputBaseId === 'd_demon')!;
-    expect(luciferRecipe).toBeDefined();
-    expect(isCardDiscovered(save, 'd_demon')).toBe(false);
-    for (const ing of luciferRecipe.ingredients) {
-      save.collection[ing.baseCardId] = (save.collection[ing.baseCardId] ?? 0) + ing.count + 3;
-    }
+    // Unified 3-card synthesis respects ★ card locks, unlocks undiscovered Codex entry, and increments crafts mission stat
+    expect(ARCANE_RECIPES.length).toBe(0);
+    save.collection['d_skeleton'] = 3;
+    save.collection['d_bone_pawn'] = 3;
+    save.collection['d_grave_hound'] = 3;
+    toggleCardLock(save, 'd_skeleton');
+    expect(executeRandomCraft3(save, ['d_skeleton', 'd_bone_pawn', 'd_grave_hound']).ok).toBe(false);
 
-    // Lock the base ingredient -> recipe must refuse to consume locked copies if unlocked spares are insufficient
-    const firstIng = luciferRecipe.ingredients[0].baseCardId;
-    save.collection[firstIng] = 3; // if locked, 0 unlocked copies available
-    for (const d of save.decks) d.cards = d.cards.filter(c => c !== firstIng);
-    toggleCardLock(save, firstIng);
-    expect(executeArcaneRecipe(save, luciferRecipe.id).ok).toBe(false);
-
-    // Unlock and craft -> discovers d_demon and increments mission crafts stat!
-    toggleCardLock(save, firstIng);
+    toggleCardLock(save, 'd_skeleton');
     const craftsBefore = save.missions?.stats.crafts ?? 0;
-    const crafted = executeArcaneRecipe(save, luciferRecipe.id);
+    const crafted = executeRandomCraft3(save, ['d_skeleton', 'd_bone_pawn', 'd_grave_hound'], () => 0.15);
     expect(crafted.ok).toBe(true);
-    expect(isCardDiscovered(save, 'd_demon')).toBe(true);
+    expect(isCardDiscovered(save, crafted.outputCardId!)).toBe(true);
     expect(save.missions?.stats.crafts).toBe(craftsBefore + 1);
   });
 

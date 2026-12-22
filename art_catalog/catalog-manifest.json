@@ -1,0 +1,4143 @@
+{
+  "generatedAt": "2026-12-22T00:03:50.058Z",
+  "totalFiles": 591,
+  "entries": [
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/스탠딩/chloe.png",
+      "assetPath": "sprites/chloe.png",
+      "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) (스탠딩)",
+      "sha256": "1909b98f6a13fb6ac91c863e9c474320c744d71e41eff039270d4b0aa6af9769"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/스탠딩/erin.png",
+      "assetPath": "sprites/erin.png",
+      "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) (스탠딩)",
+      "sha256": "a74ce446a853242c75dee7af084079c5178617420e4f41790e9dfb8406c36d9c"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/스탠딩/kain.png",
+      "assetPath": "sprites/kain.png",
+      "desc": "적염의 검사 카인 (화염 주인공) (스탠딩)",
+      "sha256": "a3ad3d4e5b1cd0baa8c807479887ec45eb1d67ea56e4ef8d0b31ea7dd42a1729"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/스탠딩/nox.png",
+      "assetPath": "sprites/nox.png",
+      "desc": "심연의 소환사 녹스 (어둠 주인공) (스탠딩)",
+      "sha256": "dafbf795b6a9187d5a08feb19c52e790669ea43caa4e3f1e3dc1fe18c3aa29aa"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/스탠딩/roan.png",
+      "assetPath": "sprites/roan.png",
+      "desc": "잿빛 전술가 로안 (무속성 주인공) (스탠딩)",
+      "sha256": "b2d2d12418bf5ba04a95a9866a4fc7a3563690e418359d9420c3b4a1af63c131"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/스탠딩/sera.png",
+      "assetPath": "sprites/sera.png",
+      "desc": "성광의 사제 세라 (성광 주인공) (스탠딩)",
+      "sha256": "ecd04474d87769c41f5f10c295f32d05321f97b269d7634ff1d0d1e211e9c3d3"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투모션_기본몸체/chloe_moves.png",
+      "assetPath": "gear/chloe_moves.png",
+      "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) — 32프레임 주인공 기본 몸체 모션 시트",
+      "sha256": "3fbd80510c33aa39ebf2fd90f14ca809cb395617b544e72c29788f44b7d22e39"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투모션_기본몸체/erin_moves.png",
+      "assetPath": "gear/erin_moves.png",
+      "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) — 32프레임 주인공 기본 몸체 모션 시트",
+      "sha256": "98b0045a97b0bd5e894839785011df8cc16e258574b5033767c7be0343e8bea1"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투모션_기본몸체/kain_moves.png",
+      "assetPath": "gear/kain_moves.png",
+      "desc": "적염의 검사 카인 (화염 주인공) — 32프레임 주인공 기본 몸체 모션 시트",
+      "sha256": "2744678a83c41c870c3ed606d5cbc990aaad1dd167cae72b3b3c21559cf70ada"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투모션_기본몸체/nox_moves.png",
+      "assetPath": "gear/nox_moves.png",
+      "desc": "심연의 소환사 녹스 (어둠 주인공) — 32프레임 주인공 기본 몸체 모션 시트",
+      "sha256": "6f6a0160c6e3821c66fe71a3e6aa0d487dc2ae67bcf0360e0f5ae231c33ceacf"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투모션_기본몸체/roan_moves.png",
+      "assetPath": "gear/roan_moves.png",
+      "desc": "잿빛 전술가 로안 (무속성 주인공) — 32프레임 주인공 기본 몸체 모션 시트",
+      "sha256": "c5be2990d4035f7a848c75a21cd94739faf2e4d30d28c3c78d609e3c81c6a922"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투모션_기본몸체/sera_moves.png",
+      "assetPath": "gear/sera_moves.png",
+      "desc": "성광의 사제 세라 (성광 주인공) — 32프레임 주인공 기본 몸체 모션 시트",
+      "sha256": "5b6a064014f4dcff2c48cd66b7810f0e748c70545b46e1630235be3e55d01b8f"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/chloe_alt.png",
+      "assetPath": "units/chloe_alt.png",
+      "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) (미러전 상대 색상)",
+      "sha256": "72652b8745eee135ff210ebb94ee383554877b6cb7d4168b324f8a9ac217eae9"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/chloe_moves.png",
+      "assetPath": "units/chloe_moves.png",
+      "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) (32프레임 모션)",
+      "sha256": "3fbd80510c33aa39ebf2fd90f14ca809cb395617b544e72c29788f44b7d22e39"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/chloe.png",
+      "assetPath": "units/chloe.png",
+      "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) (전투 기본 시트)",
+      "sha256": "c648502effb12b33f51c557e38ae45d4dfce9d02368e86b6c4f6dc37025e85ae"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/erin_alt.png",
+      "assetPath": "units/erin_alt.png",
+      "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) (미러전 상대 색상)",
+      "sha256": "33b5a288a7b8c76fc0f5ceba6d5829ebee4de06c9a7f12881192c1853f9b1a09"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/erin_moves.png",
+      "assetPath": "units/erin_moves.png",
+      "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) (32프레임 모션)",
+      "sha256": "98b0045a97b0bd5e894839785011df8cc16e258574b5033767c7be0343e8bea1"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/erin.png",
+      "assetPath": "units/erin.png",
+      "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) (전투 기본 시트)",
+      "sha256": "a45bf3c04898e234b72e49c1ab5b36242a59352849101de51383aa89fe1f084a"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/kain_alt.png",
+      "assetPath": "units/kain_alt.png",
+      "desc": "적염의 검사 카인 (화염 주인공) (미러전 상대 색상)",
+      "sha256": "b0ac6931811fe149643c05d0ca14713b79d7a71b71002f030ea80c6464cf5801"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/kain.png",
+      "assetPath": "units/kain.png",
+      "desc": "적염의 검사 카인 (화염 주인공) (전투 기본 시트)",
+      "sha256": "872cb15d9bbd834b33ba11e3f47a8c38903c5b0cab1abeb2831aaba0bb781b6e"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/nox_alt.png",
+      "assetPath": "units/nox_alt.png",
+      "desc": "심연의 소환사 녹스 (어둠 주인공) (미러전 상대 색상)",
+      "sha256": "509d21be4fe226f12b78bb1cfe89dc97a1c8e30e73ba275fd55707d94c90ad5a"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/nox.png",
+      "assetPath": "units/nox.png",
+      "desc": "심연의 소환사 녹스 (어둠 주인공) (전투 기본 시트)",
+      "sha256": "e5c99c3e10f041a6443635c1dc8f405cbfc83463524ff60d27d28e64257118eb"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/roan_alt.png",
+      "assetPath": "units/roan_alt.png",
+      "desc": "잿빛 전술가 로안 (무속성 주인공) (미러전 상대 색상)",
+      "sha256": "3bf25d532b99d91cc706f648cd337383f1dd82e04ff10d985645ddb4e61ba46e"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/roan_moves.png",
+      "assetPath": "units/roan_moves.png",
+      "desc": "잿빛 전술가 로안 (무속성 주인공) (32프레임 모션)",
+      "sha256": "c5be2990d4035f7a848c75a21cd94739faf2e4d30d28c3c78d609e3c81c6a922"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/roan.png",
+      "assetPath": "units/roan.png",
+      "desc": "잿빛 전술가 로안 (무속성 주인공) (전투 기본 시트)",
+      "sha256": "a34584513f0f902222830c6395ff22d3b3e7c7bb3b6eeb8a57c3c1c3db0bf869"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/sera_alt.png",
+      "assetPath": "units/sera_alt.png",
+      "desc": "성광의 사제 세라 (성광 주인공) (미러전 상대 색상)",
+      "sha256": "8958235aec885d2991792cbb11fdf8d97b470d2f88d3edf667362c8a9f6608ce"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/sera.png",
+      "assetPath": "units/sera.png",
+      "desc": "성광의 사제 세라 (성광 주인공) (전투 기본 시트)",
+      "sha256": "ba84770d1f6c21fb87b7798467da1dc27935e4721b2a2cd040b6d5a24e3fa80d"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/스탠딩/draco.png",
+      "assetPath": "sprites/draco.png",
+      "desc": "적염의 패왕 드라코 (제6관문 용암 화구 라이벌 소환사) (스탠딩)",
+      "sha256": "2f23dc2bf6a8734c0271afe1a16b0299991b2b651f60226bc2078abf885d1f1d"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/스탠딩/gawain.png",
+      "assetPath": "sprites/gawain.png",
+      "desc": "성기사단장 가웨인 (제4관문 백은의 대성당 라이벌 소환사) (스탠딩)",
+      "sha256": "57f72832156cd6c1eade4a912f0191a1f7b80658bf9a1af1c5643f71d31d8ed2"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/스탠딩/leon.png",
+      "assetPath": "sprites/leon.png",
+      "desc": "견습 기사 레온 (제1관문 왕국 훈련장 라이벌 소환사) (스탠딩)",
+      "sha256": "29decc9e7a3aa46f1edfe93c4450caa58f31dd238b93254afe62c731bdaba081"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/스탠딩/mercenary.png",
+      "assetPath": "sprites/mercenary.png",
+      "desc": "방랑 용병 루크 (국경 가도 정예 라이벌 소환사) (스탠딩)",
+      "sha256": "2108755ea43e4f4da26d88e1368da1cb238e04979872f1b62a22a5b63d0aa87f"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/스탠딩/morgan.png",
+      "assetPath": "sprites/morgan.png",
+      "desc": "사령술사 모건 (제5관문 망자의 계곡 라이벌 소환사) (스탠딩)",
+      "sha256": "cf6fa8830f01a08143cad3082f592db980ae2cf48a873a742dbe7fdabb7566aa"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/스탠딩/twins.png",
+      "assetPath": "sprites/twins.png",
+      "desc": "성광과 심연의 쌍둥이 (제7관문 황혼의 회랑 라이벌 소환사) (스탠딩)",
+      "sha256": "a953e29a6be97f4c6f0a133ff470c369b8d08992f9849f361a90190f3d4de0a0"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/전투모션/draco_moves.png",
+      "assetPath": "units/draco_moves.png",
+      "desc": "적염의 패왕 드라코 (제6관문 용암 화구 라이벌 소환사) (32프레임 모션)",
+      "sha256": "34a3c0e9c6bfe4deafcae86e3c6f0ef28069eb0af454ddd9c6b4868a2a945795"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/전투모션/draco.png",
+      "assetPath": "units/draco.png",
+      "desc": "적염의 패왕 드라코 (제6관문 용암 화구 라이벌 소환사) (전투 기본 시트)",
+      "sha256": "a4f63687545d547a5a40f8948e8f7c1d41202fe8d4f5cdc1f7b4f9b0fb2b7327"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/전투모션/gawain_moves.png",
+      "assetPath": "units/gawain_moves.png",
+      "desc": "성기사단장 가웨인 (제4관문 백은의 대성당 라이벌 소환사) (32프레임 모션)",
+      "sha256": "9701edec1cb1ecd40c6bbe2588c11da9efd94451720d5e5bc4206a57ce127e4f"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/전투모션/gawain.png",
+      "assetPath": "units/gawain.png",
+      "desc": "성기사단장 가웨인 (제4관문 백은의 대성당 라이벌 소환사) (전투 기본 시트)",
+      "sha256": "d1b41fc93a97ec850d475daafe5d29760061ca82540a868d6fbbc3e57ac667ee"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/전투모션/leon_moves.png",
+      "assetPath": "units/leon_moves.png",
+      "desc": "견습 기사 레온 (제1관문 왕국 훈련장 라이벌 소환사) (32프레임 모션)",
+      "sha256": "ca104dd65d3f28576686749f2eff9bd9b26b1ef25a553b44b6e4408244d43a7f"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/전투모션/leon.png",
+      "assetPath": "units/leon.png",
+      "desc": "견습 기사 레온 (제1관문 왕국 훈련장 라이벌 소환사) (전투 기본 시트)",
+      "sha256": "0146bd55137e93844802eccaa8583b81af6c5b54e00b16fbded7af8b091c6605"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/전투모션/mercenary_moves.png",
+      "assetPath": "units/mercenary_moves.png",
+      "desc": "방랑 용병 루크 (국경 가도 정예 라이벌 소환사) (32프레임 모션)",
+      "sha256": "0436157652d6448d94a5a7baa237621ec645de4d90e472120e7c52486dce4507"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/전투모션/mercenary.png",
+      "assetPath": "units/mercenary.png",
+      "desc": "방랑 용병 루크 (국경 가도 정예 라이벌 소환사) (전투 기본 시트)",
+      "sha256": "ecbf3a0b0b96f81dbcb58a7058d0ce48014156ef34e1a9ab7ccfb1497c15c6c6"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/전투모션/morgan_moves.png",
+      "assetPath": "units/morgan_moves.png",
+      "desc": "사령술사 모건 (제5관문 망자의 계곡 라이벌 소환사) (32프레임 모션)",
+      "sha256": "9844a3f03308cd0e5819a41d748a6598d804ea570add3d5f02a6502e177d137e"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/전투모션/morgan.png",
+      "assetPath": "units/morgan.png",
+      "desc": "사령술사 모건 (제5관문 망자의 계곡 라이벌 소환사) (전투 기본 시트)",
+      "sha256": "c9e7792952a872d27fffee4b70699b0993262e90242892b845682fc497d6d1a9"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/전투모션/twins_moves.png",
+      "assetPath": "units/twins_moves.png",
+      "desc": "성광과 심연의 쌍둥이 (제7관문 황혼의 회랑 라이벌 소환사) (32프레임 모션)",
+      "sha256": "7b4c3b9695c04677d902f05b03d0d2101b89434f1b99deffc82396923403dee6"
+    },
+    {
+      "category": "02_라이벌_소환사",
+      "catalogPath": "02_라이벌_소환사/전투모션/twins.png",
+      "assetPath": "units/twins.png",
+      "desc": "성광과 심연의 쌍둥이 (제7관문 황혼의 회랑 라이벌 소환사) (전투 기본 시트)",
+      "sha256": "8ec7023fc9de1b2ad6b722bd45f8873d9f1ef77341d169edfe9241f4db4db9c7"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/거대일러_팝아웃/demon.png",
+      "assetPath": "boss/demon.png",
+      "desc": "마왕 루시퍼 (어둠 거대 보스 · UR)",
+      "sha256": "b99b4fe256c9455958f8cd54f8d31bbcc0614623a1408a2662d61e880167c7b7"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/거대일러_팝아웃/dragon.png",
+      "assetPath": "boss/dragon.png",
+      "desc": "염제 바하무트 (화염 거대 보스 · UR)",
+      "sha256": "e44ec75d0cc8b6023a95c7593735ec07b2e9171c6231109028497b2d34e763bf"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/거대일러_팝아웃/fenrir.png",
+      "assetPath": "boss/fenrir.png",
+      "desc": "태고의 포식수 펜리르 (대지 거대 보스 · UR)",
+      "sha256": "5411536e6c5f3fcf00ada1d7a1d300555421862cefd8f7f5f6832aad06dd97fd"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/거대일러_팝아웃/leviathan.png",
+      "assetPath": "boss/leviathan.png",
+      "desc": "심연룡 레비아탄 (냉기 거대 보스 · UR)",
+      "sha256": "3ccc4c07697dd2e204bc3a85d42a6fc953fcbcbb2905b68d615244a316fb7e6c"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/거대일러_팝아웃/seraph.png",
+      "assetPath": "boss/seraph.png",
+      "desc": "대천사 미카엘 (성광 거대 보스 · UR)",
+      "sha256": "0e976ced40a9dd9d96b92b04b92bcee9ff2630293bef106b5f91ef858b72285f"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/거대일러_팝아웃/skadi.png",
+      "assetPath": "boss/skadi.png",
+      "desc": "빙해의 여제 스카디 (냉기 거대 보스 · UR)",
+      "sha256": "6674f83e12cb5e61a33b319684c7b09d6fa6323d51b3b937360373f836b811be"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/거대일러_팝아웃/sol.png",
+      "assetPath": "boss/sol.png",
+      "desc": "태양성검 대단장 솔 (성광 거대 보스 · UR)",
+      "sha256": "b6eb204c8411da0d7f0cad6708767509322ccedeaa9f60f1192d6fb5f04abee7"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/거대일러_팝아웃/stag.png",
+      "assetPath": "boss/stag.png",
+      "desc": "촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR)",
+      "sha256": "5ad1b6588014d0a7cb7b4859fec671ff314af670c2b5614570fc288f95dca12f"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/거대일러_팝아웃/surt.png",
+      "assetPath": "boss/surt.png",
+      "desc": "잿빛 전쟁군주 수르트 (화염 거대 보스 · UR)",
+      "sha256": "12aedc7254195e373253a91a180e7f7a3af3a19d7e69d15e49609ad4eb3a0386"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/거대일러_팝아웃/treant.png",
+      "assetPath": "boss/treant.png",
+      "desc": "고대 세계수 (대지 거대 보스 · UR)",
+      "sha256": "5d95d6b957afb8250d49864028c23420a567af9e01b5e5ac6aa46aaf2cf1a2e6"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/보스전용_전장배경/b_demon_tall.png",
+      "assetPath": "scenes/b_demon_tall.png",
+      "desc": "보스전 전용 배경 씬 (b_demon_tall)",
+      "sha256": "177f442eac0aeacca248c19e20354e25449b3cfe862a3f8ad77dfae2fd41ffb8"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/보스전용_전장배경/b_demon_wide.png",
+      "assetPath": "scenes/b_demon_wide.png",
+      "desc": "보스전 전용 배경 씬 (b_demon_wide)",
+      "sha256": "d36367df2aaf426d7285dcb9f8ad1ad5b82f21de49559e363d75d50caed05afc"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/보스전용_전장배경/b_dragon_tall.png",
+      "assetPath": "scenes/b_dragon_tall.png",
+      "desc": "보스전 전용 배경 씬 (b_dragon_tall)",
+      "sha256": "924fc3570e69466a743576478e0cff4c00c4d45a0d117053f54210482cee9376"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/보스전용_전장배경/b_dragon_wide.png",
+      "assetPath": "scenes/b_dragon_wide.png",
+      "desc": "보스전 전용 배경 씬 (b_dragon_wide)",
+      "sha256": "f4b12180c16da1a623ad2ed4e81ca1b802168916a717723ee48f68c8d8b31168"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/보스전용_전장배경/b_leviathan_tall.png",
+      "assetPath": "scenes/b_leviathan_tall.png",
+      "desc": "보스전 전용 배경 씬 (b_leviathan_tall)",
+      "sha256": "551d3e0a239f8d1ffac5e87591e9c996c575c3be2f2b083cddd35ea94cce521a"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/보스전용_전장배경/b_leviathan_wide.png",
+      "assetPath": "scenes/b_leviathan_wide.png",
+      "desc": "보스전 전용 배경 씬 (b_leviathan_wide)",
+      "sha256": "514865518feb8863c09c35043f7f34ec2be8df63685bc341de0c113cb130c617"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/보스전용_전장배경/b_seraph_tall.png",
+      "assetPath": "scenes/b_seraph_tall.png",
+      "desc": "보스전 전용 배경 씬 (b_seraph_tall)",
+      "sha256": "dbf79a54552a78706bf80be4346211fe9987fab5949aeb3a5192b80aed73d9fd"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/보스전용_전장배경/b_seraph_wide.png",
+      "assetPath": "scenes/b_seraph_wide.png",
+      "desc": "보스전 전용 배경 씬 (b_seraph_wide)",
+      "sha256": "140c9293d58df2c3d5dec979eb17595022f0bea4e56e59380c3fb0eb765161a3"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/보스전용_전장배경/b_stag_tall.png",
+      "assetPath": "scenes/b_stag_tall.png",
+      "desc": "보스전 전용 배경 씬 (b_stag_tall)",
+      "sha256": "34d77e6889c0f129cebd3766c199b19aebe1defda971ab3a0c41e79f61653736"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/보스전용_전장배경/b_stag_wide.png",
+      "assetPath": "scenes/b_stag_wide.png",
+      "desc": "보스전 전용 배경 씬 (b_stag_wide)",
+      "sha256": "84dde1f4cbac6b9b991e8fed96a8ec0376b1b058c74d9d147de4869709a66325"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/보스전용_전장배경/b_treant_tall.png",
+      "assetPath": "scenes/b_treant_tall.png",
+      "desc": "보스전 전용 배경 씬 (b_treant_tall)",
+      "sha256": "4088029fc165b265dadb0d2ebf0d1d2f4113a49438aad0b09fdaf504450807b9"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/보스전용_전장배경/b_treant_wide.png",
+      "assetPath": "scenes/b_treant_wide.png",
+      "desc": "보스전 전용 배경 씬 (b_treant_wide)",
+      "sha256": "f6c0cd18300d5e064ca60f01dfcc72eead4bde76cb417e3fe952786871aed5ac"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/스탠딩_초상화/demon.png",
+      "assetPath": "sprites/demon.png",
+      "desc": "마왕 루시퍼 (어둠 거대 보스 · UR) (스탠딩/초상화)",
+      "sha256": "c22dbc7fa1ae747fa3bcee9117dc8594da32dc41066a68d55a40469fb8fc8022"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/스탠딩_초상화/dragon.png",
+      "assetPath": "sprites/dragon.png",
+      "desc": "염제 바하무트 (화염 거대 보스 · UR) (스탠딩/초상화)",
+      "sha256": "5989a75229adbc1d4855ad2f18f007dd08c539a7cea761b6e6fa9343fd0328de"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/스탠딩_초상화/fenrir.png",
+      "assetPath": "sprites/fenrir.png",
+      "desc": "태고의 포식수 펜리르 (대지 거대 보스 · UR) (스탠딩/초상화)",
+      "sha256": "cbe6524184db6b280afd31c571be884137c39fdaf511490c389656861a66a571"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/스탠딩_초상화/leviathan.png",
+      "assetPath": "sprites/leviathan.png",
+      "desc": "심연룡 레비아탄 (냉기 거대 보스 · UR) (스탠딩/초상화)",
+      "sha256": "b7d964dbca6af47bd619827bdc28e2d4ae8c21ada7dea9a0748b59bad183a057"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/스탠딩_초상화/seraph.png",
+      "assetPath": "sprites/seraph.png",
+      "desc": "대천사 미카엘 (성광 거대 보스 · UR) (스탠딩/초상화)",
+      "sha256": "db89f1897531c33e7f391d357a39ad3d6c2c79b1467df45d5b586664580579aa"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/스탠딩_초상화/skadi.png",
+      "assetPath": "sprites/skadi.png",
+      "desc": "빙해의 여제 스카디 (냉기 거대 보스 · UR) (스탠딩/초상화)",
+      "sha256": "f09969d49ade29efad362c92283e59cdad8df7fca1fae0e2213ab9038d3b25ce"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/스탠딩_초상화/sol.png",
+      "assetPath": "sprites/sol.png",
+      "desc": "태양성검 대단장 솔 (성광 거대 보스 · UR) (스탠딩/초상화)",
+      "sha256": "21c3534fa32fd5c844b014f36f232438a42c7a789679eff923cd42ef4e0fc0a8"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/스탠딩_초상화/stag_face.png",
+      "assetPath": "sprites/stag_face.png",
+      "desc": "촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR) (스탠딩/초상화)",
+      "sha256": "91c4ccb6cc5009bab7b64788f5eeb87dccbf64a5f60038e64d413bb1d50a966b"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/스탠딩_초상화/stag.png",
+      "assetPath": "sprites/stag.png",
+      "desc": "촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR) (스탠딩/초상화)",
+      "sha256": "10606d03648527a53266140bc431eb0e12080f1780f1c5c631b592fad857e581"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/스탠딩_초상화/surt.png",
+      "assetPath": "sprites/surt.png",
+      "desc": "잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) (스탠딩/초상화)",
+      "sha256": "e4d10614273ad1a828bfb47b418102a3544ff89f002acf12beb713e7d0f9cad3"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/스탠딩_초상화/treant.png",
+      "assetPath": "sprites/treant.png",
+      "desc": "고대 세계수 (대지 거대 보스 · UR) (스탠딩/초상화)",
+      "sha256": "eb6665d1550ec7c5f0f3e36cf43501340704a2ebd0d9c329f2668fb711a4181e"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/demon_moves.png",
+      "assetPath": "units/demon_moves.png",
+      "desc": "마왕 루시퍼 (어둠 거대 보스 · UR) (32프레임 거대 모션)",
+      "sha256": "33497041ff7c5471d1718d9c938e8d75b3bb7a15359684fd07db6adb6f14e8a3"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/demon.png",
+      "assetPath": "units/demon.png",
+      "desc": "마왕 루시퍼 (어둠 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "0e3f712725ceb028f4e444836182629f88968d9f3ae17fefb5fadd7e973630a0"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/dragon_2_moves.png",
+      "assetPath": "units/dragon_2_moves.png",
+      "desc": "염제 바하무트 (화염 거대 보스 · UR) (32프레임 거대 모션)",
+      "sha256": "1a936b4b57f83f3ad463ae386f6fb68d044b02d505a1fbec800e04fb93088759"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/dragon_2.png",
+      "assetPath": "units/dragon_2.png",
+      "desc": "염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "9f6cebc2a55ebc9c29f49691f8f2d850e2cedac1150202c3ceca79326bf15931"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/dragon_3_moves.png",
+      "assetPath": "units/dragon_3_moves.png",
+      "desc": "염제 바하무트 (화염 거대 보스 · UR) (32프레임 거대 모션)",
+      "sha256": "6a4d6911cf6b7fb98f9023c278fe824423250431d0d4f3e303f63bbd74f0ee04"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/dragon_3.png",
+      "assetPath": "units/dragon_3.png",
+      "desc": "염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "dbbd81a9f96529794497469e95668948c552711a15c8146541e20c3ef0ff9942"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/dragon_moves.png",
+      "assetPath": "units/dragon_moves.png",
+      "desc": "염제 바하무트 (화염 거대 보스 · UR) (32프레임 거대 모션)",
+      "sha256": "6768160439cb037c5ca61bf2f27d303a5b6723a8109932a8f5f3305871991b0c"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/dragon.png",
+      "assetPath": "units/dragon.png",
+      "desc": "염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "75326c4e9e64fca3f7ab3310dc5d37e3f63e3a6ed6f7ec1b737a5bfb6e4265e3"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/fenrir_moves.png",
+      "assetPath": "units/fenrir_moves.png",
+      "desc": "태고의 포식수 펜리르 (대지 거대 보스 · UR) (32프레임 거대 모션)",
+      "sha256": "d4e897a57c68d33a48e1496451d8c837905020c189ad1c3bf64366627c28cee8"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/fenrir.png",
+      "assetPath": "units/fenrir.png",
+      "desc": "태고의 포식수 펜리르 (대지 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "2940e7ae4372d4594a0918179cfd6452e0622473331c9f9c60f6b04f95016214"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/leviathan_moves.png",
+      "assetPath": "units/leviathan_moves.png",
+      "desc": "심연룡 레비아탄 (냉기 거대 보스 · UR) (32프레임 거대 모션)",
+      "sha256": "77f23fb4404749449d760cbdc5e4e47e5604ca008c8c771934af5cb3a7e1273c"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/leviathan.png",
+      "assetPath": "units/leviathan.png",
+      "desc": "심연룡 레비아탄 (냉기 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "0bc21a39b22a94c02c8b961a20729fe754beae27fc60897cd3351699ada89865"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/seraph_moves.png",
+      "assetPath": "units/seraph_moves.png",
+      "desc": "대천사 미카엘 (성광 거대 보스 · UR) (32프레임 거대 모션)",
+      "sha256": "df6ccaf877b476db1a0e8b612549ce4559ac12f846ed43a250a38c550b392f84"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/seraph.png",
+      "assetPath": "units/seraph.png",
+      "desc": "대천사 미카엘 (성광 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "2086bf25caaf13d4b4b4f6a90cdaeb8375fa0a5e98d70b6576fdd6153eee132c"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/skadi_moves.png",
+      "assetPath": "units/skadi_moves.png",
+      "desc": "빙해의 여제 스카디 (냉기 거대 보스 · UR) (32프레임 거대 모션)",
+      "sha256": "e83e048ebbdb020a55b1b8aead137633a3ab9f505ccb792b1a1ba8e8e9fbbbbf"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/skadi.png",
+      "assetPath": "units/skadi.png",
+      "desc": "빙해의 여제 스카디 (냉기 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "11997af9b6e83594f28cf45ed164c60987bac67d24f258576a4c11bbd58fbaa8"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/sol_moves.png",
+      "assetPath": "units/sol_moves.png",
+      "desc": "태양성검 대단장 솔 (성광 거대 보스 · UR) (32프레임 거대 모션)",
+      "sha256": "a3e66f09e72fab0cf444984d014008acc6795b8bab14100d47a92c5182383d14"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/sol.png",
+      "assetPath": "units/sol.png",
+      "desc": "태양성검 대단장 솔 (성광 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "af9555086d98e3d8ba50492bb853253e1eba1290476385c198c5d138584dce4a"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/stag_moves.png",
+      "assetPath": "units/stag_moves.png",
+      "desc": "촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR) (32프레임 거대 모션)",
+      "sha256": "066bf1986b4157ccc12291220bfd2ea1b89ffc59dae25d9f4046da7aa458c72f"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/stag.png",
+      "assetPath": "units/stag.png",
+      "desc": "촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR) (전투 페이즈 시트)",
+      "sha256": "66fdfa711beaf5a8a789344876751ac7a5cbf3808e79a1090987a853b4e5d2ed"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/surt_moves.png",
+      "assetPath": "units/surt_moves.png",
+      "desc": "잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) (32프레임 거대 모션)",
+      "sha256": "bbdc98d9d079497b94395ac811738a9d342cd156fc85de531f404d7d2591f0bf"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/surt.png",
+      "assetPath": "units/surt.png",
+      "desc": "잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "03e8ef272ba59e0a58c95a634858533003af7a97480089ed3f57221e09bfc239"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/treant_1.png",
+      "assetPath": "units/treant_1.png",
+      "desc": "고대 세계수 (대지 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "e10bc754b85d4a59a80c01ee4473a5b34a7962124f2d1873116517e9d942c918"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/treant_3_moves.png",
+      "assetPath": "units/treant_3_moves.png",
+      "desc": "고대 세계수 (대지 거대 보스 · UR) (32프레임 거대 모션)",
+      "sha256": "020b1a8d3c3ce61131f6b246e7c5d5a8df9d0f5e6fab6757cc25cc582917492c"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/treant_3.png",
+      "assetPath": "units/treant_3.png",
+      "desc": "고대 세계수 (대지 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "42e50eb8e9dab3cda15d50062627bb647feededb9cd691fbbe35298d92041370"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/treant_moves.png",
+      "assetPath": "units/treant_moves.png",
+      "desc": "고대 세계수 (대지 거대 보스 · UR) (32프레임 거대 모션)",
+      "sha256": "e989ce63c23b5c5fbbb242529463ea0c75057af7b08bae14393180becc3ebf7d"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/treant.png",
+      "assetPath": "units/treant.png",
+      "desc": "고대 세계수 (대지 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "51f391fc9dd83635901810adfae2ce896358e18032c74ac83de3a68208ffd203"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_atk_lv.png",
+      "assetPath": "battle/stag_atk_lv.png",
+      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_atk_lv)",
+      "sha256": "ede77c39db3cb6b0a7f6f70669fba6e96e3d7d1d8674d7aefe6cab1d239627c1"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_atk.png",
+      "assetPath": "battle/stag_atk.png",
+      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_atk)",
+      "sha256": "723495e5f259bc8f3ecc93aadcd8c9867ba78fcbe61e90782bdfb8b6ef059e06"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_fall_lv.png",
+      "assetPath": "battle/stag_fall_lv.png",
+      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_fall_lv)",
+      "sha256": "521006ae5d20be6ae720fea29a0325c92f1ad5542093a89e5838e87a1aa20ed3"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_fall.png",
+      "assetPath": "battle/stag_fall.png",
+      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_fall)",
+      "sha256": "99779011b32ee5eecebf3ae4bcc18cd536e2fd5f444fd70c8da22d56c68dd068"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_hurt_lv.png",
+      "assetPath": "battle/stag_hurt_lv.png",
+      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_hurt_lv)",
+      "sha256": "adc98efb0260c90567ce3cf0ad616776d85882cdee7f48906a08a36f4133fbe8"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_hurt.png",
+      "assetPath": "battle/stag_hurt.png",
+      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_hurt)",
+      "sha256": "0b4ba8053a1fec31d998f0f55243eb9730964e0a105219834f570bd0e1e5634e"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_idle_lv.png",
+      "assetPath": "battle/stag_idle_lv.png",
+      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_idle_lv)",
+      "sha256": "16aa2374cc679e53b9ce1c8a0e16574a62098d3b91f46b5cd95b2a696d715719"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_idle.png",
+      "assetPath": "battle/stag_idle.png",
+      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_idle)",
+      "sha256": "203b86370af0cca007c21cf41ad9f6da77fa6d4063db93b34d958339fe9ce067"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_rage_lv.png",
+      "assetPath": "battle/stag_rage_lv.png",
+      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_rage_lv)",
+      "sha256": "e7c918eec469407d7102badc1dc7e784908db8d3c8a4a226f075a02aa2cb6027"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_rage.png",
+      "assetPath": "battle/stag_rage.png",
+      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_rage)",
+      "sha256": "c68578d331329d1348e2e8c8781526fce45d6e3503605e984b73253037d7a846"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_true_moves_lv.png",
+      "assetPath": "battle/stag_true_moves_lv.png",
+      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_true_moves_lv)",
+      "sha256": "7fa3374961c12061debeff0042600aee7efa9f9dc0c8120c3005b08b394a573e"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/촛불사슴왕_2페이즈_각성/stag_true_moves.png",
+      "assetPath": "battle/stag_true_moves.png",
+      "desc": "촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_true_moves)",
+      "sha256": "8b8205926e41dd3016d0f45542044484e128b9364005eda03315b6aa35903aad"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/마법_함정_지형/f_charge_cmd.png",
+      "assetPath": "cards/f_charge_cmd.png",
+      "desc": "[마법] 홍련의 돌격령 (f_charge_cmd)",
+      "sha256": "e967adf5359e056a3680a4fbf05df3006c6eb00ba6ec51c2aefc284c49acd8f8"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/마법_함정_지형/f_detonate.png",
+      "assetPath": "cards/f_detonate.png",
+      "desc": "[마법] 염라의 기폭인 (f_detonate)",
+      "sha256": "d1eb519e2e886731a1891cdbee57eea1f98e550e6472c1acc14e9e768ac80636"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/마법_함정_지형/f_fireball.png",
+      "assetPath": "cards/f_fireball.png",
+      "desc": "[마법] 파이어 볼 (f_fireball)",
+      "sha256": "16a4e30f2241986e18bec920e76b6f968846fe64b8a1c47273999e927255ee62"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/마법_함정_지형/f_land_arena.png",
+      "assetPath": "cards/f_land_arena.png",
+      "desc": "[지형] 적염의 연병장 (f_land_arena)",
+      "sha256": "f3130d4cfa9cb0be47cc6600c48a2495f225bddac0596864ac6c7258decc760d"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/마법_함정_지형/f_land.png",
+      "assetPath": "cards/f_land.png",
+      "desc": "[지형] 작열의 화산 (f_land)",
+      "sha256": "aa69d2314a93b202e90b1d6f01a09a7711adcad68ed69db76f22014fdca4519a"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/마법_함정_지형/f_meteor.png",
+      "assetPath": "cards/f_meteor.png",
+      "desc": "[마법] 화염 폭풍 (f_meteor)",
+      "sha256": "eb01dded8526e5fc2314d827857a8fddefa4dbea9a0b0e8738e6c68de92e80b6"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/마법_함정_지형/f_trap_caltrop.png",
+      "assetPath": "cards/f_trap_caltrop.png",
+      "desc": "[함정] 홍염 마름쇠 진 (f_trap_caltrop)",
+      "sha256": "1aef93569d964b360d150aec54eaeb72e1fa0dfd21c5b76b31703d100e382603"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/마법_함정_지형/f_trap_ember.png",
+      "assetPath": "cards/f_trap_ember.png",
+      "desc": "[함정] 복수의 불꽃 (f_trap_ember)",
+      "sha256": "936887df82965c2bbe913dc28c36171418fbf60d33174fa8a02f28e3552cb81c"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/마법_함정_지형/f_trap_mine.png",
+      "assetPath": "cards/f_trap_mine.png",
+      "desc": "[함정] 작열의 지뢰 (f_trap_mine)",
+      "sha256": "e8b0b9b569296e7d6017bf9659b0595d0b0416aa2d7d968a74e4693d49326326"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_스탠딩/archer_fire.png",
+      "assetPath": "sprites/archer_fire.png",
+      "desc": "염라 화포수(f_cannoneer) — 스탠딩 도트",
+      "sha256": "1a8c3ca188896e5905d55c11bdb079b5157c6039ef3b99947a5d008dff358c24"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_스탠딩/cerberus.png",
+      "assetPath": "sprites/cerberus.png",
+      "desc": "업화의 마수 케르베로스(f_cerberus) — 스탠딩 도트",
+      "sha256": "1385e87f7cfa09cb2ae432ca302af1581341364e6974b011c765b1217b7bff5a"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_스탠딩/imp.png",
+      "assetPath": "sprites/imp.png",
+      "desc": "불꽃 임프(f_imp) — 스탠딩 도트",
+      "sha256": "ebbdd0bec0852b1aef981d79a1ff00d09f3c56f73789bfaa878c4558e14b6850"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_스탠딩/knight.png",
+      "assetPath": "sprites/knight.png",
+      "desc": "홍련의 기사(f_knight) — 스탠딩 도트",
+      "sha256": "7a151db5aa2aa1b672fcced630b0c31b7f488d630be3bbee870f9142d0072e64"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_스탠딩/lancer_fire.png",
+      "assetPath": "sprites/lancer_fire.png",
+      "desc": "적염 창기병(f_vanguard) — 스탠딩 도트",
+      "sha256": "2c338fc7449e18b18140206710d87cdf867bf4f612315a9d23be660ff37b2add"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_스탠딩/mage.png",
+      "assetPath": "sprites/mage.png",
+      "desc": "화염 술사(f_mage) — 스탠딩 도트",
+      "sha256": "879ff4e594d8f957cb83d85740f6bf74f8ef5fb682cd7de836d4229ac6f16c13"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_스탠딩/phoenix.png",
+      "assetPath": "sprites/phoenix.png",
+      "desc": "불사조 이그니스(f_phoenix) — 스탠딩 도트",
+      "sha256": "68a4d12383fc6adfe12f3a34ffea4b3f2f391d50abaa883457a8cd24e3993c91"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_스탠딩/whelp_fire.png",
+      "assetPath": "sprites/whelp_fire.png",
+      "desc": "화산 새끼용(f_whelp) — 스탠딩 도트",
+      "sha256": "fb10fb18b94b1aef3b4e3c620275dad769058401adeaa1ec19f2c885f2ac0c84"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_스탠딩/wisp_fire.png",
+      "assetPath": "sprites/wisp_fire.png",
+      "desc": "잿불 정령(f_cinder) — 스탠딩 도트",
+      "sha256": "e867837eec314eb6485be2aede8854ec9e723397c1a731c3ecd48e02360950bd"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_스탠딩/wolf.png",
+      "assetPath": "sprites/wolf.png",
+      "desc": "적염 늑대(f_wolf) — 스탠딩 도트",
+      "sha256": "df10bf8557065684f32d4c55b222ecddc8f689e24cae9519e607f6898a162fe5"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_스탠딩/wyvern_fire.png",
+      "assetPath": "sprites/wyvern_fire.png",
+      "desc": "적염 와이번(f_wyvern) — 스탠딩 도트",
+      "sha256": "9cca02224a6a6ff4ed9a2389ae82b5069bb1067632b98425fb726eca99bbc1e1"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/archer_fire_moves.png",
+      "assetPath": "units/archer_fire_moves.png",
+      "desc": "염라 화포수(f_cannoneer) — 32프레임 전투 모션",
+      "sha256": "3c141d0e23d77522a93dba0a001cd79f796caf05a1e33d8d261c49f5caa15ac1"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/archer_fire.png",
+      "assetPath": "units/archer_fire.png",
+      "desc": "염라 화포수(f_cannoneer) — 전투 기본 시트",
+      "sha256": "338ab65194e55da0640f113e357d37a3a0a1b00a45bd31fff2a36627d3436bdf"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/cerberus_moves.png",
+      "assetPath": "units/cerberus_moves.png",
+      "desc": "업화의 마수 케르베로스(f_cerberus) — 32프레임 전투 모션",
+      "sha256": "8a964c7f16b92086aad023a96947461715722308b5ce66b723cefc56703f36da"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/cerberus.png",
+      "assetPath": "units/cerberus.png",
+      "desc": "업화의 마수 케르베로스(f_cerberus) — 전투 기본 시트",
+      "sha256": "c0d71c9362de787251f67db9d879e4503edaf889c077674ae801d33af00c89bb"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/imp_moves.png",
+      "assetPath": "units/imp_moves.png",
+      "desc": "불꽃 임프(f_imp) — 32프레임 전투 모션",
+      "sha256": "d15a055d264159da8845fbc9522313a9f244897578ffdf45b7d73e91e55b5d98"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/imp.png",
+      "assetPath": "units/imp.png",
+      "desc": "불꽃 임프(f_imp) — 전투 기본 시트",
+      "sha256": "0fbc22cc949d2ef491016c6b41956d33fa4c93b701d9fb500f10c647dc63a613"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/knight_moves.png",
+      "assetPath": "units/knight_moves.png",
+      "desc": "홍련의 기사(f_knight) — 32프레임 전투 모션",
+      "sha256": "2988cf1011dcaca7c23fd061711e34bcebaa4334599f6c4ceba430516cd4f8ad"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/knight.png",
+      "assetPath": "units/knight.png",
+      "desc": "홍련의 기사(f_knight) — 전투 기본 시트",
+      "sha256": "3f671e9989054d8f10f9a1428a6cdde3d3f4ce596a58777dd39878eb1e6ba676"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/lancer_fire_moves.png",
+      "assetPath": "units/lancer_fire_moves.png",
+      "desc": "적염 창기병(f_vanguard) — 32프레임 전투 모션",
+      "sha256": "b6a03189ada28407e80f3e3ee1a2d170d8fa02999d372009345de65c20eba4c6"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/lancer_fire.png",
+      "assetPath": "units/lancer_fire.png",
+      "desc": "적염 창기병(f_vanguard) — 전투 기본 시트",
+      "sha256": "0140a4d1deac1938fe564bbff82923f65ee1662f6fd22d10ebad7dfc75c30b5c"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/mage_moves.png",
+      "assetPath": "units/mage_moves.png",
+      "desc": "화염 술사(f_mage) — 32프레임 전투 모션",
+      "sha256": "11905af5cd0bde7448d453478f4ecc1514392944462007c9d4946bc617fc40eb"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/mage.png",
+      "assetPath": "units/mage.png",
+      "desc": "화염 술사(f_mage) — 전투 기본 시트",
+      "sha256": "731c155181560c803cda1a6b085badbd17003171a4fd92310317143ce0f21f17"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/phoenix_moves.png",
+      "assetPath": "units/phoenix_moves.png",
+      "desc": "불사조 이그니스(f_phoenix) — 32프레임 전투 모션",
+      "sha256": "8f0643a0c6b8abed9cc7e728fb7f3f745641e97b47b087eca86af5ca29bc8ef7"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/phoenix.png",
+      "assetPath": "units/phoenix.png",
+      "desc": "불사조 이그니스(f_phoenix) — 전투 기본 시트",
+      "sha256": "33d618b822f7cdc04ebe9be663ff4bec133d4a95111b2bc0e52e6827ea895a38"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/whelp_fire_moves.png",
+      "assetPath": "units/whelp_fire_moves.png",
+      "desc": "화산 새끼용(f_whelp) — 32프레임 전투 모션",
+      "sha256": "cd8d285f121fb1839c8522d68e456b7ab9cacc6538d2e99d7584f4d914df3461"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/whelp_fire.png",
+      "assetPath": "units/whelp_fire.png",
+      "desc": "화산 새끼용(f_whelp) — 전투 기본 시트",
+      "sha256": "af5c3a6a5f12059e26f53fcd6e5cc2d77119a7fe2cbc0168b3af46a9277a5f30"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/wisp_fire_moves.png",
+      "assetPath": "units/wisp_fire_moves.png",
+      "desc": "잿불 정령(f_cinder) — 32프레임 전투 모션",
+      "sha256": "b3d98cd15c5457ef6f814f1af5f1d2af073836657f7dc431365c6ef5c696cff4"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/wisp_fire.png",
+      "assetPath": "units/wisp_fire.png",
+      "desc": "잿불 정령(f_cinder) — 전투 기본 시트",
+      "sha256": "9c1cb4e3d13d13203fcf1ccac62d588dbcde48456de3fe826017ab71494217cf"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/wolf_moves.png",
+      "assetPath": "units/wolf_moves.png",
+      "desc": "적염 늑대(f_wolf) — 32프레임 전투 모션",
+      "sha256": "6eaede932e2c9ffae19043cb8eec8ae047fc96c59a7e7991bfea514af9d7d4a3"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/wolf.png",
+      "assetPath": "units/wolf.png",
+      "desc": "적염 늑대(f_wolf) — 전투 기본 시트",
+      "sha256": "63df53adbf1055c2c52c815304967bc62e6d40fc4782e95ab502387458790884"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/wyvern_fire_moves.png",
+      "assetPath": "units/wyvern_fire_moves.png",
+      "desc": "적염 와이번(f_wyvern) — 32프레임 전투 모션",
+      "sha256": "b97529a29021327c95cc56955337cf4ca2eef0d8116281cbc1420d31b58e5b99"
+    },
+    {
+      "category": "04_화염",
+      "catalogPath": "04_화염/생물_전투모션/wyvern_fire.png",
+      "assetPath": "units/wyvern_fire.png",
+      "desc": "적염 와이번(f_wyvern) — 전투 기본 시트",
+      "sha256": "8db1a945d0f77e5c43c1a4ac8c2dccdba7180247f9a5428525ab4cae7eade012"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/마법_함정_지형/w_blizzard.png",
+      "assetPath": "cards/w_blizzard.png",
+      "desc": "[마법] 빙해의 폭풍설 (w_blizzard)",
+      "sha256": "656666c69f78ef6c00ddfd527660679b3d26ec6c537695a95388172e97dfef60"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/마법_함정_지형/w_icebolt.png",
+      "assetPath": "cards/w_icebolt.png",
+      "desc": "[마법] 아이스 랜스 (w_icebolt)",
+      "sha256": "cf210df8e805bba7772916fe612f0fdee2b8399076d4770c5c676f7df09b5fe7"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/마법_함정_지형/w_land_trench.png",
+      "assetPath": "cards/w_land_trench.png",
+      "desc": "[지형] 심해의 해구 (w_land_trench)",
+      "sha256": "537ad6d8be999fe1e265a3d75f4f09d811a26d845c102598681f3a549c368992"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/마법_함정_지형/w_land.png",
+      "assetPath": "cards/w_land.png",
+      "desc": "[지형] 영원의 빙원 (w_land)",
+      "sha256": "f1d0f3d48be9d6e3db8dba53f37f818bc7ae5f8584cb8b75ab5447ea10ae3fc8"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/마법_함정_지형/w_riptide.png",
+      "assetPath": "cards/w_riptide.png",
+      "desc": "[마법] 역류의 파도 (w_riptide)",
+      "sha256": "59184a33a424896eacb93ed3df1714f9fa7ddc1aec7a75bae4fffdf6612c2016"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/마법_함정_지형/w_shatter.png",
+      "assetPath": "cards/w_shatter.png",
+      "desc": "[마법] 절대영도 쇄빙 (w_shatter)",
+      "sha256": "1f0d7c0cc73f8c043e654d36ac1e53f13974fed26ff0465bd71a168c4fe09de7"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/마법_함정_지형/w_trap_counter.png",
+      "assetPath": "cards/w_trap_counter.png",
+      "desc": "[함정] 마법 무효화 (w_trap_counter)",
+      "sha256": "597dffde78ee17a33aa632c71274d8387ae271d53094ce2dbfc574517e24aded"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/마법_함정_지형/w_trap_ice.png",
+      "assetPath": "cards/w_trap_ice.png",
+      "desc": "[함정] 빙결의 덫 (w_trap_ice)",
+      "sha256": "2e42ce110f484a38c90a9221f67759d7018f2ec0b13167cc03e0c35b14d8cc85"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/마법_함정_지형/w_trap_undertow.png",
+      "assetPath": "cards/w_trap_undertow.png",
+      "desc": "[함정] 심해의 소용돌이 (w_trap_undertow)",
+      "sha256": "89ddc076e22a7ce9d05f584e1346db84e7da0d24864a96bca36c8ab633642561"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_스탠딩/crab.png",
+      "assetPath": "sprites/crab.png",
+      "desc": "빙갑 방패게(w_crab) — 스탠딩 도트",
+      "sha256": "e0f1b801e317d8ddd18a12ef3310b7cf91e6921e1c2afcf0f0fbc1c0bc5015ea"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_스탠딩/glacier_cannon.png",
+      "assetPath": "sprites/glacier_cannon.png",
+      "desc": "빙해 수룡포(w_cannon) — 스탠딩 도트",
+      "sha256": "79effa70df2918abce167e318b13f5df12824672e0ecf6d5cb9cb8ab9c58c104"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_스탠딩/glacier.png",
+      "assetPath": "sprites/glacier.png",
+      "desc": "빙하 골렘(w_glacier) — 스탠딩 도트",
+      "sha256": "2f441d7aea019c103ad2915ad43ecd9da1f1aa072d38348e7326f71b772da224"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_스탠딩/kraken.png",
+      "assetPath": "sprites/kraken.png",
+      "desc": "해구 마수 크라켄(w_kraken) — 스탠딩 도트",
+      "sha256": "23bae09f5a27c43a19bf20c987cf963fb8a1418364b35d62a3eedba6f1c5d062"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_스탠딩/lancer_aqua.png",
+      "assetPath": "sprites/lancer_aqua.png",
+      "desc": "심해 산호 창병(w_pikeman) — 스탠딩 도트",
+      "sha256": "277cf046b9ad24c7631f00ecff2e7cf8725063a6ac5abf5ac187358e80314f04"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_스탠딩/lancer.png",
+      "assetPath": "sprites/lancer.png",
+      "desc": "해일 창기사(w_knight) — 스탠딩 도트",
+      "sha256": "212a027b4e88e66a29fdc013dc0b160b19df4f1dbf2307de0970bc0309a2e3cd"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_스탠딩/mage_frost.png",
+      "assetPath": "sprites/mage_frost.png",
+      "desc": "서리 봉인술사(w_acolyte) — 스탠딩 도트",
+      "sha256": "30ceef509d11f68a3fadb3d46614f8a497c0899cd9a5c6c54f696033cf9ca596"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_스탠딩/siren.png",
+      "assetPath": "sprites/siren.png",
+      "desc": "서리 세이렌(w_siren) — 스탠딩 도트",
+      "sha256": "6d62cf5edcb5440b90e8284efc1203cab4c3710492f354d7c0fa3e0909be1513"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_스탠딩/slime.png",
+      "assetPath": "sprites/slime.png",
+      "desc": "물방울 슬라임(w_slime) — 스탠딩 도트",
+      "sha256": "bc35a0661ad63464bf2c6c82908554b072d324330589e840d039d0a420d7f690"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_스탠딩/wisp_water.png",
+      "assetPath": "sprites/wisp_water.png",
+      "desc": "소용돌이 운디네(w_undine) — 스탠딩 도트",
+      "sha256": "a62cd4b4c9f86c62dee52cae218fea9331f4c1cae97987a2ffb6137b64896af4"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_스탠딩/wyrm_water.png",
+      "assetPath": "sprites/wyrm_water.png",
+      "desc": "해류 비룡(w_wyrm) — 스탠딩 도트",
+      "sha256": "34d3a5aa79b4770325a8d51b240bc3b3fa58e8a5860789290c97390989b11bcc"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/crab_moves.png",
+      "assetPath": "units/crab_moves.png",
+      "desc": "빙갑 방패게(w_crab) — 32프레임 전투 모션",
+      "sha256": "b3a98cec92506bb19bae1e42fa5a0a3a168ac83d692a590d164c1bdae1cd8c83"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/crab.png",
+      "assetPath": "units/crab.png",
+      "desc": "빙갑 방패게(w_crab) — 전투 기본 시트",
+      "sha256": "58bde24e69e14d6f49980c330b0e11fe3d1a636df0915552180541f4b6175db3"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/glacier_cannon_moves.png",
+      "assetPath": "units/glacier_cannon_moves.png",
+      "desc": "빙해 수룡포(w_cannon) — 32프레임 전투 모션",
+      "sha256": "7fe99e785e2e66a7fefcf3c19c9597cfb437ccfa77d61cc1f738b0bb80d44448"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/glacier_cannon.png",
+      "assetPath": "units/glacier_cannon.png",
+      "desc": "빙해 수룡포(w_cannon) — 전투 기본 시트",
+      "sha256": "b071a45a16a95018b5d12ce3d35429df3567fa45b3be833822902c6c1da1abb7"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/glacier_moves.png",
+      "assetPath": "units/glacier_moves.png",
+      "desc": "빙하 골렘(w_glacier) — 32프레임 전투 모션",
+      "sha256": "10ee115bfa53f21b0c545459fc5c020208695ecab159fb8ee359df4a56104c3a"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/glacier.png",
+      "assetPath": "units/glacier.png",
+      "desc": "빙하 골렘(w_glacier) — 전투 기본 시트",
+      "sha256": "cca78e12014c02953758c4971e8c0ba870b91575e22c1063a7b77556d28c2493"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/kraken_moves.png",
+      "assetPath": "units/kraken_moves.png",
+      "desc": "해구 마수 크라켄(w_kraken) — 32프레임 전투 모션",
+      "sha256": "03c738f3c7a4f2ba9c2f0ba397940a949555fac739ea698cedd5f17f3480c1d8"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/kraken.png",
+      "assetPath": "units/kraken.png",
+      "desc": "해구 마수 크라켄(w_kraken) — 전투 기본 시트",
+      "sha256": "c1d2de83e671432b3573eedaa3298895c8d66528865a57ba21d94c5d46948df1"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/lancer_aqua_moves.png",
+      "assetPath": "units/lancer_aqua_moves.png",
+      "desc": "심해 산호 창병(w_pikeman) — 32프레임 전투 모션",
+      "sha256": "3a11aebc096ff4a664930bc1477db33aa7cd860717e292ad38513b10c234299d"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/lancer_aqua.png",
+      "assetPath": "units/lancer_aqua.png",
+      "desc": "심해 산호 창병(w_pikeman) — 전투 기본 시트",
+      "sha256": "13061a931c9e4a217dee5c8a4d90d419129b05119ff21e5fe241ac427e1e0af5"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/lancer_moves.png",
+      "assetPath": "units/lancer_moves.png",
+      "desc": "해일 창기사(w_knight) — 32프레임 전투 모션",
+      "sha256": "2160316d8ccc2e99ca39273e43e4fc7a42fad513df428a5eda3fee6f94008d0c"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/lancer.png",
+      "assetPath": "units/lancer.png",
+      "desc": "해일 창기사(w_knight) — 전투 기본 시트",
+      "sha256": "a14d69dc319c44463ab0d84e13ac49a756c0342cfdc0419e065ec4e2cc995219"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/mage_frost_moves.png",
+      "assetPath": "units/mage_frost_moves.png",
+      "desc": "서리 봉인술사(w_acolyte) — 32프레임 전투 모션",
+      "sha256": "391b93f5f6140975b1cc4f6ebc6e430ebf30a01431880d33d64ef475b5d38bf1"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/mage_frost.png",
+      "assetPath": "units/mage_frost.png",
+      "desc": "서리 봉인술사(w_acolyte) — 전투 기본 시트",
+      "sha256": "c675e26aa1c1fbdf0421c1f907a44db28825aaf0e6d906851e4e1929c296c816"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/siren_moves.png",
+      "assetPath": "units/siren_moves.png",
+      "desc": "서리 세이렌(w_siren) — 32프레임 전투 모션",
+      "sha256": "c160e1a2b3d62681c3c5618ac1fdd71a3e9d29d19f26637c65214afca1bbc374"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/siren.png",
+      "assetPath": "units/siren.png",
+      "desc": "서리 세이렌(w_siren) — 전투 기본 시트",
+      "sha256": "1c66d4be6c02bec43506101f1428f6943ddb52319b87de28c908cf115ba014df"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/slime_moves.png",
+      "assetPath": "units/slime_moves.png",
+      "desc": "물방울 슬라임(w_slime) — 32프레임 전투 모션",
+      "sha256": "fef2bff9794a3df62ead7f5e83a54848c4e8dfa4ea6ec996903076ae7f00ac56"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/slime.png",
+      "assetPath": "units/slime.png",
+      "desc": "물방울 슬라임(w_slime) — 전투 기본 시트",
+      "sha256": "b410ee44c20a4d1407926873838e102c8440ba500f9e2b0965821598defdf2ff"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/wisp_water_moves.png",
+      "assetPath": "units/wisp_water_moves.png",
+      "desc": "소용돌이 운디네(w_undine) — 32프레임 전투 모션",
+      "sha256": "b604d6af8fe7536b1e8ecc4d8b44aa81643bd29a657383a65ad741063f41feae"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/wisp_water.png",
+      "assetPath": "units/wisp_water.png",
+      "desc": "소용돌이 운디네(w_undine) — 전투 기본 시트",
+      "sha256": "f3c0098d9f02d73520ce57802619394d4a130fa4867cf256fb463cad0a0e2509"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/wyrm_water_moves.png",
+      "assetPath": "units/wyrm_water_moves.png",
+      "desc": "해류 비룡(w_wyrm) — 32프레임 전투 모션",
+      "sha256": "b233801aa0943c4697e91bf2509d40081ac893cebf0b51e3be5da0ea6832ba56"
+    },
+    {
+      "category": "05_냉기",
+      "catalogPath": "05_냉기/생물_전투모션/wyrm_water.png",
+      "assetPath": "units/wyrm_water.png",
+      "desc": "해류 비룡(w_wyrm) — 전투 기본 시트",
+      "sha256": "53e8379f6eb262043b01121652e7426e80469ca64b8c680efbed3a6bc9d32231"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/마법_함정_지형/l_bless.png",
+      "assetPath": "cards/l_bless.png",
+      "desc": "[마법] 기사단의 서약 (l_bless)",
+      "sha256": "ad3a09943eb6f17c057da16709016a7439f4ed7607ef85ea8e4a02ffbda6e572"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/마법_함정_지형/l_formation.png",
+      "assetPath": "cards/l_formation.png",
+      "desc": "[마법] 백은의 십자진 (l_formation)",
+      "sha256": "cb13b9bd1eb26f5cc8cb199f955160fc6be7253905bcf3fb106786bdbb0857aa"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/마법_함정_지형/l_judgement.png",
+      "assetPath": "cards/l_judgement.png",
+      "desc": "[마법] 천벌의 성광포 (l_judgement)",
+      "sha256": "5361318edb8add253b9c98ebf86e42828cc89d471e39e712faaa71dd901f27d9"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/마법_함정_지형/l_land_citadel.png",
+      "assetPath": "cards/l_land_citadel.png",
+      "desc": "[지형] 백은 성벽 연병장 (l_land_citadel)",
+      "sha256": "351c65aee77b5121d8532d6fd74698dff7326433e2dcb6aed5ddaca8eee82d32"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/마법_함정_지형/l_land.png",
+      "assetPath": "cards/l_land.png",
+      "desc": "[지형] 성스러운 신전 (l_land)",
+      "sha256": "e696e8d1645911d30086a8e0b81e286ab76657a0b4bb490a67fbbe113043ba0c"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/마법_함정_지형/l_ray.png",
+      "assetPath": "cards/l_ray.png",
+      "desc": "[마법] 심판의 섬광 (l_ray)",
+      "sha256": "b36152683b2b7bdec2342269426a5d1015f54cecba2f6d699d8d3e336ceab25b"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/마법_함정_지형/l_trap_mirror.png",
+      "assetPath": "cards/l_trap_mirror.png",
+      "desc": "[함정] 성광의 거울 (l_trap_mirror)",
+      "sha256": "3e8edd31c2c2034c78a5a6c638f3b1dd7c09df1e2622410789c2dccaca5b025a"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/마법_함정_지형/l_trap_revive.png",
+      "assetPath": "cards/l_trap_revive.png",
+      "desc": "[함정] 기적의 은총 (l_trap_revive)",
+      "sha256": "54565bcf305f7702bccf7a83e967ec81e79c21c081cee4da00605ef1f6ef8d6c"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/마법_함정_지형/l_trap_sanctuary.png",
+      "assetPath": "cards/l_trap_sanctuary.png",
+      "desc": "[함정] 성역의 결계진 (l_trap_sanctuary)",
+      "sha256": "cfd91938a937e7a5984ff85d59dee8109073d9ef5c3e29aa79ec64af25458533"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_스탠딩/archer_light.png",
+      "assetPath": "sprites/archer_light.png",
+      "desc": "백은 성좌포수(l_cannon) — 스탠딩 도트",
+      "sha256": "ffc7ace06be438b8907372ff30ff4be79acf5f659487454ce5546bb98dc827d1"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_스탠딩/cleric.png",
+      "assetPath": "sprites/cleric.png",
+      "desc": "신전의 수녀(l_cleric) — 스탠딩 도트",
+      "sha256": "3191cec47a9d34cb618dfb158313d1691e783643f7531c77b513c64096c2f560"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_스탠딩/griffin.png",
+      "assetPath": "sprites/griffin.png",
+      "desc": "성광 그리핀(l_griffin) — 스탠딩 도트",
+      "sha256": "3a9e0c364ddbbbfc22ef3abd190a10d69eb568022d36491c7742a692bbad0e07"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_스탠딩/lancer_light.png",
+      "assetPath": "sprites/lancer_light.png",
+      "desc": "성좌궁 근위창병(l_guard) — 스탠딩 도트",
+      "sha256": "54ae4ebdd0064ddf63a6c6a3f71818a0fd71d1421e4a377f2eff2fa6e1385f03"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_스탠딩/mage_light.png",
+      "assetPath": "sprites/mage_light.png",
+      "desc": "심판의 성좌 집정관(l_archon) — 스탠딩 도트",
+      "sha256": "97b427d471cd75e27c33bf3144aa505a90e94065147fa56cc7677cee5476ed64"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_스탠딩/paladin.png",
+      "assetPath": "sprites/paladin.png",
+      "desc": "성기사 아서(l_paladin) — 스탠딩 도트",
+      "sha256": "8134c21601f50142a50a27e0ca940a99b8b028185d2186d4e24bc074d3d06013"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_스탠딩/pegasus_light.png",
+      "assetPath": "sprites/pegasus_light.png",
+      "desc": "천마 성창기병(l_pegasus) — 스탠딩 도트",
+      "sha256": "852f374471a4847ef0d44014793b645a6f6434b9b16ba5ad0996d6ae0b4ba2ca"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_스탠딩/squire_light.png",
+      "assetPath": "sprites/squire_light.png",
+      "desc": "백은 방패 시종(l_squire) — 스탠딩 도트",
+      "sha256": "71ebcb6492d7d0f6654bc9bcacb4cea2fa0054a808d88eaa73def0829cef0173"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_스탠딩/valkyrie.png",
+      "assetPath": "sprites/valkyrie.png",
+      "desc": "전장의 발키리(l_valkyrie) — 스탠딩 도트",
+      "sha256": "a76d5899a70e3055181d94a8718b0697f8cb6a1791dac62828a656864d4b00cb"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_스탠딩/wisp_cherub.png",
+      "assetPath": "sprites/wisp_cherub.png",
+      "desc": "성광의 집행동자(l_cherub) — 스탠딩 도트",
+      "sha256": "a5c0eb864c4b393aa48aad0552b965cc71df6fedcd9f59622e5ecd896af64ef1"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_스탠딩/wisp.png",
+      "assetPath": "sprites/wisp.png",
+      "desc": "빛의 위습(l_wisp) — 스탠딩 도트",
+      "sha256": "02dc9e000eec6869dfb06f3cb3a278bb2a4c0a74d9d43dcbff2b6fe6703d2736"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/archer_light_moves.png",
+      "assetPath": "units/archer_light_moves.png",
+      "desc": "백은 성좌포수(l_cannon) — 32프레임 전투 모션",
+      "sha256": "7b4fa38b77a7ba63002f56135bdff2537b6989869d1e546f3d1fcd614a9e63dd"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/archer_light.png",
+      "assetPath": "units/archer_light.png",
+      "desc": "백은 성좌포수(l_cannon) — 전투 기본 시트",
+      "sha256": "afd97db6d9cd3e2656ca2b88187b55733b9a1d6dda5f2cc40ccb93bfadfc00af"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/cleric_moves.png",
+      "assetPath": "units/cleric_moves.png",
+      "desc": "신전의 수녀(l_cleric) — 32프레임 전투 모션",
+      "sha256": "3c7e0b0ba4c10966e2b45878292c81ca32601f4802b4d04365f0094b0a81c107"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/cleric.png",
+      "assetPath": "units/cleric.png",
+      "desc": "신전의 수녀(l_cleric) — 전투 기본 시트",
+      "sha256": "06efcfac6cccf47f1b26c5b8529e1ee00123797a73737e2d62f4814364ddb68a"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/griffin_moves.png",
+      "assetPath": "units/griffin_moves.png",
+      "desc": "성광 그리핀(l_griffin) — 32프레임 전투 모션",
+      "sha256": "f3651f269e8b8caa1c70d4d59ed85d54b30dc593e941a83ecb6a1aaa652c43ae"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/griffin.png",
+      "assetPath": "units/griffin.png",
+      "desc": "성광 그리핀(l_griffin) — 전투 기본 시트",
+      "sha256": "7768fe24429f4f8c89525adcd43761c9d0cb79b1605de9af67d6ffc62216377f"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/lancer_light_moves.png",
+      "assetPath": "units/lancer_light_moves.png",
+      "desc": "성좌궁 근위창병(l_guard) — 32프레임 전투 모션",
+      "sha256": "89192d36189e4b4b146deff7fd047fa5586bc32d4315eef43443f7f9799167e6"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/lancer_light.png",
+      "assetPath": "units/lancer_light.png",
+      "desc": "성좌궁 근위창병(l_guard) — 전투 기본 시트",
+      "sha256": "2659136f92a7c13860bfd393151104cfbbff886519c50dfab6b40779347eaa7f"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/mage_light_moves.png",
+      "assetPath": "units/mage_light_moves.png",
+      "desc": "심판의 성좌 집정관(l_archon) — 32프레임 전투 모션",
+      "sha256": "8e112a41b0bc440109b7f68c7f979902544d137036c90d393fbe9247f1076ddf"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/mage_light.png",
+      "assetPath": "units/mage_light.png",
+      "desc": "심판의 성좌 집정관(l_archon) — 전투 기본 시트",
+      "sha256": "94e0176b4b113da2163b9b8ed0b1dc4ffd736f0dc6435330266eb46f804aaed0"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/paladin_moves.png",
+      "assetPath": "units/paladin_moves.png",
+      "desc": "성기사 아서(l_paladin) — 32프레임 전투 모션",
+      "sha256": "a14d4e5f679c1e0b135adffbb024a6fe1e0520da29713b42dc7f61f5b12b0d23"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/paladin.png",
+      "assetPath": "units/paladin.png",
+      "desc": "성기사 아서(l_paladin) — 전투 기본 시트",
+      "sha256": "5533a9d4468f987fb98d23bef638fa372e74d84d17c8494b28840610026a3b01"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/pegasus_light_moves.png",
+      "assetPath": "units/pegasus_light_moves.png",
+      "desc": "천마 성창기병(l_pegasus) — 32프레임 전투 모션",
+      "sha256": "0fc0113ea4493e362e327f146adf3fb50d0a60ee0722d8ea29a3764d0cff6a79"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/pegasus_light.png",
+      "assetPath": "units/pegasus_light.png",
+      "desc": "천마 성창기병(l_pegasus) — 전투 기본 시트",
+      "sha256": "aeeb8d546f141b1dc8b5a9947804ffb25edf895da293572b1a9b8aa1f40af6b2"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/squire_light_moves.png",
+      "assetPath": "units/squire_light_moves.png",
+      "desc": "백은 방패 시종(l_squire) — 32프레임 전투 모션",
+      "sha256": "f418828225653d4c9d3d6c7061f42d18c6abee1f2fedab5750b2bbac2c063717"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/squire_light.png",
+      "assetPath": "units/squire_light.png",
+      "desc": "백은 방패 시종(l_squire) — 전투 기본 시트",
+      "sha256": "23836e58b15d910a03a92421155d132dc63d0a498d53d40ad3bcefc8aca9e5af"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/valkyrie_moves.png",
+      "assetPath": "units/valkyrie_moves.png",
+      "desc": "전장의 발키리(l_valkyrie) — 32프레임 전투 모션",
+      "sha256": "4054aafa20bd5230845962f16990a9e6510d41dc33da3d2ed25016793bbd3e49"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/valkyrie.png",
+      "assetPath": "units/valkyrie.png",
+      "desc": "전장의 발키리(l_valkyrie) — 전투 기본 시트",
+      "sha256": "66bcab966f319e5d27647900589b8f16385554036564c59754d5ca2899a2c653"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/wisp_cherub_moves.png",
+      "assetPath": "units/wisp_cherub_moves.png",
+      "desc": "성광의 집행동자(l_cherub) — 32프레임 전투 모션",
+      "sha256": "8f07f68a36b12bfd8b5bbd81c77daa42e7d9440b57361d63b916e2046f199643"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/wisp_cherub.png",
+      "assetPath": "units/wisp_cherub.png",
+      "desc": "성광의 집행동자(l_cherub) — 전투 기본 시트",
+      "sha256": "d0d38c9bd5445d88831879c8fee68342d538a395b5239df1ee0019c02c303af3"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/wisp_moves.png",
+      "assetPath": "units/wisp_moves.png",
+      "desc": "빛의 위습(l_wisp) — 32프레임 전투 모션",
+      "sha256": "72fab5012949ada16f7ba5d5479d9ea18c1203ce7afbbe3324005a611fc0825e"
+    },
+    {
+      "category": "06_성광",
+      "catalogPath": "06_성광/생물_전투모션/wisp.png",
+      "assetPath": "units/wisp.png",
+      "desc": "빛의 위습(l_wisp) — 전투 기본 시트",
+      "sha256": "20f7131499178fbf37d48d9f7ca20c6e80df9daa98b1c00323e5665894c62a7d"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/마법_함정_지형/d_abyss_contract.png",
+      "assetPath": "cards/d_abyss_contract.png",
+      "desc": "[마법] 피의 찬탈 (d_abyss_contract)",
+      "sha256": "bb4f199e2bf0b1730334e0117ee06c20d1a77cdd661fb9706bd8fa9ab4eb02ae"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/마법_함정_지형/d_destroy.png",
+      "assetPath": "cards/d_destroy.png",
+      "desc": "[마법] 사신의 선고 (d_destroy)",
+      "sha256": "b21f3428edf3031d7d4c39c9b8f2a63b621e697865d781e44bb6f2281ad2dedf"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/마법_함정_지형/d_drain.png",
+      "assetPath": "cards/d_drain.png",
+      "desc": "[마법] 영혼 흡수 (d_drain)",
+      "sha256": "20064a64b2c5f18be8a20851cd05ebe9b6497c3ccbc2ab48d22c55387d023e99"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/마법_함정_지형/d_land_pact.png",
+      "assetPath": "cards/d_land_pact.png",
+      "desc": "[지형] 핏빛 계약단 (d_land_pact)",
+      "sha256": "e11a8f28023b4fe807fd5458e773319e218ba317a8c44b9ac5c2d737febff2b0"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/마법_함정_지형/d_land.png",
+      "assetPath": "cards/d_land.png",
+      "desc": "[지형] 망자의 묘지 (d_land)",
+      "sha256": "264456e138ec06891192f2d18f31e53e258954859bb0d499ebf3b30ffea6bcf2"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/마법_함정_지형/d_soul_offering.png",
+      "assetPath": "cards/d_soul_offering.png",
+      "desc": "[마법] 망자의 진혼곡 (d_soul_offering)",
+      "sha256": "c1acbaa528be884dc85da2a66a2d973cb9c71af4cde042e6780952b39d72b65f"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/마법_함정_지형/d_trap_abyss.png",
+      "assetPath": "cards/d_trap_abyss.png",
+      "desc": "[함정] 심연의 저주 (d_trap_abyss)",
+      "sha256": "4c58228f22478afe5bb8cfb84f7e3c198abd27e3f197f8e5bfdd5d9c1618b59d"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/마법_함정_지형/d_trap_curse.png",
+      "assetPath": "cards/d_trap_curse.png",
+      "desc": "[함정] 저주의 족쇄 (d_trap_curse)",
+      "sha256": "a44fa26e211d0591091bb72daa38653c3087c5adaf7c14cc75d8a95d1bd7f0c5"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/마법_함정_지형/d_trap_grave.png",
+      "assetPath": "cards/d_trap_grave.png",
+      "desc": "[함정] 묘혈의 손아귀 (d_trap_grave)",
+      "sha256": "7e8a8a52dfdf9deea16acd49a07ff02399e50112663d32e9d2ce50f26eeaf84c"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_스탠딩/assassin.png",
+      "assetPath": "sprites/assassin.png",
+      "desc": "그림자 암살자(d_assassin) — 스탠딩 도트",
+      "sha256": "be5ae6d9f750989150d91c509d35052b71227545f84a4674db3f51bd811f302f"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_스탠딩/bat.png",
+      "assetPath": "sprites/bat.png",
+      "desc": "흡혈 박쥐(d_bat) — 스탠딩 도트",
+      "sha256": "66e51538599e9b76d8938a681570ef76bb954bbf9a26dc01ba3e27db72931b10"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_스탠딩/bone_soul.png",
+      "assetPath": "sprites/bone_soul.png",
+      "desc": "백골혼(tok_bone_soul) — 스탠딩 도트",
+      "sha256": "688ea68986fd2db7511bb13738864c970719af841b963a2c3b068bc41cf9c77f"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_스탠딩/imp_dark.png",
+      "assetPath": "sprites/imp_dark.png",
+      "desc": "혈계약 그림자마(d_pact_imp) — 스탠딩 도트",
+      "sha256": "6a4c3361a5fd6d74b4f14539512401d226f3971268ce80e1bb59614643278ef6"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_스탠딩/knight_undead.png",
+      "assetPath": "sprites/knight_undead.png",
+      "desc": "백골 처형기사(d_bone_knight) — 스탠딩 도트",
+      "sha256": "6471f832092a98efd3dbd96e0b5b07e540c87e2fa0b887d984482541399bf0fe"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_스탠딩/reaper.png",
+      "assetPath": "sprites/reaper.png",
+      "desc": "영혼 수확자(d_reaper) — 스탠딩 도트",
+      "sha256": "81d280df2f885232e7b9b7f29b387f0817c1ae331c8826c656f70b991726481b"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_스탠딩/skeleton_pawn.png",
+      "assetPath": "sprites/skeleton_pawn.png",
+      "desc": "묘지 해골졸병(d_bone_pawn) — 스탠딩 도트",
+      "sha256": "265d8f66ac2ecbe79fc8451892d3638a5d240b4487e03063bfd036b938bbeb6d"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_스탠딩/skeleton.png",
+      "assetPath": "sprites/skeleton.png",
+      "desc": "불사의 해골병(d_skeleton) — 스탠딩 도트",
+      "sha256": "48b621a10b71407bac0eb304871ea79d3959c279d4f9d0862470919323b50cbf"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_스탠딩/token.png",
+      "assetPath": "sprites/token.png",
+      "desc": "영혼 토큰(tok_soul) — 스탠딩 도트",
+      "sha256": "74eaa304da00465e44454f29d42602ca67d1f1aaaff9234208b1c8cbdb2e381e"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_스탠딩/vampire_usurer.png",
+      "assetPath": "sprites/vampire_usurer.png",
+      "desc": "심연의 영혼징수관(d_soul_usurer) — 스탠딩 도트",
+      "sha256": "2d3fba6b291138708e3371e6859f56e3895386a32cbbe294dc4d30d979722962"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_스탠딩/vampire.png",
+      "assetPath": "sprites/vampire.png",
+      "desc": "진홍의 뱀파이어(d_vampire) — 스탠딩 도트",
+      "sha256": "9dbbfc1f85ed39857ccf25f3ea976c88b81e6880b1e7282527e8b2ccee31829d"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_스탠딩/wisp_undead.png",
+      "assetPath": "sprites/wisp_undead.png",
+      "desc": "묘지기 초롱망령(d_lantern_wraith) — 스탠딩 도트",
+      "sha256": "c25ee3478596293a75a4692d091788cdde297148032a52693ca6743badfaec28"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_스탠딩/wolf_undead.png",
+      "assetPath": "sprites/wolf_undead.png",
+      "desc": "송장 사냥개(d_grave_hound) — 스탠딩 도트",
+      "sha256": "17223c8b988a6061cff3eac81cc76ab4b9fccc44d314085e9ce0dd3597f3a332"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/assassin_moves.png",
+      "assetPath": "units/assassin_moves.png",
+      "desc": "그림자 암살자(d_assassin) — 32프레임 전투 모션",
+      "sha256": "95cf7ce121705cbad6f06092cc83bd7e5e17acd3c2a360559c9b7ecf377b06ee"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/assassin.png",
+      "assetPath": "units/assassin.png",
+      "desc": "그림자 암살자(d_assassin) — 전투 기본 시트",
+      "sha256": "dc790cb624e92dbd335923fa0d7585a1ed82f04a3a673d9f3d769665eea328cd"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/bat_moves.png",
+      "assetPath": "units/bat_moves.png",
+      "desc": "흡혈 박쥐(d_bat) — 32프레임 전투 모션",
+      "sha256": "b36f8cb05da9b50a9fd188c01482255aee6ff57f0547123b25a26a55070144da"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/bat.png",
+      "assetPath": "units/bat.png",
+      "desc": "흡혈 박쥐(d_bat) — 전투 기본 시트",
+      "sha256": "64051ec5635b5c81b7b943c619997734c2789f4a23d8f5657cee0e8568089286"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/bone_soul_moves.png",
+      "assetPath": "units/bone_soul_moves.png",
+      "desc": "백골혼(tok_bone_soul) — 32프레임 전투 모션",
+      "sha256": "91f6f7832c6ce6af9e17f54462c041312537f1d9534c0f347d99138d7860f642"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/bone_soul.png",
+      "assetPath": "units/bone_soul.png",
+      "desc": "백골혼(tok_bone_soul) — 전투 기본 시트",
+      "sha256": "a2a8bdebe836723eb5267345be0aa7fa93feb1358297b0f851ebeb04efa50ae2"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/imp_dark_moves.png",
+      "assetPath": "units/imp_dark_moves.png",
+      "desc": "혈계약 그림자마(d_pact_imp) — 32프레임 전투 모션",
+      "sha256": "592f71994180c1ede65bf657d22dbb8d8824e8254b10f9007f6abf69da673bd7"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/imp_dark.png",
+      "assetPath": "units/imp_dark.png",
+      "desc": "혈계약 그림자마(d_pact_imp) — 전투 기본 시트",
+      "sha256": "c1a396dfeafe9667243ec3671b4e895f7c7684d58b5940617b21958426f08e6e"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/knight_undead_moves.png",
+      "assetPath": "units/knight_undead_moves.png",
+      "desc": "백골 처형기사(d_bone_knight) — 32프레임 전투 모션",
+      "sha256": "242931cf82b66a8bd709bcf1baa92b712225f9edd452bbf5bc9a08d362b3f1ef"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/knight_undead.png",
+      "assetPath": "units/knight_undead.png",
+      "desc": "백골 처형기사(d_bone_knight) — 전투 기본 시트",
+      "sha256": "33a0485c850c7c84971dd3a810b678d67d1344cbe76ad45ee8305ac66dbf8af6"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/reaper_moves.png",
+      "assetPath": "units/reaper_moves.png",
+      "desc": "영혼 수확자(d_reaper) — 32프레임 전투 모션",
+      "sha256": "b03da410d36ee4eb2bf227369a021e5908ec3ffe31bed0885beb4243dcb32583"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/reaper.png",
+      "assetPath": "units/reaper.png",
+      "desc": "영혼 수확자(d_reaper) — 전투 기본 시트",
+      "sha256": "1543d84e392b5e7880f6a5d2637c53442f3769dd9aa6ef1da15580df647ca8d2"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/skeleton_moves.png",
+      "assetPath": "units/skeleton_moves.png",
+      "desc": "불사의 해골병(d_skeleton) — 32프레임 전투 모션",
+      "sha256": "f1a57257a98be0b80753baf8f8b363bbd7b995e642e573cf48890bcc4010bf78"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/skeleton_pawn_moves.png",
+      "assetPath": "units/skeleton_pawn_moves.png",
+      "desc": "묘지 해골졸병(d_bone_pawn) — 32프레임 전투 모션",
+      "sha256": "d63d3bb791d285f595d99cee0fe820623b7feb4da89327c3ba060553eb533197"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/skeleton_pawn.png",
+      "assetPath": "units/skeleton_pawn.png",
+      "desc": "묘지 해골졸병(d_bone_pawn) — 전투 기본 시트",
+      "sha256": "093bd4ae94b7aa1d2761e70aed6ea40fffcf61955c1510c66f8082b0886da164"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/skeleton.png",
+      "assetPath": "units/skeleton.png",
+      "desc": "불사의 해골병(d_skeleton) — 전투 기본 시트",
+      "sha256": "b5e702d3012ff4e73d546463478c346bab70091d5b1d1add4d9abefeb44ba5a4"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/token_moves.png",
+      "assetPath": "units/token_moves.png",
+      "desc": "영혼 토큰(tok_soul) — 32프레임 전투 모션",
+      "sha256": "1f33fac7a7eba762d0479a8050f07331d45191420c40747b1a6961f39099fa61"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/token.png",
+      "assetPath": "units/token.png",
+      "desc": "영혼 토큰(tok_soul) — 전투 기본 시트",
+      "sha256": "0fcd31c0bcee8356185f5b9464eda78645e047fe1a9f71b105a037ae590ab2ea"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/vampire_moves.png",
+      "assetPath": "units/vampire_moves.png",
+      "desc": "진홍의 뱀파이어(d_vampire) — 32프레임 전투 모션",
+      "sha256": "7f08bf8f40505567924f7f6758e3d361b1d66dac44d6844ff47a3b2cc75dd699"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/vampire_usurer_moves.png",
+      "assetPath": "units/vampire_usurer_moves.png",
+      "desc": "심연의 영혼징수관(d_soul_usurer) — 32프레임 전투 모션",
+      "sha256": "e7abb631a93d9117675a83151060141caa63ba0ceef6063ab3c1dba13ab5e8c2"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/vampire_usurer.png",
+      "assetPath": "units/vampire_usurer.png",
+      "desc": "심연의 영혼징수관(d_soul_usurer) — 전투 기본 시트",
+      "sha256": "4e1e279c9a5992d9cd3d641b1e2816cc8bd224d6bd7188bd9aeb56f2819ce5fa"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/vampire.png",
+      "assetPath": "units/vampire.png",
+      "desc": "진홍의 뱀파이어(d_vampire) — 전투 기본 시트",
+      "sha256": "05f2d644c83841ef5941782c59305810f05bf8f72325a7715debee139e833026"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/wisp_undead_moves.png",
+      "assetPath": "units/wisp_undead_moves.png",
+      "desc": "묘지기 초롱망령(d_lantern_wraith) — 32프레임 전투 모션",
+      "sha256": "c3e4df5ef1e6d1d26d26b2845c46a25669f06ad583266da281ed57300be5a0b8"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/wisp_undead.png",
+      "assetPath": "units/wisp_undead.png",
+      "desc": "묘지기 초롱망령(d_lantern_wraith) — 전투 기본 시트",
+      "sha256": "c93c1fad41a6618e65df49111d790648be7ff8bd439f79f91b07716cfb7649fc"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/wolf_undead_moves.png",
+      "assetPath": "units/wolf_undead_moves.png",
+      "desc": "송장 사냥개(d_grave_hound) — 32프레임 전투 모션",
+      "sha256": "b292e71cc0a1d94cc4c78dfdf4b38c25c73b7e271f16bb52ae9c1865eb8a8bb6"
+    },
+    {
+      "category": "07_어둠",
+      "catalogPath": "07_어둠/생물_전투모션/wolf_undead.png",
+      "assetPath": "units/wolf_undead.png",
+      "desc": "송장 사냥개(d_grave_hound) — 전투 기본 시트",
+      "sha256": "2c8ee12725764ad720357176e3e54d2d6a6d280437edadfee0fc848505e613a4"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/마법_함정_지형/g_bloom.png",
+      "assetPath": "cards/g_bloom.png",
+      "desc": "[마법] 대지의 축복 (g_bloom)",
+      "sha256": "46966af834a8be8f91cc4be8009b667790cfc3df376c4f1c0ebc13b228a5b34f"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/마법_함정_지형/g_briar_seed.png",
+      "assetPath": "cards/g_briar_seed.png",
+      "desc": "[마법] 가시포자 파종 (g_briar_seed)",
+      "sha256": "88b05cff0759e406a6317cb04a77f382f7d315bd99a5f230aa35f889ef851657"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/마법_함정_지형/g_land_mire.png",
+      "assetPath": "cards/g_land_mire.png",
+      "desc": "[지형] 약육강식의 포자림 (g_land_mire)",
+      "sha256": "24db460b01aeb7f12ef49a8c78598f14ae375ad5904503d287d550fe8114643a"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/마법_함정_지형/g_land.png",
+      "assetPath": "cards/g_land.png",
+      "desc": "[지형] 고대의 세계수림 (g_land)",
+      "sha256": "7aa89f09f42ed5795741b9dfdd6ae87eb66340dfd0e3e0d55593782fafbb3f7b"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/마법_함정_지형/g_nature_wrath.png",
+      "assetPath": "cards/g_nature_wrath.png",
+      "desc": "[마법] 만개하는 포자 폭풍 (g_nature_wrath)",
+      "sha256": "65f3d95c3187e57d5640e3dc946eec09a458457cdf361b2d5a0ed331186c8368"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/마법_함정_지형/g_quake.png",
+      "assetPath": "cards/g_quake.png",
+      "desc": "[마법] 대지 균열 (g_quake)",
+      "sha256": "497e6934012c9294fef93791df810bc1bead418362d83e2a5b6a4c244a34a791"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/마법_함정_지형/g_trap_bark.png",
+      "assetPath": "cards/g_trap_bark.png",
+      "desc": "[함정] 수호의 껍질 (g_trap_bark)",
+      "sha256": "5c9f075d60768739bfc6d93531837e8c5e2819ac220a0bd591534f0651225a21"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/마법_함정_지형/g_trap_spore.png",
+      "assetPath": "cards/g_trap_spore.png",
+      "desc": "[함정] 기생 포자 만개 (g_trap_spore)",
+      "sha256": "cb295bc802c61f7f10924fea48426ef0d013fa686b596081bc77973a744857ba"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/마법_함정_지형/g_trap_thorn.png",
+      "assetPath": "cards/g_trap_thorn.png",
+      "desc": "[함정] 가시 덩굴 덫 (g_trap_thorn)",
+      "sha256": "5a6de290aa48096de06597b7d89c76e46c93a2102865667a71068743a7e1e8aa"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_스탠딩/archer.png",
+      "assetPath": "sprites/archer.png",
+      "desc": "엘프 숲사수(g_archer) — 스탠딩 도트",
+      "sha256": "aea53ffeacaef12b00ed6705a525aee26b9df0b15496d42406171c04809f9926"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_스탠딩/beast.png",
+      "assetPath": "sprites/beast.png",
+      "desc": "야수의 군주(g_beast) — 스탠딩 도트",
+      "sha256": "e5f035d0fedeb0ef6120bf1bd9efabfb0f1a3ab174dc0e86bb2242e584bd4cd0"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_스탠딩/drake_forest.png",
+      "assetPath": "sprites/drake_forest.png",
+      "desc": "바위비늘 드레이크(g_drake) — 스탠딩 도트",
+      "sha256": "d45c02e491b1803cfef4188f63cf9dbda3a10d4210ca56287dd573bf83935c8b"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_스탠딩/golem.png",
+      "assetPath": "sprites/golem.png",
+      "desc": "바위 수호자(g_golem) — 스탠딩 도트",
+      "sha256": "6a1aa191f570bf60cb76209da1884ca4e91efb27d94aaff9200f3c0cf2739431"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_스탠딩/lindwurm.png",
+      "assetPath": "sprites/lindwurm.png",
+      "desc": "고대 지룡 린드부름(g_lindwurm) — 스탠딩 도트",
+      "sha256": "242f54877995304f269eb963dd52ae86e41ab138cb3503f380f978aed0d60e9a"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_스탠딩/mantis_forest.png",
+      "assetPath": "sprites/mantis_forest.png",
+      "desc": "비취낫 사마귀(g_mantis) — 스탠딩 도트",
+      "sha256": "f85cc451e6b9dfd6f0d60515a936e51d311c5aa22599363db69669bfa27a45fe"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_스탠딩/mushroom.png",
+      "assetPath": "sprites/mushroom.png",
+      "desc": "독포자 버섯(g_shroom) — 스탠딩 도트",
+      "sha256": "f38da061afa848a0a7076ea4a96cfcd6e98b60b9e93d8fa0d9c18b8e491947af"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_스탠딩/paladin_forest.png",
+      "assetPath": "sprites/paladin_forest.png",
+      "desc": "세계수 파수기사(g_warden) — 스탠딩 도트",
+      "sha256": "e4a8b881ad6380a955287e1e62ee0ea76e69aace873d2878a16380ae1aa6dcac"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_스탠딩/panther_forest.png",
+      "assetPath": "sprites/panther_forest.png",
+      "desc": "독안개 흑표범(g_panther) — 스탠딩 도트",
+      "sha256": "8323ef9d4e82743aeceba5c1195a1a9bc6e618ba440e8eeb5d97b84dc410c00b"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_스탠딩/sprout.png",
+      "assetPath": "sprites/sprout.png",
+      "desc": "새싹 정령(g_sprout) — 스탠딩 도트",
+      "sha256": "fbe1b28a4085c88aedb38d71197420021ea0c32945e174a155fdb91f231f94d2"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_스탠딩/vine_beast.png",
+      "assetPath": "sprites/vine_beast.png",
+      "desc": "가시덩굴수(tok_vine_beast) — 스탠딩 도트",
+      "sha256": "8e54bef8d3195cc8bf2a6b26e8eef64a9bd243f1b1e9a3413509724a6d8a9c71"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_스탠딩/wolf_forest.png",
+      "assetPath": "sprites/wolf_forest.png",
+      "desc": "가시수풀 늑대(g_wolf) — 스탠딩 도트",
+      "sha256": "8a6990054ddfe51cb452e90e36a250b6f4f587ae47b84a695b5dbfb4c38378ad"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/archer_moves.png",
+      "assetPath": "units/archer_moves.png",
+      "desc": "엘프 숲사수(g_archer) — 32프레임 전투 모션",
+      "sha256": "8200b447641e182f7fc3eae31e2a098d010a2dedab4dc2f795b657ece321cd46"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/archer.png",
+      "assetPath": "units/archer.png",
+      "desc": "엘프 숲사수(g_archer) — 전투 기본 시트",
+      "sha256": "a15d17564dc41b208c8196d2cbd97a3a4b0e379308fcacd1f93f2f498c996faf"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/beast_moves.png",
+      "assetPath": "units/beast_moves.png",
+      "desc": "야수의 군주(g_beast) — 32프레임 전투 모션",
+      "sha256": "45c386bf6aef6bc4fe8894329e7960165538165a1fbd474a176ceb0edfc09626"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/beast.png",
+      "assetPath": "units/beast.png",
+      "desc": "야수의 군주(g_beast) — 전투 기본 시트",
+      "sha256": "749687621754566638dd45073b83677a42279afb660b66ea15b76aedab9cd892"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/drake_forest_moves.png",
+      "assetPath": "units/drake_forest_moves.png",
+      "desc": "바위비늘 드레이크(g_drake) — 32프레임 전투 모션",
+      "sha256": "0e7b194f539c645ce563bd0bed9405ed94c1664cd795ebf2dced2458e3b437fb"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/drake_forest.png",
+      "assetPath": "units/drake_forest.png",
+      "desc": "바위비늘 드레이크(g_drake) — 전투 기본 시트",
+      "sha256": "5414c369ee5bfb46b989b4339d443a7f6e1a28e62ff24f638b058d800c8901c1"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/golem_moves.png",
+      "assetPath": "units/golem_moves.png",
+      "desc": "바위 수호자(g_golem) — 32프레임 전투 모션",
+      "sha256": "b3a950a6041a8da64fe5ba0d6ce05b2c3dd01762f3d8f678147258347cf15279"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/golem.png",
+      "assetPath": "units/golem.png",
+      "desc": "바위 수호자(g_golem) — 전투 기본 시트",
+      "sha256": "310d9b9aba99d68afaa96047618df03c9625604b2d37a5cbf4d97e33e7c24c94"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/lindwurm_moves.png",
+      "assetPath": "units/lindwurm_moves.png",
+      "desc": "고대 지룡 린드부름(g_lindwurm) — 32프레임 전투 모션",
+      "sha256": "517d12b102fd517d2309589e9097db088bc5c7ffba2a5bc83adc39198277adab"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/lindwurm.png",
+      "assetPath": "units/lindwurm.png",
+      "desc": "고대 지룡 린드부름(g_lindwurm) — 전투 기본 시트",
+      "sha256": "e238d78a0b77fe28dc5077e481ba132c3640a3513ab6ce1a99e17109522c6727"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/mantis_forest_moves.png",
+      "assetPath": "units/mantis_forest_moves.png",
+      "desc": "비취낫 사마귀(g_mantis) — 32프레임 전투 모션",
+      "sha256": "40f0c25de13d7c143b8abb87b9de2dbf8a3b0dd8aff7ecc4ee4e74326476ed91"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/mantis_forest.png",
+      "assetPath": "units/mantis_forest.png",
+      "desc": "비취낫 사마귀(g_mantis) — 전투 기본 시트",
+      "sha256": "9b3be3ef02ac7e0a7509421ee6070f548a15438b475af73c29b11c724167ce83"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/mushroom_moves.png",
+      "assetPath": "units/mushroom_moves.png",
+      "desc": "독포자 버섯(g_shroom) — 32프레임 전투 모션",
+      "sha256": "b8f86e1b7032c96406d232220bdae16769cf6ac5474f4bb1d2583cecda23276e"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/mushroom.png",
+      "assetPath": "units/mushroom.png",
+      "desc": "독포자 버섯(g_shroom) — 전투 기본 시트",
+      "sha256": "6ebb30c560b0de3f21b51a096e3c893631d8ad6b96803a77494b182c781225eb"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/paladin_forest_moves.png",
+      "assetPath": "units/paladin_forest_moves.png",
+      "desc": "세계수 파수기사(g_warden) — 32프레임 전투 모션",
+      "sha256": "32ef560b43d4d0ffd5339f8cdb235602a193d68639e2fe8d5c27f9a1fcbe2f42"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/paladin_forest.png",
+      "assetPath": "units/paladin_forest.png",
+      "desc": "세계수 파수기사(g_warden) — 전투 기본 시트",
+      "sha256": "c84b141a2f51099e0d4386a1bad27fb7a3995c6cafa39c4dd3d0d6a1b9b97b6f"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/panther_forest_moves.png",
+      "assetPath": "units/panther_forest_moves.png",
+      "desc": "독안개 흑표범(g_panther) — 32프레임 전투 모션",
+      "sha256": "244d9137a882892b21442acc0b4dfde0348d8dc8c1cd3df4b27d83d0e8077dcb"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/panther_forest.png",
+      "assetPath": "units/panther_forest.png",
+      "desc": "독안개 흑표범(g_panther) — 전투 기본 시트",
+      "sha256": "6bff784b5324e196e5c5faf6e5d90a60f30c08ae364195bf533f6064573085f5"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/sprout_moves.png",
+      "assetPath": "units/sprout_moves.png",
+      "desc": "새싹 정령(g_sprout) — 32프레임 전투 모션",
+      "sha256": "20263798ed188864af8185a46bf3db33e063b2d0025007a8b5c3c16cffaee98f"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/sprout.png",
+      "assetPath": "units/sprout.png",
+      "desc": "새싹 정령(g_sprout) — 전투 기본 시트",
+      "sha256": "3ec79c968899d13971de0d271a1d4602ad64ec18a9931d27954532a7ebe38613"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/vine_beast_moves.png",
+      "assetPath": "units/vine_beast_moves.png",
+      "desc": "가시덩굴수(tok_vine_beast) — 32프레임 전투 모션",
+      "sha256": "0e1bd64945a0fe9efa31557d26c97fbc70455b214ccb101f47a71fbfa037850a"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/vine_beast.png",
+      "assetPath": "units/vine_beast.png",
+      "desc": "가시덩굴수(tok_vine_beast) — 전투 기본 시트",
+      "sha256": "8689684c4c7f1e1a5e108a94f4536d85a5def8677da1b0626abaf6125719138e"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/wolf_forest_moves.png",
+      "assetPath": "units/wolf_forest_moves.png",
+      "desc": "가시수풀 늑대(g_wolf) — 32프레임 전투 모션",
+      "sha256": "f5b7e37b5fb463674c94216e1859a01f56eabe2fc9833db2bcbddda9b4d908cf"
+    },
+    {
+      "category": "08_대지",
+      "catalogPath": "08_대지/생물_전투모션/wolf_forest.png",
+      "assetPath": "units/wolf_forest.png",
+      "desc": "가시수풀 늑대(g_wolf) — 전투 기본 시트",
+      "sha256": "bfdcb662285437c78b2878d76c238680b8138a61e65e06dd51b57a26edfffb5b"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/마법_함정/n_elixir.png",
+      "assetPath": "cards/n_elixir.png",
+      "desc": "[마법] 영혼의 영약 (n_elixir)",
+      "sha256": "e7c32d9b018ca0063ec1be260308c575845ff7943bf4bfa2dcdb61531b035e1b"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/마법_함정/n_nova.png",
+      "assetPath": "cards/n_nova.png",
+      "desc": "[마법] 종말의 파동 (n_nova)",
+      "sha256": "f30f4af08f0fed01712aa94c06a39e59fc792ee59fdec5f2c83aefd977ae477c"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/마법_함정/n_scroll.png",
+      "assetPath": "cards/n_scroll.png",
+      "desc": "[마법] 고대의 두루마리 (n_scroll)",
+      "sha256": "f9834092529f70a2fd37bfcc2a5f143c3386d1254366478c60553a1e77f1f2cc"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/마법_함정/n_trap_ambush.png",
+      "assetPath": "cards/n_trap_ambush.png",
+      "desc": "[함정] 강철 마름쇠 진 (n_trap_ambush)",
+      "sha256": "77144d4cb5e1bb77079f2e78298681b28e2a3ec34a1ad69a20f4bf4c6185dfef"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_스탠딩/archer_neutral.png",
+      "assetPath": "sprites/archer_neutral.png",
+      "desc": "마공학 공성포병(n_cannon) — 스탠딩 도트",
+      "sha256": "6f7d3f2b34cd73453a5fcaef3137ea1ec982446b0d776a8c99aa38bb5c2b3b2d"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_스탠딩/captain.png",
+      "assetPath": "sprites/captain.png",
+      "desc": "백전노장 대장(n_captain) — 스탠딩 도트",
+      "sha256": "4e6be8d836c7b3556e1e41c2f21edcdb600b155fcc7a1b43c94c5b7a8ec64c6b"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_스탠딩/golem_neutral.png",
+      "assetPath": "sprites/golem_neutral.png",
+      "desc": "성벽 가고일룡(n_shifter) — 스탠딩 도트",
+      "sha256": "6a3b2f19743f151893875d98cce565812c6e2889b2ca7547b244cd532f174138"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_스탠딩/griffin_neutral.png",
+      "assetPath": "sprites/griffin_neutral.png",
+      "desc": "잿빛 사냥매(n_scout) — 스탠딩 도트",
+      "sha256": "a96ed17c9fd1663db1da932d4a5e6a356d73b36836ea2aeeea68876edbdbceaa"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_스탠딩/lancer_neutral.png",
+      "assetPath": "sprites/lancer_neutral.png",
+      "desc": "흑랑 유격기병(n_raider) — 스탠딩 도트",
+      "sha256": "c9c17a1e756f16260d32531f35a2b5b506e1a954853297c0c45f8325388ca90b"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_스탠딩/sellsword.png",
+      "assetPath": "sprites/sellsword.png",
+      "desc": "떠돌이 용병(n_merc) — 스탠딩 도트",
+      "sha256": "ec0f87e480702e11180b305021939787f3f37ff0641c15f7c3d27b2af42fd0f2"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_전투모션/archer_neutral_moves.png",
+      "assetPath": "units/archer_neutral_moves.png",
+      "desc": "마공학 공성포병(n_cannon) — 32프레임 전투 모션",
+      "sha256": "e6c1dd06294cb3f0a85fcee2313f6dac97dc090bb986e2513663e8ec93f28742"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_전투모션/archer_neutral.png",
+      "assetPath": "units/archer_neutral.png",
+      "desc": "마공학 공성포병(n_cannon) — 전투 기본 시트",
+      "sha256": "c5e388d3b91b32bfde695a2724ff9e0e56f1e234d8f913b81d29537b4e8f00cb"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_전투모션/captain_moves.png",
+      "assetPath": "units/captain_moves.png",
+      "desc": "백전노장 대장(n_captain) — 32프레임 전투 모션",
+      "sha256": "981f436544dbb828fc2e09012bb642caaaacbd9c893c23ac13e4d3ecbab79299"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_전투모션/captain.png",
+      "assetPath": "units/captain.png",
+      "desc": "백전노장 대장(n_captain) — 전투 기본 시트",
+      "sha256": "dab70e86ccf0d4715b1d4103382c23d054c46d4c5f3b943b0628b89002a6a424"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_전투모션/golem_neutral_moves.png",
+      "assetPath": "units/golem_neutral_moves.png",
+      "desc": "성벽 가고일룡(n_shifter) — 32프레임 전투 모션",
+      "sha256": "3d71669527ff2743a4599a635341ad642a2ef4205fdd6a9b0f12c42bc71f9ce7"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_전투모션/golem_neutral.png",
+      "assetPath": "units/golem_neutral.png",
+      "desc": "성벽 가고일룡(n_shifter) — 전투 기본 시트",
+      "sha256": "6d792d692b67fa1eab87bd214f11458c21d74588595d95482fd9f0691c01bb70"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_전투모션/griffin_neutral_moves.png",
+      "assetPath": "units/griffin_neutral_moves.png",
+      "desc": "잿빛 사냥매(n_scout) — 32프레임 전투 모션",
+      "sha256": "8623cf1a607123cb08cb91dd6e5f57ec1cb62fdf3bc7f311e325312135422c7a"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_전투모션/griffin_neutral.png",
+      "assetPath": "units/griffin_neutral.png",
+      "desc": "잿빛 사냥매(n_scout) — 전투 기본 시트",
+      "sha256": "b1826216b2e2d50acc2fd3514401c6a89ab6268adcabf10f4ace98d8137cb9cc"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_전투모션/lancer_neutral_moves.png",
+      "assetPath": "units/lancer_neutral_moves.png",
+      "desc": "흑랑 유격기병(n_raider) — 32프레임 전투 모션",
+      "sha256": "858f693983b8537b07cae48c44cbae86407d9c958cb8a6a656972f87b3d8cfb2"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_전투모션/lancer_neutral.png",
+      "assetPath": "units/lancer_neutral.png",
+      "desc": "흑랑 유격기병(n_raider) — 전투 기본 시트",
+      "sha256": "c5170c5e2724aa56d447136f5409a596bc735e5ea309c51d64d8bb6b28625411"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_전투모션/sellsword_moves.png",
+      "assetPath": "units/sellsword_moves.png",
+      "desc": "떠돌이 용병(n_merc) — 32프레임 전투 모션",
+      "sha256": "a1fc674070ad5d1d0fab33a464cbd2395c75834f5d3796501fad408550b8a7fd"
+    },
+    {
+      "category": "09_무속성",
+      "catalogPath": "09_무속성/생물_토큰_전투모션/sellsword.png",
+      "assetPath": "units/sellsword.png",
+      "desc": "떠돌이 용병(n_merc) — 전투 기본 시트",
+      "sha256": "8209d0ad7e6ddc6fbd07eeb60d09bf9fb004d2a48125b417309ba61ca4bf4c0b"
+    },
+    {
+      "category": "10_장비",
+      "catalogPath": "10_장비/날개_왕관_아틀라스/chloe.png",
+      "assetPath": "gear/chloe.png",
+      "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) — 6속성 등 장식(날개) & 머리 장식(왕관) 아틀라스",
+      "sha256": "f9161efa897a4cb09484a3f1cbefbadb9296098b4742293969af9c983b2bc378"
+    },
+    {
+      "category": "10_장비",
+      "catalogPath": "10_장비/날개_왕관_아틀라스/erin.png",
+      "assetPath": "gear/erin.png",
+      "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) — 6속성 등 장식(날개) & 머리 장식(왕관) 아틀라스",
+      "sha256": "6e856ba38d1ae7ce773f6b8eded7151596840cbd241e26ba6e35ce0b65320225"
+    },
+    {
+      "category": "10_장비",
+      "catalogPath": "10_장비/날개_왕관_아틀라스/kain.png",
+      "assetPath": "gear/kain.png",
+      "desc": "적염의 검사 카인 (화염 주인공) — 6속성 등 장식(날개) & 머리 장식(왕관) 아틀라스",
+      "sha256": "31c6db8d25a08d251e8fb5c035b21c80405ab83c90cbdf6367e2f9a31a50e144"
+    },
+    {
+      "category": "10_장비",
+      "catalogPath": "10_장비/날개_왕관_아틀라스/nox.png",
+      "assetPath": "gear/nox.png",
+      "desc": "심연의 소환사 녹스 (어둠 주인공) — 6속성 등 장식(날개) & 머리 장식(왕관) 아틀라스",
+      "sha256": "d38a2bd93281d2d2f380d3b32329a8f0188ce1619b5b5f0c4bbbfc01f31abf9d"
+    },
+    {
+      "category": "10_장비",
+      "catalogPath": "10_장비/날개_왕관_아틀라스/roan.png",
+      "assetPath": "gear/roan.png",
+      "desc": "잿빛 전술가 로안 (무속성 주인공) — 6속성 등 장식(날개) & 머리 장식(왕관) 아틀라스",
+      "sha256": "3c14ee4bcfa65a8d46c4f12ae12411bbad676596edd2bb21d2bb3c4c4bcfa645"
+    },
+    {
+      "category": "10_장비",
+      "catalogPath": "10_장비/날개_왕관_아틀라스/sera.png",
+      "assetPath": "gear/sera.png",
+      "desc": "성광의 사제 세라 (성광 주인공) — 6속성 등 장식(날개) & 머리 장식(왕관) 아틀라스",
+      "sha256": "56fbc7e2c6dd98c95d698436db0f928c3ba7264088255c01e6e5081bca334859"
+    },
+    {
+      "category": "10_장비",
+      "catalogPath": "10_장비/바닥_소환진/floor.png",
+      "assetPath": "gear/floor.png",
+      "desc": "6속성 흑요석 룬 바닥 소환진 아틀라스",
+      "sha256": "fc51129c22d26e33e7a86bf07f7f52fa9989e8f3b5be3b9e2011830ae96763ef"
+    },
+    {
+      "category": "10_장비",
+      "catalogPath": "10_장비/장비_UI/gear.png",
+      "assetPath": "ui/gear.png",
+      "desc": "꾸미기/장비 슬롯 UI 아이콘",
+      "sha256": "de1e8a81835ade8ec6368544e3cb8e2e94d3d909032ef6a1abe039109a91e97a"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/상태이상_필드오버레이/foe_candle.png",
+      "assetPath": "ui/foe_candle.png",
+      "desc": "전장 상태이상/함정/광원 오버레이 (foe_candle)",
+      "sha256": "7a5d69fb126562d64c4f0439e36895cd29d0c1864c20215b219b2e223d1de304"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/상태이상_필드오버레이/ice.png",
+      "assetPath": "ui/ice.png",
+      "desc": "전장 상태이상/함정/광원 오버레이 (ice)",
+      "sha256": "d8e98aac4f97511275fc7afe98f1d621a5635d3bab2eebbde9c2246cec07f895"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/상태이상_필드오버레이/rays.png",
+      "assetPath": "ui/rays.png",
+      "desc": "전장 상태이상/함정/광원 오버레이 (rays)",
+      "sha256": "789d5c67aecb61cd8b22aed98caeed378ce2cdfed619e314b308db14a8d4d689"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/상태이상_필드오버레이/ward.png",
+      "assetPath": "ui/ward.png",
+      "desc": "전장 상태이상/함정/광원 오버레이 (ward)",
+      "sha256": "826dfbda2acef85b7b3adbdf5468c3924acc2e7aa507a508997dae79fe60f889"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/blast.png",
+      "assetPath": "fx/blast.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (blast)",
+      "sha256": "e8a059e514305f516dd6b3be8336ce296a84447c3341ce29fce76d300e63f7f8"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/briar_mine.png",
+      "assetPath": "fx/briar_mine.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (briar_mine)",
+      "sha256": "a30dd8bc7ac13af69f116a17cc4e48cd1ed18e7dcc6f2eb2aae8d92d92992d5d"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/burn_loop.png",
+      "assetPath": "fx/burn_loop.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (burn_loop)",
+      "sha256": "d6770d982242d81b126ab83e74b84622173cd534e6a96d7a49659c498389fc93"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/ice_crystal_burst.png",
+      "assetPath": "fx/ice_crystal_burst.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (ice_crystal_burst)",
+      "sha256": "61b6858aef53790b4b50e8722d9f2105f213a6cbdf736de68f45e0fc93912f25"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/poison_loop.png",
+      "assetPath": "fx/poison_loop.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (poison_loop)",
+      "sha256": "f6c61315f18e4771ab5f80f4dd3b6f5d298bf9f9d9b50343d39173815c228ab6"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/puff.png",
+      "assetPath": "fx/puff.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (puff)",
+      "sha256": "2d87fa90716db19de9a94d904bd70ada0afa28c9a054545e80d070131a910cf9"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/root_snare_burst.png",
+      "assetPath": "fx/root_snare_burst.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (root_snare_burst)",
+      "sha256": "f99f60932b5f37c684bdcd722b6a0466716f5c4b73f5e1ef1467a2fc327785c5"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/root_vines.png",
+      "assetPath": "fx/root_vines.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (root_vines)",
+      "sha256": "dc0b85dc03f3af1149924392c31c43de04b0a671a53edcbb97e14dbce4995591"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/root.png",
+      "assetPath": "fx/root.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (root)",
+      "sha256": "2bb6fe191cd8d1f225bcf316619f8208bc2dc166a4e9b63e8654a9da8756405a"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/roots.png",
+      "assetPath": "fx/roots.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (roots)",
+      "sha256": "7395c05f188f837826d059e9ef9ca80797a0000420da9749eceab64d9f9e86f3"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/soul_blast.png",
+      "assetPath": "fx/soul_blast.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (soul_blast)",
+      "sha256": "7e4778583c6554d2d02ec36829bbb487085e7492c658425cf8706ba774fb30bd"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/soul_puff.png",
+      "assetPath": "fx/soul_puff.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (soul_puff)",
+      "sha256": "086d31b2ed5aed917840f981008ad050116c178280269be18ae89c6b79b70cef"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/splash.png",
+      "assetPath": "fx/splash.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (splash)",
+      "sha256": "24d4613e14c99962d0c450b2b487a3f6026adfde44261e235af0684c75cbf795"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/wave.png",
+      "assetPath": "fx/wave.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (wave)",
+      "sha256": "baf14382d95afe6dd8f05ea5142a9301b0545aea390298da7562dcc17ad3572f"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/소울젬_메뉴아이콘/bell.png",
+      "assetPath": "ui/bell.png",
+      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (bell)",
+      "sha256": "8e013b5540289a97772819eced821cd7d1ab33b31255ec6e3657eaada9f5eb33"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/소울젬_메뉴아이콘/daily_candle.png",
+      "assetPath": "ui/daily_candle.png",
+      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (daily_candle)",
+      "sha256": "25729329c42b3bf1c905d84b2c3bc1cbedbeb9aa6082e33f6eca1d0fb6365534"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/소울젬_메뉴아이콘/gem_off.png",
+      "assetPath": "ui/gem_off.png",
+      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (gem_off)",
+      "sha256": "eba29418a22d2493a0f94d150fa8ee3a32d4c5cf0d91d76fe89f606072bbc7d4"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/소울젬_메뉴아이콘/gem_on.png",
+      "assetPath": "ui/gem_on.png",
+      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (gem_on)",
+      "sha256": "4fe73b3241e104dbe2375c89d4168ee73e6483c61eb7c6003d2b94a7428f2842"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/소울젬_메뉴아이콘/menu_boss.png",
+      "assetPath": "ui/menu_boss.png",
+      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (menu_boss)",
+      "sha256": "9d9826e8d376aec130564cc56f9384a15ba5285d9131d92bf5b28f2349d8cbe8"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/소울젬_메뉴아이콘/menu_deck.png",
+      "assetPath": "ui/menu_deck.png",
+      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (menu_deck)",
+      "sha256": "b53888cabac3af6e25e66c9e2361fe0dbe57bbe15ef8f51fbd686f65687ba6e1"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/소울젬_메뉴아이콘/menu_elem.png",
+      "assetPath": "ui/menu_elem.png",
+      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (menu_elem)",
+      "sha256": "e251328ba803e6cea797dcc9a3b6980304171f96310d5b746160bc0f2c676e21"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/소울젬_메뉴아이콘/menu_star.png",
+      "assetPath": "ui/menu_star.png",
+      "desc": "소울젬 및 로비 메뉴 픽셀 아이콘 (menu_star)",
+      "sha256": "a216a635423c2f7cbe17ab7e1617c3dbd97e257eadcb575f9d126bdbac2fa09c"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/armor.png",
+      "assetPath": "icons/armor.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (armor)",
+      "sha256": "9a0b115240394ab544413d1c5cc6081e7671a6536328250bdf113925c13211ad"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/burn.png",
+      "assetPath": "icons/burn.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (burn)",
+      "sha256": "5739e13c259bf15f4420fa30dbf9340ded086108d800e71941e3e28b6f9cf637"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/card.png",
+      "assetPath": "icons/card.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (card)",
+      "sha256": "f2af1e246b2776381847eaab54fd37a238535c4857d8a68e20f6c92d3f24c213"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/chivalry.png",
+      "assetPath": "icons/chivalry.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (chivalry)",
+      "sha256": "85f5fe0e462adb72d01c943a442a23f67714f7144b8161f38ac98e1e9c2fe40e"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/crown.png",
+      "assetPath": "icons/crown.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (crown)",
+      "sha256": "bbf2e88e34d97ffc17284b153bc67b9036a7be36b5a1ba71cee0c53a015fce1b"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/dark.png",
+      "assetPath": "icons/dark.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (dark)",
+      "sha256": "b6196dad6defdfc8dbd090a793afcf0cb581ba399e08e06892e8fe5d2262287f"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/double.png",
+      "assetPath": "icons/double.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (double)",
+      "sha256": "4ec49f36e6a493b7c00d55efe03b2b952aa0843f9992f14d2153297b85a0aaa0"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/fire.png",
+      "assetPath": "icons/fire.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (fire)",
+      "sha256": "9c2c644ccf97dfa009cc69c6862678b94f08e9804dbaeb9eb78a9e9b44385055"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/flying.png",
+      "assetPath": "icons/flying.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (flying)",
+      "sha256": "4f05800a779f0223c4d39b4bfe7766a3afb308c21c75caa9ff7f41d30c9d1d3c"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/forest.png",
+      "assetPath": "icons/forest.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (forest)",
+      "sha256": "666da8dada793be1c202f3bc0db7e3a24f49cf0384f1a2f2fd115b40723c00b8"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/freeze.png",
+      "assetPath": "icons/freeze.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (freeze)",
+      "sha256": "9bc9569aba445fd253fe880472bdefec00c23956754feeffe75013b68be49b2c"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/frostbite.png",
+      "assetPath": "icons/frostbite.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (frostbite)",
+      "sha256": "d0cc142c43384a052999f729d145561c204db072579e305679b2751ddabffc96"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/gem.png",
+      "assetPath": "icons/gem.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (gem)",
+      "sha256": "0784706170d174efee0cb855f493028c426bc6551b1fa790ca59c7ded3fd9c87"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/gold.png",
+      "assetPath": "icons/gold.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (gold)",
+      "sha256": "2ec8d6b30f85767c3db846b438dcaa8c8768575df59104ceaf7dfa99ddafbda8"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/growth.png",
+      "assetPath": "icons/growth.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (growth)",
+      "sha256": "d1908b39de3171ae858994c56df8563e2854fa90750a3b0807ffe743109ced20"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/heart.png",
+      "assetPath": "icons/heart.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (heart)",
+      "sha256": "c0c725d583c897f45ac1d21b51da1c0989a8b102f07e8937cd76e99ed4a6e01c"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/helm.png",
+      "assetPath": "icons/helm.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (helm)",
+      "sha256": "b16f87cbcfbf2d8326267bc9ee7a93ce4d81b66076667b09bc198cb9031a3f47"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/lifesteal.png",
+      "assetPath": "icons/lifesteal.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (lifesteal)",
+      "sha256": "a8fc00d66f1cda49f201ad72c8cf81820bfac64c0f84e9d2b93921859dc47b3b"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/light.png",
+      "assetPath": "icons/light.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (light)",
+      "sha256": "23fb013cef1b347f7e0ef5dfbd1c188ed568f1eeb239aeecd26fb9a155fe8936"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/lock.png",
+      "assetPath": "icons/lock.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (lock)",
+      "sha256": "be709a649d235f72eca40613fb52759331a97eb7e7b99ae648e826832829b685"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/mana.png",
+      "assetPath": "icons/mana.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (mana)",
+      "sha256": "749111c984d255ea70e6632df27c6c211439e8538f0b34c8845854961fc8d2b0"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/manaEmpty.png",
+      "assetPath": "icons/manaEmpty.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (manaEmpty)",
+      "sha256": "967df5723d1a15f3935b6cb4bbc5eb1e9e42437293bad11ed5523bbb5149bb1e"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/move.png",
+      "assetPath": "icons/move.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (move)",
+      "sha256": "42e789f880710548203d8baab471bbaa12c7001da699f3ff0244fde2b146a258"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/neutral.png",
+      "assetPath": "icons/neutral.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (neutral)",
+      "sha256": "dfc193a009ce6d46b18af5909fa4d73c1c84eb50c2780a569eaca2547852e253"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/pierce.png",
+      "assetPath": "icons/pierce.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (pierce)",
+      "sha256": "56207e407141ddb38206c953fbad07cc27f3798fd1115a0da30313b54a09cd63"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/poison.png",
+      "assetPath": "icons/poison.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (poison)",
+      "sha256": "4d1e6af392e55b1ebdc40ee5679725fa3b17701f7ccfaa933216c9eb93e7cc6b"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/rally.png",
+      "assetPath": "icons/rally.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (rally)",
+      "sha256": "5f6dc87fdd4e6d2ce26736e351a2bb8c490112807a3e0843db2220d48ebf7bc2"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/ranged.png",
+      "assetPath": "icons/ranged.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (ranged)",
+      "sha256": "0347eaccc96c2108576d24101a4877626b0c946aad5cb71348682ae6d40c42bc"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/redraw.png",
+      "assetPath": "icons/redraw.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (redraw)",
+      "sha256": "2c9880a04d60870581b7c6477a60b108ee1b3c35b6f145a44f284621ff3412a0"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/regen.png",
+      "assetPath": "icons/regen.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (regen)",
+      "sha256": "58f8d1d1f3a384ecff8078db2385e28efba1bce4aeede3558246496d813d8750"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/revive.png",
+      "assetPath": "icons/revive.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (revive)",
+      "sha256": "35ba72e60550175589580a9ee3a9ae3d5d036bf05d6ff52f02a2858dbe1a71f9"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/scroll.png",
+      "assetPath": "icons/scroll.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (scroll)",
+      "sha256": "9238019104cb73e264bb082776a5a528402f47ab0391e66ac811a283f4abca21"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/shield.png",
+      "assetPath": "icons/shield.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (shield)",
+      "sha256": "31d9bc53ca10a931ba3ce01684696894241fa272539c6a5eff8f5ca1844a7b18"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/skull.png",
+      "assetPath": "icons/skull.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (skull)",
+      "sha256": "f3bc34ee8164b70211aa1e989079428648491dafbe0a8dc6be6b59a633f359eb"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/sleep.png",
+      "assetPath": "icons/sleep.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (sleep)",
+      "sha256": "d19a5d1eb3d60c231d5942d63a35f797fe506967df847b6d3b80d3f305cd36fc"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/star.png",
+      "assetPath": "icons/star.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (star)",
+      "sha256": "621a528e7d5d80f1333f2d1caa465892fc562fddc0c08448ba3389b047e27c90"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/swift.png",
+      "assetPath": "icons/swift.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (swift)",
+      "sha256": "9b8cf1b32adc8fc84ee0d43bf2a5f3a1a29f7bf1b902b04a3150a02d78a3fdeb"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/sword.png",
+      "assetPath": "icons/sword.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (sword)",
+      "sha256": "cbb9257a1375cb917ca7fccff0cfbf5ea82c55f0fbcfc6811238c0d309db9ac8"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/taunt.png",
+      "assetPath": "icons/taunt.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (taunt)",
+      "sha256": "9f9d211ae3c6093e3ece2f822bb949f89aadb92bba7f87aa87a8c18282b6a6ed"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/thorns.png",
+      "assetPath": "icons/thorns.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (thorns)",
+      "sha256": "047ed58c0f912e11946bbaaa14036ca9e7bb8200f68790127119339230b3f21d"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/turnEnd.png",
+      "assetPath": "icons/turnEnd.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (turnEnd)",
+      "sha256": "abd42f532621d14dc6f4bd2e49bd14d9a44e54700886d649176620536be6f7c6"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/스킬_스탯_속성_아이콘/water.png",
+      "assetPath": "icons/water.png",
+      "desc": "스킬/스탯/속성 픽셀 아이콘 (water)",
+      "sha256": "f3788f029aad80685db6268a697b1e2f41bf1b32540cf9b29fa00d15cb9f07ae"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/진영_종족_문장/fac_abyss.png",
+      "assetPath": "ui/fac_abyss.png",
+      "desc": "진영/종족 시너지 문장 (fac_abyss)",
+      "sha256": "b95ede75515cf94d98c5bf29fd0626ce40aa4affc2fefa1ec1941400e5bd22a4"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/진영_종족_문장/fac_fallen.png",
+      "assetPath": "ui/fac_fallen.png",
+      "desc": "진영/종족 시너지 문장 (fac_fallen)",
+      "sha256": "c0a6dba06dce9edcf694d48c7abc41641a224bbcf4453282f05f4846fa91cde8"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/진영_종족_문장/fac_grove.png",
+      "assetPath": "ui/fac_grove.png",
+      "desc": "진영/종족 시너지 문장 (fac_grove)",
+      "sha256": "b7a8e7fde000f07e611425357147fb6155250c52af4b07ab12001024039c5939"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/진영_종족_문장/fac_heaven.png",
+      "assetPath": "ui/fac_heaven.png",
+      "desc": "진영/종족 시너지 문장 (fac_heaven)",
+      "sha256": "9a300649deb40dae3c37f6e5853dc284cf2b2f4e2f42984e8673716aa1145113"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/진영_종족_문장/fac_inferno.png",
+      "assetPath": "ui/fac_inferno.png",
+      "desc": "진영/종족 시너지 문장 (fac_inferno)",
+      "sha256": "6fdca15119c21cde444ff944d0f71f26e7a89eedaeb1b22ad5ecf649f87d9f2a"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/진영_종족_문장/fac_none.png",
+      "assetPath": "ui/fac_none.png",
+      "desc": "진영/종족 시너지 문장 (fac_none)",
+      "sha256": "975654509fe5bd114ad7167d3b1b32847176450e8a25c053ea1807e8b26b7070"
+    },
+    {
+      "category": "12_아이콘",
+      "catalogPath": "12_아이콘/진영_종족_문장/fac_undead.png",
+      "assetPath": "ui/fac_undead.png",
+      "desc": "진영/종족 시너지 문장 (fac_undead)",
+      "sha256": "d34b2c7cf62a9f057615880d9aa0aeb9291c5da93007528e26690586b331f7eb"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/세계지도_지역/border.png",
+      "assetPath": "map/border.png",
+      "desc": "월드맵/지역 일러스트 (border)",
+      "sha256": "c9288ba3faaa95bb32ca7822609363c35124d9f09414687346d7c4dce781dbd7"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/세계지도_지역/dark.png",
+      "assetPath": "map/dark.png",
+      "desc": "월드맵/지역 일러스트 (dark)",
+      "sha256": "91fd4921d5aa1d46adbe9a3bcf81ad488b8f9fb18f78a3d410edd1663eb5de70"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/세계지도_지역/fire.png",
+      "assetPath": "map/fire.png",
+      "desc": "월드맵/지역 일러스트 (fire)",
+      "sha256": "4cd8fa8bdc8fe07f900fc5662ade0550b8d693cb9da3c346a22e60ccf75b11e7"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/세계지도_지역/flag.png",
+      "assetPath": "map/flag.png",
+      "desc": "월드맵/지역 일러스트 (flag)",
+      "sha256": "273dcc50a7b6002a260d3e38f68ec5fda23b2dcf398fa5ec7d38f5248d517676"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/세계지도_지역/forest.png",
+      "assetPath": "map/forest.png",
+      "desc": "월드맵/지역 일러스트 (forest)",
+      "sha256": "a53b41c58078a62bf1f832da13a534310047fb24d73d3408337d3ea4bed49f53"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/세계지도_지역/isle.png",
+      "assetPath": "map/isle.png",
+      "desc": "월드맵/지역 일러스트 (isle)",
+      "sha256": "25a90c52a4263b372fc6f59ffa890153820999a88ef5e60a539b0c1f41e94d58"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/세계지도_지역/light.png",
+      "assetPath": "map/light.png",
+      "desc": "월드맵/지역 일러스트 (light)",
+      "sha256": "1a5346a606a8b458ef83630e8386c77261a7578ab560d42d524eb0fec8417ae6"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/세계지도_지역/star.png",
+      "assetPath": "map/star.png",
+      "desc": "월드맵/지역 일러스트 (star)",
+      "sha256": "1f61156b84425dffa619cc7197785412438dab6d0a80910dcd2b3fae3a5ea7f3"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/세계지도_지역/water.png",
+      "assetPath": "map/water.png",
+      "desc": "월드맵/지역 일러스트 (water)",
+      "sha256": "be17c97b13e4c281df4405c7cb26901c98d77853fa896a36aa3c09b059e7ce4e"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/세계지도_지역/world.png",
+      "assetPath": "map/world.png",
+      "desc": "월드맵/지역 일러스트 (world)",
+      "sha256": "9ed626923d38259b92489617e195a7d2809cc2863da64bf6bb60f1d85cf16631"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/시련의탑/tower.png",
+      "assetPath": "ui/tower.png",
+      "desc": "시련의 탑(성좌의 탑) 일러스트",
+      "sha256": "902c34b228d2451bbcddd09bd2b1ae194cc21884aefdf54633f7641c4c67ab27"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/지역_봉인석/stone_border.png",
+      "assetPath": "map/stone_border.png",
+      "desc": "지역 봉인 비석 (stone_border)",
+      "sha256": "e3fcda00b63fba855282d529d9e6b65715fe8abbbb590efb5bf0f02869e8c1a7"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/지역_봉인석/stone_dark.png",
+      "assetPath": "map/stone_dark.png",
+      "desc": "지역 봉인 비석 (stone_dark)",
+      "sha256": "043b8d77b8fb4dca0dd106dd92caba6945e812f299f94dc928e708c82471580c"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/지역_봉인석/stone_fire.png",
+      "assetPath": "map/stone_fire.png",
+      "desc": "지역 봉인 비석 (stone_fire)",
+      "sha256": "2249e662540256c80df4af9dd1c2fa84840d24392b00850afec2fad8b5b124be"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/지역_봉인석/stone_forest.png",
+      "assetPath": "map/stone_forest.png",
+      "desc": "지역 봉인 비석 (stone_forest)",
+      "sha256": "dd51bdff085fcd8e571a08eb512c5b59d2336744a37c1c44dccd429c80cada0b"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/지역_봉인석/stone_light.png",
+      "assetPath": "map/stone_light.png",
+      "desc": "지역 봉인 비석 (stone_light)",
+      "sha256": "d788de8790e474ac2e566f2d752a983c0336aaa5259525ce6a092778d691f655"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/지역_봉인석/stone_star.png",
+      "assetPath": "map/stone_star.png",
+      "desc": "지역 봉인 비석 (stone_star)",
+      "sha256": "1f60e7e29c85bcd9bebbfe7c0a94d2791f4c0d01511becd4c0e616132df29dfa"
+    },
+    {
+      "category": "13_지도",
+      "catalogPath": "13_지도/지역_봉인석/stone_water.png",
+      "assetPath": "map/stone_water.png",
+      "desc": "지역 봉인 비석 (stone_water)",
+      "sha256": "7f4e8caffca90cc8bb58ba97a746b8c73038abd66ba6aaffcd23e49f7ce6f44b"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_acolyte.png",
+      "assetPath": "cards/w_acolyte.png",
+      "desc": "[냉기 생물 카드 배경] 서리 봉인술사 (w_acolyte)",
+      "sha256": "e4124e9294b1705dd0caf8c3b941e83a1792d8ee2c6c261c54969f60655c31c1"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_cannon.png",
+      "assetPath": "cards/w_cannon.png",
+      "desc": "[냉기 생물 카드 배경] 빙해 수룡포 (w_cannon)",
+      "sha256": "4d5443fc0e99616d6643196a0fa10acd570040b1bbef10248a729ce3666b6309"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_crab.png",
+      "assetPath": "cards/w_crab.png",
+      "desc": "[냉기 생물 카드 배경] 빙갑 방패게 (w_crab)",
+      "sha256": "398d42b4a403612169e390238e658487e91b3a2b362d6b5660888eeed73a6685"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_glacier.png",
+      "assetPath": "cards/w_glacier.png",
+      "desc": "[냉기 생물 카드 배경] 빙하 골렘 (w_glacier)",
+      "sha256": "fca083505c9a8911b737517be7be77c446c829e5fd2a37ef9369357bbdb116ca"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_knight.png",
+      "assetPath": "cards/w_knight.png",
+      "desc": "[냉기 생물 카드 배경] 해일 창기사 (w_knight)",
+      "sha256": "74c4b4638175e5c8312998e2dde1e8a5a56b7be00c7b5fd3facc52d70b474e50"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_kraken.png",
+      "assetPath": "cards/w_kraken.png",
+      "desc": "[냉기 생물 카드 배경] 해구 마수 크라켄 (w_kraken)",
+      "sha256": "f499fbd39e4b0e6361cb3eb4eb31c74c47074fdd9d4e84c7f59cd9a280a0823f"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_pikeman.png",
+      "assetPath": "cards/w_pikeman.png",
+      "desc": "[냉기 생물 카드 배경] 심해 산호 창병 (w_pikeman)",
+      "sha256": "6af732226f6dae3b7f9719a1b61a101feb4dab3ee9fcf1130a9a5aa3ea081ed9"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_siren.png",
+      "assetPath": "cards/w_siren.png",
+      "desc": "[냉기 생물 카드 배경] 서리 세이렌 (w_siren)",
+      "sha256": "c40f8ceff3d4279a2e9b0171ea3db6099f7d86bad21442ca8cc1cca52e251659"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_slime.png",
+      "assetPath": "cards/w_slime.png",
+      "desc": "[냉기 생물 카드 배경] 물방울 슬라임 (w_slime)",
+      "sha256": "8b74577f9a5cb665a9fa008ff72be720615def0f5d9ebf1a31b700d3dee1c5f4"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_undine.png",
+      "assetPath": "cards/w_undine.png",
+      "desc": "[냉기 생물 카드 배경] 소용돌이 운디네 (w_undine)",
+      "sha256": "502ed359bb04477364eaa36b3174c98302bcf0b38e3237908a872ebc8ddbe81c"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_wyrm.png",
+      "assetPath": "cards/w_wyrm.png",
+      "desc": "[냉기 생물 카드 배경] 해류 비룡 (w_wyrm)",
+      "sha256": "e2ba1e5fe9b2cacbff509c4fa2701cf4dc349ffb81bc98fcfe35561fccbaabaf"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_archer.png",
+      "assetPath": "cards/g_archer.png",
+      "desc": "[대지 생물 카드 배경] 엘프 숲사수 (g_archer)",
+      "sha256": "9bedc768ec99f946df16037f076b1b701bbb3c83a54c8dc6aee54dd7ec2feb80"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_beast.png",
+      "assetPath": "cards/g_beast.png",
+      "desc": "[대지 생물 카드 배경] 야수의 군주 (g_beast)",
+      "sha256": "136a4384676c0c482df131a76f7f724247d6c9ff9e8a5eb252c49f3e1d75b90a"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_drake.png",
+      "assetPath": "cards/g_drake.png",
+      "desc": "[대지 생물 카드 배경] 바위비늘 드레이크 (g_drake)",
+      "sha256": "15528c31baf804511b911b8bfe41e57451b884f0719c68daec580b075c4acf70"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_golem.png",
+      "assetPath": "cards/g_golem.png",
+      "desc": "[대지 생물 카드 배경] 바위 수호자 (g_golem)",
+      "sha256": "60f081df7207ff53d66c2d1f3f46f27cf7f4dda202f7d9b2075a823cba9d4c79"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_lindwurm.png",
+      "assetPath": "cards/g_lindwurm.png",
+      "desc": "[대지 생물 카드 배경] 고대 지룡 린드부름 (g_lindwurm)",
+      "sha256": "b8c3e1b937449030dbb3e3802ac344afc0b16c1a8629b7b9ddda4ad199e89747"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_mantis.png",
+      "assetPath": "cards/g_mantis.png",
+      "desc": "[대지 생물 카드 배경] 비취낫 사마귀 (g_mantis)",
+      "sha256": "aa3abf8d8ba3f34947382fd65aaf25df716d47b4fdd46acec5d15702b32885b2"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_panther.png",
+      "assetPath": "cards/g_panther.png",
+      "desc": "[대지 생물 카드 배경] 독안개 흑표범 (g_panther)",
+      "sha256": "a9ad7ac89afe0b6fda33c1bb412a9b34d684b894a4df6652932216a7a73ccad2"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_shroom.png",
+      "assetPath": "cards/g_shroom.png",
+      "desc": "[대지 생물 카드 배경] 독포자 버섯 (g_shroom)",
+      "sha256": "1c51a75f40ed4ae338a3d263af48ce0b045a7533bb911a341debd0ddc865aeec"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_sprout.png",
+      "assetPath": "cards/g_sprout.png",
+      "desc": "[대지 생물 카드 배경] 새싹 정령 (g_sprout)",
+      "sha256": "7eee7c62fbf6e6c8388365e6d060e1a7dbb492c087ee3137be5bf3c017e5294d"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_warden.png",
+      "assetPath": "cards/g_warden.png",
+      "desc": "[대지 생물 카드 배경] 세계수 파수기사 (g_warden)",
+      "sha256": "701e8b61eb1ec76052d337de9e3ca384ac2b65eec038544b4a9cae0e288d09f7"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_wolf.png",
+      "assetPath": "cards/g_wolf.png",
+      "desc": "[대지 생물 카드 배경] 가시수풀 늑대 (g_wolf)",
+      "sha256": "fa0dd0db06568e18ac9fd550ec3c068e1ad9967c8e2ee58f19ccaaabcac64c50"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/tok_vine_beast.png",
+      "assetPath": "cards/tok_vine_beast.png",
+      "desc": "[대지 생물 카드 배경] 가시덩굴수 (tok_vine_beast)",
+      "sha256": "2b054d57dec31bce9f76ab5231ce8d43d5b8444230becae7d9572f2aac2cd4c0"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/무속성/n_cannon.png",
+      "assetPath": "cards/n_cannon.png",
+      "desc": "[무속성 생물 카드 배경] 마공학 공성포병 (n_cannon)",
+      "sha256": "77611efafcb3a17d96d0226306b36e6b8773d911d8dcab75ab12b31a8e838ec7"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/무속성/n_captain.png",
+      "assetPath": "cards/n_captain.png",
+      "desc": "[무속성 생물 카드 배경] 백전노장 대장 (n_captain)",
+      "sha256": "6aec8cf69eaa7bdd0f182d16197d4b40f0d27011744e2fb14a1bda0a3f9b7cdc"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/무속성/n_merc.png",
+      "assetPath": "cards/n_merc.png",
+      "desc": "[무속성 생물 카드 배경] 떠돌이 용병 (n_merc)",
+      "sha256": "37e0b453d522217759ab34b589b881db19e6be2115919406389bc1aa97b0faae"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/무속성/n_raider.png",
+      "assetPath": "cards/n_raider.png",
+      "desc": "[무속성 생물 카드 배경] 흑랑 유격기병 (n_raider)",
+      "sha256": "da9b9459856362ee8d63cd6c368ec7a5db2ff373a57451c186f815b39ec3d773"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/무속성/n_scout.png",
+      "assetPath": "cards/n_scout.png",
+      "desc": "[무속성 생물 카드 배경] 잿빛 사냥매 (n_scout)",
+      "sha256": "f69c0c529fb684df3033e24a806e0d721b9248fdc56352b9a4b02cf82779b24a"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/무속성/n_shifter.png",
+      "assetPath": "cards/n_shifter.png",
+      "desc": "[무속성 생물 카드 배경] 성벽 가고일룡 (n_shifter)",
+      "sha256": "b36a25eff996b0d8b763a6bd58c34b67eb2e82d554e478ef5bd9326561255538"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/d_demon.png",
+      "assetPath": "cards/d_demon.png",
+      "desc": "[보스 UR 카드 배경] 마왕 루시퍼 (d_demon)",
+      "sha256": "512d976d76dd5ad5c2844056b5094f8543be666bad0f05a4bfae0af9b8435ca6"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/d_stag.png",
+      "assetPath": "cards/d_stag.png",
+      "desc": "[보스 UR 카드 배경] 촛불 사슴왕 (d_stag)",
+      "sha256": "5f7691a33db7697338b03be5ec6518799b4f5978b451b5e7b0fbcd13f47dee73"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/f_dragon.png",
+      "assetPath": "cards/f_dragon.png",
+      "desc": "[보스 UR 카드 배경] 염제 바하무트 (f_dragon)",
+      "sha256": "93597ed75fed48503d1c80217add72eedef0707141c31ec48a032d24114d1823"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/f_surt.png",
+      "assetPath": "cards/f_surt.png",
+      "desc": "[보스 UR 카드 배경] 잿빛 전쟁군주 수르트 (f_surt)",
+      "sha256": "7614cea847f9862b26a1eb148864f8a49a98a59d19b6198ea29fe6edfcea87e6"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/g_fenrir.png",
+      "assetPath": "cards/g_fenrir.png",
+      "desc": "[보스 UR 카드 배경] 태고의 포식수 펜리르 (g_fenrir)",
+      "sha256": "d477f127e50f2c430cc76d7671bc7c0baaf507be2c7cb06ad9f4840b0eaf9c54"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/g_treant.png",
+      "assetPath": "cards/g_treant.png",
+      "desc": "[보스 UR 카드 배경] 고대 세계수 (g_treant)",
+      "sha256": "530a85be189a9e5201d76319e8c10edde3beeca6ce0213a3ca1ddfcfbb78a10b"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/l_seraph.png",
+      "assetPath": "cards/l_seraph.png",
+      "desc": "[보스 UR 카드 배경] 대천사 미카엘 (l_seraph)",
+      "sha256": "db461526869c72e197c7642b433f46e69ae2a2eb40ea986c8028f765a2f9ce18"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/l_sol.png",
+      "assetPath": "cards/l_sol.png",
+      "desc": "[보스 UR 카드 배경] 태양성검 대단장 솔 (l_sol)",
+      "sha256": "12f67969c1f9292d73c0c25f8b6044ffc0fddc75555daf26ea0c234a20c8d809"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/w_leviathan.png",
+      "assetPath": "cards/w_leviathan.png",
+      "desc": "[보스 UR 카드 배경] 심연룡 레비아탄 (w_leviathan)",
+      "sha256": "defad77b7b189dd8113c28677bdd7ee2b7efe0bea97f29d30fcfbb079ad0043e"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/w_skadi.png",
+      "assetPath": "cards/w_skadi.png",
+      "desc": "[보스 UR 카드 배경] 빙해의 여제 스카디 (w_skadi)",
+      "sha256": "21a6c0a2a61ca958ea4f18871aa6162d676013e34b2f05a6d93b2c3f59802615"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_archon.png",
+      "assetPath": "cards/l_archon.png",
+      "desc": "[성광 생물 카드 배경] 심판의 성좌 집정관 (l_archon)",
+      "sha256": "5283096cc5cc198f220dd66ccd9b916f61c4e509935d2849b11f34086d49ae45"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_cannon.png",
+      "assetPath": "cards/l_cannon.png",
+      "desc": "[성광 생물 카드 배경] 백은 성좌포수 (l_cannon)",
+      "sha256": "3979c58b79aefa508d859fee0b732c1d20487586c00f0e2d5dcf92f05bdca552"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_cherub.png",
+      "assetPath": "cards/l_cherub.png",
+      "desc": "[성광 생물 카드 배경] 성광의 집행동자 (l_cherub)",
+      "sha256": "c56e04fbdd8f5c6a58480e6c2e18ab9399ea9d912678cecc30d5d73925ea835a"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_cleric.png",
+      "assetPath": "cards/l_cleric.png",
+      "desc": "[성광 생물 카드 배경] 신전의 수녀 (l_cleric)",
+      "sha256": "438ac468d8ff163f0e7d8115cf4bbd5ea9ee42ab2147296836b79bf4ea4d7c07"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_griffin.png",
+      "assetPath": "cards/l_griffin.png",
+      "desc": "[성광 생물 카드 배경] 성광 그리핀 (l_griffin)",
+      "sha256": "83394768b6cf061c317421763d3d5ef0542d2ec5de4f80f8082a7be74efc213e"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_guard.png",
+      "assetPath": "cards/l_guard.png",
+      "desc": "[성광 생물 카드 배경] 성좌궁 근위창병 (l_guard)",
+      "sha256": "d3b54a26aeeec3250e28001cdc0d1880586ed1db85bd0f594b572a67c2bceea2"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_paladin.png",
+      "assetPath": "cards/l_paladin.png",
+      "desc": "[성광 생물 카드 배경] 성기사 아서 (l_paladin)",
+      "sha256": "233fd143304325cf9a3908ee18b74ff66689838618bd6c0efe24efa1e14ad43d"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_pegasus.png",
+      "assetPath": "cards/l_pegasus.png",
+      "desc": "[성광 생물 카드 배경] 천마 성창기병 (l_pegasus)",
+      "sha256": "2a15bfc24fff877f83aa94a312cc0504af1e39fec4020f4847e450a666e824a8"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_squire.png",
+      "assetPath": "cards/l_squire.png",
+      "desc": "[성광 생물 카드 배경] 백은 방패 시종 (l_squire)",
+      "sha256": "125fe2eafb443aa7a1199e041d04ee86cc4adff9b98a65d3071b857cb0663471"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_valkyrie.png",
+      "assetPath": "cards/l_valkyrie.png",
+      "desc": "[성광 생물 카드 배경] 전장의 발키리 (l_valkyrie)",
+      "sha256": "69b3cb924ee02423622b51e15fb2171e23f1fadf7896e8421fe4bd0f4a4e0dd5"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_wisp.png",
+      "assetPath": "cards/l_wisp.png",
+      "desc": "[성광 생물 카드 배경] 빛의 위습 (l_wisp)",
+      "sha256": "b3f4014af32cbf31fcaaacf24bacac043b5aec2216101e0eafdc4bbecf4d0a97"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/d_assassin.png",
+      "assetPath": "cards/d_assassin.png",
+      "desc": "[어둠 생물 카드 배경] 그림자 암살자 (d_assassin)",
+      "sha256": "e7e497580e2cfc3e6e01f69551e8d6cb0164d9f042ed928d533b42f99c0fdcc1"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/d_bat.png",
+      "assetPath": "cards/d_bat.png",
+      "desc": "[어둠 생물 카드 배경] 흡혈 박쥐 (d_bat)",
+      "sha256": "9d4b7fc96e14e8c6ded39300b6bf6d658b2ad671a2d46f367ab5b470b22dda82"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/d_bone_knight.png",
+      "assetPath": "cards/d_bone_knight.png",
+      "desc": "[어둠 생물 카드 배경] 백골 처형기사 (d_bone_knight)",
+      "sha256": "5a0da5d9b0b374193d1e915e4e9a05dfa0f43c437ce62c7380cfdb91cc04e4f1"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/d_bone_pawn.png",
+      "assetPath": "cards/d_bone_pawn.png",
+      "desc": "[어둠 생물 카드 배경] 묘지 해골졸병 (d_bone_pawn)",
+      "sha256": "6726b76ed9ec2db28d8dc67710005c54a09a72879b505f9b51433bc818133b65"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/d_grave_hound.png",
+      "assetPath": "cards/d_grave_hound.png",
+      "desc": "[어둠 생물 카드 배경] 송장 사냥개 (d_grave_hound)",
+      "sha256": "6b78054a97bf2ee5b7dac8f075c32db799bb571695f8611d2ddf1dabd7703ea0"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/d_lantern_wraith.png",
+      "assetPath": "cards/d_lantern_wraith.png",
+      "desc": "[어둠 생물 카드 배경] 묘지기 초롱망령 (d_lantern_wraith)",
+      "sha256": "c5e3eeeb9209212c5d06d3ea6be16b1f73f2e54908dc97c605f673920332c5af"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/d_pact_imp.png",
+      "assetPath": "cards/d_pact_imp.png",
+      "desc": "[어둠 생물 카드 배경] 혈계약 그림자마 (d_pact_imp)",
+      "sha256": "e844b1e6d7975b2140735142fc2ac1bfff6e3902d76e0cae8511f1ff9a0a4a86"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/d_reaper.png",
+      "assetPath": "cards/d_reaper.png",
+      "desc": "[어둠 생물 카드 배경] 영혼 수확자 (d_reaper)",
+      "sha256": "33d0b64c4365db114e880753a39cf2b892b7b33b315fe146f252819b15cc3603"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/d_skeleton.png",
+      "assetPath": "cards/d_skeleton.png",
+      "desc": "[어둠 생물 카드 배경] 불사의 해골병 (d_skeleton)",
+      "sha256": "28571c6937a278aadd05f81da2a91fddbcc1a9099672de30c8794c27be065691"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/d_soul_usurer.png",
+      "assetPath": "cards/d_soul_usurer.png",
+      "desc": "[어둠 생물 카드 배경] 심연의 영혼징수관 (d_soul_usurer)",
+      "sha256": "def25f434ce10bc267c7a2605f0b65e940f84ee6906afaf9b7c1b3ba79ab2ffb"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/d_vampire.png",
+      "assetPath": "cards/d_vampire.png",
+      "desc": "[어둠 생물 카드 배경] 진홍의 뱀파이어 (d_vampire)",
+      "sha256": "913ee6863549c2a7596d9006b5e1224b349b5863fdfeacc3287e0690458b62be"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/tok_bone_soul.png",
+      "assetPath": "cards/tok_bone_soul.png",
+      "desc": "[어둠 생물 카드 배경] 백골혼 (tok_bone_soul)",
+      "sha256": "a6579bca3552712683c20874f8ea0d7dca73ddb8756af41e2649936cc9e2e805"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/tok_soul.png",
+      "assetPath": "cards/tok_soul.png",
+      "desc": "[어둠 생물 카드 배경] 영혼 토큰 (tok_soul)",
+      "sha256": "8ed66714cfef13786b8a7dae2e12ff7a0cb3144dfad3dbb6d6cd0b03e6810b75"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_cannoneer.png",
+      "assetPath": "cards/f_cannoneer.png",
+      "desc": "[화염 생물 카드 배경] 염라 화포수 (f_cannoneer)",
+      "sha256": "76fceba83cb74bb78b7aa6c3af4241f5d06a3cdc964d8a5e5111f8ffda7efa45"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_cerberus.png",
+      "assetPath": "cards/f_cerberus.png",
+      "desc": "[화염 생물 카드 배경] 업화의 마수 케르베로스 (f_cerberus)",
+      "sha256": "5e4388ed93c8aabb6baf41fcb02b6c72a25ddea8c6104d46316a21c4a579c4df"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_cinder.png",
+      "assetPath": "cards/f_cinder.png",
+      "desc": "[화염 생물 카드 배경] 잿불 정령 (f_cinder)",
+      "sha256": "59472fa16d05f21e492c6e6c819712f0cb69c4f0666af4061b1f97f10da00376"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_imp.png",
+      "assetPath": "cards/f_imp.png",
+      "desc": "[화염 생물 카드 배경] 불꽃 임프 (f_imp)",
+      "sha256": "228c2184687bc8454c6cf67b7238ef123867b7c2450dcb505b7697f7570b540d"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_knight.png",
+      "assetPath": "cards/f_knight.png",
+      "desc": "[화염 생물 카드 배경] 홍련의 기사 (f_knight)",
+      "sha256": "dade3616312c23aa2e6af83df8201f3fcaafcd9d882fbd9c7abe8dfcc39e2bf0"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_mage.png",
+      "assetPath": "cards/f_mage.png",
+      "desc": "[화염 생물 카드 배경] 화염 술사 (f_mage)",
+      "sha256": "898c7d70be5e694084ab6f7a62b82b9614efddc04dd0414b5077c22e3b5f953e"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_phoenix.png",
+      "assetPath": "cards/f_phoenix.png",
+      "desc": "[화염 생물 카드 배경] 불사조 이그니스 (f_phoenix)",
+      "sha256": "0d4317731edd45b6a91f7b168f96f308e02a55d3733632d99de2f447acd75aa7"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_vanguard.png",
+      "assetPath": "cards/f_vanguard.png",
+      "desc": "[화염 생물 카드 배경] 적염 창기병 (f_vanguard)",
+      "sha256": "53d3d6cf09cafb152e7f87fd9212cb0042cf650f26540edc78ac80a7448a3ae5"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_whelp.png",
+      "assetPath": "cards/f_whelp.png",
+      "desc": "[화염 생물 카드 배경] 화산 새끼용 (f_whelp)",
+      "sha256": "f14cd642eee52206616eb3dea98a557a83304caf343b5683f54ba45746133aa4"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_wolf.png",
+      "assetPath": "cards/f_wolf.png",
+      "desc": "[화염 생물 카드 배경] 적염 늑대 (f_wolf)",
+      "sha256": "472e58696665629edf108d8c68b0a473579f60d099935709f42e385ff26f7e5d"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_wyvern.png",
+      "assetPath": "cards/f_wyvern.png",
+      "desc": "[화염 생물 카드 배경] 적염 와이번 (f_wyvern)",
+      "sha256": "4e025b4bd96ccef53d88898d79a41bac4758f87440b70310551b8f8a44dc20af"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/back.png",
+      "assetPath": "cards/back.png",
+      "desc": "공용 카드 뒷면 일러스트",
+      "sha256": "b1ff8500eae09c2e5b4f8c786810be2352dec814b6ee2b3ce279024bd9164386"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_basic.png",
+      "assetPath": "ui/pack_basic.png",
+      "desc": "상점 소환 카드팩 표지 (pack_basic)",
+      "sha256": "8d9a38216a84f763357f1d940b23c9a339fcafe84a13006710bd0cd54c486f21"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_dark.png",
+      "assetPath": "ui/pack_dark.png",
+      "desc": "상점 소환 카드팩 표지 (pack_dark)",
+      "sha256": "63789b11038bc08bdc66815a5099a36601b66cd966fefe085446717efa0f0799"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_fire.png",
+      "assetPath": "ui/pack_fire.png",
+      "desc": "상점 소환 카드팩 표지 (pack_fire)",
+      "sha256": "0ad3d6d3bb3b4de1f304142446e882cc1efe5b84ef6a503a9fe69be0aacc8edb"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_forest.png",
+      "assetPath": "ui/pack_forest.png",
+      "desc": "상점 소환 카드팩 표지 (pack_forest)",
+      "sha256": "26ba6ca25a2e7b9f9b8f46d8e2c357578744b74ae012c8cc405284c3cd907464"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_light.png",
+      "assetPath": "ui/pack_light.png",
+      "desc": "상점 소환 카드팩 표지 (pack_light)",
+      "sha256": "a7dad1f9bc62319bb29ec7a54afeacaf462529d662c3eef1c2eef7fbfd34cc63"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_royal.png",
+      "assetPath": "ui/pack_royal.png",
+      "desc": "상점 소환 카드팩 표지 (pack_royal)",
+      "sha256": "5bd931104a6eea89a34b6040364a6b7067a6364551b2bc9f0ed0d98339d1e8d4"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_star.png",
+      "assetPath": "ui/pack_star.png",
+      "desc": "상점 소환 카드팩 표지 (pack_star)",
+      "sha256": "79fe5cd00fcfe261c0d096c9d7d8dcc88816075925ccb69b42ea6d7cdf05c2df"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_water.png",
+      "assetPath": "ui/pack_water.png",
+      "desc": "상점 소환 카드팩 표지 (pack_water)",
+      "sha256": "555a653d1ca1a7a477e38106809ce427f0b90383ed6c4f11d853afe08e90a4a4"
+    },
+    {
+      "category": "14_카드_카드일러스트",
+      "catalogPath": "14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/unknown.png",
+      "assetPath": "ui/unknown.png",
+      "desc": "미발견 도감 카드 일러스트",
+      "sha256": "da6387d23daf1e4930bbd40959c338c79d4864435f772fa8bb9d8a714f59ac9f"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/배경음악_BGM/battle.mp3",
+      "assetPath": "bgm/battle.mp3",
+      "desc": "배경음악 트랙 (battle)",
+      "sha256": "28731e3e5a1e3c2a261976cd0d7998effdaca19df477ee16b5234834a451be23"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/배경음악_BGM/boss.mp3",
+      "assetPath": "bgm/boss.mp3",
+      "desc": "배경음악 트랙 (boss)",
+      "sha256": "c839cc3ec46fb91e73b435dfaee8a4cabeb752f32687e9e846fdff26cd66ca7b"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/배경음악_BGM/home.mp3",
+      "assetPath": "bgm/home.mp3",
+      "desc": "배경음악 트랙 (home)",
+      "sha256": "74baf5bd0ddf8fa7eea4ab423dc95e3572fefe7218e54a6d449cab6a69f02319"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/배경음악_BGM/stag.mp3",
+      "assetPath": "bgm/stag.mp3",
+      "desc": "배경음악 트랙 (stag)",
+      "sha256": "874fdaeb5ec74a9041b8e8983aeb6280b4f3adaac9a816f95e527757db8a0f39"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/상점_상품일러스트/shop_gem1.png",
+      "assetPath": "ui/shop_gem1.png",
+      "desc": "상점 보석/골드/패스 상품 일러스트 (shop_gem1)",
+      "sha256": "9e566740b1565434d05470768c5b5eeac2702790dfd657795d51e8e49f6cafad"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/상점_상품일러스트/shop_gem2.png",
+      "assetPath": "ui/shop_gem2.png",
+      "desc": "상점 보석/골드/패스 상품 일러스트 (shop_gem2)",
+      "sha256": "1465d0bf0e62ca70a8cf3194be0c96bfdf7d5ba4be578e0d723b344c3ee9ed9f"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/상점_상품일러스트/shop_gem3.png",
+      "assetPath": "ui/shop_gem3.png",
+      "desc": "상점 보석/골드/패스 상품 일러스트 (shop_gem3)",
+      "sha256": "a2cb49137b7930ef59765e7d19bf0410b432b99ab9bd9a54a6fb49a1bcea6053"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/상점_상품일러스트/shop_gift.png",
+      "assetPath": "ui/shop_gift.png",
+      "desc": "상점 보석/골드/패스 상품 일러스트 (shop_gift)",
+      "sha256": "dec6842378f330c48fd92f87568aafc8ee61b91ca72088624c7bfe3b335fcc7e"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/상점_상품일러스트/shop_gold.png",
+      "assetPath": "ui/shop_gold.png",
+      "desc": "상점 보석/골드/패스 상품 일러스트 (shop_gold)",
+      "sha256": "e7f5dd4e4ef0428c26279c87e29f93016ec0fdca7dfd78feec00efe5e3cee427"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/상점_상품일러스트/shop_pass.png",
+      "assetPath": "ui/shop_pass.png",
+      "desc": "상점 보석/골드/패스 상품 일러스트 (shop_pass)",
+      "sha256": "d33cb7b5ff59447a0f9c624c2a9f76da0e6b922ce2df0bb29954d41b84af1973"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/시네마틱_영상/craft_tall.mp4",
+      "assetPath": "cine/craft_tall.mp4",
+      "desc": "소환/전설/조합 연출 영상 (craft_tall)",
+      "sha256": "7515a532bc2ef1af78ff21dc041ba3c6fbad945dad3db291b1399b83c1fd098f"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/시네마틱_영상/craft_wide.mp4",
+      "assetPath": "cine/craft_wide.mp4",
+      "desc": "소환/전설/조합 연출 영상 (craft_wide)",
+      "sha256": "26e0cae0fc72b13df2c057e728e2039e0f9e69d7cda3dc28a3c3d6e28dfb0ed7"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/시네마틱_영상/legend_tall.mp4",
+      "assetPath": "cine/legend_tall.mp4",
+      "desc": "소환/전설/조합 연출 영상 (legend_tall)",
+      "sha256": "411c5671be2a70ffbc7308c4249edefd33cd4bcd0e8b5062fcd6ada8ee5846a0"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/시네마틱_영상/legend_wide.mp4",
+      "assetPath": "cine/legend_wide.mp4",
+      "desc": "소환/전설/조합 연출 영상 (legend_wide)",
+      "sha256": "27619e8e2cf010510496ce3ca9a669e0e2d96a67d209d808e440c5c09458c7ce"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/시네마틱_영상/summon_tall.mp4",
+      "assetPath": "cine/summon_tall.mp4",
+      "desc": "소환/전설/조합 연출 영상 (summon_tall)",
+      "sha256": "c4fc4d01f0399e3297af187174ce53f2c8d56087da3bf2588b9df374b4e4d8d3"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/시네마틱_영상/summon_wide.mp4",
+      "assetPath": "cine/summon_wide.mp4",
+      "desc": "소환/전설/조합 연출 영상 (summon_wide)",
+      "sha256": "6aef52a9d2140b639488777c90cdf2bc023b8ddee89ab5b89d0e69ebf2d4702f"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/altar_tall.png",
+      "assetPath": "scenes/altar_tall.png",
+      "desc": "전장 및 로비 시설 배경 씬 (altar_tall)",
+      "sha256": "45fb58ec0289dce3e5e95f801a185a4b44d7fd32cf9af296a795f348e0eeae17"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/altar_wide.png",
+      "assetPath": "scenes/altar_wide.png",
+      "desc": "전장 및 로비 시설 배경 씬 (altar_wide)",
+      "sha256": "693d885e52ff21a4d4726487b3b303302ea3611d96bbda02376a02feac9b1c88"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/dark_tall.png",
+      "assetPath": "scenes/dark_tall.png",
+      "desc": "전장 및 로비 시설 배경 씬 (dark_tall)",
+      "sha256": "65e05456087806d958d79cfb431f962c8ab8658048d53c0ce2f6f8761d6f09f2"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/dark_wide.png",
+      "assetPath": "scenes/dark_wide.png",
+      "desc": "전장 및 로비 시설 배경 씬 (dark_wide)",
+      "sha256": "0914025991aadf98d7ad22c650a6f58ca5b7a8944829c947c45c7958a8176ec6"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/drill_tall.png",
+      "assetPath": "scenes/drill_tall.png",
+      "desc": "전장 및 로비 시설 배경 씬 (drill_tall)",
+      "sha256": "b9cac8031a9ca82f52dd5389f4601f345c8c9580d54c578779767b50963ebf00"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/drill_wide.png",
+      "assetPath": "scenes/drill_wide.png",
+      "desc": "전장 및 로비 시설 배경 씬 (drill_wide)",
+      "sha256": "e68cd9552b509f43032209b15cdb2562b22acacbbc72c3a84933ed37465b4b45"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/fire_tall.png",
+      "assetPath": "scenes/fire_tall.png",
+      "desc": "전장 및 로비 시설 배경 씬 (fire_tall)",
+      "sha256": "bef8f83fcd9a0792378181a7207417120e3c6cd6c34424157148fe14ea6544b1"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/fire_wide.png",
+      "assetPath": "scenes/fire_wide.png",
+      "desc": "전장 및 로비 시설 배경 씬 (fire_wide)",
+      "sha256": "6428d4a043cd43139c1d760d8daf9e499dff928d0ec85d79285d0cc885764e3c"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/forest_tall.png",
+      "assetPath": "scenes/forest_tall.png",
+      "desc": "전장 및 로비 시설 배경 씬 (forest_tall)",
+      "sha256": "50f9a0a5f4ffd55f64ff78545a79a42e9e9a3714c50b497bb84932c1907e922b"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/forest_wide.png",
+      "assetPath": "scenes/forest_wide.png",
+      "desc": "전장 및 로비 시설 배경 씬 (forest_wide)",
+      "sha256": "60877d24a6c289a23418e2c1b18c5afb323d09ab720d8fbf83fda9dbf57f78b5"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/guild_tall.png",
+      "assetPath": "scenes/guild_tall.png",
+      "desc": "전장 및 로비 시설 배경 씬 (guild_tall)",
+      "sha256": "7cb7eb99d19b323ed4b3a482387213a41abb93be05fe40c9b264f1619d7d6eee"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/guild_wide.png",
+      "assetPath": "scenes/guild_wide.png",
+      "desc": "전장 및 로비 시설 배경 씬 (guild_wide)",
+      "sha256": "2308339a8eb3c978a59b5e4b397eab97572d426600771854bbbe921cf6d4a6df"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/light_tall.png",
+      "assetPath": "scenes/light_tall.png",
+      "desc": "전장 및 로비 시설 배경 씬 (light_tall)",
+      "sha256": "5869e2e6b5dc96d23c8f29f44066706574a4767751e6bbfe5b7729ff739d687b"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/light_wide.png",
+      "assetPath": "scenes/light_wide.png",
+      "desc": "전장 및 로비 시설 배경 씬 (light_wide)",
+      "sha256": "8131b18bc318fc3f14753d51b1fbc622ab3f65fa13d22a057274ca0e5a23a158"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/neutral_tall.png",
+      "assetPath": "scenes/neutral_tall.png",
+      "desc": "전장 및 로비 시설 배경 씬 (neutral_tall)",
+      "sha256": "e7a74e34ec55c04b028b6ef5aceb5a000978a53508ac299533b10055dfbba21b"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/neutral_wide.png",
+      "assetPath": "scenes/neutral_wide.png",
+      "desc": "전장 및 로비 시설 배경 씬 (neutral_wide)",
+      "sha256": "fbc5716bdc925136660271617f768b29809744e2f36459c9b0126b5f6d319b1b"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/store_tall.png",
+      "assetPath": "scenes/store_tall.png",
+      "desc": "전장 및 로비 시설 배경 씬 (store_tall)",
+      "sha256": "2dab2cbfb0a7bc49889d90c388fc1beb7a6ee268a72706c2c60cd98a830c7cf6"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/store_wide.png",
+      "assetPath": "scenes/store_wide.png",
+      "desc": "전장 및 로비 시설 배경 씬 (store_wide)",
+      "sha256": "56ee3582041edd4fbee3ae3270cae6e183d74a7a95fa377ceef9d888e2b74a98"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/summon_tall.png",
+      "assetPath": "scenes/summon_tall.png",
+      "desc": "전장 및 로비 시설 배경 씬 (summon_tall)",
+      "sha256": "f94fbc66838ab9568548b2bc43d1bd2fe4e255b421d31bcfcfc37623ecce3b2d"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/summon_wide.png",
+      "assetPath": "scenes/summon_wide.png",
+      "desc": "전장 및 로비 시설 배경 씬 (summon_wide)",
+      "sha256": "533c509b9bbda15a42c9042b54c069d68487a34235c03d358d177ecb79cc29f5"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/water_tall.png",
+      "assetPath": "scenes/water_tall.png",
+      "desc": "전장 및 로비 시설 배경 씬 (water_tall)",
+      "sha256": "0356feeb97e52909e8f248bcd5909b1e1d9544510ddbc3de43b00fc1bb10d1e4"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장_및_로비시설_배경/water_wide.png",
+      "assetPath": "scenes/water_wide.png",
+      "desc": "전장 및 로비 시설 배경 씬 (water_wide)",
+      "sha256": "1bc06bb3013c3cf25afc783777cb757263c6fa038b7740a4ed9666450b0f3eca"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장타일_UI패널_버튼/brick.png",
+      "assetPath": "ui/brick.png",
+      "desc": "전장 쿼터뷰 타일 및 UI 프레임/버튼 (brick)",
+      "sha256": "9c2d30af3ce367968dbd8277ee92d92c21d59c86f0c7b191a0c8d9ebe56e7a6c"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장타일_UI패널_버튼/btn_dark.png",
+      "assetPath": "ui/btn_dark.png",
+      "desc": "전장 쿼터뷰 타일 및 UI 프레임/버튼 (btn_dark)",
+      "sha256": "6cc04f66046c12771f5c74395e5ea12cdc9f47f32c21ac8c0d1c9183ceeb303e"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장타일_UI패널_버튼/btn_gold.png",
+      "assetPath": "ui/btn_gold.png",
+      "desc": "전장 쿼터뷰 타일 및 UI 프레임/버튼 (btn_gold)",
+      "sha256": "2ac3e58f9ea29908ad4c3de223dfbd3e4e5435e298d83e43349ff5e70342b349"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장타일_UI패널_버튼/btn.png",
+      "assetPath": "ui/btn.png",
+      "desc": "전장 쿼터뷰 타일 및 UI 프레임/버튼 (btn)",
+      "sha256": "acc38da76f17708cead984d15ade85b4d960ff7fc60ba12a693fad378c451819"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장타일_UI패널_버튼/panel_boss.png",
+      "assetPath": "ui/panel_boss.png",
+      "desc": "전장 쿼터뷰 타일 및 UI 프레임/버튼 (panel_boss)",
+      "sha256": "18fb3f5951a1c2cbf62ac35da6315ef44a7e4c19a8de773f2851965245ca38fe"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장타일_UI패널_버튼/panel_tex.png",
+      "assetPath": "ui/panel_tex.png",
+      "desc": "전장 쿼터뷰 타일 및 UI 프레임/버튼 (panel_tex)",
+      "sha256": "81a2603375343626e176438afe935f762dc2c374937846b7576fc1d392e861b5"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장타일_UI패널_버튼/panel.png",
+      "assetPath": "ui/panel.png",
+      "desc": "전장 쿼터뷰 타일 및 UI 프레임/버튼 (panel)",
+      "sha256": "da4014376ff0af918e92ab514d7b604c476648fec09d207ef3fb24da042a0765"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장타일_UI패널_버튼/tile_foe.png",
+      "assetPath": "ui/tile_foe.png",
+      "desc": "전장 쿼터뷰 타일 및 UI 프레임/버튼 (tile_foe)",
+      "sha256": "f3ee32bc807603603223b30672c4c27a15336348843c4aab1777405d452d0e31"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장타일_UI패널_버튼/tile_me.png",
+      "assetPath": "ui/tile_me.png",
+      "desc": "전장 쿼터뷰 타일 및 UI 프레임/버튼 (tile_me)",
+      "sha256": "18843e19c3f0a07f249608ad2a0d388b82f52829eb3282813f5e1f84dbca1860"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/NPC/merchant.png",
+      "assetPath": "sprites/merchant.png",
+      "desc": "떠돌이 상인 NPC 도트 스프라이트",
+      "sha256": "fd5804607148a432cd73640a237460d5d810e8abf9fa76ecd7dda25730a4b52f"
+    }
+  ]
+}

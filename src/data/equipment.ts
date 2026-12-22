@@ -11,7 +11,7 @@ export interface EquipItemDef {
   unlockGold: number;
   desc: string;
   auraColor: string;
-  // Uniform non-inflationary base stats (Head +2 HP, Armor +3 HP, Weapon +1 ATK)
+  // Uniform non-inflationary base stats (Head +2 체력, Armor +3 체력, Weapon +1 공격력)
   bonusHp?: number;
   bonusAtk?: number;
   // Horizontal tactical archetype modifiers
@@ -52,53 +52,53 @@ export const EQUIP_SET_RESONANCES: Record<ElementType | 'rainbow', EquipSetReson
   neutral: {
     el: 'neutral',
     name: '수련 결투자 세트',
-    twoSetDesc: '전투 시작 결계 +1',
-    threeSetDesc: '결계 +1 추가 & 전투 중 무료 추가 자리 이동 1회',
+    twoSetDesc: '전투 시작 시 결계 +1을 얻어요',
+    threeSetDesc: '결계 +1을 더 얻고, 전투 중 무료 자리 이동을 한 번 더 써요',
   },
   fire: {
     el: 'fire',
     name: '염라 업화 공명',
-    twoSetDesc: '전투 첫 염폭 폭발 피해 +1',
-    threeSetDesc: '첫 염폭 발동 시 주인공 기술 무료 재충전(판당 1회)',
+    twoSetDesc: '전투 첫 염폭 폭발 피해가 1 늘어나요',
+    threeSetDesc: '첫 염폭이 터지면 주인공 기술을 무료로 재충전해요 (판당 1회)',
   },
   water: {
     el: 'water',
     name: '심해 빙해 공명',
-    twoSetDesc: '내 차례 첫 적 강제 이동 시 1 피해',
-    threeSetDesc: '첫 쇄빙 적중 시 인접 적 생물 1체 빙결(판당 1회)',
+    twoSetDesc: '내 차례 첫 적 강제 이동 시 1 피해를 줘요',
+    threeSetDesc: '첫 쇄빙 적중 시 인접한 적 생물 하나를 얼려요 (판당 1회)',
   },
   forest: {
     el: 'forest',
     name: '고대숲 생태 공명',
-    twoSetDesc: '첫 제물 소환 생물 +1/+1 성장',
-    threeSetDesc: '내 야수·정령이 속박된 적 공격 시 관통 획득',
+    twoSetDesc: '첫 제물 소환 생물이 공격력 +1, 체력 +1 자라나요',
+    threeSetDesc: '내 야수·정령이 속박된 적을 공격할 때 관통을 얻어요',
   },
   light: {
     el: 'light',
     name: '백은 천상 공명',
-    twoSetDesc: '아군 보호막 파쇄 천벌 피해 +1',
-    threeSetDesc: '내 결계가 처음 깨질 때 앞줄 아군 1체 보호막(판당 1회)',
+    twoSetDesc: '아군 보호막 파쇄 천벌 피해가 1 늘어나요',
+    threeSetDesc: '내 결계가 처음 깨질 때 앞줄 아군 하나에게 보호막을 줘요 (판당 1회)',
   },
   dark: {
     el: 'dark',
     name: '심연 계약 공명',
-    twoSetDesc: '내 소멸 소환수의 공격력 +1',
-    threeSetDesc: '첫 무덤 소생 또는 혈계약 발동 시 카드 1장 뽑기(판당 1회)',
+    twoSetDesc: '내 소멸 소환수의 공격력이 1 올라요',
+    threeSetDesc: '첫 무덤 소생이나 혈계약 발동 시 카드를 한 장 뽑아요 (판당 1회)',
   },
   rainbow: {
     el: 'rainbow',
     name: '떠돌이 전략가 공명 (3속성 혼합)',
-    threeSetDesc: '전투 시작 결계 +2 · 첫 차례 카드 바꾸기 무료 1회 추가 & 전투 중 무료 추가 자리 이동 1회',
+    threeSetDesc: '전투 시작 결계 +2, 첫 차례 무료 카드 바꾸기 1회 추가, 전투 중 무료 자리 이동 1회 추가를 얻어요',
   },
 };
 
 /**
  * 18 Horizontal Tactical Gear Pieces:
- * All 5 elemental sets share equal rarity (SR, 150G) and equal base stat budget (+2 HP / +3 HP / +1 ATK = +5 HP, +1 ATK),
- * eliminating the old Dark-UR monopoly and weapon-grade stat inflation so players dress for deck synergy & aesthetics!
+ * All 5 elemental sets share equal base stat budget (+2 체력 / +3 체력 / +1 공격력),
+ * keeping full 2/3-Set Elemental & Rainbow Resonances with tiered 150 / 300 / 600G dress-up pricing by slot.
  */
 export const EQUIP_ITEMS: EquipItemDef[] = [
-  // ===================== HEAD (모자 6종 · 전부 +2 HP) =====================
+  // ===================== HEAD (모자 6종 · 전부 체력 +2 · 해금 150G) =====================
   {
     id: 'eq_head_iron',
     slot: 'head',
@@ -106,7 +106,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'neutral',
     rarity: 'N',
     unlockGold: 0,
-    desc: '체력 +2, 첫 차례 카드 바꾸기 1회 추가',
+    desc: '체력 +2 · 첫 차례에 카드를 한 번 더 바꿀 수 있어요',
     auraColor: '#c2bcd6',
     bonusHp: 2,
     rainbowExtraRedraw: true,
@@ -118,7 +118,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'fire',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +2, 주인공 기술 적중 생물에게 화상 1 부여',
+    desc: '체력 +2 · 주인공 기술에 맞은 생물에게 화상 1을 줘요',
     auraColor: '#ff7042',
     bonusHp: 2,
     skillHitBurn: 1,
@@ -130,7 +130,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'water',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +2, 전투 시작 결계 +2',
+    desc: '체력 +2 · 전투 시작 시 결계 +2를 얻어요',
     auraColor: '#58c4ff',
     bonusHp: 2,
     masterWard: 2,
@@ -142,7 +142,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'forest',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +2, 처음 부르는 내 야수·정령에게 체력 +1',
+    desc: '체력 +2 · 처음 부르는 내 야수·정령의 체력이 1 올라요',
     auraColor: '#76db58',
     bonusHp: 2,
     firstBeastSpiritHp: 1,
@@ -154,7 +154,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'light',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +2, 처음 보호막을 받는 내 생물에게 체력 +1',
+    desc: '체력 +2 · 처음 보호막을 받는 내 생물의 체력이 1 올라요',
     auraColor: '#ffe074',
     bonusHp: 2,
     firstShieldBonusHp: 1,
@@ -166,13 +166,13 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'dark',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +2, 내 생물이 처음 쓰러지거나 제물이 될 때 소울 +1',
+    desc: '체력 +2 · 내 생물이 처음 쓰러지거나 제물이 될 때 소울 +1을 얻어요',
     auraColor: '#c474ff',
     bonusHp: 2,
     firstDeathGainMana: true,
   },
 
-  // ===================== ARMOR (등 장식 6종 · 전부 +3 HP) =====================
+  // ===================== ARMOR (등 장식 6종 · 전부 체력 +3 · 해금 300G) =====================
   {
     id: 'eq_armor_leather',
     slot: 'armor',
@@ -180,7 +180,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'neutral',
     rarity: 'N',
     unlockGold: 0,
-    desc: '체력 +3, 전투 시작 결계 +1',
+    desc: '체력 +3 · 전투 시작 시 결계 +1을 얻어요',
     auraColor: '#b5ad9e',
     bonusHp: 3,
     masterWard: 1,
@@ -191,8 +191,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '홍련의 용 날개',
     el: 'fire',
     rarity: 'SR',
-    unlockGold: 150,
-    desc: '체력 +3, 주인공을 근접 공격한 적에게 화염 2 반사',
+    unlockGold: 300,
+    desc: '체력 +3 · 주인공을 근접 공격한 적에게 화염 2 피해를 되돌려줘요',
     auraColor: '#ff6638',
     bonusHp: 3,
     thornsReflect: 2,
@@ -203,8 +203,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '만년설 얼음 날개',
     el: 'water',
     rarity: 'SR',
-    unlockGold: 150,
-    desc: '체력 +3, 매 차례 주인공이 처음 받는 피해 -1 (마법 포함)',
+    unlockGold: 300,
+    desc: '체력 +3 · 매 차례 주인공이 처음 받는 피해가 1 줄어요 (마법 포함)',
     auraColor: '#4eb8ff',
     bonusHp: 3,
     armorDamageReduct: 1,
@@ -216,8 +216,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '고대수 잎사귀 날개',
     el: 'forest',
     rarity: 'SR',
-    unlockGold: 150,
-    desc: '체력 +3, 체력이 깎인 내 차례 시작 시 1 회복 (네 번까지)',
+    unlockGold: 300,
+    desc: '체력 +3 · 체력이 깎인 내 차례 시작 시 체력 1을 회복해요 (네 번까지)',
     auraColor: '#6ad452',
     bonusHp: 3,
     turnRegen: 1,
@@ -228,8 +228,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '천상의 빛 날개',
     el: 'light',
     rarity: 'SR',
-    unlockGold: 150,
-    desc: '체력 +3, 처음 부르는 내 생물이 보호막을 받아요',
+    unlockGold: 300,
+    desc: '체력 +3 · 처음 부르는 내 생물이 보호막을 받아요',
     auraColor: '#ffd968',
     bonusHp: 3,
     firstSummonShield: true,
@@ -240,15 +240,15 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '칠흑 군주의 박쥐 날개',
     el: 'dark',
     rarity: 'SR',
-    unlockGold: 150,
-    desc: '체력 +3, 결계 +2 & 전투 첫 혈계약 체력 지불 2 경감',
+    unlockGold: 300,
+    desc: '체력 +3 · 결계 +2를 얻고, 첫 혈계약 체력 지불이 2 줄어요',
     auraColor: '#b366ff',
     bonusHp: 3,
     masterWard: 2,
     firstPactMitigate: 2,
   },
 
-  // ===================== WEAPON (발밑 소환진 6종 · 전부 +1 ATK) =====================
+  // ===================== WEAPON (발밑 소환진 6종 · 전부 공격력 +1 · 해금 600G) =====================
   {
     id: 'eq_weapon_steel',
     slot: 'weapon',
@@ -256,7 +256,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'neutral',
     rarity: 'N',
     unlockGold: 0,
-    desc: '공격력 +1, 주인공이 자리를 옮긴 차례 공격력 +1',
+    desc: '공격력 +1 · 주인공이 자리를 옮긴 차례에 공격력이 1 올라요',
     auraColor: '#d4dce8',
     bonusAtk: 1,
     moveMasterAtkBonus: 1,
@@ -267,8 +267,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '홍련의 불꽃 문양',
     el: 'fire',
     rarity: 'SR',
-    unlockGold: 150,
-    desc: '공격력 +1, 주인공이 자리를 옮긴 차례 공격력 +1 & 타격 화상 1',
+    unlockGold: 600,
+    desc: '공격력 +1 · 주인공이 자리를 옮긴 차례 공격력 +1 및 타격 시 화상 1을 줘요',
     auraColor: '#ff6433',
     bonusAtk: 1,
     moveMasterAtkBonus: 1,
@@ -280,8 +280,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '해일의 서리 문양',
     el: 'water',
     rarity: 'SR',
-    unlockGold: 150,
-    desc: '공격력 +1, 앞줄 주인공이 공격한 적 생물 빙결 (2차례마다 1번)',
+    unlockGold: 600,
+    desc: '공격력 +1 · 앞줄 주인공이 공격한 적 생물을 얼려요 (2차례마다 한 번)',
     auraColor: '#54c8ff',
     bonusAtk: 1,
     meleeFreezeEvery2Turns: true,
@@ -292,8 +292,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '세계수의 독초 문양',
     el: 'forest',
     rarity: 'SR',
-    unlockGold: 150,
-    desc: '공격력 +1, 주인공이 때린 적 생물을 중독시켜요',
+    unlockGold: 600,
+    desc: '공격력 +1 · 주인공이 때린 적 생물을 중독시켜요',
     auraColor: '#72e056',
     bonusAtk: 1,
     onMasterHitPoison: 3,
@@ -304,8 +304,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '성광의 별 문양',
     el: 'light',
     rarity: 'SR',
-    unlockGold: 150,
-    desc: '공격력 +1, 주인공이 공격하면 인접한 내 생물 1체 체력 1 회복',
+    unlockGold: 600,
+    desc: '공격력 +1 · 주인공이 공격하면 인접한 내 생물 하나의 체력을 1 회복해요',
     auraColor: '#ffe27a',
     bonusAtk: 1,
     masterAttackHealNeighbor: 1,
@@ -316,8 +316,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '영혼 수확의 문양',
     el: 'dark',
     rarity: 'SR',
-    unlockGold: 150,
-    desc: '공격력 +1, 주인공이 공격하면 내 체력 1 흡혈 회복',
+    unlockGold: 600,
+    desc: '공격력 +1 · 주인공이 공격하면 내 체력을 1 흡혈 회복해요',
     auraColor: '#ca78ff',
     bonusAtk: 1,
     onMasterHitLifesteal: 1,
@@ -340,6 +340,9 @@ export const DEFAULT_MASTER_EQUIP: Record<MasterDef['id'], { head: string; armor
   kain: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
   sera: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
   nox: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
+  roan: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
+  erin: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
+  chloe: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
 };
 
 export function getMasterEquippedIds(

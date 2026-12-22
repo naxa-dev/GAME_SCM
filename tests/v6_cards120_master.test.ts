@@ -4,11 +4,20 @@ import { describe, expect, it } from 'vitest';
 import { factionOf } from '../src/art/factions';
 import { BOSS_MOTIFS, cardImage } from '../src/art/svgArt';
 import { CARD_LIST, COLLECTIBLE_CARDS, getCard, MASTERS } from '../src/data/cards';
-import { ARCANE_RECIPES, getCardSellPrice } from '../src/data/crafting';
+import { ARCANE_RECIPES, getCardSellPrice, previewRandomCraft3 } from '../src/data/crafting';
 import { resolveMasterEquipBonus } from '../src/data/equipment';
 import { withGrade } from '../src/data/grades';
 import { HERO_LEVEL_XP } from '../src/data/heroLevel';
-import { SHOP_PACKS, STARTER_DECK, STARTER_DECK_SPIRIT, STARTER_DECK_UNDEAD } from '../src/data/stages';
+import {
+  SHOP_PACKS,
+  STARTER_DECK,
+  STARTER_DECK_FOREST,
+  STARTER_DECK_FROST,
+  STARTER_DECK_SPIRIT,
+  STARTER_DECK_TACTICAL,
+  STARTER_DECK_UNDEAD,
+} from '../src/data/stages';
+import { SPRITE_HEIGHT } from '../src/art/spriteSizes';
 import {
   applyAction,
   canPayMasterHp,
@@ -22,7 +31,7 @@ import {
   newGame,
   predictAttack,
 } from '../src/engine/gameEngine';
-import { createDefaultSave, openAndGrantCardPack, PACK_SR_PITY_LIMIT, validateDeck } from '../src/state/storage';
+import { createDefaultSave, validateDeck } from '../src/state/storage';
 
 describe('v6.0 — 120-Card Master Roster, 5 Spatial Chess/Janggi Keywords, 4 Elemental Detonations & Protagonist Revamp', () => {
   it('enforces exact 120-card symmetry (22x5 + 10, N44/R43/SR23/UR10), 6-tribe balance, and Undead 11 / Fallen 11 split', () => {
@@ -76,10 +85,30 @@ describe('v6.0 — 120-Card Master Roster, 5 Spatial Chess/Janggi Keywords, 4 El
     }
 
     const save = createDefaultSave();
-    expect(validateDeck(STARTER_DECK, save.collection).ok).toBe(true);
-    expect(validateDeck(STARTER_DECK_SPIRIT, save.collection).ok).toBe(true);
-    expect(validateDeck(STARTER_DECK_UNDEAD, save.collection).ok).toBe(true);
+    expect(validateDeck(STARTER_DECK_TACTICAL, save.collection).ok).toBe(true);
+
+    const fullCol: Record<string, number> = {};
+    for (const c of CARD_LIST) if (!c.tokenOnly) fullCol[c.id] = 3;
+    expect(validateDeck(STARTER_DECK, fullCol).ok).toBe(true);
+    expect(validateDeck(STARTER_DECK_SPIRIT, fullCol).ok).toBe(true);
+    expect(validateDeck(STARTER_DECK_UNDEAD, fullCol).ok).toBe(true);
+    expect(validateDeck(STARTER_DECK_TACTICAL, fullCol).ok).toBe(true);
+    expect(validateDeck(STARTER_DECK_FOREST, fullCol).ok).toBe(true);
+    expect(validateDeck(STARTER_DECK_FROST, fullCol).ok).toBe(true);
     expect(STARTER_DECK_UNDEAD.some(id => getCard(id).el === 'fire')).toBe(false);
+    expect(getCard('tok_bone_soul').motif).toBe('bone_soul');
+    expect(getCard('tok_vine_beast').motif).toBe('vine_beast');
+    expect(Object.keys(SPRITE_HEIGHT).length).toBe(87);
+    for (const key of Object.keys(SPRITE_HEIGHT)) {
+      const spriteAbs = resolve(process.cwd(), `public/assets/sprites/${key}.png`);
+      expect(existsSync(spriteAbs), `Missing sprite PNG: public/assets/sprites/${key}.png`).toBe(true);
+    }
+    for (const hid of ['kain', 'sera', 'nox', 'roan', 'erin', 'chloe'] as const) {
+      expect(MASTERS[hid]).toBeDefined();
+      expect(existsSync(resolve(process.cwd(), `public/assets/gear/${hid}.png`))).toBe(true);
+      expect(existsSync(resolve(process.cwd(), `public/assets/gear/${hid}_moves.png`))).toBe(true);
+      expect(existsSync(resolve(process.cwd(), `public/assets/units/${hid}_alt.png`))).toBe(true);
+    }
   });
 
   it('executes all 5 spatial Chess/Janggi keywords: Artillery, Flank, Charge, Root, and Deathrattle', () => {
@@ -225,30 +254,21 @@ describe('v6.0 — 120-Card Master Roster, 5 Spatial Chess/Janggi Keywords, 4 El
     expect(state.p[1].nextTurnManaPenalty).toBe(1);
   });
 
-  it('verifies zero gold arbitrage across all 32 Arcane Recipes and 5-pack SR+ pity on pure themed packs', () => {
-    expect(ARCANE_RECIPES.length).toBeGreaterThanOrEqual(32);
-    for (const r of ARCANE_RECIPES) {
-      const inSell = r.ingredients.reduce((acc, ing) => acc + getCardSellPrice(ing.baseCardId) * ing.count, 0);
-      const outSell = getCardSellPrice(withGrade(r.outputBaseId, r.outputGrade));
-      expect(outSell, `Arbitrage leak on ${r.id}`).toBeLessThanOrEqual(r.goldCost + inSell);
-    }
+  it('verifies abolished Special Recipes & Gold Packs and zero gold arbitrage on unified 3-Card Synthesis', () => {
+    expect(ARCANE_RECIPES).toEqual([]);
+    expect(SHOP_PACKS).toEqual([]);
 
-    // Pure Undead Pack returns 100% Undead faction cards and triggers SR+ pity on the 5th consecutive dry pack!
     const save = createDefaultSave();
-    const undeadPack = SHOP_PACKS.find(p => p.id === 'pack_undead')!;
-    expect(undeadPack).toBeDefined();
-
-    // Force low rolls (0.95 -> N in slots 1~4, R in slot 5) for 4 packs -> 5th pack MUST trigger SR+ pity!
-    for (let k = 1; k <= PACK_SR_PITY_LIMIT - 1; k++) {
-      const res = openAndGrantCardPack(save, undeadPack, () => 0.95);
-      expect(res.srPityTriggered).toBe(false);
-      for (const cid of res.cards) expect(factionOf(getCard(cid))).toBe('undead');
-      expect(save.packPitySr![undeadPack.id]).toBe(k);
+    const samples = ['f_imp', 'f_vanguard', 'f_knight', 'f_dragon'] as const;
+    for (const cid of samples) {
+      const prev = previewRandomCraft3(save, [cid, cid, cid]);
+      const inputSell = getCardSellPrice(cid) * 3;
+      const expectedEvSell = prev.odds.reduce(
+        (sum, o) => sum + (o.pct / 100) * getCardSellPrice(withGrade(cid, o.grade)),
+        0
+      );
+      expect(expectedEvSell, `3-card craft EV arbitrage check on ${cid}`).toBeLessThan(inputSell + prev.goldCost);
     }
-    const fifth = openAndGrantCardPack(save, undeadPack, () => 0.95);
-    expect(fifth.srPityTriggered).toBe(true);
-    expect(['SR', 'UR']).toContain(getCard(fifth.cards[4]).rarity);
-    expect(save.packPitySr![undeadPack.id]).toBe(0);
   });
 
   it('supports Master Style B skills, Lv.6 Royal Swap passives, Sera ATK 2, and Fixed 100pt action Ultimate gauge', () => {

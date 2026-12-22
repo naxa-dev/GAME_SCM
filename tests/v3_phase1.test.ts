@@ -37,40 +37,42 @@ import { getCard } from '../src/data/cards';
 describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-Slot Equip, ? Mystery Seal, 3-Card Random Craft & Sell, Gem Sanctum', () => {
   it('validates variable 20~30 card decks, max 1 Mythic (g5) per species, and max 1 innate UR per species', () => {
     const save = createDefaultSave();
+    const baseDeck = save.decks[0].cards.slice();
     // 20-card slim deck is valid
-    const slim20 = STARTER_DECK.slice(0, 20);
+    const slim20 = baseDeck.slice(0, 20);
     expect(validateDeck(slim20, save.collection).ok).toBe(true);
 
     // 19-card deck is rejected
-    expect(validateDeck(STARTER_DECK.slice(0, 19), save.collection).ok).toBe(false);
+    expect(validateDeck(baseDeck.slice(0, 19), save.collection).ok).toBe(false);
 
-    // Grant extra cards not in STARTER_DECK to build a valid 30-card thick deck
-    const extra = ['w_slime', 'w_slime', 'g_sprout', 'g_sprout', 'd_bat', 'd_bat'];
+    // Grant extra cards not in starter deck to build a valid 30-card thick deck
+    const extra = ['w_slime', 'w_slime', 'g_sprout', 'g_sprout', 'f_imp', 'f_imp'];
     for (const id of extra) save.collection[id] = Math.max(3, save.collection[id] ?? 0);
-    const thick30 = [...STARTER_DECK, ...extra];
+    const thick30 = [...baseDeck, ...extra];
     expect(thick30.length).toBe(30);
     expect(validateDeck(thick30, save.collection).ok).toBe(true);
     expect(validateDeck([...thick30, 'w_slime'], save.collection).ok).toBe(false);
 
     // Multiple g5 Mythics of DIFFERENT species are allowed, but 2 g5 of the SAME species are rejected!
-    save.collection['f_wolf~5'] = 2;
-    save.collection['f_imp~5'] = 1;
-    const twoDiffMythics = ['f_wolf~5', 'f_imp~5', ...STARTER_DECK.slice(4, 22)];
+    save.collection['g_wolf~5'] = 2;
+    save.collection['n_merc~5'] = 1;
+    const rest18 = baseDeck.filter(id => id !== 'g_wolf' && id !== 'n_merc').slice(0, 18);
+    const twoDiffMythics = ['g_wolf~5', 'n_merc~5', ...rest18];
     expect(validateDeck(twoDiffMythics, save.collection).ok).toBe(true);
 
-    const twoSameMythics = ['f_wolf~5', 'f_wolf~5', ...STARTER_DECK.slice(4, 22)];
+    const twoSameMythics = ['g_wolf~5', 'g_wolf~5', ...rest18];
     const sameMythicCheck = validateDeck(twoSameMythics, save.collection);
     expect(sameMythicCheck.ok).toBe(false);
     expect(sameMythicCheck.reason).toContain('전설');
 
     // upgradeDeckToBestGrades never puts more than 1 g5 of the same species
-    const upgraded = upgradeDeckToBestGrades(STARTER_DECK.slice(), save.collection);
-    expect(upgraded.cards.filter(id => id === 'f_wolf~5').length).toBe(1);
+    const upgraded = upgradeDeckToBestGrades(baseDeck.slice(), save.collection);
+    expect(upgraded.cards.filter(id => id === 'g_wolf~5').length).toBe(1);
     expect(validateDeck(upgraded.cards, save.collection).ok).toBe(true);
 
     // Innate UR boss cannot exceed 1 copy per species
     save.collection['f_dragon'] = 2;
-    const twoSameUr = ['f_dragon', 'f_dragon', ...STARTER_DECK.slice(0, 18)];
+    const twoSameUr = ['f_dragon', 'f_dragon', ...baseDeck.slice(0, 18)];
     const urCheck = validateDeck(twoSameUr, save.collection);
     expect(urCheck.ok).toBe(false);
     expect(urCheck.reason).toContain('보스');
@@ -236,14 +238,14 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
 
   it('runs Gem Summon (first 10-pull free, 10th-slot SR+ & Rare+ foil, 60 UR pity, legal odds) + missions & checksum backup', () => {
     const save = createDefaultSave();
-    expect(save.gems).toBe(1200);
+    expect(save.gems).toBe(300);
     expect(save.freeTenPullAvailable).toBe(true);
 
     // First 10-pull uses free ticket (0 gems spent) and 10th slot guarantees SR/UR + grade >= 3!
     const pull10 = executeGemSummon(save, { kind: 'standard' }, 10, { rng: () => 0.5 });
     expect(pull10.ok).toBe(true);
     expect(pull10.usedFreeTen).toBe(true);
-    expect(save.gems).toBe(1200);
+    expect(save.gems).toBe(300);
     expect(save.freeTenPullAvailable).toBe(false);
     expect(pull10.cards?.length).toBe(10);
     const tenthCard = pull10.cards![9];

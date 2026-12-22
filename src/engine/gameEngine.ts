@@ -855,15 +855,42 @@ export function getMasterSkillTargets(st: GameState, side: 0 | 1): ({ side: 0 | 
     for (let s = 0; s < 6; s++) if (isOccupied(P, s)) out.push({ side, slot: s });
     return out;
   }
-  // nox
-  if (style === 'B') {
-    if (!canPayMasterHp(P, 2)) return [];
+  if (P.masterId === 'nox') {
+    if (style === 'B') {
+      if (!canPayMasterHp(P, 2)) return [];
+      const out: { side: 0 | 1; slot: number }[] = [];
+      for (let s = 0; s < 6; s++) if (OP.board[s]) out.push({ side: opp, slot: s });
+      return out;
+    }
     const out: { side: 0 | 1; slot: number }[] = [];
-    for (let s = 0; s < 6; s++) if (OP.board[s]) out.push({ side: opp, slot: s });
+    for (let s = 0; s < 6; s++) if (!isOccupied(P, s)) out.push({ side, slot: s });
     return out;
   }
+  if (P.masterId === 'roan') {
+    const out: { side: 0 | 1; slot: number }[] = [];
+    if (style === 'B') {
+      for (let s = 0; s < 6; s++) if (isOccupied(OP, s)) out.push({ side: opp, slot: s });
+    } else {
+      for (let s = 0; s < 6; s++) if (isOccupied(P, s)) out.push({ side, slot: s });
+    }
+    return out;
+  }
+  if (P.masterId === 'erin') {
+    const out: { side: 0 | 1; slot: number }[] = [];
+    if (style === 'B') {
+      for (let s = 0; s < 6; s++) if (s !== OP.masterSlot) out.push({ side: opp, slot: s });
+    } else {
+      for (let s = 0; s < 6; s++) if (isOccupied(P, s)) out.push({ side, slot: s });
+    }
+    return out;
+  }
+  // chloe
   const out: { side: 0 | 1; slot: number }[] = [];
-  for (let s = 0; s < 6; s++) if (!isOccupied(P, s)) out.push({ side, slot: s });
+  if (style === 'B') {
+    for (let s = 0; s < 6; s++) if (isOccupied(OP, s)) out.push({ side: opp, slot: s });
+  } else {
+    for (let s = 0; s < 6; s++) if (OP.board[s]) out.push({ side: opp, slot: s });
+  }
   return out;
 }
 
@@ -3932,6 +3959,34 @@ function doMove(st: GameState, side: 0 | 1, from: number, to: number, ev: GameEv
           foe.tempAtk = (foe.tempAtk ?? 0) - 1;
           pushEv(ev, { kind: 'buff', side: opp, slot: foeSlot, text: '왕의 교대: ATK -1' });
         }
+      } else if (P.masterId === 'roan') {
+        grantShieldToCreature(st, side, allySlot, ev, false);
+        ally.tempAtk = (ally.tempAtk ?? 0) + 1;
+        pushEv(ev, { kind: 'buff', side, slot: allySlot, text: '왕의 교대: 보호막·ATK +1' });
+      } else if (P.masterId === 'erin') {
+        ally.atk += 1;
+        ally.hp += 1;
+        ally.maxHp += 1;
+        pushEv(ev, { kind: 'buff', side, slot: allySlot, text: '왕의 교대: +1/+1' });
+        for (const col of [P.masterSlot % 3, allySlot % 3]) {
+          const foeSlot = OP.board[col] ? col : OP.board[col + 3] ? col + 3 : -1;
+          if (foeSlot >= 0) {
+            applyRoot(st, opp, foeSlot, ev);
+            break;
+          }
+        }
+      } else if (P.masterId === 'chloe') {
+        P.equipWardLeft = (P.equipWardLeft ?? 0) + 1;
+        pushEv(ev, { kind: 'buff', side, slot: P.masterSlot, text: '왕의 교대: 결계 +1' });
+        for (const col of [P.masterSlot % 3, allySlot % 3]) {
+          if (OP.masterSlot !== col && OP.masterSlot !== col + 3 && (OP.board[col] || OP.board[col + 3])) {
+            swapBoardPair(OP, col, col + 3);
+            pushEv(ev, { kind: 'move', side: opp, from: col, to: col + 3 });
+            if (OP.board[col]) onEnemyDisplaced(st, side, opp, col, ev);
+            if (OP.board[col + 3]) onEnemyDisplaced(st, side, opp, col + 3, ev);
+            break;
+          }
+        }
       }
     }
   }
@@ -4071,6 +4126,163 @@ function doMasterSkill(
         healSlot(st, side, P.masterSlot, pwrBonus, ev);
       }
     }
+  } else if (P.masterId === 'roan' && target) {
+    if (style === 'B') {
+      // [공성 일제사격]: 적 하나에게 무속성 2 피해(내 뒷줄에 원거리·포격 아군이 있으면 +1, 대상에 해로운 상태가 있으면 +1 추가 피해)
+      const isHero = target.slot === OP.masterSlot;
+      const victim = isHero ? null : OP.board[target.slot];
+      if (!isHero && !victim) return;
+      const hasBackSupport = [3, 4, 5].some(
+        s => P.board[s] !== null && (hasSkill(P.board[s]!, 'ranged') || hasSkill(P.board[s]!, 'artillery'))
+      );
+      const hasDebuff = isHero
+        ? Boolean(OP.masterRooted)
+        : Boolean(
+            victim &&
+              (victim.poison > 0 ||
+                victim.burn > 0 ||
+                victim.frozen ||
+                victim.stunned ||
+                victim.rooted ||
+                (victim.tempAtk ?? 0) < 0)
+          );
+      const dmg = 2 + pwrBonus + (hasBackSupport ? 1 : 0) + (hasDebuff ? 1 : 0);
+      dealDamage(st, opp, target.slot, dmg, ev, { isSpellOrPierce: true });
+      if (victim && OP.board[target.slot] && OP.board[target.slot]!.hp > 0 && skillBurn > 0) {
+        applyBurn(st, opp, target.slot, skillBurn, side, ev);
+      }
+      resolveDeaths(st, ev);
+    } else {
+      // [전술 재정비]: 내 생물이나 로안에게 이번 차례 공격력 +1(앞줄이면 +2)과 1 회복, 자리 이동 재충전
+      const boost = (target.slot < 3 ? 2 : 1) + pwrBonus;
+      if (target.slot === P.masterSlot) {
+        P.tempMasterAtk = (P.tempMasterAtk ?? 0) + boost;
+        healSlot(st, side, P.masterSlot, 1 + pwrBonus, ev);
+        pushEv(ev, { kind: 'buff', side, slot: P.masterSlot, text: `공격 +${boost}·이동 충전` });
+      } else if (P.board[target.slot]) {
+        const c = P.board[target.slot]!;
+        c.tempAtk = (c.tempAtk ?? 0) + boost;
+        healSlot(st, side, target.slot, 1 + pwrBonus, ev);
+        pushEv(ev, { kind: 'buff', side, slot: target.slot, text: `공격 +${boost}·이동 충전` });
+      }
+      P.moveUsed = false;
+    }
+  } else if (P.masterId === 'erin' && target) {
+    if (style === 'B') {
+      // [가시덩굴 포박]: 적 생물 대지 2 피해·맹독 1·1차례 속박(이미 속박·중독이면 내 야수·정령 1체 +1/+1). 적 빈 칸 지정 시 2턴 포자덫 매설
+      const victim = OP.board[target.slot];
+      if (victim) {
+        const alreadyAfflicted = Boolean(victim.rooted) || victim.poison > 0;
+        const d = elemDmg(2 + pwrBonus, 'forest', victim.el);
+        dealDamage(st, opp, target.slot, d.dmg, ev, { superEff: d.superEff, isSpellOrPierce: true });
+        if (OP.board[target.slot] && OP.board[target.slot]!.hp > 0) {
+          OP.board[target.slot]!.poison += 1;
+          applyRoot(st, opp, target.slot, ev);
+          if (skillBurn > 0) applyBurn(st, opp, target.slot, skillBurn, side, ev);
+        }
+        if (alreadyAfflicted) {
+          const allySlot = [0, 1, 2, 3, 4, 5].find(
+            s => P.board[s] !== null && (P.board[s]!.tribe === 'beast' || P.board[s]!.tribe === 'spirit')
+          );
+          if (allySlot !== undefined) {
+            const u = P.board[allySlot]!;
+            u.atk += 1;
+            u.hp += 1;
+            u.maxHp += 1;
+            pushEv(ev, { kind: 'buff', side, slot: allySlot, text: '+1/+1 성장' });
+          }
+        }
+        resolveDeaths(st, ev);
+      } else if (target.slot !== OP.masterSlot) {
+        if (!OP.briarMines) OP.briarMines = [0, 0, 0, 0, 0, 0];
+        OP.briarMines[target.slot] = 2;
+        pushEv(ev, { kind: 'buff', side: opp, slot: target.slot, text: '가시포자 매설' });
+      }
+    } else {
+      // [신록의 성장식]: 내 생물 +1/+2(야수·정령이면 추가 +1/+1) 및 맞은편 열 최전방 적 생물 1차례 속박. 에린 지정 시 3 회복·적 앞줄 1체 속박
+      if (target.slot === P.masterSlot) {
+        healSlot(st, side, P.masterSlot, 3 + pwrBonus, ev);
+        const prefCol = P.masterSlot % 3;
+        const frontCand =
+          (OP.board[prefCol] && !OP.board[prefCol]!.rooted ? prefCol : undefined) ??
+          [0, 1, 2].find(s => OP.board[s] && !OP.board[s]!.rooted) ??
+          [0, 1, 2].find(s => OP.board[s] !== null);
+        if (frontCand !== undefined) applyRoot(st, opp, frontCand, ev);
+      } else if (P.board[target.slot]) {
+        const c = P.board[target.slot]!;
+        const isNature = c.tribe === 'beast' || c.tribe === 'spirit';
+        const atkAdd = 1 + (isNature ? 1 : 0);
+        const hpAdd = 2 + pwrBonus + (isNature ? 1 : 0);
+        c.atk += atkAdd;
+        c.hp += hpAdd;
+        c.maxHp += hpAdd;
+        pushEv(ev, { kind: 'buff', side, slot: target.slot, text: `+${atkAdd}/+${hpAdd}` });
+        const col = target.slot % 3;
+        const foeSlot = OP.board[col] ? col : OP.board[col + 3] ? col + 3 : -1;
+        if (foeSlot >= 0) applyRoot(st, opp, foeSlot, ev);
+      }
+    }
+  } else if (P.masterId === 'chloe' && target) {
+    if (style === 'B') {
+      // [절대영도 쇄빙창]: 얼어붙은 적에게 쇄빙 냉기 4 피해와 인접 적 1체 빙결. 얼지 않은 적 생물 냉기 2 피해·1차례 빙결(적 주인공 냉기 2 피해)
+      if (target.slot === OP.masterSlot) {
+        const d = elemDmg(2 + pwrBonus, 'water', 'neutral');
+        dealDamage(st, opp, target.slot, d.dmg, ev, { isSpellOrPierce: true });
+        resolveDeaths(st, ev);
+      } else if (OP.board[target.slot]) {
+        const victim = OP.board[target.slot]!;
+        const wasFrozen = victim.frozen || victim.stunned;
+        if (wasFrozen) {
+          const d = elemDmg(4 + pwrBonus, 'water', victim.el);
+          dealDamage(st, opp, target.slot, d.dmg, ev, { superEff: d.superEff, isSpellOrPierce: true });
+          const adj =
+            neighbors(target.slot).find(ns => OP.board[ns] && OP.board[ns]!.hp > 0 && !OP.board[ns]!.frozen) ??
+            neighbors(target.slot).find(ns => OP.board[ns] && OP.board[ns]!.hp > 0);
+          if (adj !== undefined) {
+            OP.board[adj]!.frozen = true;
+            pushEv(ev, { kind: 'freeze', side: opp, slot: adj });
+          }
+          triggerShatterClearAndResonance(st, side, opp, target.slot, ev);
+        } else {
+          const d = elemDmg(2 + pwrBonus, 'water', victim.el);
+          dealDamage(st, opp, target.slot, d.dmg, ev, { superEff: d.superEff, isSpellOrPierce: true });
+          if (OP.board[target.slot] && OP.board[target.slot]!.hp > 0) {
+            OP.board[target.slot]!.frozen = true;
+            pushEv(ev, { kind: 'freeze', side: opp, slot: target.slot });
+          }
+        }
+        if (OP.board[target.slot] && OP.board[target.slot]!.hp > 0 && skillBurn > 0) {
+          applyBurn(st, opp, target.slot, skillBurn, side, ev);
+        }
+        resolveDeaths(st, ev);
+      }
+    } else {
+      // [빙결 역류진]: 적 생물 냉기 1 피해 + 그 세로줄 적 앞줄·뒷줄 강제 교환 + 1차례 빙결(교환 불가 시 +2 피해)
+      const victim = OP.board[target.slot];
+      if (victim) {
+        const col = target.slot % 3;
+        const canSwap = OP.masterSlot !== col && OP.masterSlot !== col + 3;
+        const baseDmg = (canSwap ? 1 : 3) + pwrBonus;
+        const d = elemDmg(baseDmg, 'water', victim.el);
+        dealDamage(st, opp, target.slot, d.dmg, ev, { superEff: d.superEff, isSpellOrPierce: true });
+        if (OP.board[target.slot] === victim && victim.hp > 0 && skillBurn > 0) {
+          applyBurn(st, opp, target.slot, skillBurn, side, ev);
+        }
+        resolveDeaths(st, ev);
+        if (canSwap && (OP.board[col] || OP.board[col + 3])) {
+          swapBoardPair(OP, col, col + 3);
+          pushEv(ev, { kind: 'move', side: opp, from: col, to: col + 3 });
+          if (OP.board[col]) onEnemyDisplaced(st, side, opp, col, ev);
+          if (OP.board[col + 3]) onEnemyDisplaced(st, side, opp, col + 3, ev);
+        }
+        const finalSlot = OP.board.indexOf(victim);
+        if (finalSlot >= 0 && victim.hp > 0) {
+          victim.frozen = true;
+          pushEv(ev, { kind: 'freeze', side: opp, slot: finalSlot });
+        }
+        resolveDeaths(st, ev);
+      }
+    }
   }
 }
 
@@ -4107,7 +4319,7 @@ function doMasterUltimate(
       c.maxHp += 1;
       pushEv(ev, { kind: 'buff', side, slot: s, text: '성역의 빛' });
     }
-  } else {
+  } else if (P.masterId === 'nox') {
     let called = 0;
     for (const s of [0, 1, 2, 3, 4, 5]) {
       if (called >= 3) break;
@@ -4120,6 +4332,55 @@ function doMasterUltimate(
       dealDamage(st, opp, OP.masterSlot, called, ev, { isSpellOrPierce: true });
       resolveDeaths(st, ev);
     }
+  } else if (P.masterId === 'roan') {
+    for (let s = 0; s < 6; s++) {
+      const c = P.board[s];
+      if (!c) continue;
+      c.atk += 1;
+      c.hp += 1;
+      c.maxHp += 1;
+      grantShieldToCreature(st, side, s, ev, false);
+      pushEv(ev, { kind: 'buff', side, slot: s, text: '총력 기동령 +1/+1·보호막' });
+    }
+    P.moveUsed = false;
+    drawCards(st, side, ev, 2);
+  } else if (P.masterId === 'erin') {
+    healSlot(st, side, P.masterSlot, 4, ev);
+    for (let s = 0; s < 6; s++) {
+      const c = P.board[s];
+      if (!c) continue;
+      c.atk += 1;
+      c.hp += 2;
+      c.maxHp += 2;
+      if (!hasSkill(c, 'pierce')) c.skills.push('pierce');
+      pushEv(ev, { kind: 'buff', side, slot: s, text: '세계수의 대개화 +1/+2·관통' });
+    }
+    for (let s = 0; s < 6; s++) {
+      const foe = OP.board[s];
+      if (!foe || foe.hp <= 0) continue;
+      foe.poison += 1;
+      applyRoot(st, opp, s, ev);
+    }
+  } else if (P.masterId === 'chloe') {
+    for (const col of [0, 1, 2]) {
+      if (OP.masterSlot !== col && OP.masterSlot !== col + 3 && (OP.board[col] || OP.board[col + 3])) {
+        swapBoardPair(OP, col, col + 3);
+        pushEv(ev, { kind: 'move', side: opp, from: col, to: col + 3 });
+        if (OP.board[col]) onEnemyDisplaced(st, side, opp, col, ev);
+        if (OP.board[col + 3]) onEnemyDisplaced(st, side, opp, col + 3, ev);
+      }
+    }
+    for (let s = 0; s < 6; s++) {
+      const foe = OP.board[s];
+      if (!foe || foe.hp <= 0) continue;
+      const d = elemDmg(2, 'water', foe.el);
+      dealDamage(st, opp, s, d.dmg, ev, { superEff: d.superEff, isSpellOrPierce: true });
+      if (OP.board[s] && OP.board[s]!.hp > 0) {
+        OP.board[s]!.frozen = true;
+        pushEv(ev, { kind: 'freeze', side: opp, slot: s });
+      }
+    }
+    resolveDeaths(st, ev);
   }
 }
 
