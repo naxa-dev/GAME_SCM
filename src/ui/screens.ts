@@ -2980,18 +2980,6 @@ export class AppShell {
           : '<img src="./assets/cards/back.png" alt="" draggable="false" />'
       }${pv.allSameBase && pv.fixedBaseId ? '<em class="cf-up">등급 UP</em>' : '<b>?</b>'}</span>`;
 
-    // What comes out, said once and plainly
-    const sameName = pv.allSameBase && pv.fixedBaseId ? getCard(pv.fixedBaseId).name : '';
-    const bonus = pv.allLegend
-      ? '다른 전설 카드가 나와요'
-      : sameName
-        ? `${josa(sameName, '이', '가')} 한 등급 이상 올라서 나와요`
-        : pv.allSameElement && pv.fixedElement
-          ? `${ELEMENTS[pv.fixedElement].name} 속성 카드 중에서 나와요`
-          : n === 3
-            ? '어떤 카드가 나올지는 무작위예요'
-            : '같은 카드 3장은 그 카드가, 같은 속성 3장은 그 속성 카드가 나와요';
-
     // Cards better than the worst outcome may come back lower: say so, and ask twice
     const floor = pv.odds.length ? pv.odds[0].grade : 1;
     const risky = n === 3 ? this.randomCraftSlots.filter(id => gradeOf(id) > floor) : [];
@@ -3018,18 +3006,12 @@ export class AppShell {
         : shortBase
           ? `<b class="is-warn">조합하려면 골드가 ${RANDOM_CRAFT_GOLD_COST[1]} 이상 필요해요</b>전투·미션 보상이나 <button class="cf-link" data-act="goSellCards">카드 팔기</button>로 모아요`
         : precious.length
-          ? `<b class="is-warn">${getCard(precious[0]).name}${josa(getCard(precious[0]).name, '은', '는').slice(getCard(precious[0]).name.length)} 마지막 남은 귀한 카드예요</b>${bonus}`
+          ? `<b class="is-warn">${getCard(precious[0]).name}${josa(getCard(precious[0]).name, '은', '는').slice(getCard(precious[0]).name.length)} 마지막 남은 귀한 카드예요</b>`
           : risky.length
-          ? `<b class="is-warn">${GRADE_NAMES[riskyGrade]} 재료가 더 낮은 등급으로 나올 수 있어요</b>${bonus}`
-          : n === 3
-            ? pv.canExecute
-              ? pv.allSameGrade || pv.allSameBase
-                ? bonus
-                : `등급이 섞이면 가장 낮은 등급 기준이에요. ${bonus}`
-              : (pv.reason ?? bonus)
-            : n === 0
-              ? bonus
-              : `${3 - n}장 더 넣으면 결과 확률이 정해져요`);
+            ? `<b class="is-warn">${GRADE_NAMES[riskyGrade]} 재료가 더 낮은 등급으로 나올 수 있어요</b>`
+            : n === 3 && !pv.canExecute
+              ? (pv.reason ?? '')
+              : '');
 
     // Book order, each card's grades side by side: places never jump after a craft
     const cells = all
@@ -3072,7 +3054,7 @@ export class AppShell {
           ${this.appBar('조합', { goldShort: Boolean(short || shortBase) })}
           <div class="cf-altar is-random n${n}" role="group" aria-label="재료 ${n}/3장">${altar}</div>
           ${oddsCol}
-          <p class="dk-status" role="status" aria-live="polite">${status}</p>
+          <p class="dk-status ${status ? '' : 'is-empty'}" role="status" aria-live="polite">${status}</p>
           ${
             n === 3
               ? `<p class="cf-mini ${risky.length || precious.length || short ? 'is-warn' : ''}" aria-hidden="true">${
@@ -3083,7 +3065,7 @@ export class AppShell {
                       : risky.length
                         ? `${GRADE_NAMES[riskyGrade]} 재료가 낮게 나올 수 있어요`
                         : ''
-                }<span>${shownOdds.map(o => `<em class="g${o.grade}">${GRADE_NAMES[o.grade]} ${o.pct}%</em>`).join('')}</span></p>`
+                }</p>`
               : ''
           }
         </section>

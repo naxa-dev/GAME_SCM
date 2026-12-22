@@ -7499,3 +7499,4 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (orientation: landscape) and (max-height: 500px) {
   .cf-rodds { gap: 5px !important; padding: 5px 4px !important; letter-spacing: -.02em; }
 }
+.cf-screen .dk-status.is-empty { display: none !important; }
