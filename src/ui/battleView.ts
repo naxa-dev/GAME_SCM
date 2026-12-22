@@ -47,7 +47,7 @@ import type {
 } from '../types';
 import { playBossAttack, playFactionHit, type BossKind } from './bossFx';
 import { cardTypeLabel, gradeClass, renderCardDetailModalHtml, renderCardFace } from './cardHtml';
-import { josa } from './josa';
+import { josa, josaRo } from './josa';
 import { playFx, preloadFx } from './fxSprites';
 import { StagGuardian } from './stagGuardian';
 import { applyTwist, changeOpeningHand } from '../engine/setup';
@@ -113,6 +113,10 @@ export interface BattleConfig {
   onExit: () => void;
   /** Default battle speed chosen in Settings (1x or 2x). */
   defaultBattleSpeed?: 1 | 2;
+  /** Sound on or off from the in-battle menu, saved with the player's settings */
+  sound?: { on: () => boolean; toggle: () => void };
+  /** Card play setting from the in-battle menu, saved with the player's settings */
+  setTapToPlace?: (on: boolean) => void;
   /** Whether double speed is open now (earned by an ad, or bought). Left out, it is always open. */
   speedOpen?: () => boolean;
   /** Watching an ad opens double speed for a while: uses left today, and the ad itself */
@@ -161,6 +165,15 @@ let fightsSeen = Number(typeof localStorage === 'undefined' ? 0 : localStorage.g
 export const resetHints = () => {
   fightsSeen = 0;
 };
+
+/** The same gold cog the home screen uses for settings */
+const GEAR_SVG = '<img class="bt-gear-img" src="./assets/ui/gear.png" alt="" draggable="false" />';
+
+/** Settings: false (default) plays hand cards only by dragging them onto the board; true also lets a tap on a card then a tile play it */
+let tapToPlace = false;
+export function syncTapToPlace(on: boolean) {
+  tapToPlace = on;
+}
 
 export function syncDefaultBattleSpeed(speed: 1 | 2) {
   BattleController.setQuickPreference(speed === 2);
@@ -244,6 +257,8 @@ export class BattleController {
   private dying = new Map<string, NonNullable<GameState['p'][0]['board'][0]>>();
   private shakeTimer: number | null = null;
   private confirmExit = false;
+  /** The in-battle menu behind the cog: log, sound, card play, leave */
+  private battleMenu = false;
   private kingTurn = -1;
   private dockClosedAt = -1e9;
   /** Damage already in the state but not yet shown, so numbers drop when the blow is seen. */
@@ -333,7 +348,10 @@ export class BattleController {
       this.layoutMode = nextMode;
       this.measureBoard();
       if (modeChanged) this.render();
-      else this.placeCells();
+      else {
+        this.placeCells();
+        this.fitHandOverlap();
+      }
     };
     window.addEventListener('resize', this.onResizeBound);
     window.addEventListener('orientationchange', this.onResizeBound);
@@ -344,7 +362,7 @@ export class BattleController {
       if (scene) new Image().src = `./assets/scenes/${scene}_${suffix}.png`;
     }
 
-    this.message = state.cur === 0 ? '카드를 누르면 낼 수 있어요' : '상대가 먼저 시작해요';
+    this.message = state.cur === 0 ? '카드를 끌어 전장에 놓으면 내요. 누르면 자세히 보여요' : '상대가 먼저 시작해요';
     if (!cfg.tutorialGuideStage) {
       this.opening = new Set();
       this.busy = true;
@@ -415,16 +433,18 @@ export class BattleController {
     const h = this.battleShell.clientHeight || 1;
     const boss = this.guardian !== null;
     const tall = this.layoutMode === 'portrait';
-    const fit = tall ? Math.min((w - 4) / GRID.width, h / 400) : Math.min(w / 420, h / (boss ? 274 : 262));
+    const fit = tall ? Math.min((w - 4) / (GRID.width + 20), h / 400) : Math.min(w / 440, h / (boss ? 300 : 292));
     this.px = Math.max(1, Math.floor(fit * 8) / 8);
     const vw = w / this.px;
     const vh = h / this.px;
-    // Upright, the origin is the centre of the player's back-left tile
-    this.origin = { x: (vw - GRID.width) / 2 + 44, y: Math.min(vh * 0.5 + 64, vh - 152 / this.px - (h < 700 ? 44 : 60)) };
+    // Upright, the origin is the centre of the player's back-left tile; the board leans right, so it starts a
+    // little left of centre and keeps a margin, so the rival's far column and its numbers stay on screen
+    this.origin = { x: (vw - GRID.width) / 2 + 38, y: Math.min(vh * 0.5 + 54, vh - 152 / this.px - (h < 760 ? 76 : 66)) };
     if (!tall) {
       const small = this.layoutMode === 'mobile-landscape';
-      const top = (small ? 54 : 88) / this.px + (boss ? 62 : 46);
-      const bottom = vh - (small ? 88 : 140) / this.px - 14;
+      // Room above the rival's back row for a giant's body, and room below for the hand
+      const top = (small ? 54 : 88) / this.px + (boss ? 84 : 74);
+      const bottom = vh - (small ? 120 : 190) / this.px - 10;
       // Depth runs up and right, columns down and right: 3.5 steps and 2 steps fill the room between
       const wide = Math.min(1.2, (vw - 110) / 404);
       const high = Math.max(0.62, Math.min(1.12, (bottom - top) / 124));
@@ -710,19 +730,20 @@ export class BattleController {
     const fits = (id: string) => {
       const c = getCard(id);
       const effCost = getEffectiveCardCost(this.state, 0, id);
-      if (c.type !== 'creature' || effCost > Math.max(P.mana, P.maxMana)) return false;
+      // Counts next turn's soul too, so a card that just needs one more turn never reads as stuck
+      if (c.type !== 'creature' || effCost > Math.max(P.mana, P.maxMana + 1)) return false;
       const lv = c.tier ?? 1;
       return lv === 1 || (lv === 2 ? mine.length >= 1 : mine.length >= 2 || mine.some(x => x.tier >= 2));
     };
-    return mine.length < 3 && !P.hand.some(fits);
+    return mine.length < 2 && !P.hand.some(fits);
   }
 
   /** One line under the turn number: what is worth doing now. */
   private idleHint(): string {
     if (this.stuck()) return '낼 생물이 없어요. 카드 바꾸기를 눌러 보세요';
     if (fightsSeen > 6) return '';
-    if ([0, 1, 2, 3, 4, 5].some(i => canSlotAttack(this.state, 0, i))) return '빛나는 캐릭터를 누르거나 적에게 끌어 놓으면 공격해요';
-    return this.state.p[0].hand.some((_, i) => this.isCardPlayableNow(i)) ? '카드를 누르면 낼 수 있어요' : '할 일을 다 했으면 차례 끝내기를 누르세요';
+    if ([0, 1, 2, 3, 4, 5].some(i => canSlotAttack(this.state, 0, i))) return '밝은 캐릭터를 적에게 끌어 공격해요';
+    return this.state.p[0].hand.some((_, i) => this.isCardPlayableNow(i)) ? '카드를 끌어 전장에 내요' : '다 했으면 끝내기를 눌러요';
   }
 
   /** Resolves a board pointer click/press to the closest eligible slot on `side` so back-row hero sprites never steal front-row small unit clicks. */
@@ -877,12 +898,25 @@ export class BattleController {
   /** Grab a ready figure, pull it onto an enemy, let go. A plain tap still works as before. */
   private bindDrag() {
     let from: { slot: number; x: number; y: number } | null = null;
+    // A figure that cannot attack was grabbed: say why once it is pulled, instead of doing nothing
+    let refused: { slot: number; x: number; y: number; said: boolean } | null = null;
     const local = (e: PointerEvent) => {
       const b = this.battleShell.getBoundingClientRect();
       return { x: e.clientX - b.left, y: e.clientY - b.top };
     };
     const move = (e: PointerEvent) => {
       const at = local(e);
+      if (refused && !refused.said && Math.hypot(e.clientX - refused.x, e.clientY - refused.y) > 14) {
+        refused.said = true;
+        sfx.play('click');
+        this.showNote(0, refused.slot, this.cannotAttackWhy(refused.slot));
+        const body = this.getCellEl(0, refused.slot)?.querySelector<HTMLElement>('.sd-body');
+        if (body) {
+          body.classList.remove('deny-shake');
+          void body.offsetWidth;
+          body.classList.add('deny-shake');
+        }
+      }
       if (from && !this.dragging && Math.hypot(e.clientX - from.x, e.clientY - from.y) > 12) {
         this.dragging = true;
         this.sel = { kind: 'unit', slot: from.slot };
@@ -894,6 +928,7 @@ export class BattleController {
     const up = (e: PointerEvent) => {
       const was = this.dragging;
       from = null;
+      refused = null;
       this.dragging = false;
       if (!was || this.sel.kind !== 'unit') return;
       this.dragEndAt = performance.now();
@@ -909,8 +944,10 @@ export class BattleController {
       const held = e.target as HTMLElement;
       if (held.hasPointerCapture?.(e.pointerId)) held.releasePointerCapture(e.pointerId);
       const rawSlot = Number(cell.dataset.slot);
-      const slot = this.resolveBoardSlotAtPoint(0, rawSlot, e.clientX, e.clientY);
+      const onTile = Boolean((e.target as HTMLElement).closest('.iso-diamond'));
+      const slot = this.resolveBoardSlotAtPoint(0, rawSlot, e.clientX, e.clientY, onTile);
       if ((this.sel.kind === 'none' || this.sel.kind === 'unit') && canSlotAttack(this.state, 0, slot)) from = { slot, x: e.clientX, y: e.clientY };
+      else if (this.state.cur === 0 && this.sel.kind === 'none' && isOccupied(this.state.p[0], slot)) refused = { slot, x: e.clientX, y: e.clientY, said: false };
     });
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', up);
@@ -941,6 +978,7 @@ export class BattleController {
       startY: number;
       lastX: number;
       vx: number;
+      denied?: boolean;
     } | null = null;
     let ghostEl: HTMLElement | null = null;
     let preDragSel: UiSelection | null = null;
@@ -1103,7 +1141,27 @@ export class BattleController {
 
       if (this.cardDraggingIdx < 0) {
         if (dist <= 14 || (dyStart >= -4 && dist <= 24)) return;
-        if (!this.isCardPlayableNow(pressed.handIdx)) return;
+        if (!this.isCardPlayableNow(pressed.handIdx)) {
+          // Say why once per press, and give the card a small shake
+          if (!pressed.denied) {
+            pressed.denied = true;
+            if (!this.busy && this.state.cur === 0) {
+              sfx.play('click');
+              this.message = this.unplayableReason(pressed.handIdx);
+              const msg = this.domLayer.querySelector<HTMLElement>('.scm-yellow-msg');
+              if (msg) msg.textContent = this.message;
+              this.pulseBusyHint();
+            }
+            const el = this.domLayer.querySelector<HTMLElement>(`.scm-hand .peek-card[data-hand-idx="${pressed.handIdx}"]`);
+            if (el) {
+              el.classList.remove('deny-shake');
+              void el.offsetWidth;
+              el.classList.add('deny-shake');
+              setTimeout(() => el.classList.remove('deny-shake'), 400);
+            }
+          }
+          return;
+        }
 
         const handIdx = pressed.handIdx;
         preDragSel = this.sel;
@@ -1175,7 +1233,8 @@ export class BattleController {
       ghostEl.classList.toggle('is-over-tile', Boolean(overCreatureTile));
       ghostEl.classList.toggle('is-armed', hit !== null);
       if (overCreatureTile) {
-        ghostEl.style.transform = `perspective(640px) rotateX(34deg) rotateZ(${(tiltZ * 0.45).toFixed(2)}deg) scale(0.84)`;
+        // Over a tile the card shrinks and floats above the finger, so the tile it lands on stays in sight
+        ghostEl.style.transform = `translateY(-34px) rotateZ(${(tiltZ * 0.45).toFixed(2)}deg) scale(0.5)`;
       } else {
         ghostEl.style.transform = `perspective(640px) rotateZ(${tiltZ.toFixed(2)}deg) rotateX(10deg) scale(0.92)`;
       }
@@ -1278,7 +1337,7 @@ export class BattleController {
       return;
     }
     if (strong) {
-      this.overlay('bt-lines', 260, at);
+      if (side === 1) this.overlay('bt-lines', 260, at);
       sfx.play('thump');
     }
     if (side === 0 && slot === this.state.p[0].masterSlot) {
@@ -1340,11 +1399,12 @@ export class BattleController {
     const stack = this.recentFloats.get(key) ?? 0;
     this.recentFloats.set(key, stack + 1);
     const pop = document.createElement('div');
-    pop.className = `float-pop ${cls}`;
+    // Damage to my own figures reads smaller and duller; damage I deal reads big
+    pop.className = `float-pop ${cls}${(cls === 'dmg' || cls === 'super') && side === 0 ? ' on-me' : ''}`;
     pop.textContent = text;
     pop.style.left = `${at.x}%`;
     pop.style.top = `calc(${at.y}% - ${38 + stack * 15} * var(--u))`;
-    if (amount) pop.style.fontSize = `${Math.round(Math.min(44 + amount * (cls === 'super' ? 7 : 5), 92) * Math.max(0.9, Math.min(1.5, this.px / 2.1)))}px`;
+    if (amount) pop.style.fontSize = `${Math.round(Math.min(34 + amount * (cls === 'super' ? 10 : 8), 96) * Math.max(0.9, Math.min(1.5, this.px / 2.1)) * (side === 0 ? 0.72 : 1))}px`;
     this.floatLayer.appendChild(pop);
     setTimeout(() => {
       pop.remove();
@@ -1476,7 +1536,7 @@ export class BattleController {
     type Box = { x: number; y: number; w: number; h: number };
     const over = (a: Box, b: Box) =>
       Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-    const walls: Box[] = Array.from(this.domLayer.querySelectorAll('.bt-me, .bt-foe, .bt-sys, .scm-yellow-msg, .bt-state, .bt-bar, .scm-hand, .bt-dock')).map(el => {
+    const walls: Box[] = Array.from(this.domLayer.querySelectorAll('.bt-me, .bt-foe, .bt-center, .bt-gear, .scm-yellow-msg, .bt-state, .bt-bar, .scm-hand, .bt-dock')).map(el => {
       const r = el.getBoundingClientRect();
       return { x: r.left - stage.left, y: r.top - stage.top, w: r.width, h: r.height };
     });
@@ -1615,6 +1675,19 @@ export class BattleController {
   }
 
   /** A few frozen frames on contact: the cheapest way to make a hit feel heavy. */
+  /** A white flash and a short freeze on rival figures about to fall */
+  private async killFlash(list: { side: 0 | 1; slot: number }[]) {
+    if (!list.length) return;
+    for (const d of list) {
+      const body = this.getCellEl(d.side, d.slot)?.querySelector<HTMLElement>('.sd-body');
+      if (!body) continue;
+      body.classList.remove('kill-flash');
+      void body.offsetWidth;
+      body.classList.add('kill-flash');
+    }
+    await this.hitStop(this.fastMode ? 70 : 120);
+  }
+
   private async hitStop(ms: number, full = false) {
     this.battleShell.classList.add('hit-stop');
     await (full ? this.beat(ms) : this.delay(ms));
@@ -1889,6 +1962,8 @@ export class BattleController {
       if (!id) return;
       const def = getCard(id);
       const fromPos = this.isoPos(side, P.masterSlot);
+      // Name the spell before it lands, so the banner never covers the damage numbers
+      if (events.some(e => e.kind === 'castSpell' && !e.countered)) this.showCutin(def.name, 'normal', 650);
       await this.playCardCastRitual(side, action.handIdx, id, fromPos, 'spell');
       this.vfx.spawnCastCircle(fromPos.x, fromPos.y, def.el);
       await this.masterCast(side, P.masterSlot);
@@ -2436,15 +2511,19 @@ export class BattleController {
     this.render();
   }
 
-  private autoClaimLootIfPending() {
-    if (this.pickedRewardCardId || !this.rewardSummary?.rewardChoices?.length) return;
-    // Left without turning one over: chance picks, so walking away is never the better deal
-    const all = this.rewardSummary.rewardChoices;
-    const best = all[Math.floor(Math.random() * all.length)];
-    if (best) {
-      this.pickedRewardCardId = best;
-      this.cfg.onPickRewardCard?.(best);
+  /** A reward card is still waiting to be picked: point at the cards instead of leaving */
+  private askLootPick(): boolean {
+    if (this.pickedRewardCardId || !this.rewardSummary?.rewardChoices?.length || this.state.winner !== 0) return false;
+    sfx.play('click');
+    const row = this.domLayer.querySelector<HTMLElement>('.bt-loot');
+    const line = this.domLayer.querySelector<HTMLElement>('.bt-pick');
+    if (line) line.textContent = '먼저 카드 한 장을 골라요';
+    if (row) {
+      row.classList.remove('need-pick');
+      void row.offsetWidth;
+      row.classList.add('need-pick');
     }
+    return true;
   }
 
   private async masterCast(side: 0 | 1, slot: number) {
@@ -2551,7 +2630,6 @@ export class BattleController {
           if (!ev.countered) {
             this.message = def.name;
             this.pushLog(`${ev.side === 0 ? '아군' : '적'} 마법 ${def.name} 발동`);
-            this.showCutin(def.name, 'normal', 800);
           }
           break;
         }
@@ -2767,6 +2845,7 @@ export class BattleController {
               parallelFallDone = true;
               const animatedDeaths = nonBossDeaths.filter(d => this.windTime(d.side, d.slot) > 0);
               if (animatedDeaths.length > 0) {
+                await this.killFlash(animatedDeaths.filter(d => d.side === 1));
                 for (const d of animatedDeaths) this.setPose(d.side, d.slot, 'fall');
                 await this.delay(520);
                 for (const d of animatedDeaths) {
@@ -2779,6 +2858,7 @@ export class BattleController {
               }
             }
           } else if (this.windTime(ev.side, ev.slot) && !isMasterSlot) {
+            if (ev.side === 1) await this.killFlash([ev]);
             this.setPose(ev.side, ev.slot, 'fall');
             await this.delay(isBossUnit ? 900 : 520);
             if (this.dying.delete(this.arrivalKey(ev.side, ev.slot))) this.getCellEl(ev.side, ev.slot)?.querySelector('.sd-unit')?.remove();
@@ -2786,9 +2866,12 @@ export class BattleController {
           }
           this.vfx.spawnDeathDissolve(pos.x, pos.y, def.el);
           sfx.play('kill');
-          if ((def.tier ?? 1) >= 2) {
-            this.triggerShake('heavy');
+          // Every rival figure I take down gets the callout; my own losses stay quieter
+          if (ev.side === 1) {
+            this.triggerShake((def.tier ?? 1) >= 2 ? 'heavy' : 'md');
             this.showTacticalCallout(ev.side, ev.slot, '격파!', 'weak');
+          } else {
+            this.triggerShake((def.tier ?? 1) >= 2 ? 'md' : 'sm');
           }
           this.pushLog(`${def.name} 파괴`);
           break;
@@ -2867,7 +2950,7 @@ export class BattleController {
           this.triggerShake('heavy');
           this.guardian?.rage();
           this.showBossPhase2Cutin(ev.bossName, ev.text);
-          this.message = `${josa(ev.bossName, '이', '가')} 분노했어요! ${ev.text}`;
+          this.message = `${josa(ev.bossName, '이', '가')} 분노했어요!`;
           this.pushLog(`[2페이즈 각성] ${ev.bossName}: ${ev.text}`);
           this.render();
           await this.delay(this.fastMode ? 480 : 920);
@@ -2885,7 +2968,18 @@ export class BattleController {
             else if (this.windTime(down, this.state.p[down].masterSlot)) {
               this.setPose(down, this.state.p[down].masterSlot, 'fall');
               await this.beat(900);
+            } else {
+              // Heroes without a fall motion sink and fade, so a beaten hero never stays standing
+              this.getCellEl(down, this.state.p[down].masterSlot)?.querySelector('.sd-unit')?.classList.add('is-ko');
+              await this.beat(800);
             }
+            // One big word before the result screen
+            const word = document.createElement('div');
+            word.className = `turn-banner end-word ${down === 1 ? 'me' : 'opp'}`;
+            word.textContent = down === 1 ? '승리' : '패배';
+            this.battleShell.appendChild(word);
+            await this.beat(900);
+            word.remove();
           }
           if (!this.finishReported) {
             this.finishReported = true;
@@ -3022,7 +3116,8 @@ export class BattleController {
       if (this.destroyed) return;
       this.pending.clear();
       if (action.type === 'endTurn') break;
-      await this.delay(245);
+      // A short breath between the rival's moves, so each one can be followed
+      await this.delay(420);
     }
 
     if (!this.destroyed && this.state.winner === null && this.state.cur === 1) {
@@ -3187,6 +3282,22 @@ export class BattleController {
     return false;
   }
 
+  /** Why a hand card cannot be played right now, in plain words */
+  private unplayableReason(handIdx: number): string {
+    const id = this.state.p[0].hand[handIdx];
+    const def = getCard(id);
+    const effCost = getEffectiveCardCost(this.state, 0, id);
+    if (this.state.cur !== 0) return '상대 차례에는 낼 수 없어요';
+    if (effCost > this.state.p[0].mana) return `소울이 ${effCost - this.state.p[0].mana}만큼 모자라요`;
+    if (def.type === 'land' && this.isSameOwnedLand(id)) return '이미 같은 땅이에요';
+    if (def.type === 'creature' && (def.tier ?? 1) >= 2)
+      return (def.tier === 2 ? 'Lv.2는 내 생물 하나를 바치거나' : 'Lv.3은 내 생물 둘(또는 Lv.2 하나)을 바치거나') +
+        ` 소울을 ${soulSummonExtra(def.tier ?? 2)} 더 내면 나와요`;
+    if (def.type === 'creature') return '빈 칸이 없어요';
+    if (def.type === 'trap') return '함정은 2장까지 놓을 수 있어요';
+    return '지금은 쓸 곳이 없어요';
+  }
+
   private pulseBusyHint() {
     const msg = this.domLayer.querySelector<HTMLElement>('.scm-yellow-msg');
     if (!msg) return;
@@ -3220,7 +3331,7 @@ export class BattleController {
     sfx.play('click');
 
     if (this.sel.kind === 'hand' && this.sel.handIdx === handIdx) {
-      if (this.isCardPlayableNow(handIdx)) {
+      if (tapToPlace && this.isCardPlayableNow(handIdx)) {
         if (def.type === 'trap') { this.executePlayerAction({ type: 'setTrap', handIdx }); return; }
         if (def.type === 'land') { this.executePlayerAction({ type: 'playLand', handIdx }); return; }
         if (def.type === 'spell' && getSpellTargets(this.state, 0, id)[0] === null) {
@@ -3235,42 +3346,29 @@ export class BattleController {
 
     this.sel = { kind: 'hand', handIdx, sacPicked: [] };
     if (!this.isCardPlayableNow(handIdx)) {
-      const effCost = getEffectiveCardCost(this.state, 0, id);
-      if (effCost > this.state.p[0].mana) {
-        this.message = `소울이 ${effCost - this.state.p[0].mana}만큼 모자라요`;
-      } else if (def.type === 'land' && this.isSameOwnedLand(id)) {
-        this.message = '이미 같은 땅이에요';
-        this.showCutin('이미 같은 땅이에요', 'normal', 950);
-      } else if (def.type === 'creature' && (def.tier ?? 1) >= 2) {
-        this.message = def.tier === 2
-          ? 'Lv.2는 내 생물 하나를 바쳐야 나와요'
-          : 'Lv.3은 내 생물 둘이나 Lv.2 하나를 바쳐야 나와요';
-      } else if (def.type === 'trap') {
-        this.message = '함정은 2장까지 놓을 수 있어요';
-      } else {
-        this.message = '지금은 쓸 곳이 없어요';
-      }
+      this.message = this.unplayableReason(handIdx);
+      if (def.type === 'land' && this.isSameOwnedLand(id) && getEffectiveCardCost(this.state, 0, id) <= this.state.p[0].mana) this.showCutin('이미 같은 땅이에요', 'normal', 950);
     } else if (def.type === 'creature') {
       const soul = (def.tier ?? 1) >= 2 && this.canSoulSummon(id, def.tier ?? 1) ? ` 빈 칸은 소울 +${soulSummonExtra(def.tier ?? 1)}` : '';
-      if (def.tier === 2) this.message = `제물로 바칠 내 생물을 누르세요.${soul}`;
-      else if (def.tier === 3) this.message = `제물을 고르세요. Lv.2 하나 또는 생물 둘.${soul}`;
-      else this.message = '초록 칸을 눌러 소환하세요';
+      if (def.tier === 2) this.message = `제물로 바칠 내 생물 위로 끌어 놓으세요.${soul}`;
+      else if (def.tier === 3) this.message = `제물 위로 끌어 놓으세요. Lv.2 하나 또는 생물 둘.${soul}`;
+      else this.message = '초록 칸으로 끌어 놓으면 소환돼요';
     } else if (def.type === 'trap') {
-      this.message = '함정 놓기를 누르세요';
+      this.message = tapToPlace ? '전장 위로 끌어 놓거나 함정 놓기를 누르세요' : '전장 위로 끌어 놓으면 함정을 놓아요';
     } else if (def.type === 'land') {
-      this.message = '땅 바꾸기를 누르세요';
+      this.message = tapToPlace ? '전장 위로 끌어 놓거나 땅 바꾸기를 누르세요' : '전장 위로 끌어 놓으면 땅이 바뀌어요';
     } else {
       const tgts = getSpellTargets(this.state, 0, id);
       const tgtKind = def.spellFx?.tgt;
       this.message = tgts[0] === null
-        ? `[${def.name}] '쓰기' 버튼을 누르거나 카드를 한 번 더 누르세요`
+        ? (tapToPlace ? `[${def.name}] 전장 위로 끌어 놓거나 '쓰기'를 누르세요` : `[${def.name}] 전장 위로 끌어 놓으면 써요`)
         : tgtKind === 'enemyRow'
-          ? `[${def.name}] 공격할 적 가로줄을 누르세요`
+          ? `[${def.name}] 공격할 적 가로줄로 끌어 놓으세요`
           : tgtKind === 'enemyCol'
-            ? `[${def.name}] 공격할 적 세로줄을 누르세요`
+            ? `[${def.name}] 공격할 적 세로줄로 끌어 놓으세요`
             : tgtKind === 'enemySlot'
-              ? `[${def.name}] 적 생물이나 빈 칸을 누르세요`
-              : `[${def.name}] 마법을 쓸 대상을 누르세요`;
+              ? `[${def.name}] 적 생물이나 빈 칸으로 끌어 놓으세요`
+              : `[${def.name}] 마법을 쓸 대상으로 끌어 놓으세요`;
     }
     this.render();
   }
@@ -3323,6 +3421,12 @@ export class BattleController {
         }
       }, 420);
       return;
+    }
+
+    // Drag-only play: a tap on the board just puts the card back (a second sacrifice after a drop still taps)
+    if (!tapToPlace && this.sel.kind === 'hand' && this.sel.sacPicked.length === 0) {
+      this.sel = { kind: 'none' };
+      this.message = this.idleHint();
     }
 
     if (this.sel.kind === 'hand' && this.state.cur === 0) {
@@ -3424,10 +3528,19 @@ export class BattleController {
 
     if (side === 0 && this.state.cur === 0 && (unit || isMaster)) {
       sfx.play('click');
-      this.sel = { kind: 'unit', slot };
       const canAtk = canSlotAttack(this.state, 0, slot);
       const isRooted = unit ? Boolean(unit.rooted) : Boolean(this.state.p[0].masterRooted);
       const canMv = !this.state.p[0].moveUsed && !isRooted && (!unit || !unit.stunned);
+      if (!canAtk) this.showNote(0, slot, canMv ? '공격은 할 수 없어요' : '행동할 수 없어요');
+      // Nothing left to do with it at all: just the note, nothing is picked
+      if (!canAtk && !canMv) {
+        if (this.sel.kind !== 'none') {
+          this.sel = { kind: 'none' };
+          this.render();
+        }
+        return;
+      }
+      this.sel = { kind: 'unit', slot };
       if (unit && (unit.frozen || unit.stunned)) this.message = '얼어붙어서 이번 차례는 쉬어요';
       else if (isRooted && !canAtk) this.message = '속박돼서 이번 차례는 자리를 옮길 수 없어요';
       else if (isRooted && canAtk) this.message = '공격은 가능하지만 속박돼서 자리를 옮길 수 없어요';
@@ -3456,6 +3569,12 @@ export class BattleController {
       return;
     }
 
+    if (side === 1 && (unit || isMaster) && this.isSpent(1, slot)) {
+      sfx.play('click');
+      this.showNote(1, slot, '행동할 수 없어요');
+      return;
+    }
+
     if (side === 1 && unit) {
       sfx.play('click');
       this.modalCardId = unit.cardId;
@@ -3469,6 +3588,44 @@ export class BattleController {
     }
   }
 
+  /** Whether a figure is shown darker because it cannot act now (see renderIsoCell) */
+  private isSpent(side: 0 | 1, slot: number): boolean {
+    const st = this.state;
+    if (st.winner !== null) return false;
+    const P = st.p[side];
+    const unit = P.board[slot];
+    const isMaster = slot === P.masterSlot;
+    // Heroes never grey out: a grey hero reads as beaten
+    if (!unit || isMaster) return false;
+    if (side === 0) return st.cur === 0 && !this.busy && !canSlotAttack(st, 0, slot);
+    if (st.cur === 1) return !canSlotAttack(st, 1, slot);
+    return Boolean(unit && (unit.frozen || unit.stunned));
+  }
+
+  /** Why my figure on this tile cannot attack now, in plain words */
+  private cannotAttackWhy(slot: number): string {
+    const P0 = this.state.p[0];
+    const unit = P0.board[slot];
+    if (unit?.frozen || unit?.stunned) return '얼어붙어서 쉬어요';
+    if (unit?.sick) return '방금 나왔어요. 다음 차례부터 공격해요';
+    if (slot >= 3 && (!unit || (!hasSkill(unit, 'ranged') && !hasSkill(unit, 'flying')))) return '뒷줄에서는 공격할 수 없어요';
+    return '이번 차례는 공격을 마쳤어요';
+  }
+
+  /** A short line that rises from a figure and fades away */
+  private showNote(side: 0 | 1, slot: number, text: string) {
+    const at = this.isoPos(side, slot);
+    this.floatLayer.querySelectorAll(`.float-note[data-at="${side}:${slot}"]`).forEach(el => el.remove());
+    const note = document.createElement('div');
+    note.className = 'float-note';
+    note.dataset.at = `${side}:${slot}`;
+    note.textContent = text;
+    note.style.left = `${at.x}%`;
+    note.style.top = `calc(${at.y}% - 46 * var(--u))`;
+    this.floatLayer.appendChild(note);
+    setTimeout(() => note.remove(), 1400);
+  }
+
   private renderIsoCell(side: 0 | 1, slot: number): string {
     const P = this.state.p[side];
     const unit = this.arriving.has(this.arrivalKey(side, slot)) ? null : P.board[slot] ?? this.dying.get(this.arrivalKey(side, slot)) ?? null;
@@ -3477,7 +3634,11 @@ export class BattleController {
     // The rival hero stands out over the creatures in front of it; a giant boss instead sees through them
     const foeMaster = side === 1 && slot === P.masterSlot;
     const giantFoe = this.guardian !== null || Boolean(this.cfg.enemySprite && (SPRITE_HEIGHT[this.cfg.enemySprite] ?? 50) > 70);
-    const zIndex = Math.round(y) + (foeMaster && !giantFoe ? 40 : 0);
+    // The rival hero is lifted over its own small creatures, but never over a giant one standing in front of it
+    const foeGiantOnBoard = side === 1 && P.board.some(u => u && bossScene(getCard(u.cardId).motif) !== null);
+    // My front row stands farther from the camera than my back row, so a big hero behind would hide it:
+    // front-row figures are drawn over the back row instead
+    const zIndex = Math.round(y) + (foeMaster && !giantFoe && !foeGiantOnBoard ? 40 : 0) + (side === 0 && slot < 3 ? 30 : 0);
 
     const hasBriarMine = !unit && !isMaster && (P.briarMines?.[slot] ?? 0) > 0;
     const classes = ['iso-cell', side === 1 ? 'opp-cell' : 'me-cell'];
@@ -3492,6 +3653,12 @@ export class BattleController {
 
     const canActNow = !this.busy && this.state.cur === 0 && this.state.winner === null;
     const isReadyUnit = side === 0 && canActNow && canSlotAttack(this.state, 0, slot);
+
+    // Figures that cannot act step back a little: mine on my turn when they cannot attack; the rival's on their
+    // turn when they cannot attack, and on my turn when frozen or stunned (they will sit out their next turn)
+    if (this.isSpent(side, slot)) classes.push('spent');
+    // An enraged boss hero keeps a red glow for the rest of the fight
+    if (side === 1 && slot === P.masterSlot && this.state.bossPhase2Triggered) classes.push('enraged');
 
     if (canActNow) {
       if (isReadyUnit && this.sel.kind === 'none') {
@@ -3642,7 +3809,6 @@ export class BattleController {
           ${king ? '' : ghost(figure, 'idle-ground')}
           <div class="scm-overhead master-oh ${predHtml ? 'aimed' : ''}">
             ${predHtml}
-            ${isReadyUnit && this.sel.kind === 'none' ? `<span class="oh-go">${pxIcon('sword', 16)}</span>` : ''}
             ${side === 1 && this.guardian ? '<span class="oh-name">사슴왕</span>' : side === 1 ? `<span class="oh-name foe-plate">${P.name.split(' ').pop()}</span>` : pxIcon('crown', 14)}
             <span class="oh-atk">${pxIcon('sword', 11)}${getEffectiveAtk(this.state, side, slot)}</span>
             ${side === 1 && !this.guardian ? `<span class="oh-hp foe-hp">${pxIcon('heart', 11)}${this.shownHp(1, slot, P.hp)}</span>` : ''}
@@ -3682,7 +3848,6 @@ export class BattleController {
       if (unit.rooted) fxIcons.push(pxIcon('root', 14));
       if (unit.burn > 0) fxIcons.push(pxIcon('burn', 14));
       if (unit.poison > 0) fxIcons.push(pxIcon('poison', 14));
-      if (unit.sick || actedDim) fxIcons.push(pxIcon('sleep', 14));
       if (hasSkill(unit, 'taunt')) fxIcons.push(pxSkillIcon('taunt', 14));
       if (hasSkill(unit, 'thorns')) fxIcons.push(pxSkillIcon('thorns', 14));
       if (hasSkill(unit, 'chivalry')) fxIcons.push(pxSkillIcon('chivalry', 14));
@@ -3695,10 +3860,10 @@ export class BattleController {
         ? 1
         : Number(
             (
-              0.92 +
-              ((unit.tier ?? 1) === 2 ? 0.14 : (unit.tier ?? 1) === 3 ? 0.26 : 0) +
-              (def.rarity === 'SR' ? 0.10 : def.rarity === 'R' ? 0.04 : 0) +
-              (unitGrade - 1) * 0.035
+              // Small creatures stand clearly smaller so the big ones (Lv.3 and the giant boss cards) feel big
+              ((unit.tier ?? 1) === 3 ? 1.12 : (unit.tier ?? 1) === 2 ? 0.94 : 0.78) +
+              (def.rarity === 'SR' ? 0.06 : def.rarity === 'R' ? 0.02 : 0) +
+              (unitGrade - 1) * 0.02
             ).toFixed(3)
           );
 
@@ -3716,7 +3881,6 @@ export class BattleController {
           ${big ? '' : ghost(figure, isFloating ? 'idle-float' : 'idle-ground')}
           <div class="scm-overhead ${predHtml ? 'aimed' : ''}">
             ${predHtml}
-            ${isReadyUnit && this.sel.kind === 'none' ? `<span class="oh-go">${pxIcon('sword', 16)}</span>` : ''}
             ${bossScene(def.motif) && side === 0 ? `<span class="oh-name">${def.name.split(' ').pop()}</span>` : ''}
             <span class="oh-atk ${effAtk > def.atk! ? 'boost' : ''}">${pxIcon('sword', 11)}${effAtk}</span>
             <span class="oh-hp ${unit.hp < unit.maxHp ? 'hurt' : ''}">${pxIcon('heart', 11)}${this.shownHp(side, slot, unit.hp)}</span>
@@ -3811,6 +3975,24 @@ export class BattleController {
     return dealDelays;
   }
 
+  /**
+   * Hand cards keep one size however many there are. They always overlap by about a third, and more
+   * when they would not fit, each one tucking under the next.
+   */
+  private fitHandOverlap() {
+    const hand = this.domLayer.querySelector<HTMLElement>('.scm-hand');
+    const first = hand?.querySelector<HTMLElement>('.peek-card');
+    if (!hand || !first) return;
+    const n = hand.children.length;
+    // A full hand on an upright phone uses slightly smaller cards so each one still shows a usable strip
+    hand.style.removeProperty('--cw');
+    if (this.layoutMode === 'portrait' && n >= 7) hand.style.setProperty('--cw', `${Math.round(first.offsetWidth * 0.86)}px`);
+    const room = Math.min(hand.clientWidth, this.battleShell.clientWidth) - 24;
+    const cw = first.offsetWidth;
+    const step = n > 1 ? Math.min(-cw * 0.3, (room - n * cw) / (n - 1)) : 0;
+    hand.style.setProperty('--ov', `${Math.floor(step)}px`);
+  }
+
   private renderPeekHandCard(cardId: string, idx: number, dealDelayMs: number | null = null): string {
     const c = getCard(cardId);
     const P0 = this.state.p[0];
@@ -3841,6 +4023,24 @@ export class BattleController {
         ${faceHtml}
       </div>
     `;
+  }
+
+  /** The cog menu: what a player may want mid-fight, in one place */
+  private renderBattleMenu(): string {
+    const soundOn = this.cfg.sound ? this.cfg.sound.on() : true;
+    return `
+      <div class="modal-backdrop bt-ask bt-menu" role="dialog" aria-modal="true" aria-label="전투 메뉴">
+        <div>
+          <h2 class="cr-name">전투 메뉴</h2>
+          <div class="bt-menu-list">
+            <button data-act="menuLog"><b>지나온 일</b><span>${this.battleLog.length}개</span></button>
+            <button data-act="speed"><b>전투 속도</b><span>${this.fastMode ? '2배속' : '1배속'}</span></button>
+            ${this.cfg.sound ? `<button data-act="menuSound"><b>소리</b><span>${soundOn ? '켜짐' : '꺼짐'}</span></button>` : ''}
+            ${this.cfg.setTapToPlace ? `<button data-act="menuTapPlace"><b>카드 내는 방법</b><span>${tapToPlace ? '누르기도' : '끌어서만'}</span></button>` : ''}
+          </div>
+          <div class="hm-go"><button class="hp-go" data-act="closeBattleMenu">계속 싸우기</button><button class="hm-duel" data-act="askExit">나가기</button></div>
+        </div>
+      </div>`;
   }
 
   /** Name, skills and actions of the picked figure, kept off the battlefield. */
@@ -3894,11 +4094,20 @@ export class BattleController {
     const discounted = effCost < c.cost;
     const playable = this.isCardPlayableNow(hIdx);
     const isInstant =
+      tapToPlace &&
       playable &&
       (c.type === 'trap' || c.type === 'land' || (c.type === 'spell' && getSpellTargets(this.state, 0, c.id)[0] === null));
     const instantLabel = c.type === 'trap' ? '함정 놓기' : c.type === 'land' ? '땅 바꾸기' : '쓰기';
 
+    // A big copy of the picked card, so every word on it can be read; it never takes taps, and hides while dragging
+    const face = discounted
+      ? renderCardFace(c).replace(
+          /<div class="tcg-cost" title="소울 \d+">([\s\S]*?)<span>\d+<\/span><\/div>/,
+          `<div class="tcg-cost is-discounted" title="할인 비용 ${effCost} (기본 ${c.cost})">$1<span>${effCost}</span></div>`
+        )
+      : renderCardFace(c);
     return `
+      <div class="hand-preview ${gradeClass(c.id)}" aria-hidden="true">${face}</div>
       <div class="bt-dock el-${c.el} ${gradeClass(c.id)}">
         <div class="bt-say">
           <h3>${c.name}<small>${c.type === 'creature' ? `Lv.${c.tier ?? 1}` : cardTypeLabel(c)}${discounted ? ` · <em class="bt-disc">소울 ${effCost} (기본 ${c.cost})</em>` : ''}</small></h3>
@@ -3923,7 +4132,7 @@ export class BattleController {
     if (left <= 6) tips.push(`상대 체력이 ${left} 남았어요. 조금만 더 하면 이겨요!`);
     if (this.cfg.isBossStage) tips.push('빨간 칸은 다음 차례에 공격이 떨어지는 곳이에요. 주인공과 생물을 미리 옮겨 보세요');
     if (!this.playerHighTierSummoned) tips.push('바칠 생물이 없으면 소울을 더 내고 큰 생물을 빈 칸에 부를 수 있어요');
-    if (!this.state.p[0].ultUsed) tips.push(`주황 막대가 차면 결전 기술 '${m.ultName}'로 뒤집을 수 있어요`);
+    if (!this.state.p[0].ultUsed) tips.push(`이름 아래 주황 막대가 차면 결전 기술 ${josaRo(`'${m.ultName}'`)} 뒤집을 수 있어요`);
     const activeSkillName = this.state.p[0].masterStyle === 'B' ? m.styleBName : m.skillName;
     if (!this.playerMasterSkillUsed) tips.push(`소울이 남으면 주인공 기술 '${activeSkillName}'도 써 보세요`);
     if (this.playerAllyDeaths >= 5) tips.push('내 생물이 많이 쓰러졌어요. 튼튼한 생물을 앞줄에 세워 보세요');
@@ -4052,7 +4261,7 @@ export class BattleController {
 
     const picking = this.sel.kind === 'hand' || this.sel.kind === 'unit';
     const activeShakes = ['shake', 'shake-sm', 'shake-md', 'shake-heavy'].filter(c => this.battleShell.classList.contains(c));
-    this.battleShell.className = `scm-battle mode-${this.layoutMode} ${activeThemeEl ? `land-${activeThemeEl}` : ''} ${picking ? 'picking' : ''} ${this.sel.kind === 'unit' ? 'picking-unit' : ''} ${this.cardDraggingIdx >= 0 ? 'is-card-dragging' : ''} ${this.sceneName.startsWith('b_') ? 'scene-boss' : ''} ${this.state.winner !== null && this.finishReported && !this.busy ? 'ended' : ''} ${this.modalCardId || this.confirmExit || this.speedAsk ? 'modal-open' : ''} ${activeShakes.join(' ')}`.trim();
+    this.battleShell.className = `scm-battle mode-${this.layoutMode} ${activeThemeEl ? `land-${activeThemeEl}` : ''} ${picking ? 'picking' : ''} ${this.sel.kind === 'unit' ? 'picking-unit' : ''} ${this.cardDraggingIdx >= 0 ? 'is-card-dragging' : ''} ${this.sceneName.startsWith('b_') ? 'scene-boss' : ''} ${this.state.winner !== null && this.finishReported && !this.busy ? 'ended' : ''} ${this.modalCardId || this.confirmExit || this.speedAsk || this.battleMenu ? 'modal-open' : ''} ${activeShakes.join(' ')}`.trim();
     this.setScene(this.currentScene());
     bgm.play(this.guardian ? 'stag' : this.sceneName.startsWith('b_') ? 'boss' : this.cfg.worldHardMode ? 'hard' : 'battle');
     this.guardian?.setHp(this.shownHp(1, P1.masterSlot, P1.hp), P1.maxHp);
@@ -4085,13 +4294,17 @@ export class BattleController {
         const c = getCard(P0.hand[idx]);
         return c.type === 'creature' && (c.tier ?? 1) === 1 && this.isCardPlayableNow(idx);
       });
+      const heroCanAtk = canSlotAttack(this.state, 0, P0.masterSlot);
+      const handLeft = P0.hand.some((_, idx) => this.isCardPlayableNow(idx));
       const hint = !hasBoardUnit && hasPlayableLv1
-        ? '아래 생물 카드를 누르고 앞줄 초록 칸에 소환하세요'
-        : canAnyUnitAtk
-          ? '빛나는 내 생물을 적에게 끌어다 놓으면 공격해요'
+        ? '아래 생물 카드를 초록 칸으로 끌어 놓으세요'
+        : canAnyUnitAtk || heroCanAtk
+          ? '밝은 캐릭터를 적에게 끌어 놓으면 공격해요'
           : this.cfg.tutorialGuideStage === 2 && !P0.moveUsed && hasBoardUnit
-            ? '내 생물을 누르면 앞줄과 뒷줄을 옮길 수 있어요'
-            : '다 했으면 차례 끝내기를 누르세요';
+            ? '내 생물이 선 칸을 누르면 앞줄과 뒷줄을 옮길 수 있어요'
+            : handLeft
+              ? '카드를 더 낼 수 있어요. 끌어서 내 보세요'
+              : '다 했으면 빛나는 끝내기 버튼을 누르세요';
       tutoBannerHtml = hint;
     }
     const canSkill = !this.busy && this.state.cur === 0 && getMasterSkillTargets(this.state, 0).length > 0;
@@ -4100,6 +4313,7 @@ export class BattleController {
     // Nothing left to play or attack with: the end button asks to be pressed
     const spent = canEnd && !canSkill && !canUlt && !P0.hand.some((_, k) => this.isCardPlayableNow(k)) && ![0, 1, 2, 3, 4, 5].some(k => canSlotAttack(this.state, 0, k));
     const gems = Math.min(10, Math.max(P0.maxMana, P0.mana));
+    const skillName = P0.masterStyle === 'B' ? m0.styleBName : m0.skillName;
 
     const handDealDelays = this.computeHandDealDelays(P0.hand);
     const prevHandEl = this.opening === null ? this.domLayer.querySelector<HTMLElement>('.scm-hand') : null;
@@ -4141,20 +4355,15 @@ export class BattleController {
         </div>
       </div>
 
-      <b class="bt-turn">${getRoundNo(this.state.turnNo)}<small>턴</small></b>
-      <div class="bt-sys">
-        ${terrainDef ? `<button data-act="terrainInfo" title="${terrainDef.fullDesc}">${pxElementIcon(terrainDef.el, 14)} ${terrainDef.name}</button>` : '<span></span>'}
-        <b>${getRoundNo(this.state.turnNo)}턴</b>
-        <span>
-          <button data-act="speed" aria-pressed="${this.fastMode}" class="${this.fastMode ? 'on' : ''}">${this.fastMode ? '2배속' : '1배속'}</button>
-          <button data-act="toggleLog">기록</button>
-          <button data-act="askExit">나가기</button>
-        </span>
+      <div class="bt-center">
+        <b class="bt-turn">${getRoundNo(this.state.turnNo)}<small>턴</small></b>
+        <button class="bt-speed ${this.fastMode ? 'on' : ''}" data-act="speed" aria-pressed="${this.fastMode}">${this.fastMode ? '2배속' : '1배속'}</button>
       </div>
+      <button class="bt-gear" data-act="openBattleMenu" aria-label="전투 메뉴" title="전투 메뉴">${GEAR_SVG}</button>
       <div class="bt-mid">
-        <p class="scm-yellow-msg ${this.sel.kind === 'none' && tutoBannerHtml ? 'is-guide' : ''}" role="status">${this.sel.kind === 'none' && tutoBannerHtml ? tutoBannerHtml : this.sel.kind === 'none' && canEnd ? this.idleHint() : this.message}</p>
+        <p class="scm-yellow-msg ${this.sel.kind === 'none' && tutoBannerHtml ? 'is-guide' : ''}" role="status">${this.sel.kind === 'none' && tutoBannerHtml ? tutoBannerHtml : this.sel.kind === 'none' && canEnd ? (this.state.bossIntent ? '' : this.idleHint()) : this.message}</p>
         ${this.state.bossIntent && this.state.winner === null && this.sel.kind === 'none' ? `<p class="bt-alert is-warn">${BOSS_MOVE_TEXT[this.state.bossIntent.kind].name}: ${this.state.bossIntent.text}</p>` : view.chance && this.sel.kind === 'none' ? '<p class="bt-alert is-chance">지금 이길 수 있어요!</p>' : view.danger && this.state.cur === 0 && this.sel.kind === 'none' ? '<p class="bt-alert">위험! 다음 공격에 질 수 있어요</p>' : ''}
-        ${landCard || tribePillsHtml ? `<p class="bt-state">${landCard ? `<button data-inspect-card="${landCard.id}">${pxElementIcon(landCard.el, 13)} ${landCard.name}</button>` : ''}${tribePillsHtml}</p>` : ''}
+        ${landCard || tribePillsHtml || terrainDef ? `<p class="bt-state">${terrainDef ? `<button data-act="terrainInfo" title="${terrainDef.fullDesc}">${pxElementIcon(terrainDef.el, 13)} ${terrainDef.name}</button>` : ''}${landCard ? `<button data-inspect-card="${landCard.id}">${pxElementIcon(landCard.el, 13)} ${landCard.name}</button>` : ''}${tribePillsHtml}</p>` : ''}
       </div>
 
       ${
@@ -4176,9 +4385,9 @@ export class BattleController {
           <span>${Array.from({ length: gems }, (_, k) => `<i class="${k < P0.mana ? 'on' : ''}"></i>`).join('')}</span>
         </div>
         ${!this.busy && this.sel.kind !== 'swap' && this.stuck() ? '<button class="bt-swap" data-act="startSwap">카드 바꾸기</button>' : ''}
-        ${canUlt || this.isUltSel() ? `<button class="bt-ult ${this.isUltSel() ? 'on' : ''}" data-act="toggleUlt" title="${m0.ultDesc}">${this.isUltSel() ? '취소' : m0.ultName}<small>결전</small></button>` : ''}
-        <button class="bt-sub ${this.isSkillSel() ? 'on' : ''}" data-act="toggleSkill" ${canSkill || this.isSkillSel() ? '' : 'disabled'} title="${P0.masterStyle === 'B' ? m0.styleBDesc : m0.skillDesc}">${this.isSkillSel() ? '취소' : P0.masterStyle === 'B' ? m0.styleBName : m0.skillName}<small>${pxIcon('mana', 11)} ${getEffectiveMasterSkillCost(P0)}</small></button>
-        <button class="bt-main ${spent ? 'is-due' : ''}" data-act="endTurn" ${canEnd ? '' : 'disabled'}>${canEnd || this.state.cur === 0 ? '차례 끝내기' : '상대 차례'}</button>
+        ${canUlt || this.isUltSel() ? `<button class="bt-act bt-act-ult ${this.isUltSel() ? 'on' : ''}" data-act="toggleUlt" title="결전 기술 ${m0.ultName}: ${m0.ultDesc}" aria-label="결전 기술 ${m0.ultName}">${pxIcon('star', 22)}<span class="bt-act-name">${this.isUltSel() ? (P0.masterId !== 'kain' ? '쓰기' : '취소') : m0.ultName}</span></button>` : ''}
+        <button class="bt-act bt-act-skill ${this.isSkillSel() ? 'on' : ''}" data-act="toggleSkill" ${canSkill || this.isSkillSel() ? '' : 'disabled'} title="${skillName}: ${P0.masterStyle === 'B' ? m0.styleBDesc : m0.skillDesc}" aria-label="주인공 기술 ${skillName}, 소울 ${getEffectiveMasterSkillCost(P0)}">${m0.el === 'neutral' ? pxIcon('rally', 22) : pxElementIcon(m0.el, 22)}<span class="bt-act-name">${this.isSkillSel() ? '취소' : skillName}</span><em class="bt-act-cost">${pxIcon('mana', 10)}${getEffectiveMasterSkillCost(P0)}</em></button>
+        <button class="bt-act bt-act-end ${spent ? 'is-due' : ''}" data-act="endTurn" ${canEnd ? '' : 'disabled'} aria-label="${canEnd || this.state.cur === 0 ? '차례 끝내기' : '상대 차례'}">${pxIcon('turnEnd', 22)}<span class="bt-act-name">${canEnd || this.state.cur === 0 ? '끝내기' : '상대 차례'}</span></button>
       </div>
 
       <!-- Picked card or figure -->
@@ -4192,6 +4401,7 @@ export class BattleController {
       ${this.renderOpening()}
       ${this.modalCardId ? renderCardDetailModalHtml(this.modalCardId) : ''}
       ${this.renderResultModal()}
+      ${this.battleMenu && !this.confirmExit && this.state.winner === null ? this.renderBattleMenu() : ''}
       ${
         this.confirmExit && this.state.winner === null
           ? `<div class="modal-backdrop bt-ask"><div><h2 class="cr-name">전투를 그만둘까요?</h2><p>이번 전투의 보상은 받지 못해요</p><div class="hm-go"><button class="hp-go" data-act="stay">계속 싸우기</button><button class="hm-duel" data-act="exit">그만두기</button></div></div></div>`
@@ -4280,10 +4490,12 @@ export class BattleController {
         const slot = this.resolveBoardSlotAtPoint(side, rawSlot, e.clientX, e.clientY, viaAimed);
         this.handleCellClick(side, slot);
       };
-      el.querySelectorAll<HTMLElement>('.iso-diamond, .unit-hit, .scm-overhead').forEach(sub => {
+      el.querySelectorAll<HTMLElement>('.iso-diamond, .scm-overhead').forEach(sub => {
         sub.onclick = e => {
           e.stopPropagation();
-          const viaAimed = sub.classList.contains('aimed') || Boolean((e.target as HTMLElement | null)?.closest?.('.scm-overhead.aimed'));
+          // Figures are picked by the floor tile they stand on: a tap on a tile is exactly that tile
+          const onTile = sub.classList.contains('iso-diamond');
+          const viaAimed = onTile || sub.classList.contains('aimed') || Boolean((e.target as HTMLElement | null)?.closest?.('.scm-overhead.aimed'));
           const slot = this.resolveBoardSlotAtPoint(side, rawSlot, e.clientX, e.clientY, viaAimed);
           this.handleCellClick(side, slot);
         };
@@ -4300,6 +4512,8 @@ export class BattleController {
         this.render();
       };
     });
+
+    this.fitHandOverlap();
 
     this.domLayer.querySelectorAll<HTMLElement>('[data-hand-idx]').forEach(el => {
       el.onclick = () => {
@@ -4345,30 +4559,40 @@ export class BattleController {
       };
     });
 
+    // Tapping outside the battle menu closes it
+    const menuBack = this.domLayer.querySelector<HTMLElement>('.bt-menu');
+    if (menuBack) menuBack.onclick = e => {
+      if (e.target !== menuBack) return;
+      this.battleMenu = false;
+      this.render();
+    };
     this.domLayer.querySelectorAll<HTMLElement>('[data-act]').forEach(btn => {
       btn.onclick = () => {
         const act = btn.dataset.act;
         if (act === 'endTurn') {
           // A second tap meant for a dock button that just closed lands here: ignore it
-          if (performance.now() - this.dockClosedAt < 650) return;
+          if (performance.now() - this.dockClosedAt < 250) return;
           sfx.play('click');
           this.executePlayerAction({ type: 'endTurn' });
         } else if (act === 'toggleUlt') {
           sfx.play('click');
           const m = MASTERS[this.state.p[0].masterId];
           const tgts = getUltimateTargets(this.state, 0);
-          if (this.isUltSel()) {
-            this.sel = { kind: 'none' };
-            this.message = this.idleHint();
-          } else if (this.state.p[0].masterId !== 'kain' && tgts.length) {
+          const instantUlt = this.state.p[0].masterId !== 'kain' && tgts.length > 0;
+          if (this.isUltSel() && instantUlt) {
+            // Second press: the once-per-fight move goes off
             this.executePlayerAction({ type: 'masterUltimate', target: tgts[0] });
             return;
+          } else if (this.isUltSel()) {
+            this.sel = { kind: 'none' };
+            this.message = this.idleHint();
           } else {
+            // First press only explains it; it is used once per fight, so it never fires by accident
             this.sel = { kind: 'masterUltimate' };
             this.message =
               this.state.p[0].masterId === 'kain'
                 ? `${m.ultName}: 불길을 보낼 세로줄의 적을 누르세요`
-                : `${m.ultName}: ${m.ultDesc}`;
+                : `${m.ultName}: ${m.ultDesc} · 한 번 더 누르면 써요`;
           }
           this.render();
         } else if (act === 'toggleSkill') {
@@ -4409,6 +4633,23 @@ export class BattleController {
           sfx.play('click');
           const tDef = TERRAIN_DEFS[this.state.terrain];
           this.message = tDef.fullDesc;
+          this.render();
+        } else if (act === 'openBattleMenu' || act === 'closeBattleMenu') {
+          sfx.play('click');
+          this.battleMenu = act === 'openBattleMenu';
+          this.render();
+        } else if (act === 'menuLog') {
+          sfx.play('click');
+          this.battleMenu = false;
+          this.showLog = true;
+          this.render();
+        } else if (act === 'menuSound' && this.cfg.sound) {
+          this.cfg.sound.toggle();
+          sfx.play('click');
+          this.render();
+        } else if (act === 'menuTapPlace' && this.cfg.setTapToPlace) {
+          sfx.play('click');
+          this.cfg.setTapToPlace(!tapToPlace);
           this.render();
         } else if (act === 'toggleLog') {
           sfx.play('click');
@@ -4504,25 +4745,26 @@ export class BattleController {
         } else if (act === 'askExit' || act === 'stay') {
           sfx.play('click');
           this.confirmExit = act === 'askExit';
+          if (act === 'stay') this.battleMenu = false;
           this.render();
         } else if (act === 'exit') {
-          this.autoClaimLootIfPending();
+          if (this.askLootPick()) return;
           sfx.play('click');
           this.destroy();
           this.cfg.onExit();
         } else if (act === 'rematch') {
-          this.autoClaimLootIfPending();
+          if (this.askLootPick()) return;
           sfx.play('click');
           this.destroy();
           if (this.cfg.onRematch) this.cfg.onRematch();
           else new BattleController(this.root, this.cfg);
         } else if (act === 'nextStage' && this.cfg.onNextStage) {
-          this.autoClaimLootIfPending();
+          if (this.askLootPick()) return;
           sfx.play('click');
           this.destroy();
           this.cfg.onNextStage();
         } else if (act === 'goShop' && this.cfg.onGoShop) {
-          this.autoClaimLootIfPending();
+          if (this.askLootPick()) return;
           sfx.play('click');
           this.destroy();
           this.cfg.onGoShop();

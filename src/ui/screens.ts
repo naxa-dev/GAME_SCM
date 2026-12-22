@@ -178,7 +178,7 @@ import type {
   Tribe,
   VnTextSpeed,
 } from '../types';
-import { BattleController, resetHints, syncDefaultBattleSpeed, type BattleResultSummary } from './battleView';
+import { BattleController, resetHints, syncDefaultBattleSpeed, syncTapToPlace, type BattleResultSummary } from './battleView';
 import {
   renderCardDetailModalHtml,
   renderDeckCardHtml,
@@ -584,6 +584,7 @@ export class AppShell {
     bgm.volume = this.save.musicVol ?? 1;
     sfx.buzzOn = !this.save.vibrateOff;
     syncDefaultBattleSpeed(this.save.defaultBattleSpeed ?? 1);
+    syncTapToPlace(this.save.tapToPlace === true);
     this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
     this.render();
     this.playPendingVn();
@@ -932,6 +933,20 @@ export class AppShell {
       enemySprite: opts.enemySprite ?? opts.stage?.sprite,
       hasNextStage: hasNext,
       defaultBattleSpeed: this.save.defaultBattleSpeed ?? 1,
+      sound: {
+        on: () => this.save.soundOn,
+        toggle: () => {
+          this.save.soundOn = !this.save.soundOn;
+          sfx.enabled = this.save.soundOn;
+          bgm.enabled = this.save.soundOn;
+          persistSave(this.save);
+        },
+      },
+      setTapToPlace: on => {
+        this.save.tapToPlace = on;
+        syncTapToPlace(on);
+        persistSave(this.save);
+      },
       speedOpen: () => speedBoostLeftMs(this.save) > 0,
       speedAd: {
         left: () => getRemainingDailyAdCount(this.save, 'speedBoost'),
@@ -1807,7 +1822,7 @@ export class AppShell {
     `;
   }
 
-  /** v3.0 Variable Deck Builder (20~30 Cards, Same<=3, Same-Card g5<=1, UR<=1 + Master Equip Studio Trigger) */
+  /** v3.0 Variable Deck Builder (24 Cards, Same<=3, Same-Card g5<=1, UR<=1 + Master Equip Studio Trigger) */
   private renderDeck(): string {
     const deck = getActiveDeck(this.save);
     const activeMaster = MASTERS[deck.masterId];
@@ -2531,6 +2546,13 @@ export class AppShell {
           <span class="se-seg">
             <button class="${btSpd === 1 ? 'on' : ''}" data-bt-speed="1" aria-pressed="${btSpd === 1}">1배속</button>
             <button class="${btSpd === 2 ? 'on' : ''}" data-bt-speed="2" aria-pressed="${btSpd === 2}">2배속</button>
+          </span>
+        </div>
+        <div class="se-row-seg" role="group" aria-label="카드 내는 방법">
+          <b>카드 내는 방법</b>
+          <span class="se-seg">
+            <button class="${!this.save.tapToPlace ? 'on' : ''}" data-tap-place="0" aria-pressed="${!this.save.tapToPlace}">끌어서만</button>
+            <button class="${this.save.tapToPlace ? 'on' : ''}" data-tap-place="1" aria-pressed="${!!this.save.tapToPlace}">누르기도</button>
           </span>
         </div>
         ${!isOnboardingFullyUnlocked(this.save) ? row('skipOnboarding', '튜토리얼 건너뛰기', this.skipAsk ? '한 번 더 누르면 열림' : '모든 메뉴 열기') : ''}
@@ -3272,7 +3294,7 @@ export class AppShell {
         title: '알아 두면 좋아요',
         text: '',
         art: `<ul class="ru-tips">
-          <li>${pxIcon('card', 30)}<p><b>덱은 ${MIN_DECK_SIZE}장에서 ${MAX_DECK_SIZE}장</b>같은 카드는 ${MAX_COPIES}장, 보스 카드는 1장까지</p></li>
+          <li>${pxIcon('card', 30)}<p><b>덱은 ${MAX_DECK_SIZE}장</b>같은 카드는 ${MAX_COPIES}장, 보스 카드는 1장까지</p></li>
           <li>${pxIcon('skull', 30)}<p><b>카드가 다 떨어지면</b>차례마다 체력이 점점 더 많이 줄어요</p></li>
           <li>${pxIcon('heart', 30)}<p><b>35턴이 지나면</b>체력이 덜 깎인 쪽이 이겨요</p></li>
           <li>${pxIcon('crown', 30)}<p><b>보스는 반쯤 다치면</b>분노해서 더 세져요</p></li>
@@ -4871,6 +4893,16 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.save.vnSpeed = btn.dataset.vnSpeed as VnTextSpeed;
+        persistSave(this.save);
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-tap-place]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        this.save.tapToPlace = btn.dataset.tapPlace === '1';
+        syncTapToPlace(this.save.tapToPlace);
         persistSave(this.save);
         this.render();
       };

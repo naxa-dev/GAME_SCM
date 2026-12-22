@@ -1,8 +1,9 @@
 import type { ElementType, StageDef } from '../types';
 
-export const MIN_DECK_SIZE = 20;
-export const MAX_DECK_SIZE = 30;
+/** Every deck is exactly DECK_SIZE cards; MIN and MAX stay as names so older call sites keep working. */
 export const DECK_SIZE = 24;
+export const MIN_DECK_SIZE = DECK_SIZE;
+export const MAX_DECK_SIZE = DECK_SIZE;
 export const MAX_COPIES = 3;
 export const MAX_MYTHIC_PER_CARD = 1;
 export const MAX_UR_PER_CARD = 1;

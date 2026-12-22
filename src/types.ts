@@ -671,5 +671,7 @@ export interface SaveData {
   /** User preferences & release flags */
   vnSpeed?: VnTextSpeed;
   defaultBattleSpeed?: 1 | 2;
+  /** Settings: also play hand cards by tapping the card, then a tile (dragging always works) */
+  tapToPlace?: boolean;
   ratingPromptHandled?: boolean;
 }
