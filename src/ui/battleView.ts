@@ -162,6 +162,12 @@ export const resetHints = () => {
   fightsSeen = 0;
 };
 
+/** Settings: false (default) plays hand cards only by dragging them onto the board; true also lets a tap on a card then a tile play it */
+let tapToPlace = false;
+export function syncTapToPlace(on: boolean) {
+  tapToPlace = on;
+}
+
 export function syncDefaultBattleSpeed(speed: 1 | 2) {
   BattleController.setQuickPreference(speed === 2);
 }
@@ -726,7 +732,7 @@ export class BattleController {
     if (this.stuck()) return '낼 생물이 없어요. 카드 바꾸기를 눌러 보세요';
     if (fightsSeen > 6) return '';
     if ([0, 1, 2, 3, 4, 5].some(i => canSlotAttack(this.state, 0, i))) return '빛나는 캐릭터를 누르거나 적에게 끌어 놓으면 공격해요';
-    return this.state.p[0].hand.some((_, i) => this.isCardPlayableNow(i)) ? '카드를 끌어 전장에 놓으면 내요. 누르면 자세히 보여요' : '할 일을 다 했으면 차례 끝내기를 누르세요';
+    return this.state.p[0].hand.some((_, i) => this.isCardPlayableNow(i)) ? '카드를 끌어 전장에 놓으면 내요. 누르면 자세히 보여요' : '할 일을 다 했으면 빛나는 끝내기 버튼을 누르세요';
   }
 
   /** Resolves a board pointer click/press to the closest eligible slot on `side` so back-row hero sprites never steal front-row small unit clicks. */
@@ -3224,7 +3230,7 @@ export class BattleController {
     sfx.play('click');
 
     if (this.sel.kind === 'hand' && this.sel.handIdx === handIdx) {
-      if (this.isCardPlayableNow(handIdx)) {
+      if (tapToPlace && this.isCardPlayableNow(handIdx)) {
         if (def.type === 'trap') { this.executePlayerAction({ type: 'setTrap', handIdx }); return; }
         if (def.type === 'land') { this.executePlayerAction({ type: 'playLand', handIdx }); return; }
         if (def.type === 'spell' && getSpellTargets(this.state, 0, id)[0] === null) {
@@ -3260,14 +3266,14 @@ export class BattleController {
       else if (def.tier === 3) this.message = `제물 위로 끌어 놓으세요. Lv.2 하나 또는 생물 둘.${soul}`;
       else this.message = '초록 칸으로 끌어 놓으면 소환돼요';
     } else if (def.type === 'trap') {
-      this.message = '전장 위로 끌어 놓거나 함정 놓기를 누르세요';
+      this.message = tapToPlace ? '전장 위로 끌어 놓거나 함정 놓기를 누르세요' : '전장 위로 끌어 놓으면 함정을 놓아요';
     } else if (def.type === 'land') {
-      this.message = '전장 위로 끌어 놓거나 땅 바꾸기를 누르세요';
+      this.message = tapToPlace ? '전장 위로 끌어 놓거나 땅 바꾸기를 누르세요' : '전장 위로 끌어 놓으면 땅이 바뀌어요';
     } else {
       const tgts = getSpellTargets(this.state, 0, id);
       const tgtKind = def.spellFx?.tgt;
       this.message = tgts[0] === null
-        ? `[${def.name}] 전장 위로 끌어 놓거나 '쓰기'를 누르세요`
+        ? (tapToPlace ? `[${def.name}] 전장 위로 끌어 놓거나 '쓰기'를 누르세요` : `[${def.name}] 전장 위로 끌어 놓으면 써요`)
         : tgtKind === 'enemyRow'
           ? `[${def.name}] 공격할 적 가로줄로 끌어 놓으세요`
           : tgtKind === 'enemyCol'
@@ -3327,6 +3333,12 @@ export class BattleController {
         }
       }, 420);
       return;
+    }
+
+    // Drag-only play: a tap on the board just puts the card back (a second sacrifice after a drop still taps)
+    if (!tapToPlace && this.sel.kind === 'hand' && this.sel.sacPicked.length === 0) {
+      this.sel = { kind: 'none' };
+      this.message = this.idleHint();
     }
 
     if (this.sel.kind === 'hand' && this.state.cur === 0) {
@@ -3816,8 +3828,8 @@ export class BattleController {
   }
 
   /**
-   * Hand cards keep one size however many there are; when they no longer fit side by side they overlap,
-   * each one tucking under the next just enough to fill the strip.
+   * Hand cards keep one size however many there are. They always overlap by about a third, and more
+   * when they would not fit, each one tucking under the next.
    */
   private fitHandOverlap() {
     const hand = this.domLayer.querySelector<HTMLElement>('.scm-hand');
@@ -3825,7 +3837,8 @@ export class BattleController {
     if (!hand || !first) return;
     const n = hand.children.length;
     const room = hand.clientWidth - 12;
-    const step = n > 1 ? Math.min(5, (room - n * first.offsetWidth) / (n - 1)) : 0;
+    const cw = first.offsetWidth;
+    const step = n > 1 ? Math.min(-cw * 0.3, (room - n * cw) / (n - 1)) : 0;
     hand.style.setProperty('--ov', `${Math.floor(step)}px`);
   }
 
@@ -3912,6 +3925,7 @@ export class BattleController {
     const discounted = effCost < c.cost;
     const playable = this.isCardPlayableNow(hIdx);
     const isInstant =
+      tapToPlace &&
       playable &&
       (c.type === 'trap' || c.type === 'land' || (c.type === 'spell' && getSpellTargets(this.state, 0, c.id)[0] === null));
     const instantLabel = c.type === 'trap' ? '함정 놓기' : c.type === 'land' ? '땅 바꾸기' : '쓰기';
@@ -4117,7 +4131,7 @@ export class BattleController {
           ? '빛나는 내 생물을 적에게 끌어다 놓으면 공격해요'
           : this.cfg.tutorialGuideStage === 2 && !P0.moveUsed && hasBoardUnit
             ? '내 생물을 누르면 앞줄과 뒷줄을 옮길 수 있어요'
-            : '다 했으면 차례 끝내기를 누르세요';
+            : '다 했으면 빛나는 끝내기 버튼을 누르세요';
       tutoBannerHtml = hint;
     }
     const canSkill = !this.busy && this.state.cur === 0 && getMasterSkillTargets(this.state, 0).length > 0;
@@ -4204,7 +4218,7 @@ export class BattleController {
         ${!this.busy && this.sel.kind !== 'swap' && this.stuck() ? '<button class="bt-swap" data-act="startSwap">카드 바꾸기</button>' : ''}
         ${canUlt || this.isUltSel() ? `<button class="bt-ult ${this.isUltSel() ? 'on' : ''}" data-act="toggleUlt" title="${m0.ultDesc}">${this.isUltSel() ? '취소' : m0.ultName}<small>결전</small></button>` : ''}
         <button class="bt-sub ${this.isSkillSel() ? 'on' : ''}" data-act="toggleSkill" ${canSkill || this.isSkillSel() ? '' : 'disabled'} title="${P0.masterStyle === 'B' ? m0.styleBDesc : m0.skillDesc}">${this.isSkillSel() ? '취소' : P0.masterStyle === 'B' ? m0.styleBName : m0.skillName}<small>${pxIcon('mana', 11)} ${getEffectiveMasterSkillCost(P0)}</small></button>
-        <button class="bt-main ${spent ? 'is-due' : ''}" data-act="endTurn" ${canEnd ? '' : 'disabled'}>${canEnd || this.state.cur === 0 ? '차례 끝내기' : '상대 차례'}</button>
+        <button class="bt-main bt-end ${spent ? 'is-due' : ''}" data-act="endTurn" ${canEnd ? '' : 'disabled'} aria-label="${canEnd || this.state.cur === 0 ? '차례 끝내기' : '상대 차례'}" title="${canEnd || this.state.cur === 0 ? '차례 끝내기' : '상대 차례'}">${pxIcon('turnEnd', 30)}${spent ? '<small class="bt-end-tip">끝내기</small>' : ''}</button>
       </div>
 
       <!-- Picked card or figure -->

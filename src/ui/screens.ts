@@ -177,7 +177,7 @@ import type {
   Tribe,
   VnTextSpeed,
 } from '../types';
-import { BattleController, resetHints, syncDefaultBattleSpeed, type BattleResultSummary } from './battleView';
+import { BattleController, resetHints, syncDefaultBattleSpeed, syncTapToPlace, type BattleResultSummary } from './battleView';
 import {
   renderCardDetailModalHtml,
   renderDeckCardHtml,
@@ -498,6 +498,7 @@ export class AppShell {
     bgm.volume = this.save.musicVol ?? 1;
     sfx.buzzOn = !this.save.vibrateOff;
     syncDefaultBattleSpeed(this.save.defaultBattleSpeed ?? 1);
+    syncTapToPlace(this.save.tapToPlace === true);
     this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
     this.render();
     this.playPendingVn();
@@ -2241,6 +2242,13 @@ export class AppShell {
           <span class="se-seg">
             <button class="${btSpd === 1 ? 'on' : ''}" data-bt-speed="1" aria-pressed="${btSpd === 1}">1배속</button>
             <button class="${btSpd === 2 ? 'on' : ''}" data-bt-speed="2" aria-pressed="${btSpd === 2}">2배속</button>
+          </span>
+        </div>
+        <div class="se-row-seg" role="group" aria-label="카드 내는 방법">
+          <b>카드 내는 방법</b>
+          <span class="se-seg">
+            <button class="${!this.save.tapToPlace ? 'on' : ''}" data-tap-place="0" aria-pressed="${!this.save.tapToPlace}">끌어서만</button>
+            <button class="${this.save.tapToPlace ? 'on' : ''}" data-tap-place="1" aria-pressed="${!!this.save.tapToPlace}">누르기도</button>
           </span>
         </div>
         ${!isOnboardingFullyUnlocked(this.save) ? row('skipOnboarding', '튜토리얼 건너뛰기', this.skipAsk ? '한 번 더 누르면 열림' : '모든 메뉴 열기') : ''}
@@ -4038,6 +4046,16 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.save.vnSpeed = btn.dataset.vnSpeed as VnTextSpeed;
+        persistSave(this.save);
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-tap-place]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        this.save.tapToPlace = btn.dataset.tapPlace === '1';
+        syncTapToPlace(this.save.tapToPlace);
         persistSave(this.save);
         this.render();
       };

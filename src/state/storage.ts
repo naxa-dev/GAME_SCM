@@ -354,6 +354,7 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
         ? parsed.vnSpeed
         : 'normal',
     defaultBattleSpeed: parsed.defaultBattleSpeed === 2 ? 2 : 1,
+    tapToPlace: parsed.tapToPlace === true,
     ratingPromptHandled: Boolean(parsed.ratingPromptHandled),
   };
   syncMissionPeriods(merged);

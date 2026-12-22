@@ -2076,3 +2076,31 @@
 .mode-mobile-landscape .hand-preview { left: calc(var(--side, 10px) + 290px); top: 94px; --pw: 118px; }
 .mode-desktop .hand-preview { left: calc(var(--side, 16px) + 362px); top: 138px; --pw: 170px; }
 @keyframes handPreviewIn { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+
+/* Hand cards show only picture, cost, name and numbers; the full text comes up when a card is tapped */
+.scm-battle .scm-hand .tcg-short { display: none !important; }
+.scm-battle.mode-portrait { --cw: 80px; }
+.scm-battle.mode-mobile-landscape { --cw: 76px; }
+.scm-battle.mode-mobile-landscape .scm-hand[data-count] { --cw: 76px; }
+.scm-battle.mode-desktop .scm-hand[data-count] { --cw: min(118px, calc((100cqw - 460px) / 4.4)); }
+@media (max-width: 1024px) {
+  .scm-battle.mode-desktop .scm-hand[data-count] { --cw: min(100px, calc((100cqw - 84px) / 4.6)); }
+}
+@media (min-width: 600px) and (orientation: portrait) {
+  .scm-battle.mode-portrait, .scm-battle.mode-portrait:has(.scm-hand[data-count]) { --cw: min(110px, calc((100cqw - 80px) / 4.8)); }
+}
+
+/* End of turn: one round icon button; with nothing left to do it glows, bounces and says so */
+.bt-bar .bt-main.bt-end { justify-self: end; width: 62px; min-width: 62px; height: 62px; min-height: 62px; padding: 0; border-radius: 50%; position: relative; overflow: visible; }
+.bt-end .px-icon { width: 34px; height: 34px; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .35)); }
+.bt-end:disabled .px-icon { filter: grayscale(1) brightness(.7); }
+.bt-main.bt-end.is-due { animation: btEndDue .9s ease-in-out infinite alternate; background: #ffd86b; }
+.bt-end-tip { position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 0; padding: 3px 9px; border-radius: 10px; background: #ffd86b; color: #1c1406; font-size: 13px; font-weight: 800; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, .5); pointer-events: none; }
+@keyframes btEndDue {
+  from { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 216, 115, 0); }
+  to { transform: scale(1.1); box-shadow: 0 0 0 5px rgba(255, 232, 170, .6), 0 0 30px 8px rgba(255, 206, 96, .75); }
+}
+.mode-portrait .bt-bar .bt-main.bt-end { width: 56px; min-width: 56px; height: 56px; min-height: 56px; }
+.mode-mobile-landscape .bt-bar .bt-main.bt-end { width: 54px; min-width: 54px; height: 54px; min-height: 54px; }
+/* Overlapped hand cards: names start at the left edge, the part that stays in view */
+.scm-battle .scm-hand .peek-card:not(:last-child):not(.selected) .tcg-name { text-align: left; padding-left: 3px; }
