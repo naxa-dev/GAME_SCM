@@ -450,6 +450,13 @@ export function autoPickRandomCraft3(save: SaveData, elFilter: ElementType | 'al
     const delta: Record<string, number> = {};
     for (const id of picks) delta[id] = (delta[id] ?? 0) - 1;
     const bases = picks.map(baseId);
+    // Never spend the last copy of a kind unasked: a same-card trio keeps the kind, a mix must leave one behind
+    if (!(bases[0] === bases[1] && bases[1] === bases[2])) {
+      for (const b of new Set(bases)) {
+        const owned = GRADES.reduce((n, g) => n + (save.collection[withGrade(b, g)] ?? 0), 0);
+        if (owned - bases.filter(x => x === b).length < 1) return false;
+      }
+    }
     if (bases[0] === bases[1] && bases[1] === bases[2]) {
       const minG = Math.min(...picks.map(gradeOf)) as Grade;
       const outId = withGrade(bases[0], Math.min(5, minG + 1) as Grade);
