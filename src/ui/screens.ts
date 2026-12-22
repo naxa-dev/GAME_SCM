@@ -1883,7 +1883,7 @@ export class AppShell {
           <div class="wm-isle ${isleOpen ? 'is-open' : ''} ${wakes ? 'is-waking' : ''}" aria-hidden="true"><i></i><img src="./assets/map/isle.png" alt="" draggable="false" /></div>
           ${pins}
         </div>
-        <section class="wm-info" aria-live="polite">
+        <section class="wm-info ${lock ? 'is-shut' : ''}" aria-live="polite">
           <p class="hp-role">${hard ? '<img class="px-ui-ic wm-hard-ic" src="./assets/ui/icon_hard_candle.png" width="16" height="16" alt="" draggable="false" /> 검은 촛불 · ' : ''}수호자 ${sel.guardianName}</p>
           <h2>${sel.name}</h2>
           ${lock ? '' : regionStats(done, sel.stages.length, selStars)}

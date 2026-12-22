@@ -7893,6 +7893,10 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
    the chest line beside "다음", so the map keeps the height its pins need */
 @media (orientation: portrait) and (max-height: 700px) {
   .wm-screen .wm-text { display: none; }
+  /* A shut land has no counts or next gate: its line says what opens it */
+  .wm-screen .wm-info.is-shut .wm-text { display: block; }
+  /* The block keeps one height whichever land is picked, so the map and its pins never jump under the finger */
+  .wm-screen .wm-info { min-height: 200px; }
   /* The picked pin already shows gates passed and stars, so the block's own counts step aside */
   .wm-screen .wm-info .rg-stats { display: none; }
   .wm-screen .wm-next { flex-wrap: wrap; row-gap: 0; }
