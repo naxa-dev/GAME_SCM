@@ -745,8 +745,8 @@ export const CARD_LIST: CardDef[] = [
     id: 'l_paladin', name: '성기사 아서', el: 'light', type: 'creature', cost: 2, rarity: 'R', tier: 2, tribe: 'knight',
     atk: 3, hp: 6, skills: ['chivalry', 'shield'], motif: 'paladin',
     onSummon: { kind: 'paladinCastleShield', value: 1, scales: false },
-    shortDesc: '출격: 같은 열 교대·보호막 부여',
-    desc: '[출격] 같은 세로줄 반대 줄의 내 편과 자리를 맞바꾸고 그 아군에게 보호막(주인공은 결계 2)을 줘요.',
+    shortDesc: '출격: 앞으로 나서며 보호막 부여',
+    desc: '[출격] 뒷줄에 내면 같은 세로줄 앞줄의 내 편과 자리를 바꿔 앞으로 나서고, 그 아군에게 보호막(주인공은 결계 2)을 줘요. 앞줄에 내면 내 편 모두에게 보호막 1.',
     flavor: '위험에 처한 동료를 등 뒤로 물리고 스스로 방패벽이 된다.',
   },
   {

@@ -2201,3 +2201,18 @@
 .scm-battle.mode-mobile-landscape .bt-gear { left: 0; top: 32px; }
 .scm-battle.mode-desktop .bt-gear { left: 2px; top: 66px; width: 34px; height: 34px; }
 .scm-battle .bt-gear::before { content: ''; position: absolute; inset: -7px; }
+.scm-battle.mode-portrait .bt-gear, .scm-battle.mode-mobile-landscape .bt-gear, .scm-battle.mode-desktop .bt-gear { left: 6px; }
+/* A beaten hero without a fall motion sinks and fades */
+.sd-unit.is-ko .sd-body { animation: heroKo .8s ease-in forwards; }
+@keyframes heroKo { 0% { filter: brightness(2.2); } 30% { filter: brightness(1); translate: 0 0; opacity: 1; } 100% { translate: 0 calc(10 * var(--u)); opacity: 0; filter: grayscale(1); } }
+.scm-battle .turn-banner.end-word { font-size: clamp(40px, 9vw, 84px); animation-duration: .9s; }
+/* Reward cards readable on phones */
+.mode-portrait .card-room .bt-loot .tcg, .card-room .bt-loot .tcg { --tw: min(132px, 30vw, 17vh); }
+.bt-loot { gap: 10px; }
+/* Sideways phone: the tapped card shows on the right, away from my hero and the cog */
+.mode-mobile-landscape .hand-preview { left: auto; right: 176px; top: 58px; }
+/* Hints may take two lines, never cut with "…" */
+.mode-portrait .scm-yellow-msg:not(.is-guide) { white-space: normal; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; text-overflow: clip; }
+/* Chain counter stays inside the screen */
+:is(.mode-desktop, .mode-mobile-landscape) .bt-chain:not(.is-foe) { right: 9%; }
+.sd-body.deny-shake { animation: denyShake .36s ease-in-out; }

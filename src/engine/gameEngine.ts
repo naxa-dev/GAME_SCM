@@ -2819,7 +2819,9 @@ function doPlayCreature(
       case 'paladinCastleShield':
       case 'castleColShield': {
         const partner = currentSlot < 3 ? currentSlot + 3 : currentSlot - 3;
-        if (isOccupied(P, partner) && !isSlotRooted(P, partner)) {
+        // The paladin only ever steps forward: it never pushes the ally in front of it into the front row
+        const stepsForward = fx.kind !== 'paladinCastleShield' || currentSlot >= 3;
+        if (stepsForward && isOccupied(P, partner) && !isSlotRooted(P, partner)) {
           swapBoardPair(P, currentSlot, partner);
           pushEv(ev, { kind: 'move', side, from: currentSlot, to: partner });
           const oldSlot = currentSlot;
