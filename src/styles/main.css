@@ -1161,6 +1161,181 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .cf-screen .dk-cell.is-out :is(.tcg-frame, .tcg-popout, .tcg-ornaments) { filter: brightness(.42) saturate(.65); }
 .cf-screen .dk-cell.is-picked .tcg-box { box-shadow: 0 0 0 3px #fff, 0 0 20px rgba(255, 240, 200, .6); border-radius: 10px; }
 .cf-screen .hm-duel { text-align: center; }
+/* Warnings, the short purse and the second tap */
+.cf-screen .dk-status b.is-warn { display: block; margin: 0; color: #ffb36b; }
+.cf-screen .dk-status.is-nudge { animation: cfNudge .36s ease-in-out; }
+@keyframes cfNudge { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+.cf-always-odds.is-risky { border-color: rgba(255, 160, 80, .7); box-shadow: 0 0 0 1px rgba(255, 160, 80, .25), 0 0 14px rgba(255, 140, 60, .18); }
+.cf-always-head em.is-short { color: #ff8c7a; }
+.cf-always-head em small { margin-left: 4px; padding: 1px 6px; border-radius: 6px; background: rgba(255, 92, 72, .22); color: #ffb3a6; font: 700 11.5px/1.4 var(--font-ui); }
+.cf-screen .dk-foot .hp-go.is-short { filter: saturate(.35) brightness(.8); }
+.cf-screen .dk-foot .hp-go.is-ask { background: linear-gradient(#ffb35c, #e2702c); color: #2a1406; animation: cfAsk 1s ease-in-out infinite alternate; }
+@keyframes cfAsk { to { box-shadow: 0 0 18px rgba(255, 150, 60, .6); } }
+.cf-screen .dk-count { display: flex; align-items: center; justify-content: center; flex-wrap: nowrap; white-space: nowrap; }
+.cf-screen .dk-status { min-height: 42px; }
+.cf-head { flex: 1; min-width: 0; margin: 0; color: #fff; font: 800 21px/1.2 var(--font-title, var(--font-ui)); letter-spacing: -.02em; text-align: center; text-shadow: 0 2px 8px #000; white-space: nowrap; }
+.cf-screen .hp-top .cf-top-links { justify-content: flex-end; min-width: 72px; }
+.cf-screen .hp-top .hp-link { min-width: 72px; }
+.cf-screen .dk-cell small .g1 { color: #c3c8d9; }
+.cf-screen .dk-cell small :is(.g2, .g3, .g4, .g5) { color: var(--rar, #ffd873); font-weight: 700; }
+/* The altar names its cards; the box marks what is already on it */
+.cf-altar > button { position: relative; }
+.cf-tag { position: absolute; z-index: 8; left: -3px; right: -3px; bottom: -4px; display: block; padding: 3px 2px 2px; border-radius: 6px; background: rgba(8, 9, 16, .88); box-shadow: 0 0 0 1px rgba(255, 255, 255, .14); color: #fff; font: 700 12px/1.15 var(--font-ui); text-align: center; word-break: keep-all; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.cf-tag:is(.g2, .g3, .g4, .g5) { box-shadow: 0 0 0 1.5px var(--rar, #ffd873); }
+.cf-tag em { display: block; font-style: normal; font-size: 10.5px; color: #c3c8d9; }
+.cf-tag em:is(.g2, .g3, .g4, .g5) { color: var(--rar, #ffd873); }
+.cf-screen .dk-cell { position: relative; }
+.cf-in { display: inline-block; margin-left: 4px; padding: 1px 7px; border-radius: 999px; background: #ffd873; color: #2a1a04; font: 800 11.5px/1.4 var(--font-ui); font-style: normal; white-space: nowrap; vertical-align: 1px; }
+.cf-screen .dk-cell.is-picked .tcg { outline: 2px solid #ffd873; outline-offset: 2px; border-radius: 9px; }
+.cf-screen .dk-cell.is-nudge, .cf-altar.is-nudge { animation: cfNudge .36s ease-in-out; }
+.cf-altar.is-nudge .cf-hole, .cf-altar.is-nudge > button .tcg { box-shadow: 0 0 0 2px #ff9a6b; border-radius: 9px; }
+.cf-screen .dk-cell:focus-visible { outline: 3px solid #ffd873; outline-offset: 3px; border-radius: 10px; }
+.cf-screen .dk-els button, .cf-screen .dk-more button { min-height: 44px; min-width: 44px; }
+.cf-screen .dk-more button:is(.g2, .g3, .g4, .g5) { color: color-mix(in srgb, var(--rar, #ffd873) 70%, #b9bfd3); }
+.cf-screen .dk-more button:is(.g2, .g3, .g4, .g5).on { color: var(--rar, #ffd873); }
+.cf-screen :is(.dk-els, .dk-more) button:focus:not(:focus-visible) { outline: none; }
+/* Round 4 */
+.cf-screen .dk-count.is-idle .cf-gauge { opacity: .35; }
+.cf-screen .dk-count.is-idle { color: #c3c8d9; }
+.cf-screen .cf-cost-table.is-later { display: none; }
+.cf-screen .dk-cell:is(.g2, .g3, .g4, .g5) .tcg { box-shadow: 0 0 0 2px var(--rar), 0 0 12px var(--rar-glow); border-radius: 9px; }
+.cf-screen .gr-gold.is-short { color: #ff8c7a; animation: cfAsk 1s ease-in-out infinite alternate; border-radius: 999px; }
+.cf-screen .dk-grid { padding-bottom: 72px; }
+.cf-screen { overflow-x: clip; }
+.cf-link { min-height: 44px; line-height: 42px; }
+.cf-screen .dk-foot .hp-go.is-nudge { animation: cfNudge .36s ease-in-out; }
+/* Round 6: altar cards read as name plates, the altar folds while browsing, notes sit on the tapped card */
+.cf-altar .tcg :is(.tcg-short, .tcg-stats, .tcg-top-right, .tcg-tier) { display: none !important; }
+.cf-screen .cf-gauge { gap: 4px; margin-right: 8px; }
+.cf-screen .cf-gauge i { width: 8px; height: 8px; }
+.cf-altar .tcg .tcg-name { font-family: var(--font-ui); font-size: clamp(10px, calc(var(--tw) * .15), 15px); line-height: 1.15; white-space: normal; word-break: keep-all; text-overflow: clip; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; padding: 2px 1px; }
+.cf-altar .tcg .tcg-bottom { padding-bottom: 4px; }
+.cf-tap-note { position: absolute; left: 50%; top: 38%; z-index: 9; transform: translateX(-50%); padding: 5px 10px; border-radius: 999px; background: rgba(20, 10, 6, .92); box-shadow: 0 0 0 1px #ff9a6b, 0 4px 12px rgba(0, 0, 0, .6); color: #ffd2bd; font: 700 12.5px/1.2 var(--font-ui); white-space: nowrap; pointer-events: none; animation: cfNote 1.6s ease-out both; }
+@keyframes cfNote { 0% { opacity: 0; transform: translate(-50%, 6px); } 12%, 75% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
+.turn-room.is-ready :is(.hp-dock, .hp-copy, .op-rays) { animation: none !important; opacity: 1; visibility: visible; }
+@media (orientation: portrait) {
+  .cf-screen .dk-mine > * { transition: none; }
+  .cf-screen.is-compact :is(.dk-count, .cf-idle, .cf-always-odds, .dk-mine > .dk-status) { display: none; }
+  .cf-screen.is-compact .cf-altar.is-random { --tw: 40px; padding: 4px 0 2px; gap: 6px; }
+  .cf-screen.is-compact .cf-altar .tcg .tcg-bottom, .cf-screen.is-compact .cf-chip, .cf-screen.is-compact .cf-up, .cf-screen.is-compact .cf-hole small { display: none; }
+  .cf-screen.is-compact .cf-altar::before { opacity: .2; }
+  /* Round 7: the folded altar keeps one line of odds and any warning */
+  .cf-screen.is-compact .cf-mini { display: flex; }
+  /* One row for odds and cost, no cost-rule line: more room for the box */
+  .cf-screen .cf-always-odds { gap: 3px; padding: 5px 8px 6px; }
+  .cf-screen .cf-always-head { font-size: 12px; }
+  .cf-screen .cf-always-odds .cf-cost-table { display: none; }
+  .cf-screen .cf-always-odds .cf-odds { flex-wrap: nowrap; }
+  .cf-screen .cf-always-odds .cf-odds > span { min-width: max-content; padding-inline: 6px; }
+}
+.cf-mini { display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; margin: 0; min-height: 22px; color: #ffb36b; font: 700 12.5px/1.3 var(--font-ui); text-shadow: 0 1px 4px #000; }
+.cf-mini span { display: inline-flex; gap: 6px; color: #dfe3f0; font-weight: 600; }
+.cf-mini em { font-style: normal; color: var(--rar, #dfe3f0); }
+.cf-mini em.g1 { color: #c3c8d9; }
+/* Round 8: the craft filter fold-out is group tabs plus one row of chips */
+.cf-screen .dk-more.is-tabs { display: grid; gap: 2px; overflow: visible; -webkit-mask: none; mask: none; padding-right: 0; margin-inline: -8px; }
+.cf-screen .dk-more.is-tabs > div { border: 0; margin: 0; padding: 0; }
+.fg-tabs { display: flex; gap: 6px; padding: 2px 8px 0; }
+.cf-screen .fg-tabs button { flex: 1; display: grid; place-items: center; align-content: center; min-height: 40px; padding: 2px 4px; border-radius: 10px; background: rgba(255, 255, 255, .06); color: #b9bfd3; font: 700 13px/1.15 var(--font-ui); text-decoration: none; }
+.cf-screen .fg-tabs button.on { background: rgba(255, 216, 115, .16); box-shadow: inset 0 0 0 1px rgba(255, 216, 115, .55); color: #fff; }
+.fg-tabs small { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #ffd873; font-size: 10.5px; font-weight: 700; }
+.cf-screen .fg-row { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 0 30px 0 0; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 30px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 30px), transparent); }
+.cf-screen .fg-row button { flex: none; white-space: nowrap; }
+.turn-room .cr-name.is-down { color: #d3d7e5; text-shadow: 0 2px 8px #000; }
+/* Round 9 */
+.cf-altar.is-pulse { animation: cfPulseOnce .5s ease-out; }
+@keyframes cfPulseOnce { 40% { filter: brightness(1.45) drop-shadow(0 0 10px rgba(255, 216, 115, .7)); } }
+.cf-screen .gr-gold.is-nudge, .cf-screen .dk-foot .hp-go.is-nudge { animation: cfNudge .36s ease-in-out; }
+.cf-new { position: absolute; top: -6px; left: 50%; z-index: 8; transform: translateX(-50%); padding: 2px 8px; border-radius: 999px; background: #ff5a6e; color: #fff; font: 800 11px/1.3 var(--font-ui); font-style: normal; box-shadow: 0 2px 6px rgba(0, 0, 0, .6); }
+.cf-screen .cf-gauge i { width: 9px; height: 9px; }
+/* Round 10 */
+.cf-screen .dk-cell.is-locked .tcg { opacity: .5; filter: grayscale(.7); }
+.cf-lock { position: absolute; top: 38%; left: 50%; z-index: 8; transform: translateX(-50%); padding: 3px 10px; border-radius: 999px; background: rgba(10, 12, 22, .9); box-shadow: 0 0 0 1px rgba(255, 255, 255, .35); color: #e6e9f2; font: 800 12px/1.3 var(--font-ui); font-style: normal; }
+.cf-gauge i { background: rgba(255, 255, 255, .22); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .45); }
+.cf-gauge .on { background: #ffd873; box-shadow: 0 0 8px #ffb938, inset 0 0 0 1px #fff4c4; }
+.cf-screen .cf-link { min-height: 32px; line-height: 30px; margin: 0 2px; padding: 0 10px; vertical-align: middle; }
+.cf-screen .cf-link::after { content: ''; position: absolute; inset: -6px -2px; }
+.cf-screen .cf-link { position: relative; }
+@media (max-width: 859px) {
+  .cf-screen .dk-grid .tcg .tcg-short { display: none !important; }
+}
+@media (orientation: landscape) and (max-height: 599px) {
+  .cf-altar .tcg .tcg-name { -webkit-line-clamp: 1; font-size: 10px; }
+  .cf-screen .dk-foot .hp-go { white-space: nowrap; font-size: 15px; }
+}
+@media (min-width: 860px) and (min-height: 600px) {
+  .cf-screen .dk-els { max-width: none; }
+}
+.cf-screen .dk-mine > .dk-count .cf-gauge { gap: 3px; }
+@media (orientation: portrait) {
+  .cf-screen.is-compact .cf-altar.is-random { --tw: 44px; }
+}
+@media (orientation: landscape) and (max-height: 599px) {
+  /* Landscape: group tabs and chips share one 44px row */
+  .cf-screen .dk-more.is-tabs { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 6px; }
+  .cf-screen .fg-tabs { padding: 0 0 0 8px; gap: 4px; }
+  .cf-screen .fg-tabs button { flex: none; min-height: 40px; padding: 0 9px; }
+  .cf-screen .fg-tabs small { display: none; }
+  .cf-screen .cf-gauge i { width: 5px; height: 5px; }
+}
+@media (min-width: 860px) and (min-height: 600px) {
+  .cf-screen .dk-grid { row-gap: 18px; }
+  .cf-screen .dk-mine > .dk-status { text-wrap: pretty; font-size: 14px; }
+}
+.cf-idle { display: block; margin-top: -2px; color: #aab0c4; font: 500 11.5px/1.3 var(--font-ui); text-align: center; text-shadow: 0 1px 4px #000; }
+.cf-screen .dk-count { padding-inline: 4px; overflow: hidden; }
+.cf-screen .dk-foot .hm-duel:disabled { opacity: .45; }
+@media (min-width: 860px) and (min-height: 600px) { .cf-screen .cf-altar.is-random { padding-top: 20px; margin-top: 10px; } }
+.cf-screen .dk-none { display: grid; justify-items: center; gap: 12px; }
+.cf-screen .dk-none .hm-duel { min-height: 44px; padding: 0 22px; }
+.cf-link { display: inline-block; margin-left: 6px; min-height: 32px; padding: 0 12px; border: 1px solid rgba(255, 216, 115, .6); border-radius: 999px; background: rgba(40, 30, 10, .6); color: #ffd873; font: 700 13px/30px var(--font-ui); cursor: pointer; }
+.cine > span { width: max-content; margin: 0 auto; padding: 7px 14px; border-radius: 999px; background: rgba(0, 0, 0, .62); color: rgba(255, 255, 255, .9); }
+.turn-room .hp-top .cf-more { margin-left: auto; }
+/* PC: the three cards in a row, the result below them, big enough to lead the screen */
+@media (min-width: 860px) and (min-height: 600px) {
+  .cf-screen .cf-altar.is-random { --tw: 114px; flex: none; flex-wrap: wrap; gap: 8px 12px; padding: 10px 0 6px; }
+  .cf-tag { font-size: 14px; }
+  .cf-tag em { font-size: 12px; }
+  .cf-altar.is-random .cf-arrow { flex-basis: 100%; max-width: 14px; margin: 0 calc(50% - 7px); transform: rotate(90deg); }
+  .cf-altar.is-random .cf-result { --rw: calc(var(--tw) * 1.12); width: var(--rw); }
+  .cf-screen .dk-mine > .dk-count { margin-top: auto; }
+  .cf-screen .dk-mine > .dk-status { margin-bottom: auto; }
+  .cf-screen .cf-always-head { font-size: 14px; }
+  .cf-screen .cf-always-odds .cf-odds > span { font-size: 13.5px; padding: 5px 6px; }
+  .cf-screen .cf-cost-table { font-size: 12.5px; }
+  .cf-screen .cf-cost-table.is-later { display: block; }
+  .cf-screen .hp-top :is(.hp-link, .cf-top-links) { flex: 0 0 112px; }
+}
+/* The reveal's buttons wait for the card to turn */
+.turn-room.is-fresh .hp-dock { animation: opDockLate .3s calc(var(--d, 0ms) + var(--hold, .1s) + .2s) ease-out both; }
+@keyframes opDockLate { from { opacity: 0; visibility: hidden; } }
+.cine.is-over > span { opacity: 0; }
+.turn-room .cr-notes p { text-align: inherit; }
+.turn-room .cr-notes { text-align: inherit; }
+.turn-room .cr-notes .cf-sum { color: #ffd873; font-weight: 700; }
+/* Round 3: the altar shows grade chips, the sure result shows through, empty places invite a tap */
+.cf-chip { position: absolute; top: -15px; left: 50%; z-index: 8; transform: translateX(-50%); padding: 2px 8px; border-radius: 999px; background: #2a2f42; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25), 0 2px 6px rgba(0, 0, 0, .6); color: #e6e9f2; font: 800 11.5px/1.3 var(--font-ui); font-style: normal; white-space: nowrap; }
+.cf-chip:is(.g2, .g3, .g4, .g5) { background: color-mix(in srgb, var(--rar, #ffd873) 55%, #12141f); color: #fff; }
+.cf-altar .cf-result.is-sure .tcg { filter: brightness(.82) saturate(.9); }
+.cf-up { position: absolute; right: -6px; top: -9px; z-index: 8; padding: 3px 8px; border-radius: 999px; background: linear-gradient(#ffe08a, #f0a83a); color: #2a1a04; font: 800 12px/1.2 var(--font-ui); font-style: normal; box-shadow: 0 2px 8px rgba(0, 0, 0, .6); white-space: nowrap; }
+.cf-hole { position: relative; display: grid; place-items: center; align-content: center; gap: 2px; color: rgba(255, 226, 170, .75); }
+.cf-hole b { font: 300 calc(var(--tw) * .34)/1 var(--font-ui); }
+.cf-hole small { font: 700 11px/1 var(--font-ui); color: rgba(255, 226, 170, .55); }
+.dk-els button { position: relative; }
+.f-count { position: absolute; top: 4px; right: 2px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 999px; background: #ffd873; color: #2a1a04; font: 800 11px/16px var(--font-ui); font-style: normal; text-align: center; }
+.cf-screen .dk-cell.is-out .tcg { opacity: .45; filter: grayscale(.8); }
+.card-room .hp-go:disabled { background: #3a3f52; color: #aab0c4; box-shadow: none; filter: none; cursor: default; }
+.cf-gauge i { width: 10px; height: 10px; background: rgba(255, 255, 255, .32); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25); }
+.cf-gauge .on { background: #ffd873; box-shadow: 0 0 8px #ffb938; }
+@media (orientation: portrait) {
+  .cf-screen .dk-more { display: flex; gap: 0; overflow-x: auto; scrollbar-width: none; margin-inline: -8px; }
+  .cf-screen .dk-more > div { flex: none; flex-wrap: nowrap; padding-right: 10px; margin-right: 10px; border-right: 1px solid rgba(255, 255, 255, .12); }
+  .cf-screen .dk-more button { white-space: nowrap; }
+  .cf-screen .dk-more { -webkit-mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 36px), transparent); padding-right: 30px; }
+  .cf-altar.is-random { padding: 14px 0 4px; min-height: 0; }
+  .cf-screen .dk-count { margin-top: 0; }
+  .cf-always-odds { margin-top: 2px; }
+}
 
 @media (max-height: 760px) and (orientation: portrait) {
   .sm-screen .hp-dock { gap: 7px; }
@@ -1180,7 +1355,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .cf-screen > .hp-scene { height: auto; background-position: center; }
   .cf-altar { --tw: 112px; flex: 1; gap: 12px; }
   .cf-altar.is-recipe { --tw: 104px; }
-  .cf-screen .dk-status { text-align: left; min-height: 64px; font-size: 15px; }
+  .cf-screen .dk-status { text-align: center; min-height: 64px; font-size: 15px; }
 }
 @media (orientation: landscape) and (max-height: 599px) {
   .screen.sm-screen { padding-block: 6px 10px; }
@@ -1198,6 +1373,17 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .cf-screen .dk-count { font-size: 12px; margin-top: 2px; }
   .cf-screen .dk-status { min-height: 34px; font-size: 12.5px; }
   .cf-note { font-size: 13px; }
+  .cf-altar.is-random { --tw: 62px; justify-content: center; gap: 4px; padding-top: 14px; }
+  .cf-altar.is-random .cf-arrow { width: 10px; height: 16px; }
+  .cf-screen .cf-gauge { gap: 2px; margin-right: 4px; }
+  .cf-screen .dk-mine > .dk-count { font-size: 11px; letter-spacing: -.03em; padding-inline: 0; justify-content: flex-start; }
+  .cf-screen .dk-mine > .dk-count b { font-size: 13px; }
+  .cf-screen .cf-gauge i { width: 5px; height: 5px; }
+  .cf-altar.is-random .cf-result { --rw: var(--tw); width: var(--tw); }
+  .cf-tag { font-size: 10.5px; padding: 2px 1px; }
+  .cf-screen .cf-cost-table { display: none; }
+  .cf-screen .dk-foot { padding-bottom: max(6px, env(safe-area-inset-bottom)); }
+  .cf-screen .dk-foot :is(.hp-go, .hm-duel) { min-height: 48px; }
   .cf-note b { font-size: 18px; }
 }
 @media (min-width: 860px) and (min-height: 501px) {
