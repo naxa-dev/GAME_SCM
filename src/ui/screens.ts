@@ -2820,7 +2820,7 @@ export class AppShell {
           ${gemDoor(GEM_COST_SINGLE, true)}`
               : `${
                   freeTen
-                    ? `<button class="hp-go is-tall is-free" data-act="gemSummon10">10회 소환 <span>무료</span><small>${tab === 'standard' ? '10번째 카드 ★★★ 이상 확정 · 없는 카드 먼저' : '처음 한 번 · 상시에서 쓰면 여러 속성을 고루'}</small></button>`
+                    ? `<button class="hp-go is-tall is-free" data-act="gemSummon10">10회 소환 <span>무료</span><small>${tab === 'standard' ? '10번째 카드 ★★★ 이상 확정 · 없는 카드 먼저' : '10번째 ★★★ 이상 확정 · 상시에서 쓰면 여러 속성을 고루'}</small></button>`
                     : gems >= GEM_COST_TEN
                       ? `<button class="hp-go is-tall" data-act="gemSummon10">10회 소환 <span>${pxIcon('gem', 15)} ${GEM_COST_TEN}</span><small>10번째 카드 ★★★ 이상 확정 · 소환 뒤 보석 ${(gems - GEM_COST_TEN).toLocaleString()}개</small></button>`
                       : gemDoor(GEM_COST_TEN, false)
