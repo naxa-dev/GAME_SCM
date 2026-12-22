@@ -7531,3 +7531,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .screen.dkb.is-pick .dk-grid .dk-cell > small { margin-top: 4px; }
   .screen.dkb.is-pick .dk-grid { row-gap: 12px !important; }
 }
+@media (orientation: portrait) and (max-width: 600px) {
+  /* picking strip: room above the cards so the ×N badge is never cut */
+  .screen.dkb.is-pick .dk-tray { height: 120px !important; padding: 14px 12px 6px !important; align-items: flex-start; }
+  .screen.dkb.is-pick .dk-tray > button .dk-x { top: -8px !important; right: -6px !important; bottom: auto !important; }
+}
