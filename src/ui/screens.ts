@@ -2225,7 +2225,7 @@ export class AppShell {
               : ''
           }
 
-          <div class="dk-tray ${deckEntries.length > 16 ? 'is-dense' : ''}">
+          <div class="dk-tray ${deckEntries.length > 16 ? 'is-dense' : ''} ${deckEntries.length + Math.max(0, short) > 20 ? 'is-many' : ''}">
             ${deckEntries
               .map(
                 e => `

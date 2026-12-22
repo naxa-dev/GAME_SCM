@@ -7183,3 +7183,29 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 }
 .screen.dkb .dk-back2 { min-height: 44px; }
 .card-room .hm-go .hp-go, .card-room .hm-go .hm-duel { padding-inline: 16px; }
+
+/* DECK WALL: each card carries its name and stats on a plate inside the card */
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb.is-view .dk-tray, .screen.dkb.is-view .dk-tray.is-dense { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 10px 8px !important; }
+  .screen.dkb.is-view .dk-tray.is-many { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 8px 6px !important; }
+  .screen.dkb.is-view .dk-tray > button { border-radius: 7px; overflow: visible; }
+  .screen.dkb.is-view .dk-tray > button .dk-art { position: relative; border-radius: 7px; overflow: hidden; }
+  .screen.dkb.is-view .dk-tray > button .dk-art > .dk-ts { display: none !important; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip {
+    display: flex !important; position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+    flex-direction: column; align-items: stretch; gap: 1px; padding: 12px 3px 3px;
+    border-radius: 0 0 7px 7px; background: linear-gradient(180deg, transparent, rgba(8, 9, 16, .82) 34%, rgba(8, 9, 16, .95));
+    pointer-events: none;
+  }
+  .screen.dkb.is-view .dk-tray > button .dk-strip em {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    color: #fff; font: 800 10.5px/1.15 var(--font-ui); font-style: normal; text-align: center; word-break: keep-all; white-space: normal;
+    text-shadow: 0 1px 2px #000;
+  }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts { display: flex; justify-content: center; gap: 4px; font-size: 10.5px; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i { display: inline-flex; align-items: center; gap: 1px; font-style: normal; font-weight: 800; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts .k { color: #c3c8d9; font-size: 10px; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb.is-view .dk-tray { overflow-x: hidden !important; scrollbar-width: none; }
+}
