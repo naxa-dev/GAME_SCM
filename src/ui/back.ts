@@ -46,6 +46,8 @@ const STEPS = [
   '[data-act="backToWorldMap"]',
   // Codex: the name search closes before anything else
   '[data-act="closeCodexFind"]',
+  // A deck opened from a gate or 자유 대전 (or a lost battle): back returns there
+  '[data-act="deckDeployBack"]',
   // Came from craft or summon: back goes there, not home
   '.cf-backlink',
   'button[data-nav="home"]',

@@ -2258,3 +2258,5 @@
 /* Six or more cards in hand: the covered cards' names (cut to a few letters) give way to cost and numbers;
    every name is still read aloud, and the picked card shows it whole in the dock */
 .scm-battle .scm-hand:is([data-count='6'], [data-count='7'], [data-count='8']) .peek-card:not(:last-child):not(.selected) .tcg-name { visibility: hidden; }
+/* 다시 싸우기 with a courage bonus: the bonus sits on its own small line instead of breaking the words */
+.bt-result .hm-go .hp-go > span { display: block; font-size: 12px; font-weight: 700; opacity: .9; }

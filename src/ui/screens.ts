@@ -482,6 +482,8 @@ export class AppShell {
   private deckPicking = true;
   /** Where the deck screen was opened from (a stage briefing or skirmish), so 출전 goes back there */
   private deckReturn: { screen: 'stages'; stageId: string; regionId: string | null } | { screen: 'skirmish' } | null = null;
+  /** Where the deck's way back should lead when the deck is opened from a battle's result */
+  private deckReturnNext: { screen: 'stages'; stageId: string; regionId: string | null } | { screen: 'skirmish' } | null = null;
   /** When a held card opened its detail: the click that ends the hold must not also act on the card */
   private holdOpenedAt = 0;
   /** Set by a deck action that should be read out again even when its words are the same as before */
@@ -893,7 +895,8 @@ export class AppShell {
           ? { screen: 'stages', stageId: this.briefingStageId, regionId: this.worldViewMode === 'region' ? this.selectedRegionId : null }
           : this.screen === 'skirmish'
             ? { screen: 'skirmish' }
-            : null;
+            : this.deckReturnNext;
+      this.deckReturnNext = null;
       this.deckTabScroll = true;
     }
     if (next === 'store') {
@@ -1310,9 +1313,9 @@ export class AppShell {
       // After a loss the deck room is one tap away, as the loss tip suggests
       onFixDeck: getFeatureUnlockStatus(this.save, 'deck').unlocked
         ? () => {
+            // Back from the deck lands where the loss was: this gate's briefing, or the rival list of 자유 대전
+            this.deckReturnNext = ws ? { screen: 'stages', stageId: ws.id, regionId: ws.regionId } : !opts.tower && !opts.daily ? { screen: 'skirmish' } : null;
             this.navigate('deck');
-            // Back from the deck lands on this gate's briefing, ready for another try
-            if (ws && this.screen === 'deck') this.deckReturn = { screen: 'stages', stageId: ws.id, regionId: ws.regionId };
           }
         : undefined,
       speedAd: {
@@ -2243,7 +2246,11 @@ export class AppShell {
       return `<button class="gr-gold ab-coin ${cls} ${up ? 'st-up' : ''}" ${target} aria-label="${name} ${n.toLocaleString()}, ${go}">${pxIcon(kind, 15)} ${n.toLocaleString()}${up ? `<i class="st-plus" aria-hidden="true">+${up.toLocaleString()}</i>` : ''}</button>`;
     };
     return `<div class="hp-top app-bar">
-            <button class="hp-link" data-nav="home">홈</button>
+            ${
+              this.screen === 'deck' && this.deckReturn
+                ? `<button class="hp-link" data-act="deckDeployBack">${this.deckReturn.screen === 'skirmish' ? '자유 대전' : '관문'}</button>`
+                : '<button class="hp-link" data-nav="home">홈</button>'
+            }
             <h2 class="ab-title">${title}</h2>
             ${opts.extra ?? ''}
             <span class="ab-purse">${coin('gem', gems, opts.gemUp)}${coin('gold', gold, opts.goldUp, opts.goldShort ? 'is-short' : '')}</span>

@@ -4298,13 +4298,15 @@ export class BattleController {
         : canReviveAd
           ? `<button class="bt-ad-btn is-revive" data-act="reviveAd" ${this.adBusy ? 'disabled' : ''}>${this.adBusy ? '광고 불러오는 중…' : `광고 보고 부활하기 (체력 50% · 남은 ${this.cfg.reviveAd!.left()}회)`}</button>`
           : '';
+    // After a loss the deck fix takes the second button; 나가기 moves to the top link, so three buttons never crowd a phone
+    const fixDeck = !won && !draw && Boolean(this.cfg.onFixDeck);
     const adNoteHtml = this.resultAdNote ? `<p class="bt-ad-note">${this.resultAdNote}</p>` : '';
 
     return `
       <div class="modal-backdrop hero-pick card-room bt-result ${won ? 'won' : draw ? 'draw' : 'lost'} ${loot ? 'has-loot' : ''} el-${m.el} ${!won && !draw && (SPRITE_HEIGHT[foeFile] ?? 54) > 70 ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="${title}">
         <div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
-          <span></span>
+          ${fixDeck ? '<button class="hp-link" data-act="exit">나가기</button>' : '<span></span>'}
           ${this.cfg.onGoShop ? '<button class="hp-link" data-act="goShop">소환하러 가기</button>' : ''}
         </div>
         <div class="hp-figure">
@@ -4327,8 +4329,8 @@ export class BattleController {
           <div class="hm-go">
             ${canNext ? `<button class="hp-go" data-act="nextStage">${this.cfg.nextLabel ?? '다음 관문'}</button>` : onward ? `<button class="hp-go" data-act="exit">${onward}</button>` : `<button class="hp-go" data-act="rematch">다시 싸우기${rs?.courage ? ` <span>체력 +${rs.courage}</span>` : ''}</button>`}
             ${canNext || onward ? '<button class="hm-duel" data-act="rematch">다시 싸우기</button>' : ''}
-            ${!won && !draw && this.cfg.onFixDeck ? '<button class="hm-duel" data-act="fixDeck">덱 고치기</button>' : ''}
-            ${onward ? '' : '<button class="hm-duel" data-act="exit">나가기</button>'}
+            ${fixDeck ? '<button class="hm-duel" data-act="fixDeck">덱 고치기</button>' : ''}
+            ${onward || fixDeck ? '' : '<button class="hm-duel" data-act="exit">나가기</button>'}
           </div>
         </div>
       </div>
