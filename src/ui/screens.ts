@@ -3041,7 +3041,8 @@ export class AppShell {
     const fillable = n || foldOn ? this.fillCraftSlots().length === 3 : autoPickRandomCraft3(this.save, this.elFilter).length === 3;
     // Left: the next step forward (auto fill, fill the rest, craft). Right: always 비우기 (취소 while confirming)
     const clearBtn = `<button class="hm-duel" data-act="clearRandomCraft" ${n ? '' : 'disabled'}>비우기</button>`;
-    const bulk = n === 0 ? planBulkSameCraft(this.save) : null;
+    // '한 번에 조합' stays beside whatever the altar holds
+    const bulk = planBulkSameCraft(this.save);
     if (!bulk?.total) this.bulkCraftAsk = false;
     const bulkBtn = bulk?.total
       ? `<button class="hm-duel cf-bulk ${this.bulkCraftAsk ? 'is-ask' : ''}" data-act="bulkSameCraft" aria-label="${this.bulkCraftAsk ? `한 번 더 누르면 같은 카드 묶음 ${bulk.total}번을 조합해요, ${bulk.gold}골드` : `같은 카드 3장 묶음 ${bulk.total}번 한 번에 조합`}">${this.bulkCraftAsk ? `한 번 더 눌러 ${bulk.total}번 조합` : '한 번에 조합'}<small>${bulk.total}묶음 · ${pxIcon('gold', 11)}${bulk.gold}</small></button>`
@@ -3052,9 +3053,9 @@ export class AppShell {
       ${bulkBtn || clearBtn}`
         : n < 3
           ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'}>${fillable ? `나머지 ${3 - n}장 자동으로 채우기` : '같은 등급 재료가 모자라요'}</button>
-      ${clearBtn}`
+      ${bulkBtn}${clearBtn}`
           : `<button class="hp-go ${short ? 'is-short' : ''} ${this.craftAsk ? 'is-ask' : ''}" data-act="execRandomCraft" aria-label="${this.craftAsk ? '한 번 더 누르면 조합해요' : `3장 조합하기, ${pv.goldCost}골드`}" ${pv.canExecute || short ? '' : 'disabled'}>${short ? `골드 ${short} 부족` : this.craftAsk ? `한 번 더 눌러 조합 ${cost(pv.goldCost)}` : `3장 조합하기 ${cost(pv.goldCost)}`}</button>
-      ${this.craftAsk ? '<button class="hm-duel" data-act="cancelCraftAsk">취소</button>' : clearBtn}`;
+      ${this.craftAsk ? '<button class="hm-duel" data-act="cancelCraftAsk">취소</button>' : `${bulkBtn}${clearBtn}`}`;
 
     return `
       <div class="screen deck-screen cf-screen el-neutral ${this.craftCompact || this.deckFilterOpen ? 'is-compact' : ''} ${this.deckFilterOpen ? 'is-filtering' : ''}">
@@ -5828,6 +5829,8 @@ export class AppShell {
             return;
           }
           this.bulkCraftAsk = false;
+          this.randomCraftSlots = [];
+          this.craftAsk = false;
           const res = executeBulkSameCraft(this.save);
           persistSave(this.save);
           if (!res.ok) {
@@ -5854,6 +5857,7 @@ export class AppShell {
           this.render();
         } else if (act === 'clearRandomCraft') {
           sfx.play('click');
+          this.bulkCraftAsk = false;
           this.randomCraftSlots = [];
           this.craftAsk = false;
           this.toastMsg = '';
