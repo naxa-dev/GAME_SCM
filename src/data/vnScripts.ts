@@ -1635,6 +1635,14 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
     lines: [
       {
         bg: 'b_stag',
+        actors: [],
+        speakerSlot: 'narrator',
+        speakerName: '두 번째 봉인',
+        text: '— 제2막 · 검은 촛불 — 꺼진 줄 알았던 심지가, 다시 타오른다.',
+        fx: 'flash',
+      },
+      {
+        bg: 'b_stag',
         actors: [{ pos: 'center', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true }],
         speakerSlot: 'narrator',
         speakerName: '연대기 기록',
@@ -1709,6 +1717,424 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
     ],
   },
 
+  hard_border_1_pre: {
+    id: 'hard_border_1_pre',
+    title: '다시 밝혀진 국경',
+    chapterLabel: '검은 촛불 · 국경 마을',
+    lines: [
+      {
+        bg: 'neutral',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'normal' }],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '다시 국경 마을. 한때 수련장이던 관문마다 검은 밀랍이 흘러내려 돌처럼 굳어 있다.',
+        fx: 'flash',
+      },
+      {
+        bg: 'neutral',
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'angry' }, { pos: 'right', sprite: 'captain', name: '발렌', emotion: 'angry', flip: true }],
+        speakerSlot: 'right',
+        speakerName: '백전노장 대장 발렌',
+        speakerTitle: '국경 수비대장',
+        text: '이번엔 수련이 아니야, 로안. 검은 촛불을 머금은 수련생들은 손속을 두지 않아.',
+      },
+      {
+        bg: 'neutral',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'angry' }],
+        speakerSlot: 'center',
+        speakerName: '로안',
+        speakerTitle: '잿빛 전술가',
+        text: '첫 번째 봉인 때처럼 국경부터 다시 시작해요. 이번엔 심지째 끊어 내겠어요.',
+      },
+    ],
+  },
+
+  hard_border_5_post: {
+    id: 'hard_border_5_post',
+    title: '국경의 불이 꺼지다',
+    chapterLabel: '검은 촛불 · 국경 마을',
+    lines: [
+      {
+        bg: 'neutral',
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'smile' }, { pos: 'right', sprite: 'captain', name: '발렌', emotion: 'smile', flip: true }],
+        speakerSlot: 'right',
+        speakerName: '백전노장 대장 발렌',
+        speakerTitle: '국경 수비대장',
+        text: '국경의 검은 촛불이 꺼졌네! 다섯 성역으로 가는 길이 다시 열렸어.',
+      },
+      {
+        bg: 'neutral',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'normal' }],
+        speakerSlot: 'center',
+        speakerName: '로안',
+        speakerTitle: '잿빛 전술가',
+        text: '다섯 성역의 제단은 아직 검게 타고 있어요. 쉬지 말고 이어서 가요.',
+      },
+    ],
+  },
+
+  hard_forest_1_pre: {
+    id: 'hard_forest_1_pre',
+    title: '다시 타오른 고대 수림',
+    chapterLabel: '검은 촛불 · 고대 수림',
+    lines: [
+      {
+        bg: 'forest',
+        actors: [{ pos: 'center', sprite: 'treant', name: '오염된 고대 세계수', emotion: 'dark', isBoss: true }],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '겨우 돋아난 새순이 다시 검게 시들고, 세계수의 뿌리 사이로 검은 불티가 흐른다.',
+        fx: 'shake',
+      },
+      {
+        bg: 'forest',
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'normal' }, { pos: 'right', sprite: 'erin', name: '에린', emotion: 'angry', flip: true }],
+        speakerSlot: 'right',
+        speakerName: '에린',
+        speakerTitle: '고대숲의 조련사',
+        text: '겨우 살아난 가지까지 태우다니… 이번엔 숲이 울기 전에 막을 거예요.',
+        requiresHero: 'erin',
+      },
+      {
+        bg: 'forest',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'angry' }],
+        speakerSlot: 'center',
+        speakerName: '로안',
+        speakerTitle: '잿빛 전술가',
+        text: '고대 수림의 검은 촛불부터 하나씩 꺼 나가요. 이번엔 다시 타오를 틈을 주지 않아요.',
+      },
+    ],
+  },
+
+  hard_forest_15_post: {
+    id: 'hard_forest_15_post',
+    title: '고대 수림의 두 번째 봉인',
+    chapterLabel: '검은 촛불 · 고대 수림',
+    lines: [
+      {
+        bg: 'forest',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'smile' }],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '검게 물들었던 세계수의 수액이 맑은 초록빛으로 돌아왔다.',
+        fx: 'flash',
+      },
+      {
+        bg: 'forest',
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'smile' }, { pos: 'right', sprite: 'erin', name: '에린', emotion: 'smile', flip: true }],
+        speakerSlot: 'right',
+        speakerName: '에린',
+        speakerTitle: '고대숲의 조련사',
+        text: '이번엔 뿌리까지 정화됐어요. 다시는 시들지 않을 거예요.',
+        requiresHero: 'erin',
+      },
+      {
+        bg: 'forest',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'normal' }],
+        speakerSlot: 'center',
+        speakerName: '로안',
+        speakerTitle: '잿빛 전술가',
+        text: '고대 수림에 두 번째 봉인을 세웠어요. 남은 검은 촛불을 찾아 계속 가요.',
+      },
+    ],
+  },
+
+  hard_fire_1_pre: {
+    id: 'hard_fire_1_pre',
+    title: '다시 타오른 용암 화구',
+    chapterLabel: '검은 촛불 · 용암 화구',
+    lines: [
+      {
+        bg: 'fire',
+        actors: [{ pos: 'center', sprite: 'dragon', name: '염제 바하무트', emotion: 'dark', isBoss: true }],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '식어 가던 화구가 다시 검은 불길을 토한다. 용암 위로 그을음 같은 밀랍이 떠다닌다.',
+        fx: 'shake',
+      },
+      {
+        bg: 'fire',
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'normal' }, { pos: 'right', sprite: 'kain', name: '카인', emotion: 'angry', flip: true }],
+        speakerSlot: 'right',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '스승님이 지킨 불을 또 더럽히게 둘 순 없어. 이번엔 내 검으로 끝까지 베어 낸다!',
+        requiresHero: 'kain',
+      },
+      {
+        bg: 'fire',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'angry' }],
+        speakerSlot: 'center',
+        speakerName: '로안',
+        speakerTitle: '잿빛 전술가',
+        text: '용암 화구의 검은 촛불부터 하나씩 꺼 나가요. 이번엔 다시 타오를 틈을 주지 않아요.',
+      },
+    ],
+  },
+
+  hard_fire_15_post: {
+    id: 'hard_fire_15_post',
+    title: '용암 화구의 두 번째 봉인',
+    chapterLabel: '검은 촛불 · 용암 화구',
+    lines: [
+      {
+        bg: 'fire',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'smile' }],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '검은 불길이 걷히자 화구는 다시 붉고 맑은 빛으로 숨 쉬기 시작했다.',
+        fx: 'flash',
+      },
+      {
+        bg: 'fire',
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'smile' }, { pos: 'right', sprite: 'kain', name: '카인', emotion: 'smile', flip: true }],
+        speakerSlot: 'right',
+        speakerName: '카인',
+        speakerTitle: '적염의 검사',
+        text: '이제야 스승님께 떳떳하게 말할 수 있겠어. 화구의 불은 우리가 지켰다고.',
+        requiresHero: 'kain',
+      },
+      {
+        bg: 'fire',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'normal' }],
+        speakerSlot: 'center',
+        speakerName: '로안',
+        speakerTitle: '잿빛 전술가',
+        text: '용암 화구에 두 번째 봉인을 세웠어요. 남은 검은 촛불을 찾아 계속 가요.',
+      },
+    ],
+  },
+
+  hard_water_1_pre: {
+    id: 'hard_water_1_pre',
+    title: '다시 타오른 만년설 요새',
+    chapterLabel: '검은 촛불 · 만년설 요새',
+    lines: [
+      {
+        bg: 'water',
+        actors: [{ pos: 'center', sprite: 'leviathan', name: '격류의 심연룡 레비아탄', emotion: 'dark', isBoss: true }],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '녹아내리던 만년빙이 검게 얼어붙고, 해구 깊은 곳에서 다시 신음이 들려온다.',
+        fx: 'shake',
+      },
+      {
+        bg: 'water',
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'normal' }, { pos: 'right', sprite: 'chloe', name: '클로에', emotion: 'angry', flip: true }],
+        speakerSlot: 'right',
+        speakerName: '클로에',
+        speakerTitle: '만년설의 마도사',
+        text: '레비아탄님을 또 그 어둠 속에 두지 않겠어요. 이번엔 얼려 가두는 대신 끝까지 구할 거예요.',
+        requiresHero: 'chloe',
+      },
+      {
+        bg: 'water',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'angry' }],
+        speakerSlot: 'center',
+        speakerName: '로안',
+        speakerTitle: '잿빛 전술가',
+        text: '만년설 요새의 검은 촛불부터 하나씩 꺼 나가요. 이번엔 다시 타오를 틈을 주지 않아요.',
+      },
+    ],
+  },
+
+  hard_water_15_post: {
+    id: 'hard_water_15_post',
+    title: '만년설 요새의 두 번째 봉인',
+    chapterLabel: '검은 촛불 · 만년설 요새',
+    lines: [
+      {
+        bg: 'water',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'smile' }],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '검은 얼음이 금 가며 부서지고, 해구 아래로 따뜻한 해류가 다시 흐르기 시작했다.',
+        fx: 'flash',
+      },
+      {
+        bg: 'water',
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'smile' }, { pos: 'right', sprite: 'chloe', name: '클로에', emotion: 'smile', flip: true }],
+        speakerSlot: 'right',
+        speakerName: '클로에',
+        speakerTitle: '만년설의 마도사',
+        text: '레비아탄님이 편안하게 잠드셨어요. 이번엔 정말 끝이에요.',
+        requiresHero: 'chloe',
+      },
+      {
+        bg: 'water',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'normal' }],
+        speakerSlot: 'center',
+        speakerName: '로안',
+        speakerTitle: '잿빛 전술가',
+        text: '만년설 요새에 두 번째 봉인을 세웠어요. 남은 검은 촛불을 찾아 계속 가요.',
+      },
+    ],
+  },
+
+  hard_light_1_pre: {
+    id: 'hard_light_1_pre',
+    title: '다시 타오른 백은 대성당',
+    chapterLabel: '검은 촛불 · 백은 대성당',
+    lines: [
+      {
+        bg: 'light',
+        actors: [{ pos: 'center', sprite: 'seraph', name: '대천사 미카엘', emotion: 'dark', isBoss: true }],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '정화했던 대성당의 종이 다시 검게 녹슬고, 순례자들의 촛대마다 검은 불이 일렁인다.',
+        fx: 'shake',
+      },
+      {
+        bg: 'light',
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'normal' }, { pos: 'right', sprite: 'sera', name: '세라', emotion: 'angry', flip: true }],
+        speakerSlot: 'right',
+        speakerName: '세라',
+        speakerTitle: '성광의 사제',
+        text: '거짓 평화로 돌아가게 둘 수는 없어요. 이번엔 진실을 끝까지 지킬게요.',
+        requiresHero: 'sera',
+      },
+      {
+        bg: 'light',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'angry' }],
+        speakerSlot: 'center',
+        speakerName: '로안',
+        speakerTitle: '잿빛 전술가',
+        text: '백은 대성당의 검은 촛불부터 하나씩 꺼 나가요. 이번엔 다시 타오를 틈을 주지 않아요.',
+      },
+    ],
+  },
+
+  hard_light_15_post: {
+    id: 'hard_light_15_post',
+    title: '백은 대성당의 두 번째 봉인',
+    chapterLabel: '검은 촛불 · 백은 대성당',
+    lines: [
+      {
+        bg: 'light',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'smile' }],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '검은 밀랍이 녹아내린 대성당에 맑은 종소리가 다시 울려 퍼졌다.',
+        fx: 'flash',
+      },
+      {
+        bg: 'light',
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'smile' }, { pos: 'right', sprite: 'sera', name: '세라', emotion: 'smile', flip: true }],
+        speakerSlot: 'right',
+        speakerName: '세라',
+        speakerTitle: '성광의 사제',
+        text: '이제 순례자들은 아무것도 바치지 않아도 돼요. 빛은 원래 모두의 것이었으니까요.',
+        requiresHero: 'sera',
+      },
+      {
+        bg: 'light',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'normal' }],
+        speakerSlot: 'center',
+        speakerName: '로안',
+        speakerTitle: '잿빛 전술가',
+        text: '백은 대성당에 두 번째 봉인을 세웠어요. 남은 검은 촛불을 찾아 계속 가요.',
+      },
+    ],
+  },
+
+  hard_dark_1_pre: {
+    id: 'hard_dark_1_pre',
+    title: '다시 타오른 망자의 계곡',
+    chapterLabel: '검은 촛불 · 망자의 계곡',
+    lines: [
+      {
+        bg: 'dark',
+        actors: [{ pos: 'center', sprite: 'demon', name: '마왕 루시퍼', emotion: 'dark', isBoss: true }],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '안쪽으로 잠겨 있던 계곡의 결계가 검게 부풀어, 독기가 다시 바깥으로 새어 나온다.',
+        fx: 'shake',
+      },
+      {
+        bg: 'dark',
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'normal' }, { pos: 'right', sprite: 'nox', name: '녹스', emotion: 'angry', flip: true }],
+        speakerSlot: 'right',
+        speakerName: '녹스',
+        speakerTitle: '심연의 소환사',
+        text: '루시퍼의 속죄를 또 짓밟게 둘 순 없지. 이번엔 결계째 끝장을 보자고.',
+        requiresHero: 'nox',
+      },
+      {
+        bg: 'dark',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'angry' }],
+        speakerSlot: 'center',
+        speakerName: '로안',
+        speakerTitle: '잿빛 전술가',
+        text: '망자의 계곡의 검은 촛불부터 하나씩 꺼 나가요. 이번엔 다시 타오를 틈을 주지 않아요.',
+      },
+    ],
+  },
+
+  hard_dark_15_post: {
+    id: 'hard_dark_15_post',
+    title: '망자의 계곡의 두 번째 봉인',
+    chapterLabel: '검은 촛불 · 망자의 계곡',
+    lines: [
+      {
+        bg: 'dark',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'smile' }],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '부풀었던 결계가 가라앉고, 계곡에 처음으로 고요한 밤이 찾아왔다.',
+        fx: 'flash',
+      },
+      {
+        bg: 'dark',
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'smile' }, { pos: 'right', sprite: 'nox', name: '녹스', emotion: 'smile', flip: true }],
+        speakerSlot: 'right',
+        speakerName: '녹스',
+        speakerTitle: '심연의 소환사',
+        text: '천 년의 속죄도 이제 끝났어. 루시퍼도 이 밤만큼은 쉬겠지.',
+        requiresHero: 'nox',
+      },
+      {
+        bg: 'dark',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'normal' }],
+        speakerSlot: 'center',
+        speakerName: '로안',
+        speakerTitle: '잿빛 전술가',
+        text: '망자의 계곡에 두 번째 봉인을 세웠어요. 남은 검은 촛불을 찾아 계속 가요.',
+      },
+    ],
+  },
+
+  hard_star_1_pre: {
+    id: 'hard_star_1_pre',
+    title: '검은 성좌의 문',
+    chapterLabel: '검은 촛불 · 영혼의 성좌',
+    lines: [
+      {
+        bg: 'b_stag',
+        actors: [{ pos: 'center', sprite: 'stag', name: '검은 성좌의 잔향', emotion: 'dark', isBoss: true }],
+        speakerSlot: 'narrator',
+        speakerName: '연대기 기록',
+        text: '다섯 성역의 검은 촛불이 모두 꺼지자, 영혼의 성좌로 오르는 계단이 칠흑의 밀랍으로 다시 솟아올랐다.',
+        fx: 'bossEntrance',
+      },
+      {
+        bg: 'b_stag',
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'angry' }, { pos: 'right', sprite: 'captain', name: '발렌', emotion: 'normal', flip: true }],
+        speakerSlot: 'right',
+        speakerName: '백전노장 대장 발렌',
+        speakerTitle: '국경 수비대장',
+        text: '국경에서 시작한 길이 다시 여기까지 왔군. 이번이 정말 마지막이길 바라네.',
+      },
+      {
+        bg: 'b_stag',
+        actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'angry' }],
+        speakerSlot: 'center',
+        speakerName: '로안',
+        speakerTitle: '잿빛 전술가',
+        text: '첫 번째 봉인은 겉불을 껐을 뿐이에요. 이번엔 성좌의 심지까지, 두 번째 봉인으로 끝내요.',
+      },
+    ],
+  },
+
   hard_stag_pre: {
     id: 'hard_stag_pre',
     title: '검은 성좌의 진신',
@@ -1779,7 +2205,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
 
   hard_ending_true: {
     id: 'hard_ending_true',
-    title: '진 엔딩: 새벽을 여는 여섯 별',
+    title: '새벽을 여는 여섯 별',
     chapterLabel: '검은 촛불 · 진 엔딩',
     lines: [
       {

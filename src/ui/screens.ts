@@ -1412,7 +1412,7 @@ export class AppShell {
           }
           ${nextUnlock ? `<p class="hm-hint">${nextUnlock}</p>` : ''}
           <div class="hm-go">
-            <button class="hp-go" data-nav="stages" ${allWorldCleared ? '' : 'data-continue-road="1"'}><span>${pxIcon('sword', 18)}${allWorldCleared ? '월드맵 보기' : clearedNow.length ? '이어하기' : '스토리 시작하기'}</span></button>
+            <button class="hp-go" data-nav="stages" ${allWorldCleared ? '' : 'data-continue-road="1"'}><span>${pxIcon('sword', 18)}${allWorldCleared ? '월드맵 보기' : clearedNow.length ? '이어하기' : hard ? '다시 정화하기' : '스토리 시작하기'}</span></button>
             <button class="hm-duel ${skirmishUnlocked ? '' : 'is-locked'}" data-nav="skirmish"${skirmishUnlocked ? '' : ` aria-disabled="true" aria-label="자유 대전, ${gateOf('skirmish')} 열림"`}><span>${pxIcon('card', 16)}자유 대전</span>${skirmishUnlocked ? '' : `<small>${pxIcon('lock', 10)} ${gateOf('skirmish')}</small>`}</button>
           </div>
           ${
@@ -1741,7 +1741,7 @@ export class AppShell {
           </dl>
         </div>
         <div class="hp-copy">
-          <p class="hp-role">${hard ? '검은 촛불 · ' : ''}${reg.name} ${st.stageNo}관문${kind}</p>
+          <p class="hp-role">${hard ? '<b class="br-hard">검은 촛불 · 1회차보다 강해요</b> ' : ''}${reg.name} ${st.stageNo}관문${kind}</p>
           <h2 class="cr-name">${st.name}</h2>
           <p class="cr-desc">${st.quote}</p>
           <div class="cr-notes">
@@ -2080,7 +2080,7 @@ export class AppShell {
         <div class="hp-scene" style="--tall:url('./assets/scenes/${activeMaster.el}_tall.png');--wide:url('./assets/scenes/${activeMaster.el}_wide.png')" aria-hidden="true"></div>
 
         <section class="dk-mine" aria-label="내 덱">
-          ${this.appBar('덱', { extra: canUpgrade ? '<button class="hp-link ab-extra" data-act="upgradeDeckGrades">좋은 등급 교체</button>' : '' })}
+          ${this.appBar('덱', { extra: canUpgrade ? '<button class="hp-link ab-extra" data-act="upgradeDeckGrades" aria-label="덱 카드를 가진 좋은 등급으로 교체">등급 교체</button>' : '' })}
 
           <button class="dk-hero" data-act="toggleDeckInfo" aria-expanded="${this.deckInfoOpen}" aria-label="${activeMaster.name}, 주인공 바꾸기와 덱 구성">
             <i class="hp-light"></i>
@@ -2968,15 +2968,17 @@ export class AppShell {
     const foldOn = this.rarityFilter !== 'all' || this.typeFilter !== 'all' || this.tribeFilter !== 'all' || this.gradeFilter !== 'all';
     // Fill buttons are off when the shown cards cannot make three
     const fillable = n || foldOn ? this.fillCraftSlots().length === 3 : autoPickRandomCraft3(this.save, this.elFilter).length === 3;
+    // Left: the next step forward (auto fill, fill the rest, craft). Right: always 비우기 (취소 while confirming)
+    const clearBtn = `<button class="hm-duel" data-act="clearRandomCraft" ${n ? '' : 'disabled'}>비우기</button>`;
     const foot =
       n === 0
-        ? `<button class="hp-go" disabled>카드 3장을 골라 주세요</button>
-      <button class="hm-duel" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'}>자동으로 넣기</button>`
+        ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'}>${fillable ? '자동으로 넣기' : '카드 3장을 골라 주세요'}</button>
+      ${clearBtn}`
         : n < 3
           ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'}>${fillable ? `나머지 ${3 - n}장 자동으로 채우기` : '같은 등급 재료가 모자라요'}</button>
-      <button class="hm-duel" data-act="clearRandomCraft">비우기</button>`
+      ${clearBtn}`
           : `<button class="hp-go ${short ? 'is-short' : ''} ${this.craftAsk ? 'is-ask' : ''}" data-act="execRandomCraft" aria-label="${this.craftAsk ? '한 번 더 누르면 조합해요' : `3장 조합하기, ${pv.goldCost}골드`}" ${pv.canExecute || short ? '' : 'disabled'}>${short ? `골드 ${short} 부족` : this.craftAsk ? `한 번 더 눌러 조합 ${cost(pv.goldCost)}` : `3장 조합하기 ${cost(pv.goldCost)}`}</button>
-      ${this.craftAsk ? '<button class="hm-duel" data-act="cancelCraftAsk">취소</button>' : '<button class="hm-duel" data-act="clearRandomCraft">비우기</button>'}`;
+      ${this.craftAsk ? '<button class="hm-duel" data-act="cancelCraftAsk">취소</button>' : clearBtn}`;
 
     return `
       <div class="screen deck-screen cf-screen el-neutral ${this.craftCompact || this.deckFilterOpen ? 'is-compact' : ''} ${this.deckFilterOpen ? 'is-filtering' : ''}">

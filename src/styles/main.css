@@ -6933,3 +6933,26 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (orientation: landscape) and (max-height: 500px) {
   .bk-slot .bk-meta { white-space: nowrap; font-size: 9.5px; letter-spacing: -.02em; gap: 3px; }
 }
+
+/* ==========================================================================
+   RELEASE ROUND 2 (whole-game review)
+   ========================================================================== */
+/* World map on upright phones: one column that never grows past the screen */
+.screen.wm-screen { grid-template-columns: minmax(0, 1fr); }
+.wm-screen > .hp-top { min-width: 0; }
+.wm-screen .wm-modes { min-width: 0; flex-wrap: wrap; row-gap: 4px; }
+@media (max-width: 420px) {
+  .wm-screen .wm-total-stars { display: none; }
+  .wm-screen .wm-mode-btn { padding-inline: 10px; font-size: 13px; }
+}
+/* Battle: normal-size figures can be grabbed by the body again, as the hint says ("밝은 캐릭터를 끌어");
+   giants stay tile-only so their bodies never block the tile behind. Targeting, tile-only and
+   sacrifice picking keep their own rules. */
+.scm-battle .iso-stage:not(.is-choosing):not(.targeting):not(.tiles-only):not(.sac-picking) .iso-cell .sd-unit:not(.is-boss) .unit-hit,
+.scm-battle .iso-stage.targeting .iso-cell.tgt-hit .sd-unit:not(.is-boss) .unit-hit { pointer-events: auto; }
+/* Shared bar: the screen name never gives way to an extra link */
+.app-bar .ab-title { flex: 0 0 auto; }
+.app-bar .ab-extra { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Briefing notes that run past the buttons scroll, with a fade that says so */
+.brief-room:not(.duel-room) .cr-notes { overflow-y: auto; scrollbar-width: none; -webkit-mask: linear-gradient(#000 calc(100% - 20px), transparent); mask: linear-gradient(#000 calc(100% - 20px), transparent); padding-bottom: 16px; }
+.br-hard { color: #ff9a6b; font-weight: 800; }

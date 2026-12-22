@@ -952,6 +952,13 @@ export function getStageFor(
     firstClearGold: Math.round(base.firstClearGold * 1.5),
     deck: upgradeHardModeDeck(base.deck, base.nodeKind),
   };
+  // The second run tells its own story: the first run's scenes (and their first-meeting lines) stay behind
+  const prefix = stageId.split('_')[0];
+  const isBoss = base.nodeKind === 'boss';
+  hardStage.preVnId = base.stageNo === 1 ? `hard_${prefix}_1_pre` : undefined;
+  hardStage.postVnId = isBoss && prefix !== 'star' ? `hard_${prefix}_${base.stageNo}_post` : undefined;
+  // No teaching lines the second time round: every foe now speaks for the black candles
+  if (!isBoss) hardStage.quote = '검은 밀랍이 몸을 감쌌다… 이번엔 봐주지 않는다!';
   if (stageId === 'star_5') {
     hardStage.preVnId = 'hard_stag_pre';
     hardStage.postVnId = 'hard_ending_true';
