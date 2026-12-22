@@ -478,7 +478,7 @@ export function renderCardDetailModalHtml(
   cardId: string,
   owned?: Record<string, number>,
   lockedCards?: string[],
-  craft?: { left: number; full: boolean }
+  craft?: { left: number; full: boolean; spare: Record<string, number> }
 ): string {
   const c = getCard(cardId);
   const bId = baseId(cardId);
@@ -537,7 +537,9 @@ export function renderCardDetailModalHtml(
           ${GRADES.map(g => {
             const id = withGrade(cardId, g);
             const n = owned?.[id] ?? 0;
-            return `<button class="g${g} ${g === grade ? 'on' : ''}" data-inspect-card="${id}" aria-pressed="${g === grade}">${GRADE_NAMES[g]}${owned ? `<small>${n ? `${n}장` : '없음'}</small>` : ''}</button>`;
+            // From the craft altar every count is the spare count, the same number the list shows
+            const label = craft ? (craft.spare[id] ? `${craft.spare[id]}장` : n ? '남는 장 없음' : '없음') : n ? `${n}장` : '없음';
+            return `<button class="g${g} ${g === grade ? 'on' : ''}" data-inspect-card="${id}" aria-pressed="${g === grade}">${GRADE_NAMES[g]}${owned ? `<small>${label}</small>` : ''}</button>`;
           }).join('')}
         </div>
         ${

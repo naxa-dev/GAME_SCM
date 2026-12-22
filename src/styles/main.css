@@ -1195,7 +1195,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .cf-screen .dk-more button:is(.g2, .g3, .g4, .g5).on { color: var(--rar, #ffd873); }
 .cf-screen :is(.dk-els, .dk-more) button:focus:not(:focus-visible) { outline: none; }
 /* Round 4 */
-.cf-screen .dk-count.is-idle { opacity: .45; }
+.cf-screen .dk-count.is-idle .cf-gauge { opacity: .35; }
+.cf-screen .dk-count.is-idle { color: #c3c8d9; }
 .cf-screen .cf-cost-table.is-later { display: none; }
 .cf-screen .dk-cell:is(.g2, .g3, .g4, .g5) .tcg { box-shadow: 0 0 0 2px var(--rar), 0 0 12px var(--rar-glow); border-radius: 9px; }
 .cf-screen .gr-gold.is-short { color: #ff8c7a; animation: cfAsk 1s ease-in-out infinite alternate; border-radius: 999px; }
@@ -1215,7 +1216,19 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .cf-screen.is-compact .cf-altar.is-random { --tw: 40px; padding: 4px 0 2px; gap: 6px; }
   .cf-screen.is-compact .cf-altar .tcg .tcg-bottom, .cf-screen.is-compact .cf-chip, .cf-screen.is-compact .cf-up, .cf-screen.is-compact .cf-hole small { display: none; }
   .cf-screen.is-compact .cf-altar::before { opacity: .2; }
+  /* Round 7: the folded altar keeps one line of odds and any warning */
+  .cf-screen.is-compact .cf-mini { display: flex; }
+  /* One row for odds and cost, no cost-rule line: more room for the box */
+  .cf-screen .cf-always-odds { display: flex; align-items: center; gap: 8px; padding: 6px 8px; }
+  .cf-screen .cf-always-head { display: contents; }
+  .cf-screen .cf-always-head > span, .cf-screen .cf-always-odds .cf-cost-table { display: none; }
+  .cf-screen .cf-always-head > em { order: 2; flex: none; font-size: 12.5px; }
+  .cf-screen .cf-always-odds .cf-odds { flex: 1; min-width: 0; flex-wrap: nowrap; }
 }
+.cf-mini { display: none; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 8px; margin: 0; min-height: 22px; color: #ffb36b; font: 700 12.5px/1.3 var(--font-ui); text-shadow: 0 1px 4px #000; }
+.cf-mini span { display: inline-flex; gap: 6px; color: #dfe3f0; font-weight: 600; }
+.cf-mini em { font-style: normal; color: var(--rar, #dfe3f0); }
+.cf-mini em.g1 { color: #c3c8d9; }
 .cf-idle { display: block; margin-top: -2px; color: #aab0c4; font: 500 11.5px/1.3 var(--font-ui); text-align: center; text-shadow: 0 1px 4px #000; }
 .cf-screen .dk-count { padding-inline: 4px; overflow: hidden; }
 .cf-screen .dk-foot .hm-duel:disabled { opacity: .45; }

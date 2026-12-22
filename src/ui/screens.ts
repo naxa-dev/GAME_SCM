@@ -2446,8 +2446,13 @@ export class AppShell {
     const left = CRAFT_PITY_LIMIT - (this.save.craftPityCount ?? 0);
     const n = this.randomCraftSlots.length;
     const title = '3장 조합';
-    const side = `<span class="cf-gauge" role="img" aria-label="같은 등급 3장 조합의 등급 상승 확정까지 ${left}번. 등급이 안 오른 같은 등급 조합마다 한 칸씩 차요">${Array.from({ length: CRAFT_PITY_LIMIT }, (_, i) => `<i class="${i < CRAFT_PITY_LIMIT - left ? 'on' : ''}"></i>`).join('')}</span><span>${left > 1 ? `같은 등급 3장은 <b>${left}번</b> 안에 꼭 올라요` : '<b>같은 등급 3장이면 이번에 꼭 올라요</b>'}</span>`;
-    const idleNote = n === 3 && !pv.allSameGrade ? '<small class="cf-idle">등급이 섞이면 게이지가 차지 않아요</small>' : '';
+    const side = `<span class="cf-gauge" role="img" aria-label="같은 등급 3장 조합의 등급 상승 확정까지 ${left}번. 등급이 안 오른 같은 등급 조합마다 한 칸씩 차요">${Array.from({ length: CRAFT_PITY_LIMIT }, (_, i) => `<i class="${i < CRAFT_PITY_LIMIT - left ? 'on' : ''}"></i>`).join('')}</span><span>${
+      n === 3 && !pv.allSameGrade
+        ? '등급이 섞여서 이번엔 게이지가 안 차요'
+        : left > 1
+          ? `같은 등급 3장은 <b>${left}번</b> 안에 꼭 올라요`
+          : '<b>같은 등급 3장이면 이번에 꼭 올라요</b>'
+    }</span>`;
     const top = pv.odds.length ? pv.odds[pv.odds.length - 1].grade : 1;
     const altar =
       [0, 1, 2]
@@ -2513,7 +2518,7 @@ export class AppShell {
                 : `등급이 섞이면 가장 낮은 등급 기준이에요. ${bonus}`
               : (pv.reason ?? bonus)
             : n === 0
-              ? `재료 카드 세 장을 골라 주세요. ${bonus}`
+              ? bonus
               : `${3 - n}장 더 넣으면 결과 확률이 정해져요`);
 
     // Book order, each card's grades side by side: places never jump after a craft
@@ -2552,10 +2557,23 @@ export class AppShell {
               <span class="gr-gold ${short ? 'is-short' : ''}">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span>
             </span>
           </div>
-          <p class="dk-count ${n === 3 && !pv.allSameGrade ? 'is-idle' : ''}">${side}</p>${idleNote}
+          <p class="dk-count ${n === 3 && !pv.allSameGrade ? 'is-idle' : ''}">${side}</p>
           <div class="cf-altar is-random n${n}" role="group" aria-label="재료 ${n}/3장">${altar}</div>
           ${alwaysOddsBox}
           <p class="dk-status" role="status" aria-live="polite">${status}</p>
+          ${
+            n === 3
+              ? `<p class="cf-mini ${risky.length || precious.length || short ? 'is-warn' : ''}" aria-hidden="true">${
+                  short
+                    ? `골드 ${short} 부족`
+                    : precious.length
+                      ? '마지막 남은 귀한 카드가 들어 있어요'
+                      : risky.length
+                        ? `${GRADE_NAMES[riskyGrade]} 재료가 낮게 나올 수 있어요`
+                        : ''
+                }<span>${shownOdds.map(o => `<em class="g${o.grade}">${GRADE_NAMES[o.grade]} ${o.pct}%</em>`).join('')}</span></p>`
+              : ''
+          }
         </section>
         <section class="dk-box" aria-label="카드 고르기">
           ${this.renderCardFilter(this.deckFilterOpen, 'toggleDeckFilter', true)}
@@ -3272,6 +3290,12 @@ export class AppShell {
                 ? {
                     left: Math.max(0, getUnlockedSpareCount(this.save, this.modalCardId) - this.randomCraftSlots.filter(x => x === this.modalCardId).length),
                     full: this.randomCraftSlots.length >= 3,
+                    spare: Object.fromEntries(
+                      GRADES.map(g => {
+                        const gid = withGrade(this.modalCardId!, g);
+                        return [gid, Math.max(0, getUnlockedSpareCount(this.save, gid) - this.randomCraftSlots.filter(x => x === gid).length)];
+                      })
+                    ),
                   }
                 : undefined
             )
