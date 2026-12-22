@@ -2231,6 +2231,7 @@ export class AppShell {
                 e => `
               <button class="g${e.grade} ${swapIn ? (canSwapOut(e.id) ? 'swap-cand' : 'no-swap') : ''} ${this.deckLastAdded === e.id || this.deckFilled.includes(e.id) ? 'is-new' : ''}" data-deck-tray-tap="${e.id}" data-hold-card="${e.id}" title="${e.card.name}" aria-label="${e.card.name} (${GRADE_NAMES[e.grade as Grade]}) ${e.count}장, ${swapIn ? (canSwapOut(e.id) ? `누르면 ${josa(getCard(swapIn).name, '과', '와')} 바꾸기` : '바꿀 수 없음') : '누르면 한 장 빼기'}">
                 <span class="dk-art">${renderDeckCardHtml(e.card, e.count)}${tileStats(e.card)}</span>
+                <span class="dk-face">${renderCardMiniHtml(e.id)}</span>
                 <span class="dk-strip"><em>${e.card.name}</em>${tileStats(e.card)}</span>${e.count > 1 ? `<b class="dk-x">×${e.count}</b>` : ''}
               </button>`
               )

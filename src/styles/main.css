@@ -7238,3 +7238,41 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (orientation: portrait) and (max-width: 600px) {
   .screen.dkb.is-view .dk-tray { padding: 10px 6px 14px !important; }
 }
+
+/* DECK WALL = the real card face (as on the craft altar): cost, art, grade gems, name plate.
+   Attack and health ride on a sword and a heart at the bottom corners. */
+.screen.dkb .dk-tray > button > .dk-face { display: none; }
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb.is-view .dk-tray { --tw: 60px; justify-items: center; }
+  .screen.dkb.is-view .dk-tray.is-many { --tw: 50px; }
+  .screen.dkb.is-view .dk-tray > button { width: var(--tw) !important; }
+  .screen.dkb.is-view .dk-tray > button > .dk-face { display: block; position: relative; }
+  .screen.dkb.is-view .dk-tray > button > .dk-face .tcg { width: var(--tw); pointer-events: none; }
+  .screen.dkb.is-view .dk-tray > button > .dk-face .tcg :is(.tcg-short, .tcg-stats, .tcg-top-right, .tcg-tier) { display: none !important; }
+  .screen.dkb.is-view .dk-tray > button > .dk-face .tcg .tcg-name {
+    font-family: var(--font-ui); font-size: 10px !important; line-height: 1.15; white-space: normal; word-break: keep-all; text-overflow: clip;
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  }
+  .screen.dkb.is-view .dk-tray > button > .dk-face .tcg .tcg-bottom { padding-bottom: 9px; }
+  .screen.dkb.is-view .dk-tray > button > .dk-art { display: none !important; }
+  /* the strip keeps only the sword and heart, over the card's bottom corners */
+  .screen.dkb.is-view .dk-tray > button .dk-strip { z-index: 4; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip em,
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i.k { display: none !important; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb.is-view .dk-tray > button > .dk-face { isolation: isolate; z-index: 0; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip { z-index: 20 !important; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  /* stats sit on the card's bottom edge, under the name plate */
+  .screen.dkb.is-view .dk-tray { row-gap: 16px !important; }
+  .screen.dkb.is-view .dk-tray > button > .dk-face .tcg .tcg-bottom { padding-bottom: 12px !important; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts :is(i.a, i.h) { bottom: -11px !important; width: 22px !important; height: 22px !important; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i.a { left: -3px !important; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i.h { right: -3px !important; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i > :is(svg, .px-icon) { width: 22px !important; height: 22px !important; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb.is-view .dk-tray .dk-empty { width: var(--tw) !important; }
+}
