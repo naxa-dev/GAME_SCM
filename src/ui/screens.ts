@@ -2078,7 +2078,7 @@ export class AppShell {
     /** Attack and health (or the card kind) as on the full card */
     const tileStats = (c: CardDef): string =>
       c.type === 'creature'
-        ? `<span class="dk-ts"><i class="a" title="공격력 ${c.atk}">${pxIcon('sword', 11)}${c.atk}</i><i class="h" title="체력 ${c.hp}">${pxIcon('heart', 11)}${c.hp}</i></span>`
+        ? `<span class="dk-ts"><i class="a" title="공격력 ${c.atk}">${pxIcon('sword', 11)}<b>${c.atk}</b></i><i class="h" title="체력 ${c.hp}">${pxIcon('heart', 11)}<b>${c.hp}</b></i></span>`
         : `<span class="dk-ts"><i class="k">${TYPE_NAMES[c.type]}</i></span>`;
     /** Why a card cannot go in, in a few words for the tile and in full for the message */
     const blockWhy = (id: string): { short: string; long: string } => {

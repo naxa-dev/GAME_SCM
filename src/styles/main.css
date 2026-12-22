@@ -7209,3 +7209,32 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (orientation: portrait) and (max-width: 600px) {
   .screen.dkb.is-view .dk-tray { overflow-x: hidden !important; scrollbar-width: none; }
 }
+.dk-ts i b { font: inherit; }
+
+/* DECK WALL card face: a name plate, attack on a sword at the bottom left, health on a heart at the bottom right */
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb.is-view .dk-tray > button .dk-strip { inset: 0 !important; padding: 0 !important; background: none !important; display: block !important; border-radius: 7px; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip em {
+    position: absolute; left: 3px; right: 3px; bottom: 14px; padding: 2px 2px 3px;
+    border-radius: 4px; background: rgba(10, 12, 22, .9); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 1px 3px rgba(0, 0, 0, .6);
+    font-size: 10px !important;
+  }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts { display: block !important; position: static; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i.a,
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i.h {
+    position: absolute; bottom: -5px; z-index: 3; display: grid !important; place-items: center; width: 24px; height: 24px;
+  }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i.a { left: -5px; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i.h { right: -5px; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i > svg,
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i > .px-icon { position: absolute; inset: 0; width: 24px !important; height: 24px !important; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i > b {
+    position: relative; z-index: 1; color: #fff; font: 900 12.5px/1 var(--font-ui);
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+  }
+  /* spells, traps and lands: their kind sits under the plate */
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i.k { position: absolute; left: 50%; bottom: 1px; transform: translateX(-50%); padding: 0 5px; border-radius: 6px; background: rgba(10, 12, 22, .85); color: #c3c8d9; font: 700 9.5px/1.4 var(--font-ui); white-space: nowrap; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb.is-view .dk-tray { padding: 10px 6px 14px !important; }
+}
