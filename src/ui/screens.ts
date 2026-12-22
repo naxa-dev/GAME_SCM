@@ -2634,7 +2634,7 @@ export class AppShell {
                     type: this.typeFilter === 'all' ? '' : TYPE_NAMES[this.typeFilter],
                     tribe: this.tribeFilter === 'all' ? '' : TRIBES[this.tribeFilter].name,
                   };
-                  const names = { grade: '등급', rarity: '★', type: '종류', tribe: '종족' } as const;
+                  const names = { grade: '등급', rarity: '희귀도 ★', type: '종류', tribe: '종족' } as const;
                   const tab = this.craftFilterGroup;
                   return `<div class="dk-more is-tabs">
                     <div class="fg-tabs" role="tablist" aria-label="필터 종류">${(Object.keys(names) as (keyof typeof names)[])
@@ -3431,7 +3431,9 @@ export class AppShell {
       (c.el === first.el ? 0 : 2) +
       (gradeOf(c.id) === grade ? 0 : 1) +
       gradeOf(c.id) * 0.01;
-    pool.sort((a, b) => rank(a) - rank(b));
+    // Ties go to the card with the most spares; cards made this visit go last
+    const spareOf = (c: CardDef) => getUnlockedSpareCount(this.save, c.id) - (this.craftNew.has(c.id) ? 100 : 0);
+    pool.sort((a, b) => rank(a) - rank(b) || spareOf(b) - spareOf(a));
     for (const c of pool) {
       while (picks.length < 3 && (used[c.id] ?? 0) < getUnlockedSpareCount(this.save, c.id)) {
         picks.push(c.id);
