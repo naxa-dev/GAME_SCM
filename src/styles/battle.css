@@ -2138,5 +2138,17 @@
 .mode-mobile-landscape .bt-bar .bt-act { width: 54px; min-width: 54px; height: 54px; min-height: 54px; }
 .bt-gear-img { width: 26px; height: 26px; image-rendering: pixelated; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .6)); }
 /* My figures that are done attacking this turn (or cannot attack) are a little darker; the picked one stays bright */
-.iso-cell.me-cell.spent:not(.sel) .field-unit { filter: brightness(.58) saturate(.6); transition: filter .25s ease; }
-.iso-cell.me-cell .field-unit { transition: filter .25s ease; }
+.iso-cell.spent:not(.sel) .field-unit { filter: brightness(.58) saturate(.6); }
+.iso-cell .field-unit { transition: filter .25s ease; }
+
+/* Dimming now comes only from .spent; the older per-status dims are switched off so both sides read the same */
+.sd-unit:is(.is-sick, .is-acted) .field-unit { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55)); }
+.iso-cell.spent:not(.sel) .sd-unit:is(.is-sick, .is-acted) .field-unit { filter: brightness(.58) saturate(.6); }
+/* "Cannot act" note: rises slowly from the figure and fades */
+.float-note { position: absolute; z-index: 230; transform: translate(-50%, 0); padding: 3px 10px; border-radius: 10px; background: rgba(9, 10, 20, .82); color: #fff; font-family: var(--font-ui); font-size: 14px; font-weight: 800; white-space: nowrap; pointer-events: none; animation: noteRise 1.4s ease-out forwards; }
+@keyframes noteRise {
+  0% { opacity: 0; translate: 0 6px; }
+  15% { opacity: 1; translate: 0 0; }
+  70% { opacity: 1; }
+  100% { opacity: 0; translate: 0 -38px; }
+}

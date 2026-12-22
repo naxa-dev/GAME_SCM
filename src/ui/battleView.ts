@@ -3449,10 +3449,19 @@ export class BattleController {
 
     if (side === 0 && this.state.cur === 0 && (unit || isMaster)) {
       sfx.play('click');
-      this.sel = { kind: 'unit', slot };
       const canAtk = canSlotAttack(this.state, 0, slot);
       const isRooted = unit ? Boolean(unit.rooted) : Boolean(this.state.p[0].masterRooted);
       const canMv = !this.state.p[0].moveUsed && !isRooted && (!unit || !unit.stunned);
+      if (!canAtk) this.showNote(0, slot, '행동할 수 없어요');
+      // Nothing left to do with it at all: just the note, nothing is picked
+      if (!canAtk && !canMv) {
+        if (this.sel.kind !== 'none') {
+          this.sel = { kind: 'none' };
+          this.render();
+        }
+        return;
+      }
+      this.sel = { kind: 'unit', slot };
       if (unit && (unit.frozen || unit.stunned)) this.message = '얼어붙어서 이번 차례는 쉬어요';
       else if (isRooted && !canAtk) this.message = '속박돼서 이번 차례는 자리를 옮길 수 없어요';
       else if (isRooted && canAtk) this.message = '공격은 가능하지만 속박돼서 자리를 옮길 수 없어요';
@@ -3481,6 +3490,12 @@ export class BattleController {
       return;
     }
 
+    if (side === 1 && (unit || isMaster) && this.isSpent(1, slot)) {
+      sfx.play('click');
+      this.showNote(1, slot, '행동할 수 없어요');
+      return;
+    }
+
     if (side === 1 && unit) {
       sfx.play('click');
       this.modalCardId = unit.cardId;
@@ -3494,6 +3509,33 @@ export class BattleController {
     }
   }
 
+  /** Whether a figure is shown darker because it cannot act now (see renderIsoCell) */
+  private isSpent(side: 0 | 1, slot: number): boolean {
+    const st = this.state;
+    if (st.winner !== null) return false;
+    const P = st.p[side];
+    const unit = P.board[slot];
+    const isMaster = slot === P.masterSlot;
+    if (!unit && !isMaster) return false;
+    if (side === 0) return st.cur === 0 && !this.busy && !canSlotAttack(st, 0, slot);
+    if (st.cur === 1) return !canSlotAttack(st, 1, slot);
+    return Boolean(unit && (unit.frozen || unit.stunned));
+  }
+
+  /** A short line that rises from a figure and fades away */
+  private showNote(side: 0 | 1, slot: number, text: string) {
+    const at = this.isoPos(side, slot);
+    this.floatLayer.querySelectorAll(`.float-note[data-at="${side}:${slot}"]`).forEach(el => el.remove());
+    const note = document.createElement('div');
+    note.className = 'float-note';
+    note.dataset.at = `${side}:${slot}`;
+    note.textContent = text;
+    note.style.left = `${at.x}%`;
+    note.style.top = `calc(${at.y}% - 46 * var(--u))`;
+    this.floatLayer.appendChild(note);
+    setTimeout(() => note.remove(), 1400);
+  }
+
   private renderIsoCell(side: 0 | 1, slot: number): string {
     const P = this.state.p[side];
     const unit = this.arriving.has(this.arrivalKey(side, slot)) ? null : P.board[slot] ?? this.dying.get(this.arrivalKey(side, slot)) ?? null;
@@ -3502,7 +3544,9 @@ export class BattleController {
     // The rival hero stands out over the creatures in front of it; a giant boss instead sees through them
     const foeMaster = side === 1 && slot === P.masterSlot;
     const giantFoe = this.guardian !== null || Boolean(this.cfg.enemySprite && (SPRITE_HEIGHT[this.cfg.enemySprite] ?? 50) > 70);
-    const zIndex = Math.round(y) + (foeMaster && !giantFoe ? 40 : 0);
+    // The rival hero is lifted over its own small creatures, but never over a giant one standing in front of it
+    const foeGiantOnBoard = side === 1 && P.board.some(u => u && bossScene(getCard(u.cardId).motif) !== null);
+    const zIndex = Math.round(y) + (foeMaster && !giantFoe && !foeGiantOnBoard ? 40 : 0);
 
     const hasBriarMine = !unit && !isMaster && (P.briarMines?.[slot] ?? 0) > 0;
     const classes = ['iso-cell', side === 1 ? 'opp-cell' : 'me-cell'];
@@ -3518,8 +3562,9 @@ export class BattleController {
     const canActNow = !this.busy && this.state.cur === 0 && this.state.winner === null;
     const isReadyUnit = side === 0 && canActNow && canSlotAttack(this.state, 0, slot);
 
-    // On my turn, my own figures that can no longer attack this turn step back a little
-    if (side === 0 && canActNow && (unit || isMaster) && !isReadyUnit) classes.push('spent');
+    // Figures that cannot act step back a little: mine on my turn when they cannot attack; the rival's on their
+    // turn when they cannot attack, and on my turn when frozen or stunned (they will sit out their next turn)
+    if (this.isSpent(side, slot)) classes.push('spent');
 
     if (canActNow) {
       if (isReadyUnit && this.sel.kind === 'none') {
@@ -3709,7 +3754,6 @@ export class BattleController {
       if (unit.rooted) fxIcons.push(pxIcon('root', 14));
       if (unit.burn > 0) fxIcons.push(pxIcon('burn', 14));
       if (unit.poison > 0) fxIcons.push(pxIcon('poison', 14));
-      if (unit.sick || actedDim) fxIcons.push(pxIcon('sleep', 14));
       if (hasSkill(unit, 'taunt')) fxIcons.push(pxSkillIcon('taunt', 14));
       if (hasSkill(unit, 'thorns')) fxIcons.push(pxSkillIcon('thorns', 14));
       if (hasSkill(unit, 'chivalry')) fxIcons.push(pxSkillIcon('chivalry', 14));
