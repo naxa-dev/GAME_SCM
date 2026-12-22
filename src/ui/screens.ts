@@ -1,5 +1,5 @@
 import { pxElementIcon, pxIcon } from '../art/pixelIcons';
-import { josa } from './josa';
+import { josa, josaRo } from './josa';
 import { backTarget } from './back';
 import { gearPicture, heroPicture, setHeroLooks } from '../art/heroLook';
 import { bossScene, renderCharacterSpriteHtml, renderFaceHtml } from '../art/svgArt';
@@ -120,6 +120,8 @@ import {
   addDeckSlot,
   ATTENDANCE_DAYS,
   buildAutoDeck,
+  deleteDeckSlot,
+  fitDeckSize,
   canClaimAttendanceToday,
   claimAllReadyMissions,
   claimAttendanceToday,
@@ -459,6 +461,9 @@ export class AppShell {
   /** Deck box: show only cards that can still go in */
   private deckAddableOnly = false;
   private deckRenaming = false;
+  /** Rebuilding a full deck and deleting a deck each wait for a second tap */
+  private deckAutoAsk = false;
+  private deckDeleteAsk = false;
   /** The deck before auto-fill or bulk upgrade replaced it, for one-tap undo */
   private deckBefore: string[] | null = null;
   private deckInfoOpen = false;
@@ -655,8 +660,17 @@ export class AppShell {
       // Esc does what the phone back button does, but only to step out of a dialog or a scene,
       // and only by a control inside it: it never leaves a plain screen
       const cine = document.querySelector<HTMLElement>('.cine');
+      // Deck swap mode is a pending choice too: Esc cancels it
+      if (!cine && !dlg) {
+        const swap = this.root.querySelector<HTMLElement>('[data-act="cancelQuickSwap"]');
+        if (swap) {
+          e.preventDefault();
+          swap.click();
+        }
+        return;
+      }
       const target = backTarget();
-      if (!target || !(cine || dlg)) return;
+      if (!target) return;
       if (dlg && !cine && !dlg.contains(target)) return;
       e.preventDefault();
       target.click();
@@ -1978,6 +1992,8 @@ export class AppShell {
     ];
     const peak4 = Math.max(1, ...costBuckets);
     const short = MIN_DECK_SIZE - deck.cards.length;
+    // Auto fill / rebuild names the element it leans on when a filter picks one
+    const autoEl = this.elFilter === 'all' ? '' : `${josaRo(ELEMENTS[this.elFilter].name)} `;
 
     const swapIn = this.pendingSwapCardId;
     const canSwapOut = (outId: string) => swapIn !== null && canReplaceDeckCardWith(deck.cards, outId, swapIn);
@@ -2132,6 +2148,7 @@ export class AppShell {
                   <input id="deck-rename-input" type="text" maxlength="18" value="${escapeAttr(deck.name)}" placeholder="새 덱 이름 입력" aria-label="덱 이름 입력" />
                   <button data-act="saveDeckRename">저장</button>
                   <button data-act="cancelDeckRename">취소</button>
+                  ${this.save.decks.length > 1 ? `<button class="dk-del ${this.deckDeleteAsk ? 'is-ask' : ''}" data-act="deleteDeck">${this.deckDeleteAsk ? '한 번 더 눌러 삭제' : '덱 삭제'}</button>` : ''}
                 </div>`
               : ''
           }
@@ -2193,7 +2210,7 @@ export class AppShell {
           ${firstVisit && check.ok && !this.toastMsg && !swapIn ? '<p class="dk-firsthint" aria-hidden="true">카드를 누르면 넣고, 덱 카드를 누르면 빼요 · 길게 누르면 자세히</p>' : ''}
           <div class="dk-tools">
             <input class="dk-search" id="deck-card-search" type="search" value="${escapeAttr(this.deckSearchQuery)}" placeholder="카드 이름/효과 검색" aria-label="카드 이름/효과 검색" />
-            <button class="dk-addable ${this.deckAddableOnly ? 'on' : ''}" data-act="toggleDeckAddable" aria-pressed="${this.deckAddableOnly}"><i class="dk-check" aria-hidden="true"></i>넣을 수 있는 것만</button>
+            <button class="dk-addable ${this.deckAddableOnly ? 'on' : ''}" data-act="toggleDeckAddable" aria-pressed="${this.deckAddableOnly}"><i class="dk-check" aria-hidden="true"></i>넣을 카드만</button>
             <select class="dk-sort" id="deck-card-sort" aria-label="카드 정렬">
               <option value="cost" ${this.deckSortBy === 'cost' ? 'selected' : ''}>비용순</option>
               <option value="rarity" ${this.deckSortBy === 'rarity' ? 'selected' : ''}>체급(★)순</option>
@@ -2211,9 +2228,9 @@ export class AppShell {
           ${
             check.ok
               ? `<button class="hp-go" data-nav="stages"><span>${pxIcon('sword', 18)}이 덱으로 출전</span></button>
-          <button class="hm-duel" data-act="autoDeck">자동 완성</button>`
+          <button class="hm-duel ${this.deckAutoAsk ? 'is-ask' : ''}" data-act="autoDeck">${this.deckAutoAsk ? '한 번 더 눌러 새로 짜기' : `${autoEl}새로 짜기`}</button>`
               : `<button class="hp-go is-locked" data-nav="stages" disabled aria-label="이 덱으로 출전, ${short > 0 ? `${short}장 부족` : '지금은 쓸 수 없음'}"><span>${pxIcon('lock', 12)} 이 덱으로 출전</span><small>${deck.cards.length} / ${MIN_DECK_SIZE}장</small></button>
-          <button class="hm-duel is-gold" data-act="autoDeck">자동 완성${short > 0 ? `<small>${short}장 채우기</small>` : ''}</button>`
+          <button class="hm-duel is-gold" data-act="autoDeck">${short > 0 ? `${autoEl}빈 자리 채우기<small>${short}장</small>` : `${autoEl}새로 짜기`}</button>`
           }
         </div>
       </div>
@@ -2363,6 +2380,18 @@ export class AppShell {
   }
 
   /** Card page opened from the store's sell grid: sell one copy right there instead of leaving the store */
+  /** Card detail opened from the deck: put it in or take it out, right there */
+  private deckModalDock(id: string): string | undefined {
+    if (this.screen !== 'deck') return undefined;
+    const deck = getActiveDeck(this.save);
+    const inDeck = deck.cards.filter(x => x === id).length;
+    const room = deckRoomFor(deck.cards, this.save.collection, id) > 0 && deck.cards.length < MAX_DECK_SIZE;
+    return `<div class="hm-go">
+      <button class="hp-go" data-deck-add="${id}" ${room ? '' : 'disabled'}>${room ? `덱에 넣기${inDeck ? ` <small>지금 ${inDeck}장</small>` : ''}` : inDeck ? '더 넣을 수 없어요' : '덱이 가득 찼어요'}</button>
+      <button class="hm-duel" data-deck-tray-tap="${id}" ${inDeck ? '' : 'disabled'}>덱에서 빼기</button>
+    </div>`;
+  }
+
   private storeModalDock(id: string): string | undefined {
     if (this.screen !== 'store' || this.storeTab !== 'sell') return undefined;
     const price = `<span>${pxIcon('gold', 15)} ${getCardSellPrice(id).toLocaleString()}</span>`;
@@ -3906,7 +3935,7 @@ export class AppShell {
                     ),
                   }
                 : undefined,
-              this.storeModalDock(this.modalCardId),
+              this.storeModalDock(this.modalCardId) ?? this.deckModalDock(this.modalCardId),
               this.screen === 'store' && this.storeTab === 'sell' ? (id: string) => (isCardLocked(this.save, id) ? 0 : getSpareCount(this.save, id)) : undefined
             )
           : ''
@@ -4240,7 +4269,7 @@ export class AppShell {
     if (this.pendingSwapCardId) {
       const inId = this.pendingSwapCardId;
       if (!canReplaceDeckCardWith(deck.cards, outId, inId)) {
-        this.toastMsg = `${josa(getCard(outId).name, '을', '를')} 빼도 ${getCard(inId).name}은 더 넣을 수 없어요 (같은 카드 장수 제한)`;
+        this.toastMsg = `${josa(getCard(outId).name, '을', '를')} 빼도 ${josa(getCard(inId).name, '은', '는')} 더 넣을 수 없어요 (같은 카드 장수 제한)`;
         this.render();
         return;
       }
@@ -4597,6 +4626,9 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-deck-add]').forEach(btn => {
       btn.onclick = () => {
         const id = btn.dataset.deckAdd!;
+        // From the card detail too: the detail closes and the deck shows the change
+        this.modalCardId = null;
+        this.deckAutoAsk = false;
         const deck = getActiveDeck(this.save);
         const room = deckRoomFor(deck.cards, this.save.collection, id);
         const spare = (this.save.collection[id] ?? 0) > deck.cards.filter(x => x === id).length;
@@ -4607,7 +4639,7 @@ export class AppShell {
           this.deckLastAdded = id;
           this.pendingSwapCardId = null;
           this.deckBefore = null;
-          this.toastMsg = '';
+          this.toastMsg = `${josa(getCard(id).name, '을', '를')} 넣었어요`;
           persistSave(this.save);
         } else if (spare && deck.cards.some(outId => canReplaceDeckCardWith(deck.cards, outId, id))) {
           // Full deck, or too many copies of this card: wait for the card that leaves
@@ -4619,6 +4651,8 @@ export class AppShell {
           this.toastMsg = spare ? '이 카드는 더 넣을 수 없어요' : '가진 카드를 모두 넣었어요';
         }
         this.render();
+        // The card that just went in comes into view in the deck list
+        this.root.querySelector<HTMLElement>('.dk-tray .is-new')?.scrollIntoView({ block: 'nearest' });
       };
     });
 
@@ -4663,6 +4697,8 @@ export class AppShell {
 
     this.root.querySelectorAll<HTMLElement>('[data-deck-tray-tap]').forEach(el => {
       el.onclick = () => {
+        this.modalCardId = null;
+        this.deckAutoAsk = false;
         this.tryRemoveOrQuickSwapDeckCard(el.dataset.deckTrayTap!);
       };
     });
@@ -5458,7 +5494,24 @@ export class AppShell {
             this.toastMsg = res.reason ?? '덱 이름을 입력해 주세요';
           }
           this.render();
+        } else if (act === 'deleteDeck') {
+          if (!this.deckDeleteAsk) {
+            sfx.play('click');
+            this.deckDeleteAsk = true;
+            this.toastMsg = `「${getActiveDeck(this.save).name}」 덱을 지워요. 한 번 더 누르면 지워요`;
+            this.render();
+            return;
+          }
+          const name = getActiveDeck(this.save).name;
+          const res = deleteDeckSlot(this.save, this.save.activeDeckIdx);
+          this.deckDeleteAsk = false;
+          this.deckRenaming = false;
+          this.toastMsg = res.ok ? `「${name}」 덱을 지웠어요` : res.reason ?? '덱을 지울 수 없어요';
+          sfx.play('click');
+          persistSave(this.save);
+          this.render();
         } else if (act === 'cancelDeckRename') {
+          this.deckDeleteAsk = false;
           sfx.play('click');
           this.deckRenaming = false;
           this.render();
@@ -5933,16 +5986,39 @@ export class AppShell {
           sfx.play('pack');
           this.render();
         } else if (act === 'autoDeck') {
-          sfx.play('summonRare');
           const deck = getActiveDeck(this.save);
+          const short = MIN_DECK_SIZE - deck.cards.length;
+          // A full deck is rebuilt only on a second tap; a short one keeps every card and fills the gaps
+          if (short <= 0 && !this.deckAutoAsk) {
+            sfx.play('click');
+            this.deckAutoAsk = true;
+            this.toastMsg = '덱 전체를 새로 짜요. 한 번 더 누르면 바꿔요 (되돌리기 가능)';
+            this.render();
+            return;
+          }
+          sfx.play('summonRare');
+          this.deckAutoAsk = false;
           this.deckBefore = deck.cards.slice();
           this.pendingSwapCardId = null;
-          this.toastMsg = '덱을 새로 채웠어요';
-          deck.cards = buildAutoDeck(
+          const built = buildAutoDeck(
             this.save.collection,
             this.elFilter === 'all' ? MASTERS[deck.masterId].el : this.elFilter,
             this.tribeFilter === 'all' ? undefined : this.tribeFilter
           );
+          if (short > 0) {
+            const out = deck.cards.slice();
+            const want: Record<string, number> = {};
+            for (const id of built) want[id] = (want[id] ?? 0) + 1;
+            for (const id of built) {
+              if (out.length >= MIN_DECK_SIZE) break;
+              if (out.filter(x => x === id).length < want[id] && deckRoomFor(out, this.save.collection, id) > 0) out.push(id);
+            }
+            deck.cards = fitDeckSize(out, this.save.collection);
+            this.toastMsg = `빈 자리 ${deck.cards.length - this.deckBefore.length}칸을 채웠어요`;
+          } else {
+            deck.cards = built;
+            this.toastMsg = '덱을 새로 짰어요';
+          }
           persistSave(this.save);
           this.render();
         } else if (act === 'startSkirmish') {

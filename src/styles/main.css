@@ -6986,3 +6986,29 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 /* Store: two gifts sit centred, not left in a three-column grid; the sell tab shows the merchant once */
 .st-screen.is-buy .dk-grid:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, auto); justify-content: center; column-gap: 24px; }
 .st-screen.is-sell:has(.cf-seller) .st-buyer img { display: none; }
+
+/* ==========================================================================
+   DECK RELEASE PASS (deck review round 1)
+   ========================================================================== */
+@media (orientation: portrait) and (max-width: 600px) {
+  /* Tools back on one 44px line: search, 넣을 카드만, sort */
+  .dkb .dk-tools { flex-wrap: nowrap; gap: 6px; }
+  .dkb .dk-tools .dk-search-wrap, .dkb .dk-tools > .dk-search { flex: 1 1 auto; min-width: 0; }
+  .dkb .dk-tools :is(.dk-search, .dk-addable, .dk-sort) { height: 44px; min-height: 44px; }
+  .dkb .dk-tools :is(.dk-addable, .dk-sort) { flex: none; }
+  /* The status line keeps one height, so cards never jump under the finger */
+  .dkb .dk-mine > .dk-status { flex: none; height: 30px; min-height: 30px; margin: 2px 0 0; overflow: hidden; display: flex; align-items: center; white-space: nowrap; text-overflow: ellipsis; }
+  /* The deck list gets the room the tools gave back: three rows of entries */
+  .dkb .dk-tray { min-height: 156px; }
+  /* 44px targets */
+  .dkb .dk-decks button, .dkb .dk-els button { min-height: 44px; }
+  .dkb .dk-status button, .dkb .dk-toast button { min-height: 36px; }
+}
+/* Phones held sideways: the toast never covers the last row of the deck list */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dkb .dk-tray { padding-bottom: 48px; }
+  .dkb .dk-name { min-height: 40px; padding-inline: 6px; }
+}
+.dkb .dk-rename-bar .dk-del { color: #ff9a8d; }
+.dkb .dk-rename-bar .dk-del.is-ask { background: rgba(255, 92, 72, .22); color: #fff; }
+.dkb .dk-foot .hm-duel.is-ask { background: linear-gradient(#ffb35c, #e2702c); color: #2a1406; }
