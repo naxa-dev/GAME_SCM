@@ -463,6 +463,7 @@ export class AppShell {
   private deckRenaming = false;
   /** Rebuilding a full deck and deleting a deck each wait for a second tap */
   private deckAutoAsk = false;
+  private deckSwapScroll = false;
   /** Set by renderDeck: the full reason a card cannot go in */
   private deckBlockWhy: ((id: string) => string) | null = null;
   /** Cards the last fill put in, lit in the deck list */
@@ -670,6 +671,12 @@ export class AppShell {
         if (swap) {
           e.preventDefault();
           swap.click();
+        } else if (this.screen === 'deck' && this.deckInfoOpen) {
+          // The hero panel closes like a layer, focus back on the hero chip
+          e.preventDefault();
+          this.deckInfoOpen = false;
+          this.render();
+          this.root.querySelector<HTMLElement>('.dk-chip')?.focus();
         }
         return;
       }
@@ -2081,7 +2088,7 @@ export class AppShell {
       const used = inDeck[c.id] ?? 0;
       const room = deckRoomFor(deck.cards, this.save.collection, c.id);
       return `
-        <button class="dk-cell ${used ? 'in-deck' : ''} ${room ? '' : 'is-full'} ${swapIn === c.id ? 'is-waiting' : ''}" data-deck-add="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} (${rarityStarsLabel(c.rarity)}), ${used ? `덱에 ${used}장, ` : ''}${room ? `${room}장 더 넣을 수 있음` : '더 넣을 수 없음'}">
+        <button class="dk-cell ${used ? 'in-deck' : ''} ${room ? '' : 'is-full'} ${swapIn === c.id ? 'is-waiting' : ''}" data-deck-add="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} (${RARITY_STAR_COUNTS[c.rarity]}성, ${GRADE_NAMES[gradeOf(c.id)]}), ${used ? `덱에 ${used}장, ` : ''}${room ? (deck.cards.length >= MAX_DECK_SIZE ? '덱이 가득 참, 누르면 바꿔 넣기' : `${room}장 더 넣을 수 있음`) : blockWhy(c.id).short}">
           ${renderCardMiniHtml(c.id)}
           <span class="dk-tile"><span class="dk-art">${renderDeckCardHtml(c, used)}${tileStats(c)}${room ? `<b class="dk-mark ${used ? 'is-in' : ''}">${used ? `✓${used}` : '+'}</b>` : ''}</span><em><span>${c.name}</span></em></span>
           <small>${room || used ? `덱 <b>${used}</b> / ${used + room}` : `<span class="dk-max">${blockWhy(c.id).short}</span>`}</small>
@@ -2121,7 +2128,7 @@ export class AppShell {
         <div class="hp-scene" style="--tall:url('./assets/scenes/${activeMaster.el}_tall.png');--wide:url('./assets/scenes/${activeMaster.el}_wide.png')" aria-hidden="true"></div>
 
         <section class="dk-mine" aria-label="내 덱">
-          ${this.appBar('덱', { extra: canUpgrade ? '<button class="hp-link ab-extra" data-act="upgradeDeckGrades" aria-label="덱 카드를 가진 좋은 등급으로 교체">등급 교체</button>' : '' })}
+          ${this.appBar('덱', { extra: `<button class="hp-link ab-extra" data-act="upgradeDeckGrades" ${canUpgrade ? '' : 'disabled'} title="덱 카드를 가진 것 중 가장 좋은 등급으로 바꿔요" aria-label="${canUpgrade ? '덱 카드를 가진 좋은 등급으로 올리기' : '더 좋은 등급이 없어요'}">등급 올리기</button>` })}
 
           <button class="dk-hero" data-act="toggleDeckInfo" aria-expanded="${this.deckInfoOpen}" aria-label="${activeMaster.name}, 주인공 바꾸기와 덱 구성">
             <i class="hp-light"></i>
@@ -2134,7 +2141,7 @@ export class AppShell {
               ${this.save.decks
                 .map((d, i) => {
                   const on = i === this.save.activeDeckIdx;
-                  return `<button role="tab" aria-selected="${on}" aria-label="${escapeAttr(d.name)}" title="${escapeAttr(d.name)}" class="${on ? 'on' : ''}" data-deck-slot="${i}">덱 ${i + 1}</button>`;
+                  return `<button role="tab" aria-selected="${on}" aria-label="덱 ${i + 1}, ${escapeAttr(d.name)}" title="${escapeAttr(d.name)}" class="${on ? 'on' : ''}" data-deck-slot="${i}">덱 ${i + 1}</button>`;
                 })
                 .join('')}
               ${
@@ -2178,7 +2185,7 @@ export class AppShell {
             </div>
           </div>
 
-          <p class="dk-status ${check.ok && !swapIn ? '' : 'is-bad'} ${this.toastMsg || (firstVisit && check.ok) ? 'is-note' : ''} ${firstVisit && check.ok && !this.toastMsg && !swapIn ? 'is-first' : ''}" role="status">${status}</p>
+          <p class="dk-status ${swapIn ? 'is-swap is-note' : this.toastMsg ? 'is-note' : check.ok ? '' : 'is-bad'} ${!swapIn && (this.toastMsg || (firstVisit && check.ok)) ? 'is-note' : ''} ${firstVisit && check.ok && !this.toastMsg && !swapIn ? 'is-first' : ''}" role="status">${status}</p>
 
           ${
             this.deckInfoOpen
@@ -2213,7 +2220,7 @@ export class AppShell {
             ${deckEntries
               .map(
                 e => `
-              <button class="g${e.grade} ${swapIn ? (canSwapOut(e.id) ? 'swap-cand' : 'no-swap') : ''} ${this.deckLastAdded === e.id || this.deckFilled.includes(e.id) ? 'is-new' : ''}" data-deck-tray-tap="${e.id}" data-hold-card="${e.id}" title="${e.card.name}" aria-label="${e.card.name} ${e.count}장, ${swapIn ? (canSwapOut(e.id) ? `누르면 ${getCard(swapIn).name}와 바꾸기` : '바꿀 수 없음') : '누르면 한 장 빼기'}">
+              <button class="g${e.grade} ${swapIn ? (canSwapOut(e.id) ? 'swap-cand' : 'no-swap') : ''} ${this.deckLastAdded === e.id || this.deckFilled.includes(e.id) ? 'is-new' : ''}" data-deck-tray-tap="${e.id}" data-hold-card="${e.id}" title="${e.card.name}" aria-label="${e.card.name} (${GRADE_NAMES[e.grade as Grade]}) ${e.count}장, ${swapIn ? (canSwapOut(e.id) ? `누르면 ${josa(getCard(swapIn).name, '과', '와')} 바꾸기` : '바꿀 수 없음') : '누르면 한 장 빼기'}">
                 <span class="dk-art">${renderDeckCardHtml(e.card, e.count)}${tileStats(e.card)}</span>
                 <span class="dk-strip"><em>${e.card.name}</em>${tileStats(e.card)}</span>${e.count > 1 ? `<b class="dk-x">×${e.count}</b>` : ''}
               </button>`
@@ -2237,7 +2244,7 @@ export class AppShell {
           </div>
           ${this.renderCardFilter(this.deckFilterOpen, 'toggleDeckFilter')}
           <div class="dk-grid">
-            ${shown.slice(0, this.gridCap).map(cell).join('') || '<p class="dk-none">조건에 맞는 카드가 없어요</p>'}
+            ${shown.slice(0, this.gridCap).map(cell).join('') || '<p class="dk-none">조건에 맞는 카드가 없어요<button class="hp-link" data-act="resetDeckFilters">필터 모두 풀기</button></p>'}
           </div>
         </section>
 
@@ -4309,7 +4316,10 @@ export class AppShell {
       this.deckLastAdded = inId;
       this.markDeckHintSeen();
       this.pendingSwapCardId = null;
-      this.toastMsg = `${josa(getCard(outId).name, '을', '를')} ${josa(getCard(inId).name, '으로', '로')} 바꿨어요`;
+      this.toastMsg =
+        baseId(outId) === baseId(inId)
+          ? `${getCard(inId).name} 등급을 ${GRADE_NAMES[gradeOf(outId)]} → ${josaRo(GRADE_NAMES[gradeOf(inId)])} 바꿨어요`
+          : `${josa(getCard(outId).name, '을', '를')} ${josa(getCard(inId).name, '으로', '로')} 바꿨어요`;
       this.deckBefore = before;
       sfx.play('move');
       persistSave(this.save);
@@ -4681,13 +4691,15 @@ export class AppShell {
           sfx.play('click');
           this.pendingSwapCardId = this.pendingSwapCardId === id ? null : id;
           this.toastMsg = '';
+          this.deckSwapScroll = true;
         } else {
           this.pendingSwapCardId = null;
           this.toastMsg = spare ? (this.deckBlockWhy?.(id) ?? '이 카드는 더 넣을 수 없어요') : '가진 카드를 모두 넣었어요';
         }
         this.render();
         // The card that just went in comes into view in the deck list
-        this.root.querySelector<HTMLElement>('.dk-tray .is-new')?.scrollIntoView({ block: 'nearest' });
+        this.root.querySelector<HTMLElement>(this.deckSwapScroll ? '.dk-tray .swap-cand' : '.dk-tray .is-new')?.scrollIntoView({ block: 'nearest' });
+        this.deckSwapScroll = false;
       };
     });
 
@@ -5536,7 +5548,7 @@ export class AppShell {
           if (!this.deckDeleteAsk) {
             sfx.play('click');
             this.deckDeleteAsk = true;
-            this.toastMsg = `「${getActiveDeck(this.save).name}」 덱을 지워요. 한 번 더 누르면 지워요`;
+            this.toastMsg = `「${getActiveDeck(this.save).name}」 덱을 지울까요? 한 번 더 누르면 지워져요`;
             this.render();
             return;
           }
@@ -5960,6 +5972,16 @@ export class AppShell {
           this.deckFilled = [];
           this.toastMsg = '방금 바꾼 것을 되돌렸어요';
           persistSave(this.save);
+          this.render();
+        } else if (act === 'resetDeckFilters') {
+          sfx.play('click');
+          this.elFilter = 'all';
+          this.rarityFilter = 'all';
+          this.gradeFilter = 'all';
+          this.typeFilter = 'all';
+          this.tribeFilter = 'all';
+          this.deckSearchQuery = '';
+          this.deckAddableOnly = false;
           this.render();
         } else if (act === 'toggleDeckFilter') {
           sfx.play('click');

@@ -7056,3 +7056,35 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   /* a message at the foot of the deck column sits under the list, not over its last row */
   .screen.dkb .dk-mine:has(> .dk-status:is(.is-bad, .is-note)) .dk-tray { margin-bottom: 42px; padding-bottom: 0; }
 }
+
+/* DECK RELEASE PASS (round 3) */
+/* the swap prompt and its 취소 always show, whatever the deck's state */
+.screen.dkb .dk-mine > .dk-status.is-swap { display: flex !important; color: #ffe3a3; }
+/* the hero panel keeps the message line: hero change and locked style speak */
+.screen.dkb.is-info .dk-mine > .dk-status.is-note { display: flex !important; }
+/* delete is quiet until it asks */
+.screen.dkb .dk-rename-bar .dk-del { background: rgba(10, 11, 19, .72) !important; box-shadow: inset 0 0 0 1.5px rgba(255, 120, 100, .75) !important; color: #ffb3a8 !important; font-size: 13px; }
+.screen.dkb .dk-rename-bar .dk-del.is-ask { background: #c8432f !important; box-shadow: none !important; color: #fff !important; }
+/* long deck names end in an ellipsis inside the column */
+.screen.dkb .dk-title h2 { min-width: 0; max-width: 100%; }
+.screen.dkb .dk-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.screen.dkb .ab-extra:disabled { opacity: .45; }
+/* the rebuild button keeps its width when it asks */
+.screen.dkb .dk-foot .hm-duel.is-ask { font-size: 12px; white-space: normal; line-height: 1.2; }
+.screen.dkb .dk-none .hp-link { display: block; margin: 10px auto 0; min-height: 44px; }
+/* targets */
+.screen.dkb .dk-decks button { min-width: 44px; min-height: 44px; }
+.screen.dkb .dk-tools :is(.dk-search, .dk-sort, .dk-addable) { min-height: 44px; }
+.screen.dkb .dk-title .hp-link { min-height: 44px; }
+/* card detail from the deck: a wide primary button, its reason above it */
+.card-room .hm-go .cdm-why { order: -1; flex-basis: 100%; margin: 0 0 6px; }
+.card-room .hm-go:has(.cdm-why) { flex-wrap: wrap; }
+.card-room .hm-go:has(.cdm-why) .hp-go { flex: 1 1 auto; white-space: nowrap; }
+@media (orientation: portrait) and (max-width: 600px) {
+  .dkb .dk-tray { min-height: 150px; max-height: 150px; }
+  /* even columns with even gaps */
+  .screen.dkb .dk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; column-gap: 8px !important; justify-items: center; }
+}
+@media (min-width: 1024px) and (min-height: 600px) {
+  .screen.dkb .dk-tray { max-width: 100%; box-sizing: border-box; }
+}
