@@ -55,61 +55,52 @@ export function exportVerifiedBackupCode(save: SaveData): string {
   return `CR3_${btoa(bin)}`;
 }
 
-/** Normalizes pasted CR3_ backup strings (removing accidental line breaks/spaces) and verifies dual checksum. */
+/** A real code is a few KB; anything past this is not a record of this game and would not fit the device's storage */
+export const MAX_BACKUP_CODE_LENGTH = 200_000;
+
+/**
+ * Normalizes a pasted CR3_ code (line breaks, spaces, URL-safe letters, a lower-case prefix) and verifies its checksum.
+ * The reason is said in the player's words: what went wrong and what to do about it.
+ */
 export function importVerifiedBackupCode(code: string): { ok: boolean; data?: Partial<SaveData>; reason?: string } {
   try {
-    if (typeof code !== 'string') {
-      return { ok: false, reason: '백업 코드를 입력해 주세요.' };
-    }
+    if (typeof code !== 'string') return { ok: false, reason: '옮기기 코드를 붙여 넣어 주세요' };
     const compact = code.trim().replace(/\s+/g, '');
-    if (!compact) {
-      return { ok: false, reason: '백업 코드를 입력해 주세요.' };
-    }
-    if (!compact.startsWith('CR3_')) {
-      return { ok: false, reason: '유효하지 않은 백업 코드 형식입니다. (CR3_ 접두사 필요)' };
-    }
+    if (!compact) return { ok: false, reason: '옮기기 코드를 붙여 넣어 주세요' };
+    if (compact.length > MAX_BACKUP_CODE_LENGTH) return { ok: false, reason: '이 게임의 옮기기 코드가 아니에요. 다시 복사해 주세요' };
+    if (!/^cr3_/i.test(compact)) return { ok: false, reason: '코드 앞부분(CR3_)이 빠졌어요. 처음부터 다시 복사해 주세요' };
     let payload = compact.slice(4);
     if (!payload || !/^[A-Za-z0-9+/_-]+={0,2}$/.test(payload)) {
-      return { ok: false, reason: '손상되었거나 올바르지 않은 백업 코드 문자입니다.' };
+      return { ok: false, reason: '코드에 다른 글자가 섞였어요. 다시 복사해 주세요' };
     }
     payload = payload.replace(/-/g, '+').replace(/_/g, '/');
     const mod = payload.length % 4;
-    if (mod === 1) {
-      return { ok: false, reason: '손상된 백업 코드 길이입니다.' };
-    }
-    if (mod > 0) {
-      payload = payload.padEnd(payload.length + (4 - mod), '=');
-    }
+    if (mod === 1) return { ok: false, reason: '코드가 중간에 잘린 것 같아요. 전체를 다시 복사해 주세요' };
+    if (mod > 0) payload = payload.padEnd(payload.length + (4 - mod), '=');
 
     const bin = atob(payload);
     const bytes = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-    const parsed = JSON.parse(new TextDecoder().decode(bytes)) as {
-      v?: unknown;
-      sig?: unknown;
-      data?: unknown;
-    };
-    if (
-      !parsed ||
-      parsed.v !== 3 ||
-      typeof parsed.sig !== 'string' ||
-      !parsed.data ||
-      typeof parsed.data !== 'object' ||
-      Array.isArray(parsed.data)
-    ) {
-      return { ok: false, reason: '손상된 백업 데이터입니다.' };
+    let parsed: { v?: unknown; sig?: unknown; data?: unknown };
+    try {
+      parsed = JSON.parse(new TextDecoder().decode(bytes)) as typeof parsed;
+    } catch {
+      return { ok: false, reason: '코드가 중간에 잘린 것 같아요. 전체를 다시 복사해 주세요' };
     }
-    const check = computeSaveChecksum(JSON.stringify(parsed.data));
-    if (check !== parsed.sig) {
-      return { ok: false, reason: '체크섬 무결성 검증 실패: 변조되었거나 손상된 코드입니다.' };
+    if (!parsed || parsed.v !== 3 || typeof parsed.sig !== 'string' || !parsed.data || typeof parsed.data !== 'object' || Array.isArray(parsed.data)) {
+      return { ok: false, reason: '다른 버전이거나 망가진 코드예요' };
+    }
+    // A checksum, not a lock: it finds a code changed by accident (a slip of the finger, a cut), not a forged one
+    if (computeSaveChecksum(JSON.stringify(parsed.data)) !== parsed.sig) {
+      return { ok: false, reason: '코드 일부가 바뀌었거나 망가졌어요. 원래 기기에서 다시 만들어 주세요' };
     }
     return { ok: true, data: parsed.data as Partial<SaveData> };
   } catch {
-    return { ok: false, reason: '백업 코드를 해독할 수 없습니다.' };
+    return { ok: false, reason: '코드를 읽을 수 없어요. 다시 복사해 주세요' };
   }
 }
 
-/** Attempts to copy a backup string to clipboard without throwing on restricted browser contexts. */
+/** Copies a code without throwing where the clipboard is not allowed */
 export async function copyBackupCodeToClipboard(code: string): Promise<boolean> {
   try {
     if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {

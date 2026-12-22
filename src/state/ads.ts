@@ -8,6 +8,21 @@ import { ADMOB_IDS, TEST_ADS } from './platformServices';
 export type AdOutcome = 'rewarded' | 'cancelled' | 'failed';
 
 let started: Promise<boolean> | null = null;
+/** The ad consent choice must stay changeable in settings (EEA, UK): known once the consent check has run */
+let privacyOptionsNeeded = false;
+export const adPrivacyOptionsNeeded = (): boolean => privacyOptionsNeeded;
+
+/** Opens Google's form to change the ad consent choice */
+export async function showAdPrivacyOptions(): Promise<boolean> {
+  if (!Capacitor.isNativePlatform()) return false;
+  try {
+    const { AdMob } = await admob();
+    await AdMob.showPrivacyOptionsForm();
+    return true;
+  } catch {
+    return false;
+  }
+}
 let showing = false;
 
 const admob = () => import('@capacitor-community/admob');
@@ -22,6 +37,7 @@ export function startAds(): Promise<boolean> {
       if (info.isConsentFormAvailable && info.status === AdmobConsentStatus.REQUIRED) {
         info = await AdMob.showConsentForm();
       }
+      privacyOptionsNeeded = String(info.privacyOptionsRequirementStatus) === 'REQUIRED';
       if (!info.canRequestAds) return false;
       await AdMob.initialize();
       return true;

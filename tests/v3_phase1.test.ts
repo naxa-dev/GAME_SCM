@@ -279,7 +279,7 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     expect(mis.ok).toBe(true);
     expect(save.gems).toBeGreaterThan(gemsBefore);
 
-    // Save checksum integrity & encrypted backup round-trip + tamper detection
+    // Save checksum integrity, backup code round trip (base64 with a checksum, not encryption) and change detection
     expect(verifySaveChecksum(save).valid).toBe(true);
     const code = exportVerifiedBackupCode(save);
     expect(code.startsWith('CR3_')).toBe(true);

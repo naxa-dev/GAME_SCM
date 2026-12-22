@@ -298,7 +298,7 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     pendingLoot: Array.isArray(parsed.pendingLoot) ? sanitizeDeckCards(parsed.pendingLoot) : undefined,
     freeTenPullAvailable:
       typeof parsed.freeTenPullAvailable === 'boolean' ? parsed.freeTenPullAvailable : def.freeTenPullAvailable,
-    pityUrCount: typeof parsed.pityUrCount === 'number' ? parsed.pityUrCount : 0,
+    pityUrCount: count(parsed.pityUrCount, 0),
     packPitySr: cleanPackPity,
     collection,
     discoveredCards: Array.from(discSet),
@@ -343,7 +343,7 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     hardClearedStages: texts(parsed.hardClearedStages),
     hardStageStars: cleanStars(parsed.hardStageStars),
     hardRegionStarClaims: texts(parsed.hardRegionStarClaims),
-    stageRewardPity: typeof parsed.stageRewardPity === 'number' ? parsed.stageRewardPity : 0,
+    stageRewardPity: count(parsed.stageRewardPity, 0),
     seenVnScripts: texts(parsed.seenVnScripts),
     heroesUnlocked,
     titles: texts(parsed.titles),
@@ -436,10 +436,58 @@ export function persistSave(save: SaveData) {
   }
 }
 
+/** Where the record stood before the last import, kept once so the import can be taken back */
+export const BEFORE_IMPORT_KEY = `${STORAGE_KEY}_before_import`;
+
+/**
+ * "처음부터 다시 하기": every game key on this device goes, the last good copy and any broken copy too,
+ * so an old record can never come back after the player chose to wipe it
+ */
+export function wipeAllLocalData(): void {
+  try {
+    const doomed: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith(STORAGE_KEY) || k.startsWith('card_road_'))) doomed.push(k);
+    }
+    doomed.forEach(k => localStorage.removeItem(k));
+  } catch {
+    /* storage blocked: nothing kept to wipe */
+  }
+}
+
 export function resetSave(): SaveData {
+  wipeAllLocalData();
   const fresh = createDefaultSave();
   persistSave(fresh);
   return fresh;
+}
+
+/** Keeps the record being replaced by an import, so 되돌리기 can bring it back once */
+export function keepBeforeImport(save: SaveData): void {
+  try {
+    localStorage.setItem(BEFORE_IMPORT_KEY, JSON.stringify(save));
+  } catch {
+    /* no room: the import still goes on, without the way back */
+  }
+}
+
+/** The record kept before the last import, or null */
+export function recordBeforeImport(): SaveData | null {
+  try {
+    const raw = localStorage.getItem(BEFORE_IMPORT_KEY);
+    return raw ? normalizeLoadedSave(JSON.parse(raw) as Partial<SaveData>) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function dropBeforeImport(): void {
+  try {
+    localStorage.removeItem(BEFORE_IMPORT_KEY);
+  } catch {
+    /* storage blocked */
+  }
 }
 
 export function resetSaveData(): SaveData {

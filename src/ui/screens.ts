@@ -125,6 +125,7 @@ import {
 } from '../data/worldMap';
 import {
   exportVerifiedBackupCode,
+  copyBackupCodeToClipboard,
   getRemainingDailyAdCount,
   importVerifiedBackupCode,
   type RewardedAdPlacement,
@@ -166,6 +167,9 @@ import {
   recordDailyStat,
   normalizeLoadedSave,
   persistSave,
+  recordBeforeImport,
+  keepBeforeImport,
+  dropBeforeImport,
   PICKUP_UR_BOSSES,
   recordMissionStat,
   recordStageStars,
@@ -211,7 +215,7 @@ import {
   gatedGoButtons,
 } from './cardHtml';
 import { DAILY_AD_LIMITS, speedBoostLeftMs, todayDateKey } from '../state/platformServices';
-import { adOutcomeNote, playRewardedAd } from '../state/ads';
+import { adOutcomeNote, adPrivacyOptionsNeeded, playRewardedAd, showAdPrivacyOptions } from '../state/ads';
 import { burstAt, loadFilms, playFilm, type ShowTier, TURN_DELAY } from './cinema';
 import { VnPlayer } from './vnPlayer';
 
@@ -329,6 +333,8 @@ const SPENDS = '[data-claim-reg-chest], [data-unlock-equip], [data-upgrade-equip
 const NEW_DOORS = [['deck', '덱'], ['equip', '꾸미기'], ['shop', '소환과 상점'], ['missions', '미션'], ['craft', '조합'], ['skirmish', '자유 대전']] as const;
 const APP_VERSION = '0.3.0';
 const SUPPORT_EMAIL = 'support@cardroad.game';
+/** The full privacy policy online, the same page as the store listing; empty until it is published */
+const PRIVACY_URL = '';
 const PLAY_STORE_WEB_URL = 'https://play.google.com/store/apps/details?id=com.cardroad.sealofcandle';
 
 function escapeAttr(val: string): string {
@@ -572,6 +578,12 @@ export class AppShell {
   private gemPickupUrId: string = PICKUP_UR_BOSSES[0].cardId;
   private oddsModalOpen = false;
   private exportedBackupCode = '';
+  /** A pasted code kept between redraws of the move page */
+  private importDraft = '';
+  /** The record replaced by the last import can still be brought back (this run only) */
+  private importUndoReady = false;
+  /** Why 2배속 is locked, said under the speed row where it was tapped */
+  private speedNote = '';
 
   // Master 3-Slot Equipment Customization Studio Modal
   private equipModalOpen = false;
@@ -3090,45 +3102,74 @@ export class AppShell {
   /** Sound, vibration, text/battle speed, tutorial skip/replay, save transfer, legal/privacy (AdMob), credits, reset. */
   private renderSettings(): string {
     const page = this.settingsPage;
-    const row = (act: string, label: string, value = '') => `<button class="se-row" data-act="${act}"><b>${label}</b><span>${value}</span></button>`;
+    const row = (act: string, label: string, value = '', go = false) =>
+      `<button class="se-row ${go ? 'is-go' : ''}" data-act="${act}"><b>${label}</b><span>${value}${go ? '<i aria-hidden="true">›</i>' : ''}</span></button>`;
+    // A switch reads as one: its state is said as checked, not as a word in the label
+    const toggle = (act: string, label: string, on: boolean) =>
+      `<button class="se-row is-switch" data-act="${act}" role="switch" aria-checked="${on}"><b>${label}</b><span>${on ? '켜짐' : '꺼짐'}<i class="se-sw ${on ? 'on' : ''}" aria-hidden="true"></i></span></button>`;
+    const head = (text: string) => `<h3 class="se-head">${text}</h3>`;
     const note = this.toastMsg.replace(/^[^\p{L}\p{N}[「]+/u, '');
     const vnSpd: VnTextSpeed = this.save.vnSpeed ?? 'normal';
     const btSpd: 1 | 2 = this.save.defaultBattleSpeed ?? 1;
+    const vol = (v: number | undefined) => (Math.round((v ?? 1) * 100) ? `${Math.round((v ?? 1) * 100)}%` : '꺼짐');
     let title = '설정';
     let body = '';
     let dock = '';
     if (page === 'move') {
-      title = '저장 옮기기';
+      title = '기록 옮기기';
       const ask = this.importAsk;
       const sum = (s: SaveData) => `별 ${getCombinedWorldStars(s).total}개, 카드 ${(s.discoveredCards ?? []).length}종, 보석 ${(s.gems ?? 0).toLocaleString()}개`;
-      body = `<p class="cr-desc">${note || '이 기기에서 백업 코드를 만들고, 새 기기에 붙여 넣어 불러오세요'}</p>`;
+      const before = this.importUndoReady ? recordBeforeImport() : null;
+      // A new phone (opened from the welcome) only receives; otherwise both halves show, each with its own box
+      const send = this.moveFromWelcome
+        ? ''
+        : `<section class="sv-half" aria-label="이 기기 기록 보내기">
+            <h3 class="se-head">이 기기 기록 보내기</h3>
+            ${
+              this.exportedBackupCode
+                ? `<textarea id="backup-code-out" class="sv-code" readonly rows="3" aria-label="만든 옮기기 코드">${this.exportedBackupCode}</textarea>
+                   <div class="hm-go"><button class="hp-go" data-act="copyBackupCode">복사</button>${typeof navigator !== 'undefined' && 'share' in navigator ? '<button class="hm-duel" data-act="shareBackupCode">보내기</button>' : ''}</div>`
+                : '<div class="hm-go"><button class="hp-go" data-act="exportBackupCode">옮기기 코드 만들기</button></div>'
+            }
+          </section>`;
+      const receive = `<section class="sv-half" aria-label="다른 기기 기록 받기">
+          <h3 class="se-head">다른 기기 기록 받기</h3>
+          <textarea id="backup-code-input" class="sv-code" rows="3" aria-label="받을 옮기기 코드" placeholder="CR3_로 시작하는 코드를 붙여 넣어요">${escapeAttr(this.importDraft)}</textarea>
+          <div class="hm-go"><button class="hp-go" data-act="importBackupCode">불러오기</button></div>
+        </section>`;
+      body = `<p class="cr-desc sv-note" role="status">${note || (this.moveFromWelcome ? '전에 쓰던 기기에서 만든 옮기기 코드를 붙여 넣어요' : '코드를 만들어 새 기기로 보내고, 새 기기에서 붙여 넣어 불러와요')}</p>
+        <div class="sv-move">
+          ${before ? `<div class="sv-undo"><p>불러오기 전 기록: ${sum(before)}</p><button class="hm-duel" data-act="undoImport">불러오기 되돌리기</button></div>` : ''}
+          ${send}${receive}
+        </div>`;
       dock = ask
-        ? `<div class="sv-ask"><p>지금 기록: ${sum(this.save)}<br />불러올 기록: ${sum(ask)}<br />지금 기록은 사라져요</p><button data-act="cancelImport">취소</button><button class="is-danger" data-act="importBackupCode">바꾸기</button></div>`
-        : `<input id="backup-code-input" type="text" aria-label="옮기기 코드" placeholder="CR3_ 백업 코드 붙여 넣기" value="${this.exportedBackupCode}" />
-           <div class="hm-go"><button class="hp-go" data-act="exportBackupCode">코드 만들기</button><button class="hm-duel" data-act="importBackupCode">불러오기</button></div>`;
+        ? `<div class="sv-ask" role="dialog" aria-modal="true" aria-label="기록 바꾸기 확인"><p>지금 기록: ${sum(this.save)}<br />불러올 기록: ${sum(ask)}<br />지금 기록은 이 기기에 한 번 보관해 두고, 되돌릴 수 있어요</p><button data-act="cancelImport">취소</button><button class="is-danger" data-act="importBackupCode">바꾸기</button></div>`
+        : '';
     } else if (page === 'legal') {
-      title = '약관 · 개인정보 · 문의';
+      title = '약관 · 개인정보';
       body = `<div class="se-text">
-        <p><b>개인정보처리방침 (Google AdMob 안내)</b> 본 게임은 회원가입 없이 기기 내부 저장소(LocalStorage)에 진행 기록을 보관하며 이름, 연락처, 정밀 위치 등 직접 식별 개인정보를 수집하지 않아요. 다만 무료 보상형 광고 제공을 위해 <b>Google AdMob SDK</b>를 사용하며, 광고 송출·부정 클릭 방지·맞춤형 광고 제공 목적으로 기기 광고 식별자(ADID/IDFA), 대략적 접속 정보 및 광고 상호작용 로그가 Google에 처리될 수 있어요. 맞춤형 광고 제한은 기기 설정(Google &gt; 광고)에서 언제든 변경하실 수 있어요.</p>
-        <p><b>이용약관 및 데이터 보관</b> 게임 내 재화(보석·골드)와 카드는 게임 플레이 전용 데이터로 현금 환급 대상이 아니에요. 앱 삭제나 브라우저 캐시 초기화 시 기기 저장 기록이 지워질 수 있으니 기기 변경 전에는 설정의 '저장 옮기기'로 백업 코드를 꼭 보관해 주세요.</p>
-        <p><b>소환·조합 확률 고지</b> 보석 소환 화면의 '확률 보기'와 3장 조합 제단에서 등급별·카드별 확률을 투명하게 확인할 수 있어요.</p>
-        <p><b>고객 문의처</b> 오류 제보 및 이용 문의: <b>${SUPPORT_EMAIL}</b></p>
+        <p><b class="se-h">개인정보처리방침</b> 이 게임은 회원가입이 없고, 진행 기록은 이 기기 안에만 보관해요. 이름, 연락처, 정밀 위치처럼 나를 알아볼 수 있는 정보는 모으지 않아요. 무료 보상형 광고를 위해 <b>Google AdMob</b>을 쓰며, 광고 송출과 부정 클릭 방지, 맞춤형 광고를 위해 기기 광고 ID, 대략적인 접속 정보, 광고 이용 기록이 Google에서 처리될 수 있어요. 맞춤형 광고는 기기 설정(Google › 광고)에서 언제든 끌 수 있어요.${PRIVACY_URL ? ` <a class="se-link" href="${PRIVACY_URL}" target="_blank" rel="noopener">전체 방침 보기</a>` : ''}</p>
+        <p><b class="se-h">기록 지우기</b> 설정의 '처음부터 다시 하기'를 누르거나 앱을 지우면(또는 앱 정보 › 저장공간 › 데이터 삭제) 이 기기의 기록이 모두 지워져요. 서버에 따로 남는 기록은 없어요.</p>
+        <p><b class="se-h">이용약관</b> 게임 안의 보석, 골드, 카드는 게임에서만 쓰는 데이터로 현금으로 바꿀 수 없어요. 기기를 바꾸기 전에는 설정의 '기록 옮기기'로 옮기기 코드를 꼭 만들어 두세요.</p>
+        <p><b class="se-h">소환 · 조합 확률</b> 보석 소환 화면의 '확률 보기'와 조합 제단에서 등급별 확률을 볼 수 있어요.</p>
       </div>`;
     } else if (page === 'credits') {
       title = '만든 사람';
       body = `<div class="se-text">
-        <p><b>카드 로드: 촛불의 봉인 (CARD ROAD) · v${APP_VERSION}</b></p>
-        <p><b>기획 · 시스템 · 픽셀 아트 디렉션</b> Team Naxa (CARD ROAD Studio)</p>
-        <p><b>사운드 · 연출</b> WebAudio Tactical Synth &amp; HD-2D Sanctum BGM</p>
-        <p><b>오픈소스 글꼴 라이선스</b> Pretendard (SIL OFL), Noto Serif KR (SIL OFL), Cinzel (SIL OFL), Song Myung (SIL OFL), UnifrakturMaguntia (SIL OFL)</p>
-        <p><b>함께해 주신 소환사 여러분께</b> 여섯 동료와 함께 촛불의 봉인을 지켜 주셔서 고마워요!</p>
+        <p><b class="se-h">카드 로드: 촛불의 봉인 (CARD ROAD) · v${APP_VERSION}</b></p>
+        <p><b class="se-h">기획 · 시스템 · 픽셀 아트 디렉션</b> Team Naxa (CARD ROAD Studio)</p>
+        <p><b class="se-h">사운드 · 연출</b> WebAudio Tactical Synth &amp; HD-2D Sanctum BGM</p>
+        <p><b class="se-h">오픈소스 글꼴 (SIL Open Font License 1.1)</b> Pretendard, Noto Serif KR, Cinzel, Song Myung, UnifrakturMaguntia</p>
+        <p><b class="se-h">함께해 주신 소환사 여러분께</b> 여섯 동료와 함께 촛불의 봉인을 지켜 주셔서 고마워요!</p>
       </div>`;
     } else {
       body = `<div class="se-list">
-        ${row('toggleSound', '소리', this.save.soundOn ? '켜짐' : '꺼짐')}
-        ${this.save.soundOn ? row('cycleMusicVol', '배경 음악 크기', `${Math.round((this.save.musicVol ?? 1) * 100)}%`) : ''}
-        ${this.save.soundOn ? row('cycleSfxVol', '효과음 크기', `${Math.round((this.save.sfxVol ?? 1) * 100)}%`) : ''}
-        ${row('toggleVibrate', '진동', this.save.vibrateOff ? '꺼짐' : '켜짐')}
+        ${head('소리')}
+        ${toggle('toggleSound', '소리', this.save.soundOn)}
+        ${this.save.soundOn ? row('cycleMusicVol', '배경 음악 크기', vol(this.save.musicVol)) : ''}
+        ${this.save.soundOn ? row('cycleSfxVol', '효과음 크기', vol(this.save.sfxVol)) : ''}
+        ${toggle('toggleVibrate', '진동', !this.save.vibrateOff)}
+        ${head('플레이')}
         <div class="se-row-seg" role="group" aria-label="대사 속도">
           <b>대사 속도</b>
           <span class="se-seg">
@@ -3148,6 +3189,7 @@ export class AppShell {
             }
           </span>
         </div>
+        ${this.speedNote ? `<p class="se-inline-note" role="status">${this.speedNote}</p>` : ''}
         <div class="se-row-seg" role="group" aria-label="카드 내는 방법">
           <b>카드 내는 방법</b>
           <span class="se-seg">
@@ -3156,27 +3198,27 @@ export class AppShell {
           </span>
         </div>
         ${!isOnboardingFullyUnlocked(this.save) ? row('skipOnboarding', '튜토리얼 건너뛰기', this.skipAsk ? '한 번 더 누르면 열림' : '모든 메뉴 열기') : ''}
-        <button class="se-row" data-nav="guide"><b>게임 규칙</b><span>카드 · 전투 · 키워드</span></button>
-        ${row('replayPrologue', '서막 이야기 다시 보기', '로안의 출정')}
-        ${hasSeenVn(this.save, 'hard_intro') ? row('replayHardIntro', '검은 촛불 서막 다시 보기', '다시 켜진 촛불') : ''}
-        ${row('settingsMove', '저장 옮기기', '백업 코드')}
-        ${row('settingsLegal', '약관 · 개인정보 · 문의', 'AdMob · 문의처')}
-        ${row('settingsCredits', '만든 사람', `v${APP_VERSION}`)}
-        <div class="se-danger">${this.confirmResetSave ? '' : '<button class="se-row sv-reset" data-act="askResetSave"><b>처음부터 다시 하기</b><span>모든 기록 지우기</span></button>'}</div>
+        ${head('기록')}
+        ${row('settingsMove', '기록 옮기기', '옮기기 코드', true)}
+        ${head('도움말 · 정보')}
+        ${row('contactSupport', '문의하기', '메일 보내기', true)}
+        <button class="se-row is-go" data-nav="guide"><b>게임 규칙</b><span>카드 · 전투<i aria-hidden="true">›</i></span></button>
+        ${row('replayPrologue', '서막 이야기 다시 보기', '로안의 출정', true)}
+        ${hasSeenVn(this.save, 'hard_intro') ? row('replayHardIntro', '검은 촛불 서막 다시 보기', '다시 켜진 촛불', true) : ''}
+        ${adPrivacyOptionsNeeded() ? row('adPrivacy', '광고 개인정보 선택', '다시 고르기', true) : ''}
+        ${row('settingsLegal', '약관 · 개인정보', '', true)}
+        ${row('settingsCredits', '만든 사람', `v${APP_VERSION}`, true)}
+        <div class="se-danger">${this.confirmResetSave ? '' : '<button class="se-row sv-reset" data-act="askResetSave"><b>처음부터 다시 하기</b><span>이 기기의 모든 기록 지우기</span></button>'}</div>
       </div>`;
       dock = this.confirmResetSave
-        ? '<div class="sv-ask"><p>카드, 보석, 진행 기록이 모두 사라져요</p><button data-act="cancelResetSave">취소</button><button class="is-danger" data-act="confirmResetSave">모두 지우기</button></div>'
+        ? '<div class="sv-ask" role="dialog" aria-modal="true" aria-label="기록 지우기 확인"><p>카드, 보석, 진행 기록이 이 기기에서 모두 사라지고 되돌릴 수 없어요<br /><button class="se-inline" data-act="settingsMove">먼저 옮기기 코드 만들기</button></p><button data-act="cancelResetSave">취소</button><button class="is-danger" data-act="confirmResetSave">모두 지우기</button></div>'
         : '';
     }
     return `
-      <div class="modal-backdrop hero-pick card-room save-room el-light" role="dialog" aria-modal="true" aria-label="${title}">
+      <div class="modal-backdrop hero-pick card-room save-room el-light is-${page}" role="dialog" aria-modal="true" aria-label="${title}">
         <div class="hp-scene" style="--tall:url('./assets/scenes/store_tall.png');--wide:url('./assets/scenes/store_wide.png')" aria-hidden="true"></div>
         <div class="hp-top"><button class="hp-link" data-act="${page === 'main' ? 'closeSaveRoom' : 'settingsMain'}">${page === 'main' ? '닫기' : '뒤로'}</button></div>
-        <div class="hp-figure">
-          <i class="hp-light"></i>
-          <img class="px-sprite" src="./assets/sprites/merchant.png" alt="" draggable="false" style="--nh:${SPRITE_HEIGHT.merchant}" />
-        </div>
-        <div class="hp-copy"><h2 class="cr-name">${title}</h2>${note && page === 'main' ? `<p class="cr-desc">${note}</p>` : ''}${body}</div>
+        <div class="hp-copy"><h2 class="cr-name">${title}</h2>${note && page === 'main' ? `<p class="cr-desc" role="status">${note}</p>` : ''}${body}</div>
         <div class="hp-dock">${dock}</div>
       </div>`;
   }
@@ -4441,7 +4483,7 @@ export class AppShell {
       <div class="save-warn-bar" role="alert">
         <span>⚠️ ${saveErrorState.message}</span>
         <div class="save-warn-actions">
-          <button data-act="openBackupFromWarn">백업 코드 복사</button>
+          <button data-act="openBackupFromWarn">옮기기 코드 만들기</button>
           <button class="is-ghost" data-act="dismissSaveWarn">닫기</button>
         </div>
       </div>`;
@@ -4542,7 +4584,7 @@ export class AppShell {
     }
 
     const old = this.root.querySelector<HTMLElement>('.screen');
-    const stripSelectors = '.dk-tray, .dk-grid, .rg-path, .ms-list';
+    const stripSelectors = '.dk-tray, .dk-grid, .rg-path, .ms-list, .save-room.is-main .se-list';
     const kept =
       this.shownScreen === this.screen
         ? [
@@ -5113,6 +5155,12 @@ export class AppShell {
         this.toastMsg = '';
         this.render();
       };
+    });
+
+    // A made code selects whole at a tap, ready to copy by hand when the clipboard is not allowed
+    this.root.querySelectorAll<HTMLTextAreaElement>('#backup-code-out').forEach(t => {
+      t.onfocus = () => t.select();
+      t.onclick = () => t.select();
     });
 
     // Briefing: an opened fold scrolls into view, so the odds show where the tap was
@@ -6005,10 +6053,11 @@ export class AppShell {
         const spd = Number(btn.dataset.btSpeed) === 2 ? 2 : 1;
         // 2배속 is a right (bought, or 30 minutes from an ad), not a setting: without it the choice stays 1배속
         if (spd === 2 && speedBoostLeftMs(this.save) <= 0) {
-          this.toastMsg = '2배속은 전투 중 속도 버튼에서 광고를 보면 30분 동안 쓸 수 있어요';
+          this.speedNote = '2배속은 전투 중 속도 버튼에서 광고를 보면 30분 동안 쓸 수 있어요';
           this.render();
           return;
         }
+        this.speedNote = '';
         this.save.defaultBattleSpeed = spd;
         syncDefaultBattleSpeed(spd);
         persistSave(this.save);
@@ -6409,7 +6458,10 @@ export class AppShell {
             this.skipAsk = true;
             sfx.play('click');
             this.toastMsg = '한 번 더 누르면 배우기를 건너뛰고 모든 메뉴를 열어요';
-            window.setTimeout(() => (this.skipAsk = false), 5000);
+            window.setTimeout(() => {
+              this.skipAsk = false;
+              if (this.saveRoomOpen) this.render();
+            }, 5000);
             this.render();
             return;
           }
@@ -6596,6 +6648,7 @@ export class AppShell {
           this.saveRoomOpen = true;
           this.settingsPage = 'move';
           this.exportedBackupCode = exportVerifiedBackupCode(this.save);
+          this.toastMsg = '코드를 만들었어요. 복사해서 안전한 곳에 보관해 주세요';
           this.render();
         } else if (act === 'acceptRating') {
           sfx.play('victory');
@@ -6993,7 +7046,9 @@ export class AppShell {
           this.settingsPage = 'main';
           this.moveFromWelcome = false;
           this.importAsk = null;
+          this.importDraft = '';
           this.confirmResetSave = false;
+          this.speedNote = '';
           this.toastMsg = '';
           this.render();
         } else if (act === 'askResetSave') {
@@ -7006,9 +7061,11 @@ export class AppShell {
           this.render();
         } else if (act === 'confirmResetSave') {
           sfx.play('summonRare');
+          // Every game key on this device goes (the last good copy too), and this run's memory of the old record
           this.save = resetSaveData();
-          for (const key of ['card_road_visited', ISLE_SEEN_KEY, 'card_road_fights', CODEX_SEEN_KEY]) localStorage.removeItem(key);
           resetHints();
+          this.lossRun = { id: '', n: 0 };
+          this.importUndoReady = false;
           sfx.buzzOn = true;
           this.confirmResetSave = false;
           this.saveRoomOpen = false;
@@ -7021,14 +7078,41 @@ export class AppShell {
           this.screen = 'home';
           this.toastMsg = '처음부터 다시 시작해요';
           this.render();
-        } else if (act === 'exportBackupCode') {
-          this.exportedBackupCode = exportVerifiedBackupCode(this.save);
-          this.toastMsg = '코드를 만들었어요. 길게 눌러 복사해 주세요';
-          navigator.clipboard?.writeText(this.exportedBackupCode).then(() => {
-            this.toastMsg = '코드를 만들어 복사했어요';
-            this.render();
-          }, () => {});
+        } else if (act === 'exportBackupCode' || act === 'copyBackupCode') {
+          if (act === 'exportBackupCode') this.exportedBackupCode = exportVerifiedBackupCode(this.save);
           sfx.play('click');
+          const code = this.exportedBackupCode;
+          this.toastMsg = act === 'exportBackupCode' ? '코드를 만들었어요. 복사하거나 보내 주세요' : '';
+          this.render();
+          void copyBackupCodeToClipboard(code).then(ok => {
+            // Only while the move page still shows this code
+            if (!this.saveRoomOpen || this.settingsPage !== 'move' || this.exportedBackupCode !== code) return;
+            this.toastMsg = ok ? '코드를 복사했어요. 새 기기에서 붙여 넣어 주세요' : '복사가 안 됐어요. 코드 칸을 눌러 전체를 선택해 복사해 주세요';
+            this.render();
+          });
+        } else if (act === 'shareBackupCode') {
+          sfx.play('click');
+          const nav = navigator as Navigator & { share?: (d: { title?: string; text?: string }) => Promise<void> };
+          void nav.share?.({ title: '카드 로드 옮기기 코드', text: this.exportedBackupCode }).catch(() => {});
+        } else if (act === 'contactSupport') {
+          sfx.play('click');
+          const subject = encodeURIComponent(`[카드 로드 v${APP_VERSION}] 문의`);
+          const bodyText = encodeURIComponent(`\n\n----\n버전: ${APP_VERSION}\n기기: ${navigator.userAgent}`);
+          window.location.href = `mailto:${SUPPORT_EMAIL}?subject=${subject}&body=${bodyText}`;
+          this.toastMsg = `메일 앱이 열리지 않으면 ${SUPPORT_EMAIL} 로 보내 주세요`;
+          this.render();
+        } else if (act === 'adPrivacy') {
+          sfx.play('click');
+          void showAdPrivacyOptions();
+        } else if (act === 'undoImport') {
+          const before = recordBeforeImport();
+          if (!before) return;
+          sfx.play('click');
+          this.save = before;
+          dropBeforeImport();
+          this.importUndoReady = false;
+          persistSave(this.save);
+          this.toastMsg = saveErrorState.failed ? '되돌렸지만 이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요' : '불러오기 전 기록으로 되돌렸어요';
           this.render();
         } else if (act === 'cancelImport') {
           sfx.play('click');
@@ -7090,19 +7174,30 @@ export class AppShell {
           this.toastMsg = '';
           this.render();
         } else if (act === 'importBackupCode') {
-          const inp = this.root.querySelector<HTMLInputElement>('#backup-code-input');
-          const raw = inp?.value ?? '';
+          const inp = this.root.querySelector<HTMLTextAreaElement>('#backup-code-input');
+          const raw = inp?.value ?? this.importDraft;
+          // What was pasted stays in the box through an error, so it can be fixed rather than pasted again
+          this.importDraft = raw;
           const res = this.importAsk ? null : importVerifiedBackupCode(raw);
           if (res && (!res.ok || !res.data)) {
-            this.toastMsg = '코드가 맞지 않아요. 다시 확인해 주세요';
+            this.toastMsg = res.reason ?? '코드가 맞지 않아요. 다시 확인해 주세요';
             sfx.play('click');
           } else if (res) {
             this.importAsk = normalizeLoadedSave(res.data!);
             this.toastMsg = '';
             sfx.play('click');
           } else {
+            // The record being replaced is kept once, so the import can be taken back
+            keepBeforeImport(this.save);
+            this.importUndoReady = true;
+            this.importDraft = '';
             this.save = this.importAsk!;
             this.importAsk = null;
+            // Nothing from the old record's screens carries over
+            this.randomCraftSlots = [];
+            this.craftAsk = false;
+            this.lossRun = { id: '', n: 0 };
+            this.exportedBackupCode = '';
             sfx.buzzOn = !this.save.vibrateOff;
             sfx.enabled = this.save.soundOn;
             bgm.enabled = this.save.soundOn;
@@ -7110,7 +7205,7 @@ export class AppShell {
             bgm.volume = this.save.musicVol ?? 1;
             this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
             persistSave(this.save);
-            this.toastMsg = '기록을 불러왔어요';
+            this.toastMsg = saveErrorState.failed ? '불러왔지만 이 기기에 저장하지 못했어요. 저장 공간을 확인해 주세요' : '기록을 불러왔어요';
             sfx.play('victory');
           }
           this.render();
