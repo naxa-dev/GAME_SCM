@@ -4758,14 +4758,6 @@ export class AppShell {
             sfx.play('click');
             this.craftAsk = true;
             this.craftAskAt = performance.now();
-            // The second tap waits a little while, then the button goes back
-            const at = this.craftAskAt;
-            window.setTimeout(() => {
-              if (this.craftAsk && this.craftAskAt === at && this.screen === 'craft' && !this.craftReveal) {
-                this.craftAsk = false;
-                this.render();
-              }
-            }, 4000);
             this.toastMsg = '';
             this.render();
             return;
