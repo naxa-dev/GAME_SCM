@@ -2079,7 +2079,7 @@
 
 /* Hand cards show only picture, cost, name and numbers; the full text comes up when a card is tapped */
 .scm-battle .scm-hand .tcg-short { display: none !important; }
-.scm-battle.mode-portrait { --cw: 80px; }
+.scm-battle.mode-portrait { --cw: 90px; }
 .scm-battle.mode-mobile-landscape { --cw: 76px; }
 .scm-battle.mode-mobile-landscape .scm-hand[data-count] { --cw: 76px; }
 .scm-battle.mode-desktop .scm-hand[data-count] { --cw: min(118px, calc((100cqw - 460px) / 4.4)); }
