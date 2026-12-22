@@ -310,7 +310,6 @@ export class BattleController {
         },
       ],
       first: Math.random() < 0.5 ? 0 : 1,
-      foeNoUlt: cfg.difficulty === 'easy',
       terrain: cfg.terrain,
       isBossStage: cfg.isBossStage,
     });
@@ -2951,7 +2950,7 @@ export class BattleController {
           this.triggerShake('heavy');
           this.guardian?.rage();
           this.showBossPhase2Cutin(ev.bossName, ev.text);
-          this.message = `${josa(ev.bossName, '이', '가')} 분노했어요! ${ev.text}`;
+          this.message = `${josa(ev.bossName, '이', '가')} 분노했어요!`;
           this.pushLog(`[2페이즈 각성] ${ev.bossName}: ${ev.text}`);
           this.render();
           await this.delay(this.fastMode ? 480 : 920);
@@ -4560,6 +4559,13 @@ export class BattleController {
       };
     });
 
+    // Tapping outside the battle menu closes it
+    const menuBack = this.domLayer.querySelector<HTMLElement>('.bt-menu');
+    if (menuBack) menuBack.onclick = e => {
+      if (e.target !== menuBack) return;
+      this.battleMenu = false;
+      this.render();
+    };
     this.domLayer.querySelectorAll<HTMLElement>('[data-act]').forEach(btn => {
       btn.onclick = () => {
         const act = btn.dataset.act;

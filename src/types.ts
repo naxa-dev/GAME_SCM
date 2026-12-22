@@ -481,7 +481,6 @@ export interface GameState {
   secondFirstMana: number;
   terrain?: TerrainId;
   isBossStage?: boolean;
-  foeNoUlt?: boolean;
   bossPhase2Triggered?: boolean;
   bossIntent?: { kind: BossMove; slots: number[]; text: string; dmg?: number } | null;
   bossHealLeft?: number;

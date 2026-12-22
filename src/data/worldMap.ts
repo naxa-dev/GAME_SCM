@@ -156,20 +156,6 @@ const BASE_ELEMENT_DECKS: Record<ElementType, string[]> = {
   ],
 };
 
-/** First gates: no rare big cards and no land cards, so a new player meets the basics first */
-function introDeck(deck: string[]): string[] {
-  const easyCreatures = deck.filter(id => {
-    const c = getCard(id);
-    return c && c.type === 'creature' && (c.tier ?? 1) === 1 && (c.rarity === 'N' || c.rarity === 'R');
-  });
-  return deck.map((id, i) => {
-    const c = getCard(id);
-    if (!c) return id;
-    const tooMuch = c.type === 'land' || c.rarity === 'SR' || c.rarity === 'UR' || (c.tier ?? 1) >= 3;
-    return tooMuch && easyCreatures.length ? easyCreatures[i % easyCreatures.length] : id;
-  });
-}
-
 const TWINS_HYBRID_DECK: string[] = [
   'l_wisp', 'l_cherub', 'l_cleric', 'l_guard', 'l_griffin', 'd_bat', 'd_pact_imp', 'd_pact_imp',
   'd_assassin', 'd_assassin', 'l_paladin', 'l_archon', 'd_vampire', 'd_soul_usurer', 'l_seraph', 'd_demon',
@@ -347,7 +333,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     archetype: '기초 전열 호위 · Lv.1 전개',
     rewardGold: 80,
     firstClearGold: 120,
-    deck: introDeck(BASE_ELEMENT_DECKS.neutral.map(id => (id === 'n_captain' ? 'n_merc' : id))),
+    deck: BASE_ELEMENT_DECKS.neutral.map(id => (id === 'n_captain' ? 'n_merc' : id)),
     star3Rule: { kind: 'maxRounds', turns: 10, label: '10턴 안에 이기기' },
     preVnId: 'border_1_pre',
   },
@@ -363,14 +349,14 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 제2관문',
     masterId: 'sera',
     el: 'forest',
-    hp: 22,
+    hp: 26,
     difficulty: 'easy',
     manaBonus: 0,
     quote: '활은 앞줄을 넘어와요. 차례마다 한 번, 자리를 공짜로 옮겨 보세요!',
     archetype: '원거리 견제 · 위치 기동',
     rewardGold: 90,
     firstClearGold: 140,
-    deck: introDeck(BASE_ELEMENT_DECKS.forest.map(id => (id === 'g_treant' ? 'g_archer' : id === 'g_sprout' ? 'g_wolf' : id === 'g_warden' ? 'g_shroom' : id))),
+    deck: BASE_ELEMENT_DECKS.forest.map(id => (id === 'g_treant' ? 'g_archer' : id)),
     star3Rule: { kind: 'maxAllyDeaths', count: 2, label: '내 생물을 2마리까지만 잃기' },
   },
   {
@@ -392,7 +378,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     archetype: '성광 치유 · 보호막 기초',
     rewardGold: 100,
     firstClearGold: 160,
-    deck: introDeck(BASE_ELEMENT_DECKS.light.map(id => (id === 'l_seraph' ? 'l_paladin' : id))),
+    deck: BASE_ELEMENT_DECKS.light.map(id => (id === 'l_seraph' ? 'l_paladin' : id)),
     star3Rule: { kind: 'useMasterSkill', label: '주인공 기술 쓰고 이기기' },
   },
   {
@@ -407,8 +393,8 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 제4관문',
     masterId: 'kain',
     el: 'fire',
-    hp: 28,
-    difficulty: 'easy',
+    hp: 30,
+    difficulty: 'normal',
     manaBonus: 0,
     quote: '약한 생물을 바치고 Lv.2 기사를 불러 보세요!',
     archetype: '제물 강림 · 기사단 시너지',
@@ -430,7 +416,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     masterId: 'kain',
     el: 'neutral',
     hp: 30,
-    difficulty: 'easy',
+    difficulty: 'normal',
     manaBonus: 0,
     quote: '사슴왕의 촛불 안개를 헤치고 나아갈 자격이 있는지, 내 검으로 시험하겠다!',
     archetype: '중립 지휘관 · 전열 진형 돌파',

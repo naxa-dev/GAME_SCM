@@ -2216,3 +2216,9 @@
 /* Chain counter stays inside the screen */
 :is(.mode-desktop, .mode-mobile-landscape) .bt-chain:not(.is-foe) { right: 9%; }
 .sd-body.deny-shake { animation: denyShake .36s ease-in-out; }
+/* Figures that cannot act: dimmer, but never a black shape */
+.iso-cell.spent:not(.sel) .field-unit, .iso-cell.spent:not(.sel) .sd-unit:is(.is-sick, .is-acted) .field-unit { filter: brightness(.74) saturate(.55); }
+/* The final-blow flash is soft and round instead of a full white screen */
+.bt-flash { background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, .55), rgba(255, 255, 255, .12) 55%, transparent 75%); }
+/* Skill and finishing-move texts may use three lines */
+.mode-portrait .scm-yellow-msg:not(.is-guide) { -webkit-line-clamp: 3; line-clamp: 3; }
