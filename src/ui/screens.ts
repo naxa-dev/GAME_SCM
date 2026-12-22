@@ -2445,6 +2445,7 @@ export class AppShell {
     const n = this.randomCraftSlots.length;
     const title = '3장 조합';
     const side = `<span class="cf-gauge" role="img" aria-label="같은 등급 3장 조합의 등급 상승 확정까지 ${left}번. 등급이 안 오른 같은 등급 조합마다 한 칸씩 차요">${Array.from({ length: CRAFT_PITY_LIMIT }, (_, i) => `<i class="${i < CRAFT_PITY_LIMIT - left ? 'on' : ''}"></i>`).join('')}</span><span>${left > 1 ? `같은 등급 3장은 <b>${left}번</b> 안에 꼭 올라요` : '<b>같은 등급 3장이면 이번에 꼭 올라요</b>'}</span>`;
+    const idleNote = n === 3 && !pv.allSameGrade ? '<small class="cf-idle">등급이 섞이면 게이지가 차지 않아요</small>' : '';
     const top = pv.odds.length ? pv.odds[pv.odds.length - 1].grade : 1;
     const altar =
       [0, 1, 2]
@@ -2477,12 +2478,13 @@ export class AppShell {
     // Cards better than the worst outcome may come back lower: say so, and ask twice
     const floor = pv.odds.length ? pv.odds[0].grade : 1;
     const risky = n === 3 ? this.randomCraftSlots.filter(id => gradeOf(id) > floor) : [];
+    const precious = n === 3 ? this.preciousCraftPicks() : [];
     // Until all three are in, show the plain odds; the padded preview would mislead
     const shownOdds: { grade: Grade; pct: number }[] =
       n === 3 ? pv.odds : [{ grade: 1, pct: 55 }, { grade: 2, pct: 40 }, { grade: 3, pct: 5 }];
     const riskyGrade = (risky.length ? Math.max(...risky.map(gradeOf)) : 1) as Grade;
     const short = n === 3 ? Math.max(0, pv.goldCost - this.save.gold) : 0;
-    if (this.craftAsk && (n < 3 || !risky.length)) this.craftAsk = false;
+    if (this.craftAsk && (n < 3 || (!risky.length && !precious.length))) this.craftAsk = false;
 
     const alwaysOddsBox = `
       <div class="cf-always-odds ${risky.length ? 'is-risky' : ''}" aria-label="등급별 확률과 비용">
@@ -2498,7 +2500,9 @@ export class AppShell {
       said ||
       (short
         ? `<b class="is-warn">골드를 더 모아야 해요</b>전투 보상, 미션, 카드 판매로 모을 수 있어요 <button class="cf-link" data-act="goSellCards">카드 팔러 가기</button>`
-        : risky.length
+        : precious.length
+          ? `<b class="is-warn">${getCard(precious[0]).name}${josa(getCard(precious[0]).name, '은', '는').slice(getCard(precious[0]).name.length)} 마지막 남은 귀한 카드예요</b>${bonus}`
+          : risky.length
           ? `<b class="is-warn">${GRADE_NAMES[riskyGrade]} 재료가 더 낮은 등급으로 나올 수 있어요</b>${bonus}`
           : n === 3
             ? pv.canExecute
@@ -2528,11 +2532,11 @@ export class AppShell {
     const foot =
       n === 0
         ? `<button class="hp-go" disabled>카드 3장을 골라 주세요</button>
-      <button class="hm-duel" data-act="autoPickRandomCraft">자동으로 넣기</button>`
+      <button class="hm-duel" data-act="autoPickRandomCraft" ${cells ? '' : 'disabled'}>자동으로 넣기</button>`
         : n < 3
           ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft">나머지 ${3 - n}장 자동으로 채우기</button>
       <button class="hm-duel" data-act="clearRandomCraft">비우기</button>`
-          : `<button class="hp-go ${short ? 'is-short' : ''} ${this.craftAsk ? 'is-ask' : ''}" data-act="execRandomCraft" aria-label="${this.craftAsk ? '한 번 더 누르면 조합해요' : `3장 조합하기, ${pv.goldCost}골드`}" ${pv.canExecute || short ? '' : 'disabled'}>${this.craftAsk ? '한 번 더 누르면 조합해요' : `3장 조합하기 ${cost(pv.goldCost)}`}</button>
+          : `<button class="hp-go ${short ? 'is-short' : ''} ${this.craftAsk ? 'is-ask' : ''}" data-act="execRandomCraft" aria-label="${this.craftAsk ? '한 번 더 누르면 조합해요' : `3장 조합하기, ${pv.goldCost}골드`}" ${pv.canExecute || short ? '' : 'disabled'}>${short ? `골드 ${short} 부족` : this.craftAsk ? `한 번 더 누르면 조합 ${cost(pv.goldCost)}` : `3장 조합하기 ${cost(pv.goldCost)}`}</button>
       ${this.craftAsk ? '<button class="hm-duel" data-act="cancelCraftAsk">취소</button>' : '<button class="hm-duel" data-act="clearRandomCraft">비우기</button>'}`;
 
     return `
@@ -2546,7 +2550,7 @@ export class AppShell {
               <span class="gr-gold ${short ? 'is-short' : ''}">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span>
             </span>
           </div>
-          <p class="dk-count ${n === 3 && !pv.allSameGrade ? 'is-idle' : ''}">${side}</p>
+          <p class="dk-count ${n === 3 && !pv.allSameGrade ? 'is-idle' : ''}">${side}</p>${idleNote}
           <div class="cf-altar is-random n${n}" role="group" aria-label="재료 ${n}/3장">${altar}</div>
           ${alwaysOddsBox}
           <p class="dk-status" role="status" aria-live="polite">${status}</p>
@@ -3360,6 +3364,17 @@ export class AppShell {
       if (picks.length >= 3) break;
     }
     return picks;
+  }
+
+  /** Altar cards that are the last spare copy of something rare (★★★ and up, or 희귀 grade and up). */
+  private preciousCraftPicks(): string[] {
+    const count: Record<string, number> = {};
+    for (const id of this.randomCraftSlots) count[id] = (count[id] ?? 0) + 1;
+    return Object.keys(count).filter(
+      id =>
+        count[id] >= getUnlockedSpareCount(this.save, id) &&
+        (getCard(id).rarity === 'SR' || getCard(id).rarity === 'UR' || gradeOf(id) >= 3)
+    );
   }
 
   /** The craft box's filters: element row plus the fold-out. */
@@ -4692,13 +4707,21 @@ export class AppShell {
             return;
           }
           const floor = pv.odds.length ? pv.odds[0].grade : 1;
-          const risky = this.randomCraftSlots.some(id => gradeOf(id) > floor);
+          const risky = this.randomCraftSlots.some(id => gradeOf(id) > floor) || this.preciousCraftPicks().length > 0;
           // A fast double tap is one tap: the second must come after the warning was seen
           if (risky && (!this.craftAsk || performance.now() - this.craftAskAt < 450)) {
             if (this.craftAsk) return;
             sfx.play('click');
             this.craftAsk = true;
             this.craftAskAt = performance.now();
+            // The second tap waits a little while, then the button goes back
+            const at = this.craftAskAt;
+            window.setTimeout(() => {
+              if (this.craftAsk && this.craftAskAt === at && this.screen === 'craft' && !this.craftReveal) {
+                this.craftAsk = false;
+                this.render();
+              }
+            }, 4000);
             this.toastMsg = '';
             this.render();
             return;
