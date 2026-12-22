@@ -40,6 +40,7 @@ import {
   claimCollectionMilestone,
   COLLECTION_MILESTONES,
   CRAFT_PITY_LIMIT,
+  RANDOM_CRAFT_GOLD_COST,
   executeBulkSellDuplicates,
   executeRandomCraft3,
   getCardSellPrice,
@@ -476,6 +477,7 @@ export class AppShell {
   /** A craft that may hand back a lower grade waits for a second tap. */
   private craftAsk = false;
   private craftAskAt = 0;
+  private craftToastTimer = 0;
   private lastSpend = 0;
   /** Losses in a row at one gate; kept across reloads so the comeback help is not lost */
   private lossRun: { id: string; n: number } = (() => {
@@ -2427,12 +2429,22 @@ export class AppShell {
     const all = COLLECTIBLE_CARDS.flatMap(b => GRADES.map(g => getCard(withGrade(b.id, g)))).filter(c => (this.save.collection[c.id] ?? 0) > 0);
     const cost = (n: number) => `<span>${pxIcon('gold', 15)} ${n}</span>`;
     const said = this.toastMsg.replace(/^[^\p{L}\p{N}[]+/u, '');
+    // A said line steps aside after a while, so it never hides the live hint for long
+    if (said) {
+      const msg = this.toastMsg;
+      window.clearTimeout(this.craftToastTimer);
+      this.craftToastTimer = window.setTimeout(() => {
+        if (this.toastMsg !== msg || this.screen !== 'craft' || this.craftReveal) return;
+        this.toastMsg = '';
+        this.render();
+      }, 3500);
+    }
 
     const pv = previewRandomCraft3(this.save, this.randomCraftSlots);
     const left = CRAFT_PITY_LIMIT - (this.save.craftPityCount ?? 0);
     const n = this.randomCraftSlots.length;
     const title = '3장 조합';
-    const side = `<span class="cf-gauge" role="img" aria-label="등급 상승 확정까지 ${left}번. 등급이 안 오른 조합마다 한 칸씩 차요">${Array.from({ length: CRAFT_PITY_LIMIT }, (_, i) => `<i class="${i < CRAFT_PITY_LIMIT - left ? 'on' : ''}"></i>`).join('')}</span><span>${left > 1 ? `<b>${left}번</b> 안에 등급이 꼭 올라요` : '<b>이번 조합은 등급이 꼭 올라요</b>'}</span>`;
+    const side = `<span class="cf-gauge" role="img" aria-label="같은 등급 3장 조합의 등급 상승 확정까지 ${left}번. 등급이 안 오른 같은 등급 조합마다 한 칸씩 차요">${Array.from({ length: CRAFT_PITY_LIMIT }, (_, i) => `<i class="${i < CRAFT_PITY_LIMIT - left ? 'on' : ''}"></i>`).join('')}</span><span>${left > 1 ? `같은 등급 3장은 <b>${left}번</b> 안에 꼭 올라요` : '<b>같은 등급 3장이면 이번에 꼭 올라요</b>'}</span>`;
     const top = pv.odds.length ? pv.odds[pv.odds.length - 1].grade : 1;
     const altar =
       [0, 1, 2]
@@ -2444,18 +2456,18 @@ export class AppShell {
         })
         .join('') +
       `<i class="cf-arrow" aria-hidden="true"></i>
-      <span class="cf-result g${top} ${pv.canExecute ? 'is-live' : ''} ${pv.allSameBase && pv.fixedBaseId ? 'is-sure' : ''}" role="img" aria-label="${pv.allSameBase && pv.fixedBaseId ? `나올 카드: ${getCard(pv.fixedBaseId).name}, 한 등급 위` : '나올 카드'}">${
+      <span class="cf-result g${top} ${pv.canExecute ? 'is-live' : ''} ${pv.allSameBase && pv.fixedBaseId ? 'is-sure' : ''}" role="img" aria-label="${pv.allSameBase && pv.fixedBaseId ? `나올 카드: ${getCard(pv.fixedBaseId).name}, 한 등급 이상 위` : '나올 카드'}">${
         pv.allSameBase && pv.fixedBaseId
           ? renderCardFace(getCard(withGrade(pv.fixedBaseId, pv.odds[0]?.grade ?? 1)))
           : '<img src="./assets/cards/back.png" alt="" draggable="false" />'
-      }${pv.allSameBase && pv.fixedBaseId ? '<em class="cf-up">등급 +1</em>' : '<b>?</b>'}</span>`;
+      }${pv.allSameBase && pv.fixedBaseId ? '<em class="cf-up">등급 UP</em>' : '<b>?</b>'}</span>`;
 
     // What comes out, said once and plainly
     const sameName = pv.allSameBase && pv.fixedBaseId ? getCard(pv.fixedBaseId).name : '';
     const bonus = pv.allLegend
       ? '다른 전설 카드가 나와요'
       : sameName
-        ? `${josa(sameName, '이', '가')} 한 등급 올라서 나와요`
+        ? `${josa(sameName, '이', '가')} 한 등급 이상 올라서 나와요`
         : pv.allSameElement && pv.fixedElement
           ? `${ELEMENTS[pv.fixedElement].name} 속성 카드 중에서 나와요`
           : n === 3
@@ -2464,7 +2476,10 @@ export class AppShell {
 
     // Cards better than the worst outcome may come back lower: say so, and ask twice
     const floor = pv.odds.length ? pv.odds[0].grade : 1;
-    const risky = this.randomCraftSlots.filter(id => gradeOf(id) > floor);
+    const risky = n === 3 ? this.randomCraftSlots.filter(id => gradeOf(id) > floor) : [];
+    // Until all three are in, show the plain odds; the padded preview would mislead
+    const shownOdds: { grade: Grade; pct: number }[] =
+      n === 3 ? pv.odds : [{ grade: 1, pct: 55 }, { grade: 2, pct: 40 }, { grade: 3, pct: 5 }];
     const riskyGrade = (risky.length ? Math.max(...risky.map(gradeOf)) : 1) as Grade;
     const short = n === 3 ? Math.max(0, pv.goldCost - this.save.gold) : 0;
     if (this.craftAsk && (n < 3 || !risky.length)) this.craftAsk = false;
@@ -2473,10 +2488,10 @@ export class AppShell {
       <div class="cf-always-odds ${risky.length ? 'is-risky' : ''}" aria-label="등급별 확률과 비용">
         <div class="cf-always-head">
           <span>${n === 3 ? '이번 조합 결과 확률' : '기본 등급 확률'}</span>
-          <em class="${short ? 'is-short' : ''}">조합 비용 ${pxIcon('gold', 13)} ${pv.goldCost}${short ? ` <small>${short} 부족</small>` : ''}</em>
+          <em class="${short ? 'is-short' : ''}">조합 비용 ${pxIcon('gold', 13)} ${n === 3 ? pv.goldCost : `${RANDOM_CRAFT_GOLD_COST[1]}부터`}${short ? ` <small>${short} 부족</small>` : ''}</em>
         </div>
-        <span class="cf-odds">${pv.odds.map(o => `<span class="g${o.grade}" style="flex-grow:${Math.max(o.pct, 16)}">${GRADE_NAMES[o.grade]} ${o.pct}%</span>`).join('')}</span>
-        ${n ? '' : '<small class="cf-cost-table">비용은 재료의 ★와 등급에 따라 40~320골드예요</small>'}
+        <span class="cf-odds">${shownOdds.map(o => `<span class="g${o.grade}" style="flex-grow:${Math.max(o.pct, 16)}">${GRADE_NAMES[o.grade]} ${o.pct}%</span>`).join('')}</span>
+        <small class="cf-cost-table ${n ? 'is-later' : ''}">비용은 재료의 ★와 등급에 따라 40~320골드예요</small>
       </div>`;
 
     const status =
@@ -2495,14 +2510,14 @@ export class AppShell {
               ? `재료 카드 세 장을 골라 주세요. ${bonus}`
               : `${3 - n}장 더 넣으면 결과 확률이 정해져요`);
 
+    // Book order, each card's grades side by side: places never jump after a craft
     const cells = all
       .filter(c => fits(c) && getUnlockedSpareCount(this.save, c.id) > 0)
-      .sort((a, b) => gradeOf(a.id) - gradeOf(b.id) || getUnlockedSpareCount(this.save, b.id) - getUnlockedSpareCount(this.save, a.id))
       .slice(0, this.gridCap)
       .map(c => {
         const spare = getUnlockedSpareCount(this.save, c.id);
         const used = usedInSlots[c.id] ?? 0;
-        return `<button class="dk-cell is-have ${used >= spare ? 'is-out' : ''} ${used ? 'is-picked' : ''}" data-rc-pick="${c.id}" data-hold-card="${c.id}" ${used >= spare ? 'aria-disabled="true"' : ''} aria-label="${c.name} ${GRADE_NAMES[gradeOf(c.id)]}, 남는 카드 ${spare - used}장${used ? `, ${used}장 넣음` : ''}">${renderCardFace(c)}${used ? `<i class="cf-in" aria-hidden="true">${used}장 넣음</i>` : ''}<small><span class="g${gradeOf(c.id)}">${GRADE_NAMES[gradeOf(c.id)]}</span> <b>${spare - used}</b>장</small></button>`;
+        return `<button class="dk-cell is-have g${gradeOf(c.id)} ${used >= spare ? 'is-out' : ''} ${used ? 'is-picked' : ''}" data-rc-pick="${c.id}" data-hold-card="${c.id}" ${used >= spare ? 'aria-disabled="true"' : ''} aria-label="${c.name} ${GRADE_NAMES[gradeOf(c.id)]}, 남는 카드 ${spare - used}장${used ? `, ${used}장 넣음` : ''}">${renderCardFace(c)}<small><span class="g${gradeOf(c.id)}">${GRADE_NAMES[gradeOf(c.id)]}</span> <b>${spare - used}</b>장${used ? ` <i class="cf-in" aria-hidden="true">${used} 넣음</i>` : ''}</small></button>`;
       })
       .join('');
     const empty = filtered
@@ -2517,8 +2532,8 @@ export class AppShell {
         : n < 3
           ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft">나머지 ${3 - n}장 자동으로 채우기</button>
       <button class="hm-duel" data-act="clearRandomCraft">비우기</button>`
-          : `<button class="hp-go ${short ? 'is-short' : ''} ${this.craftAsk ? 'is-ask' : ''}" data-act="execRandomCraft" ${pv.canExecute || short ? '' : 'disabled'}>${this.craftAsk ? '한 번 더 누르면 조합해요' : `3장 조합하기 ${cost(pv.goldCost)}`}</button>
-      <button class="hm-duel" data-act="clearRandomCraft">비우기</button>`;
+          : `<button class="hp-go ${short ? 'is-short' : ''} ${this.craftAsk ? 'is-ask' : ''}" data-act="execRandomCraft" aria-label="${this.craftAsk ? '한 번 더 누르면 조합해요' : `3장 조합하기, ${pv.goldCost}골드`}" ${pv.canExecute || short ? '' : 'disabled'}>${this.craftAsk ? '한 번 더 누르면 조합해요' : `3장 조합하기 ${cost(pv.goldCost)}`}</button>
+      ${this.craftAsk ? '<button class="hm-duel" data-act="cancelCraftAsk">취소</button>' : '<button class="hm-duel" data-act="clearRandomCraft">비우기</button>'}`;
 
     return `
       <div class="screen deck-screen cf-screen el-neutral">
@@ -2528,10 +2543,10 @@ export class AppShell {
             <button class="hp-link" data-nav="home">홈</button>
             <h2 class="cf-head">3장 카드 조합</h2>
             <span class="cf-top-links">
-              <span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span>
+              <span class="gr-gold ${short ? 'is-short' : ''}">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span>
             </span>
           </div>
-          <p class="dk-count">${side}</p>
+          <p class="dk-count ${n === 3 && !pv.allSameGrade ? 'is-idle' : ''}">${side}</p>
           <div class="cf-altar is-random n${n}" role="group" aria-label="재료 ${n}/3장">${altar}</div>
           ${alwaysOddsBox}
           <p class="dk-status" role="status" aria-live="polite">${status}</p>
@@ -3691,6 +3706,7 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.elFilter = btn.dataset.elFilter as ElementType | 'all';
+        if (this.screen === 'craft') this.toastMsg = '';
         this.render();
       };
     });
@@ -3700,6 +3716,7 @@ export class AppShell {
         sfx.play('click');
         const g = btn.dataset.gradeFilter!;
         this.gradeFilter = g === 'all' ? 'all' : (Number(g) as Grade);
+        if (this.screen === 'craft') this.toastMsg = '';
         this.render();
       };
     });
@@ -3708,6 +3725,7 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.rarityFilter = btn.dataset.rarityFilter as Rarity | 'all';
+        if (this.screen === 'craft') this.toastMsg = '';
         this.render();
       };
     });
@@ -3753,6 +3771,7 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.typeFilter = btn.dataset.typeFilter as CardType | 'all';
+        if (this.screen === 'craft') this.toastMsg = '';
         this.render();
       };
     });
@@ -3761,6 +3780,7 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.tribeFilter = btn.dataset.tribeFilter as Tribe | 'all';
+        if (this.screen === 'craft') this.toastMsg = '';
         this.render();
       };
     });
@@ -4639,12 +4659,17 @@ export class AppShell {
             sfx.play('move');
           }
           this.render();
+        } else if (act === 'cancelCraftAsk') {
+          sfx.play('click');
+          this.craftAsk = false;
+          this.render();
         } else if (act === 'goSellCards') {
           sfx.play('click');
           this.storeTab = 'sell';
           this.navigate('store');
         } else if (act === 'resetCraftFilter') {
           sfx.play('click');
+          this.toastMsg = '';
           this.elFilter = 'all';
           this.rarityFilter = 'all';
           this.typeFilter = 'all';
@@ -4679,6 +4704,7 @@ export class AppShell {
             return;
           }
           this.craftAsk = false;
+          const bestIn = Math.max(...this.randomCraftSlots.map(gradeOf));
           const res = executeRandomCraft3(this.save, this.randomCraftSlots);
           if (!res.ok || !res.outputCardId) {
             this.toastMsg = res.reason ?? '랜덤 조합에 실패했습니다.';
@@ -4697,7 +4723,7 @@ export class AppShell {
             subtitle: `${c.name} (${GRADE_NAMES[g]})`,
             cardId: res.outputCardId,
             newlyDiscovered: unlockedNew,
-            summary: `재료 3장 · ${pv.goldCost}골드 사용 · 등급 확정까지 ${CRAFT_PITY_LIMIT - (this.save.craftPityCount ?? 0)}번`,
+            summary: `재료 3장 · ${pv.goldCost}골드 사용${g < bestIn ? ` · ${GRADE_NAMES[bestIn as Grade]} 재료보다 낮게 나왔어요` : pv.allSameGrade ? ` · 같은 등급 확정까지 ${CRAFT_PITY_LIMIT - (this.save.craftPityCount ?? 0)}번` : ''}`,
           });
         } else if (act === 'execBulkSell') {
           if (!this.bulkAsk) {
