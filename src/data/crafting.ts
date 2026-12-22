@@ -12,6 +12,7 @@ import {
   withDeferredSave,
 } from '../state/storage';
 import type { ElementType, Rarity, SaveData, Tribe } from '../types';
+import { getRemainingDailyAdCount } from '../state/platformServices';
 
 export function getDeckLockedCount(save: SaveData, exactCardId: string): number {
   let maxUsed = 0;
@@ -668,7 +669,7 @@ export function sellSingleCardCopy(
   }
   const spare = getSpareCount(save, exactCardId);
   if (spare <= 0) {
-    return { ok: false, reason: '덱에 넣은 카드는 팔 수 없어요' };
+    return { ok: false, reason: (save.collection[exactCardId] ?? 0) > 0 ? '덱에 넣은 카드는 팔 수 없어요' : '가진 카드가 없어요' };
   }
   if (!preservesPlayableDeck(save, { [exactCardId]: -1 })) {
     return { ok: false, reason: MIN_DECK_SOFTLOCK_MSG };
@@ -759,10 +760,12 @@ export function executeBulkSellDuplicates(save: SaveData): {
   soldCards: number;
   gainedGold: number;
   reason?: string;
+  /** What was sold, for 되돌리기 */
+  items?: { id: string; n: number }[];
 } {
   const plan = previewBulkSellDuplicates(save);
   if (plan.totalCards <= 0) {
-    return { ok: false, soldCards: 0, gainedGold: 0, reason: '세 장을 넘는 카드가 없어요' };
+    return { ok: false, soldCards: 0, gainedGold: 0, reason: '팔 수 있는 겹친 카드가 없어요' };
   }
   for (const it of plan.items) {
     const rem = (save.collection[it.cardId] ?? 0) - it.sellCount;
@@ -771,7 +774,24 @@ export function executeBulkSellDuplicates(save: SaveData): {
   }
   save.gold += plan.totalGold;
   persistSave(save);
-  return { ok: true, soldCards: plan.totalCards, gainedGold: plan.totalGold };
+  return { ok: true, soldCards: plan.totalCards, gainedGold: plan.totalGold, items: plan.items.map(it => ({ id: it.cardId, n: it.sellCount })) };
+}
+
+/** Puts back a sale (one card or a bulk sale): the cards return and the gold they brought is taken back.
+ *  Refused when the gold has already been spent. */
+export function undoCardSale(save: SaveData, sale: { items: { id: string; n: number }[]; gold: number }): boolean {
+  if (save.gold < sale.gold || !sale.items.length) return false;
+  for (const it of sale.items) save.collection[it.id] = (save.collection[it.id] ?? 0) + it.n;
+  save.gold -= sale.gold;
+  persistSave(save);
+  return true;
+}
+
+/** The store tab a visit opens on when the door used does not say: gifts while any are left today,
+ *  else selling when there are doubles to sell, else gifts */
+export function defaultStoreTab(save: SaveData): 'buy' | 'sell' {
+  if (getRemainingDailyAdCount(save, 'gems') + getRemainingDailyAdCount(save, 'freePull') > 0) return 'buy';
+  return previewBulkSellDuplicates(save).totalCards > 0 ? 'sell' : 'buy';
 }
 
 // =========================================================================

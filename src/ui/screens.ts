@@ -55,6 +55,8 @@ import {
   planBulkSameCraft,
   executeBulkSameCraft,
   sellSingleCardCopy,
+  defaultStoreTab,
+  undoCardSale,
   displayCraftOdds,
   craftOddsTable,
   getDeckLockedCount,
@@ -537,7 +539,16 @@ export class AppShell {
   /** Purse as the store last drew it, so a new gem or gold count can pop */
   private stPurse: { gems: number; gold: number } | null = null;
   /** The single sale that the status line can still take back */
-  private sellUndo: { id: string; gold: number; msg: string } | null = null;
+  /** The last sale (one card or a whole bulk sale), kept while in the store so it can be put back */
+  private sellUndo: { items: { id: string; n: number }[]; gold: number } | null = null;
+  /** The tab the next visit to the store opens on (set by the door used); null lets the store choose */
+  private storeTabNext: 'buy' | 'sell' | null = null;
+  /** A rewarded ad is playing: every gift button waits */
+  private adBusy = false;
+  /** Came to the store from the summon screen: a way back there */
+  private backToSummon = false;
+  /** Sell tab order */
+  private storeSort: 'book' | 'price' | 'spare' = 'book';
   private stTick = 0;
   private saveRoomOpen = false;
   private saveWarnDismissed = false;
@@ -865,6 +876,11 @@ export class AppShell {
             : null;
       this.deckTabScroll = true;
     }
+    if (next === 'store') {
+      this.backToSummon = this.screen === 'shop';
+      this.storeTab = this.storeTabNext ?? defaultStoreTab(this.save);
+      this.storeTabNext = null;
+    } else this.backToSummon = false;
     // Leaving a deck that cannot play yet: say so once on the next screen
     let leaveNote = '';
     if (this.screen === 'deck' && next !== 'deck') {
@@ -2077,10 +2093,10 @@ export class AppShell {
     const inStore = this.screen === 'store';
     const coin = (kind: 'gem' | 'gold', n: number, up = 0, cls = '') => {
       const name = kind === 'gem' ? '보석' : '골드';
-      // The gold button in the store goes to craft, or to the gear room while craft is still locked: say which
-      const goldDoor = getFeatureUnlockStatus(this.save, 'craft').unlocked ? '조합으로 이동' : getFeatureUnlockStatus(this.save, 'equip').unlocked ? '꾸미기로 이동' : '골드 쓰는 곳 안내';
-      const go = inStore ? (kind === 'gem' ? '소환으로 이동' : goldDoor) : '상점에서 무료로 받기';
-      const target = inStore ? `data-act="${kind === 'gem' ? 'goGemShop' : 'goGoldShop'}"` : 'data-nav="store"';
+      // Gems come from the store's gifts and gold from selling cards: each coin opens the tab that gives it
+      const go = kind === 'gem' ? (inStore ? '무료 선물 보기' : '상점에서 무료 보석 받기') : inStore ? '카드 팔기 보기' : '카드 팔아 골드 받기';
+      const tabTo = kind === 'gem' ? 'buy' : 'sell';
+      const target = inStore ? `data-store-tab="${tabTo}"` : `data-nav="store" data-store-to="${tabTo}"`;
       return `<button class="gr-gold ab-coin ${cls} ${up ? 'st-up' : ''}" ${target} aria-label="${name} ${n.toLocaleString()}, ${go}">${pxIcon(kind, 15)} ${n.toLocaleString()}${up ? `<i class="st-plus" aria-hidden="true">+${up.toLocaleString()}</i>` : ''}</button>`;
     };
     return `<div class="hp-top app-bar">
@@ -2544,7 +2560,7 @@ export class AppShell {
     const storeGems = getRemainingDailyAdCount(this.save, 'gems') > 0;
     const gemDoor = (need: number, small: boolean) => {
       const what = need === GEM_COST_TEN ? '10회' : '1회';
-      const attr = storeGems ? 'data-nav="store"' : 'data-nav="stages"';
+      const attr = storeGems ? 'data-nav="store" data-store-to="buy"' : 'data-nav="stages"';
       const where = storeGems ? '상점에서 무료 보석 받기' : '별 상자 · 오늘의 촛불에서 모아요';
       // The big button keeps saying 10회 소환, so the summon buttons never swap places
       const label = small ? '보석 얻기' : `10회 소환 · ${need - gems}개 부족`;
@@ -2611,17 +2627,22 @@ export class AppShell {
 
   /** Cards the sell tab lists, in a fixed book order so selling never reshuffles the grid; locked cards go last */
   private storeSellList(): CardDef[] {
+    const q = this.deckSearchQuery.trim().toLowerCase();
     const fits = (c: CardDef) =>
       (this.elFilter === 'all' || c.el === this.elFilter) &&
       (this.rarityFilter === 'all' || c.rarity === this.rarityFilter) &&
       (this.typeFilter === 'all' || c.type === this.typeFilter) &&
-      (this.tribeFilter === 'all' || c.tribe === this.tribeFilter);
+      (this.tribeFilter === 'all' || c.tribe === this.tribeFilter) &&
+      (this.gradeFilter === 'all' || gradeOf(c.id) === this.gradeFilter) &&
+      (!q || c.name.toLowerCase().includes(q));
     const all = COLLECTIBLE_CARDS.flatMap(b => GRADES.map(g => getCard(withGrade(b.id, g)))).filter(c => (this.save.collection[c.id] ?? 0) > 0 && fits(c));
     const open = all.filter(c => !isCardLocked(this.save, c.id) && getSpareCount(this.save, c.id) > 0);
+    // Book order keeps the grid still while selling; the other orders are asked for
+    if (this.storeSort === 'price') open.sort((a, b) => getCardSellPrice(b.id) - getCardSellPrice(a.id));
+    else if (this.storeSort === 'spare') open.sort((a, b) => getSpareCount(this.save, b.id) - getSpareCount(this.save, a.id));
     return [...open, ...all.filter(c => isCardLocked(this.save, c.id))];
   }
 
-  /** Card page opened from the store's sell grid: sell one copy right there instead of leaving the store */
   /** Card detail opened from the deck: put it in or take it out, right there */
   private deckModalDock(id: string): string | undefined {
     if (this.screen !== 'deck') return undefined;
@@ -2650,6 +2671,7 @@ export class AppShell {
     </div>`;
   }
 
+  /** Card page opened from the store's sell grid: sell one copy right there instead of leaving the store */
   private storeModalDock(id: string): string | undefined {
     if (this.screen !== 'store' || this.storeTab !== 'sell') return undefined;
     const price = `<span>${pxIcon('gold', 15)} ${getCardSellPrice(id).toLocaleString()}</span>`;
@@ -2659,18 +2681,20 @@ export class AppShell {
       ? `<button class="hp-go" disabled>${pxIcon('lock', 15)} 잠근 카드는 못 팔아요</button>`
       : spare > 0
         ? asking
-          ? `<button class="hp-go is-ask is-tall" data-sell-card="${id}">정말 팔까요? ${price}<small>귀한 카드예요. 한 번 더 누르면 팔아요</small></button>`
+          ? `<button class="hp-go is-ask is-tall" data-sell-card="${id}">정말 팔까요? ${price}<small>${(this.save.collection[id] ?? 0) <= 1 ? '마지막 한 장이에요' : '귀한 카드예요'}. 한 번 더 누르면 팔아요</small></button>`
           : `<button class="hp-go" data-sell-card="${id}">1장 팔기 ${price}</button>`
         : `<button class="hp-go" disabled>팔 수 있는 카드가 없어요</button>`;
     return `<div class="hm-go st-dock">${sell}</div>`;
   }
 
-  /** Store: Daily Free Ad Gifts (4 paid IAP gem packs hidden for clean release) & Card Selling (10G~). */
+  /** Store: the day's free gifts (ads) and selling cards for gold. Paid items come with billing. */
   private renderStore(): string {
     const note = this.toastMsg.replace(/^[^\p{L}\p{N}[「]+/u, '');
     const cost = (n: number) => `<span>${pxIcon('gold', 15)} ${n.toLocaleString()}</span>`;
     const gemsLeft = getRemainingDailyAdCount(this.save, 'gems');
     const pullLeft = getRemainingDailyAdCount(this.save, 'freePull');
+    // The device clock went back: the gifts wait for the saved day, so say that instead of a countdown
+    const clockBack = Boolean(this.save.dailyAds?.date && todayDateKey() < this.save.dailyAds.date);
     let altar = '';
     let status = '';
     let cells = '';
@@ -2678,80 +2702,74 @@ export class AppShell {
     let foot = '';
     let ask = '';
     let noFilter = false;
+    let open = 0;
 
     if (this.storeTab === 'buy') {
       const wares = [
-        {
-          id: 'gift',
-          ad: 'gems',
-          art: 'shop_gift',
-          left: gemsLeft,
-          reward: '보석 100개',
-          tag: gemsLeft ? '하루 1회' : '내일 다시',
-          name: '오늘의 무료 보석',
-          desc: gemsLeft ? '광고를 보면 보석 100개를 드려요' : '오늘 보석을 받았어요. 내일 다시 열려요',
-          use: '받은 보석은 소환에서 새 카드를 부를 때 써요',
-          go: '광고 보고 보석 100개 받기',
-        },
-        {
-          id: 'pull',
-          ad: 'freePull',
-          art: 'pack_star',
-          left: pullLeft,
-          reward: '무료 카드 1장',
-          tag: pullLeft ? `오늘 ${pullLeft}회 남음` : '내일 다시',
-          name: '오늘의 무료 카드',
-          desc: pullLeft ? `광고를 보면 상시 소환 1회를 바로 드려요` : '오늘 무료 카드를 모두 받았어요. 내일 다시 열려요',
-          dot: false,
-          use: '받은 카드는 바로 내 카드에 들어가요',
-          go: '광고 보고 무료 카드 받기',
-        },
+        { id: 'gift', ad: 'gems', art: 'shop_gift', left: gemsLeft, reward: '보석 100개', tag: '하루 1회', name: '오늘의 무료 보석', go: '광고 보고 보석 100개 받기' },
+        { id: 'pull', ad: 'freePull', art: 'pack_star', left: pullLeft, reward: '무료 카드 1장', tag: `오늘 ${pullLeft}회 남음`, name: '오늘의 무료 카드', go: '광고 보고 무료 카드 받기' },
       ];
       const art = (w: (typeof wares)[number]) =>
         `<span class="wr">${w.left > 0 ? '<i class="st-ad is-px" aria-hidden="true"><img src="./assets/ui/st_ad_badge.png" width="32" height="16" alt="" draggable="false" /></i>' : `<i class="st-done" aria-hidden="true">받음</i>`}<img src="./assets/ui/${w.left > 0 ? w.art : `${w.art}_claimed`}.png" alt="" draggable="false" /></span>`;
-      const open = wares.filter(w => w.left > 0).length;
+      open = wares.filter(w => w.left > 0).length;
       // The merchant says how the gifts work, and says what just came in: one voice, no second status line
-      const say = note ? `<span>${note}</span>` : open ? '<span>광고를 끝까지 보면</span> <span>선물을 바로 드려요</span>' : '<span>오늘 선물은</span> <span>다 드렸어요.</span> <span>내일 또 와요</span>';
+      const say = note
+        ? `<span>${note}</span>`
+        : open
+          ? '<span>광고를 끝까지 보면</span> <span>선물을 바로 드려요</span>'
+          : '<span>오늘 선물은 다 드렸어요.</span> <span>자정에 보석 100개와</span> <span>무료 카드 3장이 다시 열려요</span>';
       altar = `<p class="cf-note st-host ${note ? 'is-said' : ''}" role="status"><b>떠돌이 상인</b><span class="st-say">${say}</span></p>`;
-      // Each gift claims from its own button: one tap, no picking first
+      // Each gift claims from its own button: one tap, no picking first; while an ad plays, every gift waits
       cells = wares
         .map(
           w =>
-            `<div class="dk-cell is-have st-gift ${w.left > 0 ? '' : 'is-done'}" role="group" aria-label="${w.name}, ${w.left > 0 ? w.tag : '오늘 받음'}">${art(w)}<small><b>${w.reward}</b><span>${w.left > 0 ? w.tag : '오늘 받았어요'}</span></small><button class="${w.left > 0 ? 'hp-go' : 'hm-duel'} st-claim" data-claim-ad="${w.ad}" ${w.left > 0 ? '' : 'disabled'} aria-label="${w.left > 0 ? w.go : `${w.name}, 자정에 다시 열려요`}">${w.left > 0 ? '광고 보고 받기' : '자정에 다시'}</button></div>`
+            `<div class="dk-cell is-have st-gift ${w.left > 0 ? '' : 'is-done'}" role="group" aria-label="${w.name}, ${w.left > 0 ? w.tag : '오늘 받음'}">${art(w)}<small><b>${w.reward}</b><span>${w.left > 0 ? w.tag : '오늘 받았어요'}</span></small><button class="${w.left > 0 ? 'hp-go' : 'hm-duel'} st-claim" data-claim-ad="${w.ad}" ${w.left > 0 && !this.adBusy ? '' : 'disabled'} aria-label="${w.left > 0 ? w.go : `${w.name}, 자정에 다시 열려요`}">${w.left > 0 ? (this.adBusy ? '잠시만요' : '광고 보고 받기') : '자정에 다시'}</button></div>`
         )
         .join('');
-      foot = `<button class="hm-duel st-to-summon" data-act="goGemShop"><span>${pxIcon('gem', 15)} 소환하러 가기</span><small>보석 ${(this.save.gems ?? 0).toLocaleString()}개로 새 카드를 뽑아요</small></button>`;
+      // Nothing left today and cards to sell: point there
+      const sellable = previewBulkSellDuplicates(this.save).totalCards;
+      foot = `<button class="hm-duel st-to-summon" data-act="goGemShop"><span>${pxIcon('gem', 15)} 소환하러 가기</span><small>보석 ${(this.save.gems ?? 0).toLocaleString()}개로 새 카드를 불러요</small></button>${!open && sellable ? `<button class="hm-duel" data-store-tab="sell">카드 팔기<small>겹친 카드 ${sellable}장</small></button>` : ''}`;
     } else {
       const list = this.storeSellList();
       const pick = list.find(c => c.id === this.sellPick) ?? (this.sellPick ? undefined : list[0]);
       const bulk = previewBulkSellDuplicates(this.save);
       // The same merchant buys: who you are selling to, on every screen size
-      const buyer = `<p class="st-buyer"><img src="./assets/sprites/merchant_bust.png" width="32" height="32" alt="" draggable="false" /><span><b>떠돌이 상인</b>남는 카드는 골드로 사 드려요</span></p>`;
+      const buyer = `<p class="st-buyer"><img src="./assets/sprites/merchant_bust.png" width="32" height="32" alt="" draggable="false" /><span><b>떠돌이 상인</b>덱에 넣지 않은 카드를 골드로 사 드려요</span></p>`;
       if (pick) {
         const locked = isCardLocked(this.save, pick.id);
         const spare = getSpareCount(this.save, pick.id);
+        const owned = this.save.collection[pick.id] ?? 0;
         const asking = this.sellAsk === pick.id;
         altar = `${buyer}<button class="${locked ? 'st-locked' : ''}" data-inspect-card="${pick.id}" aria-label="${pick.name}${locked ? ', 잠금' : ''} 자세히">${renderCardFace(pick)}${locked ? `<i class="st-lockmark" aria-hidden="true">${pxIcon('lock', 15)}</i>` : ''}</button>
-          <p class="cf-note"><b>${pick.name}</b><span class="g${gradeOf(pick.id)}">${rarityStarsLabel(pick.rarity)} · ${GRADE_NAMES[gradeOf(pick.id)]}</span>${locked ? `${pxIcon('lock', 12)} 잠근 카드는 팔 수 없어요` : `남는 카드 <b class="st-n">${spare}장</b>`}<br />한 장에 ${pxIcon('gold', 12)} ${getCardSellPrice(pick.id)}골드</p>`;
+          <p class="cf-note"><b>${pick.name}</b><span class="g${gradeOf(pick.id)}">${rarityStarsLabel(pick.rarity)} · ${GRADE_NAMES[gradeOf(pick.id)]}</span>${locked ? `${pxIcon('lock', 12)} 잠근 카드는 팔지 않아요` : `팔 수 있는 <b class="st-n">${spare}장</b> · 가진 ${owned}장${owned <= 1 ? ' (마지막 한 장)' : ''}`}<br />한 장에 ${pxIcon('gold', 12)} ${getCardSellPrice(pick.id)}골드 <button class="hp-link st-lock-btn" data-toggle-lock="${pick.id}">${locked ? '잠금 풀기' : '잠그기'}</button></p>`;
         foot = locked
           ? `<button class="hp-go" data-toggle-lock="${pick.id}">${pxIcon('lock', 15)} 잠금 풀기</button>`
           : `<button class="hp-go ${asking ? 'is-ask' : ''}" data-sell-card="${pick.id}" ${spare > 0 ? '' : 'disabled'}>${asking ? '정말 팔까요?' : '1장 팔기'} ${cost(getCardSellPrice(pick.id))}</button>`;
+      } else if (list.length) {
+        foot = `<button class="hp-go" disabled>팔 카드를 고르세요</button>`;
+        altar = `${buyer}<p class="cf-note"><b>팔 카드를 고르세요</b>오른쪽에서 카드를 누르면 값과 팔 수 있는 장수가 보여요</p>`;
       } else {
-        foot = `<button class="hp-go" disabled>${list.length ? '팔 카드를 고르세요' : '팔 카드가 없어요'}</button>`;
-        altar = buyer + (list.length ? '<p class="cf-note"><b>팔 카드를 고르세요</b>오른쪽에서 카드를 누르면 값과 남는 장수가 보여요</p>' : '<p class="cf-note"><b>지금은 팔 카드가 없어요</b>덱에 넣고도 남는 카드가 생기면 여기서 골드로 바꿀 수 있어요</p>');
+        altar = buyer;
       }
-      foot += `<button class="hm-duel" data-act="execBulkSell" ${bulk.totalCards > 0 ? '' : 'disabled'}>한 번에 팔기<small>${bulk.totalCards ? `${bulk.totalCards}장 · ${bulk.totalGold.toLocaleString()}골드` : '3장 넘는 카드 없음'}</small></button>`;
-      status = note || '덱에 넣은 카드와 잠근 카드는 팔리지 않아요';
-      if (this.sellUndo && this.sellUndo.msg === this.toastMsg && this.save.gold >= this.sellUndo.gold) status += ` <button class="st-undo" data-act="undoSell">되돌리기</button>`;
+      if (list.length || bulk.totalCards) {
+        foot += `<button class="hm-duel" data-act="execBulkSell" ${bulk.totalCards > 0 ? '' : 'disabled'}>한 번에 팔기<small>${bulk.totalCards ? `${bulk.totalCards}장 · ${bulk.totalGold.toLocaleString()}골드` : '팔 겹친 카드 없음'}</small></button>`;
+      } else {
+        // Nothing to sell yet: one place to get cards, no repeated "nothing" lines
+        foot = `<button class="hp-go" data-act="goGemShop">소환하러 가기</button><button class="hm-duel" data-nav="stages">관문으로</button>`;
+      }
+      status = note || '덱에 넣은 카드와 잠근 카드는 팔지 않아요';
       cells = list
         .slice(0, this.gridCap)
         .map(c => {
           const locked = isCardLocked(this.save, c.id);
-          return `<button class="dk-cell is-have ${c.id === pick?.id ? 'is-picked' : ''} ${locked ? 'is-out is-locked' : ''}" data-sell-pick="${c.id}" data-hold-card="${c.id}" aria-pressed="${c.id === pick?.id}" aria-label="${c.name}${locked ? ', 잠금' : `, 남는 카드 ${getSpareCount(this.save, c.id)}장, 한 장에 ${getCardSellPrice(c.id)}골드`}">${renderCardFace(c)}<small>${locked ? `${pxIcon('lock', 11)} 잠금` : `남는 <b>${getSpareCount(this.save, c.id)}</b>장 · ${pxIcon('gold', 11)}${getCardSellPrice(c.id)}`}</small></button>`;
+          const n = getSpareCount(this.save, c.id);
+          return `<button class="dk-cell is-have ${c.id === pick?.id ? 'is-picked' : ''} ${locked ? 'is-out is-locked' : ''}" data-sell-pick="${c.id}" data-hold-card="${c.id}" aria-pressed="${c.id === pick?.id}" aria-label="${c.name}${locked ? ', 잠금' : `, 팔 수 있는 카드 ${n}장, 한 장에 ${getCardSellPrice(c.id)}골드`}">${renderCardFace(c)}<small>${locked ? `${pxIcon('lock', 11)} 잠금` : `<span>${pxIcon('gold', 11)}${getCardSellPrice(c.id)}</span><span>${n}장</span>`}</small></button>`;
         })
         .join('');
-      const filtered = this.elFilter !== 'all' || this.rarityFilter !== 'all' || this.typeFilter !== 'all' || this.tribeFilter !== 'all';
-      empty = filtered ? '이 조건에 맞는 팔 카드가 없어요<small>필터를 바꾸면 다른 카드가 보여요</small>' : '팔 수 있는 카드가 없어요<small>소환이나 관문 보상으로 같은 카드를 더 모아 보세요</small>';
+      const filtered = this.elFilter !== 'all' || this.rarityFilter !== 'all' || this.typeFilter !== 'all' || this.tribeFilter !== 'all' || this.gradeFilter !== 'all' || Boolean(this.deckSearchQuery.trim());
+      empty = filtered
+        ? '이 조건에 맞는 팔 카드가 없어요<button class="hp-link" data-act="resetDeckFilters">필터 모두 풀기</button>'
+        : '아직 팔 카드가 없어요<small>소환이나 관문 보상으로 카드를 더 모으면 덱에 넣지 않은 카드를 팔 수 있어요</small>';
       noFilter = !filtered && !list.length;
       if (this.bulkAsk && bulk.totalCards > 0) {
         const rows = bulk.items
@@ -2765,6 +2783,7 @@ export class AppShell {
             <div class="st-ask">
               <h3>같은 이름은 3장씩만 남기고 팔까요?</h3>
               <p><span>등급을 합쳐 이름마다 3장을, 높은 등급부터 남겨요.</span> <span>넘는 ${bulk.totalCards}장을 팔아요.</span> <span>덱에 넣은 카드, 잠근 카드,</span> <span>★★★★ 카드와 전설 등급은 늘 남겨요</span></p>
+              <p class="st-ask-craft">같은 카드 3장은 조합에서 합쳐 등급을 올릴 수도 있어요. 팔기 전에 조합을 먼저 해 보세요</p>
               <ul class="st-ask-list">${rows}</ul>
               <p class="st-ask-sum">받는 골드 <b>${pxIcon('gold', 15)} ${bulk.totalGold.toLocaleString()}</b></p>
               <div class="rating-actions">
@@ -2783,7 +2802,10 @@ export class AppShell {
     this.stPurse = { gems, gold: this.save.gold };
     const giftDot = gemsLeft + pullLeft > 0 && this.storeTab !== 'buy' ? '<i class="hm-dot" aria-hidden="true"></i>' : '';
     const tab = (id: 'buy' | 'sell', label: string, dot = '') =>
-      `<button role="tab" aria-selected="${this.storeTab === id}" class="${this.storeTab === id ? 'on' : ''}" data-store-tab="${id}">${label}${dot}</button>`;
+      `<button role="tab" id="st-tab-${id}" aria-selected="${this.storeTab === id}" aria-controls="st-panel" tabindex="${this.storeTab === id ? 0 : -1}" class="${this.storeTab === id ? 'on' : ''}" data-store-tab="${id}">${label}${dot}</button>`;
+    // 되돌리기 stays for the last sale while in the store, outside the announced line
+    const undo = this.storeTab === 'sell' && this.sellUndo && this.save.gold >= this.sellUndo.gold ? `<button class="st-undo" data-act="undoSell">되돌리기</button>` : '';
+    const pill = clockBack ? '기기 시간을 확인해 주세요' : storeResetLeft();
     return `
       <div class="screen deck-screen cf-screen st-screen is-${this.storeTab} el-neutral">
         <div class="hp-scene" style="--tall:url('./assets/scenes/store_tall.png');--wide:url('./assets/scenes/store_wide.png')" aria-hidden="true"></div>
@@ -2791,11 +2813,11 @@ export class AppShell {
           ${this.appBar('상점', { gemUp, goldUp })}
           <div class="dk-decks" role="tablist" aria-label="상점 메뉴">${tab('buy', '무료 선물', giftDot)}${tab('sell', '카드 팔기')}</div>
           <div class="cf-altar is-sell"><img class="cf-seller" src="./assets/sprites/merchant.png" alt="떠돌이 상인" draggable="false" />${altar}</div>
-          ${this.storeTab === 'sell' ? `<p class="dk-status ${note ? 'is-said' : ''}" role="status">${status}</p>` : ''}
+          ${this.storeTab === 'sell' ? `<div class="st-status-row"><p class="dk-status ${note ? 'is-said' : ''}" role="status">${status}</p>${undo}</div>` : ''}
         </section>
-        <section class="dk-box" aria-label="${this.storeTab === 'buy' ? '무료 선물 고르기' : '팔 카드 고르기'}">
-          ${this.storeTab === 'sell' && !noFilter ? this.renderCardFilter(this.deckFilterOpen, 'toggleDeckFilter') : ''}
-          ${this.storeTab === 'buy' ? `<p class="st-reset"><img class="px-ui-ic st-clock-ic" src="./assets/icons/clock.png" width="16" height="16" alt="" draggable="false" /><span data-st-reset>${storeResetLeft()}</span></p>` : ''}
+        <section class="dk-box" id="st-panel" role="tabpanel" aria-labelledby="st-tab-${this.storeTab}">
+          ${this.storeTab === 'sell' && !noFilter ? this.renderDeckFilter(false) : ''}
+          ${this.storeTab === 'buy' && (!open || clockBack) ? `<p class="st-reset"><img class="px-ui-ic st-clock-ic" src="./assets/icons/clock.png" width="16" height="16" alt="" draggable="false" /><span data-st-reset>${pill}</span></p>` : ''}
           <div class="dk-grid">${cells || `<p class="dk-none">${empty}</p>`}</div>
         </section>
         <div class="dk-foot hm-go">${foot}</div>
@@ -3066,7 +3088,7 @@ export class AppShell {
             <div class="hm-go">
               ${
                 solo
-                  ? `${soloAgain ? (soloShort ? `<button class="hp-go is-short" data-nav="store">보석 얻기 ›<small>1회 더 소환까지 ${soloCost - (this.save.gems ?? 0)}개 더 필요</small></button>` : `<button class="hp-go" data-act="replayGemSummon">1회 더 소환 <span>${pxIcon('gem', 15)} ${soloCost}</span></button>`) : ''}
+                  ? `${soloAgain ? (soloShort ? `<button class="hp-go is-short" data-nav="store" data-store-to="buy">보석 얻기 ›<small>1회 더 소환까지 ${soloCost - (this.save.gems ?? 0)}개 더 필요</small></button>` : `<button class="hp-go" data-act="replayGemSummon">1회 더 소환 <span>${pxIcon('gem', 15)} ${soloCost}</span></button>`) : ''}
               <button class="hm-duel" data-inspect-card="${cid}">자세히</button>
               <button class="${soloAgain ? 'hm-duel' : 'hp-go'}" data-close-pack="1">확인</button>`
                   : `<button class="hp-go" data-act="nextSpotCard">${last ? '결과 보기' : '다음 카드'}</button>
@@ -3084,7 +3106,7 @@ export class AppShell {
         ? `<button class="hp-go" data-act="replayGemSummon">${pr.gemReplay.count}회 더 소환 <span>${pxIcon('gem', 15)} ${gemCost}</span></button>`
         : pr.gemReplay.count === 10 && (this.save.gems ?? 0) >= GEM_COST_SINGLE
           ? `<button class="hp-go" data-act="replayGemSummonOne">1회 더 소환 <span>${pxIcon('gem', 15)} ${GEM_COST_SINGLE}</span></button>`
-          : `<button class="hp-go is-short" data-nav="store">보석 얻기 ›<small>${pr.gemReplay.count}회 더 소환까지 ${gemCost - (this.save.gems ?? 0)}개 더 필요</small></button>`;
+          : `<button class="hp-go is-short" data-nav="store" data-store-to="buy">보석 얻기 ›<small>${pr.gemReplay.count}회 더 소환까지 ${gemCost - (this.save.gems ?? 0)}개 더 필요</small></button>`;
     const firsts = pr.newlyDiscovered.length;
     // The stars vs grade legend shows on the first three results pages only
     let showKey = true;
@@ -3414,7 +3436,7 @@ export class AppShell {
     const creaturesOnly = this.typeFilter === 'all' || this.typeFilter === 'creature';
     const chip = (on: boolean, attrs: string, label: string, cls = '') => `<button class="${cls} ${on ? 'on' : ''}" ${attrs} aria-pressed="${on}">${label}</button>`;
     const search =
-      this.screen === 'deck'
+      this.screen === 'deck' || this.screen === 'store'
         ? `<label class="dk-find"><span class="sr-only">카드 이름 검색</span><input id="deck-card-search" type="search" enterkeyhint="search" autocomplete="off" placeholder="카드 이름 검색" value="${escapeAttr(this.deckSearchQuery)}" />${this.deckSearchQuery ? '<button class="dk-find-x" data-act="clearDeckSearch" aria-label="검색어 지우기">×</button>' : ''}</label>`
         : '';
     return `
@@ -3430,6 +3452,7 @@ export class AppShell {
               ? `<div class="dk-more is-deck">
                   ${withSort ? `<div aria-label="정렬"><em>정렬</em>${(Object.keys(sorts) as (keyof typeof sorts)[]).map(k => chip(this.deckSortBy === k, `data-deck-sort="${k}"`, sorts[k])).join('')}</div>` : ''}
                   ${this.screen === 'craft' ? `<div aria-label="정렬"><em>정렬</em>${chip(this.craftSort === 'book', 'data-craft-sort="book"', '도감순')}${chip(this.craftSort === 'spare', 'data-craft-sort="spare"', '남는 장 많은 순')}</div>` : ''}
+                  ${this.screen === 'store' ? `<div aria-label="정렬"><em>정렬</em>${chip(this.storeSort === 'book', 'data-store-sort="book"', '도감순')}${chip(this.storeSort === 'price', 'data-store-sort="price"', '비싼 순')}${chip(this.storeSort === 'spare', 'data-store-sort="spare"', '많은 순')}</div>` : ''}
                   ${withSort ? `<div aria-label="보기"><em>보기</em>${chip(!this.deckAddableOnly, 'data-act="toggleDeckAddable"', '모든 카드')}${chip(this.deckAddableOnly, 'data-act="toggleDeckAddable"', '넣을 수 있는 것만')}</div>` : ''}
                   <div aria-label="속성"><em>속성</em>${chip(this.elFilter === 'all', 'data-el-filter="all"', '전체')}${ELEMENT_ORDER.map(el => chip(this.elFilter === el, `data-el-filter="${el}"`, ELEMENTS[el].name, `el-${el}`)).join('')}</div>
                   <div aria-label="등급"><em>등급</em>${chip(this.gradeFilter === 'all', 'data-grade-filter="all"', '전체')}${GRADES.map(g => chip(this.gradeFilter === g, `data-grade-filter="${g}"`, GRADE_NAMES[g], `g${g}`)).join('')}</div>
@@ -3438,35 +3461,6 @@ export class AppShell {
                   ${creaturesOnly ? `<div aria-label="종족"><em>종족</em>${chip(this.tribeFilter === 'all', 'data-tribe-filter="all"', '전체')}${(Object.keys(TRIBES) as Tribe[]).map(t => chip(this.tribeFilter === t, `data-tribe-filter="${t}"`, TRIBES[t].name)).join('')}</div>` : ''}
                   <div class="dk-more-foot"><button class="hm-duel" data-act="resetDeckFilters">모두 풀기</button><button class="hm-duel dk-more-close" data-act="toggleDeckFilter">닫기</button></div>
                 </div>`
-              : ''
-          }`;
-  }
-
-  /** The store's sell tab: element row plus the fold-out for ★ rarity, type and tribe */
-  private renderCardFilter(open: boolean, act: string): string {
-    const count = (this.rarityFilter !== 'all' ? 1 : 0) + (this.typeFilter !== 'all' ? 1 : 0) + (this.tribeFilter !== 'all' ? 1 : 0);
-    return `
-          <div class="dk-els" role="group" aria-label="속성">
-            <button class="${this.elFilter === 'all' ? 'on' : ''}" data-el-filter="all" aria-pressed="${this.elFilter === 'all'}">전체</button>
-            ${ELEMENT_ORDER.map(el => `<button class="el-${el} ${this.elFilter === el ? 'on' : ''}" data-el-filter="${el}" aria-pressed="${this.elFilter === el}" aria-label="${ELEMENTS[el].name}" title="${ELEMENTS[el].name}">${pxElementIcon(el, 16)}<small class="el-name" aria-hidden="true">${ELEMENTS[el].name}</small></button>`).join('')}
-            <button class="${open || count ? 'on' : ''}" data-act="${act}" aria-expanded="${open}" aria-label="필터${count ? ` ${count}개 적용 중` : ''}">${LOBBY_ICONS.filter}${count ? `<i class="f-count" aria-hidden="true">${count}</i>` : ''}</button>
-          </div>
-          ${
-            open
-              ? (() => {
-                  const rows: Record<'rarity' | 'type' | 'tribe', string> = {
-                    rarity: (['all', 'N', 'R', 'SR', 'UR'] as const)
-                      .map(r => `<button class="${this.rarityFilter === r ? 'on' : ''}" data-rarity-filter="${r}" aria-pressed="${this.rarityFilter === r}">${r === 'all' ? '모든 ★' : rarityStarsLabel(r)}</button>`)
-                      .join(''),
-                    type: (['all', 'creature', 'spell', 'trap', 'land'] as const)
-                      .map(t => `<button class="${this.typeFilter === t ? 'on' : ''}" data-type-filter="${t}" aria-pressed="${this.typeFilter === t}">${t === 'all' ? '모든 종류' : TYPE_NAMES[t]}</button>`)
-                      .join(''),
-                    tribe: `<button class="${this.tribeFilter === 'all' ? 'on' : ''}" data-tribe-filter="all" aria-pressed="${this.tribeFilter === 'all'}">모든 종족</button>${(Object.keys(TRIBES) as Tribe[])
-                      .map(t => `<button class="${this.tribeFilter === t ? 'on' : ''}" data-tribe-filter="${t}" aria-pressed="${this.tribeFilter === t}">${TRIBES[t].name}</button>`)
-                      .join('')}`,
-                  };
-                  return `<div class="dk-more"><div>${rows.rarity}</div><div>${rows.type}</div><div>${rows.tribe}</div></div>`;
-                })()
               : ''
           }`;
   }
@@ -4342,7 +4336,7 @@ export class AppShell {
     this.root.innerHTML = `
       ${this.renderSaveWarningBar()}
       ${html}
-      ${this.backToCraft && (this.screen === 'store' || this.screen === 'deck') ? '<button class="cf-backlink" data-nav="craft">‹ 조합으로 돌아가기</button>' : ''}
+      ${this.backToCraft && (this.screen === 'store' || this.screen === 'deck') ? '<button class="cf-backlink" data-nav="craft">‹ 조합으로 돌아가기</button>' : this.backToSummon && this.screen === 'store' ? '<button class="cf-backlink" data-nav="shop">‹ 소환으로 돌아가기</button>' : ''}
       ${this.renderWelcomeOnboardingModal()}
       ${this.briefingStageId ? this.renderStageBriefingModal() : ''}
       ${this.equipModalOpen ? this.renderEquipModal() : ''}
@@ -4807,6 +4801,7 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         if (btn.dataset.continueRoad) this.continueRoad = true;
+        if (btn.dataset.storeTo === 'buy' || btn.dataset.storeTo === 'sell') this.storeTabNext = btn.dataset.storeTo;
         this.navigate(btn.dataset.nav as ScreenId);
       };
     });
@@ -5262,6 +5257,7 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.sellPick = btn.dataset.sellPick!;
+        this.sellAsk = '';
         this.bulkAsk = false;
         this.toastMsg = '';
         this.render();
@@ -5307,10 +5303,31 @@ export class AppShell {
       };
     });
 
+    this.root.querySelectorAll<HTMLElement>('[data-store-sort]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        this.storeSort = btn.dataset.storeSort as 'book' | 'price' | 'spare';
+        this.render();
+        this.root.querySelector<HTMLElement>(`[data-store-sort="${this.storeSort}"]`)?.focus();
+      };
+    });
+
+    // Store tabs: arrow keys move between them, as a tab list should
+    this.root.querySelectorAll<HTMLElement>('[role="tab"][data-store-tab]').forEach(btn => {
+      btn.onkeydown = e => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        const other = this.root.querySelector<HTMLElement>(`[role="tab"][data-store-tab="${btn.dataset.storeTab === 'buy' ? 'sell' : 'buy'}"]`);
+        other?.click();
+        this.root.querySelector<HTMLElement>(`[role="tab"][data-store-tab="${this.storeTab}"]`)?.focus();
+      };
+    });
+
     this.root.querySelectorAll<HTMLElement>('[data-store-tab]').forEach(btn => {
       btn.onclick = () => {
         sfx.play('click');
         this.storeTab = btn.dataset.storeTab as 'buy' | 'sell';
+        this.sellAsk = '';
         this.bulkAsk = false;
         this.toastMsg = '';
         this.render();
@@ -5332,7 +5349,8 @@ export class AppShell {
           return;
         }
         const el = this.root.querySelector('[data-st-reset]');
-        if (el) el.textContent = storeResetLeft();
+        const back = Boolean(this.save.dailyAds?.date && todayDateKey() < this.save.dailyAds.date);
+        if (el) el.textContent = back ? '기기 시간을 확인해 주세요' : storeResetLeft();
       }, 20000);
     }
 
@@ -5417,6 +5435,11 @@ export class AppShell {
         if (el.classList.contains('modal-backdrop') && (e.target as HTMLElement).closest('[data-modal-body]')) return;
         this.modalCardId = null;
         this.mysteryModalCard = null;
+        // A sale asked on the card's page is called off with the page
+        if (this.sellAsk) {
+          this.sellAsk = '';
+          if (/한 번 더 누르면 팔아요/.test(this.toastMsg)) this.toastMsg = '';
+        }
         const back = this.modalReturn;
         this.modalReturn = null;
         this.render();
@@ -5827,11 +5850,12 @@ export class AppShell {
         if ((btn as HTMLButtonElement).disabled) return;
         const cid = btn.dataset.sellCard!;
         this.sellPick = cid;
-        // Great cards ask once more
-        if ((gradeOf(cid) >= 4 || getCard(cid).rarity === 'UR') && this.sellAsk !== cid) {
+        // Great cards and the last copy ask once more
+        const lastOne = (this.save.collection[cid] ?? 0) <= 1;
+        if ((gradeOf(cid) >= 4 || getCard(cid).rarity === 'UR' || lastOne) && this.sellAsk !== cid) {
           sfx.play('click');
           this.sellAsk = cid;
-          this.toastMsg = '귀한 카드예요. 한 번 더 누르면 팔아요';
+          this.toastMsg = lastOne ? '마지막 한 장이에요. 한 번 더 누르면 팔아요' : '귀한 카드예요. 한 번 더 누르면 팔아요';
           this.render();
           return;
         }
@@ -5843,7 +5867,7 @@ export class AppShell {
         } else {
           sfx.play('click');
           this.toastMsg = `1장 팔고 ${res.gainedGold}골드 받았어요`;
-          this.sellUndo = { id: cid, gold: res.gainedGold ?? 0, msg: this.toastMsg };
+          this.sellUndo = { items: [{ id: cid, n: 1 }], gold: res.gainedGold ?? 0 };
           // Sold from the card's own page: close it so the sale and the purse show
           if (btn.closest('.card-room')) this.modalCardId = null;
           // The last spare copy is gone: move on to the next card instead of an empty pick
@@ -5862,7 +5886,7 @@ export class AppShell {
         if ((btn as HTMLButtonElement).disabled) return;
         const placement = btn.dataset.claimAd as RewardedAdPlacement;
         if (getRemainingDailyAdCount(this.save, placement) <= 0) {
-          this.toastMsg = `오늘 ${DAILY_AD_LIMITS[placement].label} 한도를 모두 사용했어요`;
+          this.toastMsg = `${josa(DAILY_AD_LIMITS[placement].label, '은', '는')} 오늘 다 받았어요`;
           sfx.play('click');
           this.render();
           return;
@@ -5870,7 +5894,10 @@ export class AppShell {
         (btn as HTMLButtonElement).disabled = true;
         btn.classList.add('is-busy');
         btn.textContent = btn.classList.contains('st-claim') ? '불러오는 중…' : '광고를 불러오는 중이에요…';
-        const outcome = await playRewardedAd();
+        // Every other gift button waits too, so a second ad is never asked for while one plays
+        this.adBusy = true;
+        this.root.querySelectorAll<HTMLButtonElement>('[data-claim-ad]').forEach(b => (b.disabled = true));
+        const outcome = await playRewardedAd().finally(() => (this.adBusy = false));
         if (outcome !== 'rewarded') {
           this.toastMsg = adOutcomeNote(outcome);
           sfx.play('click');
@@ -6077,6 +6104,7 @@ export class AppShell {
             this.render();
             return;
           }
+          if (btn.dataset.storeTo === 'buy' || btn.dataset.storeTo === 'sell') this.storeTabNext = btn.dataset.storeTo;
           this.navigate('store');
         } else if (act === 'goGemShop') {
           const gate = getFeatureUnlockStatus(this.save, 'shop');
@@ -6380,7 +6408,7 @@ export class AppShell {
           this.render();
         } else if (act === 'goSellCards') {
           sfx.play('click');
-          this.storeTab = 'sell';
+          this.storeTabNext = 'sell';
           this.backToCraft = this.screen === 'craft';
           this.navigate('store');
         } else if (act === 'craftToDeck') {
@@ -6565,21 +6593,20 @@ export class AppShell {
             sfx.play('click');
           } else {
             this.toastMsg = `${res.soldCards}장을 ${res.gainedGold.toLocaleString()}골드에 팔았어요`;
+            this.sellUndo = res.items ? { items: res.items, gold: res.gainedGold } : null;
             sfx.play('victory');
           }
           this.render();
         } else if (act === 'undoSell') {
-          // Puts back exactly the card and the gold of the last single sale
+          // Puts back exactly the cards and the gold of the last sale (one card or a bulk sale)
           const u = this.sellUndo;
           this.sellUndo = null;
           sfx.play('click');
-          if (u && this.save.gold >= u.gold) {
-            this.save.collection[u.id] = (this.save.collection[u.id] ?? 0) + 1;
-            this.save.gold -= u.gold;
-            persistSave(this.save);
-            this.sellPick = u.id;
+          if (u && undoCardSale(this.save, u)) {
+            this.sellPick = u.items[0].id;
             this.stPurse = { gems: this.save.gems ?? 0, gold: this.save.gold };
-            this.toastMsg = `${getCard(u.id).name} 1장을 되돌렸어요`;
+            const n = u.items.reduce((a, it) => a + it.n, 0);
+            this.toastMsg = u.items.length === 1 && n === 1 ? `${getCard(u.items[0].id).name} 1장을 되돌렸어요` : `${n}장을 되돌렸어요`;
           }
           this.render();
         } else if (act === 'cancelBulkSell') {

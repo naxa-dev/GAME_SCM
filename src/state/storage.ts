@@ -952,11 +952,11 @@ export function executeGemSummon(
   const rng = opts?.rng ?? Math.random;
   if (opts?.useFreeAdPull) {
     if (count !== 1) {
-      return { ok: false, reason: '광고 무료 소환은 1회 단차만 지원해요.' };
+      return { ok: false, reason: '광고 무료 소환은 1회씩만 받을 수 있어요' };
     }
     const today = todayDateKey();
     if (save.dailyAds?.date && today < save.dailyAds.date) {
-      return { ok: false, reason: '기기 시간이 과거로 바뀌어 광고 소환을 이용할 수 없어요.' };
+      return { ok: false, reason: '기기 시간이 과거로 바뀌었어요. 시간을 확인해 주세요' };
     }
     if (getRemainingDailyAdCount(save, 'freePull') <= 0) {
       return {
@@ -1658,7 +1658,7 @@ export function claimAttendanceToday(
   opts?: { chosenBossBaseId?: string }
 ): { ok: boolean; reward?: AttendanceDayDef; reason?: string } {
   if (!canClaimAttendanceToday(save)) {
-    return { ok: false, reason: '오늘 출석 보상을 이미 받았어요.' };
+    return { ok: false, reason: '오늘 출석 보상을 이미 받았어요' };
   }
   const att = save.attendance ?? { daysClaimed: 0, lastClaimDate: '' };
   const slotIdx = att.daysClaimed % ATTENDANCE_DAYS.length;
@@ -1686,10 +1686,10 @@ export function claimAttendanceToday(
 
 export function claimMissionReward(save: SaveData, missionId: string): { ok: boolean; rewardGems?: number; reason?: string } {
   const def = MISSION_DEFS.find(m => m.id === missionId);
-  if (!def) return { ok: false, reason: '존재하지 않는 미션이에요.' };
+  if (!def) return { ok: false, reason: '존재하지 않는 미션이에요' };
   syncMissionPeriods(save);
-  if (save.missions!.claimed.includes(missionId)) return { ok: false, reason: '이미 받은 미션 보상이에요.' };
-  if (def.progressOf(save) < def.target) return { ok: false, reason: '아직 달성 조건에 도달하지 못했어요.' };
+  if (save.missions!.claimed.includes(missionId)) return { ok: false, reason: '이미 받은 미션 보상이에요' };
+  if (def.progressOf(save) < def.target) return { ok: false, reason: '아직 달성 조건에 도달하지 못했어요' };
 
   save.missions!.claimed.push(missionId);
   save.gems = (save.gems ?? 0) + def.rewardGems;
@@ -1737,7 +1737,7 @@ export function claimRewardedAd(
 } {
   const today = todayDateKey();
   if (save.dailyAds?.date && today < save.dailyAds.date) {
-    return { ok: false, reason: '기기 시간이 과거로 바뀌어 광고 보상을 이용할 수 없어요.' };
+    return { ok: false, reason: '기기 시간이 과거로 바뀌었어요. 시간을 확인해 주세요' };
   }
   const ads = ensureFreshDailyAds(save);
   const max = DAILY_AD_LIMITS[placement].maxPerDay;
@@ -1758,7 +1758,7 @@ export function claimRewardedAd(
 
   if (placement === 'candleRelight') {
     if (!canRelightDailyCandle(save, today)) {
-      return { ok: false, reason: '되살릴 수 있는 끊어진 오늘의 촛불 연속 기록이 없어요.' };
+      return { ok: false, reason: '되살릴 수 있는 끊어진 오늘의 촛불 연속 기록이 없어요' };
     }
     relightDailyCandle(save, today);
     ads.candleRelight = (ads.candleRelight ?? 0) + 1;
@@ -1834,7 +1834,7 @@ export function claimRegionStarChest(
   if (isHard) {
     const claimed = new Set(save.hardRegionStarClaims ?? []);
     if (claimed.has(baseChestId) || claimed.has(hardChestId)) {
-      return { ok: false, reason: '이미 받은 별 보상 상자예요.' };
+      return { ok: false, reason: '이미 받은 별 보상 상자예요' };
     }
     if (currentRegionStars < chest.reqStars) {
       return { ok: false, reason: `지역 별 ${currentRegionStars}개 / 필요 ${chest.reqStars}개` };
@@ -1845,7 +1845,7 @@ export function claimRegionStarChest(
   } else {
     const claimed = new Set(save.regionStarClaims ?? []);
     if (claimed.has(baseChestId)) {
-      return { ok: false, reason: '이미 받은 별 보상 상자예요.' };
+      return { ok: false, reason: '이미 받은 별 보상 상자예요' };
     }
     if (currentRegionStars < chest.reqStars) {
       return { ok: false, reason: `지역 별 ${currentRegionStars}개 / 필요 ${chest.reqStars}개` };

@@ -2789,48 +2789,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   gap: 12px;
   scrollbar-width: thin;
 }
-.st-chapters-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-.st-ch-pill {
-  padding: 8px 9px;
-  border-radius: 10px;
-  background: rgba(10, 12, 22, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-.st-ch-pill.active {
-  border-color: rgba(212, 175, 95, 0.65);
-  background: radial-gradient(100% 120% at 50% 0%, rgba(162, 112, 245, 0.22), rgba(14, 16, 30, 0.92));
-}
-.st-ch-pill small { font-family: 'Cinzel', var(--font-serif); font-size: 9.5px; font-weight: 800; color: var(--gold-hi); }
-.st-ch-pill strong { font-family: var(--font-serif); font-size: 12px; color: var(--paper); line-height: 1.25; }
-.st-ch-pill em { font-style: normal; font-size: 9.5px; font-weight: 700; color: #d8beff; }
-.st-ch-pill.locked { opacity: 0.62; }
 
-.st-lore-box {
-  padding: 11px 13px;
-  border-radius: 11px;
-  background: rgba(9, 11, 20, 0.76);
-  border: 1px solid rgba(212, 175, 95, 0.22);
-  font-size: 12.8px;
-  line-height: 1.58;
-  color: var(--paper-dim);
-}
-.st-lore-box p { margin: 0 0 8px; }
-.st-lore-box p:last-child { margin-bottom: 0; }
 
-.st-episodes-list { display: flex; flex-direction: column; gap: 8px; }
-.st-ep-card {
-  padding: 10px 12px;
-  border-radius: 11px;
-  background: rgba(11, 14, 26, 0.80);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-left: 3px solid var(--el, var(--gold));
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
 .step-head { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 .step-no { padding: 1px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; color: #171104; background: var(--gold-grad); }
 .step-head strong { font-family: var(--font-serif); font-size: 13.8px; color: var(--paper); }
@@ -6242,7 +6202,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .st-screen .wr .st-done { background: #3b4057; color: #dfe3ef; }
 .st-screen .wr .st-done::before { content: '✓'; font-size: 10px; }
 .st-screen .dk-cell.is-done .wr > img, .st-screen .cf-altar .wr:has(.st-done) > img { filter: brightness(.88); animation: none; }
-.st-screen .cf-note .st-left { display: block; width: fit-content; margin-top: 6px; padding: 3px 8px; border-radius: 7px; background: rgba(255, 216, 115, .14); color: #ffd873; font: 700 12px/1.2 var(--font-ui); font-style: normal; }
 /* What just happened reads as news, not as the standing hint */
 .st-screen .dk-status.is-said { color: #ffe39a; font-weight: 600; animation: stSaid .32s ease-out both; }
 @keyframes stSaid { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
@@ -7252,8 +7211,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
    CRAFT, rebuilt on the deck's lines: one 필터 button with a floating panel,
    the box four cards a row with the deck's card face (portrait phones)
    ========================================================================== */
-.cf-screen .dk-box > .dk-els { display: none !important; }
-.cf-screen .dk-box { position: relative; }
+.cf-screen:not(.st-screen) .dk-box > .dk-els { display: none !important; }
+.cf-screen:not(.st-screen) .dk-box { position: relative; }
 .cf-screen .dk-fbar { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
 .cf-screen .dk-fbtn {
   position: relative; flex: 1 1 auto; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
@@ -7272,36 +7231,36 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .cf-screen .dk-more.is-deck > div { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .cf-screen .dk-more.is-deck > div > em { flex: none; width: 40px; color: #9aa0b4; font: 700 11.5px/1 var(--font-ui); font-style: normal; }
 .cf-screen .dk-more.is-deck > div > button { flex: none; min-height: 40px; padding: 0 11px; }
-.cf-screen .dk-corner { display: none; }
+.cf-screen:not(.st-screen) .dk-corner { display: none; }
 
 @media (orientation: portrait) and (max-width: 600px) {
-  .cf-screen .dk-grid, .cf-screen .dk-grid .dk-cell { --tw: min(118px, calc((100vw - 82px) / 4)) !important; }
-  .cf-screen .dk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; column-gap: 6px !important; row-gap: 20px !important; justify-items: center; }
-  .cf-screen .dk-grid .dk-cell { position: relative; width: 100%; min-width: 0; }
-  .cf-screen .dk-grid .dk-cell .tcg { width: var(--tw) !important; }
-  .cf-screen .dk-grid .tcg :is(.tcg-short, .tcg-stats, .tcg-top-right, .tcg-tier) { display: none !important; }
-  .cf-screen .dk-grid .tcg .tcg-name { font-family: var(--font-ui); font-size: 11px !important; line-height: 1.15; white-space: normal; word-break: keep-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-  .cf-screen .dk-grid .tcg .tcg-bottom { padding-bottom: 12px !important; }
-  .cf-screen .dk-grid .dk-cell > small { margin-top: 12px; font-size: 10.5px; white-space: nowrap; }
-  .cf-screen .dk-grid .dk-corner { display: block; position: absolute; left: 50%; top: 0; width: var(--tw); transform: translateX(-50%); aspect-ratio: 5 / 7; z-index: 20; pointer-events: none; }
-  .cf-screen .dk-grid .dk-corner .dk-ts { display: block; position: static; }
-  .cf-screen .dk-grid .dk-corner .dk-ts :is(i.a, i.h) { position: absolute; bottom: -9px; display: grid; place-items: center; width: 24px; height: 24px; font-style: normal; }
-  .cf-screen .dk-grid .dk-corner .dk-ts i.a { left: -2px; }
-  .cf-screen .dk-grid .dk-corner .dk-ts i.h { right: -2px; }
-  .cf-screen .dk-grid .dk-corner .dk-ts i > :is(svg, .px-icon) { position: absolute; inset: 0; width: 24px !important; height: 24px !important; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); }
-  .cf-screen .dk-grid .dk-corner .dk-ts i > b { position: relative; z-index: 1; color: #fff; font: 900 13px/1 var(--font-ui); text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+  .cf-screen:not(.st-screen) .dk-grid, .cf-screen:not(.st-screen) .dk-grid .dk-cell { --tw: min(118px, calc((100vw - 82px) / 4)) !important; }
+  .cf-screen:not(.st-screen) .dk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; column-gap: 6px !important; row-gap: 20px !important; justify-items: center; }
+  .cf-screen:not(.st-screen) .dk-grid .dk-cell { position: relative; width: 100%; min-width: 0; }
+  .cf-screen:not(.st-screen) .dk-grid .dk-cell .tcg { width: var(--tw) !important; }
+  .cf-screen:not(.st-screen) .dk-grid .tcg :is(.tcg-short, .tcg-stats, .tcg-top-right, .tcg-tier) { display: none !important; }
+  .cf-screen:not(.st-screen) .dk-grid .tcg .tcg-name { font-family: var(--font-ui); font-size: 11px !important; line-height: 1.15; white-space: normal; word-break: keep-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .cf-screen:not(.st-screen) .dk-grid .tcg .tcg-bottom { padding-bottom: 12px !important; }
+  .cf-screen:not(.st-screen) .dk-grid .dk-cell > small { margin-top: 12px; font-size: 10.5px; white-space: nowrap; }
+  .cf-screen:not(.st-screen) .dk-grid .dk-corner { display: block; position: absolute; left: 50%; top: 0; width: var(--tw); transform: translateX(-50%); aspect-ratio: 5 / 7; z-index: 20; pointer-events: none; }
+  .cf-screen:not(.st-screen) .dk-grid .dk-corner .dk-ts { display: block; position: static; }
+  .cf-screen:not(.st-screen) .dk-grid .dk-corner .dk-ts :is(i.a, i.h) { position: absolute; bottom: -9px; display: grid; place-items: center; width: 24px; height: 24px; font-style: normal; }
+  .cf-screen:not(.st-screen) .dk-grid .dk-corner .dk-ts i.a { left: -2px; }
+  .cf-screen:not(.st-screen) .dk-grid .dk-corner .dk-ts i.h { right: -2px; }
+  .cf-screen:not(.st-screen) .dk-grid .dk-corner .dk-ts i > :is(svg, .px-icon) { position: absolute; inset: 0; width: 24px !important; height: 24px !important; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); }
+  .cf-screen:not(.st-screen) .dk-grid .dk-corner .dk-ts i > b { position: relative; z-index: 1; color: #fff; font: 900 13px/1 var(--font-ui); text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
 }
-.cf-screen .dk-box, .screen.dkb .dk-box { position: relative !important; }
+.cf-screen:not(.st-screen) .dk-box, .screen.dkb .dk-box { position: relative !important; }
 
 /* CRAFT, round 2: box cards keep their full face (stars, faction, stats row), only the rules text goes */
 @media (orientation: portrait) and (max-width: 600px) {
-  .cf-screen .dk-grid .tcg :is(.tcg-stats, .tcg-top-right, .tcg-tier) { display: revert !important; }
-  .cf-screen .dk-grid .tcg .tcg-top-right { display: flex !important; }
-  .cf-screen .dk-grid .tcg .tcg-stats { display: flex !important; }
-  .cf-screen .dk-grid .tcg .tcg-bottom { padding-bottom: revert !important; }
-  .cf-screen .dk-grid .dk-corner { display: none !important; }
-  .cf-screen .dk-grid .dk-cell > small { margin-top: 4px; }
-  .cf-screen .dk-grid { row-gap: 12px !important; }
+  .cf-screen:not(.st-screen) .dk-grid .tcg :is(.tcg-stats, .tcg-top-right, .tcg-tier) { display: revert !important; }
+  .cf-screen:not(.st-screen) .dk-grid .tcg .tcg-top-right { display: flex !important; }
+  .cf-screen:not(.st-screen) .dk-grid .tcg .tcg-stats { display: flex !important; }
+  .cf-screen:not(.st-screen) .dk-grid .tcg .tcg-bottom { padding-bottom: revert !important; }
+  .cf-screen:not(.st-screen) .dk-grid .dk-corner { display: none !important; }
+  .cf-screen:not(.st-screen) .dk-grid .dk-cell > small { margin-top: 4px; }
+  .cf-screen:not(.st-screen) .dk-grid { row-gap: 12px !important; }
 }
 
 /* CRAFT odds: one row under the altar — each outcome and the failure (adding up to 100%), the price, the odds table */
@@ -7322,21 +7281,21 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .cf-rodds em.is-short { color: #ff9a8d; }
 .cf-rodds em .px-icon, .cf-rodds em svg, .cf-rodds em img { width: 12px; height: 12px; }
 .cf-rodds .cf-odds-link { min-height: 32px; padding: 0 4px; border: 0; background: none; color: #a9c8ff; font: 700 12px/1 var(--font-ui); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.cf-screen.is-compact .cf-rodds { padding: 4px 10px; }
-.cf-screen.is-compact .cf-rodds .cf-odds-link { display: none; }
+.cf-screen:not(.st-screen).is-compact .cf-rodds { padding: 4px 10px; }
+.cf-screen:not(.st-screen).is-compact .cf-rodds .cf-odds-link { display: none; }
 @media (orientation: landscape) and (max-height: 500px) {
   .cf-rodds { gap: 3px 6px; padding: 5px 6px; font-size: 11px; letter-spacing: -.02em; }
   .cf-rodds em { padding-left: 6px; }
   .cf-rodds i s { width: 6px; height: 6px; }
 }
 /* craft: 한 번에 조합 */
-.cf-screen .dk-foot .cf-bulk { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 112px; color: #ffd98a; box-shadow: inset 0 0 0 1.5px rgba(243, 205, 120, .6); }
-.cf-screen .dk-foot .cf-bulk small { display: inline-flex; align-items: center; gap: 2px; font: 600 11px/1 var(--font-ui); color: #d3d7e5; }
-.cf-screen .dk-foot .cf-bulk small :is(svg, img, .px-icon) { width: 11px; height: 11px; }
+.cf-screen:not(.st-screen) .dk-foot .cf-bulk { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 112px; color: #ffd98a; box-shadow: inset 0 0 0 1.5px rgba(243, 205, 120, .6); }
+.cf-screen:not(.st-screen) .dk-foot .cf-bulk small { display: inline-flex; align-items: center; gap: 2px; font: 600 11px/1 var(--font-ui); color: #d3d7e5; }
+.cf-screen:not(.st-screen) .dk-foot .cf-bulk small :is(svg, img, .px-icon) { width: 11px; height: 11px; }
 /* three buttons when the altar holds cards: main | 한 번에 조합 | 비우기 */
-.cf-screen .dk-foot:has(.cf-bulk) > .hp-go { flex: 1 1 auto; min-width: 0; padding-inline: 10px; white-space: nowrap; font-size: 14.5px; }
-.cf-screen .dk-foot:has(.cf-bulk) > .hm-duel:not(.cf-bulk) { flex: none; min-width: 0; padding-inline: 12px; }
-.cf-screen .dk-foot:has(.cf-bulk) > .cf-bulk { flex: none; min-width: 96px; padding-inline: 8px; }
+.cf-screen:not(.st-screen) .dk-foot:has(.cf-bulk) > .hp-go { flex: 1 1 auto; min-width: 0; padding-inline: 10px; white-space: nowrap; font-size: 14.5px; }
+.cf-screen:not(.st-screen) .dk-foot:has(.cf-bulk) > .hm-duel:not(.cf-bulk) { flex: none; min-width: 0; padding-inline: 12px; }
+.cf-screen:not(.st-screen) .dk-foot:has(.cf-bulk) > .cf-bulk { flex: none; min-width: 96px; padding-inline: 8px; }
 
 /* DECK WALL: attack and health in the card's own stats row (as in the box and craft), not on the corners */
 @media (orientation: portrait) {
@@ -7763,3 +7722,43 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 }
 .sum-grid .sum-sure { position: absolute; left: -4px; top: -6px; z-index: 21; padding: 1px 5px; border-radius: 6px; background: #f3cd78; color: #241703; font: 800 11px/1.3 var(--font-ui); font-style: normal; box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
 .new-stamp { white-space: nowrap; }
+
+/* ==========================================================================
+   STORE, release pass
+   ========================================================================== */
+/* search by name beside the filter button, as in the deck */
+.st-screen .dk-fbar .dk-find { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; min-height: 44px; padding: 0 10px; border-radius: 10px; background: rgba(10, 11, 19, .7); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.st-screen .dk-fbar .dk-find input { flex: 1 1 auto; min-width: 0; height: 40px; padding: 0; border: 0; background: none; color: #eef0f7; font: 600 14px/1 var(--font-ui); -webkit-appearance: none; appearance: none; }
+.st-screen .dk-fbar .dk-find input::placeholder { color: #8d93ab; }
+.st-screen .dk-fbar .dk-find-x { flex: none; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: #c3c8d9; font: 700 20px/1 var(--font-ui); }
+.st-screen .dk-fbar .dk-find ~ .dk-fbtn { flex: 0 1 auto; max-width: 48%; }
+.st-screen .dk-fbar .dk-find ~ .dk-fbtn small { display: none; }
+/* the panel floats over the grid, as in craft */
+.st-screen .dk-box { position: relative; }
+/* tabs: 44px to tap */
+.st-screen .dk-decks button { min-height: 44px !important; }
+/* gifts on upright phones: two cells centred, each wide enough for its button */
+@media (orientation: portrait) {
+  .st-screen.is-buy .dk-grid { grid-template-columns: repeat(2, minmax(0, 168px)) !important; justify-content: center; column-gap: 14px !important; }
+  .st-screen.is-buy .dk-grid .st-gift { width: 100%; }
+  .st-screen.is-buy .st-claim { width: 100%; min-width: 0 !important; white-space: nowrap; }
+}
+.st-screen .st-gift small span { font-size: 11.5px !important; }
+/* sell cells: price and count on their own lines, never into the next cell */
+.st-screen.is-sell .dk-cell small { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 6px; max-width: 100%; white-space: normal; }
+.st-screen.is-sell .dk-cell small > span { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+/* the last sale can be put back while in the store; the line that says what happened stays a status */
+.st-screen .st-status-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.st-screen .st-status-row .dk-status { flex: 1 1 auto; min-width: 0; margin: 0; }
+.st-screen .st-status-row .st-undo { flex: none; }
+.st-screen .st-lock-btn { display: inline-flex; align-items: center; min-height: 36px; margin-left: 6px; padding: 0 4px; color: #ffd98a; font: 700 12px/1 var(--font-ui); vertical-align: middle; }
+.st-screen .cf-note { min-width: 0; }
+@media (orientation: portrait) and (max-width: 430px) {
+  .st-screen .cf-altar .cf-note { max-width: none; flex: 1 1 auto; }
+}
+.st-ask .st-ask-craft { margin: 6px 0 0; padding: 7px 10px; border-radius: 9px; background: rgba(243, 205, 120, .1); color: #ffe2a0; font: 600 12.5px/1.4 var(--font-ui); }
+/* sideways: the reset pill keeps off the top edge */
+@media (orientation: landscape) and (max-height: 500px) {
+  .st-screen .st-reset { margin-top: 8px; }
+}
+

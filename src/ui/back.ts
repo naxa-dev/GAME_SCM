@@ -42,6 +42,8 @@ const STEPS = [
   '.dk-back[data-act="toggleDeckInfo"]',
   '.dk-pick-open',
   '[data-act="backToWorldMap"]',
+  // Came from craft or summon: back goes there, not home
+  '.cf-backlink',
   'button[data-nav="home"]',
 ];
 

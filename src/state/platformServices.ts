@@ -143,46 +143,13 @@ export const ADMOB_IDS = {
 export const SPEED_BOOST_MS = 30 * 60 * 1000;
 
 export const DAILY_AD_LIMITS: Record<RewardedAdPlacement, { maxPerDay: number; label: string; rewardDesc: string }> = {
-  gems: { maxPerDay: 1, label: '무료 보석 충전', rewardDesc: '하루 한 번 보석 100개' },
-  freePull: { maxPerDay: 3, label: '광고 무료 소환', rewardDesc: '상시 소환 1회' },
+  gems: { maxPerDay: 1, label: '오늘의 무료 보석', rewardDesc: '하루 한 번 보석 100개' },
+  freePull: { maxPerDay: 3, label: '오늘의 무료 카드', rewardDesc: '상시 소환 1회' },
   doubleReward: { maxPerDay: 5, label: '전투 승리 보상 2배', rewardDesc: '스테이지 클리어 골드 2배' },
   revive: { maxPerDay: 2, label: '패배 시 영혼 부활', rewardDesc: '해당 전투 마스터 체력 회복 후 속행' },
   speedBoost: { maxPerDay: 3, label: '전투 2배속', rewardDesc: '30분 동안 전투 2배속' },
   candleRelight: { maxPerDay: 1, label: '광고 보고 촛불 되살리기', rewardDesc: '끊어진 오늘의 촛불 연속 기록 복구 (하루 한 번)' },
 };
-
-export interface GemProductSlot {
-  sku: string;
-  name: string;
-  gems: number;
-  bonusLabel: string;
-  priceDisplay: string;
-}
-
-export const GEM_STORE_CATALOG: GemProductSlot[] = [
-  { sku: 'cr_gems_300', name: '성좌의 파편 꾸러미', gems: 300, bonusLabel: '첫 구매 +300 보석', priceDisplay: '스토어 연동 예정' },
-  { sku: 'cr_gems_1000', name: '심연 소환사의 보석함', gems: 1000, bonusLabel: '+150 보석 보너스', priceDisplay: '스토어 연동 예정' },
-  { sku: 'cr_gems_3200', name: '고대 수호자의 성궤', gems: 3200, bonusLabel: '+600 보석 보너스', priceDisplay: '스토어 연동 예정' },
-  { sku: 'cr_pass_monthly', name: '30일 성좌의 축복 월정액', gems: 300, bonusLabel: '매일 보석 80개 지급', priceDisplay: '스토어 연동 예정' },
-];
-
-export interface CapacitorPlatformBridge {
-  readonly isNativeCapacitor: boolean;
-  readonly admobReady: boolean;
-  readonly billingReady: boolean;
-  readonly cloudSaveReady: boolean;
-}
-
-export function getPlatformStatus(): CapacitorPlatformBridge {
-  const cap = typeof window !== 'undefined' ? (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor : undefined;
-  const isNative = Boolean(cap?.isNativePlatform?.());
-  return {
-    isNativeCapacitor: isNative,
-    admobReady: isNative,
-    billingReady: isNative,
-    cloudSaveReady: isNative,
-  };
-}
 
 export function todayDateKey(d: Date = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
