@@ -7520,3 +7520,14 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .screen.dkb.is-view .dk-tray > button .dk-strip { display: none !important; }
   .screen.dkb.is-view .dk-tray, .screen.dkb.is-view .dk-tray.is-dense, .screen.dkb.is-view .dk-tray.is-few, .screen.dkb.is-view .dk-tray.is-many { row-gap: 10px !important; }
 }
+
+/* DECK BOX (picking): the same card face as the wall and craft — stats row, stars and faction, no corner badges */
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb.is-pick .dk-grid .tcg .tcg-stats { display: flex !important; }
+  .screen.dkb.is-pick .dk-grid .tcg .tcg-top-right { display: flex !important; }
+  .screen.dkb.is-pick .dk-grid .tcg .tcg-tier { display: revert !important; }
+  .screen.dkb.is-pick .dk-grid .tcg .tcg-bottom { padding-bottom: revert !important; }
+  .screen.dkb.is-pick .dk-grid .dk-corner { display: none !important; }
+  .screen.dkb.is-pick .dk-grid .dk-cell > small { margin-top: 4px; }
+  .screen.dkb.is-pick .dk-grid { row-gap: 12px !important; }
+}
