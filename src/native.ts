@@ -17,6 +17,7 @@ const STEPS = [
   '[data-act="deselect"]',
   '[data-act="askExit"]',
   '[data-act="cancelResetSave"]',
+  '[data-act="cancelBulkSell"]',
   '[data-act="cancelImport"]',
   '[data-act="settingsMain"]',
   '[data-act="closeSaveRoom"]',

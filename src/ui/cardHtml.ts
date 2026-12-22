@@ -475,14 +475,18 @@ export function renderDeckCardHtml(c: CardDef, count: number): string {
 }
 
 /** One card, full screen, on the same stage as the hero select and the dress-up room. */
-/** craft: opened from the craft altar, so the main button puts this card in. */
+/** craft: opened from the craft altar, so the main button puts this card in.
+ *  `dock` replaces the default go-summon / craft buttons, for screens with their own action (store: sell one);
+ *  `sellable` makes the grade tabs count copies that can be sold instead of copies owned */
 export function renderCardDetailModalHtml(
   cardId: string,
   owned?: Record<string, number>,
   lockedCards?: string[],
   /** Codex only: the found cards before and after this one, and where it sits */
   nav?: { prev?: string; next?: string; pos: string },
-  craft?: { left: number; full: boolean; locked: boolean; spare: Record<string, number> }
+  craft?: { left: number; full: boolean; locked: boolean; spare: Record<string, number> },
+  dock?: string,
+  sellable?: (id: string) => number
 ): string {
   const c = getCard(cardId);
   const bId = baseId(cardId);
@@ -546,14 +550,23 @@ export function renderCardDetailModalHtml(
           ${GRADES.map(g => {
             const id = withGrade(cardId, g);
             const n = owned?.[id] ?? 0;
+            const s = sellable && n ? sellable(id) : 0;
             // From the craft altar every count is the spare count, the same number the list shows
-            const label = craft ? (craft.spare[id] ? `${craft.spare[id]}장` : n ? (lockedCards?.includes(id) ? '잠김' : '남는 장 없음') : '없음') : n ? `${n}장` : '없음';
-            return `<button class="g${g} ${g === grade ? 'on' : ''}" data-inspect-card="${id}" aria-pressed="${g === grade}">${GRADE_NAMES[g]}${owned ? `<small>${label}</small>` : ''}</button>`;
+            const count = craft
+              ? `<small>${craft.spare[id] ? `${craft.spare[id]}장` : n ? (lockedCards?.includes(id) ? '잠김' : '남는 장 없음') : '없음'}</small>`
+              : sellable
+                ? s
+                  ? `<small class="cr-sell">${s}장 남음</small>`
+                  : `<small>${n ? '팔 수 없음' : '없음'}</small>`
+                : `<small>${n ? `${n}장` : '없음'}</small>`;
+            return `<button class="g${g} ${g === grade ? 'on' : ''} ${sellable && !s ? 'is-dim' : ''}" data-inspect-card="${id}" aria-pressed="${g === grade}">${GRADE_NAMES[g]}${owned ? count : ''}</button>`;
           }).join('')}
         </div>
         ${
           craft
             ? `<div class="hm-go"><button class="hp-go" data-rc-add="${cardId}" ${craft.left && !craft.full ? '' : 'disabled'}>${craft.locked ? '잠긴 카드예요 · 위에서 잠금을 풀어요' : craft.full ? '세 자리가 다 찼어요' : craft.left ? `재료로 넣기 <small>${craft.left}장 남음</small>` : '남는 카드가 없어요'}</button></div>`
+            : dock !== undefined
+              ? dock
             : owned && !c.tokenOnly && !isStag
               ? `<div class="hm-go"><button class="hp-go" data-goto-shop="1">소환하러 가기</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합하기</button></div>`
               : ''
