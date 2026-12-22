@@ -2561,7 +2561,7 @@ export class AppShell {
         ? `<button class="hp-go" disabled>카드 3장을 골라 주세요</button>
       <button class="hm-duel" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'}>자동으로 넣기</button>`
         : n < 3
-          ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'}>${fillable ? `나머지 ${3 - n}장 자동으로 채우기` : '조건에 맞는 카드가 모자라요'}</button>
+          ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'}>${fillable ? `나머지 ${3 - n}장 자동으로 채우기` : '같은 등급 재료가 모자라요'}</button>
       <button class="hm-duel" data-act="clearRandomCraft">비우기</button>`
           : `<button class="hp-go ${short ? 'is-short' : ''} ${this.craftAsk ? 'is-ask' : ''}" data-act="execRandomCraft" aria-label="${this.craftAsk ? '한 번 더 누르면 조합해요' : `3장 조합하기, ${pv.goldCost}골드`}" ${pv.canExecute || short ? '' : 'disabled'}>${short ? `골드 ${short} 부족` : this.craftAsk ? `한 번 더 눌러 조합 ${cost(pv.goldCost)}` : `3장 조합하기 ${cost(pv.goldCost)}`}</button>
       ${this.craftAsk ? '<button class="hm-duel" data-act="cancelCraftAsk">취소</button>' : '<button class="hm-duel" data-act="clearRandomCraft">비우기</button>'}`;
@@ -3443,7 +3443,8 @@ export class AppShell {
     // Ties go to the card with the most spares; cards made this visit go last
     const spareOf = (c: CardDef) => getUnlockedSpareCount(this.save, c.id) - (this.craftNew.has(c.id) ? 100 : 0);
     pool.sort((a, b) => rank(a) - rank(b) || spareOf(b) - spareOf(a));
-    for (const c of pool) {
+    // Only the same grade: filling must never set up a craft that hands back a lower grade
+    for (const c of pool.filter(x => gradeOf(x.id) === grade)) {
       while (picks.length < 3 && (used[c.id] ?? 0) < getUnlockedSpareCount(this.save, c.id)) {
         picks.push(c.id);
         used[c.id] = (used[c.id] ?? 0) + 1;
@@ -4840,7 +4841,11 @@ export class AppShell {
           const foldFiltered = this.rarityFilter !== 'all' || this.typeFilter !== 'all' || this.tribeFilter !== 'all' || this.gradeFilter !== 'all';
           const picks = this.randomCraftSlots.length || foldFiltered ? this.fillCraftSlots() : autoPickRandomCraft3(this.save, this.elFilter);
           if (picks.length < 3) {
-            this.toastMsg = foldFiltered || this.elFilter !== 'all' ? '조건에 맞는 남는 카드가 3장보다 적어요' : '남는 카드가 3장보다 적어요';
+            this.toastMsg = this.randomCraftSlots.length
+              ? '같은 등급 재료가 모자라요. 직접 골라 넣어 주세요'
+              : foldFiltered || this.elFilter !== 'all'
+                ? '조건에 맞는 남는 카드가 3장보다 적어요'
+                : '남는 카드가 3장보다 적어요';
             sfx.play('click');
           } else {
             this.randomCraftSlots = picks;
