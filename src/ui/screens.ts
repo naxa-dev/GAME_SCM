@@ -845,7 +845,7 @@ export class AppShell {
       // The first ending hands straight over to the black candles: the land is sealed again
       if (id === 'star_5_post') this.beginReseal();
       else {
-        if (id === 'hard_ending_true') this.toastMsg = '진 엔딩을 봤어요. 첫 세계와 검은 촛불 세계 모두 지도 위 토글로 다시 도전할 수 있어요';
+        if (id === 'hard_ending_true') this.toastMsg = '진 엔딩을 봤어요. 월드맵 위쪽의 보통 · 검은 촛불 버튼으로 두 세계 모두 다시 도전할 수 있어요';
         then?.();
         if (id === 'hard_ending_true' && !then) this.render();
       }
@@ -3091,7 +3091,7 @@ export class AppShell {
     return {
       prev: at > 0 ? best(list[at - 1]) : undefined,
       next: at < list.length - 1 ? best(list[at + 1]) : undefined,
-      pos: `${ELEMENTS[el].name} ${at + 1} / ${list.length}`,
+      pos: `${ELEMENTS[el].name} · 찾은 ${list.length}장 중 ${at + 1}번째`,
     };
   }
 

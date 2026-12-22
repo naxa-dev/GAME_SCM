@@ -1723,7 +1723,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
     chapterLabel: '검은 촛불 · 국경 마을',
     lines: [
       {
-        bg: 'neutral',
+        bg: 'drill',
         actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'normal' }],
         speakerSlot: 'narrator',
         speakerName: '연대기 기록',
@@ -1731,7 +1731,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         fx: 'flash',
       },
       {
-        bg: 'neutral',
+        bg: 'drill',
         actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'angry' }, { pos: 'right', sprite: 'captain', name: '발렌', emotion: 'angry', flip: true }],
         speakerSlot: 'right',
         speakerName: '백전노장 대장 발렌',
@@ -1739,7 +1739,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         text: '이번엔 수련이 아니야, 로안. 검은 촛불을 머금은 수련생들은 손속을 두지 않아.',
       },
       {
-        bg: 'neutral',
+        bg: 'drill',
         actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'angry' }],
         speakerSlot: 'center',
         speakerName: '로안',
@@ -1755,7 +1755,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
     chapterLabel: '검은 촛불 · 국경 마을',
     lines: [
       {
-        bg: 'neutral',
+        bg: 'drill',
         actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'smile' }, { pos: 'right', sprite: 'captain', name: '발렌', emotion: 'smile', flip: true }],
         speakerSlot: 'right',
         speakerName: '백전노장 대장 발렌',
@@ -1763,7 +1763,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         text: '국경의 검은 촛불이 꺼졌네! 다섯 성역으로 가는 길이 다시 열렸어.',
       },
       {
-        bg: 'neutral',
+        bg: 'drill',
         actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'normal' }],
         speakerSlot: 'center',
         speakerName: '로안',

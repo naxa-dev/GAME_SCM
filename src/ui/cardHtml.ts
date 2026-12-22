@@ -529,7 +529,7 @@ export function renderCardDetailModalHtml(
       </div>
       ${
         nav
-          ? `<div class="cdm-nav">${nav.prev ? `<button class="cdm-step is-prev" data-inspect-card="${nav.prev}" data-codex-seen="${baseId(nav.prev)}" aria-label="앞 카드, ${getCard(nav.prev).name}">‹</button>` : '<span></span>'}<span class="cdm-pos">찾은 카드 ${nav.pos}</span>${nav.next ? `<button class="cdm-step is-next" data-inspect-card="${nav.next}" data-codex-seen="${baseId(nav.next)}" aria-label="다음 카드, ${getCard(nav.next).name}">›</button>` : '<span></span>'}</div>`
+          ? `<div class="cdm-nav">${nav.prev ? `<button class="cdm-step is-prev" data-inspect-card="${nav.prev}" data-codex-seen="${baseId(nav.prev)}" aria-label="앞 카드, ${getCard(nav.prev).name}">‹</button>` : '<span></span>'}<span class="cdm-pos">${nav.pos}</span>${nav.next ? `<button class="cdm-step is-next" data-inspect-card="${nav.next}" data-codex-seen="${baseId(nav.next)}" aria-label="다음 카드, ${getCard(nav.next).name}">›</button>` : '<span></span>'}</div>`
           : ''
       }
 

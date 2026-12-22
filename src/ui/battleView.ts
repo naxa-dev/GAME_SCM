@@ -1180,7 +1180,7 @@ export class BattleController {
             const soul = tier >= 2 && this.canSoulSummon(id, tier) ? ` 빈 칸은 소울 +${soulSummonExtra(tier)}` : '';
             this.message = tier === 1 ? '초록 칸에 놓아 소환하세요' : `제물 칸에 놓아 소환하세요.${soul}`;
           } else if (def.type === 'spell' && getSpellTargets(this.state, 0, id)[0] !== null) {
-            this.message = `[${def.name}] 대상 위에 놓으세요`;
+            this.message = `[${def.name}] 대상 위에 놓아요`;
           } else {
             this.message = `[${def.name}] 전장 위로 끌어 놓으면 발동해요`;
           }
@@ -3291,7 +3291,7 @@ export class BattleController {
     if (effCost > this.state.p[0].mana) return `소울이 ${effCost - this.state.p[0].mana}만큼 모자라요`;
     if (def.type === 'land' && this.isSameOwnedLand(id)) return '이미 같은 땅이에요';
     if (def.type === 'creature' && (def.tier ?? 1) >= 2)
-      return (def.tier === 2 ? 'Lv.2는 내 생물 하나를 바치거나' : 'Lv.3은 내 생물 둘(또는 Lv.2 하나)을 바치거나') +
+      return (def.tier === 2 ? 'Lv.2는 내 생물 하나를 바치거나' : 'Lv.3은 내 생물 둘(또는 Lv.2 하나)\u2060을 바치거나') +
         ` 소울을 ${soulSummonExtra(def.tier ?? 2)} 더 내면 나와요`;
     if (def.type === 'creature') return '빈 칸이 없어요';
     if (def.type === 'trap') return '함정은 2장까지 놓을 수 있어요';
@@ -3350,8 +3350,8 @@ export class BattleController {
       if (def.type === 'land' && this.isSameOwnedLand(id) && getEffectiveCardCost(this.state, 0, id) <= this.state.p[0].mana) this.showCutin('이미 같은 땅이에요', 'normal', 950);
     } else if (def.type === 'creature') {
       const soul = (def.tier ?? 1) >= 2 && this.canSoulSummon(id, def.tier ?? 1) ? ` 빈 칸은 소울 +${soulSummonExtra(def.tier ?? 1)}` : '';
-      if (def.tier === 2) this.message = `제물로 바칠 내 생물 위로 끌어 놓으세요.${soul}`;
-      else if (def.tier === 3) this.message = `제물 위로 끌어 놓으세요. Lv.2 하나 또는 생물 둘.${soul}`;
+      if (def.tier === 2) this.message = `제물로 바칠 내 생물 위로 끌어 놓아요.${soul}`;
+      else if (def.tier === 3) this.message = `제물 위로 끌어 놓아요. Lv.2 하나나 생물 둘이 필요해요.${soul}`;
       else this.message = '초록 칸으로 끌어 놓으면 소환돼요';
     } else if (def.type === 'trap') {
       this.message = tapToPlace ? '전장 위로 끌어 놓거나 함정 놓기를 누르세요' : '전장 위로 끌어 놓으면 함정을 놓아요';
@@ -3363,12 +3363,12 @@ export class BattleController {
       this.message = tgts[0] === null
         ? (tapToPlace ? `[${def.name}] 전장 위로 끌어 놓거나 '쓰기'를 누르세요` : `[${def.name}] 전장 위로 끌어 놓으면 써요`)
         : tgtKind === 'enemyRow'
-          ? `[${def.name}] 공격할 적 가로줄로 끌어 놓으세요`
+          ? `[${def.name}] 공격할 적 가로줄로 끌어 놓아요`
           : tgtKind === 'enemyCol'
-            ? `[${def.name}] 공격할 적 세로줄로 끌어 놓으세요`
+            ? `[${def.name}] 공격할 적 세로줄로 끌어 놓아요`
             : tgtKind === 'enemySlot'
-              ? `[${def.name}] 적 생물이나 빈 칸으로 끌어 놓으세요`
-              : `[${def.name}] 마법을 쓸 대상으로 끌어 놓으세요`;
+              ? `[${def.name}] 적 생물이나 빈 칸으로 끌어 놓아요`
+              : `[${def.name}] 마법을 쓸 대상으로 끌어 놓아요`;
     }
     this.render();
   }
@@ -4297,7 +4297,7 @@ export class BattleController {
       const heroCanAtk = canSlotAttack(this.state, 0, P0.masterSlot);
       const handLeft = P0.hand.some((_, idx) => this.isCardPlayableNow(idx));
       const hint = !hasBoardUnit && hasPlayableLv1
-        ? '아래 생물 카드를 초록 칸으로 끌어 놓으세요'
+        ? '아래 생물 카드를 초록 칸으로 끌어 놓아요'
         : canAnyUnitAtk || heroCanAtk
           ? '밝은 캐릭터를 적에게 끌어 놓으면 공격해요'
           : this.cfg.tutorialGuideStage === 2 && !P0.moveUsed && hasBoardUnit
