@@ -7324,3 +7324,72 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (orientation: portrait) and (max-width: 600px) {
   .screen.dkb.is-pick .dk-grid .tcg .tcg-short { display: none !important; }
 }
+
+/* ==========================================================================
+   DECK, review round 6 fixes
+   ========================================================================== */
+/* filter panel: chips wrap, and on phones the panel floats over the box instead of squeezing it */
+.screen.dkb .dk-more.is-deck > div { flex-wrap: wrap !important; overflow: visible; row-gap: 6px; }
+.screen.dkb .dk-more.is-deck > div > em { width: 40px; }
+.screen.dkb .dk-more.is-deck > div > button { min-height: 40px !important; }
+.screen.dkb .dk-box { position: relative; }
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb .dk-more.is-deck { position: absolute; left: 8px; right: 8px; top: 62px; z-index: 30; max-height: calc(100% - 70px); overflow-y: auto; box-shadow: 0 10px 30px rgba(0, 0, 0, .7), inset 0 0 0 1px rgba(255, 255, 255, .14); background: rgba(12, 13, 22, .97); }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen.dkb .dk-more.is-deck { position: absolute; left: 8px; right: 8px; top: 58px; z-index: 30; max-height: calc(100% - 64px); overflow-y: auto; background: rgba(12, 13, 22, .97); box-shadow: 0 10px 30px rgba(0, 0, 0, .7); }
+}
+
+@media (orientation: portrait) and (max-width: 600px) {
+  /* --- wall: columns by how many cells, gaps that clear the corner stats --- */
+  .screen.dkb.is-view .dk-tray, .screen.dkb.is-view .dk-tray.is-dense { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 18px 8px !important; --tw: min(96px, calc((100vw - 92px) / 5)); }
+  .screen.dkb.is-view .dk-tray.is-few { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 20px 10px !important; --tw: min(110px, calc((100vw - 100px) / 4)); }
+  .screen.dkb.is-view .dk-tray.is-many { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 18px 6px !important; --tw: min(80px, calc((100vw - 92px) / 6)); }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i.a { left: -1px !important; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip .dk-ts i.h { right: -1px !important; }
+  /* one empty cell with the count, the same size as a card */
+  .screen.dkb:is(.is-view, .is-pick) .dk-tray .dk-empty:not(.is-first) { display: none !important; }
+  .screen.dkb:is(.is-view, .is-pick) .dk-tray .dk-empty.is-first { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: var(--tw) !important; height: auto !important; aspect-ratio: 5 / 7 !important; border: 1.5px dashed rgba(243, 205, 120, .6) !important; border-radius: 7px; background: rgba(10, 11, 19, .5) !important; color: #ffd98a; font: 800 20px/1 var(--font-ui); }
+  .screen.dkb .dk-tray .dk-empty-n { display: none; }
+  .screen.dkb:is(.is-view, .is-pick) .dk-tray .dk-empty.is-first .dk-empty-n { display: block; font: 700 10px/1.2 var(--font-ui); text-align: center; color: #ffd98a; }
+  .screen.dkb.is-pick .dk-tray .dk-empty.is-first { flex: none; }
+
+  /* --- picking strip: bigger faces, readable names, fades at the edges --- */
+  .screen.dkb.is-pick .dk-tray { --tw: 58px; height: 92px !important; gap: 7px !important;
+    -webkit-mask: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 18px), transparent) !important;
+            mask: linear-gradient(90deg, transparent, #000 10px, #000 calc(100% - 18px), transparent) !important; padding: 6px 12px !important; }
+  .screen.dkb.is-pick .dk-tray > button > .dk-face .tcg .tcg-name { font-size: 10px !important; }
+
+  /* --- box: the same face as the wall: no rules text, no top-right tags, stats on the bottom corners --- */
+  .screen.dkb.is-pick .dk-grid .tcg :is(.tcg-short, .tcg-stats, .tcg-top-right, .tcg-tier) { display: none !important; }
+  .screen.dkb.is-pick .dk-grid .tcg .tcg-name { font-family: var(--font-ui); font-size: 11px !important; line-height: 1.15; white-space: normal; word-break: keep-all; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  .screen.dkb.is-pick .dk-grid .tcg .tcg-bottom { padding-bottom: 12px !important; }
+  .screen.dkb.is-pick .dk-grid .dk-cell { position: relative; row-gap: 0; }
+  .screen.dkb.is-pick .dk-grid { row-gap: 20px !important; }
+}
+.screen.dkb .dk-corner { display: none; }
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb.is-pick .dk-grid .dk-corner { display: block; position: absolute; left: 50%; top: 0; width: var(--tw); transform: translateX(-50%); aspect-ratio: 5 / 7; z-index: 20; pointer-events: none; }
+  .screen.dkb.is-pick .dk-grid .dk-corner .dk-ts { display: block; position: static; }
+  .screen.dkb.is-pick .dk-grid .dk-corner .dk-ts :is(i.a, i.h) { position: absolute; bottom: -9px; display: grid; place-items: center; width: 24px; height: 24px; font-style: normal; }
+  .screen.dkb.is-pick .dk-grid .dk-corner .dk-ts i.a { left: -2px; }
+  .screen.dkb.is-pick .dk-grid .dk-corner .dk-ts i.h { right: -2px; }
+  .screen.dkb.is-pick .dk-grid .dk-corner .dk-ts i > :is(svg, .px-icon) { position: absolute; inset: 0; width: 24px !important; height: 24px !important; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .8)); }
+  .screen.dkb.is-pick .dk-grid .dk-corner .dk-ts i > b { position: relative; z-index: 1; color: #fff; font: 900 13px/1 var(--font-ui); text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000; }
+  .screen.dkb.is-pick .dk-grid .dk-corner .dk-ts i.k { display: none; }
+}
+
+/* --- landscape phone: the deck list gets the curve's room; 등급 올리기 only when it acts --- */
+.screen.dkb .ab-extra:disabled { display: none !important; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen.dkb .dk-mini-curve { display: none !important; }
+  .screen.dkb .dk-tray > button { min-height: 44px !important; }
+}
+
+/* --- card detail: the reason sits on its own line above the buttons --- */
+.card-room .hm-go:has(.cdm-why) { display: flex !important; flex-wrap: wrap !important; }
+.card-room .hm-go:has(.cdm-why) > .cdm-why { order: -1; flex: 1 1 100% !important; width: 100%; max-width: none; margin: 0 0 6px; text-align: center; }
+.card-room .hm-go:has(.cdm-why) > button { flex: 1 1 0; min-width: 0; }
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb.is-pick .dk-grid .dk-cell > small { margin-top: 12px; }
+}
