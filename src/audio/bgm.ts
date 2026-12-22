@@ -2,7 +2,8 @@
  * Background music made with ACE-Step in ComfyUI (public/assets/bgm). One track plays at a time
  * and loops; changing track fades the old one out. Browsers start sound only after the first tap.
  */
-export type BgmTrack = 'home' | 'battle' | 'boss' | 'stag';
+/** story: talks and the world map; hard: fights in the black-candle world; ending, true_ending: the two last scenes */
+export type BgmTrack = 'home' | 'story' | 'battle' | 'hard' | 'boss' | 'stag' | 'ending' | 'true_ending';
 
 const FULL = 0.38;
 /** Music level 0..1, set from settings */

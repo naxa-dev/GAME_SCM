@@ -81,6 +81,8 @@ export interface BattleResultSummary {
 }
 
 export interface BattleConfig {
+  /** A fight in the black-candle (hard) world: its own music */
+  worldHardMode?: boolean;
   playerName: string;
   playerMaster: MasterDef['id'];
   playerStyle?: MasterStyle;
@@ -4050,7 +4052,7 @@ export class BattleController {
     const activeShakes = ['shake', 'shake-sm', 'shake-md', 'shake-heavy'].filter(c => this.battleShell.classList.contains(c));
     this.battleShell.className = `scm-battle mode-${this.layoutMode} ${activeThemeEl ? `land-${activeThemeEl}` : ''} ${picking ? 'picking' : ''} ${this.sel.kind === 'unit' ? 'picking-unit' : ''} ${this.cardDraggingIdx >= 0 ? 'is-card-dragging' : ''} ${this.sceneName.startsWith('b_') ? 'scene-boss' : ''} ${this.state.winner !== null && this.finishReported && !this.busy ? 'ended' : ''} ${this.modalCardId || this.confirmExit || this.speedAsk ? 'modal-open' : ''} ${activeShakes.join(' ')}`.trim();
     this.setScene(this.currentScene());
-    bgm.play(this.guardian ? 'stag' : this.sceneName.startsWith('b_') ? 'boss' : 'battle');
+    bgm.play(this.guardian ? 'stag' : this.sceneName.startsWith('b_') ? 'boss' : this.cfg.worldHardMode ? 'hard' : 'battle');
     this.guardian?.setHp(this.shownHp(1, P1.masterSlot, P1.hp), P1.maxHp);
     this.vfx.setLand(activeThemeEl);
     const view = this.outlook();

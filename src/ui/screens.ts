@@ -539,6 +539,7 @@ export class AppShell {
       this.activeVn.destroy();
       this.activeVn = null;
     }
+    bgm.play(vnId === 'hard_ending_true' ? 'true_ending' : vnId === 'star_5_post' ? 'ending' : 'story');
     this.activeVn = new VnPlayer(
       this.root,
       script,
@@ -788,6 +789,7 @@ export class AppShell {
       enemyManaBonus: opts.enemyManaBonus,
       difficulty: opts.difficulty,
       stage: opts.stage,
+      worldHardMode: opts.worldHardMode,
       look: opts.look,
       twist: opts.daily?.twist ?? opts.tower?.twist ?? ws?.twist,
       terrain: opts.daily?.stage.terrain ?? opts.tower?.stage.terrain ?? ws?.terrain,
@@ -3141,7 +3143,8 @@ export class AppShell {
           ]
         : null;
     this.shownScreen = this.screen;
-    bgm.play('home');
+    // A story scene on top keeps its own music
+    if (!this.activeVn) bgm.play(this.screen === 'stages' ? 'story' : 'home');
     this.root.innerHTML = `
       ${this.renderSaveWarningBar()}
       ${html}
