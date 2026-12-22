@@ -2117,16 +2117,34 @@ export class AppShell {
       return { short: `같은 카드 ${same}장 사용 중`, long: `같은 카드는 ${MAX_COPIES}장까지 넣을 수 있어요 (지금 ${same}장)` };
     };
     this.deckBlockWhy = id => blockWhy(id).long;
-    const cell = (c: CardDef): string => {
-      const used = inDeck[c.id] ?? 0;
-      const room = deckRoomFor(deck.cards, this.save.collection, c.id);
+    /** One box cell per card: `ids` are its owned grades in view; a tap puts in the best grade that fits */
+    const cell = (c: CardDef, ids: string[] = [c.id]): string => {
+      const used = deck.cards.filter(x => baseId(x) === baseId(c.id)).length;
+      const unused = ids.reduce((n, id) => n + Math.max(0, (this.save.collection[id] ?? 0) - (inDeck[id] ?? 0)), 0);
+      const limit = c.rarity === 'UR' ? MAX_UR_PER_CARD : MAX_COPIES;
+      const room = deckRoomFor(deck.cards, this.save.collection, c.id) > 0 ? Math.max(0, Math.min(limit - used, unused)) : 0;
+      const gradesOwned = ids.length > 1 ? ids.map(id => GRADE_NAMES[gradeOf(id)]).join('·') : GRADE_NAMES[gradeOf(c.id)];
       return `
-        <button class="dk-cell ${used ? 'in-deck' : ''} ${room ? '' : 'is-full'} ${swapIn === c.id ? 'is-waiting' : ''}" data-deck-add="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} (${RARITY_STAR_COUNTS[c.rarity]}성, ${GRADE_NAMES[gradeOf(c.id)]}), ${used ? `덱에 ${used}장, ` : ''}${room ? (deck.cards.length >= MAX_DECK_SIZE ? '덱이 가득 참, 누르면 바꿔 넣기' : `${room}장 더 넣을 수 있음`) : blockWhy(c.id).short}">
+        <button class="dk-cell ${used ? 'in-deck' : ''} ${room ? '' : 'is-full'} ${swapIn && ids.includes(swapIn) ? 'is-waiting' : ''}" data-deck-add="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} (${RARITY_STAR_COUNTS[c.rarity]}성, ${gradesOwned}), ${used ? `덱에 ${used}장, ` : ''}${room ? (deck.cards.length >= MAX_DECK_SIZE ? '덱이 가득 참, 누르면 바꿔 넣기' : `${room}장 더 넣을 수 있음`) : blockWhy(c.id).short}">
           ${renderCardMiniHtml(c.id)}<span class="dk-corner">${tileStats(c)}</span>
           <span class="dk-tile"><span class="dk-art">${renderDeckCardHtml(c, used)}${tileStats(c)}${room ? `<b class="dk-mark ${used ? 'is-in' : ''}">${used ? `✓${used}` : '+'}</b>` : ''}</span><em><span>${c.name}</span></em></span>
           <small>${room || used ? `덱 <b>${used}</b> / ${used + room}` : `<span class="dk-max">${blockWhy(c.id).short}</span>`}</small>
         </button>`;
     };
+
+    // The box shows each card once: its grades together, the face of the grade a tap would put in
+    const boxGroups = new Map<string, CardDef[]>();
+    for (const c of shown) {
+      const b = baseId(c.id);
+      const list = boxGroups.get(b) ?? [];
+      list.push(c);
+      boxGroups.set(b, list);
+    }
+    const boxCells = [...boxGroups.values()].map(cs => {
+      const ids = cs.map(c => c.id).sort((a, b) => gradeOf(b) - gradeOf(a));
+      const addId = ids.find(id => deckRoomFor(deck.cards, this.save.collection, id) > 0);
+      return cell(getCard(addId ?? ids[0]), ids);
+    });
 
     let firstVisit = false;
     try {
@@ -2273,7 +2291,7 @@ export class AppShell {
           ${firstVisit && check.ok && !this.toastMsg && !swapIn ? '<p class="dk-firsthint" aria-hidden="true">카드를 누르면 넣고, 덱 카드를 누르면 빼요 · 길게 누르면 자세히</p>' : ''}
           ${this.renderDeckFilter()}
           <div class="dk-grid">
-            ${shown.slice(0, this.gridCap).map(cell).join('') || '<p class="dk-none">조건에 맞는 카드가 없어요<button class="hp-link" data-act="resetDeckFilters">필터 모두 풀기</button></p>'}
+            ${boxCells.slice(0, this.gridCap).join('') || '<p class="dk-none">조건에 맞는 카드가 없어요<button class="hp-link" data-act="resetDeckFilters">필터 모두 풀기</button></p>'}
           </div>
         </section>
 
