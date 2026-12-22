@@ -472,6 +472,8 @@ export class AppShell {
   /** The deck before auto-fill or bulk upgrade replaced it, for one-tap undo */
   private deckBefore: string[] | null = null;
   private deckInfoOpen = false;
+  /** Phones held upright: the deck fills the screen, the box slides up only while picking cards */
+  private deckPicking = false;
   private deckLastAdded: string | null = null;
   private pendingSwapCardId: string | null = null;
   private codexPage = 0;
@@ -671,6 +673,11 @@ export class AppShell {
         if (swap) {
           e.preventDefault();
           swap.click();
+        } else if (this.screen === 'deck' && this.deckPicking && this.root.querySelector('.dk-pick-done')?.checkVisibility()) {
+          e.preventDefault();
+          this.deckPicking = false;
+          this.render();
+          this.root.querySelector<HTMLElement>('.dk-pick-open')?.focus();
         } else if (this.screen === 'deck' && this.deckInfoOpen) {
           // The hero panel closes like a layer, focus back on the hero chip
           e.preventDefault();
@@ -2124,7 +2131,7 @@ export class AppShell {
             </div>`;
 
     return `
-      <div class="screen deck-screen dkb el-${activeMaster.el} ${swapIn ? 'is-swapping' : ''} ${this.deckInfoOpen ? 'is-info' : ''} ${canUpgrade ? 'can-up' : ''}">
+      <div class="screen deck-screen dkb el-${activeMaster.el} ${swapIn ? 'is-swapping' : ''} ${this.deckInfoOpen ? 'is-info' : ''} ${canUpgrade ? 'can-up' : ''} ${this.deckPicking ? 'is-pick' : 'is-view'}">
         <div class="hp-scene" style="--tall:url('./assets/scenes/${activeMaster.el}_tall.png');--wide:url('./assets/scenes/${activeMaster.el}_wide.png')" aria-hidden="true"></div>
 
         <section class="dk-mine" aria-label="내 덱">
@@ -2249,6 +2256,11 @@ export class AppShell {
         </section>
 
         <div class="dk-foot hm-go">
+          ${
+            this.deckPicking
+              ? `<button class="hp-go dk-pick-done" data-act="toggleDeckPick"><span>완료</span><small>${deck.cards.length} / ${MIN_DECK_SIZE}장</small></button>`
+              : `<button class="hm-duel dk-pick-open" data-act="toggleDeckPick" aria-label="보관함 열기, 카드 넣기">+ 카드 넣기</button>`
+          }
           ${
             check.ok
               ? `<button class="hp-go" data-nav="stages"><span>${pxIcon('sword', 18)}이 덱으로 출전</span></button>
@@ -4698,7 +4710,7 @@ export class AppShell {
         }
         this.render();
         // The card that just went in comes into view in the deck list
-        this.root.querySelector<HTMLElement>(this.deckSwapScroll ? '.dk-tray .swap-cand' : '.dk-tray .is-new')?.scrollIntoView({ block: 'nearest' });
+        this.root.querySelector<HTMLElement>(this.deckSwapScroll ? '.dk-tray .swap-cand' : '.dk-tray .is-new')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
         this.deckSwapScroll = false;
       };
     });
@@ -5987,9 +5999,17 @@ export class AppShell {
           sfx.play('click');
           this.deckFilterOpen = !this.deckFilterOpen;
           this.render();
+        } else if (act === 'toggleDeckPick') {
+          sfx.play('click');
+          this.deckPicking = !this.deckPicking;
+          this.pendingSwapCardId = null;
+          this.deckAutoAsk = false;
+          this.render();
+          this.root.querySelector<HTMLElement>(this.deckPicking ? '.dk-pick-done' : '.dk-pick-open')?.focus();
         } else if (act === 'showDeckAddable') {
           sfx.play('click');
           this.deckAddableOnly = true;
+          this.deckPicking = true;
           this.render();
         } else if (act === 'toggleDeckAddable') {
           sfx.play('click');

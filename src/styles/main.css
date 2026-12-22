@@ -7088,3 +7088,70 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (min-width: 1024px) and (min-height: 600px) {
   .screen.dkb .dk-tray { max-width: 100%; box-sizing: border-box; }
 }
+
+/* ==========================================================================
+   DECK LAYOUT, phones held upright: the whole deck at a glance, the box slides
+   up only while picking cards (is-view / is-pick on .dkb)
+   ========================================================================== */
+.dkb .dk-pick-open, .dkb .dk-pick-done { display: none; }
+@media (orientation: portrait) and (max-width: 600px) {
+  /* --- footer: [+ 카드 넣기][새로 짜기] over [이 덱으로 출전] --- */
+  .screen.dkb .dk-foot { display: grid !important; grid-template-columns: 1fr auto; gap: 8px; }
+  .screen.dkb.is-view .dk-foot > .hp-go { grid-column: 1 / -1; grid-row: 2; }
+  .screen.dkb.is-view .dk-pick-open { display: flex; align-items: center; justify-content: center; min-height: 46px; background: rgba(243, 205, 120, .16); box-shadow: inset 0 0 0 1.5px rgba(243, 205, 120, .7); color: #ffd98a; font: 800 15px/1 var(--font-ui); }
+  .screen.dkb.is-view .dk-foot > .hm-duel:not(.dk-pick-open) { min-width: 108px; }
+
+  /* --- view: the box steps away, the deck is a 6-column wall of cards --- */
+  .screen.dkb.is-view .dk-box { display: none !important; }
+  .screen.dkb.is-view .dk-mine { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+  .screen.dkb.is-view .dk-tray {
+    flex: 1 1 auto; min-height: 0 !important; max-height: none !important; height: auto;
+    display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; grid-auto-rows: max-content; align-content: start;
+    gap: 8px 6px; padding: 8px 2px 12px; overflow-y: auto; -webkit-mask: none; mask: none;
+  }
+  .screen.dkb.is-view .dk-tray > button { position: relative; display: block; width: 100%; min-height: 0; height: auto; padding: 0; margin: 0; background: none; border: 0; box-shadow: none; }
+  .screen.dkb.is-view .dk-tray > button .dk-strip { display: none; }
+  .screen.dkb.is-view .dk-tray > button .dk-art { display: block; width: 100%; aspect-ratio: 5 / 7; height: auto; }
+  .screen.dkb.is-view .dk-tray > button .dk-art .mc { width: 100%; height: 100%; }
+  .screen.dkb.is-view .dk-tray > button .dk-x { position: absolute; right: -2px; bottom: -4px; z-index: 3; }
+  .screen.dkb.is-view .dk-tray .dk-empty { width: 100% !important; height: auto; aspect-ratio: 5 / 7; min-height: 0; font-size: 18px; }
+  .screen.dkb.is-view .dk-tray .dk-empty small { display: none; }
+
+  /* --- pick: deck shrinks to one sideways strip on top, the box takes the screen --- */
+  .screen.dkb.is-pick .dk-title .dk-decks,
+  .screen.dkb.is-pick .dk-title h2,
+  .screen.dkb.is-pick .dk-title .dk-stat,
+  .screen.dkb.is-pick .dk-title .dk-chip,
+  .screen.dkb.is-pick .dk-rename-bar { display: none !important; }
+  .screen.dkb.is-pick .dk-title { min-height: 0; padding: 0; margin: 0; }
+  .screen.dkb.is-pick .dk-tray {
+    display: flex !important; flex-wrap: nowrap; gap: 5px; min-height: 0 !important; max-height: none !important; height: 74px;
+    overflow-x: auto; overflow-y: hidden; padding: 4px 2px; scrollbar-width: none; -webkit-mask: none; mask: none;
+  }
+  .screen.dkb.is-pick .dk-tray > button { position: relative; flex: none; width: 46px; height: 64px; min-height: 0; padding: 0; margin: 0; background: none; border: 0; }
+  .screen.dkb.is-pick .dk-tray > button .dk-strip { display: none; }
+  .screen.dkb.is-pick .dk-tray > button .dk-art { display: block; width: 100%; height: 100%; }
+  .screen.dkb.is-pick .dk-tray > button .dk-art .mc { width: 100%; height: 100%; }
+  .screen.dkb.is-pick .dk-tray > button .dk-ts { display: none; }
+  .screen.dkb.is-pick .dk-tray > button .dk-x { position: absolute; right: -2px; bottom: -3px; z-index: 3; }
+  .screen.dkb.is-pick .dk-tray .dk-empty { flex: none; width: 46px !important; height: 64px; aspect-ratio: auto; }
+  .screen.dkb.is-pick .dk-tray .dk-empty small { display: none; }
+  .screen.dkb.is-pick .dk-box { flex: 1 1 auto; min-height: 0; }
+  .screen.dkb.is-pick .dk-foot > :not(.dk-pick-done) { display: none !important; }
+  .screen.dkb.is-pick .dk-pick-done { display: flex; grid-column: 1 / -1; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
+  .screen.dkb.is-pick .dk-pick-done small { opacity: .8; font-size: 12.5px; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb .dk-foot { flex: none !important; height: auto !important; grid-auto-rows: auto; align-content: end; align-self: stretch; }
+  .screen.dkb .dk-foot > * { height: auto !important; max-height: 56px; }
+  .screen.dkb.is-view .dk-foot > .hp-go { min-height: 54px; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  /* empty slots are cells at the end of the wall / strip, not a bar on top */
+  .screen.dkb:is(.is-view, .is-pick) .dk-tray .dk-empty { grid-column: auto !important; order: 0 !important; display: grid !important; place-items: center; padding: 0; margin: 0; font-size: 18px; }
+  .screen.dkb:is(.is-view, .is-pick) .dk-tray .dk-empty > span { display: none; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb.is-view .dk-tray .dk-empty { width: 100% !important; height: auto !important; aspect-ratio: 5 / 7 !important; border: 1.5px dashed rgba(243, 205, 120, .55) !important; border-radius: 6px; background: rgba(10, 11, 19, .45) !important; color: rgba(243, 205, 120, .85); }
+  .screen.dkb.is-pick .dk-tray .dk-empty { border: 1.5px dashed rgba(243, 205, 120, .55) !important; border-radius: 6px; background: rgba(10, 11, 19, .45) !important; color: rgba(243, 205, 120, .85); }
+}
