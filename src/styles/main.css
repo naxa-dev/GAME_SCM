@@ -6888,3 +6888,43 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .codex-screen .app-bar .ab-title { flex: 1 1 auto; }
   .codex-screen .app-bar .ab-purse { flex: 1 1 100%; margin-left: 0; }
 }
+
+/* ==========================================================================
+   ONE CARD SHAPE: the deck box uses the same framed card as craft, store and
+   codex on every size (it used to swap to borderless mini tiles sideways and on PC)
+   ========================================================================== */
+@media (orientation: landscape), (min-width: 860px) {
+  .screen.dkb .dk-grid .dk-cell .tcg { display: block; }
+  .screen.dkb .dk-grid .dk-cell .dk-tile { display: none; }
+  .screen.deck-screen.dkb .dk-box .dk-grid { grid-template-columns: repeat(auto-fill, minmax(calc(var(--tw) + 10px), 1fr)) !important; justify-items: center; justify-content: stretch; gap: 12px 8px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen.deck-screen.dkb .dk-box .dk-grid { --tw: 82px; }
+}
+@media (min-width: 860px) and (min-height: 600px) {
+  .screen.deck-screen.dkb .dk-box .dk-grid { --tw: 132px; }
+}
+
+/* ==========================================================================
+   ELEMENT NAMES: every element tab names its element under the icon
+   (filter row on deck, craft and store; chapter tabs in the codex)
+   ========================================================================== */
+.dk-els button:has(.el-name) { display: grid; place-items: center; align-content: center; gap: 1px; padding-block: 3px; }
+.dk-els .el-name { display: block; color: #c3c8d9; font: 700 10.5px/1.1 var(--font-ui); letter-spacing: -.02em; white-space: nowrap; }
+.dk-els .on .el-name { color: #fff; }
+.dk-els button:has(.el-name) img { opacity: 1; }
+.bk-tabs button small b { display: block; margin-bottom: 1px; font-weight: 700; }
+.bk-tabs button { height: 60px; padding-top: 10px; }
+@media (min-width: 860px) {
+  .bk-tabs button small b { display: inline; margin-bottom: 0; }
+  .bk-tabs button { height: 52px; padding-top: 12px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .dk-els .el-name { font-size: 9.5px; }
+  .bk-tabs button { height: 50px; padding-top: 6px; }
+  .bk-tabs button small { font-size: 9px; }
+}
+/* Codex cells sideways: "No.01 · 보유 4장" stays on one line */
+@media (orientation: landscape) and (max-height: 500px) {
+  .bk-slot .bk-meta { white-space: nowrap; font-size: 9.5px; letter-spacing: -.02em; gap: 3px; }
+}

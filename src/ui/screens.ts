@@ -2933,7 +2933,7 @@ export class AppShell {
     return `
           <div class="dk-els" role="group" aria-label="속성">
             <button class="${this.elFilter === 'all' ? 'on' : ''}" data-el-filter="all" aria-pressed="${this.elFilter === 'all'}">전체</button>
-            ${ELEMENT_ORDER.map(el => `<button class="el-${el} ${this.elFilter === el ? 'on' : ''}" data-el-filter="${el}" aria-pressed="${this.elFilter === el}" aria-label="${ELEMENTS[el].name}" title="${ELEMENTS[el].name}">${pxElementIcon(el, 16)}</button>`).join('')}
+            ${ELEMENT_ORDER.map(el => `<button class="el-${el} ${this.elFilter === el ? 'on' : ''}" data-el-filter="${el}" aria-pressed="${this.elFilter === el}" aria-label="${ELEMENTS[el].name}" title="${ELEMENTS[el].name}">${pxElementIcon(el, 16)}<small class="el-name" aria-hidden="true">${ELEMENTS[el].name}</small></button>`).join('')}
             <button class="${open || count ? 'on' : ''}" data-act="${act}" aria-expanded="${open}" aria-label="필터${count ? ` ${count}개 적용 중` : ''}">${LOBBY_ICONS.filter}${count ? `<i class="f-count" aria-hidden="true">${count}</i>` : ''}</button>
           </div>
           ${
