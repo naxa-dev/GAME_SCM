@@ -113,6 +113,7 @@ import {
   isHardModeUnlocked,
   isOnboardingFullyUnlocked,
   isRegionUnlocked,
+  pickRoadRegion,
   nextUnlockHint,
   isWorldStageUnlocked,
   rollStageRewardChoices,
@@ -322,7 +323,7 @@ function storeResetLeft(now = new Date()): string {
   return `새 선물까지 ${h ? `${h}시간 ` : ''}${min % 60}분`;
 }
 
-const SPENDS = '[data-unlock-equip], [data-upgrade-equip], [data-act="useHero"], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad], [data-act="deleteDeck"], [data-act="autoDeck"], [data-act="newDeck"], [data-act="bulkSameCraft"], [data-act="bulkCraftGo"], [data-act="execRandomCraft"], [data-act="autoPickRandomCraft"], [data-rc-add3], [data-close-craft-reveal="again"]';
+const SPENDS = '[data-claim-reg-chest], [data-unlock-equip], [data-upgrade-equip], [data-act="useHero"], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad], [data-act="deleteDeck"], [data-act="autoDeck"], [data-act="newDeck"], [data-act="bulkSameCraft"], [data-act="bulkCraftGo"], [data-act="execRandomCraft"], [data-act="autoPickRandomCraft"], [data-rc-add3], [data-close-craft-reveal="again"]';
 
 /** Menus that open during the first land */
 const NEW_DOORS = [['deck', '덱'], ['equip', '꾸미기'], ['shop', '소환과 상점'], ['missions', '미션'], ['craft', '조합'], ['skirmish', '자유 대전']] as const;
@@ -481,9 +482,10 @@ export class AppShell {
    *  or, after 덱 크게 보기, the whole deck as a wall of cards */
   private deckPicking = true;
   /** Where the deck screen was opened from (a stage briefing or skirmish), so 출전 goes back there */
-  private deckReturn: { screen: 'stages'; stageId: string; regionId: string | null } | { screen: 'skirmish' } | null = null;
+  /** Where the deck's way back leads: a gate's briefing, a region road or the map (stageId null), or 자유 대전 */
+  private deckReturn: { screen: 'stages'; stageId: string | null; regionId: string | null } | { screen: 'skirmish' } | null = null;
   /** Where the deck's way back should lead when the deck is opened from a battle's result */
-  private deckReturnNext: { screen: 'stages'; stageId: string; regionId: string | null } | { screen: 'skirmish' } | null = null;
+  private deckReturnNext: { screen: 'stages'; stageId: string | null; regionId: string | null } | { screen: 'skirmish' } | null = null;
   /** When a held card opened its detail: the click that ends the hold must not also act on the card */
   private holdOpenedAt = 0;
   /** Set by a deck action that should be read out again even when its words are the same as before */
@@ -514,6 +516,8 @@ export class AppShell {
   /** Briefing to open once navigate() has cleared the old one */
   private briefingStageIdNext: string | null = null;
   private homeToastTimer = 0;
+  /** The battle just settled beat a guardian for the first time */
+  private bossFirstClear = false;
   /** The move-save page was opened from the first welcome, so its back closes it */
   private moveFromWelcome = false;
   private codexTurn: 'next' | 'prev' | '' = '';
@@ -893,6 +897,8 @@ export class AppShell {
       this.deckReturn =
         this.screen === 'stages' && this.briefingStageId
           ? { screen: 'stages', stageId: this.briefingStageId, regionId: this.worldViewMode === 'region' ? this.selectedRegionId : null }
+          : this.screen === 'stages'
+            ? { screen: 'stages', stageId: null, regionId: this.worldViewMode === 'region' ? this.selectedRegionId : null }
           : this.screen === 'skirmish'
             ? { screen: 'skirmish' }
             : this.deckReturnNext;
@@ -1082,6 +1088,8 @@ export class AppShell {
       return;
     }
     this.briefingStageId = null;
+    // The land being played: 이어하기 and the map come back to it
+    this.save.lastRegion = { ...this.save.lastRegion, [this.isHardWorld() ? 'hard' : 'normal']: st.regionId };
     if (st.preVnId && !hasSeenVn(this.save, st.preVnId)) {
       this.render();
       this.playVnScript(st.preVnId, () => {
@@ -1181,15 +1189,17 @@ export class AppShell {
           }
         : undefined,
       customExit: () => {
+        const firstBoss = this.bossFirstClear;
+        this.bossFirstClear = false;
         this.navigate('stages');
         const activeHard = this.isHardWorld();
         const clearedNow = this.clearedStageList(activeHard);
-        this.worldViewMode = st.nodeKind === 'boss' && isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
-        // After a guardian falls, point at a land that still waits
+        // A guardian beaten for the first time: the map, pointing at a land that still waits. Anything else: back on this road
+        this.worldViewMode = firstBoss && isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
         const open = WORLD_REGIONS.find(
           x => isRegionUnlocked(this.save, x.id, activeHard).unlocked && x.stages.some(y => !clearedNow.includes(y.id))
         );
-        this.selectedRegionId = st.nodeKind === 'boss' && clearedNow.includes(st.id) && open ? open.id : st.regionId;
+        this.selectedRegionId = firstBoss && open ? open.id : st.regionId;
         this.render();
         this.playPendingVn();
       },
@@ -1435,6 +1445,7 @@ export class AppShell {
             if (battleHard && !this.save.hardClearedStages) this.save.hardClearedStages = [];
             const targetClears = battleHard ? this.save.hardClearedStages! : this.save.clearedStages;
             const firstClear = !targetClears.includes(ws.id);
+            this.bossFirstClear = firstClear && ws.nodeKind === 'boss';
             if (firstClear) targetClears.push(ws.id);
             const opened = !battleHard
               ? shut.filter(([f]) => getFeatureUnlockStatus(this.save, f).unlocked).map(([, name]) => name)
@@ -1521,7 +1532,8 @@ export class AppShell {
               unlockedEquipName,
               bossBonusGems,
               unlocked: [heroJoined, stagEndingLine, opened.length ? `새로 열렸어요: ${opened.join(', ')}` : '', lands].filter(Boolean).join('<br />'),
-              onward: ws.nodeKind === 'boss' ? (ws.regionId === 'reg_constellation' ? '지도로' : '다음 지역 고르기') : undefined,
+              // Only a guardian beaten for the first time sends the player on to choose a land; a rematch stays in its region
+              onward: ws.nodeKind === 'boss' ? (firstClear ? (ws.regionId === 'reg_constellation' ? '지도로' : '다음 지역 고르기') : '지역으로') : undefined,
             };
           }
 
@@ -1716,7 +1728,11 @@ export class AppShell {
         <section class="hm-play" aria-label="전투 시작">
           ${this.toastMsg ? `<p class="hm-toast" role="status">${this.toastMsg.replace(/[🔒⚡]\s*/gu, '')}</p>` : ''}
           ${waiting.length >= 2 && this.save.clearedStages.length ? `<button class="hm-waiting" data-act="openFirstReward" aria-label="받을 보상 ${waiting.length}개: ${waiting.join(', ')}. ${waiting[0]}부터 열기"><img class="px-ui-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /><span>받을 보상 <b>${waiting.length}</b>개</span><small>${waiting.join(' · ')}</small><b aria-hidden="true">›</b></button>` : ''}
-          <p class="hm-where"><span class="hm-at">${hard ? '검은 촛불 · ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}</span>${regStars.earned ? `<span class="hm-stars" role="img" aria-label="이 지역에서 모은 별 ${regMax}개 중 ${regStars.earned}개"><small>이 지역 별</small>${pxIcon('star', 12)} ${regStars.earned} / ${regMax}</span>` : ''}</p>
+          <p class="hm-where">${
+            isOnboardingFullyUnlocked(this.save)
+              ? `<button class="hm-at hm-map" data-nav="stages" aria-label="지도 열기, ${hard ? '검은 촛불, ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}">${hard ? '검은 촛불 · ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}<b aria-hidden="true">지도 ›</b></button>`
+              : `<span class="hm-at">${hard ? '검은 촛불 · ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}</span>`
+          }${regStars.earned ? `<span class="hm-stars" role="img" aria-label="이 지역에서 모은 별 ${regMax}개 중 ${regStars.earned}개"><small>이 지역 별</small>${pxIcon('star', 12)} ${regStars.earned} / ${regMax}</span>` : ''}</p>
           ${
             allWorldCleared
               ? `<h2 class="hm-next">${hardNext ? '검은 촛불이 기다려요' : '다시 걷는 카드 로드'}</h2>`
@@ -1769,23 +1785,17 @@ export class AppShell {
 
   /** Why a region is still closed, or '' when it is open. */
   private regionLock(id: string, hard = this.isHardWorld()): string {
-    if (isRegionUnlocked(this.save, id, hard).unlocked) return '';
-    if (id !== 'reg_constellation') {
-      return hard
-        ? '검은 촛불 국경 마을 5관문을 지나면 갈 수 있어요'
-        : '국경 마을의 마지막 관문을 지나면 갈 수 있어요';
-    }
-    const clearedList = this.clearedStageList(hard);
-    const beaten = ELEMENTAL_BOSS_STAGE_IDS.filter(b => clearedList.includes(b)).length;
-    return `다섯 수호자를 모두 이기면 갈 수 있어요 (${beaten}/5)`;
+    // One wording for every place that says why a land is shut: the rule's own
+    const st = isRegionUnlocked(this.save, id, hard);
+    return st.unlocked ? '' : (st.reason ?? '아직 잠겨 있어요');
   }
 
   /** Short badge text shown right on a locked region pin on the World Map (Item 7.6) */
   private regionShortLockBadge(id: string, hard = this.isHardWorld()): string {
-    if (id !== 'reg_constellation') return '🔒 국경 5관문 후';
+    if (id !== 'reg_constellation') return `${pxIcon('lock', 10)} 국경 5관문 후`;
     const clearedList = this.clearedStageList(hard);
     const beaten = ELEMENTAL_BOSS_STAGE_IDS.filter(b => clearedList.includes(b)).length;
-    return `🔒 수호자 ${beaten}/5`;
+    return `${pxIcon('lock', 10)} 수호자 ${beaten}/5`;
   }
 
   /** The continent. Tapping a region selects it; the hero stands there and its details show below. */
@@ -1819,15 +1829,16 @@ export class AppShell {
     const nextKind = selNext?.nodeKind === 'boss' ? ' (보스)' : selNext?.nodeKind === 'elite' ? ' (강적)' : '';
     const nextLine = lock
       ? ''
-      : `<p class="wm-next">${selNext ? `<b>다음</b><span>${selNext.stageNo}관문 ${selNext.name}${nextKind}</span>` : '<b class="is-done">완료</b><span>모든 관문을 지났어요</span>'}${selChest ? `<em>${pxIcon('star', 12)} 받을 별 보상이 있어요</em>` : ''}</p>`;
+      : `<p class="wm-next">${selNext ? `<button class="wm-next-go" data-open-briefing="${selNext.id}" aria-label="다음 ${selNext.stageNo}관문 ${selNext.name}${nextKind}, 바로 도전"><b>다음</b><span>${selNext.stageNo}관문 ${selNext.name}${nextKind}</span><i aria-hidden="true">›</i></button>` : '<b class="is-done">완료</b><span>모든 관문을 지났어요</span>'}${selChest ? `<em>${pxIcon('star', 12)} 받을 별 상자가 있어요</em>` : ''}</p>`;
 
     const pins = WORLD_REGIONS.map(reg => {
       const [x, y] = MAP_SPOTS[reg.id];
       const shut = this.regionLock(reg.id, hard) !== '';
       const n = cleared(reg);
       const on = reg.id === sel.id;
+      const chestHere = hasClaimableRegionStarChest(this.save, reg.id, hard);
       return `
-        <button class="wm-pin el-${reg.el} ${on ? 'on' : ''} ${shut ? 'is-shut' : ''} ${y < 30 ? 'is-top' : ''} ${n >= reg.stages.length ? 'is-done' : ''}" style="left:${x}%;top:${y}%" data-pick-region="${reg.id}" aria-pressed="${on}" aria-label="${reg.name}, ${shut ? this.regionLock(reg.id, hard) : `${reg.stages.length}관문 중 ${n}관문 통과`}">
+        <button class="wm-pin el-${reg.el} ${on ? 'on' : ''} ${shut ? 'is-shut' : ''} ${y < 30 ? 'is-top' : ''} ${n >= reg.stages.length ? 'is-done' : ''}" style="left:${x}%;top:${y}%" data-pick-region="${reg.id}" aria-pressed="${on}" aria-label="${reg.name}, ${shut ? this.regionLock(reg.id, hard) : `${reg.stages.length}관문 중 ${n}관문 통과, 별 ${getRegionEarnedStars(this.save, reg.id, hard).earned}개${chestHere ? ', 받을 별 상자 있음' : ''}`}${on ? ', 고름. 한 번 더 누르면 들어가요' : ''}">
           ${on && !shut ? `<span class="wm-hero">${renderCharacterSpriteHtml(hero.motif)}</span>` : ''}
           <strong>${reg.name}</strong>
           ${
@@ -1836,7 +1847,7 @@ export class AppShell {
               : `<small>${n >= reg.stages.length ? '완료' : `${n}/${reg.stages.length}`}<em>${pxIcon('star', 13)}${getRegionEarnedStars(this.save, reg.id, hard).earned}</em></small>
           <u style="--v:${(n / reg.stages.length) * 100}%"></u>`
           }
-          ${hasClaimableRegionStarChest(this.save, reg.id, hard) ? '<i class="hm-dot"></i>' : ''}
+          ${chestHere ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}
         </button>`;
     }).join('');
 
@@ -1848,11 +1859,11 @@ export class AppShell {
 
     const modeBar = `
       <div class="wm-modes" role="group" aria-label="월드맵 난이도 선택">
-        <button class="wm-mode-btn ${!hard ? 'on' : ''}" data-world-mode="normal" aria-pressed="${!hard}">
-          보통 ${comb.normal}/${comb.maxNormal}★${hasClaimableRegionStarChest(this.save, undefined, false) ? '<i class="hm-dot"></i>' : ''}
+        <button class="wm-mode-btn ${!hard ? 'on' : ''}" data-world-mode="normal" aria-pressed="${!hard}" aria-label="보통, 별 ${comb.maxNormal}개 중 ${comb.normal}개${hasClaimableRegionStarChest(this.save, undefined, false) ? ', 받을 별 상자 있음' : ''}">
+          보통 ${comb.normal}/${comb.maxNormal}★${hasClaimableRegionStarChest(this.save, undefined, false) ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}
         </button>
-        <button class="wm-mode-btn is-hard is-hard-btn ${hard ? 'on' : ''} ${hardUnlocked ? '' : 'is-locked'}" data-world-mode="hard" aria-pressed="${hard}" aria-disabled="${!hardUnlocked}" ${hardUnlocked ? '' : 'aria-label="검은 촛불 (어려움), 보통을 끝까지 지나면 열려요"'}>
-          <img class="px-ui-ic wm-hard-ic" src="./assets/ui/icon_hard_candle.png" width="18" height="18" alt="" draggable="false" /> ${hardUnlocked ? `검은 촛불 ${comb.hard}/${comb.maxHard}★` : `${pxIcon('lock', 12)} 검은 촛불`}${hardUnlocked && hasClaimableRegionStarChest(this.save, undefined, true) ? '<i class="hm-dot"></i>' : ''}
+        <button class="wm-mode-btn is-hard ${hard ? 'on' : ''} ${hardUnlocked ? '' : 'is-locked'}" data-world-mode="hard" aria-pressed="${hard}" aria-disabled="${!hardUnlocked}" aria-label="${hardUnlocked ? `검은 촛불, 별 ${comb.maxHard}개 중 ${comb.hard}개${hasClaimableRegionStarChest(this.save, undefined, true) ? ', 받을 별 상자 있음' : ''}` : '검은 촛불 (어려움), 보통 모드 마지막 관문을 깨면 열려요'}">
+          <img class="px-ui-ic wm-hard-ic" src="./assets/ui/icon_hard_candle.png" width="18" height="18" alt="" draggable="false" /> ${hardUnlocked ? `검은 촛불 ${comb.hard}/${comb.maxHard}★` : `${pxIcon('lock', 12)} 검은 촛불`}${hardUnlocked && hasClaimableRegionStarChest(this.save, undefined, true) ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}
         </button>
         ${hardUnlocked ? `<span class="wm-total-stars">합계 <b>${comb.total}</b>/${comb.maxTotal}★</span>` : ''}
       </div>`;
@@ -1877,7 +1888,13 @@ export class AppShell {
           <p class="wm-text">${text}</p>
           <div class="hm-go">
             <button class="hp-go" data-enter-region="${sel.id}" ${lock ? 'disabled' : ''}>${lock ? '아직 잠겨 있어요' : `<span>${pxIcon('sword', 18)}들어가기</span>`}</button>
-            ${sel.id === 'reg_border' ? `<button class="hm-duel" data-play-vn="${hard ? 'hard_intro' : 'prologue'}">${hard ? '검은 촛불 서막' : '서막 보기'}</button>` : '<button class="hm-duel" data-nav="deck">덱 바꾸기</button>'}
+            ${
+              getFeatureUnlockStatus(this.save, 'deck').unlocked
+                ? '<button class="hm-duel" data-nav="deck">덱 바꾸기</button>'
+                : sel.id === 'reg_border'
+                  ? `<button class="hm-duel" data-play-vn="${hard ? 'hard_intro' : 'prologue'}">${hard ? '검은 촛불 서막' : '서막 보기'}</button>`
+                  : ''
+            }
           </div>
         </section>
       </div>
@@ -1891,7 +1908,7 @@ export class AppShell {
     const reg = getWorldRegion(this.selectedRegionId);
     const stars = getRegionEarnedStars(this.save, reg.id, hard);
     const claimed = new Set(hard ? (this.save.hardRegionStarClaims ?? []) : (this.save.regionStarClaims ?? []));
-    const isChestClaimed = (id: string) => claimed.has(id) || claimed.has(`hard_${id}`);
+    const isChestClaimed = (id: string) => claimed.has(id);
     const next = reg.stages.find(x => !clearedNow.includes(x.id) && isWorldStageUnlocked(this.save, x.id, hard));
     const hero = MASTERS[getActiveDeck(this.save).masterId];
     const last = reg.stages.length - 1;
@@ -1948,10 +1965,10 @@ export class AppShell {
         const got = isChestClaimed(ch.id);
         const can = !got && stars.earned >= ch.reqStars;
         return `
-          <button class="${got ? 'is-done' : can ? 'is-ready' : ''} ${this.chestInfo === ch.id ? 'is-picked' : ''}" ${can ? `data-claim-reg-chest="${ch.id}"` : `data-chest-info="${ch.id}"`} aria-label="별 ${ch.reqStars}개 보상, ${got ? '받음' : can ? '받기' : `별 ${stars.earned}/${ch.reqStars}`}">
+          <button class="${got ? 'is-done' : can ? 'is-ready' : ''} ${this.chestInfo === ch.id ? 'is-picked' : ''}" ${can ? `data-claim-reg-chest="${ch.id}"` : `data-chest-info="${ch.id}"`} aria-label="별 ${ch.reqStars}개 상자: 보석 ${ch.rewardGems}개, ${ch.rewardGold.toLocaleString()}골드, ${getCard(ch.rewardCardId).name}, ${got ? '받음' : can ? '받기' : `별 ${stars.earned}/${ch.reqStars}`}">
             ${renderDeckCardHtml(getCard(ch.rewardCardId), 1)}
             <small>${got ? '✓ 받음' : can ? '받기' : `${pxIcon('star', 10)} ${stars.earned}/${ch.reqStars}`}</small>
-            ${can ? '<i class="hm-dot"></i>' : ''}
+            ${can ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}
           </button>`;
       })
       .join('');
@@ -1990,8 +2007,8 @@ export class AppShell {
             <h2>${reg.name}</h2>
           </div>
           ${regionStats(reg.stages.filter(x => clearedNow.includes(x.id)).length, reg.stages.length, stars)}
-          <p class="rg-chests-h"><img class="px-ui-ic rg-chest-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /> 별 보상</p>
-          <div class="rg-chests" role="group" aria-label="별 보상">${chests}</div>
+          <p class="rg-chests-h"><img class="px-ui-ic rg-chest-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /> 별 상자</p>
+          <div class="rg-chests" role="group" aria-label="별 상자">${chests}</div>
           <p class="dk-status ${this.toastMsg ? 'is-toast' : ''}" role="status">${status}</p>
           <div class="dk-foot hm-go">
             <button class="hp-go" data-open-briefing="${goStage.id}"><span>${pxIcon('sword', 18)}${goLabel}</span></button>
@@ -2032,11 +2049,11 @@ export class AppShell {
       .join(', ');
     const giant = (SPRITE_HEIGHT[st.guardian ? 'stag' : (st.sprite ?? '')] ?? 54) > 70;
     const kind = st.nodeKind === 'boss' ? ', 보스' : st.nodeKind === 'elite' ? ', 강적' : '';
-    const goals = ['이기기', '체력을 절반 이상 남기고 이기기', st.star3Rule.label];
+    const goals = ['이기기', '체력 절반 이상 남기기', st.star3Rule.label];
     const stagCardReward = st.id === 'star_5' ? (hard ? withGrade('d_stag', 5) : 'd_stag') : st.bossRewardCardId;
     const gift =
       !done && stagCardReward
-        ? `<p><b>처음 이기면</b> ${getCard(stagCardReward).name} (${GRADE_NAMES[gradeOf(stagCardReward)]})${st.bossRewardEquipId ? `, ${getEquipDef(st.bossRewardEquipId).name}` : ''}${st.bossRewardGems ? `, 보석 ${st.bossRewardGems}개` : ''}</p>`
+        ? `<p><b>처음 이기면</b> ${getCard(stagCardReward).name} (${GRADE_NAMES[gradeOf(stagCardReward)]})${st.bossRewardEquipId && !(this.save.unlockedEquip ?? []).includes(st.bossRewardEquipId) ? `, ${getEquipDef(st.bossRewardEquipId).name}` : ''}${st.bossRewardGems ? `, 보석 ${st.bossRewardGems}개` : ''}</p>`
         : '';
 
     return `
@@ -2058,7 +2075,7 @@ export class AppShell {
           </dl>
         </div>
         <div class="hp-copy">
-          <p class="hp-role">${hard ? '<b class="br-hard">검은 촛불 · 1회차보다 강해요</b> ' : ''}${reg.name} ${st.stageNo}관문${kind}</p>
+          <p class="hp-role">${hard ? '<b class="br-hard">검은 촛불 · 보통보다 강해요</b> · ' : ''}${reg.name} ${st.stageNo}관문${kind}</p>
           <h2 class="cr-name">${st.name}</h2>
           <p class="cr-desc">${st.quote}</p>
           <div class="cr-notes">
@@ -2069,7 +2086,7 @@ export class AppShell {
             <p><b>보상</b> ${done ? Math.max(25, Math.round(st.rewardGold * 0.6)) : st.rewardGold + st.firstClearGold}골드, 카드 1장</p>
             <p><b>상대 카드</b> ${foeCards}</p>
             <p><b>${ground.name}</b> ${ground.fullDesc}</p>
-            <p><b>카드 등급 확률</b> ${odds}${done ? '' : ', 처음엔 한 등급 높게'}. ${STAGE_REWARD_PITY_LIMIT}번 안에 희귀 이상이 꼭 나와요 (지금 ${this.save.stageRewardPity ?? 0}번)</p>
+            <details class="br-more"><summary>보상 카드 등급 확률</summary><p>${odds}${done ? '' : ', 처음엔 한 등급 높게'}. ${STAGE_REWARD_PITY_LIMIT}번 안에 희귀 이상이 꼭 나와요 (지금 희귀 없이 ${this.save.stageRewardPity ?? 0}번)</p></details>
             ${st.nodeKind === 'boss' ? '<p><b>보스</b> 체력이 절반 아래로 떨어지면 분노해 고유 권능을 쓰고 호위를 불러요</p>' : ''}
           </div>
         </div>
@@ -2248,7 +2265,7 @@ export class AppShell {
     return `<div class="hp-top app-bar">
             ${
               this.screen === 'deck' && this.deckReturn
-                ? `<button class="hp-link" data-act="deckDeployBack">${this.deckReturn.screen === 'skirmish' ? '자유 대전' : '관문'}</button>`
+                ? `<button class="hp-link" data-act="deckDeployBack">${this.deckReturn.screen === 'skirmish' ? '자유 대전' : this.deckReturn.stageId ? '관문' : '지도'}</button>`
                 : '<button class="hp-link" data-nav="home">홈</button>'
             }
             <h2 class="ab-title">${title}</h2>
@@ -2613,7 +2630,7 @@ export class AppShell {
           }
           ${
             check.ok
-              ? `<button class="hp-go ${justDone ? 'is-done' : ''}" ${this.deckReturn ? 'data-act="deckDeployBack"' : 'data-nav="stages"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn ? '관문으로 출전' : '이 덱으로 출전'}</span></button>
+              ? `<button class="hp-go ${justDone ? 'is-done' : ''}" ${this.deckReturn ? 'data-act="deckDeployBack"' : 'data-nav="stages"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.stageId ? '관문으로 출전' : this.deckReturn ? '지도로 출전' : '이 덱으로 출전'}</span></button>
           <button class="hm-duel ${autoAsking ? 'is-ask' : ''}" data-act="autoDeck">${autoAsking ? '한 번 더 눌러 확정' : '추천 덱'}</button>`
               : `<button class="hp-go is-locked" data-act="deckLockedWhy" aria-disabled="true" aria-label="이 덱으로 출전, 잠김: ${short > 0 ? `${short}장 부족` : escapeAttr(check.reason ?? '')}"><span>${pxIcon('lock', 12)} 이 덱으로 출전</span><small>${short > 0 ? `${deck.cards.length} / ${MIN_DECK_SIZE}장` : lockedWhyShort}</small></button>
           <button class="hm-duel is-gold" data-act="autoDeck">${short > 0 ? `빈 자리 채우기<small>${short}장</small>` : '추천 덱'}</button>`
@@ -4047,14 +4064,7 @@ export class AppShell {
   /** The region the road continues in: the first open one with a gate still to clear */
   private roadRegion() {
     // Follows the mode being played, so 검은 촛불 never sends the player to a region that is still shut there
-    const hard = this.isHardWorld();
-    const cleared = this.clearedStageList(hard);
-    return (
-      WORLD_REGIONS.find(r => {
-        if (!isRegionUnlocked(this.save, r.id, hard).unlocked) return false;
-        return r.stages.some(s => !cleared.includes(s.id));
-      }) ?? WORLD_REGIONS[WORLD_REGIONS.length - 1]
-    );
+    return pickRoadRegion(this.save, this.isHardWorld());
   }
 
   /** Opens the gear room the same way from every door: this hero, the first empty slot (or the hat), nothing pending */
@@ -5043,12 +5053,16 @@ export class AppShell {
         const targetMode = btn.dataset.worldMode as 'normal' | 'hard';
         if (targetMode === 'hard' && !isHardModeUnlocked(this.save)) {
           sfx.play('click');
-          this.toastMsg = '보통 모드 최종관문(촛불 사슴왕)을 깨면 검은 촛불 모드가 열려요';
+          this.toastMsg = '보통 모드 마지막 관문(촛불 사슴왕)을 깨면 검은 촛불이 열려요';
           this.render();
           return;
         }
+        // The mode already on: nothing to switch
+        if ((this.isHardWorld() ? 'hard' : 'normal') === targetMode) return;
         sfx.play('summonRare');
         this.save.worldMode = targetMode;
+        // The land picked may be shut in the other mode: pick where that mode's road goes on
+        if (this.regionLock(this.selectedRegionId, targetMode === 'hard')) this.selectedRegionId = this.roadRegion().id;
         this.toastMsg = '';
         persistSave(this.save);
         this.render();
@@ -7159,7 +7173,7 @@ export class AppShell {
             if (back.regionId) {
               this.worldViewMode = 'region';
               this.selectedRegionId = back.regionId;
-            }
+            } else this.worldViewMode = 'world';
             this.briefingStageId = back.stageId;
             this.render();
           } else {

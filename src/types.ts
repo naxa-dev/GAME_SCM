@@ -652,6 +652,8 @@ export interface SaveData {
   chosenStarterMaster?: MasterDef['id'];
   heroesUnlocked?: MasterDef['id'][];
   stageStars?: Record<string, [boolean, boolean, boolean]>;
+  /** Region of the last gate started, per mode: 이어하기 and the map's first pick follow it */
+  lastRegion?: { normal?: string; hard?: string };
   regionStarClaims?: string[];
   /** Hard Mode ('검은 촛불') progression & separate 255★ star tracking (255 + 255 = 510★) */
   worldMode?: 'normal' | 'hard';

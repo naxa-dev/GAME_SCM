@@ -22,6 +22,7 @@ import {
   getCombinedWorldStars,
   isHardModeActive,
   type RegionStarRewardDef,
+  WORLD_REGIONS,
 } from '../data/worldMap';
 import {
   DAILY_AD_LIMITS,
@@ -172,6 +173,23 @@ function sanitizeStyle(raw: unknown): MasterStyle {
   return raw === 'B' ? 'B' : 'A';
 }
 
+// Built on first use: worldMap and this module import each other
+/** Stars only for real gates, three true/false each: an edited backup code cannot mint stars or chests */
+function cleanStars(raw: unknown): Record<string, [boolean, boolean, boolean]> {
+  if (!raw || typeof raw !== 'object') return {};
+  const out: Record<string, [boolean, boolean, boolean]> = {};
+  for (const [id, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (WORLD_REGIONS.some(r => r.stages.some(st => st.id === id)) && Array.isArray(v) && v.length === 3 && v.every(x => typeof x === 'boolean')) out[id] = [v[0], v[1], v[2]];
+  }
+  return out;
+}
+function cleanLastRegion(raw: unknown): SaveData['lastRegion'] {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const r = raw as Record<string, unknown>;
+  const ok = (x: unknown) => (typeof x === 'string' && WORLD_REGIONS.some(reg => reg.id === x) ? x : undefined);
+  return { normal: ok(r.normal), hard: ok(r.hard) };
+}
+
 export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
   const def = createDefaultSave();
   const collection = sanitizeCollection(parsed.collection, def.collection);
@@ -318,11 +336,12 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     onboardingSkipped:
       typeof parsed.onboardingSkipped === 'boolean' ? parsed.onboardingSkipped : legacyExperienced,
     tutorialSeen: Boolean(parsed.tutorialSeen || legacyExperienced),
-    stageStars: parsed.stageStars && typeof parsed.stageStars === 'object' ? parsed.stageStars : {},
+    stageStars: cleanStars(parsed.stageStars),
+    lastRegion: cleanLastRegion(parsed.lastRegion),
     regionStarClaims: texts(parsed.regionStarClaims),
     worldMode: parsed.worldMode === 'hard' && cleared.includes('star_5') ? 'hard' : 'normal',
     hardClearedStages: texts(parsed.hardClearedStages),
-    hardStageStars: parsed.hardStageStars && typeof parsed.hardStageStars === 'object' ? parsed.hardStageStars : {},
+    hardStageStars: cleanStars(parsed.hardStageStars),
     hardRegionStarClaims: texts(parsed.hardRegionStarClaims),
     stageRewardPity: typeof parsed.stageRewardPity === 'number' ? parsed.stageRewardPity : 0,
     seenVnScripts: texts(parsed.seenVnScripts),
@@ -1831,32 +1850,13 @@ export function claimRegionStarChest(
   currentRegionStars: number,
   hardMode = isHardModeActive(save)
 ): { ok: boolean; reason?: string } {
-  const isHard = hardMode || chest.id.startsWith('hard_');
-  const baseChestId = chest.id.startsWith('hard_') ? chest.id.slice(5) : chest.id;
-  const hardChestId = `hard_${baseChestId}`;
-
-  if (isHard) {
-    const claimed = new Set(save.hardRegionStarClaims ?? []);
-    if (claimed.has(baseChestId) || claimed.has(hardChestId)) {
-      return { ok: false, reason: '이미 받은 별 보상 상자예요' };
-    }
-    if (currentRegionStars < chest.reqStars) {
-      return { ok: false, reason: `지역 별 ${currentRegionStars}개 / 필요 ${chest.reqStars}개` };
-    }
-    claimed.add(baseChestId);
-    if (chest.id.startsWith('hard_')) claimed.add(hardChestId);
-    save.hardRegionStarClaims = Array.from(claimed);
-  } else {
-    const claimed = new Set(save.regionStarClaims ?? []);
-    if (claimed.has(baseChestId)) {
-      return { ok: false, reason: '이미 받은 별 보상 상자예요' };
-    }
-    if (currentRegionStars < chest.reqStars) {
-      return { ok: false, reason: `지역 별 ${currentRegionStars}개 / 필요 ${chest.reqStars}개` };
-    }
-    claimed.add(baseChestId);
-    save.regionStarClaims = Array.from(claimed);
-  }
+  // Each mode keeps its own list of chests taken, by the chest's own id
+  const key = hardMode ? 'hardRegionStarClaims' : 'regionStarClaims';
+  const claimed = new Set(save[key] ?? []);
+  if (claimed.has(chest.id)) return { ok: false, reason: '이미 받은 별 상자예요' };
+  if (currentRegionStars < chest.reqStars) return { ok: false, reason: `지역 별 ${currentRegionStars}개 / 필요 ${chest.reqStars}개` };
+  claimed.add(chest.id);
+  save[key] = Array.from(claimed);
 
   if (chest.titleBadge) {
     save.titles = Array.from(new Set([...(save.titles ?? []), chest.titleBadge]));

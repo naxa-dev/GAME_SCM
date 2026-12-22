@@ -1166,7 +1166,7 @@ export function hasClaimableRegionStarChest(
     const { earned } = getRegionEarnedStars(save, reg.id, hardMode);
     if (
       reg.starChests.some(
-        ch => !claimed.has(ch.id) && !claimed.has(`hard_${ch.id}`) && earned >= ch.reqStars
+        ch => !claimed.has(ch.id) && earned >= ch.reqStars
       )
     ) {
       return true;
@@ -1268,4 +1268,26 @@ export function rollStageRewardChoices(
 
   const choices = baseIds.map((b, idx) => withGrade(b, grades[idx]));
   return { choices, pityTriggered };
+}
+
+/**
+ * The land the road continues in, for 이어하기 and the map's first pick: the land of the last gate started (while
+ * it is open and unfinished), else the first open land with a gate to clear. Once every gate is walked: a land with
+ * a star chest waiting, else the one missing the most stars.
+ */
+export function pickRoadRegion(save: SaveData, hard: boolean): WorldRegionDef {
+  const cleared = new Set(hard ? (save.hardClearedStages ?? []) : save.clearedStages);
+  const open = (r: WorldRegionDef) => isRegionUnlocked(save, r.id, hard).unlocked;
+  const unfinished = (r: WorldRegionDef) => r.stages.some(st => !cleared.has(st.id));
+  const last = WORLD_REGIONS.find(r => r.id === save.lastRegion?.[hard ? 'hard' : 'normal']);
+  if (last && open(last) && unfinished(last)) return last;
+  const next = WORLD_REGIONS.find(r => open(r) && unfinished(r));
+  if (next) return next;
+  const chest = WORLD_REGIONS.find(r => open(r) && hasClaimableRegionStarChest(save, r.id, hard));
+  if (chest) return chest;
+  const gap = (r: WorldRegionDef) => {
+    const s = getRegionEarnedStars(save, r.id, hard);
+    return s.max - s.earned;
+  };
+  return WORLD_REGIONS.filter(open).sort((a, b) => gap(b) - gap(a))[0] ?? WORLD_REGIONS[WORLD_REGIONS.length - 1];
 }
