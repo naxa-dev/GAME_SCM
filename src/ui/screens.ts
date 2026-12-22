@@ -2242,17 +2242,7 @@ export class AppShell {
 
         <section class="dk-box" aria-label="보관함">
           ${firstVisit && check.ok && !this.toastMsg && !swapIn ? '<p class="dk-firsthint" aria-hidden="true">카드를 누르면 넣고, 덱 카드를 누르면 빼요 · 길게 누르면 자세히</p>' : ''}
-          <div class="dk-tools">
-            <input class="dk-search" id="deck-card-search" type="search" value="${escapeAttr(this.deckSearchQuery)}" placeholder="카드 검색" aria-label="카드 이름이나 효과로 검색" />
-            <button class="dk-addable ${this.deckAddableOnly ? 'on' : ''}" data-act="toggleDeckAddable" aria-pressed="${this.deckAddableOnly}"><i class="dk-check" aria-hidden="true"></i>넣을 카드만</button>
-            <select class="dk-sort" id="deck-card-sort" aria-label="카드 정렬">
-              <option value="cost" ${this.deckSortBy === 'cost' ? 'selected' : ''}>비용순</option>
-              <option value="rarity" ${this.deckSortBy === 'rarity' ? 'selected' : ''}>체급(★)순</option>
-              <option value="grade" ${this.deckSortBy === 'grade' ? 'selected' : ''}>등급순</option>
-              <option value="name" ${this.deckSortBy === 'name' ? 'selected' : ''}>이름순</option>
-            </select>
-          </div>
-          ${this.renderCardFilter(this.deckFilterOpen, 'toggleDeckFilter')}
+          ${this.renderDeckFilter()}
           <div class="dk-grid">
             ${shown.slice(0, this.gridCap).map(cell).join('') || '<p class="dk-none">조건에 맞는 카드가 없어요<button class="hp-link" data-act="resetDeckFilters">필터 모두 풀기</button></p>'}
           </div>
@@ -3103,6 +3093,37 @@ export class AppShell {
   }
 
   /** Element row plus the fold-out for ★ rarity, type and tribe. */
+  /** Deck box: one filter button; sort, element and the other filters live in its panel */
+  private renderDeckFilter(): string {
+    const open = this.deckFilterOpen;
+    const sorts = { cost: '비용순', rarity: '체급(★)순', grade: '등급순', name: '이름순' } as const;
+    const picked = [
+      this.elFilter !== 'all' ? ELEMENTS[this.elFilter].name : '',
+      this.rarityFilter !== 'all' ? rarityStarsLabel(this.rarityFilter) : '',
+      this.typeFilter !== 'all' ? TYPE_NAMES[this.typeFilter] : '',
+      this.tribeFilter !== 'all' ? TRIBES[this.tribeFilter].name : '',
+    ].filter(Boolean);
+    const chip = (on: boolean, attrs: string, label: string, cls = '') => `<button class="${cls} ${on ? 'on' : ''}" ${attrs} aria-pressed="${on}">${label}</button>`;
+    return `
+          <div class="dk-fbar">
+            <button class="dk-fbtn ${open || picked.length ? 'on' : ''}" data-act="toggleDeckFilter" aria-expanded="${open}" aria-label="필터와 정렬, ${sorts[this.deckSortBy]}${picked.length ? `, ${picked.join(', ')}` : ''}">
+              ${LOBBY_ICONS.filter}<b>필터 · 정렬</b><small>${[sorts[this.deckSortBy], ...picked].join(' · ')}</small>${picked.length ? `<i class="f-count" aria-hidden="true">${picked.length}</i>` : ''}
+            </button>
+            ${picked.length ? '<button class="hp-link dk-freset" data-act="resetDeckFilters">모두 풀기</button>' : ''}
+          </div>
+          ${
+            open
+              ? `<div class="dk-more is-deck">
+                  <div aria-label="정렬"><em>정렬</em>${(Object.keys(sorts) as (keyof typeof sorts)[]).map(k => chip(this.deckSortBy === k, `data-deck-sort="${k}"`, sorts[k])).join('')}</div>
+                  <div aria-label="속성"><em>속성</em>${chip(this.elFilter === 'all', 'data-el-filter="all"', '전체')}${ELEMENT_ORDER.map(el => chip(this.elFilter === el, `data-el-filter="${el}"`, ELEMENTS[el].name, `el-${el}`)).join('')}</div>
+                  <div aria-label="체급"><em>체급</em>${(['all', 'N', 'R', 'SR', 'UR'] as const).map(r => chip(this.rarityFilter === r, `data-rarity-filter="${r}"`, r === 'all' ? '전체' : rarityStarsLabel(r))).join('')}</div>
+                  <div aria-label="종류"><em>종류</em>${(['all', 'creature', 'spell', 'trap', 'land'] as const).map(t => chip(this.typeFilter === t, `data-type-filter="${t}"`, t === 'all' ? '전체' : TYPE_NAMES[t])).join('')}</div>
+                  <div aria-label="종족"><em>종족</em>${chip(this.tribeFilter === 'all', 'data-tribe-filter="all"', '전체')}${(Object.keys(TRIBES) as Tribe[]).map(t => chip(this.tribeFilter === t, `data-tribe-filter="${t}"`, TRIBES[t].name)).join('')}</div>
+                </div>`
+              : ''
+          }`;
+  }
+
   private renderCardFilter(open: boolean, act: string, grades = false): string {
     const count =
       (this.rarityFilter !== 'all' ? 1 : 0) +
@@ -4633,6 +4654,15 @@ export class AppShell {
       };
     }
 
+    this.root.querySelectorAll<HTMLElement>('[data-deck-sort]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        this.deckSortBy = btn.dataset.deckSort as 'cost' | 'rarity' | 'grade' | 'name';
+        this.render();
+        this.root.querySelector<HTMLElement>(`[data-deck-sort="${this.deckSortBy}"]`)?.focus();
+      };
+    });
+
     const sortSelect = this.root.querySelector<HTMLSelectElement>('#deck-card-sort');
     if (sortSelect) {
       sortSelect.onchange = () => {
@@ -6013,7 +6043,6 @@ export class AppShell {
           this.root.querySelector<HTMLElement>(this.deckPicking ? '.dk-pick-done' : '.dk-pick-open')?.focus();
         } else if (act === 'showDeckAddable') {
           sfx.play('click');
-          this.deckAddableOnly = true;
           this.deckPicking = true;
           this.render();
         } else if (act === 'toggleDeckAddable') {

@@ -7276,3 +7276,51 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 @media (orientation: portrait) and (max-width: 600px) {
   .screen.dkb.is-view .dk-tray .dk-empty { width: var(--tw) !important; }
 }
+
+/* DECK BOX tools: one 필터 · 정렬 button, everything else in its panel */
+.screen.dkb .dk-fbar { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; }
+.screen.dkb .dk-fbtn {
+  position: relative; flex: 1 1 auto; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 8px; padding: 0 12px;
+  border: 0; border-radius: 10px; background: rgba(10, 11, 19, .62); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); color: #fff; text-align: left;
+}
+.screen.dkb .dk-fbtn.on { box-shadow: inset 0 0 0 1.5px rgba(243, 205, 120, .7); }
+.screen.dkb .dk-fbtn > svg, .screen.dkb .dk-fbtn > img, .screen.dkb .dk-fbtn > .px-icon { flex: none; width: 18px; height: 18px; }
+.screen.dkb .dk-fbtn b { flex: none; font: 800 13.5px/1 var(--font-ui); }
+.screen.dkb .dk-fbtn small { flex: 1 1 auto; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: #ffd98a; font: 600 12.5px/1 var(--font-ui); }
+.screen.dkb .dk-fbtn .f-count { position: static; flex: none; }
+.screen.dkb .dk-freset { flex: none; min-height: 44px; }
+.screen.dkb .dk-more.is-deck { display: grid; gap: 6px; margin: 0 0 8px; padding: 8px; border-radius: 12px; background: rgba(10, 11, 19, .8); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.screen.dkb .dk-more.is-deck > div { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; }
+.screen.dkb .dk-more.is-deck > div > em { flex: none; width: 34px; color: #9aa0b4; font: 700 11.5px/1 var(--font-ui); font-style: normal; }
+.screen.dkb .dk-more.is-deck > div > button { flex: none; min-height: 40px !important; padding: 0 11px; }
+/* the old tool row and element tabs are gone from the deck box */
+.screen.dkb .dk-tools, .screen.dkb .dk-box > .dk-els { display: none !important; }
+
+@media (orientation: portrait) and (max-width: 600px) {
+  /* picking strip: the same real card faces as the wall */
+  .screen.dkb.is-pick .dk-tray { --tw: 46px; height: 74px; align-items: center; }
+  .screen.dkb.is-pick .dk-tray > button { width: var(--tw) !important; height: auto !important; }
+  .screen.dkb.is-pick .dk-tray > button > .dk-art { display: none !important; }
+  .screen.dkb.is-pick .dk-tray > button > .dk-face { display: block; position: relative; isolation: isolate; }
+  .screen.dkb.is-pick .dk-tray > button > .dk-face .tcg { width: var(--tw); pointer-events: none; }
+  .screen.dkb.is-pick .dk-tray > button > .dk-face .tcg :is(.tcg-short, .tcg-stats, .tcg-top-right, .tcg-tier) { display: none !important; }
+  .screen.dkb.is-pick .dk-tray > button > .dk-face .tcg .tcg-name { font-family: var(--font-ui); font-size: 8.5px !important; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .screen.dkb.is-pick .dk-tray > button .dk-strip { display: none !important; }
+  .screen.dkb.is-pick .dk-tray > button .dk-x { z-index: 20; }
+  /* the box: four cards a row */
+  .screen.dkb.is-pick .dk-grid { --tw: 76px; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; column-gap: 6px !important; row-gap: 10px !important; }
+  .screen.dkb.is-pick .dk-grid .dk-cell { width: 100%; min-width: 0; }
+  .screen.dkb.is-pick .dk-grid .tcg .tcg-name { font-size: 10px !important; }
+  /* while filtering, the deck strip stays (the panel is short now) */
+  .screen.dkb.is-pick:has(.dk-more) .dk-tray { display: flex !important; }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  /* card widths follow the phone's width */
+  .screen.dkb.is-pick .dk-grid, .screen.dkb.is-pick .dk-grid .dk-cell { --tw: min(118px, calc((100vw - 82px) / 4)) !important; }
+  .screen.dkb.is-pick .dk-grid .dk-cell .tcg { width: var(--tw) !important; }
+  .screen.dkb.is-view .dk-tray { --tw: min(96px, calc((100vw - 92px) / 5)); }
+  .screen.dkb.is-view .dk-tray.is-many { --tw: min(80px, calc((100vw - 92px) / 6)); }
+}
+@media (orientation: portrait) and (max-width: 600px) {
+  .screen.dkb.is-pick .dk-grid .tcg .tcg-short { display: none !important; }
+}
