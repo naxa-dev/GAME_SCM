@@ -3195,8 +3195,9 @@ export class AppShell {
         ${this.save.soundOn ? row('cycleMusicVol', '배경 음악 크기', vol(this.save.musicVol)) : ''}
         ${this.save.soundOn ? row('cycleSfxVol', '효과음 크기', vol(this.save.sfxVol)) : ''}
         ${toggle('toggleVibrate', '진동', !this.save.vibrateOff)}
-        ${head('기록')}
+        ${head('기록 · 문의')}
         ${row('settingsMove', '기록 옮기기', '옮기기 코드', true)}
+        ${row('contactSupport', '문의하기', SUPPORT_EMAIL, true)}
         ${head('플레이')}
         <div class="se-row-seg" role="group" aria-label="대사 속도">
           <b>대사 속도</b>
@@ -3227,7 +3228,6 @@ export class AppShell {
         </div>
         ${!isOnboardingFullyUnlocked(this.save) ? row('skipOnboarding', '튜토리얼 건너뛰기', this.skipAsk ? '한 번 더 누르면 열림' : '모든 메뉴 열기') : ''}
         ${head('도움말 · 정보')}
-        ${row('contactSupport', '문의하기', SUPPORT_EMAIL, true)}
         <button class="se-row is-go" data-nav="guide"><b>게임 규칙</b><span>카드 · 전투<i aria-hidden="true">›</i></span></button>
         ${row('replayPrologue', '서막 이야기 다시 보기', '로안의 출정 ▶')}
         ${hasSeenVn(this.save, 'hard_intro') ? row('replayHardIntro', '검은 촛불 서막 다시 보기', '다시 켜진 촛불 ▶') : ''}
@@ -7117,6 +7117,7 @@ export class AppShell {
           this.render();
         } else if (act === 'exportBackupCode' || act === 'copyBackupCode') {
           if (act === 'exportBackupCode') this.exportedBackupCode = exportVerifiedBackupCode(this.save);
+          this.importError = '';
           sfx.play('click');
           const code = this.exportedBackupCode;
           this.toastMsg = act === 'exportBackupCode' ? '코드를 만들었어요. 복사하거나 보내 주세요' : '';
