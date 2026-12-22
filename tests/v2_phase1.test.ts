@@ -1,11 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { COLLECTIBLE_CARDS } from '../src/data/cards';
 import {
-  ARCANE_RECIPES,
   claimCollectionMilestone,
   COLLECTION_MILESTONES,
-  executeGradeAscension,
-  getAscensionStatus,
   getCardSourceGuide,
 } from '../src/data/crafting';
 import { STARTER_DECK } from '../src/data/stages';
@@ -174,32 +171,13 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
     expect(sprout.maxHp).toBe(6);
   });
 
-  it('crafts unified 3-Card Synthesis and ascends card grades safely without ever invalidating saved decks', () => {
+  it('keeps saved decks valid at the start (grade ups now go through the 3-card craft)', () => {
     const save = createDefaultSave();
     save.gold = 1000;
-    expect(ARCANE_RECIPES.length).toBe(0);
 
     // 1. Deck protection blocks 3-card synthesis when copies of g_wolf are locked in Deck 1 (2 in Deck 1, 2 owned -> 0 spares)
     expect(validateDeck(save.decks[0].cards, save.collection).ok).toBe(true);
 
-    // 2. Grade Ascension with safe 1-copy in-place deck auto-upgrade (g_wolf: grant 1 extra -> 3 owned, 2 in Deck 1 -> 1 upgraded in-place!)
-    save.collection['g_wolf'] = 3;
-    const wolfSt = getAscensionStatus(save, 'g_wolf')!;
-    expect(wolfSt.canGold2).toBe(true);
-    expect(wolfSt.autoUpgradesDeck).toBe(true);
-    const ascRes = executeGradeAscension(save, 'g_wolf', 'gold2');
-    expect(ascRes.ok).toBe(true);
-    expect(ascRes.targetCardId).toBe('g_wolf~2');
-    expect(save.collection['g_wolf~2']).toBe(1);
-    expect(save.decks[0].cards).toContain('g_wolf~2');
-    for (const d of save.decks) expect(validateDeck(d.cards, save.collection).ok).toBe(true);
-
-    // 3. Free 3-copy ascension all the way up to Mythic (g5)!
-    save.collection['l_seraph~4'] = 3;
-    const freeRes = executeGradeAscension(save, 'l_seraph~4', 'free3');
-    expect(freeRes.ok).toBe(true);
-    expect(freeRes.targetCardId).toBe('l_seraph~5');
-    expect(save.collection['l_seraph~5']).toBe(1);
   });
 
   it('claims Collection Milestones, provides Card Source Guides, and exposes Story Chronicle schema', () => {
@@ -218,7 +196,6 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
     // Card acquisition source guide points to Gem Summon & 3-Card Synthesis (and marks Stag King ending-exclusive)
     const dragonGuide = getCardSourceGuide('f_dragon');
     expect(dragonGuide.packNames).toEqual(['보석 소환', '3장 조합']);
-    expect(dragonGuide.craftRecipe).toBeUndefined();
     expect(getCardSourceGuide('d_stag').endingExclusive).toBe(true);
 
     // Story Chronicle architecture check

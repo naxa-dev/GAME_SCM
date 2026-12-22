@@ -27,6 +27,17 @@ const STEPS = [
   '[data-act="settingsMain"]',
   '[data-act="closeSaveRoom"]',
   '[data-act="cancelQuickSwap"]',
+  // Craft: the bulk sheet and the odds table close, a pending second tap is called off
+  '[data-act="cancelBulkCraft"]',
+  '[data-act="closeCraftOdds"]',
+  '[data-act="cancelCraftAsk"]',
+  // Deck screen layers, innermost first: an open filter, the new-deck row, the rename bar, the hero panel, the big deck view
+  '[data-act="cancelAutoDeck"]',
+  '[data-act="toggleDeckFilter"][aria-expanded="true"]',
+  '[data-act="cancelNewDeck"]',
+  '[data-act="cancelDeckRename"]',
+  '.dk-back[data-act="toggleDeckInfo"]',
+  '.dk-pick-open',
   '[data-act="backToWorldMap"]',
   'button[data-nav="home"]',
 ];
@@ -42,7 +53,10 @@ export function backTarget(): HTMLElement | null {
   const layer = [...document.querySelectorAll<HTMLElement>(LAYERS)].pop();
   if (layer) return layer;
   for (const step of STEPS) {
-    const el = document.querySelector<HTMLElement>(step);
+    // A deck control the layout hides (완료 on a wide screen) is not a step anyone can see
+    const el = step.includes('dk-') || step.includes('Deck')
+      ? [...document.querySelectorAll<HTMLElement>(step)].find(e => e.checkVisibility?.() ?? e.getClientRects().length > 0)
+      : document.querySelector<HTMLElement>(step);
     if (el) return el;
   }
   return null;

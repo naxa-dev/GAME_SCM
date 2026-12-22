@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ELEMENT_ORDER, getCard } from '../src/data/cards';
 import {
-  ARCANE_RECIPES,
   COLLECTION_MILESTONES,
-  CRAFT_PITY_LIMIT,
-  executeGradeAscension,
   craftFailPct,
   executeRandomCraft3,
   getCardSellPrice,
@@ -164,17 +161,12 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
     expect(canCollectionFormValidDeck(save.collection)).toBe(true);
     expect(previewBulkSellDuplicates(save).totalCards).toBe(0);
 
-    // 3-card synthesis & grade ascension from this minimum boundary must also be safely blocked
+    // 3-card synthesis from this minimum boundary must also be safely blocked
     const remIds = Object.entries(save.collection).flatMap(([id, cnt]) => Array(cnt).fill(id) as string[]);
     if (remIds.length >= 3) {
       const prev3 = previewRandomCraft3(save, remIds.slice(0, 3));
       expect(prev3.canExecute).toBe(false);
       expect(executeRandomCraft3(save, remIds.slice(0, 3)).ok).toBe(false);
-    }
-    for (const id of Object.keys(save.collection)) {
-      if ((save.collection[id] ?? 0) >= 3) {
-        expect(executeGradeAscension(save, id, 'gold2').ok).toBe(false);
-      }
     }
   });
 
@@ -183,10 +175,7 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
     save.gold = 5000;
     save.collection['f_imp'] = 10;
 
-    // No guarantee after nine misses any more
-    save.craftPityCount = CRAFT_PITY_LIMIT - 1; // 9
     const prev10th = previewRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp']);
-    expect(prev10th.pityGuaranteed).toBe(false);
 
     // A failure (일반 inputs: 5%) gives no card back but one input, and spends the gold
     expect(craftFailPct(1)).toBe(5);
@@ -203,7 +192,6 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
     expect(save.gold).toBe(goldBefore - prev10th.goldCost);
 
     // Unified 3-card synthesis respects ★ card locks, unlocks undiscovered Codex entry, and increments crafts mission stat
-    expect(ARCANE_RECIPES.length).toBe(0);
     save.collection['d_skeleton'] = 3;
     save.collection['d_bone_pawn'] = 3;
     save.collection['d_grave_hound'] = 3;

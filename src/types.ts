@@ -610,7 +610,6 @@ export interface SaveData {
   gems?: number;
   freeTenPullAvailable?: boolean;
   pityUrCount?: number;
-  craftPityCount?: number;
   packPitySr?: Record<string, number>;
   collection: Record<string, number>;
   discoveredCards?: string[];

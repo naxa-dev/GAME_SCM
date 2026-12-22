@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
   autoPickRandomCraft3,
-  CRAFT_PITY_LIMIT,
   executeBulkSellDuplicates,
   executeRandomCraft3,
   previewBulkSellDuplicates,
@@ -199,10 +198,8 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     expect(resJump.ok).toBe(true);
     expect(resJump.outputCardId).toBe('f_wolf~3');
 
-    // The 10-try guarantee is retired: a long run of crafts still rolls the same odds
-    save.craftPityCount = CRAFT_PITY_LIMIT;
+    // Every craft rolls the same odds: there is no guarantee after a run of crafts
     const prevPity = previewRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf']);
-    expect(prevPity.pityGuaranteed).toBe(false);
     expect(prevPity.odds).toEqual([
       { grade: 2, pct: 95 },
       { grade: 3, pct: 5 },

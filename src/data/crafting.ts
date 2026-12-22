@@ -1,6 +1,7 @@
 import { COLLECTIBLE_CARDS, ELEMENTS, getCard, TRIBES } from './cards';
-import { baseId, Grade, GRADE_NAMES, gradeOf, GRADES, withGrade } from './grades';
+import { baseId, Grade, gradeOf, GRADES, withGrade } from './grades';
 import { MAX_COPIES } from './stages';
+import { josa } from '../ui/josa';
 import { FACTIONS, factionOf } from '../art/factions';
 import {
   canCollectionFormValidDeck,
@@ -8,38 +9,10 @@ import {
   isCardLocked,
   persistSave,
   recordMissionStat,
-  validateDeck,
+  withDeferredSave,
 } from '../state/storage';
 import type { ElementType, Rarity, SaveData, Tribe } from '../types';
 
-export interface RecipeIngredient {
-  baseCardId: string;
-  count: number;
-}
-
-export interface ArcaneRecipe {
-  id: string;
-  name: string;
-  el: ElementType;
-  ingredients: RecipeIngredient[];
-  goldCost: number;
-  outputBaseId: string;
-  outputGrade: Grade;
-  tagline: string;
-}
-
-/** Special recipes abolished: unified into 3-card synthesis (same-card upgrade, same-element/faction/tribe lock). */
-export const ARCANE_RECIPES: ArcaneRecipe[] = [];
-
-/** Gold cost when ascending 2 copies of grade G -> 1 copy of grade G+1 (3 spare copies is 0 G free!). */
-export const ASCENSION_GOLD_COST: Record<1 | 2 | 3 | 4, number> = {
-  1: 35,
-  2: 70,
-  3: 120,
-  4: 190,
-};
-
-/** Maximum copies of an exact cardId currently used in any of the player's saved decks. */
 export function getDeckLockedCount(save: SaveData, exactCardId: string): number {
   let maxUsed = 0;
   for (const d of save.decks) {
@@ -76,225 +49,6 @@ function preservesPlayableDeck(save: SaveData, delta: Record<string, number>): b
   const simCollection = cloneCollectionWithDelta(save.collection, delta);
   return canCollectionFormValidDeck(simCollection);
 }
-
-export interface IngredientCheck {
-  baseCardId: string;
-  needed: number;
-  totalOwned: number;
-  totalSpare: number;
-  deckLocked: number;
-  userLocked: number;
-  picks: { cardId: string; count: number }[];
-  ok: boolean;
-}
-
-/** Picks lowest-grade unlocked spare copies first so players never break decks or consume ★locked cards. */
-export function inspectRecipeIngredient(save: SaveData, baseCardId: string, needed: number): IngredientCheck {
-  let totalOwned = 0;
-  let totalSpare = 0;
-  let deckLocked = 0;
-  let userLocked = 0;
-  let rem = needed;
-  const picks: { cardId: string; count: number }[] = [];
-
-  for (const g of GRADES) {
-    const id = withGrade(baseCardId, g);
-    const owned = save.collection[id] ?? 0;
-    const locked = getDeckLockedCount(save, id);
-    const unlockedCap = Math.max(0, owned - locked);
-    const isLocked = isCardLocked(save, id);
-    const spare = isLocked ? 0 : unlockedCap;
-    totalOwned += owned;
-    totalSpare += spare;
-    deckLocked += Math.min(owned, locked);
-    if (isLocked) userLocked += unlockedCap;
-    if (spare > 0 && rem > 0) {
-      const take = Math.min(spare, rem);
-      picks.push({ cardId: id, count: take });
-      rem -= take;
-    }
-  }
-
-  return {
-    baseCardId,
-    needed,
-    totalOwned,
-    totalSpare,
-    deckLocked,
-    userLocked,
-    picks,
-    ok: rem === 0,
-  };
-}
-
-export interface RecipeStatus {
-  recipe: ArcaneRecipe;
-  outputCardId: string;
-  outputOwned: number;
-  ingredients: IngredientCheck[];
-  canCraft: boolean;
-  reason?: string;
-}
-
-export function getRecipeStatus(save: SaveData, recipe: ArcaneRecipe): RecipeStatus {
-  const outputCardId = withGrade(recipe.outputBaseId, recipe.outputGrade);
-  const outputOwned = save.collection[outputCardId] ?? 0;
-  const ingredients = recipe.ingredients.map(ing => inspectRecipeIngredient(save, ing.baseCardId, ing.count));
-  return {
-    recipe,
-    outputCardId,
-    outputOwned,
-    ingredients,
-    canCraft: false,
-    reason: '특별 조합이 3장 조합으로 통합되었어요.',
-  };
-}
-
-export function executeArcaneRecipe(
-  _save: SaveData,
-  _recipeId: string
-): { ok: boolean; outputCardId?: string; reason?: string } {
-  return { ok: false, reason: '특별 조합이 3장 조합으로 통합되었어요.' };
-}
-
-export interface AscensionStatus {
-  sourceCardId: string;
-  targetCardId: string;
-  fromGrade: 1 | 2 | 3 | 4;
-  toGrade: Grade;
-  owned: number;
-  spare: number;
-  locked: number;
-  targetOwned: number;
-  goldCost2: number;
-  canGold2: boolean;
-  canFree3: boolean;
-  autoUpgradesDeck: boolean;
-  reason?: string;
-}
-
-/**
- * Evaluates Grade Ascension (2 copies + gold OR 3 copies free -> 1 copy of next grade).
- * Safe Deck Auto-Upgrade: if consuming copies leaves a saved deck short by at most 1 copy,
- * that single slot in the deck can seamlessly upgrade in-place to the new higher-grade card while keeping 24/24 validity!
- */
-export function getAscensionStatus(save: SaveData, sourceCardId: string): AscensionStatus | null {
-  const g = gradeOf(sourceCardId);
-  if (g >= 5) return null;
-  const fromGrade = g as 1 | 2 | 3 | 4;
-  const toGrade = (g + 1) as Grade;
-  const targetCardId = withGrade(sourceCardId, toGrade);
-  const owned = save.collection[sourceCardId] ?? 0;
-  const locked = getDeckLockedCount(save, sourceCardId);
-  const spare = Math.max(0, owned - locked);
-  const targetOwned = save.collection[targetCardId] ?? 0;
-  const goldCost2 = ASCENSION_GOLD_COST[fromGrade];
-
-  const canSafelyConsume = (consumeCount: number): { ok: boolean; upgradesDeck: boolean; softlock?: boolean } => {
-    if (owned < consumeCount || targetOwned >= MAX_COPIES) return { ok: false, upgradesDeck: false };
-    const remSource = owned - consumeCount;
-    const nextTargetOwned = targetOwned + 1;
-    let upgradesDeck = false;
-    for (const d of save.decks) {
-      const usedSource = d.cards.filter(x => x === sourceCardId).length;
-      const deficit = Math.max(0, usedSource - remSource);
-      if (deficit > 1) return { ok: false, upgradesDeck: false };
-      if (deficit === 1) {
-        const usedTarget = d.cards.filter(x => x === targetCardId).length;
-        if (usedTarget + 1 > nextTargetOwned) return { ok: false, upgradesDeck: false };
-        upgradesDeck = true;
-      }
-    }
-    if (!preservesPlayableDeck(save, { [sourceCardId]: -consumeCount, [targetCardId]: 1 })) {
-      return { ok: false, upgradesDeck: false, softlock: true };
-    }
-    return { ok: true, upgradesDeck };
-  };
-
-  const check2 = canSafelyConsume(2);
-  const check3 = canSafelyConsume(3);
-  const canGold2 = check2.ok && save.gold >= goldCost2;
-  const canFree3 = check3.ok;
-
-  let reason: string | undefined;
-  if (targetOwned >= MAX_COPIES) reason = `${GRADE_NAMES[toGrade]} 등급 최대 보유(3/3)`;
-  else if (owned < 2) reason = '동일 등급 2장 이상 필요';
-  else if (check2.softlock || check3.softlock) reason = MIN_DECK_SOFTLOCK_MSG;
-  else if (!check2.ok) reason = '덱에 2장 이상 편성 중 (여분 1장 더 필요)';
-  else if (!canGold2 && !canFree3) reason = `골드 부족 (${goldCost2} G)`;
-
-  return {
-    sourceCardId,
-    targetCardId,
-    fromGrade,
-    toGrade,
-    owned,
-    spare,
-    locked,
-    targetOwned,
-    goldCost2,
-    canGold2,
-    canFree3,
-    autoUpgradesDeck: canFree3 ? check3.upgradesDeck : check2.upgradesDeck,
-    reason,
-  };
-}
-
-export function executeGradeAscension(
-  save: SaveData,
-  sourceCardId: string,
-  mode: 'gold2' | 'free3' = 'gold2'
-): { ok: boolean; targetCardId?: string; upgradedDecks?: number; reason?: string } {
-  const st = getAscensionStatus(save, sourceCardId);
-  if (!st) return { ok: false, reason: '전설 등급은 더 이상 승급할 수 없어요.' };
-
-  const useFree3 = mode === 'free3';
-  if (useFree3 && !st.canFree3) return { ok: false, reason: '무료 승급에는 여분 포함 3장이 필요해요.' };
-  if (!useFree3 && !st.canGold2) return { ok: false, reason: st.reason ?? '승급 조건을 만족하지 않아요.' };
-
-  const consumeCount = useFree3 ? 3 : 2;
-  const goldCost = useFree3 ? 0 : st.goldCost2;
-  const nextSourceOwned = st.owned - consumeCount;
-
-  // Clone decks to verify 100% deck validity before mutating
-  const nextCollection = { ...save.collection };
-  if (nextSourceOwned <= 0) delete nextCollection[sourceCardId];
-  else nextCollection[sourceCardId] = nextSourceOwned;
-  nextCollection[st.targetCardId] = st.targetOwned + 1;
-
-  let upgradedDecks = 0;
-  const nextDecks = save.decks.map(d => {
-    const cards = d.cards.slice();
-    const usedSource = cards.filter(x => x === sourceCardId).length;
-    const deficit = Math.max(0, usedSource - nextSourceOwned);
-    if (deficit === 1) {
-      const idx = cards.lastIndexOf(sourceCardId);
-      if (idx >= 0) {
-        cards[idx] = st.targetCardId;
-        upgradedDecks++;
-      }
-    }
-    return { ...d, cards };
-  });
-
-  // Verify no currently valid deck becomes invalid
-  for (let i = 0; i < save.decks.length; i++) {
-    const wasValid = validateDeck(save.decks[i].cards, save.collection).ok;
-    if (wasValid && !validateDeck(nextDecks[i].cards, nextCollection).ok) {
-      return { ok: false, reason: '덱에 쓸 카드가 모자라져서 만들 수 없어요' };
-    }
-  }
-
-  save.gold -= goldCost;
-  save.collection = nextCollection;
-  save.decks = nextDecks;
-  persistSave(save);
-  return { ok: true, targetCardId: st.targetCardId, upgradedDecks };
-}
-
-// =========================================================================
-// COLLECTION MILESTONE REWARDS & ACQUISITION SOURCE GUIDE
-// =========================================================================
 
 export interface CollectionMilestone {
   id: string;
@@ -385,13 +139,13 @@ export function claimCollectionMilestone(
   milestoneId: string
 ): { ok: boolean; rewardGold: number; bonusCardId?: string; refundGold?: number; reason?: string } {
   const ms = COLLECTION_MILESTONES.find(m => m.id === milestoneId);
-  if (!ms) return { ok: false, rewardGold: 0, reason: '존재하지 않는 보상이에요.' };
+  if (!ms) return { ok: false, rewardGold: 0, reason: '존재하지 않는 보상이에요' };
   const claimed = save.claimedMilestones ?? [];
-  if (claimed.includes(ms.id)) return { ok: false, rewardGold: 0, reason: '이미 수령한 보상이에요.' };
+  if (claimed.includes(ms.id)) return { ok: false, rewardGold: 0, reason: '이미 수령한 보상이에요' };
 
   const prog = getCollectionProgress(save);
   if (getMilestoneProgressValue(ms, prog) < ms.target) {
-    return { ok: false, rewardGold: 0, reason: '아직 달성 조건에 도달하지 못했어요.' };
+    return { ok: false, rewardGold: 0, reason: '아직 달성 조건에 도달하지 못했어요' };
   }
 
   save.claimedMilestones = [...claimed, ms.id];
@@ -408,8 +162,6 @@ export function claimCollectionMilestone(
 
 export interface CardSourceGuide {
   packNames: string[];
-  craftRecipe?: ArcaneRecipe;
-  usedInRecipes: ArcaneRecipe[];
   endingExclusive?: boolean;
   guideText: string;
 }
@@ -421,8 +173,6 @@ export function getCardSourceGuide(cardId: string): CardSourceGuide {
       '보통 모드 최종관문(영혼의 성좌) 완주 시 획득, 검은 촛불(어려움) 진 엔딩 완주 시 전설 등급 획득 — 소환·조합에서는 나오지 않아요';
     return {
       packNames: [stagGuide],
-      craftRecipe: undefined,
-      usedInRecipes: [],
       endingExclusive: true,
       guideText: stagGuide,
     };
@@ -437,8 +187,6 @@ export function getCardSourceGuide(cardId: string): CardSourceGuide {
         : `보석 소환, 3장 조합, ${elName} 지역 전투 전리품에서 얻을 수 있어요`;
   return {
     packNames: ['보석 소환', '3장 조합'],
-    craftRecipe: undefined,
-    usedInRecipes: [],
     endingExclusive: false,
     guideText,
   };
@@ -449,7 +197,7 @@ export function elementLabelOf(el: ElementType): string {
 }
 
 // =========================================================================
-// UNIFIED 3-CARD SYNTHESIS (55/40/5% · Mixed 80/20% · 10-Try Pity · Always-Visible Odds & Cost!)
+// UNIFIED 3-CARD SYNTHESIS (55/40/5% · Mixed 80/20% · each craft can fail · odds and cost always shown)
 // =========================================================================
 
 export const CRAFT_RARITY_BASE_COST: Record<Rarity, number> = {
@@ -459,13 +207,6 @@ export const CRAFT_RARITY_BASE_COST: Record<Rarity, number> = {
   UR: 320,
 };
 
-export const CRAFT_TIER_COST_GUIDE = {
-  star1: 40,
-  star2: 80,
-  star3: 160,
-  star4: 320,
-} as const;
-
 export const RANDOM_CRAFT_GOLD_COST: Record<Grade, number> = {
   1: 40,
   2: 80,
@@ -473,8 +214,6 @@ export const RANDOM_CRAFT_GOLD_COST: Record<Grade, number> = {
   4: 220,
   5: 320,
 };
-
-export const CRAFT_PITY_LIMIT = 10;
 
 /** A craft can fail: the higher the lowest grade put in, the likelier (일반 5% … 전설 25%).
  *  On a failure no card comes out and one of the three inputs comes back; the gold is spent. */
@@ -502,12 +241,9 @@ export interface RandomCraftPreview {
   fixedFaction?: 'undead' | 'fallen';
   allSameTribe?: boolean;
   fixedTribe?: Tribe;
-  pityCount: number;
-  pityGuaranteed: boolean;
   goldCost: number;
-  tierCostGuide: { star1: number; star2: number; star3: number; star4: number };
   odds: { grade: Grade; pct: number }[];
-  gradeOdds: { grade: Grade; pct: number }[];
+  /** What this set of three fixes about the outcome (one element, faction or tribe), in a line each */
   bonuses: string[];
 }
 
@@ -516,14 +252,11 @@ function buildCraftGradeOdds(params: {
   allSameGrade: boolean;
   allLegend: boolean;
   allSameBase: boolean;
-  pityGuaranteed: boolean;
 }): { grade: Grade; pct: number }[] {
-  const { minGrade, allSameGrade, allLegend, allSameBase, pityGuaranteed } = params;
+  const { minGrade, allSameGrade, allLegend, allSameBase } = params;
   const odds: { grade: Grade; pct: number }[] = [];
   if (allLegend) {
     odds.push({ grade: 5, pct: 100 });
-  } else if (pityGuaranteed) {
-    odds.push({ grade: Math.min(5, minGrade + 1) as Grade, pct: 100 });
   } else if (allSameBase) {
     const up = Math.min(5, minGrade + 1) as Grade;
     const up2 = Math.min(5, minGrade + 2) as Grade;
@@ -549,8 +282,6 @@ function buildCraftGradeOdds(params: {
 
 export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): RandomCraftPreview {
   const slotCardIds = Array.isArray(selectedCardIds) ? selectedCardIds.slice(0, 3) : [];
-  const pityCount = save.craftPityCount ?? 0;
-  const tierCostGuide = { ...CRAFT_TIER_COST_GUIDE };
 
   // Pad missing slots (< 3) with default N grade-1 baseline so odds & baseline cost are ALWAYS visible!
   const selectedCards = slotCardIds.map(id => getCard(id));
@@ -580,9 +311,6 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
   const allSameTribe =
     fullCount && !allSameBase && !allLegend && Boolean(firstTribe) && tribes[1] === firstTribe && tribes[2] === firstTribe;
   const fixedTribe = allSameTribe ? firstTribe : undefined;
-  // The 10-try guarantee is retired: every craft rolls its odds
-  const pityGuaranteed = false;
-  void pityCount;
 
   const maxRarityCost =
     selectedCards.length > 0
@@ -595,16 +323,14 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
     allSameGrade,
     allLegend,
     allSameBase,
-    pityGuaranteed,
   });
 
   const bonuses: string[] = [];
-  if (pityGuaranteed) bonuses.push(`10회 천장 발동 · ${GRADE_NAMES[Math.min(5, minGrade + 1) as Grade]} 확정!`);
-  if (allLegend) bonuses.push('전설 3장 재조합 · 새로운 전설 카드 확정!');
-  if (allSameBase) bonuses.push(`같은 카드 세 장: 성공하면 ${getCard(bases[0]).name} 등급이 올라요`);
-  else if (fixedFaction) bonuses.push(`${FACTIONS[fixedFaction].name} 진영(어둠) 출현 고정 보너스!`);
-  else if (allSameElement) bonuses.push(`${ELEMENTS[els[0]].name} 속성 출현 고정 보너스!`);
-  if (fixedTribe) bonuses.push(`${TRIBES[fixedTribe].name} 종족 생물 우선 필터 보너스!`);
+  if (allLegend) bonuses.push('전설 3장이라 성공하면 다른 전설 카드로 바뀌어요');
+  if (allSameBase) bonuses.push(`같은 카드 3장이라 성공하면 ${getCard(bases[0]).name} 등급이 올라요`);
+  else if (fixedFaction) bonuses.push(`모두 ${FACTIONS[fixedFaction].name} 진영이라 ${FACTIONS[fixedFaction].name} 진영 카드만 나와요`);
+  else if (allSameElement) bonuses.push(`모두 ${ELEMENTS[els[0]].name} 속성이라 ${ELEMENTS[els[0]].name} 카드만 나와요`);
+  if (fixedTribe) bonuses.push(`모두 ${josa(TRIBES[fixedTribe].name, '이라', '라')} ${TRIBES[fixedTribe].name} 생물이 먼저 나와요`);
 
   if (!fullCount) {
     return {
@@ -618,12 +344,8 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
       allSameElement: false,
       allSameFaction: false,
       allSameTribe: false,
-      pityCount,
-      pityGuaranteed,
       goldCost,
-      tierCostGuide,
       odds,
-      gradeOdds: odds,
       bonuses,
     };
   }
@@ -649,12 +371,8 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
         fixedFaction,
         allSameTribe,
         fixedTribe,
-        pityCount,
-        pityGuaranteed,
         goldCost,
-        tierCostGuide,
         odds,
-        gradeOdds: odds,
         bonuses,
       };
     }
@@ -684,12 +402,8 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
       fixedFaction,
       allSameTribe,
       fixedTribe,
-      pityCount,
-      pityGuaranteed,
       goldCost,
-      tierCostGuide,
       odds,
-      gradeOdds: odds,
       bonuses,
     };
   }
@@ -698,7 +412,7 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
   return {
     validCount: true,
     canExecute,
-    reason: canExecute ? undefined : `골드가 모자라요 (필요 ${goldCost} G)`,
+    reason: canExecute ? undefined : `골드가 모자라요 (필요 ${goldCost}골드)`,
     minGrade,
     allSameGrade,
     allLegend,
@@ -710,12 +424,8 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
     fixedFaction,
     allSameTribe,
     fixedTribe,
-    pityCount,
-    pityGuaranteed,
     goldCost,
-    tierCostGuide,
     odds,
-    gradeOdds: odds,
     bonuses,
   };
 }
@@ -741,7 +451,7 @@ export function autoPickRandomCraft3(save: SaveData, elFilter: ElementType | 'al
     const bases = picks.map(baseId);
     if (bases[0] === bases[1] && bases[1] === bases[2]) {
       const minG = Math.min(...picks.map(gradeOf)) as Grade;
-      const outId = withGrade(bases[0], minG);
+      const outId = withGrade(bases[0], Math.min(5, minG + 1) as Grade);
       delta[outId] = (delta[outId] ?? 0) + 1;
     }
     return preservesPlayableDeck(save, delta);
@@ -818,7 +528,7 @@ export function executeRandomCraft3(
 } {
   const prev = previewRandomCraft3(save, slotCardIds);
   if (!prev.canExecute) {
-    return { ok: false, reason: prev.reason ?? '조합 조건을 만족하지 않아요.' };
+    return { ok: false, reason: prev.reason ?? '조합 조건을 만족하지 않아요' };
   }
 
   // Consume the 3 cards
@@ -834,6 +544,8 @@ export function executeRandomCraft3(
     const back = slotCardIds[Math.min(slotCardIds.length - 1, Math.floor(rng() * slotCardIds.length))];
     save.collection[back] = (save.collection[back] ?? 0) + 1;
     recordMissionStat(save, 'crafts', 1);
+    // Saved now, like a success: closing the app must never undo a failed craft
+    persistSave(save);
     return { ok: true, failed: true, returnedCardId: back };
   }
 
@@ -896,7 +608,7 @@ export function executeRandomCraft3(
       pool = excludeInputs(pool);
     }
     // Weight slightly by rarity so UR stays exciting while all summonable cards can emerge
-    const weights: Record<Rarity, number> = { N: 48, R: 32, SR: 15, UR: 5 };
+    const weights = CRAFT_STAR_WEIGHTS;
     const totalW = pool.reduce((acc, c) => acc + weights[c.rarity], 0);
     let pickRoll = rng() * totalW;
     outBaseId = pool[0].id;
@@ -1066,27 +778,47 @@ export function executeBulkSellDuplicates(save: SaveData): {
 // BULK SAME-CARD CRAFT: every spare set of three identical cards, in one go
 // =========================================================================
 export interface BulkSameCraftPlan {
-  groups: { id: string; times: number; goldEach: number }[];
+  groups: { id: string; times: number; goldEach: number; failPct: number }[];
   total: number;
   gold: number;
+  /** Sets left out by the default range (영웅 grade, ★★★/★★★★ cards), countable when `wide` is off */
+  heldBack: number;
 }
 
-/** Each exact card with three or more spare, unlocked copies (legends left out) makes floor(spare / 3) crafts */
-export function planBulkSameCraft(save: SaveData): BulkSameCraftPlan {
+/** Cards a bulk craft takes only when asked: 희귀 grade and up (15%+ to fail, the same line where a single craft asks twice)
+ *  and the rarest cards */
+function bulkNeedsAsk(id: string): boolean {
+  const r = getCard(id).rarity;
+  return gradeOf(id) >= 3 || r === 'SR' || r === 'UR';
+}
+
+/** Each exact card with three or more spare, unlocked copies (legends left out) makes floor(spare / 3) crafts.
+ *  By default only 일반·고급 grades of ★/★★ cards; `wide` adds 희귀·영웅 and ★★★/★★★★ too; `skip` leaves cards out.
+ *  Gold is not checked here: the plan lists every set, the sheet says how much gold is short, and the run stops when it runs out. */
+export function planBulkSameCraft(save: SaveData, opts: { wide?: boolean; skip?: Iterable<string> } = {}): BulkSameCraftPlan {
+  const skip = new Set(opts.skip ?? []);
+  const rich = { ...save, gold: Number.MAX_SAFE_INTEGER };
   const groups: BulkSameCraftPlan['groups'] = [];
+  let heldBack = 0;
   for (const id of Object.keys(save.collection)) {
     if (gradeOf(id) === 5) continue;
     const spare = getUnlockedSpareCount(save, id);
     if (spare < 3) continue;
-    const pv = previewRandomCraft3(save, [id, id, id]);
+    const pv = previewRandomCraft3(rich, [id, id, id]);
     if (!pv.canExecute) continue;
-    groups.push({ id, times: Math.floor(spare / 3), goldEach: pv.goldCost });
+    if (skip.has(id)) continue;
+    if (!opts.wide && bulkNeedsAsk(id)) {
+      heldBack += Math.floor(spare / 3);
+      continue;
+    }
+    groups.push({ id, times: Math.floor(spare / 3), goldEach: pv.goldCost, failPct: craftFailPct(gradeOf(id)) });
   }
   groups.sort((a, b) => gradeOf(a.id) - gradeOf(b.id) || a.id.localeCompare(b.id));
   return {
     groups,
     total: groups.reduce((n, g) => n + g.times, 0),
     gold: groups.reduce((n, g) => n + g.times * g.goldEach, 0),
+    heldBack,
   };
 }
 
@@ -1100,23 +832,57 @@ export interface BulkSameCraftResult {
 }
 
 /** Runs the plan one craft at a time (each can fail like any craft); stops when the gold runs out */
-export function executeBulkSameCraft(save: SaveData, rng: () => number = Math.random): BulkSameCraftResult {
-  const plan = planBulkSameCraft(save);
+export function executeBulkSameCraft(save: SaveData, rng: () => number = Math.random, opts: { wide?: boolean; skip?: Iterable<string> } = {}): BulkSameCraftResult {
+  const plan = planBulkSameCraft(save, opts);
   if (!plan.total) return { ok: false, results: [], goldSpent: 0, outOfGold: false, reason: '같은 카드 3장 묶음이 없어요' };
   const results: BulkSameCraftResult['results'] = [];
   const goldBefore = save.gold;
   let outOfGold = false;
-  for (const g of plan.groups) {
-    for (let t = 0; t < g.times; t++) {
-      if (save.gold < g.goldEach) {
-        outOfGold = true;
-        break;
+  // One save at the end instead of one per craft (each craft would write the whole save)
+  withDeferredSave(() => {
+    for (const g of plan.groups) {
+      for (let t = 0; t < g.times; t++) {
+        if (save.gold < g.goldEach) {
+          outOfGold = true;
+          break;
+        }
+        const res = executeRandomCraft3(save, [g.id, g.id, g.id], rng);
+        if (!res.ok) break;
+        results.push({ inputId: g.id, outputCardId: res.outputCardId, failed: res.failed, returnedCardId: res.returnedCardId, newlyDiscovered: res.newlyDiscovered });
       }
-      const res = executeRandomCraft3(save, [g.id, g.id, g.id], rng);
-      if (!res.ok) break;
-      results.push({ inputId: g.id, outputCardId: res.outputCardId, failed: res.failed, returnedCardId: res.returnedCardId, newlyDiscovered: res.newlyDiscovered });
+      if (outOfGold) break;
     }
-    if (outOfGold) break;
-  }
+  });
+  persistSave(save);
   return { ok: results.length > 0, results, goldSpent: goldBefore - save.gold, outOfGold, reason: results.length ? undefined : '골드가 모자라요' };
 }
+
+/** Odds as shown: whole percents for each outcome and the failure that always add up to 100
+ *  (largest remainder, so no row is off by more than the rounding) */
+export function displayCraftOdds(odds: { grade: Grade; pct: number }[], failPct: number): { grades: { grade: Grade; pct: number }[]; fail: number } {
+  const raw = [...odds.map(o => (o.pct * (100 - failPct)) / 100), failPct];
+  const floors = raw.map(Math.floor);
+  let left = 100 - floors.reduce((a, b) => a + b, 0);
+  const order = raw.map((v, i) => [v - Math.floor(v), i] as const).sort((a, b) => b[0] - a[0]);
+  for (const [, i] of order) {
+    if (left <= 0) break;
+    floors[i]++;
+    left--;
+  }
+  return { grades: odds.map((o, i) => ({ grade: o.grade, pct: floors[i] })), fail: floors[floors.length - 1] };
+}
+
+/** Every craft's odds by its lowest grade, for the odds table: three of the same card, three of one grade, mixed */
+export function craftOddsTable(): { minGrade: Grade; gold: number; fail: number; same: { grade: Grade; pct: number }[]; oneGrade: { grade: Grade; pct: number }[]; mixed: { grade: Grade; pct: number }[] }[] {
+  return GRADES.map(minGrade => {
+    const fail = craftFailPct(minGrade);
+    // Three legends (the only way the lowest grade is 전설) always roll another legend
+    const allLegend = minGrade === 5;
+    const shown = (allSameGrade: boolean, allSameBase: boolean) =>
+      displayCraftOdds(buildCraftGradeOdds({ minGrade, allSameGrade, allLegend, allSameBase: allSameBase && !allLegend }), fail).grades;
+    return { minGrade, gold: RANDOM_CRAFT_GOLD_COST[minGrade], fail, same: shown(true, true), oneGrade: shown(true, false), mixed: allLegend ? [] : shown(false, false) };
+  });
+}
+
+/** How the kind of card that comes out is drawn: each card in the pool weighs by its ★ */
+export const CRAFT_STAR_WEIGHTS: Record<Rarity, number> = { N: 48, R: 32, SR: 15, UR: 5 };

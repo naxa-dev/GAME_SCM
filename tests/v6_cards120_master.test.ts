@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { factionOf } from '../src/art/factions';
 import { BOSS_MOTIFS, cardImage } from '../src/art/svgArt';
 import { CARD_LIST, COLLECTIBLE_CARDS, getCard, MASTERS } from '../src/data/cards';
-import { ARCANE_RECIPES, getCardSellPrice, previewRandomCraft3 } from '../src/data/crafting';
+import { getCardSellPrice, previewRandomCraft3 } from '../src/data/crafting';
 import { resolveMasterEquipBonus } from '../src/data/equipment';
 import { withGrade } from '../src/data/grades';
 import { HERO_LEVEL_XP } from '../src/data/heroLevel';
@@ -255,7 +255,6 @@ describe('v6.0 — 120-Card Master Roster, 5 Spatial Chess/Janggi Keywords, 4 El
   });
 
   it('verifies abolished Special Recipes & Gold Packs and zero gold arbitrage on unified 3-Card Synthesis', () => {
-    expect(ARCANE_RECIPES).toEqual([]);
     expect(SHOP_PACKS).toEqual([]);
 
     const save = createDefaultSave();

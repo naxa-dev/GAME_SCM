@@ -9,7 +9,6 @@ import {
   rarityStarsLabel,
 } from '../src/data/cards';
 import {
-  ARCANE_RECIPES,
   COLLECTION_MILESTONES,
   executeRandomCraft3,
   getCardSellPrice,
@@ -260,7 +259,6 @@ describe('v7.0 Release 10-Item Overhaul Verification', () => {
   });
 
   it('4 & 5. Unified 3-Card Synthesis with empty-slot always-visible odds/cost + ★~★★★★ innate rarity separation', () => {
-    expect(ARCANE_RECIPES).toEqual([]);
     const save = createDefaultSave();
 
     // Even with 0, 1, or 2 slots filled, previewRandomCraft3 exposes grade odds (100% sum) & base cost

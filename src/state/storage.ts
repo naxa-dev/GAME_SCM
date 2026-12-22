@@ -72,7 +72,6 @@ export function createDefaultSave(): SaveData {
     gems: 300,
     freeTenPullAvailable: true,
     pityUrCount: 0,
-    craftPityCount: 0,
     packPitySr: {},
     collection,
     discoveredCards: extractOwnedBaseIds(collection),
@@ -222,7 +221,8 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
                 : `덱 ${idx + 1}`,
           masterId: d?.masterId && ALL_HEROES.includes(d.masterId) ? d.masterId : 'roan',
           style: sanitizeStyle(d?.style),
-          cards: fitDeckSize(sanitizeDeckCards(d?.cards), collection),
+          // Only a deck over the size (the older 20 to 30 rule) is cut; a short deck stays as the player left it
+          cards: sanitizeDeckCards(d?.cards).slice(0, DECK_SIZE),
         }))
       : def.decks;
 
@@ -253,6 +253,8 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     return Array.isArray(parsed.heroesUnlocked) || set.size > 0 ? Array.from(set) : [];
   })();
 
+  // The craft pity counter is retired; old saves drop it here
+  delete (parsed as Record<string, unknown>).craftPityCount;
   const merged: SaveData = {
     ...def,
     ...parsed,
@@ -272,7 +274,6 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     freeTenPullAvailable:
       typeof parsed.freeTenPullAvailable === 'boolean' ? parsed.freeTenPullAvailable : def.freeTenPullAvailable,
     pityUrCount: typeof parsed.pityUrCount === 'number' ? parsed.pityUrCount : 0,
-    craftPityCount: typeof parsed.craftPityCount === 'number' ? parsed.craftPityCount : 0,
     packPitySr: cleanPackPity,
     collection,
     discoveredCards: Array.from(discSet),
@@ -391,7 +392,19 @@ export function loadSave(): SaveData {
   return back ?? createDefaultSave();
 }
 
+/** While a batch runs (한 번에 조합), saves wait and the batch writes once at its end */
+let saveDeferred = 0;
+export function withDeferredSave<T>(fn: () => T): T {
+  saveDeferred++;
+  try {
+    return fn();
+  } finally {
+    saveDeferred--;
+  }
+}
+
 export function persistSave(save: SaveData) {
+  if (saveDeferred > 0) return;
   try {
     stampSaveChecksum(save);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(save));
@@ -464,14 +477,6 @@ export function addDeckSlot(
   save.activeDeckIdx = save.decks.length - 1;
   persistSave(save);
   return { ok: true, deckIdx: save.activeDeckIdx };
-}
-
-export function createNewDeck(
-  save: SaveData,
-  masterId?: MasterDef['id'],
-  name?: string
-): { ok: boolean; deckIdx?: number; reason?: string } {
-  return addDeckSlot(save, { masterId, name });
 }
 
 export function deleteDeckSlot(
@@ -573,6 +578,27 @@ export function recordDiscoveredCards(save: SaveData, cardIds: string[]): string
 // =========================================================================
 // DECK VALIDATION (24 Cards, Same<=3, Same-Card g5<=1, UR<=1)
 // =========================================================================
+
+/** Can `inId` take the place of one `outId` in the deck without breaking a copy limit? (Ownership is checked by the caller.) */
+export function canReplaceDeckCardWith(deckCards: string[], outId: string, inId: string): boolean {
+  if (outId === inId) return false;
+  const inDef = getCard(inId);
+  const inBase = baseId(inId);
+  const outBase = baseId(outId);
+  const inGrade = gradeOf(inId);
+
+  const maxSpecies = inDef.rarity === 'UR' ? MAX_UR_PER_CARD : MAX_COPIES;
+  const curSpecies = deckCards.filter(c => baseId(c) === inBase).length - (outBase === inBase ? 1 : 0);
+  if (curSpecies >= maxSpecies) return false;
+
+  if (inGrade === 5) {
+    const curMythic =
+      deckCards.filter(c => baseId(c) === inBase && gradeOf(c) === 5).length -
+      (outBase === inBase && gradeOf(outId) === 5 ? 1 : 0);
+    if (curMythic >= MAX_MYTHIC_PER_CARD) return false;
+  }
+  return true;
+}
 
 /** Cuts a deck to DECK_SIZE, or fills it with owned cards, small creatures first (decks from the older 20 to 30 rule) */
 export function fitDeckSize(cards: string[], collection: Record<string, number>): string[] {

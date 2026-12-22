@@ -354,7 +354,6 @@ const REGION_BY_EL: Record<CardDef['el'], string> = {
 
 function buildMysterySourceClues(c: CardDef): {
   bossClue?: string;
-  recipeClue?: string;
   starChestClue?: string;
   milestoneClue?: string;
   lootAndSummonClue: string;
@@ -392,13 +391,6 @@ function buildMysterySourceClues(c: CardDef): {
     }
   }
 
-  // 2. Check Arcane Synthesis special recipe without leaking recipe or ingredient names
-  const src = getCardSourceGuide(c.id);
-  let recipeClue: string | undefined;
-  if (src.craftRecipe) {
-    const outGrade = GRADE_NAMES[src.craftRecipe.outputGrade];
-    recipeClue = `조합의 특별 조합에서 ${src.craftRecipe.goldCost}골드로 만들어요 (${outGrade}).`;
-  }
 
   // 3. Check World Region Star Chest & Collection Milestone rewards without leaking card names
   const chestHints: string[] = [];
@@ -427,7 +419,7 @@ function buildMysterySourceClues(c: CardDef): {
         ? '어느 지역이든 이기면 나올 수 있어요. 소환과 조합에서도 나와요.'
         : `${regionName}에서 이기면 나올 수 있어요. 소환과 조합에서도 나와요.`;
 
-  return { bossClue, recipeClue, starChestClue, milestoneClue, lootAndSummonClue };
+  return { bossClue, starChestClue, milestoneClue, lootAndSummonClue };
 }
 
 /** A card not found yet: says what it is and where to look, never its name. */
@@ -447,7 +439,7 @@ export function renderMysteryCardModalHtml(c: CardDef, codexNo: number, regionOp
         <h2 class="cr-name">아직 못 찾은 카드</h2>
         <p class="cr-desc">처음 얻으면 이름과 능력이 도감에 나타나요.</p>
         <div class="cr-notes">
-          ${row('보스', clues.bossClue)}${row('특별 조합', clues.recipeClue)}${row('별 상자', clues.starChestClue)}${row('도감 보상', clues.milestoneClue)}${row('얻는 곳', clues.lootAndSummonClue)}
+          ${row('보스', clues.bossClue)}${row('별 상자', clues.starChestClue)}${row('도감 보상', clues.milestoneClue)}${row('얻는 곳', clues.lootAndSummonClue)}
         </div>
       </div>
       <div class="hp-dock">
@@ -484,7 +476,7 @@ export function renderCardDetailModalHtml(
   lockedCards?: string[],
   /** Codex only: the found cards before and after this one, and where it sits */
   nav?: { prev?: string; next?: string; pos: string },
-  craft?: { left: number; full: boolean; locked: boolean; spare: Record<string, number> },
+  craft?: { left: number; full: boolean; empty?: boolean; locked: boolean; spare: Record<string, number>; inDeck?: Record<string, number> },
   dock?: string,
   sellable?: (id: string) => number
 ): string {
@@ -514,10 +506,7 @@ export function renderCardDetailModalHtml(
     source = `<details open><summary>얻는 방법</summary><p>${STAG_SOURCE_GUIDE}</p></details>`;
   } else if (owned && !c.tokenOnly) {
     const src = getCardSourceGuide(cardId);
-    const recipe = src.craftRecipe
-      ? `<p><b>특별 조합</b> ${src.craftRecipe.ingredients.map(x => getCard(x.baseCardId).name).join(' + ')} + ${src.craftRecipe.goldCost}골드로 ${GRADE_NAMES[src.craftRecipe.outputGrade]} 등급을 확정으로 만들어요.</p>`
-      : '';
-    source = `<details><summary>얻는 방법</summary><p><b>소환</b> 일반 소환, ${ELEMENTS[c.el].name} 속성 소환, ${src.packNames.slice(0, 2).join(', ')}에서 나와요.</p><p><b>조합</b> 같은 이름 3장을 조합하면 이 카드의 등급을 올릴 수 있어요.</p>${recipe}</details>`;
+    source = `<details><summary>얻는 방법</summary><p><b>소환</b> 일반 소환, ${ELEMENTS[c.el].name} 속성 소환, ${src.packNames.slice(0, 2).join(', ')}에서 나와요.</p><p><b>조합</b> 같은 이름 3장을 조합하면 이 카드의 등급을 올릴 수 있어요.</p></details>`;
   }
 
   return `
@@ -553,7 +542,7 @@ export function renderCardDetailModalHtml(
             const s = sellable && n ? sellable(id) : 0;
             // From the craft altar every count is the spare count, the same number the list shows
             const count = craft
-              ? `<small>${craft.spare[id] ? `남는 ${craft.spare[id]}장` : n ? (lockedCards?.includes(id) ? '잠김' : '남는 장 없음') : '없음'}</small>`
+              ? `<small>${craft.spare[id] ? `남는 ${craft.spare[id]}장` : n ? (lockedCards?.includes(id) ? '잠김' : craft.inDeck?.[id] ? `덱에 ${craft.inDeck[id]}장` : '남는 장 없음') : '없음'}</small>`
               : sellable
                 ? s
                   ? `<small class="cr-sell">남는 ${s}장</small>`
@@ -564,7 +553,12 @@ export function renderCardDetailModalHtml(
         </div>
         ${
           craft
-            ? `<div class="hm-go"><button class="hp-go" data-rc-add="${cardId}" ${craft.left && !craft.full ? '' : 'disabled'}>${craft.locked ? '잠긴 카드예요 · 위에서 잠금을 풀어요' : craft.full ? '세 자리가 다 찼어요' : craft.left ? `재료로 넣기 <small>남는 ${craft.left}장</small>` : '남는 카드가 없어요'}</button></div>`
+            ? `<div class="hm-go"><button class="hp-go" data-rc-add="${cardId}" ${craft.left && !craft.full ? '' : 'disabled'}>${craft.locked ? '잠긴 카드예요 · 위에서 잠금을 풀어요' : craft.full ? '세 자리가 다 찼어요' : craft.left ? `재료로 넣기 <small>남는 ${craft.left}장</small>` : craft.inDeck?.[cardId] ? `덱에 ${craft.inDeck[cardId]}장 · 남는 카드가 없어요` : '남는 카드가 없어요'}</button>${
+                // Three of one card go up a grade; three legends only turn into another legend, so no shortcut for them
+                craft.left >= 3 && !craft.locked && grade < 5
+                  ? `<button class="hm-duel" data-rc-add3="${cardId}" aria-label="${craft.empty ? '이 카드 3장을 한 번에 넣기' : '제단을 이 카드 3장으로 바꾸기'}, 성공하면 등급이 올라요">${craft.empty ? '3장 넣기' : '3장으로 바꾸기'}</button>`
+                  : ''
+              }</div>`
             : dock !== undefined
               ? dock
             : owned && !c.tokenOnly && !isStag
