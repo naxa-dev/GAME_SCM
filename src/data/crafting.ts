@@ -864,8 +864,13 @@ export function executeRandomCraft3(
       const scopedTribeDiff = pool.filter(
         c => c.type === 'creature' && c.tribe === prev.fixedTribe && !inputBases.has(c.id)
       );
+      // A promised element or faction always holds: the tribe only narrows inside it,
+      // and reaches across the whole box only when nothing else was promised
+      const locked = Boolean(prev.fixedFaction || prev.fixedElement);
       if (scopedTribeDiff.length >= 3 && hasLowRarity(scopedTribeDiff)) {
         pool = scopedTribeDiff;
+      } else if (locked) {
+        pool = excludeInputs(pool);
       } else {
         const globalTribeDiff = craftableCards.filter(
           c => c.type === 'creature' && c.tribe === prev.fixedTribe && !inputBases.has(c.id)
