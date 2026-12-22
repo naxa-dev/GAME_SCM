@@ -213,6 +213,11 @@ const ELEMENT_COVER: Record<Exclude<ElementType, 'neutral'>, string> = {
   dark: 'd_reaper',
 };
 
+/** Pixel menu icons of the home screen (28 art pixels, drawn for the gold and navy UI) */
+const homeIcon = (name: 'deck' | 'craft' | 'summon' | 'store' | 'codex' | 'mission' | 'dress' | 'chest') =>
+  `<img class="hm-ic" src="./assets/ui/icons/${name}.png" alt="" draggable="false" />`;
+const HOME_NAV_ICON = { deck: 'deck', craft: 'craft', shop: 'summon', store: 'store', collection: 'codex' } as const;
+
 const LOBBY_ICONS = {
   store: `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4z"/><path d="M8.5 11V6.5a3.5 3.5 0 0 1 7 0V11"/></svg>`,
   soundOn: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
@@ -428,6 +433,8 @@ export class AppShell {
   private selectedRegionId = 'reg_border';
   /** Set by the home "이어하기" button: open the region the road continues in, not the whole map */
   private continueRoad = false;
+  /** Set by the home star-chest button: the region road to open, where the chest waits */
+  private chestRegion: string | null = null;
   private briefingStageId: string | null = null;
   private chestInfo: string | null = null;
   /** Region and next gate last scrolled to, so the road only jumps when that changes */
@@ -592,6 +599,11 @@ export class AppShell {
       this.continueRoad = false;
       this.worldViewMode = isOnboardingFullyUnlocked(this.save) && !goOn ? 'world' : 'region';
       this.selectedRegionId = isOnboardingFullyUnlocked(this.save) ? road.id : 'reg_border';
+      if (this.chestRegion) {
+        this.worldViewMode = 'region';
+        this.selectedRegionId = this.chestRegion;
+        this.chestRegion = null;
+      }
     }
     this.modalCardId = null;
     this.mysteryModalCard = null;
@@ -1079,8 +1091,6 @@ export class AppShell {
     const deck = getActiveDeck(this.save);
     const m = MASTERS[deck.masterId];
     const hard = this.isHardWorld();
-    const hardUnlocked = isHardModeUnlocked(this.save);
-    const comb = getCombinedWorldStars(this.save);
     const clearedNow = this.clearedStageList(hard);
     const gems = this.save.gems ?? 0;
 
@@ -1096,9 +1106,7 @@ export class AppShell {
     const canSummon = shopUnlocked && Boolean(this.save.freeTenPullAvailable);
     const hasMilestoneDot = hasClaimableMilestone(this.save);
     const hasMissionDot = missionUnlocked && hasClaimableMissionOrAttendance(this.save);
-    const hasWorldChestDot =
-      hasClaimableRegionStarChest(this.save, undefined, false) ||
-      (hardUnlocked && hasClaimableRegionStarChest(this.save, undefined, true));
+    const chestRegion = WORLD_REGIONS.find(r => hasClaimableRegionStarChest(this.save, r.id, hard));
 
     // Next recommended World Region / Stage summary for primary hero banner
     const activeRegion = this.roadRegion();
@@ -1119,71 +1127,86 @@ export class AppShell {
             ? '4관문을 깨면 3장 카드 조합이 열려요'
             : '5관문을 깨면 다섯 지역과 자유 대전이 열려요';
 
-    // Two strongest creatures of active deck stand beside the master
-    const showcaseUnits = Array.from(
-      new Set(
-        deck.cards
-          .map(id => getCard(id))
-          .filter(c => c.type === 'creature')
-          .sort((a, b) => (b.tier ?? 1) - (a.tier ?? 1))
-          .map(c => c.id)
-      )
-    ).slice(0, 2);
-    const leftCard = showcaseUnits[0] ? getCard(showcaseUnits[0]) : getCard('f_dragon');
-    const rightCard = showcaseUnits[1] ? getCard(showcaseUnits[1]) : getCard('f_knight');
-    const starBadge = hardUnlocked
-      ? `${comb.total} / ${comb.maxTotal}`
-      : `${comb.normal} / ${comb.maxNormal}`;
+    // Stars of the region the road is in: a number that moves, not 0 / 255 on day one
+    const regStars = getRegionEarnedStars(this.save, activeRegion.id, hard);
+    const regMax = activeRegion.stages.length * 3;
+    // "3관문 후" under a locked menu, read from the same gate text the toast uses
+    const gateOf = (nav: string) => {
+      const f = nav === 'store' ? 'shop' : nav === 'collection' ? 'deck' : nav;
+      const n = /(\d+)관문/.exec(getFeatureUnlockStatus(this.save, f as 'deck').reqText ?? '')?.[1];
+      return n ? `${n}관문 후` : '';
+    };
+    const coin = (icon: 'gem' | 'gold', n: number, say: string) =>
+      shopUnlocked
+        ? `<button class="hm-coin" data-act="goStore" aria-label="${say}, 상점으로 이동">${pxIcon(icon, 15)}<span>${n.toLocaleString()}</span><i aria-hidden="true">+</i></button>`
+        : `<span class="hm-coin" role="img" aria-label="${say}">${pxIcon(icon, 15)}<span>${n.toLocaleString()}</span></span>`;
+    const lock = (open: boolean) => (open ? '' : pxIcon('lock', 10, 'hm-lock'));
+    const candleDone = this.save.dailyCandle?.lastWonDay === todayDateKey();
+    const towerOpen = isTowerOpen(this.save);
+    const claimed = new Set(this.save.missions?.claimed ?? []);
+    const missionsLeft = missionUnlocked ? activeMissionDefs().filter(x => x.category === 'daily' && !claimed.has(x.id)).length : 0;
 
     return `
       <div class="screen home-screen el-${m.el}">
         <div class="hp-scene" style="--tall:url('./assets/scenes/${m.el}_tall.png');--wide:url('./assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
 
         <header class="hm-top">
-          <button class="hm-me" data-nav="deck" title="주인공과 덱">
+          ${deckUnlocked ? '<button class="hm-me" data-nav="deck" aria-label="주인공과 덱">' : '<div class="hm-me">'}
             ${renderFaceHtml(m.motif, m.el)}
             <span><strong>${m.name.split(' ').pop()}<em class="hm-lv">Lv.${heroLevel(this.save, m.id)}</em></strong><small>${this.save.title ?? deck.name}</small></span>
-          </button>
+          ${deckUnlocked ? '</button>' : '</div>'}
           <div class="hm-wallet">
-            <button data-act="goGemShop" aria-label="보석 ${gems.toLocaleString()}개, 소환으로 이동">${pxIcon('gem', 15)}<span>${gems.toLocaleString()}</span></button>
-            <button data-act="goGoldShop" aria-label="골드 ${this.save.gold.toLocaleString()}, 3장 조합으로 이동">${pxIcon('gold', 15)}<span>${this.save.gold.toLocaleString()}</span></button>
-            <button class="hm-sound" data-act="openSaveRoom" aria-label="설정"><img src="./assets/ui/gear.png" alt="" draggable="false" /></button>
+            ${coin('gem', gems, `보석 ${gems.toLocaleString()}개`)}
+            ${coin('gold', this.save.gold, `골드 ${this.save.gold.toLocaleString()}`)}
+            <button class="hm-sound hm-gear" data-act="openSaveRoom" aria-label="설정"><img class="hm-ic" src="./assets/ui/gear.png" alt="" draggable="false" /></button>
           </div>
         </header>
 
         <section class="hm-stage" aria-label="출전 중인 주인공">
           <h1 class="hm-logo"><span class="hm-logo-en" lang="en">Card Road</span>카드 로드<small>촛불의 봉인</small></h1>
-          <div class="hm-ally l ${bossScene(leftCard.motif) ? 'is-giant' : ''}" aria-hidden="true">${renderCharacterSpriteHtml(leftCard.motif)}</div>
-          <div class="hm-ally r ${bossScene(rightCard.motif) ? 'is-giant' : ''}" aria-hidden="true">${renderCharacterSpriteHtml(rightCard.motif, true)}</div>
           <i class="hp-light"></i>
-          <i class="hp-shadow"></i>
-          <button class="hm-hero" data-act="openEquipModal" aria-label="${m.name} 꾸미기">
+          <button class="hm-hero" data-act="openEquipModal" aria-label="${m.name} 꾸미기${equipUnlocked ? '' : ', 잠김'}">
             ${renderCharacterSpriteHtml(m.motif)}
           </button>
           <span class="hp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
           <div class="hm-side">
-            <button class="${missionUnlocked ? '' : 'is-locked'}" data-act="openMissionModal">
-              <span>${pxIcon(missionUnlocked ? 'star' : 'lock', 24)}${hasMissionDot ? '<i class="hm-dot"></i>' : ''}</span>미션
+            <button class="${missionUnlocked ? '' : 'is-locked'}" data-act="openMissionModal" aria-label="미션${missionUnlocked ? (missionsLeft ? `, 오늘 ${missionsLeft}개 남음` : '') : ', 잠김'}">
+              <span>${homeIcon('mission')}${hasMissionDot ? '<i class="hm-dot"></i>' : ''}${lock(missionUnlocked)}</span>미션
             </button>
-            <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal">
-              <span>${pxIcon(equipUnlocked ? 'crown' : 'lock', 24)}</span>꾸미기
+            <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal"${equipUnlocked ? '' : ` aria-disabled="true" aria-label="꾸미기, ${gateOf('equip')} 열림"`}>
+              <span>${homeIcon('dress')}${lock(equipUnlocked)}</span>꾸미기
             </button>
-            ${skirmishUnlocked ? `<button data-act="openDaily"><span><img class="hm-candle" src="./assets/ui/daily_candle.png" alt="" draggable="false" /></span>촛불</button>` : ''}
-            ${isTowerOpen(this.save) ? `<button data-act="openTower"><span><img class="hm-candle" src="./assets/ui/tower.png" alt="" draggable="false" /></span>탑</button>` : ''}
-            <button data-nav="guide"><span>${pxIcon('scroll', 24)}</span>규칙</button>
+            ${
+              chestRegion
+                ? `<button class="hm-chest" data-act="openChest" data-region="${chestRegion.id}" aria-label="별 상자 받기, ${chestRegion.name}">
+              <span>${homeIcon('chest')}<i class="hm-dot"></i></span>별 상자<small>${chestRegion.name}</small>
+            </button>`
+                : ''
+            }
           </div>
         </section>
 
         <section class="hm-play" aria-label="전투 시작">
           ${this.toastMsg ? `<p class="hm-toast" role="status">${this.toastMsg.replace(/[🔒⚡]\s*/gu, '')}</p>` : ''}
-          <p class="hm-where">${hard ? '검은 촛불 · ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}<span>${pxIcon('star', 12)} ${starBadge}</span></p>
-          <h2 class="hm-next">${allWorldCleared ? '다시 걷는 카드 로드' : nextWorldStage.name}</h2>
-          ${fullyUnlocked ? `<p class="hm-today">${this.todayLine()}</p>` : ''}
+          <p class="hm-where"><span class="hm-at" title="${allWorldCleared ? '' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}">${hard ? '검은 촛불 · ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}</span><span class="hm-stars" role="img" aria-label="이 지역에서 모은 별 ${regMax}개 중 ${regStars.earned}개"><small>이 지역 별</small>${pxIcon('star', 12)} ${regStars.earned} / ${regMax}</span></p>
+          ${
+            allWorldCleared
+              ? '<h2 class="hm-next">다시 걷는 카드 로드</h2>'
+              : `<div class="hm-foe">${nextWorldStage.sprite ? renderFaceHtml(m.motif, nextWorldStage.el, nextWorldStage.sprite) : ''}<div><p class="hm-kicker${nextWorldStage.nodeKind === 'boss' ? ' is-boss' : ''}">${nextWorldStage.nodeKind === 'boss' ? '지역 수호자' : nextWorldStage.nodeKind === 'elite' ? '강적' : '다음 상대'}</p><h2 class="hm-next${nextWorldStage.name.length > 8 ? ' is-long' : ''}">${nextWorldStage.name}</h2></div></div>`
+          }
           ${nextUnlock ? `<p class="hm-hint">${nextUnlock}</p>` : ''}
           <div class="hm-go">
-            <button class="hp-go" data-nav="stages" ${allWorldCleared ? '' : 'data-continue-road="1"'}>${allWorldCleared ? '월드맵 보기' : clearedNow.length ? '이어하기' : '스토리 시작하기'}${hasWorldChestDot ? '<i class="hm-dot"></i>' : ''}</button>
-            <button class="hm-duel ${skirmishUnlocked ? '' : 'is-locked'}" data-nav="skirmish">자유 대전${skirmishUnlocked ? '' : '<small>5관문 후 열림</small>'}</button>
+            <button class="hp-go" data-nav="stages" ${allWorldCleared ? '' : 'data-continue-road="1"'}><span>${pxIcon('sword', 18)}${allWorldCleared ? '월드맵 보기' : clearedNow.length ? '이어하기' : '스토리 시작하기'}</span></button>
+            <button class="hm-duel ${skirmishUnlocked ? '' : 'is-locked'}" data-nav="skirmish"${skirmishUnlocked ? '' : ` aria-disabled="true" aria-label="자유 대전, ${gateOf('skirmish')} 열림"`}><span>${pxIcon('card', 16)}자유 대전</span>${skirmishUnlocked ? '' : `<small>${pxIcon('lock', 10)} ${gateOf('skirmish')}</small>`}</button>
           </div>
+          ${
+            skirmishUnlocked
+              ? `<div class="hm-today" aria-label="오늘의 도전">
+            <button class="hm-chip ${candleDone ? 'is-done' : 'is-ready'}" data-act="openDaily"><img src="./assets/ui/daily_candle.png" alt="" draggable="false" /><span><b>오늘의 촛불</b><small>${candleDone ? '✓ 오늘 완료' : `도전 가능 · 보석 ${dailyGems(liveStreak(this.save, todayDateKey()) + 1)}`}</small></span></button>
+            ${towerOpen ? `<button class="hm-chip" data-act="openTower"><img src="./assets/ui/tower.png" alt="" draggable="false" /><span><b>시련의 탑</b><small>${nextTowerFloor(this.save)}층 · 보석 ${towerReward(nextTowerFloor(this.save)).gems}</small></span></button>` : ''}
+          </div>`
+              : ''
+          }
         </section>
 
         <nav class="hm-nav" aria-label="메뉴">
@@ -1198,8 +1221,8 @@ export class AppShell {
           )
             .map(
               ([nav, label, open, dot]) => `
-          <button class="${open ? '' : 'is-locked'}" data-nav="${nav}"${open ? '' : ` aria-label="${label}, 잠김"`}>
-            <span>${LOBBY_ICONS[nav]}${dot ? '<i class="hm-dot"></i>' : ''}${open ? '' : pxIcon('lock', 10, 'hm-lock')}</span>${label}
+          <button class="${open ? '' : 'is-locked'}" data-nav="${nav}"${open ? '' : ` aria-disabled="true" aria-label="${label}, ${gateOf(nav)} 열림"`}>
+            <span>${homeIcon(HOME_NAV_ICON[nav])}${dot ? '<i class="hm-dot"></i>' : ''}${lock(open)}</span><em>${label}</em>
           </button>`
             )
             .join('')}
@@ -2244,6 +2267,7 @@ export class AppShell {
           </span>
         </div>
         ${!isOnboardingFullyUnlocked(this.save) ? row('skipOnboarding', '튜토리얼 건너뛰기', this.skipAsk ? '한 번 더 누르면 열림' : '모든 메뉴 열기') : ''}
+        <button class="se-row" data-nav="guide"><b>게임 규칙</b><span>카드 · 전투 · 키워드</span></button>
         ${row('replayPrologue', '서막 이야기 다시 보기', '로안의 출정')}
         ${row('settingsMove', '저장 옮기기', '백업 코드')}
         ${row('settingsLegal', '약관 · 개인정보 · 문의', 'AdMob · 문의처')}
@@ -2769,17 +2793,6 @@ export class AppShell {
   }
 
   /** One line of what is left to do today: the candle, today's missions and the next tower floor */
-  private todayLine(): string {
-    const claimed = new Set(this.save.missions?.claimed ?? []);
-    const left = activeMissionDefs().filter(m => m.category === 'daily' && !claimed.has(m.id)).length;
-    const parts = [
-      this.save.dailyCandle?.lastWonDay === todayDateKey() ? '' : '촛불 밝히기',
-      left ? `미션 ${left}개` : '',
-      isTowerOpen(this.save) ? `탑 ${nextTowerFloor(this.save)}층` : '',
-    ].filter(Boolean);
-    return parts.length ? `오늘 할 일 · ${parts.join(' · ')}` : '오늘 할 일을 다 했어요. 내일 또 만나요';
-  }
-
   /** The region the road continues in: the first open one with a gate still to clear */
   private roadRegion() {
     return (
@@ -4280,6 +4293,19 @@ export class AppShell {
           this.worldViewMode = 'world';
           this.toastMsg = '모든 메뉴와 지역이 열렸어요';
           this.render();
+        } else if (act === 'openChest') {
+          sfx.play('click');
+          this.chestRegion = btn.dataset.region ?? null;
+          this.navigate('stages');
+        } else if (act === 'goStore') {
+          const gate = getFeatureUnlockStatus(this.save, 'shop');
+          sfx.play('click');
+          if (!gate.unlocked) {
+            this.toastMsg = `${gate.reqText}`;
+            this.render();
+            return;
+          }
+          this.navigate('store');
         } else if (act === 'goGemShop') {
           const gate = getFeatureUnlockStatus(this.save, 'shop');
           if (!gate.unlocked) {
