@@ -1161,15 +1161,23 @@ export function executeGemSummon(
     cards.push(withGrade(chosenBaseId, foilGrade));
   }
 
-  save.gems = gems - cost;
-  if (useFreeTen) save.freeTenPullAvailable = false;
-  if (opts?.useFreeAdPull) {
-    const ads = ensureFreshDailyAds(save);
-    ads.freePull = (ads.freePull ?? 0) + 1;
+  // Spend and grant as one step: if anything throws on the way, the save goes back as it was
+  const before = JSON.stringify(save);
+  let granted: ReturnType<typeof grantCardsToSave>;
+  try {
+    save.gems = gems - cost;
+    if (useFreeTen) save.freeTenPullAvailable = false;
+    if (opts?.useFreeAdPull) {
+      const ads = ensureFreshDailyAds(save);
+      ads.freePull = (ads.freePull ?? 0) + 1;
+    }
+    save.pityUrCount = pity;
+    recordMissionStat(save, 'summons', count);
+    granted = grantCardsToSave(save, cards);
+  } catch {
+    Object.assign(save, JSON.parse(before));
+    return { ok: false, reason: '소환하지 못했어요. 보석은 그대로예요' };
   }
-  save.pityUrCount = pity;
-  recordMissionStat(save, 'summons', count);
-  const granted = grantCardsToSave(save, cards);
 
   return {
     ok: true,

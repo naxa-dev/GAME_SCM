@@ -95,4 +95,44 @@ describe('summon: what the screen shows is what happens', () => {
     expect(res.ok).toBe(true);
     expect(save.pityUrCount).toBe(before + 1);
   });
+
+  it('the ★★★★ pity holds across banners: never more than 60 pulls between two', () => {
+    const save = createDefaultSave();
+    save.freeTenPullAvailable = false;
+    const rng = seeded(42);
+    const specs = [{ kind: 'standard' as const }, { kind: 'element' as const, element: 'fire' as const }, { kind: 'pickup' as const, pickupUrId: PICKUP_UR_BOSSES[0].cardId }];
+    let gap = 0;
+    let worst = 0;
+    for (let n = 0; n < 3000; n++) {
+      save.gems = 10_000;
+      const res = executeGemSummon(save, specs[n % 3], 1, { rng });
+      expect(res.ok).toBe(true);
+      gap = getCard(baseId(res.cards![0])).rarity === 'UR' ? 0 : gap + 1;
+      worst = Math.max(worst, gap);
+    }
+    expect(worst).toBeLessThan(60);
+  });
+
+  it('a summon that fails half way leaves the gems where they were', () => {
+    const save = createDefaultSave();
+    save.gems = 5000;
+    save.freeTenPullAvailable = false;
+    const gemsBefore = save.gems;
+    const pityBefore = save.pityUrCount ?? 0;
+    // The card grant breaks once the gems are already taken
+    const col = save.collection;
+    Object.defineProperty(save, 'collection', {
+      get() {
+        if (save.gems < gemsBefore) throw new Error('boom');
+        return col;
+      },
+      set() {},
+      configurable: true,
+      enumerable: true,
+    });
+    const res = executeGemSummon(save, { kind: 'standard' }, 10, { rng: seeded(1) });
+    expect(res.ok).toBe(false);
+    expect(save.gems).toBe(gemsBefore);
+    expect(save.pityUrCount ?? 0).toBe(pityBefore);
+  });
 });
