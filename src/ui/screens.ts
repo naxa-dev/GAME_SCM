@@ -933,14 +933,15 @@ export class AppShell {
       this.continueRoad = false;
       this.worldViewMode = isOnboardingFullyUnlocked(this.save) && !goOn ? 'world' : 'region';
       this.selectedRegionId = isOnboardingFullyUnlocked(this.save) ? road.id : 'reg_border';
+      const viaChest = Boolean(this.chestRegion);
       if (this.chestRegion) {
         this.worldViewMode = 'region';
         this.selectedRegionId = this.chestRegion;
         this.chestRegion = null;
       }
-      // 이어하기 from home: the next gate's briefing opens at once, and back returns home
-      this.roadFromHome = goOn && this.screen === 'stages' && this.worldViewMode === 'region';
-      if (this.roadFromHome) {
+      // 이어하기 or a star chest from home: back returns home; 이어하기 also opens the next gate's briefing at once
+      this.roadFromHome = (goOn || viaChest) && this.worldViewMode === 'region';
+      if (goOn && this.roadFromHome) {
         const hw = this.isHardWorld();
         const cl = this.clearedStageList(hw);
         const nextGate = getWorldRegion(this.selectedRegionId).stages.find(st => !cl.includes(st.id) && isWorldStageUnlocked(this.save, st.id, hw));
@@ -1625,7 +1626,7 @@ export class AppShell {
       const full = n.toLocaleString();
       if (n < 10000) return `<span>${full}</span>`;
       const man = n / 10000;
-      const short = `${man >= 10 ? Math.floor(man) : Math.floor(man * 10) / 10}만`;
+      const short = n >= 1e8 ? `${Math.floor(n / 1e7) / 10}억` : `${man >= 10 ? Math.floor(man) : Math.floor(man * 10) / 10}만`;
       return `<span class="hm-n-full">${full}</span><span class="hm-n-short" aria-hidden="true">${short}</span>`;
     };
     const coin = (icon: 'gem' | 'gold', n: number, say: string) =>
@@ -1640,8 +1641,12 @@ export class AppShell {
     const heroName = m.name.split(' ').pop() ?? m.name;
     const heroLv = heroLevel(this.save, m.id);
     // The last road walked: the black candle waits once the plain one is done
-    const hardNext = allWorldCleared && !hard && isHardModeUnlocked(this.save);
-    const said = (dot: boolean, what = '받을 보상 있음') => (dot ? `<i class="hm-dot" aria-hidden="true"></i><span class="sr-only">, ${what}</span>` : '');
+    const hardNext = allWorldCleared && !hard && isHardModeUnlocked(this.save) && !(this.save.hardClearedStages ?? []).length;
+    /** What a dot means, for screen readers only: the dot itself is hidden from them */
+    const said = (what: string) => `<span class="sr-only">, ${what}</span>`;
+    // Under the locked menus only the next gate is named; the hint line says the rest
+    const lockedGates = (['deck', 'shop', 'craft'] as const).filter(f => !getFeatureUnlockStatus(this.save, f).unlocked).map(f => gateOf(f));
+    const nearGate = lockedGates[0] ?? '';
 
     return `
       <div class="screen home-screen el-${m.el}">
@@ -1685,14 +1690,14 @@ export class AppShell {
 
         <section class="hm-play" aria-label="전투 시작">
           ${this.toastMsg ? `<p class="hm-toast" role="status">${this.toastMsg.replace(/[🔒⚡]\s*/gu, '')}</p>` : ''}
-          ${waiting.length >= 2 ? `<button class="hm-waiting" data-act="openFirstReward" aria-label="받을 보상 ${waiting.length}개: ${waiting.join(', ')}. ${waiting[0]}부터 열기"><img class="px-ui-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /><span>받을 보상 <b>${waiting.length}</b>개</span><small>${waiting.join(' · ')}</small><b aria-hidden="true">›</b></button>` : ''}
+          ${waiting.length >= 2 && this.save.clearedStages.length ? `<button class="hm-waiting" data-act="openFirstReward" aria-label="받을 보상 ${waiting.length}개: ${waiting.join(', ')}. ${waiting[0]}부터 열기"><img class="px-ui-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /><span>받을 보상 <b>${waiting.length}</b>개</span><small>${waiting.join(' · ')}</small><b aria-hidden="true">›</b></button>` : ''}
           <p class="hm-where"><span class="hm-at">${hard ? '검은 촛불 · ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}</span>${regStars.earned ? `<span class="hm-stars" role="img" aria-label="이 지역에서 모은 별 ${regMax}개 중 ${regStars.earned}개"><small>이 지역 별</small>${pxIcon('star', 12)} ${regStars.earned} / ${regMax}</span>` : ''}</p>
           ${
             allWorldCleared
               ? `<h2 class="hm-next">${hardNext ? '검은 촛불이 기다려요' : '다시 걷는 카드 로드'}</h2>`
               : `<div class="hm-foe">${nextWorldStage.sprite ? renderFaceHtml(m.motif, nextWorldStage.el, nextWorldStage.sprite) : ''}<div><p class="hm-kicker${nextWorldStage.nodeKind === 'boss' ? ' is-boss' : ''}">${nextWorldStage.nodeKind === 'boss' ? '지역 수호자' : nextWorldStage.nodeKind === 'elite' ? '강적' : '다음 상대'}</p><h2 class="hm-next${nextWorldStage.name.length > 8 ? ' is-long' : ''}">${nextWorldStage.name}</h2></div></div>`
           }
-          ${nextUnlock ? `<p class="hm-hint">${nextUnlock}</p>` : ''}
+          ${nextUnlock ? `<p class="hm-hint">${nextUnlock}</p>` : hardNext ? '<p class="hm-hint"><button data-nav="stages">보통 모드 월드맵 보기</button></p>' : ''}
           <div class="hm-go ${skirmishUnlocked ? '' : 'is-solo'}">
             ${
               hardNext
@@ -1724,7 +1729,7 @@ export class AppShell {
             .map(
               ([nav, label, open, dot]) => `
           <button class="${open ? '' : 'is-locked'}" data-nav="${nav}"${open ? '' : ` aria-disabled="true" aria-label="${label}, ${gateOf(nav)} 열림"`}>
-            <span>${homeIcon(HOME_NAV_ICON[nav])}${dot ? '<i class="hm-dot" aria-hidden="true"></i>' : nav === 'collection' && codexNew ? `<i class="hm-new" aria-hidden="true">${codexNew > 99 ? '99+' : codexNew}</i>` : ''}${lock(open)}</span><em>${label}${open ? '' : `<small class="hm-gate" aria-hidden="true">${gateOf(nav)}</small>`}${open ? (dot ? said(true, nav === 'store' ? '오늘 무료 보상 있음' : nav === 'shop' ? '무료 10회 소환 있음' : '받을 보상 있음').replace(/<i[^>]*><\/i>/, '') : nav === 'collection' && codexNew ? `<span class="sr-only">, 새 카드 ${codexNew}장</span>` : '') : ''}</em>
+            <span>${homeIcon(HOME_NAV_ICON[nav])}${dot ? '<i class="hm-dot" aria-hidden="true"></i>' : nav === 'collection' && codexNew ? `<i class="hm-new" aria-hidden="true">${codexNew > 99 ? '99+' : codexNew}</i>` : ''}${lock(open)}</span><em>${label}${open || gateOf(nav) !== nearGate ? '' : `<small class="hm-gate" aria-hidden="true">${gateOf(nav)}</small>`}${open ? (dot ? said(nav === 'store' ? '오늘 무료 보상 있음' : nav === 'shop' ? '무료 10회 소환 있음' : '받을 보상 있음') : nav === 'collection' && codexNew ? said(`새 카드 ${codexNew}장`) : '') : ''}</em>
           </button>`
             )
             .join('')}
@@ -6373,6 +6378,8 @@ export class AppShell {
           sfx.play('summonRare');
           this.save.worldMode = 'hard';
           persistSave(this.save);
+          // Straight to the first black gate's briefing, as 이어하기 does
+          this.continueRoad = true;
           this.navigate('stages');
           if (!hasSeenVn(this.save, 'hard_intro')) this.playVnScript('hard_intro');
         } else if (act === 'openImportFromWelcome') {

@@ -7812,7 +7812,7 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .hm-wallet .hm-n-full { display: none; }
   .hm-wallet .hm-n-short { display: inline; }
 }
-@media (max-width: 379px) {
+@media (max-width: 369px) {
   .hm-me small { display: none; }
 }
 .hm-side .hm-chest small { font-size: 12px; }
@@ -7842,4 +7842,19 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .home-screen .hm-me .face { width: 36px; height: 36px; }
   .home-screen .hm-wallet { gap: 2px; }
   .home-screen .hm-coin { padding: 0 5px 0 7px !important; }
+}
+/* The home note floats over the top of the play area, so showing and hiding it never moves the hero or 이어하기 */
+.hm-play > .hm-toast { position: absolute; left: 0; bottom: calc(100% + 6px); max-width: 100%; margin: 0 !important; z-index: 6; }
+/* Upright tablets: the edges grow with the centre */
+@media (min-width: 700px) and (orientation: portrait) {
+  .home-screen .hm-me strong { font-size: 18px; }
+  .home-screen .hm-me small { font-size: 14px; }
+  .home-screen .hm-wallet button { font-size: 17px; }
+  .home-screen .hm-side button { min-width: 74px; min-height: 70px; gap: 5px; font-size: 15px; }
+  .home-screen .hm-side .px-icon { width: 32px; height: 32px; }
+}
+/* Large screens: the waiting chip matches the buttons around it */
+@media (min-width: 860px) and (min-height: 600px) {
+  .hm-waiting { min-height: 56px; font-size: 17px; padding: 0 16px; }
+  .hm-waiting small { font-size: 14px; }
 }

@@ -1648,7 +1648,7 @@ export function recordMissionStat(save: SaveData, key: 'battles' | 'wins' | 'sum
   save.missions!.stats[key] = (save.missions!.stats[key] ?? 0) + delta;
 }
 
-/** Read-only check, safe while drawing: a new day's reset is written by the next save, or at app start and resume */
+/** Never writes storage, so it is safe while drawing; a new day's reset (in memory) is written by the next save, at app start or on resume */
 export function canClaimAttendanceToday(save: SaveData): boolean {
   syncMissionPeriods(save);
   const att = save.attendance ?? { daysClaimed: 0, lastClaimDate: '' };
@@ -1785,7 +1785,7 @@ export function claimRewardedAd(
   return { ok: true, remaining: Math.max(0, max - (ads[placement] ?? 0)) };
 }
 
-/** Read-only check, safe while drawing (see canClaimAttendanceToday) */
+/** Never writes storage, so it is safe while drawing (see canClaimAttendanceToday) */
 export function hasClaimableMissionOrAttendance(save: SaveData): boolean {
   syncMissionPeriods(save);
   if (canClaimAttendanceToday(save)) return true;
