@@ -7155,3 +7155,31 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
   .screen.dkb.is-view .dk-tray .dk-empty { width: 100% !important; height: auto !important; aspect-ratio: 5 / 7 !important; border: 1.5px dashed rgba(243, 205, 120, .55) !important; border-radius: 6px; background: rgba(10, 11, 19, .45) !important; color: rgba(243, 205, 120, .85); }
   .screen.dkb.is-pick .dk-tray .dk-empty { border: 1.5px dashed rgba(243, 205, 120, .55) !important; border-radius: 6px; background: rgba(10, 11, 19, .45) !important; color: rgba(243, 205, 120, .85); }
 }
+
+/* DECK LAYOUT, round 4 */
+.dkb .dk-h-view, .dkb .dk-h-pick { display: none; }
+@media (orientation: portrait) and (max-width: 600px) {
+  /* the hero panel replaces the deck wall while open */
+  .screen.dkb.is-view.is-info .dk-tray, .screen.dkb.is-pick.is-info .dk-tray { display: none !important; }
+  .screen.dkb.is-info .dk-info { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+  /* the message says what a tap does in this mode */
+  .screen.dkb .dk-h-all { display: none; }
+  .screen.dkb.is-view .dk-h-view, .screen.dkb.is-pick .dk-h-pick { display: inline; }
+  /* the wall: five columns for a normal deck, six when it has many different cards */
+  .screen.dkb.is-view .dk-tray { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 10px 8px; }
+  .screen.dkb.is-view .dk-tray.is-dense { grid-template-columns: repeat(6, minmax(0, 1fr)) !important; gap: 8px 6px; }
+  /* copies badge on the art's top right, clear of attack and health */
+  .screen.dkb:is(.is-view, .is-pick) .dk-tray > button .dk-x { top: -4px; right: -4px; bottom: auto; padding: 1px 5px; border-radius: 8px; background: #f3cd78; color: #241703; font: 800 11px/1.3 var(--font-ui); box-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+  .screen.dkb:is(.is-view, .is-pick) .dk-tray .mc > u { display: none; }
+  /* 등급 올리기 keeps its place but shows only when it can act */
+  .screen.dkb .ab-extra:disabled { visibility: hidden; }
+}
+/* 44px targets */
+.screen.dkb .dk-els button { min-width: 44px; }
+.screen.dkb .dk-more button { min-width: 44px; }
+.screen.dkb .dk-status button { min-height: 44px !important; padding-inline: 12px; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen.dkb .dk-foot .hp-go, .screen.dkb .dk-foot .hm-duel, .screen.dkb .dk-back2 { min-height: 44px; }
+}
+.screen.dkb .dk-back2 { min-height: 44px; }
+.card-room .hm-go .hp-go, .card-room .hm-go .hm-duel { padding-inline: 16px; }

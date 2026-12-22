@@ -2109,11 +2109,13 @@ export class AppShell {
       /* storage blocked: no first-visit hint */
     }
     const status = swapIn
-      ? `<span class="dk-msg"><b>${josa(getCard(swapIn).name, '을', '를')}</b> 넣으려면 덱에서 뺄 카드를 누르세요</span><button data-act="cancelQuickSwap">취소</button>`
+      ? deck.cards.length < MAX_DECK_SIZE
+        ? `<span class="dk-msg">같은 이름은 ${MAX_COPIES}장까지예요 · 덱의 <b>${getCard(swapIn).name}</b> 한 장을 골라 바꾸세요</span><button data-act="cancelQuickSwap">취소</button>`
+        : `<span class="dk-msg">덱이 가득 찼어요 · 뺄 카드를 누르면 <b>${josaRo(getCard(swapIn).name)}</b> 바꿔요</span><button data-act="cancelQuickSwap">취소</button>`
       : this.toastMsg
         ? `<span class="dk-msg">${this.toastMsg.replace(/^[^\p{L}\p{N}[「]+/u, '')}</span>${this.deckBefore ? '<button data-act="undoDeck">되돌리기</button>' : ''}`
         : check.ok
-          ? '<span class="dk-msg">카드를 누르면 넣고, 덱 카드를 누르면 빼요 · 길게 누르면 자세히</span>'
+          ? '<span class="dk-msg"><span class="dk-h-all">카드를 누르면 넣고, 덱 카드를 누르면 빼요 · 길게 누르면 자세히</span><span class="dk-h-view">덱 카드를 누르면 빼요 · 길게 누르면 자세히</span><span class="dk-h-pick">카드를 누르면 덱에 넣어요 · 길게 누르면 자세히</span></span>'
           : short > 0
             ? `${short}장 더 넣어 주세요`
             : check.reason;
@@ -4710,7 +4712,7 @@ export class AppShell {
         }
         this.render();
         // The card that just went in comes into view in the deck list
-        this.root.querySelector<HTMLElement>(this.deckSwapScroll ? '.dk-tray .swap-cand' : '.dk-tray .is-new')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        this.root.querySelector<HTMLElement>(this.deckSwapScroll ? '.dk-tray .swap-cand' : '.dk-tray .is-new')?.scrollIntoView({ block: 'nearest', inline: this.deckSwapScroll ? 'center' : 'nearest' });
         this.deckSwapScroll = false;
       };
     });
@@ -5579,6 +5581,7 @@ export class AppShell {
           sfx.play('click');
           this.deckRenaming = false;
           this.render();
+          this.root.querySelector<HTMLElement>('.dk-name')?.focus();
         } else if (act === 'dismissSaveWarn') {
           sfx.play('click');
           this.saveWarnDismissed = true;
@@ -6003,6 +6006,7 @@ export class AppShell {
           sfx.play('click');
           this.deckPicking = !this.deckPicking;
           this.pendingSwapCardId = null;
+          if (!this.deckPicking) this.deckFilterOpen = false;
           this.deckAutoAsk = false;
           this.render();
           this.root.querySelector<HTMLElement>(this.deckPicking ? '.dk-pick-done' : '.dk-pick-open')?.focus();
@@ -6023,6 +6027,7 @@ export class AppShell {
           sfx.play('click');
           this.pendingSwapCardId = null;
           this.render();
+          this.root.querySelector<HTMLElement>('.dk-pick-done, .dk-grid .dk-cell')?.focus();
         } else if (act === 'upgradeDeckGrades') {
           const deck = getActiveDeck(this.save);
           const { cards, upgradedCount } = upgradeDeckToBestGrades(deck.cards, this.save.collection);
