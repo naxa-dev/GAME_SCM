@@ -258,3 +258,21 @@ Also verify round 1 and 2 changes still work: turn pill, dimmed unaffordable car
 
 Report (concise): 1) score table start -> end (category averages, overall, per state); 2) changes; 3) anything still under 9 and why; 4) gameplay bugs noticed; 5) test/build results.
 ```
+
+## 덱 화면 아이콘 제안 (덱 평가 1~5회차)
+| 위치 | 제안 |
+|---|---|
+| 빈 자리 채우기 | 마법봉 또는 카드 더미 + 화살표 |
+| 새로 짜기 | 주사위 또는 섞기 화살표 |
+| 되돌리기 | 반시계 화살표 |
+| 등급 올리기 | 위쪽 화살표가 붙은 보석(또는 별) |
+| 덱 삭제 | 픽셀 휴지통 또는 꺼진 촛불 |
+| 이름 변경 | 연필을 24px로 키우거나 깃펜 |
+| 빈 자리 칸 | 점선 카드 슬롯 또는 촛불 실루엣 (지금은 '+') |
+| 교체 모드 | 후보 카드 위 ⇄ 양방향 화살표 |
+| 같은 카드 장수 | 겹친 카드 모양 배지 (지금은 '×2') |
+| 유파 A/B | 유파별 문장 또는 깃발 두 종 |
+| 덱 탭 | 주인공 얼굴 미니 아이콘 |
+| 필터 | 24px 픽셀 깔때기 + 개수 배지 |
+| 넣을 카드만 | 체크한 카드 |
+| 비용 분포 | 소울 촛불 |
