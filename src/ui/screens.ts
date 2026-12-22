@@ -1308,7 +1308,13 @@ export class AppShell {
       speedOpen: () => speedBoostLeftMs(this.save) > 0,
       nextLabel: opts.tower ? `다음 층 (${opts.tower.floor + 1}층)` : undefined,
       // After a loss the deck room is one tap away, as the loss tip suggests
-      onFixDeck: getFeatureUnlockStatus(this.save, 'deck').unlocked ? () => this.navigate('deck') : undefined,
+      onFixDeck: getFeatureUnlockStatus(this.save, 'deck').unlocked
+        ? () => {
+            this.navigate('deck');
+            // Back from the deck lands on this gate's briefing, ready for another try
+            if (ws && this.screen === 'deck') this.deckReturn = { screen: 'stages', stageId: ws.id, regionId: ws.regionId };
+          }
+        : undefined,
       speedAd: {
         left: () => getRemainingDailyAdCount(this.save, 'speedBoost'),
         watch: async () => {
@@ -1544,8 +1550,8 @@ export class AppShell {
         persistSave(this.save);
         return { rewardGold, firstClearBonus, courage: ws ? this.courage(ws.id) : 0 };
         })(fin);
-        // A revived battle already earned its hero XP with the first report
-        if (!fin.draw && !fin.revived) {
+        // A revived battle earned its loss XP with the first report; a win after the revive adds the win's XP
+        if (!fin.draw && (!fin.revived || fin.won)) {
           const big = Boolean(opts.tower || (ws && ws.nodeKind !== 'normal') || opts.guardian);
           const grow = grantHeroXp(this.save, hero, fin.won, big);
           if (grow) out.unlocked = [out.unlocked, grow].filter(Boolean).join('<br />');
@@ -3107,7 +3113,7 @@ export class AppShell {
         <div class="se-row-seg" role="group" aria-label="전투 기본 속도">
           <b>전투 기본 속도</b>
           <span class="se-seg">
-            <button class="${btSpd === 1 ? 'on' : ''}" data-bt-speed="1" aria-pressed="${btSpd === 1}">1배속</button>
+            <button class="${btSpd === 1 || speedBoostLeftMs(this.save) <= 0 ? 'on' : ''}" data-bt-speed="1" aria-pressed="${btSpd === 1 || speedBoostLeftMs(this.save) <= 0}">1배속</button>
             ${
               speedBoostLeftMs(this.save) > 0
                 ? `<button class="${btSpd === 2 ? 'on' : ''}" data-bt-speed="2" aria-pressed="${btSpd === 2}">2배속</button>`

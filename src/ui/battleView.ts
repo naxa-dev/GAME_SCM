@@ -356,7 +356,9 @@ export class BattleController {
         this.handleCellClick(Number(t.dataset.side) as 0 | 1, Number(t.dataset.slot));
       } else if (t.classList.contains('peek-card')) {
         e.preventDefault();
-        this.handleHandClick(Number(t.dataset.handIdx));
+        const idx = Number(t.dataset.handIdx);
+        if (this.sel.kind === 'swap') void this.executePlayerAction({ type: 'redraw', handIdx: idx });
+        else this.handleHandClick(idx);
       }
     });
     this.sceneEl = document.createElement('div');
@@ -1212,7 +1214,7 @@ export class BattleController {
           if (def.type === 'creature') {
             const tier = def.tier ?? 1;
             const soul = tier >= 2 && this.canSoulSummon(id, tier) ? ` 빈 칸은 소울 +${soulSummonExtra(tier)}` : '';
-            this.message = tier === 1 ? '초록 칸에 놓아 소환하세요' : `제물 칸에 놓아 소환하세요.${soul}`;
+            this.message = tier === 1 ? '초록 칸에 놓거나 눌러 소환하세요' : `제물 칸에 놓거나 눌러 소환하세요.${soul}`;
           } else if (def.type === 'spell' && getSpellTargets(this.state, 0, id)[0] !== null) {
             this.message = `[${def.name}] 대상 위에 놓아요`;
           } else {
@@ -3017,32 +3019,7 @@ export class BattleController {
           }
           // Left mid-animation: the fight is settled by whoever left, never twice
           if (this.destroyed) return;
-          if (!this.finishReported) {
-            this.finishReported = true;
-            if (!this.reviveUsed) localStorage.setItem('card_road_fights', String(++fightsSeen));
-            this.rewardSummary = this.cfg.onFinish({
-              revived: this.reviveUsed,
-              won: ev.winner === 0,
-              draw: ev.winner === -1,
-              turns: this.state.turnNo,
-              stage: this.cfg.stage,
-              telemetry: {
-                roundsElapsed: getRoundNo(this.state.turnNo),
-                playerHp: Math.max(0, this.state.p[0].hp),
-                playerMaxHp: this.state.p[0].maxHp,
-                playerSpellsCast: this.playerSpellsCast,
-                playerAllyDeaths: this.playerAllyDeaths,
-                playerMasterSkillUsed: this.playerMasterSkillUsed,
-                playerSkillUses: this.playerSkillUses,
-                playerUltUsed: this.playerUltUsed,
-                playerSacSummons: this.playerSacSummons,
-                playerMaster: this.cfg.playerMaster,
-                playerHighTierSummoned: this.playerHighTierSummoned,
-              },
-            });
-            this.baseRewardGold = this.rewardSummary?.rewardGold ?? 0;
-            this.resultAdNote = '';
-          }
+          this.reportFinish(ev.winner);
           break;
       }
     }
@@ -3061,6 +3038,36 @@ export class BattleController {
     this.arriving.clear();
   }
 
+  /** Settles the fight once: the game's own record, rewards and the result screen's numbers */
+  private reportFinish(winner: number | null): void {
+    if (!this.finishReported) {
+      this.finishReported = true;
+      if (!this.reviveUsed) localStorage.setItem('card_road_fights', String(++fightsSeen));
+      this.rewardSummary = this.cfg.onFinish({
+        revived: this.reviveUsed,
+        won: winner === 0,
+        draw: winner === -1,
+        turns: this.state.turnNo,
+        stage: this.cfg.stage,
+        telemetry: {
+          roundsElapsed: getRoundNo(this.state.turnNo),
+          playerHp: Math.max(0, this.state.p[0].hp),
+          playerMaxHp: this.state.p[0].maxHp,
+          playerSpellsCast: this.playerSpellsCast,
+          playerAllyDeaths: this.playerAllyDeaths,
+          playerMasterSkillUsed: this.playerMasterSkillUsed,
+          playerSkillUses: this.playerSkillUses,
+          playerUltUsed: this.playerUltUsed,
+          playerSacSummons: this.playerSacSummons,
+          playerMaster: this.cfg.playerMaster,
+          playerHighTierSummoned: this.playerHighTierSummoned,
+        },
+      });
+      this.baseRewardGold = this.rewardSummary?.rewardGold ?? 0;
+      this.resultAdNote = '';
+    }
+  }
+
   /** A move, guarded: an error in its animation unlocks the board instead of freezing the fight, then is reported */
   private async executePlayerAction(action: Action) {
     try {
@@ -3077,12 +3084,17 @@ export class BattleController {
     this.pending.clear();
     this.preActionState = null;
     if (this.state.winner === null && this.state.cur === 1) applyAction(this.state, { type: 'endTurn' }, true);
+    // The fight ended while the error struck: settle it, so the result screen (and the way out) appears
+    if (this.state.winner !== null && !this.finishReported) this.reportFinish(this.state.winner);
     this.busy = false;
     this.render();
   }
 
   private async runPlayerAction(action: Action) {
     if (this.busy || this.state.cur !== 0 || this.state.winner !== null) return;
+    // Any move ends a pending second-tap question: the board it asked about has changed
+    this.endAsk = false;
+    this.redrawAsk = -1;
     this.busy = true;
     this.sel = { kind: 'none' };
     this.message = this.idleHint();
@@ -3418,7 +3430,7 @@ export class BattleController {
       const soul = (def.tier ?? 1) >= 2 && this.canSoulSummon(id, def.tier ?? 1) ? ` 빈 칸은 소울 +${soulSummonExtra(def.tier ?? 1)}` : '';
       if (def.tier === 2) this.message = `제물로 바칠 내 생물 위로 끌어 놓아요.${soul}`;
       else if (def.tier === 3) this.message = `제물 위로 끌어 놓아요. Lv.2 하나나 생물 둘이 필요해요.${soul}`;
-      else this.message = '초록 칸으로 끌어 놓으면 소환돼요';
+      else this.message = '초록 칸으로 끌어 놓거나 초록 칸을 누르면 소환돼요';
     } else if (def.type === 'trap') {
       this.message = tapToPlace ? '전장 위로 끌어 놓거나 함정 놓기를 누르세요' : '전장 위로 끌어 놓으면 함정을 놓아요';
     } else if (def.type === 'land') {
@@ -4372,7 +4384,7 @@ export class BattleController {
       const heroCanAtk = canSlotAttack(this.state, 0, P0.masterSlot);
       const handLeft = P0.hand.some((_, idx) => this.isCardPlayableNow(idx));
       const hint = !hasBoardUnit && hasPlayableLv1
-        ? '아래 생물 카드를 초록 칸으로 끌어 놓아요'
+        ? '아래 생물 카드를 초록 칸으로 끌어 놓아요 (카드를 누르고 칸을 눌러도 돼요)'
         : canAnyUnitAtk || heroCanAtk
           ? '밝은 캐릭터를 적에게 끌어 놓으면 공격해요'
           : this.cfg.tutorialGuideStage === 2 && !P0.moveUsed && hasBoardUnit
@@ -4531,7 +4543,8 @@ export class BattleController {
     if (this.state.cur !== 0 || this.state.winner !== null) return '';
     const P0 = this.state.p[0];
     const attacks = [0, 1, 2, 3, 4, 5].filter(k => canSlotAttack(this.state, 0, k)).length;
-    const cards = P0.hand.filter((_, k) => this.isCardPlayableNow(k)).length;
+    // Traps and lands can wait for any turn, so they never hold the turn up
+    const cards = P0.hand.filter((id, k) => this.isCardPlayableNow(k) && ['creature', 'spell'].includes(getCard(id).type)).length;
     return [attacks ? `공격 ${attacks}` : '', cards ? `카드 ${cards}` : ''].filter(Boolean).join(' · ');
   }
 
@@ -4660,8 +4673,8 @@ export class BattleController {
       btn.onclick = () => {
         const act = btn.dataset.act;
         if (act === 'endTurn') {
-          // A second tap meant for a dock button that just closed lands here: ignore it
-          if (performance.now() - this.dockClosedAt < 250) return;
+          // A second tap meant for a dock button that just closed lands here: ignore it; so is a tap while cards are still moving
+          if (performance.now() - this.dockClosedAt < 250 || this.busy) return;
           sfx.play('click');
           // Moves still open: the first tap says what is left, the second ends the turn
           const left = this.movesLeft();
@@ -4838,11 +4851,12 @@ export class BattleController {
               this.render();
               if (evs.length) {
                 this.busy = true;
+                // The events open my turn with their own banner; if the fight ends there, the redraw shows the result
                 void this.handleEvents(evs).finally(() => {
                   this.busy = false;
-                  if (this.destroyed || this.state.winner !== null) return;
+                  if (this.destroyed) return;
+                  if (this.state.winner !== null && !this.finishReported) this.reportFinish(this.state.winner);
                   this.render();
-                  this.showTurnBanner(this.state.cur === 0);
                 });
               } else this.showTurnBanner(this.state.cur === 0);
             } else {

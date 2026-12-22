@@ -7858,3 +7858,5 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .hm-waiting { min-height: 56px; font-size: 17px; padding: 0 16px; }
   .hm-waiting small { font-size: 14px; }
 }
+/* Settings: a locked choice in a segmented row */
+.se-seg button.is-locked { display: inline-flex; align-items: center; gap: 4px; opacity: .6; }
