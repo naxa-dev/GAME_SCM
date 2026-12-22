@@ -575,6 +575,8 @@ export class AppShell {
   private craftToastTimer = 0;
   /** Portrait: the altar folds into a slim bar while the card box is scrolled. */
   private craftCompact = false;
+  /** One render of the world map right after the relighting scene: the lands seal again on screen */
+  private resealFx = false;
   /** After a filter change the box starts from its top. */
   private craftScrollTop = false;
   /** Cards made in this visit to the craft screen, marked NEW in the box. */
@@ -870,7 +872,10 @@ export class AppShell {
     this.render();
     this.playVnScript('hard_intro', () => {
       this.toastMsg = '검은 촛불이 다시 타올라 모든 지역이 다시 봉인됐어요. 국경 마을부터 다시 정화해요';
+      this.resealFx = true;
+      sfx.play('cineBoom');
       this.render();
+      this.resealFx = false;
     });
   }
 
@@ -940,7 +945,8 @@ export class AppShell {
 
   /** Losing the same gate again and again makes the next try a little easier */
   private courage(stageId: string): number {
-    return this.lossRun.id === stageId ? Math.min(3, this.lossRun.n) * 6 : 0;
+    const key = `${this.isHardWorld() ? 'hard:' : ''}${stageId}`;
+    return this.lossRun.id === key ? Math.min(3, this.lossRun.n) * 6 : 0;
   }
 
   /** Reward cards left unturned: chance picks one. Returns its name. */
@@ -1120,7 +1126,9 @@ export class AppShell {
           };
         }
         if (ws) {
-          this.lossRun = won ? { id: '', n: 0 } : { id: ws.id, n: this.lossRun.id === ws.id ? this.lossRun.n + 1 : 1 };
+          // Losses count per world: a first-run defeat does not carry into the 검은 촛불 gate of the same name
+          const runKey = `${opts.worldHardMode ? 'hard:' : ''}${ws.id}`;
+          this.lossRun = won ? { id: '', n: 0 } : { id: runKey, n: this.lossRun.id === runKey ? this.lossRun.n + 1 : 1 };
           try {
             localStorage.setItem('card_road_loss_run', JSON.stringify(this.lossRun));
           } catch {
@@ -1542,7 +1550,7 @@ export class AppShell {
       </div>`;
 
     return `
-      <div class="screen wm-screen el-${sel.el} ${hard ? 'is-hard' : ''}">
+      <div class="screen wm-screen el-${sel.el} ${hard ? 'is-hard' : ''} ${this.resealFx ? 'is-resealing' : ''}">
         <div class="hp-scene wm-scene" style="--tall:url('./assets/map/${landOf(sel)}.png');--wide:url('./assets/scenes/${sel.sceneKey}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-nav="home">홈</button>
@@ -1708,7 +1716,8 @@ export class AppShell {
     const foeGrades = st.deck.map(gradeOf);
     const foeTop = Math.max(...foeGrades) as Grade;
     const foeHigh = foeGrades.filter(g => g >= 4).length;
-    const foeCards = `${GRADE_NAMES[Math.min(...foeGrades) as Grade]}${foeTop > 1 ? `~${GRADE_NAMES[foeTop]}` : ''}${foeHigh ? `, 영웅 이상 ${foeHigh}장` : ''}`;
+    const foeLow = Math.min(...foeGrades) as Grade;
+    const foeCards = `${GRADE_NAMES[foeLow]}${foeTop > foeLow ? `~${GRADE_NAMES[foeTop]}` : ''}${foeHigh ? `, 영웅 이상 ${foeHigh}장` : ''}`;
     const odds = getStageBandOdds(st, hard)
       .map((pct, i) => (pct > 0 ? `${GRADE_NAMES[GRADES[i]]} ${pct}%` : ''))
       .filter(Boolean)
@@ -2592,7 +2601,7 @@ export class AppShell {
         <div class="hp-copy">
           <p class="dc-kicker">시련의 탑 · ${tf.floor}층 · ${tf.isGuardian ? '수호자 층' : tf.ruleName}</p>
           <h2 class="cr-name">${tf.stage.name}</h2>
-          <p class="cr-desc">${desc} 층마다 조금씩 강해져요. ${hero.name.split(' ').pop()} Lv.${lv}로 올라요.</p>
+          <p class="cr-desc">${desc} 층마다 조금씩 강해져요. ${hero.name.split(' ').pop()} Lv.${lv}로 도전해요.</p>
           <p class="cr-desc dc-gift">처음 오르면 ${gift}</p>
         </div>
         <div class="hp-dock"><button class="hp-go" data-act="startTower">${tf.floor}층 오르기</button></div>

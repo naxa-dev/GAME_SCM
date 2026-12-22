@@ -78,7 +78,14 @@ export async function loadHeroAtlases(): Promise<void> {
 
 const ready = (id: HeroId) => atlas.has(id) && atlas.has('floor');
 
+/** The hero the player leads (the active deck's master): the one who wears the player's dress-up. */
+let leading: string = 'roan';
+export function leadingHero(): string {
+  return leading;
+}
+
 export function setHeroLooks(save: SaveData): void {
+  leading = save.decks?.[save.activeDeckIdx ?? 0]?.masterId ?? 'roan';
   for (const id of HEROES) {
     const eq = getMasterEquippedIds(save, id);
     looks.set(id, { ...eq, ...equipLookTiers(save, eq) });

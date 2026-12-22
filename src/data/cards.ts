@@ -40,7 +40,7 @@ export function elementMultiplier(src: ElementType, dst: ElementType): number {
 export const SKILLS: Record<SkillId, { name: string; badge: string; desc: string }> = {
   chivalry:    { name: '기사도',   badge: '기사', desc: '앞줄에 있으면 받는 피해가 1 줄고, 바로 뒤의 내 편도 지켜 줘요.' },
   pierce:      { name: '관통',     badge: '관통', desc: '앞줄의 적을 쓰러뜨리고 남은 피해가 뒤로 이어져요.' },
-  revive:      { name: '부활',     badge: '부활', desc: '처음 쓰러질 때 체력 2로 한 번 되살아나요.' },
+  revive:      { name: '부활',     badge: '부활', desc: '처음 쓰러질 때 한 번 되살아나요. 되살아난 체력은 카드에 적혀 있어요.' },
   ranged:      { name: '원거리',   badge: '원거', desc: '뒷줄에서도, 앞줄에 막힌 적도 공격해요. 반격받지 않아요.' },
   flying:      { name: '비행',     badge: '비행', desc: '뒷줄에서도, 앞줄에 막힌 적도 공격해요. 반격은 받아요.' },
   swift:       { name: '속공',     badge: '속공', desc: '나온 차례에 바로 공격해요.' },

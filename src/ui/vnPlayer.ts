@@ -1,4 +1,4 @@
-import { heroFace, isHero } from '../art/heroLook';
+import { heroFace, isHero, leadingHero } from '../art/heroLook';
 import { sfx } from '../audio/sfx';
 import { SPRITE_HEIGHT } from '../art/spriteSizes';
 import { getVnScript, type VnActor, type VnScript } from '../data/vnScripts';
@@ -6,7 +6,8 @@ import type { SaveData, VnTextSpeed } from '../types';
 
 function actorSpriteSrc(actor: VnActor): string {
   if (actor.isBoss) return `./assets/boss/${actor.sprite}.png`;
-  const hero = isHero(actor.sprite) ? heroFace(actor.sprite) : null;
+  // Only the hero the player leads wears the player's dress-up; companions appear in their own look
+  const hero = isHero(actor.sprite) && actor.sprite === leadingHero() ? heroFace(actor.sprite) : null;
   return hero?.url ?? `./assets/sprites/${actor.sprite}.png`;
 }
 
