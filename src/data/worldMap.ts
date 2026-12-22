@@ -1032,7 +1032,7 @@ export function isRegionUnlocked(
 ): { unlocked: boolean; reason?: string } {
   if (hardMode) {
     if (!isHardModeUnlocked(save)) {
-      return { unlocked: false, reason: '보통 모드 최종관문을 깨면 검은 촛불이 열려요' };
+      return { unlocked: false, reason: '보통 모드 마지막 관문을 깨면 검은 촛불이 열려요' };
     }
     if (regionId === 'reg_border') return { unlocked: true };
     const hardCleared = save.hardClearedStages ?? [];

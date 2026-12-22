@@ -1090,6 +1090,7 @@ export class AppShell {
     this.briefingStageId = null;
     // The land being played: 이어하기 and the map come back to it
     this.save.lastRegion = { ...this.save.lastRegion, [this.isHardWorld() ? 'hard' : 'normal']: st.regionId };
+    persistSave(this.save);
     if (st.preVnId && !hasSeenVn(this.save, st.preVnId)) {
       this.render();
       this.playVnScript(st.preVnId, () => {
@@ -1146,6 +1147,8 @@ export class AppShell {
   }
 
   private launchWorldStageBattle(base: WorldStageDef) {
+    // A first guardian win counts for the result of this battle only
+    this.bossFirstClear = false;
     const hard = this.isHardWorld();
     const st = getStageFor(this.save, base.id, hard) ?? base;
     const nextInReg = getNextWorldStageInRegion(st.id);
@@ -1838,7 +1841,7 @@ export class AppShell {
       const on = reg.id === sel.id;
       const chestHere = hasClaimableRegionStarChest(this.save, reg.id, hard);
       return `
-        <button class="wm-pin el-${reg.el} ${on ? 'on' : ''} ${shut ? 'is-shut' : ''} ${y < 30 ? 'is-top' : ''} ${n >= reg.stages.length ? 'is-done' : ''}" style="left:${x}%;top:${y}%" data-pick-region="${reg.id}" aria-pressed="${on}" aria-label="${reg.name}, ${shut ? this.regionLock(reg.id, hard) : `${reg.stages.length}관문 중 ${n}관문 통과, 별 ${getRegionEarnedStars(this.save, reg.id, hard).earned}개${chestHere ? ', 받을 별 상자 있음' : ''}`}${on ? ', 고름. 한 번 더 누르면 들어가요' : ''}">
+        <button class="wm-pin el-${reg.el} ${on ? 'on' : ''} ${shut ? 'is-shut' : ''} ${y < 30 ? 'is-top' : ''} ${n >= reg.stages.length ? 'is-done' : ''}" style="left:${x}%;top:${y}%" data-pick-region="${reg.id}" aria-pressed="${on}" aria-label="${reg.name}, ${shut ? this.regionLock(reg.id, hard) : `${reg.stages.length}관문 중 ${n}관문 통과, 별 ${getRegionEarnedStars(this.save, reg.id, hard).earned}개${chestHere ? ', 받을 별 상자 있음' : ''}`}${on && !shut ? ', 고름. 한 번 더 누르면 들어가요' : on ? ', 고름' : ''}">
           ${on && !shut ? `<span class="wm-hero">${renderCharacterSpriteHtml(hero.motif)}</span>` : ''}
           <strong>${reg.name}</strong>
           ${
@@ -1892,7 +1895,7 @@ export class AppShell {
               getFeatureUnlockStatus(this.save, 'deck').unlocked
                 ? '<button class="hm-duel" data-nav="deck">덱 바꾸기</button>'
                 : sel.id === 'reg_border'
-                  ? `<button class="hm-duel" data-play-vn="${hard ? 'hard_intro' : 'prologue'}">${hard ? '검은 촛불 서막' : '서막 보기'}</button>`
+                  ? '<button class="hm-duel" data-play-vn="prologue">서막 보기</button>'
                   : ''
             }
           </div>
@@ -2265,7 +2268,7 @@ export class AppShell {
     return `<div class="hp-top app-bar">
             ${
               this.screen === 'deck' && this.deckReturn
-                ? `<button class="hp-link" data-act="deckDeployBack">${this.deckReturn.screen === 'skirmish' ? '자유 대전' : this.deckReturn.stageId ? '관문' : '지도'}</button>`
+                ? `<button class="hp-link" data-act="deckDeployBack">${this.deckReturn.screen === 'skirmish' ? '자유 대전' : this.deckReturn.stageId ? '관문' : this.deckReturn.regionId ? '지역' : '지도'}</button>`
                 : '<button class="hp-link" data-nav="home">홈</button>'
             }
             <h2 class="ab-title">${title}</h2>
@@ -2630,7 +2633,7 @@ export class AppShell {
           }
           ${
             check.ok
-              ? `<button class="hp-go ${justDone ? 'is-done' : ''}" ${this.deckReturn ? 'data-act="deckDeployBack"' : 'data-nav="stages"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.stageId ? '관문으로 출전' : this.deckReturn ? '지도로 출전' : '이 덱으로 출전'}</span></button>
+              ? `<button class="hp-go ${justDone ? 'is-done' : ''}" ${this.deckReturn ? 'data-act="deckDeployBack"' : 'data-nav="stages"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.stageId ? '관문으로 출전' : this.deckReturn?.regionId ? '지역으로 출전' : this.deckReturn ? '지도로 출전' : '이 덱으로 출전'}</span></button>
           <button class="hm-duel ${autoAsking ? 'is-ask' : ''}" data-act="autoDeck">${autoAsking ? '한 번 더 눌러 확정' : '추천 덱'}</button>`
               : `<button class="hp-go is-locked" data-act="deckLockedWhy" aria-disabled="true" aria-label="이 덱으로 출전, 잠김: ${short > 0 ? `${short}장 부족` : escapeAttr(check.reason ?? '')}"><span>${pxIcon('lock', 12)} 이 덱으로 출전</span><small>${short > 0 ? `${deck.cards.length} / ${MIN_DECK_SIZE}장` : lockedWhyShort}</small></button>
           <button class="hm-duel is-gold" data-act="autoDeck">${short > 0 ? `빈 자리 채우기<small>${short}장</small>` : '추천 덱'}</button>`
@@ -3155,6 +3158,7 @@ export class AppShell {
         ${!isOnboardingFullyUnlocked(this.save) ? row('skipOnboarding', '튜토리얼 건너뛰기', this.skipAsk ? '한 번 더 누르면 열림' : '모든 메뉴 열기') : ''}
         <button class="se-row" data-nav="guide"><b>게임 규칙</b><span>카드 · 전투 · 키워드</span></button>
         ${row('replayPrologue', '서막 이야기 다시 보기', '로안의 출정')}
+        ${hasSeenVn(this.save, 'hard_intro') ? row('replayHardIntro', '검은 촛불 서막 다시 보기', '다시 켜진 촛불') : ''}
         ${row('settingsMove', '저장 옮기기', '백업 코드')}
         ${row('settingsLegal', '약관 · 개인정보 · 문의', 'AdMob · 문의처')}
         ${row('settingsCredits', '만든 사람', `v${APP_VERSION}`)}
@@ -5111,6 +5115,13 @@ export class AppShell {
       };
     });
 
+    // Briefing: an opened fold scrolls into view, so the odds show where the tap was
+    this.root.querySelectorAll<HTMLDetailsElement>('.br-more').forEach(d => {
+      d.addEventListener('toggle', () => {
+        if (d.open) d.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      });
+    });
+
     this.root.querySelectorAll<HTMLElement>('[data-open-briefing]').forEach(btn => {
       btn.onclick = () => {
         const stId = btn.dataset.openBriefing!;
@@ -6597,11 +6608,11 @@ export class AppShell {
           this.save.ratingPromptHandled = true;
           persistSave(this.save);
           this.render();
-        } else if (act === 'replayPrologue') {
+        } else if (act === 'replayPrologue' || act === 'replayHardIntro') {
           sfx.play('click');
           this.saveRoomOpen = false;
           this.render();
-          this.playVnScript('prologue');
+          this.playVnScript(act === 'replayPrologue' ? 'prologue' : 'hard_intro');
         } else if (act === 'openEquipModal') {
           const gate = getFeatureUnlockStatus(this.save, 'equip');
           if (!gate.unlocked) {
