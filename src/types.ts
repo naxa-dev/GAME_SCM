@@ -664,6 +664,8 @@ export interface SaveData {
   vibrateOff?: boolean;
   pendingVn?: string;
   duelCardDay?: string;
+  /** Day (YYYY-MM-DD) the store was last opened: its home dot shows once a day, not all day */
+  storeSeenDay?: string;
   dailyCandle?: { lastWonDay: string; streak: number; best: number; total: number };
   heroXp?: Partial<Record<MasterDef['id'], number>>;
   tower?: { best: number };

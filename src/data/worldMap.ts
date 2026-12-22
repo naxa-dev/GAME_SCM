@@ -1015,6 +1015,16 @@ export function getFeatureUnlockStatus(
   };
 }
 
+/** Home's line about what the next gate opens, while the tutorial still runs; same gates as getFeatureUnlockStatus */
+export function nextUnlockHint(save: SaveData): string {
+  if (isOnboardingFullyUnlocked(save)) return '';
+  const c = new Set(save.clearedStages);
+  if (!c.has('border_2')) return '2관문을 깨면 덱과 꾸미기가 열려요';
+  if (!c.has('border_3')) return '3관문을 깨면 소환과 상점, 첫 10회 무료 소환이 열려요';
+  if (!c.has('border_4')) return '4관문을 깨면 3장 카드 조합이 열려요';
+  return '5관문을 깨면 다섯 지역, 자유 대전, 오늘의 촛불, 시련의 탑이 열려요';
+}
+
 export function isRegionUnlocked(
   save: SaveData,
   regionId: string,

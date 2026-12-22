@@ -297,6 +297,7 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     },
     clearedStages: cleared,
     duelCardDay: typeof parsed.duelCardDay === 'string' ? nearDate(parsed.duelCardDay) : undefined,
+    storeSeenDay: typeof parsed.storeSeenDay === 'string' ? nearDate(parsed.storeSeenDay) : undefined,
     pendingVn: typeof parsed.pendingVn === 'string' ? parsed.pendingVn : undefined,
     claimedMilestones: [...new Set(texts(parsed.claimedMilestones))],
     // Every worn piece must exist, fit its slot and be owned; anything else becomes an empty slot
@@ -1647,8 +1648,9 @@ export function recordMissionStat(save: SaveData, key: 'battles' | 'wins' | 'sum
   save.missions!.stats[key] = (save.missions!.stats[key] ?? 0) + delta;
 }
 
+/** Read-only check, safe while drawing: a new day's reset is written by the next save, or at app start and resume */
 export function canClaimAttendanceToday(save: SaveData): boolean {
-  if (syncMissionPeriods(save)) persistSave(save);
+  syncMissionPeriods(save);
   const att = save.attendance ?? { daysClaimed: 0, lastClaimDate: '' };
   const today = todayDateKey();
   return att.lastClaimDate === '' || today > att.lastClaimDate;
@@ -1783,8 +1785,9 @@ export function claimRewardedAd(
   return { ok: true, remaining: Math.max(0, max - (ads[placement] ?? 0)) };
 }
 
+/** Read-only check, safe while drawing (see canClaimAttendanceToday) */
 export function hasClaimableMissionOrAttendance(save: SaveData): boolean {
-  if (syncMissionPeriods(save)) persistSave(save);
+  syncMissionPeriods(save);
   if (canClaimAttendanceToday(save)) return true;
   const claimed = new Set(save.missions?.claimed ?? []);
   return activeMissionDefs().some(m => !claimed.has(m.id) && m.progressOf(save) >= m.target);

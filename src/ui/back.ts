@@ -41,6 +41,8 @@ const STEPS = [
   '[data-act="cancelDeckRename"]',
   '.dk-back[data-act="toggleDeckInfo"]',
   '.dk-pick-open',
+  // A road opened by home's 이어하기 steps back home; one reached from the map steps back to it
+  '.rg-home',
   '[data-act="backToWorldMap"]',
   // Codex: the name search closes before anything else
   '[data-act="closeCodexFind"]',
