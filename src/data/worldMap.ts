@@ -156,6 +156,20 @@ const BASE_ELEMENT_DECKS: Record<ElementType, string[]> = {
   ],
 };
 
+/** First gates: no rare big cards and no land cards, so a new player meets the basics first */
+function introDeck(deck: string[]): string[] {
+  const easyCreatures = deck.filter(id => {
+    const c = getCard(id);
+    return c && c.type === 'creature' && (c.tier ?? 1) === 1 && (c.rarity === 'N' || c.rarity === 'R');
+  });
+  return deck.map((id, i) => {
+    const c = getCard(id);
+    if (!c) return id;
+    const tooMuch = c.type === 'land' || c.rarity === 'SR' || c.rarity === 'UR' || (c.tier ?? 1) >= 3;
+    return tooMuch && easyCreatures.length ? easyCreatures[i % easyCreatures.length] : id;
+  });
+}
+
 const TWINS_HYBRID_DECK: string[] = [
   'l_wisp', 'l_cherub', 'l_cleric', 'l_guard', 'l_griffin', 'd_bat', 'd_pact_imp', 'd_pact_imp',
   'd_assassin', 'd_assassin', 'l_paladin', 'l_archon', 'd_vampire', 'd_soul_usurer', 'l_seraph', 'd_demon',
@@ -333,7 +347,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     archetype: '기초 전열 호위 · Lv.1 전개',
     rewardGold: 80,
     firstClearGold: 120,
-    deck: BASE_ELEMENT_DECKS.neutral.map(id => (id === 'n_captain' ? 'n_merc' : id)),
+    deck: introDeck(BASE_ELEMENT_DECKS.neutral.map(id => (id === 'n_captain' ? 'n_merc' : id))),
     star3Rule: { kind: 'maxRounds', turns: 10, label: '10턴 안에 이기기' },
     preVnId: 'border_1_pre',
   },
@@ -356,7 +370,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     archetype: '원거리 견제 · 위치 기동',
     rewardGold: 90,
     firstClearGold: 140,
-    deck: BASE_ELEMENT_DECKS.forest.map(id => (id === 'g_treant' ? 'g_archer' : id)),
+    deck: introDeck(BASE_ELEMENT_DECKS.forest.map(id => (id === 'g_treant' ? 'g_archer' : id))),
     star3Rule: { kind: 'maxAllyDeaths', count: 2, label: '내 생물을 2마리까지만 잃기' },
   },
   {
@@ -378,7 +392,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     archetype: '성광 치유 · 보호막 기초',
     rewardGold: 100,
     firstClearGold: 160,
-    deck: BASE_ELEMENT_DECKS.light.map(id => (id === 'l_seraph' ? 'l_paladin' : id)),
+    deck: introDeck(BASE_ELEMENT_DECKS.light.map(id => (id === 'l_seraph' ? 'l_paladin' : id))),
     star3Rule: { kind: 'useMasterSkill', label: '주인공 기술 쓰고 이기기' },
   },
   {

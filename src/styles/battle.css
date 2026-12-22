@@ -1221,7 +1221,7 @@
 .mode-portrait .bt-links button { min-height: 36px; padding: 0 6px; font-size: 13.5px; }
 .mode-portrait .bt-dock > :is(.bt-main, .bt-sub) { grid-column: 2; min-height: 44px; }
 .mode-portrait.picking:not(.picking-unit) .bt-bar { visibility: hidden; }
-.mode-portrait.picking-unit .bt-bar > :not(.bt-main) { visibility: hidden; }
+.mode-portrait.picking-unit .bt-bar > :not(.bt-main, .bt-act-end) { visibility: hidden; }
 .mode-portrait .bt-dock.is-unit { right: 134px; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 0 6px; padding: 6px 8px 6px 12px; }
 .mode-portrait .is-unit .bt-links { flex-direction: column; margin: 0; }
 .mode-portrait .is-unit .bt-links button { min-height: 28px; font-size: 13px; }
@@ -2157,5 +2157,47 @@
 .iso-cell .unit-hit { pointer-events: none; }
 .iso-cell.occupied .iso-diamond::after { opacity: .55; }
 /* Giant creatures are a little darker and see-through, so whatever stands behind them still shows */
-.sd-unit.is-boss:not(.is-master) .sd-body { opacity: .8; filter: brightness(.86); transition: opacity .2s, filter .2s; }
+.sd-unit.is-boss:not(.is-master) .sd-body { opacity: .86; filter: brightness(.92); transition: opacity .2s, filter .2s; }
 .iso-cell.sel .sd-unit.is-boss .sd-body, .sd-unit.is-boss .sd-body:is(.striking, .struck) { opacity: 1; filter: none; }
+
+/* A hand card that cannot be played shakes when dragged */
+.scm-hand .peek-card.deny-shake { animation: denyShake .36s ease-in-out; }
+@keyframes denyShake { 0%, 100% { translate: 0 0; } 20% { translate: -6px 0; } 40% { translate: 6px 0; } 60% { translate: -4px 0; } 80% { translate: 3px 0; } }
+
+/* Hits on my own figures: smaller, duller numbers */
+.float-pop.on-me { color: #e58f86; }
+.float-pop.super.on-me { color: #f0b46a; }
+/* Rival figure about to fall: a white flash */
+.sd-body.kill-flash .field-unit { animation: killFlash .32s ease-out; }
+@keyframes killFlash { 0% { filter: brightness(3) saturate(0); } 100% { filter: brightness(1); } }
+/* A shield on a giant: a light rim instead of a thick cloud */
+.is-boss .shield-dome { opacity: .34 !important; width: calc(96 * var(--u)) !important; height: calc(100 * var(--u)) !important; margin-left: calc(-48 * var(--u)) !important; }
+
+/* A giant that cannot act loses colour rather than going black, so it never melts into a dark floor */
+.iso-cell.spent:not(.sel) .sd-unit.is-boss .field-unit { filter: saturate(.35) brightness(.8); }
+/* Hand card names stay readable at phone size */
+.scm-battle .scm-hand .peek-card .tcg-name, .mode-portrait .scm-hand:is([data-count='7'], [data-count='8']) .peek-card .tcg-name { font-size: max(11px, calc(var(--tw, 90px) * 0.124)); line-height: 1.15; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; }
+/* Upright: the hint is one short line, so it covers as little of the rival side as possible */
+.mode-portrait .scm-yellow-msg { font-size: 13.5px; line-height: 1.3; padding: 3px 12px; }
+.mode-portrait .scm-yellow-msg:not(.is-guide) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+/* Leaving before picking a reward card: the cards give a nudge */
+.bt-loot.need-pick { animation: denyShake .4s ease-in-out; }
+.bt-loot.need-pick + *, .bt-pick { transition: color .2s; }
+/* Enraged boss hero: bigger, with a red glow that keeps breathing */
+.iso-cell.enraged .sd-unit.is-master .sd-body { scale: 1.18; transform-origin: 50% 100%; }
+.iso-cell.enraged .sd-unit.is-master .field-unit { animation: rageGlow 1.6s ease-in-out infinite; }
+@keyframes rageGlow { 0%, 100% { filter: drop-shadow(0 0 4px rgba(255, 40, 30, .7)); } 50% { filter: drop-shadow(0 0 12px rgba(255, 60, 30, 1)) brightness(1.12); } }
+@media (prefers-reduced-motion: reduce) { .iso-cell.enraged .sd-unit.is-master .field-unit { animation: none; filter: drop-shadow(0 0 8px rgba(255, 40, 30, .9)); } }
+
+/* The dragged card rides above the finger instead of on top of the drop point */
+.hand-drag-ghost { margin-top: -132px; transform-origin: 50% 100%; }
+.hand-drag-ghost.is-over-tile { opacity: .9; }
+/* Rival tiles are marked red, so they never look like the blue "move here" tiles */
+.opp-cell .iso-diamond::after { --mark: rgba(226, 102, 88, 0.5); }
+/* The battle menu cog sits on the corner of my portrait, top left */
+.scm-battle .bt-gear { z-index: 40; width: 30px; height: 30px; border-radius: 50%; border-color: rgba(242, 207, 124, .6); background: rgba(9, 10, 20, .9); right: auto; bottom: auto; }
+.scm-battle .bt-gear .bt-gear-img { width: 20px; height: 20px; }
+.scm-battle.mode-portrait .bt-gear { left: 2px; top: calc(max(12px, env(safe-area-inset-top)) + 28px); }
+.scm-battle.mode-mobile-landscape .bt-gear { left: 0; top: 32px; }
+.scm-battle.mode-desktop .bt-gear { left: 2px; top: 66px; width: 34px; height: 34px; }
+.scm-battle .bt-gear::before { content: ''; position: absolute; inset: -7px; }

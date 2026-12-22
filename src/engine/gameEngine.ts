@@ -168,6 +168,8 @@ export function newGame(opts: {
   terrain?: TerrainId;
   isBossStage?: boolean;
   secondWard?: boolean;
+  /** Teaching fights: the rival never uses its finishing move */
+  foeNoUlt?: boolean;
 }): { state: GameState; events: GameEvent[] } {
   const first: 0 | 1 = opts.first ?? 0;
   const second: 0 | 1 = first === 0 ? 1 : 0;
@@ -183,6 +185,7 @@ export function newGame(opts: {
     secondFirstMana: RULES.secondFirstMana,
     terrain: opts.terrain,
     isBossStage: Boolean(opts.isBossStage),
+    foeNoUlt: Boolean(opts.foeNoUlt),
     bossPhase2Triggered: false,
     terrainWaterUsed: [false, false],
     terrainDarkTicks: 0,
@@ -912,7 +915,7 @@ export function isUltimateReady(P: PlayerState): boolean {
 
 export function getUltimateTargets(st: GameState, side: 0 | 1): ({ side: 0 | 1; slot: number } | null)[] {
   const P = st.p[side];
-  if (st.winner !== null || !isUltimateReady(P) || (side === 1 && st.isBossStage)) return [];
+  if (st.winner !== null || !isUltimateReady(P) || (side === 1 && (st.isBossStage || st.foeNoUlt))) return [];
   const opp: 0 | 1 = side === 0 ? 1 : 0;
   const OP = st.p[opp];
   if (P.masterId === 'kain') {
