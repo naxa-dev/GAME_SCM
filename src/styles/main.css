@@ -7477,3 +7477,25 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 /* the odds list lines up with the result card's right edge, so it never leaves the column */
 .cf-rodds { left: auto !important; right: 0; transform: none !important; }
 .cf-rodds i.is-fail { color: #ff8a7a; }
+
+/* CRAFT odds, one row under the altar */
+.cf-altar { padding-bottom: 10px !important; }
+.cf-rodds {
+  position: static !important; transform: none !important; left: auto !important; right: auto !important;
+  display: flex !important; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px 12px;
+  min-width: 0 !important; margin: 0 0 6px; padding: 7px 12px;
+}
+.cf-rodds i { gap: 4px; }
+.cf-rodds i b { margin-left: 2px; }
+.cf-rodds em { margin: 0 0 0 4px; padding: 0 0 0 12px; border-top: 0; border-left: 1px solid rgba(255, 255, 255, .16); }
+.cf-screen.is-compact .cf-rodds { display: flex !important; padding: 4px 10px; font-size: 10.5px; }
+.cf-rodds { flex-wrap: nowrap !important; gap: 9px !important; padding: 7px 10px !important; }
+.cf-rodds em { margin-left: 0 !important; padding-left: 9px !important; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .cf-rodds { gap: 6px !important; padding: 5px 6px !important; font-size: 10.5px !important; }
+  .cf-rodds em { padding-left: 6px !important; }
+  .cf-rodds i s { width: 6px; height: 6px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .cf-rodds { gap: 5px !important; padding: 5px 4px !important; letter-spacing: -.02em; }
+}

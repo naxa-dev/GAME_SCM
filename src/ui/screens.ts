@@ -2963,7 +2963,6 @@ export class AppShell {
     const title = '3장 조합';
     // What a craft can do, in one line: no guarantee, it can fail
     const failNow = craftFailPct(n === 3 ? pv.minGrade : 1);
-    const side = `<span>같은 카드 3장은 <b>등급 UP</b> · 등급이 높을수록 실패하기 쉬워요</span>`;
     const top = pv.odds.length ? pv.odds[pv.odds.length - 1].grade : 1;
     const altar =
       [0, 1, 2]
@@ -2979,7 +2978,7 @@ export class AppShell {
         pv.allSameBase && pv.fixedBaseId
           ? renderCardFace(getCard(withGrade(pv.fixedBaseId, pv.odds[0]?.grade ?? 1)))
           : '<img src="./assets/cards/back.png" alt="" draggable="false" />'
-      }${pv.allSameBase && pv.fixedBaseId ? '<em class="cf-up">등급 UP</em>' : '<b>?</b>'}<!--cf-odds--></span>`;
+      }${pv.allSameBase && pv.fixedBaseId ? '<em class="cf-up">등급 UP</em>' : '<b>?</b>'}</span>`;
 
     // What comes out, said once and plainly
     const sameName = pv.allSameBase && pv.fixedBaseId ? getCard(pv.fixedBaseId).name : '';
@@ -3071,8 +3070,8 @@ export class AppShell {
         <div class="hp-scene" style="--tall:url('./assets/scenes/altar_tall.png');--wide:url('./assets/scenes/altar_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="${title}">
           ${this.appBar('조합', { goldShort: Boolean(short || shortBase) })}
-          <p class="dk-count ${n === 3 && !pv.allSameGrade ? 'is-idle' : ''}">${side}</p>
-          <div class="cf-altar is-random n${n}" role="group" aria-label="재료 ${n}/3장">${altar.replace('<!--cf-odds-->', oddsCol)}</div>
+          <div class="cf-altar is-random n${n}" role="group" aria-label="재료 ${n}/3장">${altar}</div>
+          ${oddsCol}
           <p class="dk-status" role="status" aria-live="polite">${status}</p>
           ${
             n === 3
