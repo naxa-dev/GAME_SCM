@@ -379,6 +379,8 @@ export class AppShell {
   private rarityFilter: Rarity | 'all' = 'all';
   /** Craft only: the grade row in the filter fold-out. */
   private gradeFilter: Grade | 'all' = 'all';
+  /** Craft only: which filter group the fold-out shows. */
+  private craftFilterGroup: 'grade' | 'rarity' | 'type' | 'tribe' = 'grade';
   private typeFilter: CardType | 'all' = 'all';
   private tribeFilter: Tribe | 'all' = 'all';
   private deckFilterOpen = false;
@@ -398,7 +400,7 @@ export class AppShell {
   /** First tap on bulk sell asks, the second sells */
   private bulkAsk = false;
   private randomCraftSlots: string[] = [];
-  private craftReveal: { kicker?: string; title: string; subtitle: string; cardId: string; newlyDiscovered?: boolean; summary?: string } | null = null;
+  private craftReveal: { kicker?: string; title: string; subtitle: string; cardId: string; newlyDiscovered?: boolean; summary?: string; down?: boolean } | null = null;
 
   // Gem Summon Sanctum & Legal Odds Modal
   private storeTab: 'buy' | 'sell' = 'buy';
@@ -2599,24 +2601,38 @@ export class AppShell {
           </div>
           ${
             open
-              ? `<div class="dk-more">
-                  ${
-                    grades
-                      ? `<div>${(['all', 1, 2, 3, 4, 5] as const)
-                          .map(g => `<button class="${g === 'all' ? '' : `g${g}`} ${this.gradeFilter === g ? 'on' : ''}" data-grade-filter="${g}" aria-pressed="${this.gradeFilter === g}">${g === 'all' ? '모든 등급' : GRADE_NAMES[g]}</button>`)
-                          .join('')}</div>`
-                      : ''
-                  }
-                  <div>${(['all', 'N', 'R', 'SR', 'UR'] as const)
-                    .map(r => `<button class="${this.rarityFilter === r ? 'on' : ''}" data-rarity-filter="${r}">${r === 'all' ? '모든 ★' : rarityStarsLabel(r)}</button>`)
-                    .join('')}</div>
-                  <div>${(['all', 'creature', 'spell', 'trap', 'land'] as const)
-                    .map(t => `<button class="${this.typeFilter === t ? 'on' : ''}" data-type-filter="${t}">${t === 'all' ? '모든 종류' : TYPE_NAMES[t]}</button>`)
-                    .join('')}</div>
-                  <div><button class="${this.tribeFilter === 'all' ? 'on' : ''}" data-tribe-filter="all">모든 종족</button>${(Object.keys(TRIBES) as Tribe[])
-                    .map(t => `<button class="${this.tribeFilter === t ? 'on' : ''}" data-tribe-filter="${t}">${TRIBES[t].name}</button>`)
-                    .join('')}</div>
-                </div>`
+              ? (() => {
+                  const rows: Record<'grade' | 'rarity' | 'type' | 'tribe', string> = {
+                    grade: (['all', 1, 2, 3, 4, 5] as const)
+                      .map(g => `<button class="${g === 'all' ? '' : `g${g}`} ${this.gradeFilter === g ? 'on' : ''}" data-grade-filter="${g}" aria-pressed="${this.gradeFilter === g}">${g === 'all' ? '모든 등급' : GRADE_NAMES[g]}</button>`)
+                      .join(''),
+                    rarity: (['all', 'N', 'R', 'SR', 'UR'] as const)
+                      .map(r => `<button class="${this.rarityFilter === r ? 'on' : ''}" data-rarity-filter="${r}" aria-pressed="${this.rarityFilter === r}">${r === 'all' ? '모든 ★' : rarityStarsLabel(r)}</button>`)
+                      .join(''),
+                    type: (['all', 'creature', 'spell', 'trap', 'land'] as const)
+                      .map(t => `<button class="${this.typeFilter === t ? 'on' : ''}" data-type-filter="${t}" aria-pressed="${this.typeFilter === t}">${t === 'all' ? '모든 종류' : TYPE_NAMES[t]}</button>`)
+                      .join(''),
+                    tribe: `<button class="${this.tribeFilter === 'all' ? 'on' : ''}" data-tribe-filter="all" aria-pressed="${this.tribeFilter === 'all'}">모든 종족</button>${(Object.keys(TRIBES) as Tribe[])
+                      .map(t => `<button class="${this.tribeFilter === t ? 'on' : ''}" data-tribe-filter="${t}" aria-pressed="${this.tribeFilter === t}">${TRIBES[t].name}</button>`)
+                      .join('')}`,
+                  };
+                  if (!grades) return `<div class="dk-more"><div>${rows.rarity}</div><div>${rows.type}</div><div>${rows.tribe}</div></div>`;
+                  // Craft: one row of group tabs, then the chips of the chosen group only
+                  const picked = {
+                    grade: this.gradeFilter === 'all' ? '' : GRADE_NAMES[this.gradeFilter],
+                    rarity: this.rarityFilter === 'all' ? '' : rarityStarsLabel(this.rarityFilter),
+                    type: this.typeFilter === 'all' ? '' : TYPE_NAMES[this.typeFilter],
+                    tribe: this.tribeFilter === 'all' ? '' : TRIBES[this.tribeFilter].name,
+                  };
+                  const names = { grade: '등급', rarity: '★', type: '종류', tribe: '종족' } as const;
+                  const tab = this.craftFilterGroup;
+                  return `<div class="dk-more is-tabs">
+                    <div class="fg-tabs" role="tablist" aria-label="필터 종류">${(Object.keys(names) as (keyof typeof names)[])
+                      .map(k => `<button role="tab" aria-selected="${tab === k}" class="${tab === k ? 'on' : ''} ${picked[k] ? 'has-pick' : ''}" data-filter-group="${k}">${names[k]}${picked[k] ? `<small>${picked[k]}</small>` : ''}</button>`)
+                      .join('')}</div>
+                    <div class="fg-row" role="tabpanel" aria-label="${names[tab]}">${rows[tab]}</div>
+                  </div>`;
+                })()
               : ''
           }`;
   }
@@ -3208,7 +3224,7 @@ export class AppShell {
 
   private renderCraftRevealModal(): string {
     if (!this.craftReveal) return '';
-    const { kicker, title, subtitle, cardId, newlyDiscovered, summary } = this.craftReveal;
+    const { kicker, title, subtitle, cardId, newlyDiscovered, summary, down } = this.craftReveal;
     const c = getCard(cardId);
     const g = gradeOf(c.id);
     const gains = gradeGains(getCard(baseId(c.id)), c);
@@ -3225,7 +3241,7 @@ export class AppShell {
         </div>
         <div class="hp-copy">
           <p class="hp-role">${kicker ?? '조합 결과'}</p>
-          <h2 class="cr-name">${title}</h2>
+          <h2 class="cr-name ${down ? 'is-down' : ''}">${title}</h2>
           <p class="cr-desc">${subtitle}</p>
           <div class="cr-notes">${summary ? `<p class="cf-sum">${summary}</p>` : ''}${newlyDiscovered ? '<p>도감에 새로 기록했어요</p>' : ''}${gains.length ? `<p>${GRADE_NAMES[g]} 등급: ${gains.join(', ')}</p>` : ''}</div>
         </div>
@@ -3780,6 +3796,14 @@ export class AppShell {
         sfx.play('click');
         this.elFilter = btn.dataset.elFilter as ElementType | 'all';
         if (this.screen === 'craft') this.toastMsg = '';
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-filter-group]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        this.craftFilterGroup = btn.dataset.filterGroup as AppShell['craftFilterGroup'];
         this.render();
       };
     });
@@ -4807,7 +4831,8 @@ export class AppShell {
           const unlockedNew = Boolean(res.newlyDiscovered && res.newlyDiscovered.length > 0);
           this.playCraft(c.id, {
             kicker: '3장 조합',
-            title: unlockedNew ? '새 카드를 찾았어요' : res.upgradedGrade ? '등급이 올랐어요' : '조합했어요',
+            title: g < bestIn ? (unlockedNew ? '새 카드지만 등급은 낮게 나왔어요' : '이번엔 낮은 등급이 나왔어요') : unlockedNew ? '새 카드를 찾았어요' : res.upgradedGrade ? '등급이 올랐어요' : '조합했어요',
+            down: g < bestIn,
             subtitle: `${c.name} (${GRADE_NAMES[g]})`,
             cardId: res.outputCardId,
             newlyDiscovered: unlockedNew,
