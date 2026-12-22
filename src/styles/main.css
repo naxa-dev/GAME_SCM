@@ -7476,3 +7476,4 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .cf-screen.is-compact .cf-rodds { display: none; }
 /* the odds list lines up with the result card's right edge, so it never leaves the column */
 .cf-rodds { left: auto !important; right: 0; transform: none !important; }
+.cf-rodds i.is-fail { color: #ff8a7a; }

@@ -476,6 +476,12 @@ export const RANDOM_CRAFT_GOLD_COST: Record<Grade, number> = {
 
 export const CRAFT_PITY_LIMIT = 10;
 
+/** A craft can fail: the higher the lowest grade put in, the likelier (일반 5% … 전설 25%).
+ *  On a failure no card comes out and one of the three inputs comes back; the gold is spent. */
+export function craftFailPct(minGrade: Grade): number {
+  return minGrade * 5;
+}
+
 export function getUnlockedSpareCount(save: SaveData, exactCardId: string): number {
   if (isCardLocked(save, exactCardId)) return 0;
   return getSpareCount(save, exactCardId);
@@ -574,7 +580,9 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
   const allSameTribe =
     fullCount && !allSameBase && !allLegend && Boolean(firstTribe) && tribes[1] === firstTribe && tribes[2] === firstTribe;
   const fixedTribe = allSameTribe ? firstTribe : undefined;
-  const pityGuaranteed = allSameGrade && minGrade < 5 && pityCount >= CRAFT_PITY_LIMIT - 1;
+  // The 10-try guarantee is retired: every craft rolls its odds
+  const pityGuaranteed = false;
+  void pityCount;
 
   const maxRarityCost =
     selectedCards.length > 0
@@ -593,7 +601,7 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
   const bonuses: string[] = [];
   if (pityGuaranteed) bonuses.push(`10회 천장 발동 · ${GRADE_NAMES[Math.min(5, minGrade + 1) as Grade]} 확정!`);
   if (allLegend) bonuses.push('전설 3장 재조합 · 새로운 전설 카드 확정!');
-  if (allSameBase) bonuses.push(`같은 카드 세 장: ${getCard(bases[0]).name} 등급이 꼭 올라요`);
+  if (allSameBase) bonuses.push(`같은 카드 세 장: 성공하면 ${getCard(bases[0]).name} 등급이 올라요`);
   else if (fixedFaction) bonuses.push(`${FACTIONS[fixedFaction].name} 진영(어둠) 출현 고정 보너스!`);
   else if (allSameElement) bonuses.push(`${ELEMENTS[els[0]].name} 속성 출현 고정 보너스!`);
   if (fixedTribe) bonuses.push(`${TRIBES[fixedTribe].name} 종족 생물 우선 필터 보너스!`);
@@ -803,6 +811,9 @@ export function executeRandomCraft3(
   outGrade?: Grade;
   upgradedGrade?: boolean;
   newlyDiscovered?: string[];
+  /** The craft failed: no card came out, this input came back */
+  failed?: boolean;
+  returnedCardId?: string;
   reason?: string;
 } {
   const prev = previewRandomCraft3(save, slotCardIds);
@@ -818,6 +829,14 @@ export function executeRandomCraft3(
   }
   save.gold -= prev.goldCost;
 
+  // Failure first: one of the inputs comes back, nothing else
+  if (rng() * 100 < craftFailPct(prev.minGrade)) {
+    const back = slotCardIds[Math.min(slotCardIds.length - 1, Math.floor(rng() * slotCardIds.length))];
+    save.collection[back] = (save.collection[back] ?? 0) + 1;
+    recordMissionStat(save, 'crafts', 1);
+    return { ok: true, failed: true, returnedCardId: back };
+  }
+
   // Roll output grade according to preview odds
   let roll = rng() * 100;
   let outGrade: Grade = prev.odds[prev.odds.length - 1]?.grade ?? prev.minGrade;
@@ -829,14 +848,6 @@ export function executeRandomCraft3(
     }
   }
 
-  // Update 10-try same-grade upgrade pity counter
-  if (prev.allSameGrade && prev.minGrade < 5) {
-    if (outGrade > prev.minGrade) {
-      save.craftPityCount = 0;
-    } else {
-      save.craftPityCount = (save.craftPityCount ?? 0) + 1;
-    }
-  }
 
   // Choose output base card species ('d_stag' is 100% excluded as an ending-exclusive reward!)
   let outBaseId: string;

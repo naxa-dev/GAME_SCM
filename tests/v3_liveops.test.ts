@@ -5,6 +5,7 @@ import {
   COLLECTION_MILESTONES,
   CRAFT_PITY_LIMIT,
   executeGradeAscension,
+  craftFailPct,
   executeRandomCraft3,
   getCardSellPrice,
   previewBulkSellDuplicates,
@@ -40,6 +41,19 @@ import {
   syncMissionPeriods,
   toggleCardLock,
 } from '../src/state/storage';
+
+
+/** The first roll of a craft is the failure check: 0.99 passes it, then the given rolls follow */
+function passFail(rng: () => number): () => number {
+  let first = true;
+  return () => {
+    if (first) {
+      first = false;
+      return 0.99;
+    }
+    return rng();
+  };
+}
 
 describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Combat Engine Edge Cases', () => {
   it('guarantees exact 100.0000% sum on all 11 Gem Summon banners (Korean Game Industry Act compliance)', () => {
@@ -164,20 +178,29 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
     }
   });
 
-  it('triggers 3-card synthesis pity on the 10th attempt (pityCount === 9) and enforces lock/discovery/mission on Arcane Recipes', () => {
+  it('has no 10-try guarantee, can fail (one input back), and enforces lock/discovery/mission on 3-card synthesis', () => {
     const save = createDefaultSave();
     save.gold = 5000;
     save.collection['f_imp'] = 10;
 
-    // 9 consecutive non-upgrades -> next (10th) attempt guarantees G+1!
+    // No guarantee after nine misses any more
     save.craftPityCount = CRAFT_PITY_LIMIT - 1; // 9
     const prev10th = previewRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp']);
-    expect(prev10th.pityGuaranteed).toBe(true);
-    expect(prev10th.odds).toEqual([{ grade: 2, pct: 100 }]);
-    const exec10th = executeRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp'], () => 0.01);
-    expect(exec10th.ok).toBe(true);
-    expect(exec10th.outputCardId).toBe('f_imp~2');
-    expect(save.craftPityCount).toBe(0);
+    expect(prev10th.pityGuaranteed).toBe(false);
+
+    // A failure (일반 inputs: 5%) gives no card back but one input, and spends the gold
+    expect(craftFailPct(1)).toBe(5);
+    expect(craftFailPct(5)).toBe(25);
+    const impsBefore = save.collection['f_imp'];
+    const goldBefore = save.gold;
+    let k = 0;
+    const failed = executeRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp'], () => [0.01, 0.4][k++] ?? 0.5);
+    expect(failed.ok).toBe(true);
+    expect(failed.failed).toBe(true);
+    expect(failed.outputCardId).toBeUndefined();
+    expect(failed.returnedCardId).toBe('f_imp');
+    expect(save.collection['f_imp']).toBe(impsBefore - 2);
+    expect(save.gold).toBe(goldBefore - prev10th.goldCost);
 
     // Unified 3-card synthesis respects ★ card locks, unlocks undiscovered Codex entry, and increments crafts mission stat
     expect(ARCANE_RECIPES.length).toBe(0);
@@ -189,7 +212,7 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
 
     toggleCardLock(save, 'd_skeleton');
     const craftsBefore = save.missions?.stats.crafts ?? 0;
-    const crafted = executeRandomCraft3(save, ['d_skeleton', 'd_bone_pawn', 'd_grave_hound'], () => 0.15);
+    const crafted = executeRandomCraft3(save, ['d_skeleton', 'd_bone_pawn', 'd_grave_hound'], passFail(() => 0.15));
     expect(crafted.ok).toBe(true);
     expect(isCardDiscovered(save, crafted.outputCardId!)).toBe(true);
     expect(save.missions?.stats.crafts).toBe(craftsBefore + 1);

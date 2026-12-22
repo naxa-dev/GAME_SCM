@@ -35,6 +35,19 @@ import {
 import { renderMysteryCardHtml } from '../src/ui/cardHtml';
 import { getCard } from '../src/data/cards';
 
+
+/** The first roll of a craft is the failure check: 0.99 passes it, then the given rolls follow */
+function passFail(rng: () => number): () => number {
+  let first = true;
+  return () => {
+    if (first) {
+      first = false;
+      return 0.99;
+    }
+    return rng();
+  };
+}
+
 describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-Slot Equip, ? Mystery Seal, 3-Card Random Craft & Sell, Gem Sanctum', () => {
   it('validates 24-card decks, max 1 Mythic (g5) per species, and max 1 innate UR per species', () => {
     const save = createDefaultSave();
@@ -182,26 +195,25 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     ]);
 
     // Roll 0.98 (98%) -> hits +2 grade jump (g3 Rare) of the locked species `f_wolf`!
-    const resJump = executeRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf'], () => 0.98);
+    const resJump = executeRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf'], passFail(() => 0.98));
     expect(resJump.ok).toBe(true);
     expect(resJump.outputCardId).toBe('f_wolf~3');
-    expect(save.craftPityCount).toBe(0);
 
-    // 10-try pity guarantee: when craftPityCount === 10, same-grade synthesis guarantees 100% G+1!
+    // The 10-try guarantee is retired: a long run of crafts still rolls the same odds
     save.craftPityCount = CRAFT_PITY_LIMIT;
     const prevPity = previewRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf']);
-    expect(prevPity.pityGuaranteed).toBe(true);
-    expect(prevPity.odds).toEqual([{ grade: 2, pct: 100 }]);
-    const resPity = executeRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf'], () => 0.01);
-    expect(resPity.outputCardId).toBe('f_wolf~2');
-    expect(save.craftPityCount).toBe(0);
+    expect(prevPity.pityGuaranteed).toBe(false);
+    expect(prevPity.odds).toEqual([
+      { grade: 2, pct: 95 },
+      { grade: 3, pct: 5 },
+    ]);
 
     // Mixed trio never returns one of its own inputs
     save.collection['n_merc'] = 6;
     save.collection['f_imp'] = 6;
     save.collection['w_slime'] = 6;
     for (let i = 0; i < 6; i++) {
-      const r = executeRandomCraft3(save, ['n_merc', 'f_imp', 'w_slime'], () => (i + 0.5) / 6);
+      const r = executeRandomCraft3(save, ['n_merc', 'f_imp', 'w_slime'], passFail(() => (i + 0.5) / 6));
       if (!r.ok) break;
       expect(['n_merc', 'f_imp', 'w_slime']).not.toContain(r.outputCardId!.split('~')[0]);
       save.collection['n_merc'] = 6; save.collection['f_imp'] = 6; save.collection['w_slime'] = 6;

@@ -40,7 +40,7 @@ import {
   autoPickRandomCraft3,
   claimCollectionMilestone,
   COLLECTION_MILESTONES,
-  CRAFT_PITY_LIMIT,
+  craftFailPct,
   RANDOM_CRAFT_GOLD_COST,
   executeBulkSellDuplicates,
   executeRandomCraft3,
@@ -2959,16 +2959,11 @@ export class AppShell {
     }
 
     const pv = previewRandomCraft3(this.save, this.randomCraftSlots);
-    const left = CRAFT_PITY_LIMIT - (this.save.craftPityCount ?? 0);
     const n = this.randomCraftSlots.length;
     const title = '3장 조합';
-    const side = `<span class="cf-gauge" role="img" aria-label="같은 등급 3장 조합의 등급 상승 확정까지 ${left}번. 등급이 안 오른 같은 등급 조합마다 한 칸씩 차요">${Array.from({ length: CRAFT_PITY_LIMIT }, (_, i) => `<i class="${i < CRAFT_PITY_LIMIT - left ? 'on' : ''}"></i>`).join('')}</span><span>${
-      n === 3 && !pv.allSameGrade
-        ? '등급이 섞여서 이번엔 게이지가 안 차요'
-        : left > 1
-          ? `같은 등급 3장은 <b>${left}번</b> 안에 꼭 올라요`
-          : '<b>같은 등급 3장이면 이번에 꼭 올라요</b>'
-    }</span>`;
+    // What a craft can do, in one line: no guarantee, it can fail
+    const failNow = craftFailPct(n === 3 ? pv.minGrade : 1);
+    const side = `<span>같은 카드 3장은 <b>등급 UP</b> · 등급이 높을수록 실패하기 쉬워요</span>`;
     const top = pv.odds.length ? pv.odds[pv.odds.length - 1].grade : 1;
     const altar =
       [0, 1, 2]
@@ -3013,7 +3008,8 @@ export class AppShell {
 
     // The odds sit right under the card that comes out, with the price
     const oddsCol = `<span class="cf-rodds ${risky.length ? 'is-risky' : ''}" role="list" aria-label="${n === 3 ? '이번 조합 결과 확률' : '기본 등급 확률'}">
-        ${shownOdds.map(o => `<i class="g${o.grade}" role="listitem"><s aria-hidden="true"></s>${GRADE_NAMES[o.grade]}<b>${o.pct}%</b></i>`).join('')}
+        ${shownOdds.map(o => `<i class="g${o.grade}" role="listitem"><s aria-hidden="true"></s>${GRADE_NAMES[o.grade]}<b>${Math.round((o.pct * (100 - failNow)) / 100)}%</b></i>`).join('')}
+        <i class="is-fail" role="listitem"><s aria-hidden="true"></s>실패<b>${failNow}%</b></i>
         <em class="${short || shortBase ? 'is-short' : ''}" role="listitem">${pxIcon('gold', 12)}${n === 3 ? pv.goldCost : `${RANDOM_CRAFT_GOLD_COST[1]}~`}</em>
       </span>`;
     const status =
@@ -5865,6 +5861,23 @@ export class AppShell {
           this.craftAsk = false;
           const bestIn = Math.max(...this.randomCraftSlots.map(gradeOf));
           const res = executeRandomCraft3(this.save, this.randomCraftSlots);
+          if (res.ok && res.failed && res.returnedCardId) {
+            // Failed: nothing came out, one input came back
+            this.randomCraftSlots = [];
+            this.craftAsk = false;
+            this.toastMsg = '';
+            const back = getCard(res.returnedCardId);
+            this.playCraft(back.id, {
+              kicker: '3장 조합',
+              title: '조합에 실패했어요',
+              down: true,
+              subtitle: `${back.name} (${GRADE_NAMES[gradeOf(back.id)]}) 1장을 돌려받았어요`,
+              cardId: res.returnedCardId,
+              newlyDiscovered: false,
+              summary: `재료 3장 · ${pv.goldCost}골드 사용 · 재료 1장은 돌아왔어요`,
+            });
+            return;
+          }
           if (!res.ok || !res.outputCardId) {
             this.toastMsg = res.reason ?? '랜덤 조합에 실패했습니다.';
             this.render();
@@ -5884,7 +5897,7 @@ export class AppShell {
             subtitle: `${c.name} (${GRADE_NAMES[g]})`,
             cardId: res.outputCardId,
             newlyDiscovered: unlockedNew,
-            summary: `재료 3장 · ${pv.goldCost}골드 사용${g < bestIn ? ` · ${GRADE_NAMES[bestIn as Grade]} 재료보다 낮게 나왔어요` : pv.allSameGrade && !res.upgradedGrade ? ` · 같은 등급 확정까지 ${CRAFT_PITY_LIMIT - (this.save.craftPityCount ?? 0)}번` : ''}`,
+            summary: `재료 3장 · ${pv.goldCost}골드 사용${g < bestIn ? ` · ${GRADE_NAMES[bestIn as Grade]} 재료보다 낮게 나왔어요` : ''}`,
           });
         } else if (act === 'execBulkSell') {
           if (!this.bulkAsk) {

@@ -58,6 +58,19 @@ import {
 } from '../src/state/storage';
 import { renderCardFace } from '../src/ui/cardHtml';
 
+
+/** The first roll of a craft is the failure check: 0.99 passes it, then the given rolls follow */
+function passFail(rng: () => number): () => number {
+  let first = true;
+  return () => {
+    if (first) {
+      first = false;
+      return 0.99;
+    }
+    return rng();
+  };
+}
+
 describe('v7.0 Release 10-Item Overhaul Verification', () => {
   it('1. 6 Protagonists, dynamic companion story branching, 10 deck slots & deck rename', () => {
     expect(RELEASED_HEROES).toEqual(['roan']);
@@ -194,7 +207,7 @@ describe('v7.0 Release 10-Item Overhaul Verification', () => {
       save.collection['d_demon'] = 2;
       save.collection['f_dragon'] = 2;
       save.collection['w_leviathan'] = 2;
-      const cr = executeRandomCraft3(save, ['d_demon', 'f_dragon', 'w_leviathan'], () => (i * 0.07) % 1);
+      const cr = executeRandomCraft3(save, ['d_demon', 'f_dragon', 'w_leviathan'], passFail(() => (i * 0.07) % 1));
       expect(cr.ok).toBe(true);
       expect(cr.outputCardId!.startsWith('d_stag')).toBe(false);
     }
