@@ -135,7 +135,9 @@ import {
   ATTENDANCE_DAYS,
   buildAutoDeck,
   deleteDeckSlot,
-  fitDeckSize,
+  countLv1Creatures,
+  fillDeck,
+  MIN_LV1_CREATURES,
   canReplaceDeckCardWith,
   canClaimAttendanceToday,
   claimAllReadyMissions,
@@ -453,6 +455,8 @@ export class AppShell {
   /** The grade row in the filter panel (deck and craft) */
   private gradeFilter: Grade | 'all' = 'all';
   private typeFilter: CardType | 'all' = 'all';
+  /** Deck box only: creatures of one Lv (tier) */
+  private tierFilter: 1 | 2 | 3 | 'all' = 'all';
   private tribeFilter: Tribe | 'all' = 'all';
   private deckFilterOpen = false;
   private deckSearchQuery = '';
@@ -489,9 +493,9 @@ export class AppShell {
   private deckPicking = true;
   /** Where the deck screen was opened from (a stage briefing or skirmish), so 출전 goes back there */
   /** Where the deck's way back leads: a gate's briefing, a region road or the map (stageId null), or 자유 대전 */
-  private deckReturn: { screen: 'stages'; stageId: string | null; regionId: string | null } | { screen: 'skirmish' } | null = null;
+  private deckReturn: { screen: 'stages'; stageId: string | null; regionId: string | null } | { screen: 'skirmish' } | { screen: 'home'; open: 'tower' | 'daily' } | null = null;
   /** Where the deck's way back should lead when the deck is opened from a battle's result */
-  private deckReturnNext: { screen: 'stages'; stageId: string | null; regionId: string | null } | { screen: 'skirmish' } | null = null;
+  private deckReturnNext: { screen: 'stages'; stageId: string | null; regionId: string | null } | { screen: 'skirmish' } | { screen: 'home'; open: 'tower' | 'daily' } | null = null;
   /** When a held card opened its detail: the click that ends the hold must not also act on the card */
   private holdOpenedAt = 0;
   /** Set by a deck action that should be read out again even when its words are the same as before */
@@ -937,7 +941,7 @@ export class AppShell {
     if (this.screen === 'deck' && next !== 'deck') {
       const d = getActiveDeck(this.save);
       const why = validateDeck(d.cards, this.save.collection);
-      if (!why.ok) leaveNote = d.cards.length < MIN_DECK_SIZE ? `「${d.name}」 덱이 ${MIN_DECK_SIZE - d.cards.length}장 모자라 아직 출전할 수 없어요` : `「${d.name}」 덱은 아직 출전할 수 없어요 · ${why.reason ?? ''}`;
+      if (!why.ok) leaveNote = d.cards.length < MIN_DECK_SIZE ? `「${d.name}」 덱에 ${MIN_DECK_SIZE - d.cards.length}장 더 넣어야 출전할 수 있어요` : `「${d.name}」 덱은 아직 출전할 수 없어요 · ${why.reason ?? ''}`;
     }
     if (this.battle) {
       this.battle.destroy();
@@ -1002,6 +1006,7 @@ export class AppShell {
     this.elFilter = 'all';
     this.rarityFilter = 'all';
     this.typeFilter = 'all';
+    this.tierFilter = 'all';
     this.tribeFilter = 'all';
     this.gradeFilter = 'all';
     this.deckAddableOnly = false;
@@ -1362,7 +1367,13 @@ export class AppShell {
       onFixDeck: getFeatureUnlockStatus(this.save, 'deck').unlocked
         ? () => {
             // Back from the deck lands where the loss was: this gate's briefing, or the rival list of 자유 대전
-            this.deckReturnNext = ws ? { screen: 'stages', stageId: ws.id, regionId: ws.regionId } : !opts.tower && !opts.daily ? { screen: 'skirmish' } : null;
+            this.deckReturnNext = ws
+              ? { screen: 'stages', stageId: ws.id, regionId: ws.regionId }
+              : opts.tower
+                ? { screen: 'home', open: 'tower' }
+                : opts.daily
+                  ? { screen: 'home', open: 'daily' }
+                  : { screen: 'skirmish' };
             this.navigate('deck');
           }
         : undefined,
@@ -2303,7 +2314,7 @@ export class AppShell {
     return `<div class="hp-top app-bar">
             ${
               this.screen === 'deck' && this.deckReturn
-                ? `<button class="hp-link" data-act="deckDeployBack">${this.deckReturn.screen === 'skirmish' ? '자유 대전' : this.deckReturn.stageId ? '관문' : this.deckReturn.regionId ? '지역' : '지도'}</button>`
+                ? `<button class="hp-link" data-act="deckDeployBack">${this.deckReturn.screen === 'skirmish' ? '자유 대전' : this.deckReturn.screen === 'home' ? (this.deckReturn.open === 'tower' ? '시련의 탑' : '오늘의 촛불') : this.deckReturn.stageId ? '관문' : this.deckReturn.regionId ? '지역' : '지도'}</button>`
                 : '<button class="hp-link" data-nav="home">홈</button>'
             }
             <h2 class="ab-title">${title}</h2>
@@ -2325,7 +2336,7 @@ export class AppShell {
     const check = validateDeck(deck.cards, this.save.collection);
     // A full deck can still be locked: the button says why in a few words, a tap says it in full
     const lv1Creatures = deck.cards.filter(id => getCard(id).type === 'creature' && (getCard(id).tier ?? 1) === 1).length;
-    const lockedWhyShort = check.ok ? '' : lv1Creatures < 4 && /Lv\.1/.test(check.reason ?? '') ? `Lv.1 생물 ${lv1Creatures} / 4장` : '규칙에 맞지 않아요';
+    const lockedWhyShort = check.ok ? '' : lv1Creatures < MIN_LV1_CREATURES && /Lv\.1/.test(check.reason ?? '') ? `Lv.1 생물 ${lv1Creatures} / ${MIN_LV1_CREATURES}장` : '규칙에 맞지 않아요';
 
     const inDeck: Record<string, number> = {};
     const tribeCounts: Record<string, number> = {};
@@ -2408,6 +2419,7 @@ export class AppShell {
           (this.elFilter === 'all' || c.el === this.elFilter) &&
           (this.rarityFilter === 'all' || c.rarity === this.rarityFilter) &&
           (this.typeFilter === 'all' || c.type === this.typeFilter) &&
+          (this.tierFilter === 'all' || (c.type === 'creature' && (c.tier ?? 1) === this.tierFilter)) &&
           (this.tribeFilter === 'all' || c.tribe === this.tribeFilter) &&
           (this.gradeFilter === 'all' || gradeOf(c.id) === this.gradeFilter) &&
           (!this.deckAddableOnly || deckRoomFor(deck.cards, this.save.collection, c.id) > 0) &&
@@ -2457,7 +2469,6 @@ export class AppShell {
       if (c.rarity === 'UR' && same >= MAX_UR_PER_CARD) return { short: '보스 카드 1장 사용 중', long: `보스 카드(${c.name})는 덱에 1장만 넣을 수 있어요` };
       if (same >= MAX_COPIES) return { short: `같은 카드 ${same}장 사용 중`, long: `같은 카드는 ${MAX_COPIES}장까지 넣을 수 있어요 (지금 ${same}장)` };
       if (unused <= 0) return { short: '가진 카드 모두 넣음', long: '가진 카드를 모두 넣었어요' };
-      if (c.rarity === 'UR') return { short: '보스 카드 1장 사용 중', long: `보스 카드(${c.name})는 덱에 1장만 넣을 수 있어요` };
       if (gradeOf(id) === 5 && same < MAX_COPIES) return { short: '전설 1장 사용 중', long: '전설 등급은 같은 카드로 1장만 넣을 수 있어요' };
       return { short: `같은 카드 ${same}장 사용 중`, long: `같은 카드는 ${MAX_COPIES}장까지 넣을 수 있어요 (지금 ${same}장)` };
     };
@@ -2465,7 +2476,6 @@ export class AppShell {
     /** One box cell per card: `ids` are its owned grades in view; a tap puts in the best grade that fits */
     const cell = (c: CardDef, ids: string[] = [c.id]): string => {
       const used = deck.cards.filter(x => baseId(x) === baseId(c.id)).length;
-      const unused = ids.reduce((n, id) => n + Math.max(0, (this.save.collection[id] ?? 0) - (inDeck[id] ?? 0)), 0);
       // How many more go in, every grade counted with its own limits (legend and boss cards: one)
       const sim = deck.cards.slice();
       let room = 0;
@@ -2475,12 +2485,12 @@ export class AppShell {
           room++;
         }
       }
-      void unused;
+      const full = deck.cards.length >= MAX_DECK_SIZE;
       const gradesOwned = ids.length > 1 ? ids.map(id => GRADE_NAMES[gradeOf(id)]).join('·') : GRADE_NAMES[gradeOf(c.id)];
       return `
-        <button class="dk-cell ${used ? 'in-deck' : ''} ${room ? '' : 'is-full'} ${swapIn && ids.includes(swapIn) ? 'is-waiting' : ''}" data-deck-add="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} (${RARITY_STAR_COUNTS[c.rarity]}성, ${gradesOwned}), ${used ? `덱에 ${used}장, ` : ''}${room ? (deck.cards.length >= MAX_DECK_SIZE ? '덱이 가득 참, 누르면 바꿔 넣기' : `${room}장 더 넣을 수 있음`) : blockWhy(c.id).short}">
+        <button class="dk-cell ${used ? 'in-deck' : ''} ${room ? '' : 'is-full'} ${swapIn && ids.includes(swapIn) ? 'is-waiting' : ''}" data-deck-add="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} (${RARITY_STAR_COUNTS[c.rarity]}성, ${gradesOwned}), ${used ? `덱에 ${used}장, ` : ''}${room ? (full ? '덱이 가득 참, 누르면 바꿔 넣기' : `${room}장 더 넣을 수 있음`) : blockWhy(c.id).short}, 길게 누르면 자세히">
           ${renderCardMiniHtml(c.id)}
-          <small>${room || used ? `덱 <b>${used}</b> / ${used + room}` : `<span class="dk-max">${blockWhy(c.id).short}</span>`}</small>
+          <small>${room && full ? `<span class="dk-swapnote">⇄ 바꿔 넣기</span>` : room || used ? `덱 <b>${used}</b> / ${used + room}` : `<span class="dk-max">${blockWhy(c.id).short}</span>`}</small>
         </button>`;
     };
 
@@ -2512,12 +2522,14 @@ export class AppShell {
         ? `<span class="dk-msg">${blockWhy(swapIn).long} · 덱의 <b>${getCard(swapIn).name}</b> 한 장을 골라 바꾸세요</span><button data-act="cancelQuickSwap">취소</button>`
         : `<span class="dk-msg">덱이 가득 찼어요 · 뺄 카드를 누르면 <b>${josaRo(getCard(swapIn).name)}</b> 바꿔요</span><button data-act="cancelQuickSwap">취소</button>`
       : this.toastMsg
-        ? `<span class="dk-msg">${this.toastMsg.replace(/^[^\p{L}\p{N}[「]+/u, '')}</span>${undoHere ? '<button data-act="undoDeck">되돌리기</button>' : this.deckDeleted && this.toastMsg === this.deckDeleted.msg ? '<button data-act="undoDeleteDeck">되돌리기</button>' : autoAsking ? '<button data-act="cancelAutoDeck">취소</button>' : warnNow && short > 0 ? '<button data-act="showDeckAddable">넣을 카드 보기</button>' : ''}`
+        ? `<span class="dk-msg">${this.toastMsg.replace(/^[^\p{L}\p{N}[「]+/u, '')}</span>${undoHere ? '<button data-act="undoDeck">되돌리기</button>' : this.deckDeleted && this.toastMsg === this.deckDeleted.msg ? '<button data-act="undoDeleteDeck">되돌리기</button>' : autoAsking ? '<button data-act="cancelAutoDeck">취소</button>' : warnNow && short > 0 ? '<button data-act="showDeckAddable">넣을 카드 보기</button>' : short <= 0 && lv1Creatures < MIN_LV1_CREATURES ? '<button data-act="showLv1">Lv.1 생물 보기</button>' : ''}`
         : check.ok
           ? `<span class="dk-msg">${this.deckPicking ? '카드를 누르면 넣고, 덱 카드를 누르면 빼요 · 길게 누르면 자세히' : '덱 카드를 누르면 빼요 · 길게 누르면 자세히'}</span>`
           : short > 0
-            ? `${short}장 더 넣어 주세요`
-            : check.reason;
+            ? `<span class="dk-msg">${short}장 더 넣어 주세요</span>`
+            : lv1Creatures < MIN_LV1_CREATURES
+              ? `<span class="dk-msg">Lv.1 생물 ${lv1Creatures}/${MIN_LV1_CREATURES}장 · 4장 넣어야 출전해요</span><button data-act="showLv1">Lv.1 생물 보기</button>`
+              : `<span class="dk-msg">${check.reason ?? ''}</span>`;
 
     const miniCurve = `<div class="dk-mini-curve" role="img" aria-label="비용 분포: 1비용 ${costBuckets[0]}장, 2비용 ${costBuckets[1]}장, 3비용 ${costBuckets[2]}장, 4이상 ${costBuckets[3]}장">
               <em>비용 분포</em>
@@ -2538,7 +2550,7 @@ export class AppShell {
         <section class="dk-mine" aria-label="내 덱">
           ${this.appBar('덱', { extra: `<button class="hp-link ab-extra" data-act="upgradeDeckGrades" ${canUpgrade ? '' : 'disabled'} title="덱 카드를 가진 것 중 가장 좋은 등급으로 바꿔요" aria-label="${canUpgrade ? '덱 카드를 가진 좋은 등급으로 올리기' : '더 좋은 등급이 없어요'}">등급 올리기</button>` })}
 
-          <button class="dk-hero" data-act="toggleDeckInfo" aria-expanded="${this.deckInfoOpen}" aria-label="${activeMaster.name}, 주인공 바꾸기와 덱 구성">
+          <button class="dk-hero" data-act="toggleDeckInfo" tabindex="-1" aria-hidden="true">
             <i class="hp-light"></i>
             ${renderCharacterSpriteHtml(activeMaster.motif)}
           </button>
@@ -2558,17 +2570,10 @@ export class AppShell {
                   : `<button class="dk-add-slot is-max" disabled aria-label="덱은 ${MAX_DECK_SLOTS}개까지 만들 수 있어요">${MAX_DECK_SLOTS}/${MAX_DECK_SLOTS}</button>`
               }
             </div>
-            <h2><button class="dk-name" data-act="toggleRenameDeck" aria-label="${escapeAttr(deck.name)}, 덱 이름 바꾸기">${escapeAttr(deck.name)}</button> <button class="hp-link dk-rename" data-act="toggleRenameDeck" tabindex="-1" aria-hidden="true"><img class="px-ui-ic" src="./assets/ui/icons/pencil.png" width="14" height="14" alt="" draggable="false" />${this.save.decks.length > 1 ? ' 이름 · 삭제' : ' 이름 변경'}</button></h2>
+            <h2><button class="dk-name" data-act="toggleRenameDeck" aria-label="${escapeAttr(deck.name)}, 덱 이름 바꾸기${this.save.decks.length > 1 ? '·삭제' : ''}">${escapeAttr(deck.name)}</button> <button class="hp-link dk-rename" data-act="toggleRenameDeck" tabindex="-1" aria-hidden="true"><img class="px-ui-ic" src="./assets/ui/icons/pencil.png" width="14" height="14" alt="" draggable="false" />${this.save.decks.length > 1 ? ' 이름 · 삭제' : ' 이름 변경'}</button></h2>
             <div class="dk-stat">
-              <p class="dk-count ${check.ok ? '' : 'is-bad'}"><b>${deck.cards.length}</b> / ${MAX_DECK_SIZE}장<small>${
-                MIN_DECK_SIZE === MAX_DECK_SIZE
-                  ? short > 0
-                    ? `<em>${short}장 부족</em>`
-                    : ''
-                  : short > 0
-                    ? `최소 ${MIN_DECK_SIZE} · <em>${short}장 부족</em>`
-                    : `최소 ${MIN_DECK_SIZE}`
-              }</small></p>
+              <p class="dk-count ${check.ok ? '' : 'is-bad'}"><b>${deck.cards.length}</b> / ${MAX_DECK_SIZE}장<small>${short > 0 ? `<em>${short}장 더 넣어 주세요</em>` : ''}</small></p>
+              <p class="dk-rule">같은 카드 ${MAX_COPIES}장까지 · Lv.1 생물 <b class="${lv1Creatures < MIN_LV1_CREATURES ? 'is-bad' : ''}">${lv1Creatures}</b>/${MIN_LV1_CREATURES}장 이상</p>
               ${miniCurve}
             </div>
           </div>
@@ -2596,7 +2601,6 @@ export class AppShell {
           }
 
           <div class="dk-style-bar" aria-label="주인공 전술 유파">
-            ${this.deckInfoOpen ? '<button class="dk-back2" data-act="toggleDeckInfo">덱 보기</button>' : ''}
             <span class="dk-hero-lv">${activeMaster.name.split(' ').pop()} <em>Lv.${masterLv}</em>${isCatchUpHero(this.save, deck.masterId) ? ' <em class="hm-lv">따라잡기 2.5배</em>' : ''}</span>
             <div class="dk-style-pills" role="group" aria-label="전술 유파 선택">
               <button class="${activeStyle === 'A' ? 'on' : ''}" data-pick-style="A" data-style-master="${deck.masterId}" data-style-deck="${this.save.activeDeckIdx}" aria-pressed="${activeStyle === 'A'}" title="${escapeAttr(activeMaster.skillDesc)}" aria-description="${escapeAttr(activeMaster.skillDesc)}"><small>유파 A</small><span>${activeMaster.skillName}</span></button>
@@ -2604,7 +2608,7 @@ export class AppShell {
             </div>
           </div>
 
-          <p class="dk-status ${swapIn ? 'is-swap is-note' : warnNow ? 'is-bad is-warn' : this.toastMsg ? 'is-note' : check.ok ? '' : 'is-bad'} ${!swapIn && !warnNow && (this.toastMsg || (firstVisit && check.ok)) ? 'is-note' : ''} ${firstVisit && check.ok && !this.toastMsg && !swapIn ? 'is-first' : ''}">${status}</p>
+          <p class="dk-status ${swapIn ? 'is-swap is-note' : warnNow ? 'is-bad is-warn' : this.toastMsg ? 'is-note' : check.ok ? '' : short <= 0 ? 'is-bad is-note' : 'is-bad'} ${!swapIn && !warnNow && (this.toastMsg || (firstVisit && check.ok)) ? 'is-note' : ''} ${firstVisit && check.ok && !this.toastMsg && !swapIn ? 'is-first' : ''}">${status}</p>
 
           ${
             this.deckInfoOpen
@@ -2668,10 +2672,10 @@ export class AppShell {
           }
           ${
             check.ok
-              ? `<button class="hp-go ${justDone ? 'is-done' : ''}" ${this.deckReturn ? 'data-act="deckDeployBack"' : 'data-nav="stages"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.stageId ? '관문으로 출전' : this.deckReturn?.regionId ? '지역으로 출전' : this.deckReturn ? '지도로 출전' : '이 덱으로 출전'}</span></button>
+              ? `<button class="hp-go ${justDone ? 'is-done' : ''}" ${this.deckReturn ? 'data-act="deckDeployBack"' : 'data-nav="stages" data-continue-road="1" aria-label="이 덱으로 출전, 다음 관문 안내 열기"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.screen === 'home' ? (this.deckReturn.open === 'tower' ? '탑으로 출전' : '촛불로 출전') : this.deckReturn?.stageId ? '관문으로 출전' : this.deckReturn?.regionId ? '지역으로 출전' : this.deckReturn ? '지도로 출전' : '이 덱으로 출전'}</span></button>
           <button class="hm-duel ${autoAsking ? 'is-ask' : ''}" data-act="autoDeck">${autoAsking ? '한 번 더 눌러 확정' : '추천 덱'}</button>`
               : `<button class="hp-go is-locked" data-act="deckLockedWhy" aria-disabled="true" aria-label="이 덱으로 출전, 잠김: ${short > 0 ? `${short}장 부족` : escapeAttr(check.reason ?? '')}"><span>${pxIcon('lock', 12)} 이 덱으로 출전</span><small>${short > 0 ? `${deck.cards.length} / ${MIN_DECK_SIZE}장` : lockedWhyShort}</small></button>
-          <button class="hm-duel is-gold" data-act="autoDeck">${short > 0 ? `빈 자리 채우기<small>${short}장</small>` : '추천 덱'}</button>`
+          <button class="hm-duel is-gold" data-act="autoDeck">${short > 0 ? `빈 자리 채우기<small>${short}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? `Lv.1 생물 채우기<small>${MIN_LV1_CREATURES - lv1Creatures}장</small>` : '추천 덱'}</button>`
           }
         </div>
       </div>
@@ -3672,6 +3676,7 @@ export class AppShell {
       this.elFilter !== 'all' ? ELEMENTS[this.elFilter].name : '',
       this.rarityFilter !== 'all' ? rarityStarsLabel(this.rarityFilter) : '',
       this.typeFilter !== 'all' ? TYPE_NAMES[this.typeFilter] : '',
+      withSort && this.tierFilter !== 'all' ? `Lv.${this.tierFilter} 생물` : '',
       this.tribeFilter !== 'all' ? TRIBES[this.tribeFilter].name : '',
       this.gradeFilter !== 'all' ? GRADE_NAMES[this.gradeFilter] : '',
       withSort && this.deckAddableOnly ? '넣을 수 있는 것만' : '',
@@ -3680,7 +3685,7 @@ export class AppShell {
     const chip = (on: boolean, attrs: string, label: string, cls = '') => `<button class="${cls} ${on ? 'on' : ''}" ${attrs} aria-pressed="${on}">${label}</button>`;
     const search =
       this.screen === 'deck' || this.screen === 'store'
-        ? `<label class="dk-find"><span class="sr-only">카드 이름 검색</span><input id="deck-card-search" type="search" enterkeyhint="search" autocomplete="off" placeholder="카드 이름 검색" value="${escapeAttr(this.deckSearchQuery)}" />${this.deckSearchQuery ? '<button class="dk-find-x" data-act="clearDeckSearch" aria-label="검색어 지우기">×</button>' : ''}</label>`
+        ? `<label class="dk-find"><span class="sr-only">${this.screen === 'deck' ? '카드 이름·효과·종족 검색' : '카드 이름 검색'}</span><input id="deck-card-search" type="search" enterkeyhint="search" autocomplete="off" placeholder="${this.screen === 'deck' ? '이름·효과·종족 검색' : '카드 이름 검색'}" value="${escapeAttr(this.deckSearchQuery)}" />${this.deckSearchQuery ? '<button class="dk-find-x" data-act="clearDeckSearch" aria-label="검색어 지우기">×</button>' : ''}</label>`
         : '';
     return `
           <div class="dk-fbar">
@@ -3701,6 +3706,7 @@ export class AppShell {
                   <div aria-label="등급"><em>등급</em>${chip(this.gradeFilter === 'all', 'data-grade-filter="all"', '전체')}${GRADES.map(g => chip(this.gradeFilter === g, `data-grade-filter="${g}"`, GRADE_NAMES[g], `g${g}`)).join('')}</div>
                   <div aria-label="희귀도"><em>희귀도</em>${(['all', 'N', 'R', 'SR', 'UR'] as const).map(r => chip(this.rarityFilter === r, `data-rarity-filter="${r}"`, r === 'all' ? '전체' : rarityStarsLabel(r))).join('')}</div>
                   <div aria-label="종류"><em>종류</em>${(['all', 'creature', 'spell', 'trap', 'land'] as const).map(t => chip(this.typeFilter === t, `data-type-filter="${t}"`, t === 'all' ? '전체' : TYPE_NAMES[t])).join('')}</div>
+                  ${withSort && creaturesOnly ? `<div aria-label="생물 Lv"><em>생물 Lv</em>${(['all', 1, 2, 3] as const).map(t => chip(this.tierFilter === t, `data-tier-filter="${t}"`, t === 'all' ? '전체' : `Lv.${t}`)).join('')}</div>` : ''}
                   ${creaturesOnly ? `<div aria-label="종족"><em>종족</em>${chip(this.tribeFilter === 'all', 'data-tribe-filter="all"', '전체')}${(Object.keys(TRIBES) as Tribe[]).map(t => chip(this.tribeFilter === t, `data-tribe-filter="${t}"`, TRIBES[t].name)).join('')}</div>` : ''}
                   <div class="dk-more-foot"><button class="hm-duel" data-act="resetDeckFilters">모두 풀기</button><button class="hm-duel dk-more-close" data-act="toggleDeckFilter">닫기</button></div>
                 </div>`
@@ -5066,12 +5072,18 @@ export class AppShell {
     }
   }
 
+  /** The first card that just went in comes into view in the deck list */
+  private scrollDeckToNew() {
+    this.root.querySelector<HTMLElement>('.dk-tray .is-new')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+
   private tryRemoveOrQuickSwapDeckCard(outId: string) {
     const deck = getActiveDeck(this.save);
     const idx = deck.cards.lastIndexOf(outId);
     if (idx < 0) return;
     this.deckLastAdded = null;
     this.deckFilled = [];
+    this.deckDeleteAsk = false;
 
     if (this.pendingSwapCardId) {
       const inId = this.pendingSwapCardId;
@@ -5465,12 +5477,24 @@ export class AppShell {
       };
     }
 
+    this.root.querySelectorAll<HTMLElement>('[data-tier-filter]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        const v = btn.dataset.tierFilter;
+        this.tierFilter = v === '1' || v === '2' || v === '3' ? (Number(v) as 1 | 2 | 3) : 'all';
+        this.render();
+      };
+    });
+
     this.root.querySelectorAll<HTMLElement>('[data-type-filter]').forEach(btn => {
       btn.onclick = () => {
         sfx.play('click');
         this.typeFilter = btn.dataset.typeFilter as CardType | 'all';
         // Tribes belong to creatures: the tribe row hides, so its filter must not stay on unseen
-        if (this.typeFilter !== 'all' && this.typeFilter !== 'creature') this.tribeFilter = 'all';
+        if (this.typeFilter !== 'all' && this.typeFilter !== 'creature') {
+          this.tribeFilter = 'all';
+          this.tierFilter = 'all';
+        }
         if (this.screen === 'craft') {
           this.toastMsg = '';
           this.deckFilterOpen = false;
@@ -5501,6 +5525,7 @@ export class AppShell {
         // From the card detail too: the detail closes and the deck shows the change
         this.modalCardId = null;
         this.deckAutoAsk = false;
+        this.deckDeleteAsk = false;
         const deck = getActiveDeck(this.save);
         const room = deckRoomFor(deck.cards, this.save.collection, id);
         const spare = (this.save.collection[id] ?? 0) > deck.cards.filter(x => x === id).length;
@@ -5514,7 +5539,12 @@ export class AppShell {
           this.markDeckHintSeen();
           const done = deck.cards.length === MAX_DECK_SIZE && validateDeck(deck.cards, this.save.collection).ok;
           sfx.play(done ? 'move' : 'click');
-          this.toastMsg = done ? `${josa(getCard(id).name, '을', '를')} 넣어 덱이 완성됐어요 · 이제 출전할 수 있어요` : `${josa(getCard(id).name, '을', '를')} 넣었어요`;
+          const lv1Now = countLv1Creatures(deck.cards);
+          this.toastMsg = done
+            ? `${josa(getCard(id).name, '을', '를')} 넣어 덱이 완성됐어요 · 이제 출전할 수 있어요`
+            : deck.cards.length === MAX_DECK_SIZE && lv1Now < MIN_LV1_CREATURES
+              ? `24장이 찼지만 Lv.1 생물이 ${lv1Now} / ${MIN_LV1_CREATURES}장이라 아직 출전할 수 없어요`
+              : `${josa(getCard(id).name, '을', '를')} 넣었어요`;
           this.deckDone = done;
           this.speakAgain = true;
           persistSave(this.save);
@@ -6877,6 +6907,7 @@ export class AppShell {
           this.elFilter = 'all';
           this.rarityFilter = 'all';
           this.typeFilter = 'all';
+    this.tierFilter = 'all';
           this.tribeFilter = 'all';
           this.gradeFilter = 'all';
           this.render();
@@ -7269,6 +7300,7 @@ export class AppShell {
           this.rarityFilter = 'all';
           this.gradeFilter = 'all';
           this.typeFilter = 'all';
+    this.tierFilter = 'all';
           this.tribeFilter = 'all';
           this.deckSearchQuery = '';
           this.deckAddableOnly = false;
@@ -7287,6 +7319,14 @@ export class AppShell {
           this.deckDeleteAsk = false;
           this.render();
           this.root.querySelector<HTMLElement>(this.deckPicking ? '.dk-pick-done' : '.dk-pick-open')?.focus();
+        } else if (act === 'showLv1') {
+          sfx.play('click');
+          this.deckPicking = true;
+          this.typeFilter = 'creature';
+          this.tierFilter = 1;
+          this.toastMsg = '';
+          this.render();
+          this.root.querySelector<HTMLElement>('.dk-grid .dk-cell')?.focus();
         } else if (act === 'showDeckAddable') {
           sfx.play('click');
           this.deckPicking = true;
@@ -7320,7 +7360,11 @@ export class AppShell {
           sfx.play('click');
           const back = this.deckReturn;
           this.deckReturn = null;
-          if (back?.screen === 'stages') {
+          if (back?.screen === 'home') {
+            if (back.open === 'tower') this.towerOpen = true;
+            else this.dailyOpen = true;
+            this.navigate('home');
+          } else if (back?.screen === 'stages') {
             this.navigate('stages');
             if (back.regionId) {
               this.worldViewMode = 'region';
@@ -7394,8 +7438,11 @@ export class AppShell {
         } else if (act === 'autoDeck') {
           const deck = getActiveDeck(this.save);
           const short = MIN_DECK_SIZE - deck.cards.length;
+          // A full deck short of Lv.1 creatures gets them in place of its costliest cards, not a whole new deck
+          const lv1Short = short <= 0 && countLv1Creatures(deck.cards) < MIN_LV1_CREATURES;
+          const fixing = short > 0 || lv1Short;
           // A full deck is rebuilt only on a second tap; a short one keeps every card and fills the gaps
-          if (short <= 0 && !(this.deckAutoAsk && this.deckAutoAskFor === this.autoDeckKey())) {
+          if (!fixing && !(this.deckAutoAsk && this.deckAutoAskFor === this.autoDeckKey())) {
             sfx.play('click');
             this.deckAutoAsk = true;
             this.deckAutoAskFor = this.autoDeckKey();
@@ -7405,44 +7452,51 @@ export class AppShell {
           }
           sfx.play('move');
           this.deckAutoAsk = false;
+          this.deckDeleteAsk = false;
           this.deckBefore = deck.cards.slice();
           this.deckUndoMsg = null;
           this.pendingSwapCardId = null;
-          const built = buildAutoDeck(this.save.collection, MASTERS[deck.masterId].el);
-          if (short > 0) {
-            const out = deck.cards.slice();
-            const want: Record<string, number> = {};
-            for (const id of built) want[id] = (want[id] ?? 0) + 1;
-            for (const id of built) {
-              if (out.length >= MIN_DECK_SIZE) break;
-              if (out.filter(x => x === id).length < want[id] && deckRoomFor(out, this.save.collection, id) > 0) out.push(id);
-            }
-            deck.cards = fitDeckSize(out, this.save.collection);
-            const before = this.deckBefore!;
+          if (fixing) {
+            const before = this.deckBefore;
+            deck.cards = fillDeck(deck.cards, this.save.collection, MASTERS[deck.masterId].el);
             this.deckFilled = deck.cards.filter(id => deck.cards.filter(x => x === id).length > before.filter(x => x === id).length);
             const added: string[] = [];
-            for (const id of new Set(deck.cards)) {
+            let removed = 0;
+            for (const id of new Set([...deck.cards, ...before])) {
               const n = deck.cards.filter(x => x === id).length - before.filter(x => x === id).length;
               if (n > 0) added.push(`${getCard(id).name}${n > 1 ? ` ×${n}` : ''}`);
+              else if (n < 0) removed -= n;
             }
+            const lv1Left = MIN_LV1_CREATURES - countLv1Creatures(deck.cards);
+            const stillShort = MIN_DECK_SIZE - deck.cards.length;
+            const tail =
+              stillShort > 0
+                ? ` · 아직 ${stillShort}장 모자라요`
+                : lv1Left > 0
+                  ? ` · 아직 Lv.1 생물이 ${lv1Left}장 모자라요 (소환·관문에서 모아요)`
+                  : ' · 출전할 수 있어요';
             if (added.length) {
-              this.toastMsg = `넣었어요: ${added.join(', ')}`;
+              this.toastMsg = `${removed ? `${removed}장을 빼고 ` : ''}넣었어요: ${added.join(', ')}${tail}`;
             } else {
               // Nothing owned fits: say where cards come from, and there is nothing to undo
               this.deckBefore = null;
               this.deckFilled = [];
-              this.toastMsg = '더 넣을 수 있는 카드가 없어요 · 소환이나 관문에서 카드를 모아 보세요';
+              this.toastMsg = lv1Short ? 'Lv.1 생물을 더 넣을 수 없어요 · 소환이나 관문에서 모아 보세요' : '더 넣을 수 있는 카드가 없어요 · 소환이나 관문에서 카드를 모아 보세요';
             }
-          } else if ([...built].sort().join() === [...deck.cards].sort().join()) {
-            // Nothing would change: say so, nothing to undo
-            this.deckBefore = null;
-            this.toastMsg = '이미 추천 덱과 같아요';
           } else {
-            deck.cards = built;
-            this.toastMsg = '추천 덱으로 짰어요';
+            const built = buildAutoDeck(this.save.collection, MASTERS[deck.masterId].el);
+            if ([...built].sort().join() === [...deck.cards].sort().join()) {
+              // Nothing would change: say so, nothing to undo
+              this.deckBefore = null;
+              this.toastMsg = '이미 추천 덱과 같아요';
+            } else {
+              deck.cards = built;
+              this.toastMsg = '추천 덱으로 짰어요';
+            }
           }
           persistSave(this.save);
           this.render();
+          this.scrollDeckToNew();
         } else if (act === 'startSkirmish') {
           sfx.play('click');
           const st = STAGES[this.skirmishStageIdx];

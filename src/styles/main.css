@@ -4461,11 +4461,11 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .hp-link { position: relative; }
 .hp-link::after { content: ''; position: absolute; inset: -6px -2px; }
 /* Every way back reads the same: a chevron before 홈 / 닫기 / 지도 / 뒤로 */
-.hp-link:is([data-nav="home"], [data-close-mission], [data-close-equip], [data-close-odds], [data-close-briefing], [data-close-modal="1"]:first-child, [data-vn-close-log], [data-act="closeDaily"], [data-act="closeTower"], [data-act="closeSaveRoom"], [data-act="settingsMain"], [data-act="backToWorldMap"]) {
+.hp-link:is([data-nav="home"], [data-close-mission], [data-close-equip], [data-close-odds], [data-close-briefing], [data-close-modal="1"]:first-child, [data-vn-close-log], [data-act="closeDaily"], [data-act="closeTower"], [data-act="closeSaveRoom"], [data-act="settingsMain"], [data-act="backToWorldMap"], [data-act="deckDeployBack"]) {
   min-width: 52px;
   text-align: left;
 }
-.hp-link:is([data-nav="home"], [data-close-mission], [data-close-equip], [data-close-odds], [data-close-briefing], [data-close-modal="1"]:first-child, [data-vn-close-log], [data-act="closeDaily"], [data-act="closeTower"], [data-act="closeSaveRoom"], [data-act="settingsMain"], [data-act="backToWorldMap"])::before {
+.hp-link:is([data-nav="home"], [data-close-mission], [data-close-equip], [data-close-odds], [data-close-briefing], [data-close-modal="1"]:first-child, [data-vn-close-log], [data-act="closeDaily"], [data-act="closeTower"], [data-act="closeSaveRoom"], [data-act="settingsMain"], [data-act="backToWorldMap"], [data-act="deckDeployBack"])::before {
   content: '‹';
   display: inline-block;
   margin-right: 4px;
@@ -5998,7 +5998,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
    copies at the row end, two-line box names, the shortfall said once. */
 .dkb .dk-tray .mc u { display: none !important; }
 .dkb .dk-tray > button .dk-x { flex-shrink: 0; margin-left: auto; padding: 1px 6px; border-radius: 6px; background: rgba(243, 205, 120, .18); color: #ffd98a; font: 800 12.5px/1.3 var(--font-ui); }
-.dkb .dk-mine:has(.dk-empty) .dk-status.is-bad:not(.is-note) { display: none; }
+.dkb .dk-mine:has(.dk-empty) .dk-status.is-bad:not(.is-note) { visibility: hidden; }
 .dkb .dk-cell:not(.is-full) .dk-tile .mc u { display: none; }
 @media (orientation: landscape) and (max-height: 500px) {
   /* header: smaller title, a flat one-line chart */
@@ -7957,3 +7957,15 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .save-room .sv-move, .save-room .sv-half { align-content: start; }
 .save-room .sv-half { align-self: start; }
 .save-room .hp-copy > .cr-name { text-align: center; }
+
+/* DECK, release pass 14: filter chips wrap instead of hiding off the edge; a full deck says a tap swaps;
+   the rules in one line under the count */
+@media (orientation: portrait) {
+  .screen.dkb .dk-more.is-deck > div { flex-wrap: wrap !important; overflow: visible; row-gap: 2px; }
+}
+.dkb .dk-cell .dk-swapnote { color: #ffd98a; font-weight: 700; }
+.dkb .dk-rule { position: relative; z-index: 1; margin: 2px 0 0; color: #b9bfd3; font: 500 12px/1.35 var(--font-ui); text-shadow: 0 1px 4px #000; }
+.dkb .dk-rule b { color: #fff; font-weight: 800; }
+.dkb .dk-rule b.is-bad { color: #ff9a8d; }
+/* the deck tabs scroll short of the hero chip, so 「+ 새 덱」 is never under it */
+.screen.dkb .dk-title > .dk-decks { box-sizing: border-box; max-width: calc(100% - 124px); }

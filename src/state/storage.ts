@@ -533,7 +533,15 @@ export function addDeckSlot(
         ? currentMaster
         : 'roan';
   const cleanedName = opts?.name ? opts.name.replace(/[<>&"'`]/g, '').trim().slice(0, 18) : '';
-  const name = cleanedName || `덱 ${save.decks.length + 1}`;
+  // The first free number: deleting deck 2 of 3 and adding one gives 덱 2, not a second 덱 3
+  let n = save.decks.length + 1;
+  for (let k = 1; k <= MAX_DECK_SLOTS + 1; k++) {
+    if (!save.decks.some(d => d.name === `덱 ${k}`)) {
+      n = k;
+      break;
+    }
+  }
+  const name = cleanedName || `덱 ${n}`;
   const cards = opts?.cards ? opts.cards.slice() : buildAutoDeck(save.collection, MASTERS[masterId]?.el);
   save.decks.push({
     name,
@@ -766,16 +774,67 @@ export function buildAutoDeck(collection: Record<string, number>, preferEl?: Ele
     }
   };
 
+  const tierOf = (id: string) => getCard(id).tier ?? 1;
+  // A land of another element does nothing for this hero: it goes in only when nothing else is left
+  const fitsLand = (id: string) => getCard(id).type !== 'land' || !preferEl || getCard(id).el === preferEl || getCard(id).el === 'neutral';
   const deck: string[] = [];
-  pickBy(id => getCard(id).type === 'creature' && getCard(id).tier === 1, 12, deck);
-  pickBy(id => getCard(id).type === 'creature' && getCard(id).tier === 2, 5, deck);
-  pickBy(id => getCard(id).type === 'creature' && getCard(id).tier === 3, 1, deck);
+  pickBy(id => getCard(id).type === 'creature' && tierOf(id) === 1, 12, deck);
+  pickBy(id => getCard(id).type === 'creature' && tierOf(id) === 2, 5, deck);
+  pickBy(id => getCard(id).type === 'creature' && tierOf(id) === 3, 1, deck);
   pickBy(id => getCard(id).type === 'trap', 2, deck);
-  pickBy(id => getCard(id).type === 'land', 1, deck);
+  pickBy(id => getCard(id).type === 'land' && fitsLand(id), 1, deck);
   pickBy(id => getCard(id).type === 'spell', 3, deck);
+  pickBy(fitsLand, DECK_SIZE - deck.length, deck);
   pickBy(() => true, DECK_SIZE - deck.length, deck);
 
   return deck.slice(0, DECK_SIZE);
+}
+
+export const MIN_LV1_CREATURES = 4;
+const isLv1Creature = (id: string) => getCard(id).type === 'creature' && (getCard(id).tier ?? 1) === 1;
+export function countLv1Creatures(cards: string[]): number {
+  return cards.filter(isLv1Creature).length;
+}
+
+/**
+ * Fills a deck's gaps with the recommended picks, keeping every card the player put in.
+ * Lv.1 creatures come first while the deck has fewer than 4; when the gaps run out first,
+ * the costliest cards that are not Lv.1 creatures make room for them.
+ */
+export function fillDeck(cards: string[], collection: Record<string, number>, preferEl?: ElementType): string[] {
+  const out = cards.slice(0, DECK_SIZE);
+  const built = buildAutoDeck(collection, preferEl);
+  const owned = Object.keys(collection)
+    .filter(id => CARD_MAP[baseId(id)] && (collection[id] ?? 0) > 0)
+    .sort((a, b) => getCard(a).cost - getCard(b).cost || gradeOf(b) - gradeOf(a));
+  const lv1Picks = [...built.filter(isLv1Creature), ...owned.filter(isLv1Creature)];
+  for (const id of lv1Picks) {
+    if (countLv1Creatures(out) >= MIN_LV1_CREATURES) break;
+    if (deckRoomFor(out, collection, id) <= 0) continue;
+    if (out.length < DECK_SIZE) {
+      out.push(id);
+      continue;
+    }
+    // Full: the costliest card that is not a Lv.1 creature gives way
+    let at = -1;
+    for (let i = 0; i < out.length; i++) {
+      if (isLv1Creature(out[i])) continue;
+      if (at < 0 || getCard(out[i]).cost > getCard(out[at]).cost) at = i;
+    }
+    if (at < 0) break;
+    const next = out.slice();
+    next.splice(at, 1);
+    if (deckRoomFor(next, collection, id) <= 0) continue;
+    next.push(id);
+    out.splice(0, out.length, ...next);
+  }
+  const want: Record<string, number> = {};
+  for (const id of built) want[id] = (want[id] ?? 0) + 1;
+  for (const id of built) {
+    if (out.length >= DECK_SIZE) break;
+    if (out.filter(x => x === id).length < want[id] && deckRoomFor(out, collection, id) > 0) out.push(id);
+  }
+  return fitDeckSize(out, collection);
 }
 
 export function canCollectionFormValidDeck(collection: Record<string, number>): boolean {
