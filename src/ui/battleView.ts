@@ -928,7 +928,8 @@ export class BattleController {
       const held = e.target as HTMLElement;
       if (held.hasPointerCapture?.(e.pointerId)) held.releasePointerCapture(e.pointerId);
       const rawSlot = Number(cell.dataset.slot);
-      const slot = this.resolveBoardSlotAtPoint(0, rawSlot, e.clientX, e.clientY);
+      const onTile = Boolean((e.target as HTMLElement).closest('.iso-diamond'));
+      const slot = this.resolveBoardSlotAtPoint(0, rawSlot, e.clientX, e.clientY, onTile);
       if ((this.sel.kind === 'none' || this.sel.kind === 'unit') && canSlotAttack(this.state, 0, slot)) from = { slot, x: e.clientX, y: e.clientY };
     });
     window.addEventListener('pointermove', move);
@@ -4389,10 +4390,12 @@ export class BattleController {
         const slot = this.resolveBoardSlotAtPoint(side, rawSlot, e.clientX, e.clientY, viaAimed);
         this.handleCellClick(side, slot);
       };
-      el.querySelectorAll<HTMLElement>('.iso-diamond, .unit-hit, .scm-overhead').forEach(sub => {
+      el.querySelectorAll<HTMLElement>('.iso-diamond, .scm-overhead').forEach(sub => {
         sub.onclick = e => {
           e.stopPropagation();
-          const viaAimed = sub.classList.contains('aimed') || Boolean((e.target as HTMLElement | null)?.closest?.('.scm-overhead.aimed'));
+          // Figures are picked by the floor tile they stand on: a tap on a tile is exactly that tile
+          const onTile = sub.classList.contains('iso-diamond');
+          const viaAimed = onTile || sub.classList.contains('aimed') || Boolean((e.target as HTMLElement | null)?.closest?.('.scm-overhead.aimed'));
           const slot = this.resolveBoardSlotAtPoint(side, rawSlot, e.clientX, e.clientY, viaAimed);
           this.handleCellClick(side, slot);
         };

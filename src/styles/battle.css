@@ -2152,3 +2152,10 @@
   70% { opacity: 1; }
   100% { opacity: 0; translate: 0 -38px; }
 }
+
+/* Figures are picked by their floor tile, so a big body never blocks the tile behind it */
+.iso-cell .unit-hit { pointer-events: none; }
+.iso-cell.occupied .iso-diamond::after { opacity: .55; }
+/* Giant creatures are a little darker and see-through, so whatever stands behind them still shows */
+.sd-unit.is-boss:not(.is-master) .sd-body { opacity: .8; filter: brightness(.86); transition: opacity .2s, filter .2s; }
+.iso-cell.sel .sd-unit.is-boss .sd-body, .sd-unit.is-boss .sd-body:is(.striking, .struck) { opacity: 1; filter: none; }
