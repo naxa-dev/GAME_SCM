@@ -333,7 +333,10 @@ export class BattleController {
       this.layoutMode = nextMode;
       this.measureBoard();
       if (modeChanged) this.render();
-      else this.placeCells();
+      else {
+        this.placeCells();
+        this.fitHandOverlap();
+      }
     };
     window.addEventListener('resize', this.onResizeBound);
     window.addEventListener('orientationchange', this.onResizeBound);
@@ -344,7 +347,7 @@ export class BattleController {
       if (scene) new Image().src = `./assets/scenes/${scene}_${suffix}.png`;
     }
 
-    this.message = state.cur === 0 ? '카드를 누르면 낼 수 있어요' : '상대가 먼저 시작해요';
+    this.message = state.cur === 0 ? '카드를 끌어 전장에 놓으면 내요. 누르면 자세히 보여요' : '상대가 먼저 시작해요';
     if (!cfg.tutorialGuideStage) {
       this.opening = new Set();
       this.busy = true;
@@ -723,7 +726,7 @@ export class BattleController {
     if (this.stuck()) return '낼 생물이 없어요. 카드 바꾸기를 눌러 보세요';
     if (fightsSeen > 6) return '';
     if ([0, 1, 2, 3, 4, 5].some(i => canSlotAttack(this.state, 0, i))) return '빛나는 캐릭터를 누르거나 적에게 끌어 놓으면 공격해요';
-    return this.state.p[0].hand.some((_, i) => this.isCardPlayableNow(i)) ? '카드를 누르면 낼 수 있어요' : '할 일을 다 했으면 차례 끝내기를 누르세요';
+    return this.state.p[0].hand.some((_, i) => this.isCardPlayableNow(i)) ? '카드를 끌어 전장에 놓으면 내요. 누르면 자세히 보여요' : '할 일을 다 했으면 차례 끝내기를 누르세요';
   }
 
   /** Resolves a board pointer click/press to the closest eligible slot on `side` so back-row hero sprites never steal front-row small unit clicks. */
@@ -3253,25 +3256,25 @@ export class BattleController {
       }
     } else if (def.type === 'creature') {
       const soul = (def.tier ?? 1) >= 2 && this.canSoulSummon(id, def.tier ?? 1) ? ` 빈 칸은 소울 +${soulSummonExtra(def.tier ?? 1)}` : '';
-      if (def.tier === 2) this.message = `제물로 바칠 내 생물을 누르세요.${soul}`;
-      else if (def.tier === 3) this.message = `제물을 고르세요. Lv.2 하나 또는 생물 둘.${soul}`;
-      else this.message = '초록 칸을 눌러 소환하세요';
+      if (def.tier === 2) this.message = `제물로 바칠 내 생물 위로 끌어 놓으세요.${soul}`;
+      else if (def.tier === 3) this.message = `제물 위로 끌어 놓으세요. Lv.2 하나 또는 생물 둘.${soul}`;
+      else this.message = '초록 칸으로 끌어 놓으면 소환돼요';
     } else if (def.type === 'trap') {
-      this.message = '함정 놓기를 누르세요';
+      this.message = '전장 위로 끌어 놓거나 함정 놓기를 누르세요';
     } else if (def.type === 'land') {
-      this.message = '땅 바꾸기를 누르세요';
+      this.message = '전장 위로 끌어 놓거나 땅 바꾸기를 누르세요';
     } else {
       const tgts = getSpellTargets(this.state, 0, id);
       const tgtKind = def.spellFx?.tgt;
       this.message = tgts[0] === null
-        ? `[${def.name}] '쓰기' 버튼을 누르거나 카드를 한 번 더 누르세요`
+        ? `[${def.name}] 전장 위로 끌어 놓거나 '쓰기'를 누르세요`
         : tgtKind === 'enemyRow'
-          ? `[${def.name}] 공격할 적 가로줄을 누르세요`
+          ? `[${def.name}] 공격할 적 가로줄로 끌어 놓으세요`
           : tgtKind === 'enemyCol'
-            ? `[${def.name}] 공격할 적 세로줄을 누르세요`
+            ? `[${def.name}] 공격할 적 세로줄로 끌어 놓으세요`
             : tgtKind === 'enemySlot'
-              ? `[${def.name}] 적 생물이나 빈 칸을 누르세요`
-              : `[${def.name}] 마법을 쓸 대상을 누르세요`;
+              ? `[${def.name}] 적 생물이나 빈 칸으로 끌어 놓으세요`
+              : `[${def.name}] 마법을 쓸 대상으로 끌어 놓으세요`;
     }
     this.render();
   }
@@ -3812,6 +3815,20 @@ export class BattleController {
     return dealDelays;
   }
 
+  /**
+   * Hand cards keep one size however many there are; when they no longer fit side by side they overlap,
+   * each one tucking under the next just enough to fill the strip.
+   */
+  private fitHandOverlap() {
+    const hand = this.domLayer.querySelector<HTMLElement>('.scm-hand');
+    const first = hand?.querySelector<HTMLElement>('.peek-card');
+    if (!hand || !first) return;
+    const n = hand.children.length;
+    const room = hand.clientWidth - 12;
+    const step = n > 1 ? Math.min(5, (room - n * first.offsetWidth) / (n - 1)) : 0;
+    hand.style.setProperty('--ov', `${Math.floor(step)}px`);
+  }
+
   private renderPeekHandCard(cardId: string, idx: number, dealDelayMs: number | null = null): string {
     const c = getCard(cardId);
     const P0 = this.state.p[0];
@@ -3899,7 +3916,15 @@ export class BattleController {
       (c.type === 'trap' || c.type === 'land' || (c.type === 'spell' && getSpellTargets(this.state, 0, c.id)[0] === null));
     const instantLabel = c.type === 'trap' ? '함정 놓기' : c.type === 'land' ? '땅 바꾸기' : '쓰기';
 
+    // A big copy of the picked card, so every word on it can be read; it never takes taps, and hides while dragging
+    const face = discounted
+      ? renderCardFace(c).replace(
+          /<div class="tcg-cost" title="소울 \d+">([\s\S]*?)<span>\d+<\/span><\/div>/,
+          `<div class="tcg-cost is-discounted" title="할인 비용 ${effCost} (기본 ${c.cost})">$1<span>${effCost}</span></div>`
+        )
+      : renderCardFace(c);
     return `
+      <div class="hand-preview ${gradeClass(c.id)}" aria-hidden="true">${face}</div>
       <div class="bt-dock el-${c.el} ${gradeClass(c.id)}">
         <div class="bt-say">
           <h3>${c.name}<small>${c.type === 'creature' ? `Lv.${c.tier ?? 1}` : cardTypeLabel(c)}${discounted ? ` · <em class="bt-disc">소울 ${effCost} (기본 ${c.cost})</em>` : ''}</small></h3>
@@ -4087,7 +4112,7 @@ export class BattleController {
         return c.type === 'creature' && (c.tier ?? 1) === 1 && this.isCardPlayableNow(idx);
       });
       const hint = !hasBoardUnit && hasPlayableLv1
-        ? '아래 생물 카드를 누르고 앞줄 초록 칸에 소환하세요'
+        ? '아래 생물 카드를 앞줄 초록 칸으로 끌어 놓으세요'
         : canAnyUnitAtk
           ? '빛나는 내 생물을 적에게 끌어다 놓으면 공격해요'
           : this.cfg.tutorialGuideStage === 2 && !P0.moveUsed && hasBoardUnit
@@ -4301,6 +4326,8 @@ export class BattleController {
         this.render();
       };
     });
+
+    this.fitHandOverlap();
 
     this.domLayer.querySelectorAll<HTMLElement>('[data-hand-idx]').forEach(el => {
       el.onclick = () => {
