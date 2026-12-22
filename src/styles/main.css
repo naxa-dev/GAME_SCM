@@ -3334,8 +3334,9 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .cr-notes { -webkit-mask: linear-gradient(#000 calc(100% - 18px), transparent); mask: linear-gradient(#000 calc(100% - 18px), transparent); padding-bottom: 12px; }
 @media (max-height: 700px) and (orientation: portrait) { .brief-room .cr-notes { max-height: 31vh; } .modal-backdrop.brief-room { --n: 3; } .bt-result.has-loot:has(.bt-unlock) .hp-figure { visibility: hidden; max-height: 40px; } }
 
-/* Today's Candle */
+/* Today's Candle & Tower of Trials Icon */
 .hm-side .hm-candle { width: 18px; height: 32px; image-rendering: pixelated; filter: drop-shadow(0 0 5px rgba(255, 200, 90, .75)); }
+.hm-side button[data-act="openTower"] .hm-candle { width: 23px; height: 32px; object-fit: contain; }
 :is(.daily-room, .tower-room) .dc-kicker { margin: 0 0 6px; color: #ffd98a; font-weight: 800; font-size: 15px; letter-spacing: .02em; }
 :is(.daily-room, .tower-room) .dc-streak-n { color: #fff; font-weight: 800; font-size: 16px; }
 .daily-room .dc-pips { display: flex; justify-content: center; gap: 10px; margin: 12px 0 8px; }

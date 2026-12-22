@@ -1,10 +1,10 @@
 /** Height of each trimmed sprite in art pixels. Written by the art export. */
 export const SPRITE_HEIGHT: Record<string, number> = {
-  archer: 53, archer_fire: 54, archer_light: 55, archer_neutral: 55, assassin: 52,
+  archer: 53, archer_fire: 54, archer_light: 57, archer_neutral: 55, assassin: 52,
   bat: 46, beast: 54, bone_soul: 46, captain: 58, cerberus: 57,
   chloe: 55, cleric: 54, crab: 46, demon: 121, draco: 58,
   dragon: 116, drake_forest: 54, erin: 55, fenrir: 114, gawain: 57,
-  glacier: 59, glacier_cannon: 54, golem: 58, golem_neutral: 57, griffin: 54,
+  glacier: 59, glacier_cannon: 54, golem: 58, golem_neutral: 57, griffin: 56,
   griffin_neutral: 54, imp: 48, imp_dark: 48, kain: 54, knight: 58,
   knight_undead: 58, kraken: 56, lancer: 58, lancer_aqua: 56, lancer_fire: 56,
   lancer_light: 61, lancer_neutral: 58, leon: 56, leviathan: 116, lindwurm: 58,
@@ -13,9 +13,9 @@ export const SPRITE_HEIGHT: Record<string, number> = {
   paladin_forest: 58, panther_forest: 43, pegasus_light: 60, phoenix: 56, reaper: 58,
   roan: 55, sellsword: 55, sera: 56, seraph: 119, siren: 54,
   skadi: 120, skeleton: 53, skeleton_pawn: 50, slime: 42, sol: 119,
-  sprout: 48, squire_light: 55, stag: 131, surt: 118, token: 44,
-  treant: 124, twins: 56, valkyrie: 59, vampire: 56, vampire_usurer: 55,
-  vine_beast: 45, whelp_fire: 48, wisp: 48, wisp_cherub: 56, wisp_fire: 51,
-  wisp_undead: 52, wisp_water: 55, wolf: 46, wolf_forest: 45, wolf_undead: 45,
-  wyrm_water: 58, wyvern_fire: 58,
+  sprout: 48, squire_light: 55, stag: 131, stag_face: 76, surt: 118,
+  token: 44, treant: 124, twins: 56, valkyrie: 59, vampire: 56,
+  vampire_usurer: 55, vine_beast: 45, whelp_fire: 48, wisp: 48, wisp_cherub: 56,
+  wisp_fire: 51, wisp_undead: 52, wisp_water: 55, wolf: 46, wolf_forest: 45,
+  wolf_undead: 45, wyrm_water: 58, wyvern_fire: 58,
 };

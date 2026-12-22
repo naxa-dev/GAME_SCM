@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T00:40:35.853Z",
+  "generatedAt": "2026-12-22T00:54:30.524Z",
   "totalFiles": 591,
   "entries": [
     {
@@ -826,1218 +826,1218 @@
       "catalogPath": "04_화염/마법_함정_지형/f_charge_cmd.png",
       "assetPath": "cards/f_charge_cmd.png",
       "desc": "[마법] 홍련의 돌격령 (f_charge_cmd)",
-      "sha256": "e967adf5359e056a3680a4fbf05df3006c6eb00ba6ec51c2aefc284c49acd8f8"
+      "sha256": "a837b6597bf61f932a33263b1c97abcd4f929a8467387329d7e3ebec0ed71448"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/마법_함정_지형/f_detonate.png",
       "assetPath": "cards/f_detonate.png",
       "desc": "[마법] 염라의 기폭인 (f_detonate)",
-      "sha256": "d1eb519e2e886731a1891cdbee57eea1f98e550e6472c1acc14e9e768ac80636"
+      "sha256": "86a909e03e1c2203e264f284f5a69d4addba4f2a1ee187638f159ca8eede092e"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/마법_함정_지형/f_fireball.png",
       "assetPath": "cards/f_fireball.png",
       "desc": "[마법] 파이어 볼 (f_fireball)",
-      "sha256": "16a4e30f2241986e18bec920e76b6f968846fe64b8a1c47273999e927255ee62"
+      "sha256": "e1eb86146d79b6d70ce1191e1e080cca1443c498026b0d8cdaf1e60e64a85d98"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/마법_함정_지형/f_land_arena.png",
       "assetPath": "cards/f_land_arena.png",
       "desc": "[지형] 적염의 연병장 (f_land_arena)",
-      "sha256": "f3130d4cfa9cb0be47cc6600c48a2495f225bddac0596864ac6c7258decc760d"
+      "sha256": "29d127758d3226e38badb5c54b62907493646da95e1e42fcb147e13648f89fa4"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/마법_함정_지형/f_land.png",
       "assetPath": "cards/f_land.png",
       "desc": "[지형] 작열의 화산 (f_land)",
-      "sha256": "aa69d2314a93b202e90b1d6f01a09a7711adcad68ed69db76f22014fdca4519a"
+      "sha256": "ffe4d7052fa1a62b0194199c677f8f62666cafb524cc2dabf18e13c575965bb3"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/마법_함정_지형/f_meteor.png",
       "assetPath": "cards/f_meteor.png",
       "desc": "[마법] 화염 폭풍 (f_meteor)",
-      "sha256": "eb01dded8526e5fc2314d827857a8fddefa4dbea9a0b0e8738e6c68de92e80b6"
+      "sha256": "92db4880808ce5f8587465cb38c38aab6b16c9186c0ef4e89fc19d99bd58eb6b"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/마법_함정_지형/f_trap_caltrop.png",
       "assetPath": "cards/f_trap_caltrop.png",
       "desc": "[함정] 홍염 마름쇠 진 (f_trap_caltrop)",
-      "sha256": "1aef93569d964b360d150aec54eaeb72e1fa0dfd21c5b76b31703d100e382603"
+      "sha256": "a723bf9ec25d98fdde4420f1e6a35126f2fd8cb91e4aeb14bcc0cf0b46f89a3c"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/마법_함정_지형/f_trap_ember.png",
       "assetPath": "cards/f_trap_ember.png",
       "desc": "[함정] 복수의 불꽃 (f_trap_ember)",
-      "sha256": "936887df82965c2bbe913dc28c36171418fbf60d33174fa8a02f28e3552cb81c"
+      "sha256": "f4fa8cf376b42aa28aaf5719897060d8c353d343b4adf809356fdea641626143"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/마법_함정_지형/f_trap_mine.png",
       "assetPath": "cards/f_trap_mine.png",
       "desc": "[함정] 작열의 지뢰 (f_trap_mine)",
-      "sha256": "e8b0b9b569296e7d6017bf9659b0595d0b0416aa2d7d968a74e4693d49326326"
+      "sha256": "1c46bd56bc42689661f12248094e434e02dddbceb4e6941f66f43ded21dfd75a"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_스탠딩/archer_fire.png",
       "assetPath": "sprites/archer_fire.png",
       "desc": "염라 화포수(f_cannoneer) — 스탠딩 도트",
-      "sha256": "1a8c3ca188896e5905d55c11bdb079b5157c6039ef3b99947a5d008dff358c24"
+      "sha256": "3cf57ff0c6bd61bb77cb027d920a0516c631dac155aabe6c297fa60fcec740be"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_스탠딩/cerberus.png",
       "assetPath": "sprites/cerberus.png",
       "desc": "업화의 마수 케르베로스(f_cerberus) — 스탠딩 도트",
-      "sha256": "1385e87f7cfa09cb2ae432ca302af1581341364e6974b011c765b1217b7bff5a"
+      "sha256": "03b538c3b53c081096fa208bbe67a2879b4662784b8944f7c62905dc7984e2ba"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_스탠딩/imp.png",
       "assetPath": "sprites/imp.png",
       "desc": "불꽃 임프(f_imp) — 스탠딩 도트",
-      "sha256": "ebbdd0bec0852b1aef981d79a1ff00d09f3c56f73789bfaa878c4558e14b6850"
+      "sha256": "ba95f061ba90158f2de0eb5683f377936dd573b320e4b2c6540a5f4b21a38ec9"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_스탠딩/knight.png",
       "assetPath": "sprites/knight.png",
       "desc": "홍련의 기사(f_knight) — 스탠딩 도트",
-      "sha256": "7a151db5aa2aa1b672fcced630b0c31b7f488d630be3bbee870f9142d0072e64"
+      "sha256": "2ccbbbfd3293e5e1d7a622dded1a60cf5b556f09a11f5e011c2ce201a4741341"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_스탠딩/lancer_fire.png",
       "assetPath": "sprites/lancer_fire.png",
       "desc": "적염 창기병(f_vanguard) — 스탠딩 도트",
-      "sha256": "2c338fc7449e18b18140206710d87cdf867bf4f612315a9d23be660ff37b2add"
+      "sha256": "9e655ddd4c8ecba844794dd0601c5a82997a1c77b173dbc693d38124c427d256"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_스탠딩/mage.png",
       "assetPath": "sprites/mage.png",
       "desc": "화염 술사(f_mage) — 스탠딩 도트",
-      "sha256": "879ff4e594d8f957cb83d85740f6bf74f8ef5fb682cd7de836d4229ac6f16c13"
+      "sha256": "e3c731b5c5a112d9a0299408d6bb0abe3ce480338b171887cc43643cdd1a62e9"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_스탠딩/phoenix.png",
       "assetPath": "sprites/phoenix.png",
       "desc": "불사조 이그니스(f_phoenix) — 스탠딩 도트",
-      "sha256": "68a4d12383fc6adfe12f3a34ffea4b3f2f391d50abaa883457a8cd24e3993c91"
+      "sha256": "68c3a853919e61e08a3c8041aa29111bb6c6fad0a2cceab2ea5f44e1e2bcbdd2"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_스탠딩/whelp_fire.png",
       "assetPath": "sprites/whelp_fire.png",
       "desc": "화산 새끼용(f_whelp) — 스탠딩 도트",
-      "sha256": "fb10fb18b94b1aef3b4e3c620275dad769058401adeaa1ec19f2c885f2ac0c84"
+      "sha256": "17e08918e23afc13caef49659a28d00092ebf2bd0790dc89e578fee82ce681ec"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_스탠딩/wisp_fire.png",
       "assetPath": "sprites/wisp_fire.png",
       "desc": "잿불 정령(f_cinder) — 스탠딩 도트",
-      "sha256": "e867837eec314eb6485be2aede8854ec9e723397c1a731c3ecd48e02360950bd"
+      "sha256": "b6b6860e5c0354430afb5ee425ef3597e83217abd747944ea9814bedd3f9e9b3"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_스탠딩/wolf.png",
       "assetPath": "sprites/wolf.png",
       "desc": "적염 늑대(f_wolf) — 스탠딩 도트",
-      "sha256": "df10bf8557065684f32d4c55b222ecddc8f689e24cae9519e607f6898a162fe5"
+      "sha256": "10c6f25141fedf584f4e3bf83460aaa1390308bbe6add9887d7b149c7607fa6f"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_스탠딩/wyvern_fire.png",
       "assetPath": "sprites/wyvern_fire.png",
       "desc": "적염 와이번(f_wyvern) — 스탠딩 도트",
-      "sha256": "9cca02224a6a6ff4ed9a2389ae82b5069bb1067632b98425fb726eca99bbc1e1"
+      "sha256": "adc8a06701673a0a2b1bd08bf847753b797b387158cacdf987054e4dde1a3c91"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/archer_fire_moves.png",
       "assetPath": "units/archer_fire_moves.png",
       "desc": "염라 화포수(f_cannoneer) — 32프레임 전투 모션",
-      "sha256": "3c141d0e23d77522a93dba0a001cd79f796caf05a1e33d8d261c49f5caa15ac1"
+      "sha256": "ceeedccc4d67507b5da3b42569941c8e04f95aef8e0238aa126b5ae109f0ed81"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/archer_fire.png",
       "assetPath": "units/archer_fire.png",
       "desc": "염라 화포수(f_cannoneer) — 전투 기본 시트",
-      "sha256": "338ab65194e55da0640f113e357d37a3a0a1b00a45bd31fff2a36627d3436bdf"
+      "sha256": "a13ea15217f5fe38131a0b58b9e2700cad9d5219212c0d2cdaa7cc3fc89ba061"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/cerberus_moves.png",
       "assetPath": "units/cerberus_moves.png",
       "desc": "업화의 마수 케르베로스(f_cerberus) — 32프레임 전투 모션",
-      "sha256": "8a964c7f16b92086aad023a96947461715722308b5ce66b723cefc56703f36da"
+      "sha256": "38ae1814848242a5301890ee0839ad150e9c6ce3785c666261ee4ab1792b03c5"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/cerberus.png",
       "assetPath": "units/cerberus.png",
       "desc": "업화의 마수 케르베로스(f_cerberus) — 전투 기본 시트",
-      "sha256": "c0d71c9362de787251f67db9d879e4503edaf889c077674ae801d33af00c89bb"
+      "sha256": "30d23c4f2564d54513714c660e40fb7b8c03a8f1afe96d370fb06c994a3c5971"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/imp_moves.png",
       "assetPath": "units/imp_moves.png",
       "desc": "불꽃 임프(f_imp) — 32프레임 전투 모션",
-      "sha256": "d15a055d264159da8845fbc9522313a9f244897578ffdf45b7d73e91e55b5d98"
+      "sha256": "4ea1b6d42bb932cbb845f40822584be35591604c220bac6ee5d189bcbe7140f2"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/imp.png",
       "assetPath": "units/imp.png",
       "desc": "불꽃 임프(f_imp) — 전투 기본 시트",
-      "sha256": "0fbc22cc949d2ef491016c6b41956d33fa4c93b701d9fb500f10c647dc63a613"
+      "sha256": "6eb8ef391b2b07df32cb27579ccebe7efd387ed5e2cca50a49fd839bed9af057"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/knight_moves.png",
       "assetPath": "units/knight_moves.png",
       "desc": "홍련의 기사(f_knight) — 32프레임 전투 모션",
-      "sha256": "2988cf1011dcaca7c23fd061711e34bcebaa4334599f6c4ceba430516cd4f8ad"
+      "sha256": "f69ad36b65dc3f05f45ab6ed666f0f7cbd0dc14c486a5f9416cf47af613c022c"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/knight.png",
       "assetPath": "units/knight.png",
       "desc": "홍련의 기사(f_knight) — 전투 기본 시트",
-      "sha256": "3f671e9989054d8f10f9a1428a6cdde3d3f4ce596a58777dd39878eb1e6ba676"
+      "sha256": "475731f7d09da214c8febb07204dc4f40548f0c323108d34068e180c20faabd0"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/lancer_fire_moves.png",
       "assetPath": "units/lancer_fire_moves.png",
       "desc": "적염 창기병(f_vanguard) — 32프레임 전투 모션",
-      "sha256": "b6a03189ada28407e80f3e3ee1a2d170d8fa02999d372009345de65c20eba4c6"
+      "sha256": "784697b81bf7cd45aaf5f85f580c62e9aa66fb340c68ae12629196eb3d3a6b77"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/lancer_fire.png",
       "assetPath": "units/lancer_fire.png",
       "desc": "적염 창기병(f_vanguard) — 전투 기본 시트",
-      "sha256": "0140a4d1deac1938fe564bbff82923f65ee1662f6fd22d10ebad7dfc75c30b5c"
+      "sha256": "47690bff35c5ad00f50409189dd15a91afbfac453f52dbb241a51b22ecb99a27"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/mage_moves.png",
       "assetPath": "units/mage_moves.png",
       "desc": "화염 술사(f_mage) — 32프레임 전투 모션",
-      "sha256": "11905af5cd0bde7448d453478f4ecc1514392944462007c9d4946bc617fc40eb"
+      "sha256": "f5af8b2a57a78c0fd574e7f9cd32e76f11bc48b37a07b6f439c8c287e7a40c59"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/mage.png",
       "assetPath": "units/mage.png",
       "desc": "화염 술사(f_mage) — 전투 기본 시트",
-      "sha256": "731c155181560c803cda1a6b085badbd17003171a4fd92310317143ce0f21f17"
+      "sha256": "bb3c1053baa5d7888139657c6f8d1428141244c5213ab6316719e1e5c6de3bb6"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/phoenix_moves.png",
       "assetPath": "units/phoenix_moves.png",
       "desc": "불사조 이그니스(f_phoenix) — 32프레임 전투 모션",
-      "sha256": "8f0643a0c6b8abed9cc7e728fb7f3f745641e97b47b087eca86af5ca29bc8ef7"
+      "sha256": "9b7aac9f98c2987f55559dfce67578683b707ccd076febf24dee2cd19b47a08d"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/phoenix.png",
       "assetPath": "units/phoenix.png",
       "desc": "불사조 이그니스(f_phoenix) — 전투 기본 시트",
-      "sha256": "33d618b822f7cdc04ebe9be663ff4bec133d4a95111b2bc0e52e6827ea895a38"
+      "sha256": "b45554a33555f2a147df00c82e3d6cc18472de45a91b8ba26da365da99156c16"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/whelp_fire_moves.png",
       "assetPath": "units/whelp_fire_moves.png",
       "desc": "화산 새끼용(f_whelp) — 32프레임 전투 모션",
-      "sha256": "cd8d285f121fb1839c8522d68e456b7ab9cacc6538d2e99d7584f4d914df3461"
+      "sha256": "98e6651b5436a92094c8a1dd0daff736f23912bc5c2fe043c1cb3eab7bb3ff44"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/whelp_fire.png",
       "assetPath": "units/whelp_fire.png",
       "desc": "화산 새끼용(f_whelp) — 전투 기본 시트",
-      "sha256": "af5c3a6a5f12059e26f53fcd6e5cc2d77119a7fe2cbc0168b3af46a9277a5f30"
+      "sha256": "61cdc59a32399302a48401aa98c90e8bd8e273d8290cdfae9c98cf94f429ff5e"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/wisp_fire_moves.png",
       "assetPath": "units/wisp_fire_moves.png",
       "desc": "잿불 정령(f_cinder) — 32프레임 전투 모션",
-      "sha256": "b3d98cd15c5457ef6f814f1af5f1d2af073836657f7dc431365c6ef5c696cff4"
+      "sha256": "3b8985d4b312978fa772e018727e4eec5b5f8754efbde20df9286280daf5729d"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/wisp_fire.png",
       "assetPath": "units/wisp_fire.png",
       "desc": "잿불 정령(f_cinder) — 전투 기본 시트",
-      "sha256": "9c1cb4e3d13d13203fcf1ccac62d588dbcde48456de3fe826017ab71494217cf"
+      "sha256": "51cb8dd1703f2005236ae267c102396686d726069eb85329224ae9bd0acb3eff"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/wolf_moves.png",
       "assetPath": "units/wolf_moves.png",
       "desc": "적염 늑대(f_wolf) — 32프레임 전투 모션",
-      "sha256": "6eaede932e2c9ffae19043cb8eec8ae047fc96c59a7e7991bfea514af9d7d4a3"
+      "sha256": "a51e8451b6f73c05bae443e1cdf447f25b54321f7bb92910f01e03d0bc9bad9d"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/wolf.png",
       "assetPath": "units/wolf.png",
       "desc": "적염 늑대(f_wolf) — 전투 기본 시트",
-      "sha256": "63df53adbf1055c2c52c815304967bc62e6d40fc4782e95ab502387458790884"
+      "sha256": "16542b66575aa82c44e2ac515d8e346312b6975a4fd0535c6865cbda852318b1"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/wyvern_fire_moves.png",
       "assetPath": "units/wyvern_fire_moves.png",
       "desc": "적염 와이번(f_wyvern) — 32프레임 전투 모션",
-      "sha256": "b97529a29021327c95cc56955337cf4ca2eef0d8116281cbc1420d31b58e5b99"
+      "sha256": "ccc67038cbc5d87269c2913ae1fcff137d9a1fd76cce70a1473ced6d014c7957"
     },
     {
       "category": "04_화염",
       "catalogPath": "04_화염/생물_전투모션/wyvern_fire.png",
       "assetPath": "units/wyvern_fire.png",
       "desc": "적염 와이번(f_wyvern) — 전투 기본 시트",
-      "sha256": "8db1a945d0f77e5c43c1a4ac8c2dccdba7180247f9a5428525ab4cae7eade012"
+      "sha256": "819885b17efd2adb91e6937342b6a47308151bdc1a9fde0dbc70645f179474b1"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/마법_함정_지형/w_blizzard.png",
       "assetPath": "cards/w_blizzard.png",
       "desc": "[마법] 빙해의 폭풍설 (w_blizzard)",
-      "sha256": "656666c69f78ef6c00ddfd527660679b3d26ec6c537695a95388172e97dfef60"
+      "sha256": "52f06bd264cba924a8cef242de67e0c2accf02ec9155ddd3082e29d8bff456a9"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/마법_함정_지형/w_icebolt.png",
       "assetPath": "cards/w_icebolt.png",
       "desc": "[마법] 아이스 랜스 (w_icebolt)",
-      "sha256": "cf210df8e805bba7772916fe612f0fdee2b8399076d4770c5c676f7df09b5fe7"
+      "sha256": "1cd5081ee71cf0fa034a67258893d77777578b871f24aeb4e46b3d03df6c2a10"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/마법_함정_지형/w_land_trench.png",
       "assetPath": "cards/w_land_trench.png",
       "desc": "[지형] 심해의 해구 (w_land_trench)",
-      "sha256": "537ad6d8be999fe1e265a3d75f4f09d811a26d845c102598681f3a549c368992"
+      "sha256": "fa87b6fd35e2880f3d1bbc74dd2b8695b2f2c6bb021e74583345627d2ceb22e7"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/마법_함정_지형/w_land.png",
       "assetPath": "cards/w_land.png",
       "desc": "[지형] 영원의 빙원 (w_land)",
-      "sha256": "f1d0f3d48be9d6e3db8dba53f37f818bc7ae5f8584cb8b75ab5447ea10ae3fc8"
+      "sha256": "57c34e899e0aae77e8370fe48b8080691dfa287b92aa80ec438a6ad8777a7374"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/마법_함정_지형/w_riptide.png",
       "assetPath": "cards/w_riptide.png",
       "desc": "[마법] 역류의 파도 (w_riptide)",
-      "sha256": "59184a33a424896eacb93ed3df1714f9fa7ddc1aec7a75bae4fffdf6612c2016"
+      "sha256": "4b70fe3a5a7e6b7c329f50d5aa8b3bd21511942054019c5fd05cf265dc883e36"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/마법_함정_지형/w_shatter.png",
       "assetPath": "cards/w_shatter.png",
       "desc": "[마법] 절대영도 쇄빙 (w_shatter)",
-      "sha256": "1f0d7c0cc73f8c043e654d36ac1e53f13974fed26ff0465bd71a168c4fe09de7"
+      "sha256": "70b46b178f74577c83bc12391dcf3f922eb0a9e380f6acbb8161b568dfb146c4"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/마법_함정_지형/w_trap_counter.png",
       "assetPath": "cards/w_trap_counter.png",
       "desc": "[함정] 마법 무효화 (w_trap_counter)",
-      "sha256": "597dffde78ee17a33aa632c71274d8387ae271d53094ce2dbfc574517e24aded"
+      "sha256": "dfaa674bfd6c9bd197fa2b6fa12685c5418fa5f0f594a24b60c8804fe0329e61"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/마법_함정_지형/w_trap_ice.png",
       "assetPath": "cards/w_trap_ice.png",
       "desc": "[함정] 빙결의 덫 (w_trap_ice)",
-      "sha256": "2e42ce110f484a38c90a9221f67759d7018f2ec0b13167cc03e0c35b14d8cc85"
+      "sha256": "a380afd7729274b2b7d12f2530212da98c4df26d0b17a818ab75b592b89f5a8e"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/마법_함정_지형/w_trap_undertow.png",
       "assetPath": "cards/w_trap_undertow.png",
       "desc": "[함정] 심해의 소용돌이 (w_trap_undertow)",
-      "sha256": "89ddc076e22a7ce9d05f584e1346db84e7da0d24864a96bca36c8ab633642561"
+      "sha256": "c53fd238d74899fa1bc95d9bba6e6f04faddd9260f81a9d3648bfee6f47d5d2b"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_스탠딩/crab.png",
       "assetPath": "sprites/crab.png",
       "desc": "빙갑 방패게(w_crab) — 스탠딩 도트",
-      "sha256": "e0f1b801e317d8ddd18a12ef3310b7cf91e6921e1c2afcf0f0fbc1c0bc5015ea"
+      "sha256": "0a4611947a03f56fbaaebe38006a03e2a20c144a621d7a4f3a73dff56adcb80b"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_스탠딩/glacier_cannon.png",
       "assetPath": "sprites/glacier_cannon.png",
       "desc": "빙해 수룡포(w_cannon) — 스탠딩 도트",
-      "sha256": "79effa70df2918abce167e318b13f5df12824672e0ecf6d5cb9cb8ab9c58c104"
+      "sha256": "6ba1f4d29c2da40fd671e20a8888b2cf24aa63ff3096b81da0350224ab3633a9"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_스탠딩/glacier.png",
       "assetPath": "sprites/glacier.png",
       "desc": "빙하 골렘(w_glacier) — 스탠딩 도트",
-      "sha256": "2f441d7aea019c103ad2915ad43ecd9da1f1aa072d38348e7326f71b772da224"
+      "sha256": "2e74fb0bec69d99a8813f7f10351462746077779d552727bff7382537ef6f8c1"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_스탠딩/kraken.png",
       "assetPath": "sprites/kraken.png",
       "desc": "해구 마수 크라켄(w_kraken) — 스탠딩 도트",
-      "sha256": "23bae09f5a27c43a19bf20c987cf963fb8a1418364b35d62a3eedba6f1c5d062"
+      "sha256": "9ef15dd9e873670765f37b311bebfc4e6111bf25b947d5f8ec1d61e5e4c288ee"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_스탠딩/lancer_aqua.png",
       "assetPath": "sprites/lancer_aqua.png",
       "desc": "심해 산호 창병(w_pikeman) — 스탠딩 도트",
-      "sha256": "277cf046b9ad24c7631f00ecff2e7cf8725063a6ac5abf5ac187358e80314f04"
+      "sha256": "e797655803037e4b9bcd2c32848c4b67efbd54c7b3acb43ca31f0e09316df23e"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_스탠딩/lancer.png",
       "assetPath": "sprites/lancer.png",
       "desc": "해일 창기사(w_knight) — 스탠딩 도트",
-      "sha256": "212a027b4e88e66a29fdc013dc0b160b19df4f1dbf2307de0970bc0309a2e3cd"
+      "sha256": "fe97731791da24d26249911bb6e0a5a937a40b74e718ad2123ab844797594109"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_스탠딩/mage_frost.png",
       "assetPath": "sprites/mage_frost.png",
       "desc": "서리 봉인술사(w_acolyte) — 스탠딩 도트",
-      "sha256": "30ceef509d11f68a3fadb3d46614f8a497c0899cd9a5c6c54f696033cf9ca596"
+      "sha256": "b0a7bc6c1218f55444faecbc14f5859380ae810074e326b17f73557b9b9a08a7"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_스탠딩/siren.png",
       "assetPath": "sprites/siren.png",
       "desc": "서리 세이렌(w_siren) — 스탠딩 도트",
-      "sha256": "6d62cf5edcb5440b90e8284efc1203cab4c3710492f354d7c0fa3e0909be1513"
+      "sha256": "c4d5c6122f7133e6e92e76b9ba89ad50ceac410755c3ef1a858769af8668c3e3"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_스탠딩/slime.png",
       "assetPath": "sprites/slime.png",
       "desc": "물방울 슬라임(w_slime) — 스탠딩 도트",
-      "sha256": "bc35a0661ad63464bf2c6c82908554b072d324330589e840d039d0a420d7f690"
+      "sha256": "b7de1d69964c604959e996d22999062c4c40ab17ed9d63ee530346246fb0a8ea"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_스탠딩/wisp_water.png",
       "assetPath": "sprites/wisp_water.png",
       "desc": "소용돌이 운디네(w_undine) — 스탠딩 도트",
-      "sha256": "a62cd4b4c9f86c62dee52cae218fea9331f4c1cae97987a2ffb6137b64896af4"
+      "sha256": "54b31c7db082febb2764fb6880b219ece712bf1fb5888b40a985fe9095eb39af"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_스탠딩/wyrm_water.png",
       "assetPath": "sprites/wyrm_water.png",
       "desc": "해류 비룡(w_wyrm) — 스탠딩 도트",
-      "sha256": "34d3a5aa79b4770325a8d51b240bc3b3fa58e8a5860789290c97390989b11bcc"
+      "sha256": "86a4989f7977eaaca23339068e3f18670d3d44d732c8e5fa24978494ad8dd55f"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/crab_moves.png",
       "assetPath": "units/crab_moves.png",
       "desc": "빙갑 방패게(w_crab) — 32프레임 전투 모션",
-      "sha256": "b3a98cec92506bb19bae1e42fa5a0a3a168ac83d692a590d164c1bdae1cd8c83"
+      "sha256": "332051377620861054d90630487f36d7a27e998058a093bb02dce39c329ab8db"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/crab.png",
       "assetPath": "units/crab.png",
       "desc": "빙갑 방패게(w_crab) — 전투 기본 시트",
-      "sha256": "58bde24e69e14d6f49980c330b0e11fe3d1a636df0915552180541f4b6175db3"
+      "sha256": "0a66053266cdbae03cd2d06ab5c83f7d48f391a72baf00fcac2cdf11af8ee5bf"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/glacier_cannon_moves.png",
       "assetPath": "units/glacier_cannon_moves.png",
       "desc": "빙해 수룡포(w_cannon) — 32프레임 전투 모션",
-      "sha256": "7fe99e785e2e66a7fefcf3c19c9597cfb437ccfa77d61cc1f738b0bb80d44448"
+      "sha256": "d847bf875f4a09058e101c9281716d7b246906a46726d372a7ae8ff912422072"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/glacier_cannon.png",
       "assetPath": "units/glacier_cannon.png",
       "desc": "빙해 수룡포(w_cannon) — 전투 기본 시트",
-      "sha256": "b071a45a16a95018b5d12ce3d35429df3567fa45b3be833822902c6c1da1abb7"
+      "sha256": "f445211569001960f73f1284634a3844d94601f7561ac62bf3ca46b75d2c8374"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/glacier_moves.png",
       "assetPath": "units/glacier_moves.png",
       "desc": "빙하 골렘(w_glacier) — 32프레임 전투 모션",
-      "sha256": "10ee115bfa53f21b0c545459fc5c020208695ecab159fb8ee359df4a56104c3a"
+      "sha256": "7c5a7fab5f985b8953d3ca1428f6263b2ab09c37218cf06929ead9c3c2a7c8f4"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/glacier.png",
       "assetPath": "units/glacier.png",
       "desc": "빙하 골렘(w_glacier) — 전투 기본 시트",
-      "sha256": "cca78e12014c02953758c4971e8c0ba870b91575e22c1063a7b77556d28c2493"
+      "sha256": "4a6b8a694270b1187c0d66fe80ae4b543a5fb64786e16114c1ef4d9c41558709"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/kraken_moves.png",
       "assetPath": "units/kraken_moves.png",
       "desc": "해구 마수 크라켄(w_kraken) — 32프레임 전투 모션",
-      "sha256": "03c738f3c7a4f2ba9c2f0ba397940a949555fac739ea698cedd5f17f3480c1d8"
+      "sha256": "46a8fdf0768e9f9c986c9fb3ddfa6ecc6aadfe0f3e36775a64580f10370bbad5"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/kraken.png",
       "assetPath": "units/kraken.png",
       "desc": "해구 마수 크라켄(w_kraken) — 전투 기본 시트",
-      "sha256": "c1d2de83e671432b3573eedaa3298895c8d66528865a57ba21d94c5d46948df1"
+      "sha256": "7c6a265aec7b4d390208ebed0b7c5c2073418dec69d64c4f61f91c96c424e16d"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/lancer_aqua_moves.png",
       "assetPath": "units/lancer_aqua_moves.png",
       "desc": "심해 산호 창병(w_pikeman) — 32프레임 전투 모션",
-      "sha256": "3a11aebc096ff4a664930bc1477db33aa7cd860717e292ad38513b10c234299d"
+      "sha256": "bed77a7f1f694e50f9945d291f4c46ff45c9b10c486c2cfc460910bbaa382828"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/lancer_aqua.png",
       "assetPath": "units/lancer_aqua.png",
       "desc": "심해 산호 창병(w_pikeman) — 전투 기본 시트",
-      "sha256": "13061a931c9e4a217dee5c8a4d90d419129b05119ff21e5fe241ac427e1e0af5"
+      "sha256": "4f6a11f3e09cac36a911f4723868fe4abb17cd9911364c726982d562f10dca2d"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/lancer_moves.png",
       "assetPath": "units/lancer_moves.png",
       "desc": "해일 창기사(w_knight) — 32프레임 전투 모션",
-      "sha256": "2160316d8ccc2e99ca39273e43e4fc7a42fad513df428a5eda3fee6f94008d0c"
+      "sha256": "6880f1b03f22c441829facf39ee868e01d766bcaf86985dd7ccf487a481a7c3d"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/lancer.png",
       "assetPath": "units/lancer.png",
       "desc": "해일 창기사(w_knight) — 전투 기본 시트",
-      "sha256": "a14d69dc319c44463ab0d84e13ac49a756c0342cfdc0419e065ec4e2cc995219"
+      "sha256": "95dc97734a68bca6afefcf58310bea514f393b1cdf93444d9744a04986ddf7e4"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/mage_frost_moves.png",
       "assetPath": "units/mage_frost_moves.png",
       "desc": "서리 봉인술사(w_acolyte) — 32프레임 전투 모션",
-      "sha256": "391b93f5f6140975b1cc4f6ebc6e430ebf30a01431880d33d64ef475b5d38bf1"
+      "sha256": "0f5bcd410e77c70157b7b3e5d111d3a2b06933a5bdb71511550497026eb050b8"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/mage_frost.png",
       "assetPath": "units/mage_frost.png",
       "desc": "서리 봉인술사(w_acolyte) — 전투 기본 시트",
-      "sha256": "c675e26aa1c1fbdf0421c1f907a44db28825aaf0e6d906851e4e1929c296c816"
+      "sha256": "65a4ae9772a205e12ecb48a27eb40d8a89ea148f55e5949fe1f500e63d193e1a"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/siren_moves.png",
       "assetPath": "units/siren_moves.png",
       "desc": "서리 세이렌(w_siren) — 32프레임 전투 모션",
-      "sha256": "c160e1a2b3d62681c3c5618ac1fdd71a3e9d29d19f26637c65214afca1bbc374"
+      "sha256": "4b8d58111ad4ba4b58fe27c1775baabf0701e0e575ef7e070a25894a4119168e"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/siren.png",
       "assetPath": "units/siren.png",
       "desc": "서리 세이렌(w_siren) — 전투 기본 시트",
-      "sha256": "1c66d4be6c02bec43506101f1428f6943ddb52319b87de28c908cf115ba014df"
+      "sha256": "06634b99bc0fdb5bea6c95e2ff35082c50b93f1a39c8b2bd3997031db99287cd"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/slime_moves.png",
       "assetPath": "units/slime_moves.png",
       "desc": "물방울 슬라임(w_slime) — 32프레임 전투 모션",
-      "sha256": "fef2bff9794a3df62ead7f5e83a54848c4e8dfa4ea6ec996903076ae7f00ac56"
+      "sha256": "e06b95ac0ace0c2ab0e808e5b2b055d53477c8cf8a973638fd46fb7037afa69f"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/slime.png",
       "assetPath": "units/slime.png",
       "desc": "물방울 슬라임(w_slime) — 전투 기본 시트",
-      "sha256": "b410ee44c20a4d1407926873838e102c8440ba500f9e2b0965821598defdf2ff"
+      "sha256": "cd5e5a570dd0638410f27a65f220a5ed8ea24fa8a1c0c8205d1bb9820d336d8a"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/wisp_water_moves.png",
       "assetPath": "units/wisp_water_moves.png",
       "desc": "소용돌이 운디네(w_undine) — 32프레임 전투 모션",
-      "sha256": "b604d6af8fe7536b1e8ecc4d8b44aa81643bd29a657383a65ad741063f41feae"
+      "sha256": "e25034ea30ad0be1d4955eccfcf42dc972ee34f1512da0caec78f12378205f7d"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/wisp_water.png",
       "assetPath": "units/wisp_water.png",
       "desc": "소용돌이 운디네(w_undine) — 전투 기본 시트",
-      "sha256": "f3c0098d9f02d73520ce57802619394d4a130fa4867cf256fb463cad0a0e2509"
+      "sha256": "b83a3438acb764b1b8c8bebb0efde0d90e4879e8704edb953c4733d7413fccd3"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/wyrm_water_moves.png",
       "assetPath": "units/wyrm_water_moves.png",
       "desc": "해류 비룡(w_wyrm) — 32프레임 전투 모션",
-      "sha256": "b233801aa0943c4697e91bf2509d40081ac893cebf0b51e3be5da0ea6832ba56"
+      "sha256": "be201075c9e522b31f47a6734ae7a51d124ba09a0d5190ddaed809edaf1a63b7"
     },
     {
       "category": "05_냉기",
       "catalogPath": "05_냉기/생물_전투모션/wyrm_water.png",
       "assetPath": "units/wyrm_water.png",
       "desc": "해류 비룡(w_wyrm) — 전투 기본 시트",
-      "sha256": "53e8379f6eb262043b01121652e7426e80469ca64b8c680efbed3a6bc9d32231"
+      "sha256": "4bb03b16ccb47512d334c288287eb1d068e5e0f715ea3c60891b346ab81cd9f7"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/마법_함정_지형/l_bless.png",
       "assetPath": "cards/l_bless.png",
       "desc": "[마법] 기사단의 서약 (l_bless)",
-      "sha256": "ad3a09943eb6f17c057da16709016a7439f4ed7607ef85ea8e4a02ffbda6e572"
+      "sha256": "a18ad02d6c5f50245c6991d436e1451c4e749d57405e6d0b7ec623f238c2aaf3"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/마법_함정_지형/l_formation.png",
       "assetPath": "cards/l_formation.png",
       "desc": "[마법] 백은의 십자진 (l_formation)",
-      "sha256": "cb13b9bd1eb26f5cc8cb199f955160fc6be7253905bcf3fb106786bdbb0857aa"
+      "sha256": "b049ce29e4778ff9324f7901f385ce96a50ad1c7343cbeb821a5ed5d5861ac3d"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/마법_함정_지형/l_judgement.png",
       "assetPath": "cards/l_judgement.png",
       "desc": "[마법] 천벌의 성광포 (l_judgement)",
-      "sha256": "5361318edb8add253b9c98ebf86e42828cc89d471e39e712faaa71dd901f27d9"
+      "sha256": "309a781b0aeb7d5b05b25570d1cf3bc1c98c13c1a844624af7e70fc708cfc34e"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/마법_함정_지형/l_land_citadel.png",
       "assetPath": "cards/l_land_citadel.png",
       "desc": "[지형] 백은 성벽 연병장 (l_land_citadel)",
-      "sha256": "351c65aee77b5121d8532d6fd74698dff7326433e2dcb6aed5ddaca8eee82d32"
+      "sha256": "9a575574290e502f97ddb66b0227459d70eead0041c790aff69f49566b138262"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/마법_함정_지형/l_land.png",
       "assetPath": "cards/l_land.png",
       "desc": "[지형] 성스러운 신전 (l_land)",
-      "sha256": "e696e8d1645911d30086a8e0b81e286ab76657a0b4bb490a67fbbe113043ba0c"
+      "sha256": "af3c70d5d7fce20dda4a8449c1477f3d39add74541e079706c4b1edfa0c9ba52"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/마법_함정_지형/l_ray.png",
       "assetPath": "cards/l_ray.png",
       "desc": "[마법] 심판의 섬광 (l_ray)",
-      "sha256": "b36152683b2b7bdec2342269426a5d1015f54cecba2f6d699d8d3e336ceab25b"
+      "sha256": "05740b91e23c2fddd164f8b17643c3ef8312ed2e782d238d0b144bfe92c7d6aa"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/마법_함정_지형/l_trap_mirror.png",
       "assetPath": "cards/l_trap_mirror.png",
       "desc": "[함정] 성광의 거울 (l_trap_mirror)",
-      "sha256": "3e8edd31c2c2034c78a5a6c638f3b1dd7c09df1e2622410789c2dccaca5b025a"
+      "sha256": "32407bac0be0c0ca5694a5e9eea16b8e66cf63fbf627513c08ad54bc72a00fb7"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/마법_함정_지형/l_trap_revive.png",
       "assetPath": "cards/l_trap_revive.png",
       "desc": "[함정] 기적의 은총 (l_trap_revive)",
-      "sha256": "54565bcf305f7702bccf7a83e967ec81e79c21c081cee4da00605ef1f6ef8d6c"
+      "sha256": "8aa980fdd6943f6e98df565e6c505a44011a8c5b7587f20390e608b5dfe57a1c"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/마법_함정_지형/l_trap_sanctuary.png",
       "assetPath": "cards/l_trap_sanctuary.png",
       "desc": "[함정] 성역의 결계진 (l_trap_sanctuary)",
-      "sha256": "cfd91938a937e7a5984ff85d59dee8109073d9ef5c3e29aa79ec64af25458533"
+      "sha256": "27aff271fbff867353edc3085d682cd9b36e76c2900eeb39fcfffe12ab873538"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_스탠딩/archer_light.png",
       "assetPath": "sprites/archer_light.png",
       "desc": "백은 성좌포수(l_cannon) — 스탠딩 도트",
-      "sha256": "ffc7ace06be438b8907372ff30ff4be79acf5f659487454ce5546bb98dc827d1"
+      "sha256": "2f7ca0c611f5b4f106b503a4d0e93d6d9a1763c61b8b4234bf6af38fe26a8d30"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_스탠딩/cleric.png",
       "assetPath": "sprites/cleric.png",
       "desc": "신전의 수녀(l_cleric) — 스탠딩 도트",
-      "sha256": "3191cec47a9d34cb618dfb158313d1691e783643f7531c77b513c64096c2f560"
+      "sha256": "e82caba4159cc4782423b7892a8a8c0f403c8fe4a56cdcaa9547342e45a07d27"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_스탠딩/griffin.png",
       "assetPath": "sprites/griffin.png",
       "desc": "성광 그리핀(l_griffin) — 스탠딩 도트",
-      "sha256": "3a9e0c364ddbbbfc22ef3abd190a10d69eb568022d36491c7742a692bbad0e07"
+      "sha256": "77f9ca6955c74f4c8e042f51fa0d51d158c9298e7f345c48994c9d012862f426"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_스탠딩/lancer_light.png",
       "assetPath": "sprites/lancer_light.png",
       "desc": "성좌궁 근위창병(l_guard) — 스탠딩 도트",
-      "sha256": "54ae4ebdd0064ddf63a6c6a3f71818a0fd71d1421e4a377f2eff2fa6e1385f03"
+      "sha256": "1c4267a08d7f38bdafbb4fe6d6fef209fdf6e77e38ca25308539d063a64cdb83"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_스탠딩/mage_light.png",
       "assetPath": "sprites/mage_light.png",
       "desc": "심판의 성좌 집정관(l_archon) — 스탠딩 도트",
-      "sha256": "97b427d471cd75e27c33bf3144aa505a90e94065147fa56cc7677cee5476ed64"
+      "sha256": "5061cf4cfd2342ed9762a1e01e55577faaf332ce8664c8c9d215e943d1897444"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_스탠딩/paladin.png",
       "assetPath": "sprites/paladin.png",
       "desc": "성기사 아서(l_paladin) — 스탠딩 도트",
-      "sha256": "8134c21601f50142a50a27e0ca940a99b8b028185d2186d4e24bc074d3d06013"
+      "sha256": "48304f29a98c0cb5bc11db93f1d7affe5f86d07b15f48c70188c8dfb2a9cd577"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_스탠딩/pegasus_light.png",
       "assetPath": "sprites/pegasus_light.png",
       "desc": "천마 성창기병(l_pegasus) — 스탠딩 도트",
-      "sha256": "852f374471a4847ef0d44014793b645a6f6434b9b16ba5ad0996d6ae0b4ba2ca"
+      "sha256": "7daf74eebf8d310d83d18189b0c94fa8a6f79ccda7bd5238d3fee5b9e367e73a"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_스탠딩/squire_light.png",
       "assetPath": "sprites/squire_light.png",
       "desc": "백은 방패 시종(l_squire) — 스탠딩 도트",
-      "sha256": "71ebcb6492d7d0f6654bc9bcacb4cea2fa0054a808d88eaa73def0829cef0173"
+      "sha256": "8321656ca71f0618a83215563238d0d67a140a37f07657021c6b6aa7259cdaf0"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_스탠딩/valkyrie.png",
       "assetPath": "sprites/valkyrie.png",
       "desc": "전장의 발키리(l_valkyrie) — 스탠딩 도트",
-      "sha256": "a76d5899a70e3055181d94a8718b0697f8cb6a1791dac62828a656864d4b00cb"
+      "sha256": "35be46e4d005fd72255fc5585dc83d294ba45c9b1acca13d1ce8ff3ac640b9f9"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_스탠딩/wisp_cherub.png",
       "assetPath": "sprites/wisp_cherub.png",
       "desc": "성광의 집행동자(l_cherub) — 스탠딩 도트",
-      "sha256": "a5c0eb864c4b393aa48aad0552b965cc71df6fedcd9f59622e5ecd896af64ef1"
+      "sha256": "c0499fa762c19764fe6a8eb620851e379ab9e635d26851f34390379e5b3835d7"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_스탠딩/wisp.png",
       "assetPath": "sprites/wisp.png",
       "desc": "빛의 위습(l_wisp) — 스탠딩 도트",
-      "sha256": "02dc9e000eec6869dfb06f3cb3a278bb2a4c0a74d9d43dcbff2b6fe6703d2736"
+      "sha256": "cbf6bee2f4942be3b58cbf120551672b1b83c4dd7e652a5903417d13cb95ad95"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/archer_light_moves.png",
       "assetPath": "units/archer_light_moves.png",
       "desc": "백은 성좌포수(l_cannon) — 32프레임 전투 모션",
-      "sha256": "7b4fa38b77a7ba63002f56135bdff2537b6989869d1e546f3d1fcd614a9e63dd"
+      "sha256": "12f25652ceb42593540c0173d3a52d207e40211a15c3bc3e951b67d3c2fa60ac"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/archer_light.png",
       "assetPath": "units/archer_light.png",
       "desc": "백은 성좌포수(l_cannon) — 전투 기본 시트",
-      "sha256": "afd97db6d9cd3e2656ca2b88187b55733b9a1d6dda5f2cc40ccb93bfadfc00af"
+      "sha256": "692d8cc853712e6395da1eb88e543c934787f6b056180def21c6546e2dc9ceee"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/cleric_moves.png",
       "assetPath": "units/cleric_moves.png",
       "desc": "신전의 수녀(l_cleric) — 32프레임 전투 모션",
-      "sha256": "3c7e0b0ba4c10966e2b45878292c81ca32601f4802b4d04365f0094b0a81c107"
+      "sha256": "0c68062797dd1392bde4f7bfd1e36b380e82eb4819ebe9e1d6ab80aa91656fb8"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/cleric.png",
       "assetPath": "units/cleric.png",
       "desc": "신전의 수녀(l_cleric) — 전투 기본 시트",
-      "sha256": "06efcfac6cccf47f1b26c5b8529e1ee00123797a73737e2d62f4814364ddb68a"
+      "sha256": "b48e77180514e8cfd39f250a933f002c3a3e3eb10bb7ead0eb3aac457ba43f16"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/griffin_moves.png",
       "assetPath": "units/griffin_moves.png",
       "desc": "성광 그리핀(l_griffin) — 32프레임 전투 모션",
-      "sha256": "f3651f269e8b8caa1c70d4d59ed85d54b30dc593e941a83ecb6a1aaa652c43ae"
+      "sha256": "998f6680c3445619eaddc681711a5792468bda4befcfad44dfaebfee63b25dc9"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/griffin.png",
       "assetPath": "units/griffin.png",
       "desc": "성광 그리핀(l_griffin) — 전투 기본 시트",
-      "sha256": "7768fe24429f4f8c89525adcd43761c9d0cb79b1605de9af67d6ffc62216377f"
+      "sha256": "1b3c8ee949a204cc9de466b3064d392e954d2c9168c13629d7f7f979b27c561d"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/lancer_light_moves.png",
       "assetPath": "units/lancer_light_moves.png",
       "desc": "성좌궁 근위창병(l_guard) — 32프레임 전투 모션",
-      "sha256": "89192d36189e4b4b146deff7fd047fa5586bc32d4315eef43443f7f9799167e6"
+      "sha256": "69ec99391b56f9f7e2bd8a48794455f1c8e4e5faf13e12a6f4e7bafc034c94b9"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/lancer_light.png",
       "assetPath": "units/lancer_light.png",
       "desc": "성좌궁 근위창병(l_guard) — 전투 기본 시트",
-      "sha256": "2659136f92a7c13860bfd393151104cfbbff886519c50dfab6b40779347eaa7f"
+      "sha256": "63fb8f7fea46e520b59ea67f88f134097e9d75bd3fdf79555cf2a837021c21ff"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/mage_light_moves.png",
       "assetPath": "units/mage_light_moves.png",
       "desc": "심판의 성좌 집정관(l_archon) — 32프레임 전투 모션",
-      "sha256": "8e112a41b0bc440109b7f68c7f979902544d137036c90d393fbe9247f1076ddf"
+      "sha256": "881b79e0474e87f2c6e57e0804da80f92fb0c903ea8a990e241e24bf0a0b6d6b"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/mage_light.png",
       "assetPath": "units/mage_light.png",
       "desc": "심판의 성좌 집정관(l_archon) — 전투 기본 시트",
-      "sha256": "94e0176b4b113da2163b9b8ed0b1dc4ffd736f0dc6435330266eb46f804aaed0"
+      "sha256": "6aa29afc1369c670f493202cee7420250f92a258c04cd854dcbdea3bbc86d563"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/paladin_moves.png",
       "assetPath": "units/paladin_moves.png",
       "desc": "성기사 아서(l_paladin) — 32프레임 전투 모션",
-      "sha256": "a14d4e5f679c1e0b135adffbb024a6fe1e0520da29713b42dc7f61f5b12b0d23"
+      "sha256": "e622e9051cefa2431b9a20c88b2a931617de42108cd3af01290e275956b58f92"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/paladin.png",
       "assetPath": "units/paladin.png",
       "desc": "성기사 아서(l_paladin) — 전투 기본 시트",
-      "sha256": "5533a9d4468f987fb98d23bef638fa372e74d84d17c8494b28840610026a3b01"
+      "sha256": "2147399c4f651bc0108ada856ae0450d9af40e2378d6f47474e4f12bc8ed7364"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/pegasus_light_moves.png",
       "assetPath": "units/pegasus_light_moves.png",
       "desc": "천마 성창기병(l_pegasus) — 32프레임 전투 모션",
-      "sha256": "0fc0113ea4493e362e327f146adf3fb50d0a60ee0722d8ea29a3764d0cff6a79"
+      "sha256": "6e9ff4f970053a9af5ca50e5dd3a113380f5ae6387d0f10d854765745ceffc27"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/pegasus_light.png",
       "assetPath": "units/pegasus_light.png",
       "desc": "천마 성창기병(l_pegasus) — 전투 기본 시트",
-      "sha256": "aeeb8d546f141b1dc8b5a9947804ffb25edf895da293572b1a9b8aa1f40af6b2"
+      "sha256": "7adeb84c728310146970d6b19050c94dbc7e63f9c3f45b93eef9deaa7bc6da92"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/squire_light_moves.png",
       "assetPath": "units/squire_light_moves.png",
       "desc": "백은 방패 시종(l_squire) — 32프레임 전투 모션",
-      "sha256": "f418828225653d4c9d3d6c7061f42d18c6abee1f2fedab5750b2bbac2c063717"
+      "sha256": "bbda185777fc62da28180cad05883a7051d572af0a2e37e87843f641d6cf2ff7"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/squire_light.png",
       "assetPath": "units/squire_light.png",
       "desc": "백은 방패 시종(l_squire) — 전투 기본 시트",
-      "sha256": "23836e58b15d910a03a92421155d132dc63d0a498d53d40ad3bcefc8aca9e5af"
+      "sha256": "7ded3c436c19f0faa81ed320f50de41efef11011f1cadf0199e94ca120adbf73"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/valkyrie_moves.png",
       "assetPath": "units/valkyrie_moves.png",
       "desc": "전장의 발키리(l_valkyrie) — 32프레임 전투 모션",
-      "sha256": "4054aafa20bd5230845962f16990a9e6510d41dc33da3d2ed25016793bbd3e49"
+      "sha256": "626ea004c440ba52c8a2fbdf196ddf5d4ea84fbb2a3bbd65e7fec3021b7c4906"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/valkyrie.png",
       "assetPath": "units/valkyrie.png",
       "desc": "전장의 발키리(l_valkyrie) — 전투 기본 시트",
-      "sha256": "66bcab966f319e5d27647900589b8f16385554036564c59754d5ca2899a2c653"
+      "sha256": "689d9596d0e31b7ca250749c84c3f1fadd73ef0b0cc5030d9c1e7af5805b6898"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/wisp_cherub_moves.png",
       "assetPath": "units/wisp_cherub_moves.png",
       "desc": "성광의 집행동자(l_cherub) — 32프레임 전투 모션",
-      "sha256": "8f07f68a36b12bfd8b5bbd81c77daa42e7d9440b57361d63b916e2046f199643"
+      "sha256": "d50c9b7c049e1bcb030cb81bdcc2d98d6d0049b1049bdd9d77e72cbc7390756a"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/wisp_cherub.png",
       "assetPath": "units/wisp_cherub.png",
       "desc": "성광의 집행동자(l_cherub) — 전투 기본 시트",
-      "sha256": "d0d38c9bd5445d88831879c8fee68342d538a395b5239df1ee0019c02c303af3"
+      "sha256": "be3cdfb8b77a261aae3f955e49e2bafc32fc72733a24f4a61b08f2e7157ef8c6"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/wisp_moves.png",
       "assetPath": "units/wisp_moves.png",
       "desc": "빛의 위습(l_wisp) — 32프레임 전투 모션",
-      "sha256": "72fab5012949ada16f7ba5d5479d9ea18c1203ce7afbbe3324005a611fc0825e"
+      "sha256": "76bd79ef58a03e8a097cb65c13803fa4a64044552c9b203d87ea1c71fa738fdd"
     },
     {
       "category": "06_성광",
       "catalogPath": "06_성광/생물_전투모션/wisp.png",
       "assetPath": "units/wisp.png",
       "desc": "빛의 위습(l_wisp) — 전투 기본 시트",
-      "sha256": "20f7131499178fbf37d48d9f7ca20c6e80df9daa98b1c00323e5665894c62a7d"
+      "sha256": "efaa94e5b388664e3ded91a439acc9a9856d07dcc861471fb7a1c28f52e81a46"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/마법_함정_지형/d_abyss_contract.png",
       "assetPath": "cards/d_abyss_contract.png",
       "desc": "[마법] 피의 찬탈 (d_abyss_contract)",
-      "sha256": "bb4f199e2bf0b1730334e0117ee06c20d1a77cdd661fb9706bd8fa9ab4eb02ae"
+      "sha256": "c8969e595598427f7f1370613df70ed2c4087c69147bb36647ba6ca27a135676"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/마법_함정_지형/d_destroy.png",
       "assetPath": "cards/d_destroy.png",
       "desc": "[마법] 사신의 선고 (d_destroy)",
-      "sha256": "b21f3428edf3031d7d4c39c9b8f2a63b621e697865d781e44bb6f2281ad2dedf"
+      "sha256": "f2928a8a8095a6a501bef4e6b3bce484109b05b47eacae8dbfdc6563aad49cd2"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/마법_함정_지형/d_drain.png",
       "assetPath": "cards/d_drain.png",
       "desc": "[마법] 영혼 흡수 (d_drain)",
-      "sha256": "20064a64b2c5f18be8a20851cd05ebe9b6497c3ccbc2ab48d22c55387d023e99"
+      "sha256": "acd922c07792714b4f9c82d06ef22227f92f3efd5be95e43cea37525f7da6fde"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/마법_함정_지형/d_land_pact.png",
       "assetPath": "cards/d_land_pact.png",
       "desc": "[지형] 핏빛 계약단 (d_land_pact)",
-      "sha256": "e11a8f28023b4fe807fd5458e773319e218ba317a8c44b9ac5c2d737febff2b0"
+      "sha256": "d2b964fe12e6b85f377fa7e65187d7230e141005d77692895042fe1eaa9711d6"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/마법_함정_지형/d_land.png",
       "assetPath": "cards/d_land.png",
       "desc": "[지형] 망자의 묘지 (d_land)",
-      "sha256": "264456e138ec06891192f2d18f31e53e258954859bb0d499ebf3b30ffea6bcf2"
+      "sha256": "fa443128bf0b8aacc3bdbf9eafeca44ee78631715ff04ab979514b7a924a0e01"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/마법_함정_지형/d_soul_offering.png",
       "assetPath": "cards/d_soul_offering.png",
       "desc": "[마법] 망자의 진혼곡 (d_soul_offering)",
-      "sha256": "c1acbaa528be884dc85da2a66a2d973cb9c71af4cde042e6780952b39d72b65f"
+      "sha256": "8542536b0b72b1b2a0a98634b5de455b7e9be01b851533c11dd2814c52df5d19"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/마법_함정_지형/d_trap_abyss.png",
       "assetPath": "cards/d_trap_abyss.png",
       "desc": "[함정] 심연의 저주 (d_trap_abyss)",
-      "sha256": "4c58228f22478afe5bb8cfb84f7e3c198abd27e3f197f8e5bfdd5d9c1618b59d"
+      "sha256": "dd410b0331a13755ef11d6fddb8ab22babfdfabc1b3f356c8ca9819520dd8b5e"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/마법_함정_지형/d_trap_curse.png",
       "assetPath": "cards/d_trap_curse.png",
       "desc": "[함정] 저주의 족쇄 (d_trap_curse)",
-      "sha256": "a44fa26e211d0591091bb72daa38653c3087c5adaf7c14cc75d8a95d1bd7f0c5"
+      "sha256": "a217b4ecce3c7024fd9213d749068d08f54546653a3de66fa3f605308f96baa9"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/마법_함정_지형/d_trap_grave.png",
       "assetPath": "cards/d_trap_grave.png",
       "desc": "[함정] 묘혈의 손아귀 (d_trap_grave)",
-      "sha256": "7e8a8a52dfdf9deea16acd49a07ff02399e50112663d32e9d2ce50f26eeaf84c"
+      "sha256": "5c3530792be4fc2785da859338121dfacec95eca2e9ea2571a5f64b4e68950a0"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_스탠딩/assassin.png",
       "assetPath": "sprites/assassin.png",
       "desc": "그림자 암살자(d_assassin) — 스탠딩 도트",
-      "sha256": "be5ae6d9f750989150d91c509d35052b71227545f84a4674db3f51bd811f302f"
+      "sha256": "ea3c4fa307f12da69ed63ac3508d0bc2eb7b97f0729cacd4e08f23afadb1660e"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_스탠딩/bat.png",
       "assetPath": "sprites/bat.png",
       "desc": "흡혈 박쥐(d_bat) — 스탠딩 도트",
-      "sha256": "66e51538599e9b76d8938a681570ef76bb954bbf9a26dc01ba3e27db72931b10"
+      "sha256": "b6dcb2cbbad3e2ce8596e8611095c4bdcc188f020b8c73b2355933ba50b57020"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_스탠딩/bone_soul.png",
       "assetPath": "sprites/bone_soul.png",
       "desc": "백골혼(tok_bone_soul) — 스탠딩 도트",
-      "sha256": "688ea68986fd2db7511bb13738864c970719af841b963a2c3b068bc41cf9c77f"
+      "sha256": "0ffc614f503637d497adfa8d168d7f82e22e108cec6b3bff44cc5c6f42b57bd4"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_스탠딩/imp_dark.png",
       "assetPath": "sprites/imp_dark.png",
       "desc": "혈계약 그림자마(d_pact_imp) — 스탠딩 도트",
-      "sha256": "6a4c3361a5fd6d74b4f14539512401d226f3971268ce80e1bb59614643278ef6"
+      "sha256": "5b0b268bd6065a85edb35b92a3ac12e5408cf6fa612bf12296986eaa7701fb3e"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_스탠딩/knight_undead.png",
       "assetPath": "sprites/knight_undead.png",
       "desc": "백골 처형기사(d_bone_knight) — 스탠딩 도트",
-      "sha256": "6471f832092a98efd3dbd96e0b5b07e540c87e2fa0b887d984482541399bf0fe"
+      "sha256": "2c82f3ad2d91d84ef8a924c473ec63a42c251c04d316cdc21a45d0702fac9b88"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_스탠딩/reaper.png",
       "assetPath": "sprites/reaper.png",
       "desc": "영혼 수확자(d_reaper) — 스탠딩 도트",
-      "sha256": "81d280df2f885232e7b9b7f29b387f0817c1ae331c8826c656f70b991726481b"
+      "sha256": "3798e4ba8c65d90221de1cf717247c292b4911015519aeea8287a91a0466ebad"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_스탠딩/skeleton_pawn.png",
       "assetPath": "sprites/skeleton_pawn.png",
       "desc": "묘지 해골졸병(d_bone_pawn) — 스탠딩 도트",
-      "sha256": "265d8f66ac2ecbe79fc8451892d3638a5d240b4487e03063bfd036b938bbeb6d"
+      "sha256": "a33b23b40d4b5ed58278a52bf15e00153f74120cf05ea17e67c91d4ec479a2ca"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_스탠딩/skeleton.png",
       "assetPath": "sprites/skeleton.png",
       "desc": "불사의 해골병(d_skeleton) — 스탠딩 도트",
-      "sha256": "48b621a10b71407bac0eb304871ea79d3959c279d4f9d0862470919323b50cbf"
+      "sha256": "cd8e1d421e2d59559319a148fc09bff484a681e18e2086a941e7668249fcc41f"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_스탠딩/token.png",
       "assetPath": "sprites/token.png",
       "desc": "영혼 토큰(tok_soul) — 스탠딩 도트",
-      "sha256": "74eaa304da00465e44454f29d42602ca67d1f1aaaff9234208b1c8cbdb2e381e"
+      "sha256": "ec36f6d09e57b537fa3bdec1defc2ec19fdbd631c5a74f00d11d521ca2d2a2bf"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_스탠딩/vampire_usurer.png",
       "assetPath": "sprites/vampire_usurer.png",
       "desc": "심연의 영혼징수관(d_soul_usurer) — 스탠딩 도트",
-      "sha256": "2d3fba6b291138708e3371e6859f56e3895386a32cbbe294dc4d30d979722962"
+      "sha256": "b55bde2a184e986827ec536544a69d19418823c147b6d60e6a80cd5b0b7d93a8"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_스탠딩/vampire.png",
       "assetPath": "sprites/vampire.png",
       "desc": "진홍의 뱀파이어(d_vampire) — 스탠딩 도트",
-      "sha256": "9dbbfc1f85ed39857ccf25f3ea976c88b81e6880b1e7282527e8b2ccee31829d"
+      "sha256": "7c13421d0ec860c880ae0a86fc6907f7862f47db8ed7ee0f96fb3339ec6e5fe7"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_스탠딩/wisp_undead.png",
       "assetPath": "sprites/wisp_undead.png",
       "desc": "묘지기 초롱망령(d_lantern_wraith) — 스탠딩 도트",
-      "sha256": "c25ee3478596293a75a4692d091788cdde297148032a52693ca6743badfaec28"
+      "sha256": "978984c197ab82d357cef9b6c7d2d9825bd393f2548b51768c40f90cd10b9f26"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_스탠딩/wolf_undead.png",
       "assetPath": "sprites/wolf_undead.png",
       "desc": "송장 사냥개(d_grave_hound) — 스탠딩 도트",
-      "sha256": "17223c8b988a6061cff3eac81cc76ab4b9fccc44d314085e9ce0dd3597f3a332"
+      "sha256": "16ea9e47310beb1138221ebb74fca5e3fec07d77da5f5aeb755ace921f23efc1"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/assassin_moves.png",
       "assetPath": "units/assassin_moves.png",
       "desc": "그림자 암살자(d_assassin) — 32프레임 전투 모션",
-      "sha256": "95cf7ce121705cbad6f06092cc83bd7e5e17acd3c2a360559c9b7ecf377b06ee"
+      "sha256": "b66d007521b7603ca29f1b57869ac051fe3b8c11ea316bc4ff2e69386135d91c"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/assassin.png",
       "assetPath": "units/assassin.png",
       "desc": "그림자 암살자(d_assassin) — 전투 기본 시트",
-      "sha256": "dc790cb624e92dbd335923fa0d7585a1ed82f04a3a673d9f3d769665eea328cd"
+      "sha256": "657d9ea3b4f67bc9cc06e3351066f393448cd91266e78cc0afb250614ec254c4"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/bat_moves.png",
       "assetPath": "units/bat_moves.png",
       "desc": "흡혈 박쥐(d_bat) — 32프레임 전투 모션",
-      "sha256": "b36f8cb05da9b50a9fd188c01482255aee6ff57f0547123b25a26a55070144da"
+      "sha256": "2782010fe71cd9af04fce13e9255af513547c59227beccde418090756db8b0df"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/bat.png",
       "assetPath": "units/bat.png",
       "desc": "흡혈 박쥐(d_bat) — 전투 기본 시트",
-      "sha256": "64051ec5635b5c81b7b943c619997734c2789f4a23d8f5657cee0e8568089286"
+      "sha256": "a9adbf7825699d8127ffb7c5c596e2aa33cc1d0a623e05d76897f23475a30d7d"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/bone_soul_moves.png",
       "assetPath": "units/bone_soul_moves.png",
       "desc": "백골혼(tok_bone_soul) — 32프레임 전투 모션",
-      "sha256": "91f6f7832c6ce6af9e17f54462c041312537f1d9534c0f347d99138d7860f642"
+      "sha256": "5dea50cc67cacbd3bb0cfaf1fe0ecd3369ab62adb65bba0d8938361420e995c9"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/bone_soul.png",
       "assetPath": "units/bone_soul.png",
       "desc": "백골혼(tok_bone_soul) — 전투 기본 시트",
-      "sha256": "a2a8bdebe836723eb5267345be0aa7fa93feb1358297b0f851ebeb04efa50ae2"
+      "sha256": "c140b24b4806cbcec15270e27ba8b3dc918e3d6493c2c8414f906630478d4b49"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/imp_dark_moves.png",
       "assetPath": "units/imp_dark_moves.png",
       "desc": "혈계약 그림자마(d_pact_imp) — 32프레임 전투 모션",
-      "sha256": "592f71994180c1ede65bf657d22dbb8d8824e8254b10f9007f6abf69da673bd7"
+      "sha256": "ec93a5f389db488ca0a4090a320d293d1b3293b20798cbe1b11e59505760c16f"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/imp_dark.png",
       "assetPath": "units/imp_dark.png",
       "desc": "혈계약 그림자마(d_pact_imp) — 전투 기본 시트",
-      "sha256": "c1a396dfeafe9667243ec3671b4e895f7c7684d58b5940617b21958426f08e6e"
+      "sha256": "4470e15412cc24d465c51f0cccf7ed6ce31d032b885eb2a2c53c4cd290fad4b7"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/knight_undead_moves.png",
       "assetPath": "units/knight_undead_moves.png",
       "desc": "백골 처형기사(d_bone_knight) — 32프레임 전투 모션",
-      "sha256": "242931cf82b66a8bd709bcf1baa92b712225f9edd452bbf5bc9a08d362b3f1ef"
+      "sha256": "17a7d2a934b48288e0a3962292c981dbf7d98032aa23733b6b81f5f692eb66ff"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/knight_undead.png",
       "assetPath": "units/knight_undead.png",
       "desc": "백골 처형기사(d_bone_knight) — 전투 기본 시트",
-      "sha256": "33a0485c850c7c84971dd3a810b678d67d1344cbe76ad45ee8305ac66dbf8af6"
+      "sha256": "7d09097839f6a1f9cb76a1d56f544e5a0cfc25a14eff0efe1c37adb84a2dffbb"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/reaper_moves.png",
       "assetPath": "units/reaper_moves.png",
       "desc": "영혼 수확자(d_reaper) — 32프레임 전투 모션",
-      "sha256": "b03da410d36ee4eb2bf227369a021e5908ec3ffe31bed0885beb4243dcb32583"
+      "sha256": "e8d75dba099fb640650b2c3ed65027f80c196d8fb57a71c03eae681d55b83fcc"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/reaper.png",
       "assetPath": "units/reaper.png",
       "desc": "영혼 수확자(d_reaper) — 전투 기본 시트",
-      "sha256": "1543d84e392b5e7880f6a5d2637c53442f3769dd9aa6ef1da15580df647ca8d2"
+      "sha256": "7d8805690c6c2bee1113ceba18eb51f012778256a96b87d688c6bb8a8d24f8ec"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/skeleton_moves.png",
       "assetPath": "units/skeleton_moves.png",
       "desc": "불사의 해골병(d_skeleton) — 32프레임 전투 모션",
-      "sha256": "f1a57257a98be0b80753baf8f8b363bbd7b995e642e573cf48890bcc4010bf78"
+      "sha256": "f105ba68c507fb003c2e3b8342f096554ecfb863ec81b9ba91d2c6935db35fb5"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/skeleton_pawn_moves.png",
       "assetPath": "units/skeleton_pawn_moves.png",
       "desc": "묘지 해골졸병(d_bone_pawn) — 32프레임 전투 모션",
-      "sha256": "d63d3bb791d285f595d99cee0fe820623b7feb4da89327c3ba060553eb533197"
+      "sha256": "51d3f4e6d9bfeb38076b4e38a9ff2c5162ea72e47d07142c795d1084075b8b01"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/skeleton_pawn.png",
       "assetPath": "units/skeleton_pawn.png",
       "desc": "묘지 해골졸병(d_bone_pawn) — 전투 기본 시트",
-      "sha256": "093bd4ae94b7aa1d2761e70aed6ea40fffcf61955c1510c66f8082b0886da164"
+      "sha256": "47c087e4ea30fe35737beb382177522e21e66dc55e7b8521b75eb0a0398bca75"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/skeleton.png",
       "assetPath": "units/skeleton.png",
       "desc": "불사의 해골병(d_skeleton) — 전투 기본 시트",
-      "sha256": "b5e702d3012ff4e73d546463478c346bab70091d5b1d1add4d9abefeb44ba5a4"
+      "sha256": "3319b403c753955f80888892aa80f750a1f2d8635ebf08db254a97441c768ae8"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/token_moves.png",
       "assetPath": "units/token_moves.png",
       "desc": "영혼 토큰(tok_soul) — 32프레임 전투 모션",
-      "sha256": "1f33fac7a7eba762d0479a8050f07331d45191420c40747b1a6961f39099fa61"
+      "sha256": "991367c04af473062b370bef04e55f83e3a91dbf596a55ca1bbd7f55841f9056"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/token.png",
       "assetPath": "units/token.png",
       "desc": "영혼 토큰(tok_soul) — 전투 기본 시트",
-      "sha256": "0fcd31c0bcee8356185f5b9464eda78645e047fe1a9f71b105a037ae590ab2ea"
+      "sha256": "8c01144c1c7cf5049e91a30afafbb92d86f7032164c8e28272837e9c272aadbd"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/vampire_moves.png",
       "assetPath": "units/vampire_moves.png",
       "desc": "진홍의 뱀파이어(d_vampire) — 32프레임 전투 모션",
-      "sha256": "7f08bf8f40505567924f7f6758e3d361b1d66dac44d6844ff47a3b2cc75dd699"
+      "sha256": "72c1db2e39d20bbadd8009bc3b2619125479ac6dc4941aeb23cfd9efac3c1fef"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/vampire_usurer_moves.png",
       "assetPath": "units/vampire_usurer_moves.png",
       "desc": "심연의 영혼징수관(d_soul_usurer) — 32프레임 전투 모션",
-      "sha256": "e7abb631a93d9117675a83151060141caa63ba0ceef6063ab3c1dba13ab5e8c2"
+      "sha256": "9179e421af6883ddc293693aaf8d43f6afd2ce55dc9c9680a3d326fee95234e0"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/vampire_usurer.png",
       "assetPath": "units/vampire_usurer.png",
       "desc": "심연의 영혼징수관(d_soul_usurer) — 전투 기본 시트",
-      "sha256": "4e1e279c9a5992d9cd3d641b1e2816cc8bd224d6bd7188bd9aeb56f2819ce5fa"
+      "sha256": "25d74757597912d1f5ee2e1366fd1b2af03db10e627ab633361c799d84541ecf"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/vampire.png",
       "assetPath": "units/vampire.png",
       "desc": "진홍의 뱀파이어(d_vampire) — 전투 기본 시트",
-      "sha256": "05f2d644c83841ef5941782c59305810f05bf8f72325a7715debee139e833026"
+      "sha256": "10d36cda3ff40434a4840ac1ca5ba564622582b6e8c304749c497554950efed4"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/wisp_undead_moves.png",
       "assetPath": "units/wisp_undead_moves.png",
       "desc": "묘지기 초롱망령(d_lantern_wraith) — 32프레임 전투 모션",
-      "sha256": "c3e4df5ef1e6d1d26d26b2845c46a25669f06ad583266da281ed57300be5a0b8"
+      "sha256": "4cebc848ba2f44a754001c003370ab58a70e2446e2cc11e9dc6a38ac0f59de67"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/wisp_undead.png",
       "assetPath": "units/wisp_undead.png",
       "desc": "묘지기 초롱망령(d_lantern_wraith) — 전투 기본 시트",
-      "sha256": "c93c1fad41a6618e65df49111d790648be7ff8bd439f79f91b07716cfb7649fc"
+      "sha256": "215076017c1929c5107b38cd62e8b20889ea89650c2664a49d158bea9714f992"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/wolf_undead_moves.png",
       "assetPath": "units/wolf_undead_moves.png",
       "desc": "송장 사냥개(d_grave_hound) — 32프레임 전투 모션",
-      "sha256": "b292e71cc0a1d94cc4c78dfdf4b38c25c73b7e271f16bb52ae9c1865eb8a8bb6"
+      "sha256": "6d03cc6fa64dd79c28d977702442a2ce27663bd7d744953bc52834da591c04c2"
     },
     {
       "category": "07_어둠",
       "catalogPath": "07_어둠/생물_전투모션/wolf_undead.png",
       "assetPath": "units/wolf_undead.png",
       "desc": "송장 사냥개(d_grave_hound) — 전투 기본 시트",
-      "sha256": "2c8ee12725764ad720357176e3e54d2d6a6d280437edadfee0fc848505e613a4"
+      "sha256": "18655e41325161cf08183a9aaf104542d998d286d80df8d286ec6bc41bf0594e"
     },
     {
       "category": "08_대지",
