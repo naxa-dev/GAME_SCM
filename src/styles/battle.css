@@ -1604,8 +1604,6 @@
 .oh-pred small { font-size: .7em; font-weight: 700; opacity: .9; }
 .scm-battle .scm-overhead.aimed .oh-hp { display: none; }
 /* A figure that can strike hops a sword over its head and can be grabbed anywhere on its body */
-.oh-go { display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: #f2cf7c; box-shadow: 0 0 0 2px #07080f, 0 0 14px rgba(255, 206, 96, .9); animation: ohGo .7s ease-in-out infinite alternate; }
-@keyframes ohGo { to { transform: translateY(-6px); } }
 .me-cell :is(.unit-hit, .iso-diamond) { touch-action: none; }
 .iso-stage:not(.is-choosing) .me-cell .sd-unit:not(.is-boss) .unit-hit { bottom: calc(7 * var(--u)); width: calc(28 * var(--u)); height: calc(32 * var(--u)); margin-left: calc(-14 * var(--u)); }
 .me-cell.ready .unit-hit { cursor: grab; }
