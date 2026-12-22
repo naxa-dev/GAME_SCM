@@ -807,6 +807,20 @@ export class AppShell {
       enemySprite: opts.enemySprite ?? opts.stage?.sprite,
       hasNextStage: hasNext,
       defaultBattleSpeed: this.save.defaultBattleSpeed ?? 1,
+      sound: {
+        on: () => this.save.soundOn,
+        toggle: () => {
+          this.save.soundOn = !this.save.soundOn;
+          sfx.enabled = this.save.soundOn;
+          bgm.enabled = this.save.soundOn;
+          persistSave(this.save);
+        },
+      },
+      setTapToPlace: on => {
+        this.save.tapToPlace = on;
+        syncTapToPlace(on);
+        persistSave(this.save);
+      },
       speedOpen: () => speedBoostLeftMs(this.save) > 0,
       speedAd: {
         left: () => getRemainingDailyAdCount(this.save, 'speedBoost'),

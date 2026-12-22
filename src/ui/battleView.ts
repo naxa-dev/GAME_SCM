@@ -113,6 +113,10 @@ export interface BattleConfig {
   onExit: () => void;
   /** Default battle speed chosen in Settings (1x or 2x). */
   defaultBattleSpeed?: 1 | 2;
+  /** Sound on or off from the in-battle menu, saved with the player's settings */
+  sound?: { on: () => boolean; toggle: () => void };
+  /** Card play setting from the in-battle menu, saved with the player's settings */
+  setTapToPlace?: (on: boolean) => void;
   /** Whether double speed is open now (earned by an ad, or bought). Left out, it is always open. */
   speedOpen?: () => boolean;
   /** Watching an ad opens double speed for a while: uses left today, and the ad itself */
@@ -161,6 +165,9 @@ let fightsSeen = Number(typeof localStorage === 'undefined' ? 0 : localStorage.g
 export const resetHints = () => {
   fightsSeen = 0;
 };
+
+/** A small cog drawn on a 12px grid to match the pixel icons */
+const GEAR_SVG = '<svg viewBox="0 0 12 12" width="22" height="22" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0a0c16" d="M5 0h2v2h1V1h2v2h-1v1h2v4h-2v1h1v2H8v-1H7v2H5v-2H4v1H2V9h1V8H1V4h2V3H2V1h2v1h1z"/><path fill="#e6e9f5" d="M5 1h2v2h1V2h1v1h-1v1h1v1h1v2h-1v1h-1v1h1v1H8V9H7v2H5V9H4v1H3V9h1V8H3V7H2V5h1V4h1V3H3V2h1v1h1z"/><path fill="#0a0c16" d="M5 5h2v2H5z"/></svg>';
 
 /** Settings: false (default) plays hand cards only by dragging them onto the board; true also lets a tap on a card then a tile play it */
 let tapToPlace = false;
@@ -250,6 +257,8 @@ export class BattleController {
   private dying = new Map<string, NonNullable<GameState['p'][0]['board'][0]>>();
   private shakeTimer: number | null = null;
   private confirmExit = false;
+  /** The in-battle menu behind the cog: log, sound, card play, leave */
+  private battleMenu = false;
   private kingTurn = -1;
   private dockClosedAt = -1e9;
   /** Damage already in the state but not yet shown, so numbers drop when the blow is seen. */
@@ -1486,7 +1495,7 @@ export class BattleController {
     type Box = { x: number; y: number; w: number; h: number };
     const over = (a: Box, b: Box) =>
       Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y));
-    const walls: Box[] = Array.from(this.domLayer.querySelectorAll('.bt-me, .bt-foe, .bt-sys, .scm-yellow-msg, .bt-state, .bt-bar, .scm-hand, .bt-dock')).map(el => {
+    const walls: Box[] = Array.from(this.domLayer.querySelectorAll('.bt-me, .bt-foe, .bt-center, .bt-gear, .scm-yellow-msg, .bt-state, .bt-bar, .scm-hand, .bt-dock')).map(el => {
       const r = el.getBoundingClientRect();
       return { x: r.left - stage.left, y: r.top - stage.top, w: r.width, h: r.height };
     });
@@ -3874,6 +3883,24 @@ export class BattleController {
     `;
   }
 
+  /** The cog menu: what a player may want mid-fight, in one place */
+  private renderBattleMenu(): string {
+    const soundOn = this.cfg.sound ? this.cfg.sound.on() : true;
+    return `
+      <div class="modal-backdrop bt-ask bt-menu" role="dialog" aria-modal="true" aria-label="전투 메뉴">
+        <div>
+          <h2 class="cr-name">전투 메뉴</h2>
+          <div class="bt-menu-list">
+            <button data-act="menuLog"><b>지나온 일</b><span>${this.battleLog.length}개</span></button>
+            <button data-act="speed"><b>전투 속도</b><span>${this.fastMode ? '2배속' : '1배속'}</span></button>
+            ${this.cfg.sound ? `<button data-act="menuSound"><b>소리</b><span>${soundOn ? '켜짐' : '꺼짐'}</span></button>` : ''}
+            ${this.cfg.setTapToPlace ? `<button data-act="menuTapPlace"><b>카드 내는 방법</b><span>${tapToPlace ? '누르기도' : '끌어서만'}</span></button>` : ''}
+          </div>
+          <div class="hm-go"><button class="hp-go" data-act="closeBattleMenu">계속 싸우기</button><button class="hm-duel" data-act="askExit">나가기</button></div>
+        </div>
+      </div>`;
+  }
+
   /** Name, skills and actions of the picked figure, kept off the battlefield. */
   private renderSelectedUnitDock(slot: number): string {
     const P0 = this.state.p[0];
@@ -4092,7 +4119,7 @@ export class BattleController {
 
     const picking = this.sel.kind === 'hand' || this.sel.kind === 'unit';
     const activeShakes = ['shake', 'shake-sm', 'shake-md', 'shake-heavy'].filter(c => this.battleShell.classList.contains(c));
-    this.battleShell.className = `scm-battle mode-${this.layoutMode} ${activeThemeEl ? `land-${activeThemeEl}` : ''} ${picking ? 'picking' : ''} ${this.sel.kind === 'unit' ? 'picking-unit' : ''} ${this.cardDraggingIdx >= 0 ? 'is-card-dragging' : ''} ${this.sceneName.startsWith('b_') ? 'scene-boss' : ''} ${this.state.winner !== null && this.finishReported && !this.busy ? 'ended' : ''} ${this.modalCardId || this.confirmExit || this.speedAsk ? 'modal-open' : ''} ${activeShakes.join(' ')}`.trim();
+    this.battleShell.className = `scm-battle mode-${this.layoutMode} ${activeThemeEl ? `land-${activeThemeEl}` : ''} ${picking ? 'picking' : ''} ${this.sel.kind === 'unit' ? 'picking-unit' : ''} ${this.cardDraggingIdx >= 0 ? 'is-card-dragging' : ''} ${this.sceneName.startsWith('b_') ? 'scene-boss' : ''} ${this.state.winner !== null && this.finishReported && !this.busy ? 'ended' : ''} ${this.modalCardId || this.confirmExit || this.speedAsk || this.battleMenu ? 'modal-open' : ''} ${activeShakes.join(' ')}`.trim();
     this.setScene(this.currentScene());
     bgm.play(this.guardian ? 'stag' : this.sceneName.startsWith('b_') ? 'boss' : this.cfg.worldHardMode ? 'hard' : 'battle');
     this.guardian?.setHp(this.shownHp(1, P1.masterSlot, P1.hp), P1.maxHp);
@@ -4140,6 +4167,7 @@ export class BattleController {
     // Nothing left to play or attack with: the end button asks to be pressed
     const spent = canEnd && !canSkill && !canUlt && !P0.hand.some((_, k) => this.isCardPlayableNow(k)) && ![0, 1, 2, 3, 4, 5].some(k => canSlotAttack(this.state, 0, k));
     const gems = Math.min(10, Math.max(P0.maxMana, P0.mana));
+    const skillName = P0.masterStyle === 'B' ? m0.styleBName : m0.skillName;
 
     const handDealDelays = this.computeHandDealDelays(P0.hand);
     const prevHandEl = this.opening === null ? this.domLayer.querySelector<HTMLElement>('.scm-hand') : null;
@@ -4181,20 +4209,15 @@ export class BattleController {
         </div>
       </div>
 
-      <b class="bt-turn">${getRoundNo(this.state.turnNo)}<small>턴</small></b>
-      <div class="bt-sys">
-        ${terrainDef ? `<button data-act="terrainInfo" title="${terrainDef.fullDesc}">${pxElementIcon(terrainDef.el, 14)} ${terrainDef.name}</button>` : '<span></span>'}
-        <b>${getRoundNo(this.state.turnNo)}턴</b>
-        <span>
-          <button data-act="speed" aria-pressed="${this.fastMode}" class="${this.fastMode ? 'on' : ''}">${this.fastMode ? '2배속' : '1배속'}</button>
-          <button data-act="toggleLog">기록</button>
-          <button data-act="askExit">나가기</button>
-        </span>
+      <div class="bt-center">
+        <b class="bt-turn">${getRoundNo(this.state.turnNo)}<small>턴</small></b>
+        <button class="bt-speed ${this.fastMode ? 'on' : ''}" data-act="speed" aria-pressed="${this.fastMode}">${this.fastMode ? '2배속' : '1배속'}</button>
       </div>
+      <button class="bt-gear" data-act="openBattleMenu" aria-label="전투 메뉴" title="전투 메뉴">${GEAR_SVG}</button>
       <div class="bt-mid">
         <p class="scm-yellow-msg ${this.sel.kind === 'none' && tutoBannerHtml ? 'is-guide' : ''}" role="status">${this.sel.kind === 'none' && tutoBannerHtml ? tutoBannerHtml : this.sel.kind === 'none' && canEnd ? this.idleHint() : this.message}</p>
         ${this.state.bossIntent && this.state.winner === null && this.sel.kind === 'none' ? `<p class="bt-alert is-warn">${BOSS_MOVE_TEXT[this.state.bossIntent.kind].name}: ${this.state.bossIntent.text}</p>` : view.chance && this.sel.kind === 'none' ? '<p class="bt-alert is-chance">지금 이길 수 있어요!</p>' : view.danger && this.state.cur === 0 && this.sel.kind === 'none' ? '<p class="bt-alert">위험! 다음 공격에 질 수 있어요</p>' : ''}
-        ${landCard || tribePillsHtml ? `<p class="bt-state">${landCard ? `<button data-inspect-card="${landCard.id}">${pxElementIcon(landCard.el, 13)} ${landCard.name}</button>` : ''}${tribePillsHtml}</p>` : ''}
+        ${landCard || tribePillsHtml || terrainDef ? `<p class="bt-state">${terrainDef ? `<button data-act="terrainInfo" title="${terrainDef.fullDesc}">${pxElementIcon(terrainDef.el, 13)} ${terrainDef.name}</button>` : ''}${landCard ? `<button data-inspect-card="${landCard.id}">${pxElementIcon(landCard.el, 13)} ${landCard.name}</button>` : ''}${tribePillsHtml}</p>` : ''}
       </div>
 
       ${
@@ -4216,9 +4239,9 @@ export class BattleController {
           <span>${Array.from({ length: gems }, (_, k) => `<i class="${k < P0.mana ? 'on' : ''}"></i>`).join('')}</span>
         </div>
         ${!this.busy && this.sel.kind !== 'swap' && this.stuck() ? '<button class="bt-swap" data-act="startSwap">카드 바꾸기</button>' : ''}
-        ${canUlt || this.isUltSel() ? `<button class="bt-ult ${this.isUltSel() ? 'on' : ''}" data-act="toggleUlt" title="${m0.ultDesc}">${this.isUltSel() ? '취소' : m0.ultName}<small>결전</small></button>` : ''}
-        <button class="bt-sub ${this.isSkillSel() ? 'on' : ''}" data-act="toggleSkill" ${canSkill || this.isSkillSel() ? '' : 'disabled'} title="${P0.masterStyle === 'B' ? m0.styleBDesc : m0.skillDesc}">${this.isSkillSel() ? '취소' : P0.masterStyle === 'B' ? m0.styleBName : m0.skillName}<small>${pxIcon('mana', 11)} ${getEffectiveMasterSkillCost(P0)}</small></button>
-        <button class="bt-main bt-end ${spent ? 'is-due' : ''}" data-act="endTurn" ${canEnd ? '' : 'disabled'} aria-label="${canEnd || this.state.cur === 0 ? '차례 끝내기' : '상대 차례'}" title="${canEnd || this.state.cur === 0 ? '차례 끝내기' : '상대 차례'}">${pxIcon('turnEnd', 30)}${spent ? '<small class="bt-end-tip">끝내기</small>' : ''}</button>
+        ${canUlt || this.isUltSel() ? `<button class="bt-act bt-act-ult ${this.isUltSel() ? 'on' : ''}" data-act="toggleUlt" title="결전 기술 ${m0.ultName}: ${m0.ultDesc}" aria-label="결전 기술 ${m0.ultName}">${pxIcon('star', 22)}<span class="bt-act-name">${this.isUltSel() ? '취소' : m0.ultName}</span></button>` : ''}
+        <button class="bt-act bt-act-skill ${this.isSkillSel() ? 'on' : ''}" data-act="toggleSkill" ${canSkill || this.isSkillSel() ? '' : 'disabled'} title="${skillName}: ${P0.masterStyle === 'B' ? m0.styleBDesc : m0.skillDesc}" aria-label="주인공 기술 ${skillName}, 소울 ${getEffectiveMasterSkillCost(P0)}">${m0.el === 'neutral' ? pxIcon('rally', 22) : pxElementIcon(m0.el, 22)}<span class="bt-act-name">${this.isSkillSel() ? '취소' : skillName}</span><em class="bt-act-cost">${pxIcon('mana', 10)}${getEffectiveMasterSkillCost(P0)}</em></button>
+        <button class="bt-act bt-act-end ${spent ? 'is-due' : ''}" data-act="endTurn" ${canEnd ? '' : 'disabled'} aria-label="${canEnd || this.state.cur === 0 ? '차례 끝내기' : '상대 차례'}">${pxIcon('turnEnd', 22)}<span class="bt-act-name">${canEnd || this.state.cur === 0 ? '끝내기' : '상대 차례'}</span></button>
       </div>
 
       <!-- Picked card or figure -->
@@ -4232,6 +4255,7 @@ export class BattleController {
       ${this.renderOpening()}
       ${this.modalCardId ? renderCardDetailModalHtml(this.modalCardId) : ''}
       ${this.renderResultModal()}
+      ${this.battleMenu && !this.confirmExit && this.state.winner === null ? this.renderBattleMenu() : ''}
       ${
         this.confirmExit && this.state.winner === null
           ? `<div class="modal-backdrop bt-ask"><div><h2 class="cr-name">전투를 그만둘까요?</h2><p>이번 전투의 보상은 받지 못해요</p><div class="hm-go"><button class="hp-go" data-act="stay">계속 싸우기</button><button class="hm-duel" data-act="exit">그만두기</button></div></div></div>`
@@ -4452,6 +4476,23 @@ export class BattleController {
           const tDef = TERRAIN_DEFS[this.state.terrain];
           this.message = tDef.fullDesc;
           this.render();
+        } else if (act === 'openBattleMenu' || act === 'closeBattleMenu') {
+          sfx.play('click');
+          this.battleMenu = act === 'openBattleMenu';
+          this.render();
+        } else if (act === 'menuLog') {
+          sfx.play('click');
+          this.battleMenu = false;
+          this.showLog = true;
+          this.render();
+        } else if (act === 'menuSound' && this.cfg.sound) {
+          this.cfg.sound.toggle();
+          sfx.play('click');
+          this.render();
+        } else if (act === 'menuTapPlace' && this.cfg.setTapToPlace) {
+          sfx.play('click');
+          this.cfg.setTapToPlace(!tapToPlace);
+          this.render();
         } else if (act === 'toggleLog') {
           sfx.play('click');
           this.showLog = !this.showLog;
@@ -4546,6 +4587,7 @@ export class BattleController {
         } else if (act === 'askExit' || act === 'stay') {
           sfx.play('click');
           this.confirmExit = act === 'askExit';
+          if (act === 'stay') this.battleMenu = false;
           this.render();
         } else if (act === 'exit') {
           this.autoClaimLootIfPending();
