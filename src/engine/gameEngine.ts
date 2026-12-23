@@ -1530,7 +1530,7 @@ function triggerBossPhase2(st: GameState, ev: GameEvent[] | null) {
     water: '내 가장 센 생물이 얼어붙어요',
     light: '보스가 빛의 결계 6을 둘러요',
     dark: '내 주인공의 생명 2를 빨아들여요',
-    constellation: '일식신황 각성! 별빛 결계 4·근위 소환·부하 전원 +1/+1',
+    constellation: '일식신황 각성! 별빛 결계 4·부하 전원 +1/+1',
   };
   for (let s = 0; s < 6; s++) {
     const c = B.board[s];
@@ -1565,7 +1565,8 @@ function triggerBossPhase2(st: GameState, ev: GameEvent[] | null) {
     healSlot(st, 1, B.masterSlot, got.dealt, ev);
   }
 
-  const maxGuards = terrain === 'constellation' ? 2 : 1;
+  // Balance (god king merge): the constellation boss's eclipse moves already strike every turn, so it calls no phase 2 guard
+  const maxGuards = terrain === 'constellation' ? 0 : 1;
   let spawned = 0;
   for (const s of [3, 5, 0, 2, 1]) {
     if (spawned >= maxGuards) break;
@@ -4466,8 +4467,8 @@ export const BOSS_MOVE_TEXT: Record<BossMove, { name: string; warn: string; hit:
   judgement: { name: '심판의 빛', warn: '다음 차례에 빨간 칸에 빛이 떨어져요 ({d} 피해). 비켜 서세요', hit: '심판의 빛!' },
   harvest: { name: '영혼 수확', warn: '다음 차례에 빨간 세로줄의 생명을 빨아들여요 ({d} 피해, 그만큼 회복)', hit: '영혼 수확!' },
   eclipseCleave: { name: '칠흑일식 참격', warn: '다음 차례에 빨간 가로줄 전체를 성좌 대검으로 베어요 ({d} 관통 피해). 다른 줄로 피하세요', hit: '칠흑일식 참격!' },
-  astralSeal: { name: '성좌의 촛불봉인', warn: '다음 차례에 빨간 칸을 성좌의 촛불사슬로 봉인해요 ({d} 피해, 한 차례 봉인·화상)', hit: '성좌의 촛불봉인!' },
-  eclipseApocalypse: { name: '일식신황의 종언', warn: '다음 차례에 빨간 세로줄에 개기일식이 떨어져요 (앞뒤 {d} 피해·생명 흡수·별빛 결계)', hit: '일식신황의 종언!' },
+  astralSeal: { name: '성좌의 촛불봉인', warn: '다음 차례에 빨간 칸을 성좌의 촛불사슬로 봉인해요 ({d} 피해와 화상)', hit: '성좌의 촛불봉인!' },
+  eclipseApocalypse: { name: '일식신황의 종언', warn: '다음 차례에 빨간 세로줄에 개기일식이 떨어져요 (앞뒤 {d} 피해·생명 흡수)', hit: '일식신황의 종언!' },
 };
 
 // Balance stage 3: tide (hits the whole front row) and breath were the two moves that turned bosses into walls (3 → 2)
@@ -4478,9 +4479,10 @@ const BOSS_MOVE_DMG: Record<BossMove, number> = {
   tide: 2,
   judgement: 5,
   harvest: 3,
-  eclipseCleave: 3,
+  // Balance (god king merge): a whole-row cleave hits like tide, so it lands as tide does (3 → 2); the column blast 4 → 3
+  eclipseCleave: 2,
   astralSeal: 2,
-  eclipseApocalypse: 4,
+  eclipseApocalypse: 3,
 };
 function bossBlow(st: GameState, kind: BossMove): number {
   return BOSS_MOVE_DMG[kind] + (st.bossPhase2Triggered ? 1 : 0);
@@ -4579,9 +4581,7 @@ function bossTurnStart(st: GameState, ev: GameEvent[] | null) {
         dealDamage(st, 0, s, blow('astralSeal'), ev, { isSpellOrPierce: true });
         const c = P.board[s];
         if (c && c.hp > 0) {
-          c.frozen = true;
           c.burn = Math.max(c.burn ?? 0, 1);
-          pushEv(ev, { kind: 'freeze', side: 0, slot: s });
         }
         break;
       }
@@ -4592,9 +4592,6 @@ function bossTurnStart(st: GameState, ev: GameEvent[] | null) {
         drained += dealDamage(st, 0, s, blow('eclipseApocalypse'), ev, { isSpellOrPierce: true }).dealt;
         break;
     }
-  }
-  if (intent.kind === 'eclipseApocalypse') {
-    B.equipWardLeft = (B.equipWardLeft ?? 0) + 2;
   }
   if (drained > 0) healSlot(st, 1, B.masterSlot, Math.min(intent.kind === 'eclipseApocalypse' ? 3 : drained, drained), ev);
   resolveDeaths(st, ev);

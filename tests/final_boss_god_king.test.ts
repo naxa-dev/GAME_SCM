@@ -137,24 +137,24 @@ describe('Final Boss — 칠흑성좌의 신왕 & 일식신황 (Skills, UR Card 
     expect(state.p[0].board[0]?.shield).toBe(false);
     expect(state.p[0].board[0]?.hp).toBe(2);
 
-    // 2) Queue and fire `astralSeal` on boss's next turn start -> seals & burns surviving units!
+    // 2) Queue and fire `astralSeal` on boss's next turn start -> burns surviving units (balance: no freeze, see BALANCE.md)
     applyAction(state, { type: 'endTurn' }); // back to player turn
     state.p[0].board[0]!.hp = 6;
     state.p[0].board[1]!.hp = 6;
     state.bossIntent = { kind: 'astralSeal', slots: [0, 1], text: BOSS_MOVE_TEXT.astralSeal.warn, dmg: 3 };
     const evSeal = applyAction(state, { type: 'endTurn' });
     expect(evSeal.some(e => e.kind === 'bossStrike' && e.move === 'astralSeal')).toBe(true);
-    expect(state.p[0].board[0]?.frozen).toBe(true);
+    expect(state.p[0].board[0]?.frozen).toBeFalsy();
     expect(state.p[0].board[0]?.burn).toBeGreaterThanOrEqual(1);
 
-    // 3) Queue and fire `eclipseApocalypse` -> damages column, drains HP to boss, and grants +2 starlight ward!
+    // 3) Queue and fire `eclipseApocalypse` -> damages column and drains HP to boss (balance: no extra ward, see BALANCE.md)
     applyAction(state, { type: 'endTurn' });
     const wardBefore = state.p[1].equipWardLeft ?? 0;
     state.p[1].hp = 14;
     state.bossIntent = { kind: 'eclipseApocalypse', slots: [1, 4], text: BOSS_MOVE_TEXT.eclipseApocalypse.warn, dmg: 5 };
     const evApoc = applyAction(state, { type: 'endTurn' });
     expect(evApoc.some(e => e.kind === 'bossStrike' && e.move === 'eclipseApocalypse')).toBe(true);
-    expect(state.p[1].equipWardLeft).toBe(wardBefore + 2);
+    expect(state.p[1].equipWardLeft ?? 0).toBeLessThanOrEqual(wardBefore);
     expect(state.p[1].hp).toBeGreaterThan(14);
   });
 });
