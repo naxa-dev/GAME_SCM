@@ -773,7 +773,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
         name: '성광과 심연의 쌍둥이',
         sprite: 'twins',
         archetype: '성광·어둠 하이브리드 심판자',
-        quote: '그래, 대성당이 천 년간 사슴왕에게 소환사들의 영혼을 바쳐 봉인을 이어 왔다! 그래도 나아갈 텐가?',
+        quote: '알고도 나아갈 거라면, 그 각오부터 보여 줘!',
         useTwinsDeck: true,
       },
       boss15: {
