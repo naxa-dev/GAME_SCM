@@ -101,11 +101,22 @@ export function liveStreak(save: SaveData, today: string): number {
   return c.lastWonDay === today || c.lastWonDay === previousDay(today) ? c.streak : 0;
 }
 
+/** How many missed days a relight can still cover */
+export const RELIGHT_DAYS = 7;
+
+/** The day a candle win counts for: a fight begun before midnight and won just after still lights its own day */
+export function candleWinDay(startedDay: string, now: string): string {
+  return now === startedDay || now === nextDay(startedDay) ? startedDay : now;
+}
+
 /** True when a prior daily candle streak (>= 1) broke due to missing 1+ days and can be rescued via rewarded ad. */
 export function canRelightDailyCandle(save: SaveData, today: string = todayDateKey()): boolean {
   const c = save.dailyCandle;
   if (!c || c.streak <= 0 || !c.lastWonDay) return false;
-  return c.lastWonDay < previousDay(today);
+  // Only a streak broken within the last week can be lit again
+  let limit = previousDay(today);
+  for (let i = 0; i < RELIGHT_DAYS; i++) limit = previousDay(limit);
+  return c.lastWonDay < previousDay(today) && c.lastWonDay >= limit;
 }
 
 /** Restores a broken daily candle streak so winning today's candle continues the streak seamlessly. */
@@ -122,7 +133,8 @@ export function winDailyCandle(
   hero: MasterDef['id']
 ): { gems: number; gold: number; cardId?: string; streak: number } | null {
   const c: DailyCandleSave = save.dailyCandle ?? { lastWonDay: '', streak: 0, best: 0, total: 0 };
-  if (c.lastWonDay === today) return null;
+  // Same day, or a clock turned back past the last win: nothing more to give
+  if (c.lastWonDay && today <= c.lastWonDay) return null;
   c.streak = c.lastWonDay === previousDay(today) ? c.streak + 1 : 1;
   c.best = Math.max(c.best, c.streak);
   c.total += 1;
@@ -143,9 +155,9 @@ export function winDailyCandle(
 
 /** What winning on the next day in the streak would add, in a few words */
 export function nextStreakGift(streakAfterWin: number): string {
-  if (streakAfterWin % 7 === 0) return '영웅 카드 한 장';
-  if (streakAfterWin % 3 === 0) return '희귀 카드 한 장';
+  if (streakAfterWin % 7 === 0) return '영웅 카드';
+  if (streakAfterWin % 3 === 0) return '희귀 카드';
   const toRare = 3 - (streakAfterWin % 3);
   const toHero = 7 - (streakAfterWin % 7);
-  return toHero <= toRare ? `${toHero}일 더 이어 가면 영웅 카드` : `${toRare}일 더 이어 가면 희귀 카드`;
+  return toHero <= toRare ? `${streakAfterWin + toHero}일째에 영웅 카드` : `${streakAfterWin + toRare}일째에 희귀 카드`;
 }

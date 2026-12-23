@@ -3,6 +3,7 @@ import { sfx } from '../audio/sfx';
 import { SPRITE_HEIGHT } from '../art/spriteSizes';
 import { getVnScript, type VnActor, type VnScript } from '../data/vnScripts';
 import type { SaveData, VnTextSpeed } from '../types';
+import { persistSave } from '../state/storage';
 
 function actorSpriteSrc(actor: VnActor): string {
   if (actor.isBoss) return `./assets/boss/${actor.sprite}.png`;
@@ -45,6 +46,9 @@ export class VnPlayer {
   private autoMode = false;
   private logOpen = false;
   private destroyed = false;
+  /** Skip waits for a second press, so one stray tap never throws a whole scene away */
+  private skipArmed = false;
+  private skipTimer: number | null = null;
   private keyHandler: (e: KeyboardEvent) => void;
 
   constructor(
@@ -75,6 +79,10 @@ export class VnPlayer {
 
     this.overlay = document.createElement('div');
     this.overlay.className = 'vn-overlay';
+    // A dialog: the screen behind goes quiet for screen readers, and a redraw behind it waits
+    this.overlay.setAttribute('role', 'dialog');
+    this.overlay.setAttribute('aria-modal', 'true');
+    this.overlay.setAttribute('aria-label', this.script.title || '이야기');
     this.host.appendChild(this.overlay);
 
     this.keyHandler = (e: KeyboardEvent) => {
@@ -84,9 +92,9 @@ export class VnPlayer {
         if (this.logOpen) {
           this.closeLog();
         } else {
-          this.finish();
+          this.askSkip();
         }
-      } else if ((e.key === ' ' || e.key === 'Enter') && !this.logOpen) {
+      } else if ((e.key === ' ' || e.key === 'Enter') && !this.logOpen && !(e.target instanceof HTMLButtonElement && this.overlay.contains(e.target))) {
         e.preventDefault();
         this.handleAdvanceTap();
       }
@@ -97,6 +105,10 @@ export class VnPlayer {
   }
 
   private clearTimers() {
+    if (this.skipTimer !== null) {
+      window.clearTimeout(this.skipTimer);
+      this.skipTimer = null;
+    }
     if (this.typingTimer !== null) {
       window.clearInterval(this.typingTimer);
       this.typingTimer = null;
@@ -226,6 +238,27 @@ export class VnPlayer {
     this.onComplete();
   }
 
+  /** First press arms skip for a moment; the second ends the scene */
+  private askSkip() {
+    if (this.skipArmed) {
+      if (this.skipTimer !== null) window.clearTimeout(this.skipTimer);
+      this.finish();
+      return;
+    }
+    this.skipArmed = true;
+    this.renderFrame();
+    this.skipTimer = window.setTimeout(() => {
+      this.skipArmed = false;
+      this.skipTimer = null;
+      if (!this.destroyed) this.renderFrame();
+    }, 3000);
+  }
+
+  /** A redraw of the screen behind may have dropped the scene: put it back on top */
+  public reattach() {
+    if (!this.destroyed && !this.overlay.isConnected) this.host.appendChild(this.overlay);
+  }
+
   public destroy() {
     if (this.destroyed) return;
     this.destroyed = true;
@@ -263,7 +296,7 @@ export class VnPlayer {
             <button class="hp-link ${this.autoMode ? 'on' : ''}" data-vn-act="toggleAuto" aria-pressed="${this.autoMode}">${this.autoMode ? '자동 켜짐' : '자동'}</button>
             <button class="hp-link" data-vn-act="cycleSpeed">속도: ${SPEED_LABELS[this.vnSpeed]}</button>
           </span>
-          <button class="hp-link" data-vn-act="skip">건너뛰기</button>
+          <button class="hp-link ${this.skipArmed ? 'is-armed' : ''}" data-vn-act="skip">${this.skipArmed ? '한 번 더 누르면 건너뛰어요' : '건너뛰기'}</button>
         </header>
 
         <div class="vn-actors" data-vn-tap="1">${present.map(renderActor).join('')}</div>
@@ -317,7 +350,10 @@ export class VnPlayer {
           }
         } else if (act === 'cycleSpeed') {
           this.vnSpeed = NEXT_SPEED[this.vnSpeed];
-          if (this.save) this.save.vnSpeed = this.vnSpeed;
+          if (this.save) {
+            this.save.vnSpeed = this.vnSpeed;
+            persistSave(this.save);
+          }
           sfx.play('click');
           if (this.vnSpeed === 'instant') {
             this.completeCurrentTyping();
@@ -327,7 +363,7 @@ export class VnPlayer {
           this.openLog();
         } else if (act === 'skip') {
           sfx.play('click');
-          this.finish();
+          this.askSkip();
         }
       };
     });

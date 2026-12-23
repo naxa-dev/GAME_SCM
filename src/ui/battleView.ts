@@ -87,6 +87,10 @@ export interface BattleResultSummary {
   unlocked?: string;
   /** The road goes on somewhere else: text for the main button */
   onward?: string;
+  /** A once-only fight (a won tower floor or today's candle): no rematch button */
+  noRematch?: boolean;
+  /** Gold paid back for gear already owned: not doubled by the reward ad */
+  equipRefundGold?: number;
   /** Extra health the next try at this gate starts with */
   courage?: number;
 }
@@ -252,6 +256,8 @@ export class BattleController {
   private rewardSummary: BattleResultSummary | null = null;
   private pickedRewardCardId: string | null = null;
   private pickedLootIdx = -1;
+  /** The reward card tapped once: a second tap keeps it */
+  private lootAskIdx = -1;
   /** The reward cards have finished turning over */
   private lootTurned = false;
   private playerSpellsCast = 0;
@@ -3063,7 +3069,7 @@ export class BattleController {
           playerHighTierSummoned: this.playerHighTierSummoned,
         },
       });
-      this.baseRewardGold = this.rewardSummary?.rewardGold ?? 0;
+      this.baseRewardGold = Math.max(0, (this.rewardSummary?.rewardGold ?? 0) - (this.rewardSummary?.equipRefundGold ?? 0));
       this.resultAdNote = '';
     }
   }
@@ -4277,12 +4283,20 @@ export class BattleController {
     const picked = this.pickedRewardCardId;
     const loot =
       won && rs?.rewardChoices && rs.rewardChoices.length > 0
-        ? `<p class="bt-pick">${picked ? `${josa(getCard(picked).name, '을', '를')} 가졌어요` : rs.pityTriggered ? '희귀 등급 이상이 꼭 있어요! 덱에 넣을 한 장을 골라요' : '덱에 넣을 카드 한 장을 골라요'}</p>
+        ? `<p class="bt-pick" role="status">${
+            picked
+              ? `${josa(getCard(picked).name, '을', '를')} 가졌어요`
+              : this.lootAskIdx >= 0 && rs.rewardChoices[this.lootAskIdx]
+                ? `${getCard(rs.rewardChoices[this.lootAskIdx]).name} · 한 번 더 누르면 가져요 <button class="bt-loot-look" data-inspect-card="${rs.rewardChoices[this.lootAskIdx]}">자세히</button>`
+                : rs.pityTriggered
+                  ? '희귀 등급 이상이 꼭 있어요! 가질 카드 한 장을 골라요'
+                  : '가질 카드 한 장을 골라요'
+          }</p>
           <div class="bt-loot is-faceup ${picked ? 'is-open' : ''} ${this.lootTurned ? 'is-still' : ''}">
             ${rs.rewardChoices
               .map(
                 (cid, idx) =>
-                  `<button class="g${gradeOf(cid)} ${this.pickedLootIdx === idx ? 'is-picked' : picked ? 'is-out' : ''}" data-pick-loot="${cid}" data-loot-idx="${idx}" ${picked ? 'disabled' : ''} aria-label="${getCard(cid).name}, ${GRADE_NAMES[gradeOf(cid)]}"><span class="bt-flip">${renderCardFace(getCard(cid))}</span><small>${GRADE_NAMES[gradeOf(cid)]}</small></button>`
+                  `<button class="g${gradeOf(cid)} ${this.pickedLootIdx === idx ? 'is-picked' : picked ? 'is-out' : this.lootAskIdx === idx ? 'is-asked' : ''}" data-pick-loot="${cid}" data-loot-idx="${idx}" ${picked ? 'disabled' : ''} aria-label="${getCard(cid).name}, ${GRADE_NAMES[gradeOf(cid)]}"><span class="bt-flip">${renderCardFace(getCard(cid))}</span><small>${GRADE_NAMES[gradeOf(cid)]}</small></button>`
               )
               .join('')}
           </div>`
@@ -4320,7 +4334,7 @@ export class BattleController {
           ${stars}
           ${gains.length ? `<p class="bt-gain">${gains.map(g => `<span>${g}</span>`).join('')}</p>` : ''}
           ${join}
-          ${won && rs?.unlocked ? `<p class="bt-unlock">${rs.unlocked}</p>` : ''}
+          ${rs?.unlocked && (won || rs.noRematch) ? `<p class="bt-unlock">${rs.unlocked}</p>` : ''}
         </div>
         <div class="hp-dock">
           ${loot}
@@ -4328,7 +4342,7 @@ export class BattleController {
           ${adNoteHtml}
           <div class="hm-go">
             ${canNext ? `<button class="hp-go" data-act="nextStage">${this.cfg.nextLabel ?? '다음 관문'}</button>` : onward ? `<button class="hp-go" data-act="exit">${onward}</button>` : `<button class="hp-go" data-act="rematch">다시 싸우기${rs?.courage ? ` <span>체력 +${rs.courage}</span>` : ''}</button>`}
-            ${canNext || onward ? '<button class="hm-duel" data-act="rematch">다시 싸우기</button>' : ''}
+            ${(canNext || onward) && !rs?.noRematch ? '<button class="hm-duel" data-act="rematch">다시 싸우기</button>' : ''}
             ${fixDeck ? '<button class="hm-duel" data-act="fixDeck">덱 고치기</button>' : ''}
             ${onward || fixDeck ? '' : '<button class="hm-duel" data-act="exit">나가기</button>'}
           </div>
@@ -4660,7 +4674,15 @@ export class BattleController {
       btn.onclick = e => {
         e.stopPropagation();
         if ((btn as HTMLButtonElement).disabled) return;
-        this.claimLootCard(btn.dataset.pickLoot!, Number(btn.dataset.lootIdx));
+        const idx = Number(btn.dataset.lootIdx);
+        // First tap shows which card; the second keeps it, so a slip of the finger is never final
+        if (this.lootAskIdx !== idx) {
+          sfx.play('click');
+          this.lootAskIdx = idx;
+          this.render();
+          return;
+        }
+        this.claimLootCard(btn.dataset.pickLoot!, idx);
       };
     });
 

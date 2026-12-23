@@ -505,7 +505,9 @@ export function renderCardDetailModalHtml(
   nav?: { prev?: string; next?: string; pos: string },
   craft?: { left: number; full: boolean; empty?: boolean; locked: boolean; spare: Record<string, number>; inDeck?: Record<string, number> },
   dock?: string,
-  sellable?: (id: string) => number
+  sellable?: (id: string) => number,
+  /** Why summon or craft is still shut, shown on the default buttons */
+  locks: { shop?: string; craft?: string } = {}
 ): string {
   const c = getCard(cardId);
   const bId = baseId(cardId);
@@ -562,7 +564,7 @@ export function renderCardDetailModalHtml(
       </div>
 
       <div class="hp-dock">
-        <div class="gr-tabs cr-grades" role="group" aria-label="등급">
+        <div class="gr-tabs cr-grades" role="group" aria-label="등급" ${owned ? '' : 'hidden'}>
           ${GRADES.map(g => {
             const id = withGrade(cardId, g);
             const n = owned?.[id] ?? 0;
@@ -589,7 +591,7 @@ export function renderCardDetailModalHtml(
             : dock !== undefined
               ? dock
             : owned && !c.tokenOnly && !isStag
-              ? `<div class="hm-go"><button class="hp-go" data-goto-shop="1">소환하러 가기</button><button class="hm-duel" data-goto-random-craft="${c.el}">조합하기</button></div>`
+              ? `<div class="hm-go">${gatedGoButtons(c.el, locks)}</div>`
               : ''
         }
       </div>

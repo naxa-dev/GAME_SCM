@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { todayDateKey } from '../src/state/platformServices';
 import {
   CARD_LIST,
   COLLECTIBLE_CARDS,
@@ -20,6 +21,7 @@ import {
   DAILY_REWARD,
   dailyStreakCard,
   liveStreak,
+  previousDay,
   winDailyCandle,
 } from '../src/data/daily';
 import { EQUIP_ITEMS, EQUIP_SET_RESONANCES, resolveMasterEquipBonus } from '../src/data/equipment';
@@ -317,7 +319,10 @@ describe('v7.0 Release 10-Item Overhaul Verification', () => {
     expect(DAILY_AD_LIMITS.candleRelight.maxPerDay).toBe(1);
 
     // Broken candle streak rescue via rewarded ad
+    // A streak broken within the week can be lit again; one broken long ago cannot
     save.dailyCandle = { lastWonDay: '2020-01-01', streak: 6, best: 6, total: 6 };
+    expect(canRelightDailyCandle(save)).toBe(false);
+    save.dailyCandle = { lastWonDay: previousDay(previousDay(previousDay(todayDateKey()))), streak: 6, best: 6, total: 6 };
     expect(canRelightDailyCandle(save)).toBe(true);
     const relit = claimRewardedAd(save, 'candleRelight');
     expect(relit.ok).toBe(true);
@@ -335,7 +340,7 @@ describe('v7.0 Release 10-Item Overhaul Verification', () => {
     expect(await recordCrashException(new Error('unit-test-noop'), 'v7_test')).toBe(false);
     // In Node without localStorage, persistSave safely caught the write error and populated saveErrorState!
     expect(saveErrorState.failed).toBe(true);
-    expect(saveErrorState.message).toContain('백업 코드');
+    expect(saveErrorState.message).toContain('옮기기 코드');
   });
 
   it('10. Two-tier card copy (shortDesc on face vs full desc) and zero "HP" / "ATK" / "드로우" strings across all 123 cards x 5 grades', () => {

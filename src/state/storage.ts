@@ -438,7 +438,7 @@ export function persistSave(save: SaveData) {
   } catch {
     saveErrorState.failed = true;
     saveErrorState.message =
-      '저장 공간이 부족하거나 브라우저 설정 때문에 자동 저장에 실패했어요. 설정에서 백업 코드를 복사해 두세요.';
+      '저장 공간이 부족해 자동 저장에 실패했어요. 옮기기 코드를 만들어 두세요.';
   }
 }
 
