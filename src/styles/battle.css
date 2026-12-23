@@ -2266,3 +2266,10 @@
 .bt-ult-call.hero-roan { border-color: #d8dde6; }
 .bt-ult-call.hero-erin { border-color: #8fe07a; }
 .bt-ult-call.hero-chloe { border-color: #9fe4ff; }
+
+/* On a wide screen the final 격파! sits higher, clear of the beaten hero */
+.scm-battle:not(.mode-portrait) .bt-ko { top: calc(var(--cam-y, 50%) - 22%); }
+
+/* A figure that just came out is only lightly dimmed, so a newly summoned giant never reads as a black shape */
+.iso-cell.spent:not(.sel) .sd-unit.is-sick .field-unit { filter: brightness(.9) saturate(.85); }
+.iso-cell.spent:not(.sel) .sd-unit.is-boss.is-sick .field-unit { filter: none; }

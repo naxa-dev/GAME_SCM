@@ -149,11 +149,11 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
     );
     [[0, 1.2, 0], [-24, 0.8, 60], [22, 0.9, 90]].forEach(([x, z, d]) =>
       playFx(host, 'splash', {
-        from: to, dur: 480 * speed, delay: (440 + d) * speed,
+        from: to, dur: 480 * speed, delay: (380 + d) * speed,
         keys: [{ x, y: 10, sx: z, sy: z * 0.3 }, { x, y: 10, sx: z, sy: z * 1.15, at: 0.35 }, { x, y: 10, sx: z, sy: z * 0.8, alpha: 0 }],
       })
     );
-    return wait(460);
+    return wait(400);
   }
 
   if (kind === 'treant') {
@@ -168,11 +168,11 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
       from: to, dur: 760 * speed, delay: 400 * speed,
       keys: [{ y: 12, up: 0, sx: 1.1, sy: 1.2 }, { y: 12, up: 1, sx: 1.1, sy: 1.25, at: 0.12 }, { y: 12, up: 1, sx: 1.1, sy: 1.1, at: 0.78 }, { y: 12, up: 0, sx: 1.1, sy: 1.1 }],
     });
-    return wait(470);
+    return wait(400);
   }
 
   if (kind === 'seraph') {
-    return vfx.addEffect(1050 * speed, 0.5, (ctx, t, _w, h) => {
+    return vfx.addEffect(900 * speed, 0.48, (ctx, t, _w, h) => {
       const open = Math.min(1, t / 0.28) * (t > 0.82 ? Math.max(0, 1 - (t - 0.82) / 0.18) : 1);
       for (let k = 3; k >= 0; k--) {
         ctx.fillStyle = [HOLY[0], HOLY[1], HOLY[2], 'rgba(232,194,90,0.35)'][k];
@@ -368,7 +368,7 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
   }
 
   // demon: the greatsword tears open the air, then the rift closes on the target
-  return vfx.addEffect(1000 * speed, 0.4, (ctx, t, w, h) => {
+  return vfx.addEffect(900 * speed, 0.4, (ctx, t, w, h) => {
     if (t < 0.5) {
       ctx.fillStyle = `rgba(29,16,48,${Math.round(Math.sin((t / 0.5) * Math.PI) * 5) / 9})`;
       ctx.fillRect(0, 0, w, h);

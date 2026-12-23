@@ -584,7 +584,7 @@ export class BattleController {
       if (this.destroyed || !this.battleShell?.isConnected) return;
       const el = document.createElement('div');
       el.className = `cutin-banner ${variant}`;
-      if (aimAt !== undefined && this.layoutMode === 'portrait') el.style.top = aimAt === 'low' ? '74%' : aimAt === 1 ? '58%' : '22%';
+      if (aimAt !== undefined && this.layoutMode === 'portrait') el.style.top = aimAt === 'low' || aimAt === 1 ? '74%' : '22%';
       // On a wide screen the boss-move band goes to the top, off the struck tiles in the middle
       else if (aimAt === 'low') el.style.top = '12%';
       el.textContent = text;
@@ -838,7 +838,7 @@ export class BattleController {
 
   /** One line under the turn number: what is worth doing now. */
   private idleHint(): string {
-    if (this.stuck()) return '낼 생물이 없어요. 카드 바꾸기를 눌러 보세요';
+    if (this.stuck()) return '손에 낼 수 있는 생물 카드가 없어요. 카드 바꾸기를 눌러 보세요';
     if (fightsSeen > 6) return '';
     if ([0, 1, 2, 3, 4, 5].some(i => canSlotAttack(this.state, 0, i))) return '밝은 캐릭터를 적에게 끌어 공격해요';
     return this.state.p[0].hand.some((_, i) => this.isCardPlayableNow(i)) ? '카드를 끌어 전장에 내요' : '다 했으면 끝내기를 눌러요';
@@ -1517,17 +1517,20 @@ export class BattleController {
     // Long words near an edge are pulled in, so they are never cut by the screen side
     const edge = text.length > 6 ? 24 : 10;
     pop.style.left = `${Math.max(edge, Math.min(100 - edge, at.x))}%`;
-    pop.style.top = `calc(${at.y}% - ${46 + stack * 15} * var(--u))`;
+    pop.style.top = `calc(${at.y}% - ${50 + stack * 22} * var(--u))`;
     // Damage I take grows slowly and stops at 48px, so it never outshouts the damage I deal
     if (amount) {
-      const base = side === 0 ? Math.min(22 + amount * 3, 38) : Math.min(40 + amount * (cls === 'super' ? 10 : 8), 96);
+      const base = side === 0 ? Math.min(22 + amount * 3, 38) : Math.min(40 + amount * (cls === 'super' ? 8 : 6), 72);
       pop.style.fontSize = `${Math.round(base * Math.max(0.9, Math.min(1.5, this.px / 2.1)))}px`;
     }
+    // Numbers leave sooner at double speed, so they never hang over an empty tile
+    const life = this.fastMode ? 680 : 1050;
+    if (this.fastMode) pop.style.animationDuration = `${life}ms`;
     this.floatLayer.appendChild(pop);
     setTimeout(() => {
       pop.remove();
       this.recentFloats.set(key, Math.max(0, (this.recentFloats.get(key) ?? 1) - 1));
-    }, 1050);
+    }, life);
   }
 
   private spawnImpactFlash(side: 0 | 1, slot: number, heavy = false) {
@@ -1913,7 +1916,8 @@ export class BattleController {
         this.setPose(side, action.from, 'wind');
         sfx.play('spell');
         await this.delay(120);
-        this.setPose(side, action.from, 'strike');
+        // On a phone the drawn breath of the dragon's strike frame points sideways, off its target: it keeps its wind-up pose
+        if (!(this.layoutMode === 'portrait' && atkMotif === 'dragon')) this.setPose(side, action.from, 'strike');
         this.triggerShake('md');
         await playBossAttack(this.vfx, atkMotif as BossKind, fromPos, toPos, this.fastMode);
         this.playBodyAnim(opp, action.to, 'anim-hit');
@@ -2051,9 +2055,10 @@ export class BattleController {
         if (hasDashTrail) this.spawnDashAfterimages(atkCell, bodyEl, dx, dy, atkEl, bodyScale);
         sfx.play('move');
         const lungeMs = isMaster ? 120 : big ? 105 : 90;
-        bodyEl.style.transition = `transform ${this.fastMode ? Math.round(lungeMs * 0.53) : lungeMs}ms cubic-bezier(0.16, 1, 0.3, 1)`;
+        // The wait matches the dash exactly, so the number never comes up before the attacker arrives
+        bodyEl.style.transition = `transform ${this.fastMode ? Math.round(lungeMs * 0.34) : lungeMs}ms cubic-bezier(0.16, 1, 0.3, 1)`;
         bodyEl.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(1.03, 0.97)`;
-        await this.delay(lungeMs);
+        await this.motionDelay(lungeMs);
 
         // 3. Contact slash, impact bursts & hit-stop
         this.setPose(side, action.from, 'strike');
@@ -3054,12 +3059,11 @@ export class BattleController {
                 await this.killFlash(animatedDeaths.filter(d => d.side === 1));
                 for (const d of animatedDeaths) this.setPose(d.side, d.slot, 'fall');
                 await this.delay(440);
+                // A fallen figure is taken off, never stood back up for a moment before it vanishes
                 for (const d of animatedDeaths) {
-                  if (this.dying.delete(this.arrivalKey(d.side, d.slot))) {
-                    this.getCellEl(d.side, d.slot)?.querySelector('.sd-unit')?.remove();
-                  } else {
-                    this.setPose(d.side, d.slot, 'idle');
-                  }
+                  this.dying.delete(this.arrivalKey(d.side, d.slot));
+                  if (!this.state.p[d.side].board[d.slot]) this.getCellEl(d.side, d.slot)?.querySelector('.sd-unit')?.remove();
+                  else this.setPose(d.side, d.slot, 'idle');
                 }
               }
             }
@@ -3071,7 +3075,8 @@ export class BattleController {
             }
             this.setPose(ev.side, ev.slot, 'fall');
             await this.delay(isBossUnit ? 720 : 440);
-            if (this.dying.delete(this.arrivalKey(ev.side, ev.slot))) this.getCellEl(ev.side, ev.slot)?.querySelector('.sd-unit')?.remove();
+            this.dying.delete(this.arrivalKey(ev.side, ev.slot));
+            if (!this.state.p[ev.side].board[ev.slot]) this.getCellEl(ev.side, ev.slot)?.querySelector('.sd-unit')?.remove();
             else this.setPose(ev.side, ev.slot, 'idle');
           }
           const giant = isBossUnit || (def.tier ?? 1) >= 3;
@@ -3146,11 +3151,14 @@ export class BattleController {
         case 'bossStrike': {
           this.sayNow(`${ev.name}!`);
           // The move is named as the boss winds up, not after the blow. Low on a phone: the boss above and the struck tiles stay in view
+          // Starts after a "상대 차례" band still on screen, so the two never overlap
+          if (this.battleShell?.querySelector('.turn-banner')) await this.delay(320);
           this.bannerFree = 0;
           this.showCutin(ev.text, 'trap', 950, 'low');
           if (this.guardian) {
+            // The full swing plays before the blow lands
             const releaseMs = this.guardian.attack();
-            await this.delay(this.fastMode ? releaseMs * 0.5 : releaseMs * 0.85);
+            await this.beat(this.fastMode ? releaseMs * 0.6 : releaseMs);
           }
           sfx.play('superHit');
           this.triggerShake('heavy');
@@ -3172,7 +3180,7 @@ export class BattleController {
           // The change of shape comes first, then the band, so eyes are on the boss when it transforms
           const growMs = this.guardian?.rage() ?? 0;
           // Let the change of shape finish before the band comes up
-          if (this.guardian) await this.beat(this.fastMode ? Math.min(420, growMs * 0.5) : Math.min(900, growMs + 200));
+          if (this.guardian) await this.beat(this.fastMode ? growMs * 0.6 : growMs + 150);
           this.showBossPhase2Cutin(ev.bossName, ev.text);
           this.message = `${josa(ev.bossName, '이', '가')} 분노했어요!`;
           this.pushLog(`[2페이즈 각성] ${ev.bossName}: ${ev.text}`);
