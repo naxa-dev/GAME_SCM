@@ -8024,3 +8024,7 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 }
 /* the bulk sale as the main button keeps its count on its own line */
 .st-screen .dk-foot .hp-go small { display: block; margin-top: 2px; }
+/* CODEX: several cards match a search: pick one */
+.cx-hits { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 0; }
+.cx-hits button { display: grid; min-height: 44px; padding: 4px 10px; border-radius: 10px; background: rgba(10, 11, 19, .82); box-shadow: inset 0 0 0 1px rgba(255, 216, 115, .4); color: #fff; font: 700 13px/1.25 var(--font-ui); text-align: left; }
+.cx-hits button small { color: #c3c8d9; font-weight: 600; font-size: 11.5px; }

@@ -518,7 +518,7 @@ export class AppShell {
   /** Chapter on screen, so a layout change keeps it and the next visit this run opens on it */
   private codexEl: CodexPage['el'] | null = null;
   /** Left the codex for a region, summon, craft or the deck: the way back, to the same page and view */
-  private backToCodex: { page: number; filter: 'all' | 'owned' | 'missing' } | null = null;
+  private backToCodex: { page: number; filter: 'all' | 'owned' | 'missing'; el?: string; offset?: number } | null = null;
   /** The codex's name search is open */
   private codexFindOpen = false;
   /** The road was opened by home's 이어하기: its back link goes home, not to the map */
@@ -575,6 +575,8 @@ export class AppShell {
   /** Card already turned over, so a re-render does not play it again */
   private flipShown = '';
   private turnUntil = 0;
+  private codexFindQuery = '';
+  private codexFindHits: string[] = [];
   private packPageKey = '';
   private replayReadyAt = 0;
   /** The saved summon kind is read once, on the first visit to the summon screen */
@@ -1059,7 +1061,12 @@ export class AppShell {
 
   /** Leaving the codex by one of its own buttons: remember the page, so the way back lands on it */
   private leaveCodex(): void {
-    if (this.screen === 'collection') this.backToCodex = { page: this.codexPage, filter: this.codexFilter };
+    if (this.screen !== 'collection') return;
+    // The chapter and the page within it: a page count that changes while away (new cards) still lands in the same chapter
+    const pages = this.codexPages();
+    const el = pages[this.codexPage]?.el;
+    const first = pages.findIndex(pg => pg.el === el);
+    this.backToCodex = { page: this.codexPage, filter: this.codexFilter, el, offset: first >= 0 ? this.codexPage - first : 0 };
   }
 
   /**
@@ -1071,7 +1078,15 @@ export class AppShell {
     const back = this.backToCodex;
     if (back) {
       this.codexFilter = back.filter;
-      this.codexPage = back.page;
+      const pages = this.codexPages();
+      const first = back.el ? pages.findIndex(pg => pg.el === back.el) : -1;
+      if (first < 0) {
+        this.codexPage = Math.min(back.page, Math.max(0, pages.length - 1));
+        return;
+      }
+      let last = first;
+      while (last + 1 < pages.length && pages[last + 1].el === back.el) last++;
+      this.codexPage = Math.min(first + (back.offset ?? 0), last);
       return;
     }
     this.codexFilter = 'all';
@@ -3885,8 +3900,11 @@ export class AppShell {
     const readyCount = rewards.filter(x => x.ready).length;
     const doneCount = rewards.filter(x => x.done).length;
     const next = rewards.find(x => !x.done && !x.ready && x.ms.kind === 'species');
+    // The stag comes only at the story's end: a goal that needs it says so
+    const findable = COLLECTIBLE_CARDS.filter(c => c.id !== 'd_stag' && !isCardDiscovered(this.save, c.id)).length;
+    const needsEnding = Boolean(next) && next!.ms.target - next!.value > findable;
     const goal = next
-      ? `${next.ms.target - next.value}종 더 모으면 ${next.ms.rewardGold.toLocaleString()}골드${next.ms.bonusCardId ? `와 ${getCard(next.ms.bonusCardId).name}${isCardDiscovered(this.save, next.ms.bonusCardId) ? ' 한 장 더' : ''}` : ''}`
+      ? `${next.ms.target - next.value}종 더 모으면 ${next.ms.rewardGold.toLocaleString()}골드${next.ms.bonusCardId ? `와 ${getCard(next.ms.bonusCardId).name}${isCardDiscovered(this.save, next.ms.bonusCardId) ? ' 한 장 더' : ''}` : ''}${needsEnding ? ' · 마지막 1종은 이야기 끝에서 만나요' : ''}`
       : '모든 카드를 모았어요';
     // A reward waiting comes before the next goal; new cards off screen get a jump
     const newJump =
@@ -4027,7 +4045,11 @@ export class AppShell {
           : '<button class="hp-go" data-goto-shop="1">소환하러 가기</button>';
 
     const filterRow = this.codexFindOpen
-      ? `<form class="cx-find" role="search" aria-label="찾은 카드 이름으로 찾기"><input id="codex-find" type="search" enterkeyhint="search" autocomplete="off" placeholder="찾은 카드 이름" aria-label="찾은 카드 이름" /><button type="submit">찾기</button><button type="button" data-act="closeCodexFind">닫기</button></form>`
+      ? `<form class="cx-find" role="search" aria-label="찾은 카드 이름으로 검색"><input id="codex-find" type="search" enterkeyhint="search" autocomplete="off" placeholder="찾은 카드 이름" aria-label="찾은 카드 이름" value="${escapeAttr(this.codexFindQuery)}" /><button type="submit">검색</button><button type="button" data-act="closeCodexFind">닫기</button></form>${
+          this.codexFindHits.length
+            ? `<div class="cx-hits" role="group" aria-label="검색 결과">${this.codexFindHits.map(id => `<button data-codex-hit="${id}">${getCard(id).name}<small>${ELEMENTS[getCard(id).el].name} · ${rarityStarsLabel(getCard(id).rarity)}</small></button>`).join('')}</div>`
+            : ''
+        }`
       : here.el === 'rewards'
         ? `<p class="cx-rsum">수집 보상 <b>${doneCount} / ${rewards.length}</b> 받음${readyCount ? ` · 받을 보상 <b>${readyCount}</b>개` : ''}</p>`
         : `<div class="cx-filter" role="group" aria-label="보기">
@@ -4040,7 +4062,7 @@ export class AppShell {
               )
                 .map(([id, label]) => `<button class="${this.codexFilter === id ? 'on' : ''}" data-codex-filter="${id}" aria-pressed="${this.codexFilter === id}">${label}</button>`)
                 .join('')}
-              <button class="cx-findbtn" data-act="openCodexFind" aria-label="찾은 카드 이름으로 찾기">찾기</button>
+              <button class="cx-findbtn" data-act="openCodexFind" aria-label="찾은 카드 이름으로 검색">검색</button>
             </div>`;
 
     return `
@@ -4070,14 +4092,14 @@ export class AppShell {
             <div class="bk-spread ${this.codexTurn ? `turn-${this.codexTurn}` : ''}">
               ${Array.from({ length: spread }, (_, k) => page(at + k)).join('')}
             </div>
-            ${at > 0 ? `<button class="bk-turn is-prev" data-codex-page="${at - spread}" aria-label="앞 쪽, 지금 ${at + 1}쪽, 전체 ${pages.length}쪽">${LOBBY_ICONS.chevron}</button>` : ''}
+            ${at > 0 ? `<button class="bk-turn is-prev" id="cx-turn-prev" data-codex-page="${at - spread}" aria-label="앞 쪽, 지금 ${at + 1}쪽, 전체 ${pages.length}쪽">${LOBBY_ICONS.chevron}</button>` : ''}
             ${
               at + spread < pages.length
                 ? (() => {
                     const to = pages[at + spread];
                     const newChapter = to.el !== pages[at + spread - 1].el;
                     const toName = to.el === 'rewards' ? '보상' : ELEMENTS[to.el].name;
-                    return `<button class="bk-turn is-next ${newChapter ? 'is-chapter' : ''}" data-codex-page="${at + spread}" aria-label="${newChapter ? `다음 장, ${toName}` : `다음 쪽, 지금 ${at + 1}쪽, 전체 ${pages.length}쪽`}">${newChapter ? (to.el === 'rewards' ? '<img class="px-ui-ic" src="./assets/ui/icons/reward_medal.png" width="14" height="14" alt="" draggable="false" />' : pxElementIcon(to.el, 14)) : ''}${LOBBY_ICONS.chevron}</button>`;
+                    return `<button class="bk-turn is-next ${newChapter ? 'is-chapter' : ''}" id="cx-turn-next" data-codex-page="${at + spread}" aria-label="${newChapter ? `다음 장, ${toName}` : `다음 쪽, 지금 ${at + 1}쪽, 전체 ${pages.length}쪽`}">${newChapter ? (to.el === 'rewards' ? '<img class="px-ui-ic" src="./assets/ui/icons/reward_medal.png" width="14" height="14" alt="" draggable="false" />' : pxElementIcon(to.el, 14)) : ''}${LOBBY_ICONS.chevron}</button>`;
                   })()
                 : ''
             }
@@ -6519,22 +6541,46 @@ export class AppShell {
         e.preventDefault();
         const q = (form.querySelector('input')?.value ?? '').replace(/\s+/g, '').toLowerCase();
         if (!q) return;
-        const hit = ELEMENT_ORDER.flatMap(el => COLLECTIBLE_CARDS.filter(c => c.el === el)).find(
+        const typed = (form.querySelector('input')?.value ?? '').trim();
+        const hits = ELEMENT_ORDER.flatMap(el => COLLECTIBLE_CARDS.filter(c => c.el === el)).filter(
           c => isCardDiscovered(this.save, c.id) && c.name.replace(/\s+/g, '').toLowerCase().includes(q)
         );
+        const hit = hits.length === 1 ? hits[0] : undefined;
         if (!hit) {
           sfx.play('click');
-          this.toastMsg = `찾은 카드 중에 「${(form.querySelector('input')?.value ?? '').trim()}」가 없어요`;
+          this.codexFindQuery = typed;
+          this.codexFindHits = hits.slice(0, 6).map(c => c.id);
+          this.toastMsg = hits.length ? `「${typed}」 카드가 ${hits.length}종이에요 · 골라 주세요` : `찾은 카드 중에 「${typed}」 이름은 없어요`;
           this.render();
-          this.root.querySelector<HTMLInputElement>('#codex-find')?.focus();
+          const input = this.root.querySelector<HTMLInputElement>('#codex-find');
+          if (input) {
+            input.value = typed;
+            (hits.length ? this.root.querySelector<HTMLElement>('.cx-hits button') : input)?.focus();
+          }
           return;
         }
+        this.codexFindHits = [];
         sfx.play('click');
         this.codexFindOpen = false;
         this.codexFilter = 'all';
         this.toastMsg = '';
         this.codexPage = Math.max(0, this.codexPageOf(hit.id));
         this.modalCardId = [...GRADES].reverse().map(g => withGrade(hit.id, g)).find(id => (this.save.collection[id] ?? 0) > 0) ?? hit.id;
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-codex-hit]').forEach(btn => {
+      btn.onclick = () => {
+        const id = btn.dataset.codexHit!;
+        sfx.play('click');
+        this.codexFindOpen = false;
+        this.codexFindHits = [];
+        this.codexFindQuery = '';
+        this.codexFilter = 'all';
+        this.toastMsg = '';
+        this.codexPage = Math.max(0, this.codexPageOf(id));
+        this.modalCardId = [...GRADES].reverse().map(g => withGrade(id, g)).find(x => (this.save.collection[x] ?? 0) > 0) ?? id;
         this.render();
       };
     });
@@ -6887,28 +6933,37 @@ export class AppShell {
         } else if (act === 'openCodexFind') {
           sfx.play('click');
           this.codexFindOpen = true;
+          this.codexFindHits = [];
+          this.codexFindQuery = '';
           this.toastMsg = '';
           this.render();
           this.root.querySelector<HTMLInputElement>('#codex-find')?.focus();
         } else if (act === 'closeCodexFind') {
           sfx.play('click');
           this.codexFindOpen = false;
+          this.codexFindHits = [];
+          this.codexFindQuery = '';
           this.toastMsg = '';
           this.render();
         } else if (act === 'claimAllMs') {
           // Every reward that is ready, in one go and one reveal
-          const prog = getCollectionProgress(this.save);
-          const claimed = new Set(this.save.claimedMilestones ?? []);
-          const ids = COLLECTION_MILESTONES.filter(ms => !claimed.has(ms.id) && getMilestoneProgressValue(ms, prog) >= ms.target).map(ms => ms.id);
+          // A bonus card can finish another reward: keep going until nothing is ready
+          const readyNow = () => {
+            const prog = getCollectionProgress(this.save);
+            const claimed = new Set(this.save.claimedMilestones ?? []);
+            return COLLECTION_MILESTONES.filter(ms => !claimed.has(ms.id) && getMilestoneProgressValue(ms, prog) >= ms.target).map(ms => ms.id);
+          };
           let gold = 0;
           let got = 0;
           const cards: string[] = [];
-          for (const id of ids) {
-            const res = claimCollectionMilestone(this.save, id);
-            if (!res.ok) continue;
-            got += 1;
-            gold += res.rewardGold;
-            if (res.bonusCardId) cards.push(res.bonusCardId);
+          for (let ids = readyNow(), round = 0; ids.length && round < COLLECTION_MILESTONES.length; ids = readyNow(), round++) {
+            for (const id of ids) {
+              const res = claimCollectionMilestone(this.save, id);
+              if (!res.ok) continue;
+              got += 1;
+              gold += res.rewardGold;
+              if (res.bonusCardId) cards.push(res.bonusCardId);
+            }
           }
           if (!gold && !cards.length) return;
           sfx.play('victory');
