@@ -3991,8 +3991,9 @@ export class AppShell {
     if (this.missionModalOpen && this.missionSubTab === 'attendance' && this.modalCardId) {
       const base = baseId(this.modalCardId);
       if (PICKUP_UR_BOSSES.some(p => p.cardId === base)) {
+        const got7 = (this.save.attendance?.daysClaimed ?? 0) >= 7;
         return base === this.day7BossChoice
-          ? '<div class="hm-go"><button class="hp-go" disabled>7일째에 받을 보스예요</button></div>'
+          ? `<div class="hm-go"><button class="hp-go" disabled>${got7 ? '받은 보스예요' : '7일째에 받을 보스예요'}</button></div>`
           : `<div class="hm-go"><button class="hp-go" data-day7-boss="${base}">이 보스로 정하기</button></div>`;
       }
     }
@@ -4681,7 +4682,7 @@ export class AppShell {
         note ||
         (d.day === 7 && at >= got
           ? `<span class="ms-boss" role="group" aria-label="받을 보스 고르기">${PICKUP_UR_BOSSES.map(p => p.cardId)
-              .map(id => `<button class="${this.day7BossChoice === id ? 'on' : ''}" data-day7-boss="${id}" aria-pressed="${this.day7BossChoice === id}" aria-label="${getCard(id).name}" title="${getCard(id).name}">${renderFaceHtml(getCard(id).motif, getCard(id).el)}</button>`)
+              .map(id => `<button class="${this.day7BossChoice === id ? 'on' : ''}" data-day7-boss="${id}" aria-pressed="${this.day7BossChoice === id}" aria-label="${getCard(id).name}${this.day7BossChoice === id ? ', 고른 보스' : ', 눌러서 자세히 보고 고르기'}" title="${getCard(id).name}">${renderFaceHtml(getCard(id).motif, getCard(id).el)}</button>`)
               .join('')}</span>`
           : '7일째에는 9종 ★★★★ 보스 중 원하는 카드를 골라 받아요 (촛불 사슴왕은 엔딩 전용)');
       box = `<div class="dk-grid">${ATTENDANCE_DAYS.map(
@@ -6378,7 +6379,14 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-day7-boss]').forEach(btn => {
       btn.onclick = () => {
         sfx.play('click');
-        this.day7BossChoice = btn.dataset.day7Boss!;
+        const id = btn.dataset.day7Boss!;
+        // A face first opens that boss's card to look at; the choice is made from there
+        if (!btn.closest('.card-room') && id !== this.day7BossChoice) {
+          this.modalCardId = withGrade(id, 3);
+          this.render();
+          return;
+        }
+        this.day7BossChoice = id;
         // Chosen from the card's own window: it closes back onto attendance
         if (btn.closest('.card-room')) this.modalCardId = null;
         try {

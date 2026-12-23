@@ -2555,6 +2555,14 @@ export class BattleController {
     this.render();
   }
 
+  /** A reward card looked at closely can be taken from its own window */
+  private lootTakeDock(cardId: string): string | undefined {
+    const choices = this.rewardSummary?.rewardChoices;
+    const idx = choices?.indexOf(cardId) ?? -1;
+    if (this.pickedRewardCardId || idx < 0 || this.state.winner !== 0) return undefined;
+    return `<div class="hm-go"><button class="hp-go" data-take-loot="${cardId}" data-loot-idx="${idx}">이 카드 가져가기</button></div>`;
+  }
+
   /** A reward card is still waiting to be picked: point at the cards instead of leaving */
   private askLootPick(): boolean {
     if (this.pickedRewardCardId || !this.rewardSummary?.rewardChoices?.length || this.state.winner !== 0) return false;
@@ -4506,7 +4514,7 @@ export class BattleController {
 
       ${this.renderOpening()}
       ${this.renderResultModal()}
-      ${this.modalCardId ? renderCardDetailModalHtml(this.modalCardId) : ''}
+      ${this.modalCardId ? renderCardDetailModalHtml(this.modalCardId, undefined, undefined, undefined, undefined, this.lootTakeDock(this.modalCardId)) : ''}
       ${this.battleMenu && !this.confirmExit && this.state.winner === null ? this.renderBattleMenu() : ''}
       ${
         this.confirmExit && this.state.winner === null
@@ -4669,6 +4677,15 @@ export class BattleController {
         if (el.classList.contains('modal-backdrop') && (e.target as HTMLElement).closest('[data-modal-body]')) return;
         this.modalCardId = null;
         this.render();
+      };
+    });
+
+    this.domLayer.querySelectorAll<HTMLElement>('[data-take-loot]').forEach(btn => {
+      btn.onclick = e => {
+        e.stopPropagation();
+        this.modalCardId = null;
+        this.lootAskIdx = Number(btn.dataset.lootIdx);
+        this.claimLootCard(btn.dataset.takeLoot!, Number(btn.dataset.lootIdx));
       };
     });
 
