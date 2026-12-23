@@ -8180,11 +8180,8 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .ru-toc button i { flex: 0 0 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 216, 115, .16); color: #ffd873; font-style: normal; font-size: 13px; }
 .ru-dots[hidden], .hm-go.is-pager[hidden] { display: none !important; }
 /* briefing: the figure leaves room for the notes; on tablets the lines stay a readable length */
-@media (orientation: portrait) {
-  .modal-backdrop.card-room.brief-room:not(.duel-room):not(.tower-room) > .hp-figure { max-height: 40vh; }
-}
 @media (orientation: portrait) and (min-width: 700px) {
-  .modal-backdrop.card-room.brief-room > :is(.hp-copy, .hp-dock) { width: min(100%, 560px); margin-inline: auto; }
+  .modal-backdrop.card-room:is(.brief-room, :has(.cdm-card)) > :is(.hp-copy, .hp-dock) { width: min(100%, 560px); margin-inline: auto; }
 }
 /* result sideways: the title stays on screen, the buttons keep 44px */
 @media (orientation: landscape) and (max-height: 500px) {
