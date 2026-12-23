@@ -393,8 +393,8 @@ const TALL_BOOK = typeof window === 'undefined' ? null : window.matchMedia('(ori
 
 const TYPE_NAMES = { creature: '생물', spell: '마법', trap: '함정', land: '땅' } as const;
 
-/** Cards a codex page holds: 3 x 3 on a tall upright screen or a two-page spread, 4 x 2 on a phone held sideways, else 3 x 2 */
-const codexPerPage = () => (TALL_BOOK?.matches || WIDE_BOOK?.matches ? 9 : LOW_BOOK?.matches ? 8 : 6);
+/** Cards a codex page holds: 3 x 3 on a tall upright screen or a two-page spread, one row of 5 on a phone held sideways (big enough to read), else 3 x 2 */
+const codexPerPage = () => (TALL_BOOK?.matches || WIDE_BOOK?.matches ? 9 : LOW_BOOK?.matches ? 5 : 6);
 
 const CODEX_NO_MAP = new Map<string, number>(COLLECTIBLE_CARDS.map((c, i) => [c.id, i + 1]));
 
@@ -740,7 +740,7 @@ export class AppShell {
         return;
       }
       // Codex: arrow keys and Page Up / Down turn the book
-      const inCodexControl = (e.target as HTMLElement | null)?.closest?.('.bk-tabs, .cx-find');
+      const inCodexControl = (e.target as HTMLElement | null)?.closest?.('.bk-tabs, .cx-find, .cx-hits');
       if (this.screen === 'collection' && !inCodexControl && !this.mysteryModalCard && !this.modalCardId && !this.craftReveal && /^(ArrowLeft|ArrowRight|PageUp|PageDown)$/.test(e.key)) {
         const step = (WIDE_BOOK?.matches ? 2 : 1) * (e.key === 'ArrowLeft' || e.key === 'PageUp' ? -1 : 1);
         this.turnCodex(this.codexPage + step);
@@ -1093,6 +1093,12 @@ export class AppShell {
     const pages = this.codexPages();
     const fresh = this.codexFresh();
     let at = fresh.size ? pages.findIndex(pg => pg.cards.some(c => fresh.has(c.id))) : -1;
+    // No new card but a reward to take: open on the rewards, where the tab badge and the big button point
+    if (at < 0) {
+      const prog = getCollectionProgress(this.save);
+      const claimed = new Set(this.save.claimedMilestones ?? []);
+      if (COLLECTION_MILESTONES.some(ms => !claimed.has(ms.id) && getMilestoneProgressValue(ms, prog) >= ms.target)) at = pages.findIndex(pg => pg.el === 'rewards');
+    }
     if (at < 0 && this.codexEl && this.codexEl !== 'rewards') at = pages.findIndex(pg => pg.el === this.codexEl);
     if (at < 0) at = pages.findIndex(pg => pg.el === MASTERS[getActiveDeck(this.save).masterId].el);
     this.codexPage = Math.max(0, at);
@@ -3865,7 +3871,7 @@ export class AppShell {
     this.codexPage = Math.max(0, Math.min(this.codexPage, pages.length - 1));
     const spread = WIDE_BOOK?.matches ? 2 : 1;
     const per = codexPerPage();
-    const cols = per === 8 ? 4 : 3;
+    const cols = per === 5 ? 5 : 3;
     const at = spread === 2 ? this.codexPage - (this.codexPage % 2) : this.codexPage;
     const here = pages[this.codexPage];
     this.codexEl = here.el;
@@ -4047,7 +4053,7 @@ export class AppShell {
     const filterRow = this.codexFindOpen
       ? `<form class="cx-find" role="search" aria-label="찾은 카드 이름으로 검색"><input id="codex-find" type="search" enterkeyhint="search" autocomplete="off" placeholder="찾은 카드 이름" aria-label="찾은 카드 이름" value="${escapeAttr(this.codexFindQuery)}" /><button type="submit">검색</button><button type="button" data-act="closeCodexFind">닫기</button></form>${
           this.codexFindHits.length
-            ? `<div class="cx-hits" role="group" aria-label="검색 결과">${this.codexFindHits.map(id => `<button data-codex-hit="${id}">${getCard(id).name}<small>${ELEMENTS[getCard(id).el].name} · ${rarityStarsLabel(getCard(id).rarity)}</small></button>`).join('')}</div>`
+            ? `<div class="cx-hits" role="group" aria-label="검색 결과 ${this.codexFindHits.length}종">${this.codexFindHits.map(id => `<button data-codex-hit="${id}">${getCard(id).name}<small>${ELEMENTS[getCard(id).el].name} · ${rarityStarsLabel(getCard(id).rarity)}</small></button>`).join('')}</div>`
             : ''
         }`
       : here.el === 'rewards'
@@ -6549,8 +6555,9 @@ export class AppShell {
         if (!hit) {
           sfx.play('click');
           this.codexFindQuery = typed;
-          this.codexFindHits = hits.slice(0, 6).map(c => c.id);
-          this.toastMsg = hits.length ? `「${typed}」 카드가 ${hits.length}종이에요 · 골라 주세요` : `찾은 카드 중에 「${typed}」 이름은 없어요`;
+          this.codexFindHits = hits.map(c => c.id);
+          const said = escapeAttr(typed);
+          this.toastMsg = hits.length ? `「${said}」 카드가 ${hits.length}종이에요 · 골라 주세요` : `찾은 카드 중에 「${said}」 이름은 없어요`;
           this.render();
           const input = this.root.querySelector<HTMLInputElement>('#codex-find');
           if (input) {
