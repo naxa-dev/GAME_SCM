@@ -906,12 +906,12 @@ export const CARD_LIST: CardDef[] = [
     flavor: '거대한 낫이 한 번 스치면 한 줄의 영혼이 통째로 베인다.',
   },
   {
-    id: 'd_stag', name: '촛불 사슴왕', el: 'dark', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'undead',
-    atk: 5, hp: 8, skills: ['ranged', 'rally'], motif: 'stag',
+    id: 'd_stag', name: '칠흑성좌의 신왕', el: 'dark', type: 'creature', cost: 4, rarity: 'UR', tier: 3, tribe: 'undead',
+    atk: 6, hp: 8, skills: ['ranged', 'pierce', 'rally'], motif: 'stag',
     onSummon: { kind: 'stagReviveHalf', value: 1, scales: false },
-    shortDesc: '출격·매턴: 무덤 하급 도발 소생',
-    desc: '[출격/매 차례] 내 무덤에서 가장 강한 Lv.1~2 생물을 절반 능력치의 도발·소멸 망령으로 깨워요(전장 최대 1마리). 뒷줄 소환 시 보호막을 얻어요.',
-    flavor: '백골 뿔 위 타오르는 촛불마다 쓰러진 망자들의 영혼이 다시 눈을 뜬다.',
+    shortDesc: '출격 일식파·보호막 / 매턴 근위 소생·회복',
+    desc: '[출격] 보호막을 얻고 맞은편 세로줄 적 생물에게 2 관통 피해를 줘요. [출격/매 차례] 내 무덤 최강 Lv.1~2 생물을 도발·소멸 근위로 깨우고(전장 최대 1기) 매 차례 내 주인공을 1 회복해요.',
+    flavor: '여섯 장의 성좌 날개와 일식 왕관의 촛불이 타오를 때, 별하늘과 망자의 군세가 한 자루 대검 아래 무릎 꿇는다.',
   },
   {
     id: 'd_soul_offering', name: '망자의 진혼곡', el: 'dark', type: 'spell', cost: 2, rarity: 'N',

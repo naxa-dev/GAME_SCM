@@ -1161,8 +1161,8 @@ export class AppShell {
               if (stagRes.granted) {
                 bossJoinCardId = stagRes.cardId;
                 stagEndingLine = battleHard
-                  ? '✦ 진 엔딩 달성: 전설 촛불 사슴왕이 동료 카드로 합류했어요!'
-                  : '✦ 엔딩 달성: 촛불 사슴왕이 합류하고 월드맵에 검은 촛불(어려움) 모드가 열렸어요!';
+                  ? '✦ 진 엔딩 달성: 전설 칠흑성좌의 신왕이 동료 카드로 합류했어요!'
+                  : '✦ 엔딩 달성: 칠흑성좌의 신왕이 합류하고 월드맵에 검은 촛불(어려움) 모드가 열렸어요!';
               }
             }
 
@@ -3628,7 +3628,7 @@ export class AppShell {
           ? `<span class="ms-boss" role="group" aria-label="받을 보스 고르기">${PICKUP_UR_BOSSES.map(p => p.cardId)
               .map(id => `<button class="${this.day7BossChoice === id ? 'on' : ''}" data-day7-boss="${id}" aria-pressed="${this.day7BossChoice === id}" aria-label="${getCard(id).name}" title="${getCard(id).name}">${renderFaceHtml(getCard(id).motif, getCard(id).el)}</button>`)
               .join('')}</span>`
-          : '7일째에는 9종 ★★★★ 보스 중 원하는 카드를 골라 받아요 (촛불 사슴왕은 엔딩 전용)');
+          : '7일째에는 9종 ★★★★ 보스 중 원하는 카드를 골라 받아요 (칠흑성좌의 신왕은 엔딩 전용)');
       box = `<div class="dk-grid">${ATTENDANCE_DAYS.map(
         (x, i) =>
           `<button class="dk-cell ${i < got ? 'is-out' : ''} is-have ${i === at ? 'is-picked' : ''}" data-day-pick="${i}" aria-pressed="${i === at}" aria-label="${x.day}일째, ${text(x)}${i < got ? ', 받음' : ''}">${art(x)}<small>${i < got ? '받음' : i === got && canAtt ? '<b class="wr-free">오늘</b>' : `${x.day}일째`}</small>${i === got && canAtt ? '<i class="hm-dot"></i>' : ''}</button>`
@@ -3703,7 +3703,7 @@ export class AppShell {
           ${table(['', '★', '★★', '★★★', '★★★★'], [['1~9번째', '60%', '30%', '8.5%', '1.5%'], ['10번째', '0%', '0%', '85%', '15%']])}
           <h3>홀로 등급 확률</h3>
           ${table(['', ...GRADES.map(g => GRADE_NAMES[g])], [['1~9번째', '70%', '20%', '7%', '2.5%', '0.5%'], ['10번째', '0%', '0%', '70%', '25%', '5%']])}
-          <p>카드마다 확률은 소수 다섯째 자리까지 보여요. 별과 홀로 등급은 따로 정해져요. 촛불 사슴왕은 소환에서 나오지 않고 스토리 엔딩 보상으로 얻어요.</p>
+          <p>카드마다 확률은 소수 다섯째 자리까지 보여요. 별과 홀로 등급은 따로 정해져요. 칠흑성좌의 신왕은 소환에서 나오지 않고 스토리 엔딩 보상으로 얻어요.</p>
           <h3>카드마다 나올 확률</h3>
           ${(['UR', 'SR', 'R', 'N'] as Rarity[])
             .map(r => {
@@ -4243,7 +4243,7 @@ export class AppShell {
         const targetMode = btn.dataset.worldMode as 'normal' | 'hard';
         if (targetMode === 'hard' && !isHardModeUnlocked(this.save)) {
           sfx.play('click');
-          this.toastMsg = '보통 모드 최종관문(촛불 사슴왕)을 깨면 검은 촛불 모드가 열려요';
+          this.toastMsg = '보통 모드 최종관문(칠흑성좌의 신왕)을 깨면 검은 촛불 모드가 열려요';
           this.render();
           return;
         }

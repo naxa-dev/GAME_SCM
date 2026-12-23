@@ -163,11 +163,11 @@ const TWINS_HYBRID_DECK: string[] = [
 ];
 
 const STAG_CONSTELLATION_DECK: string[] = [
-  'd_bone_pawn', 'd_bone_pawn', 'd_skeleton', 'd_skeleton', 'd_skeleton', 'd_grave_hound', 'd_grave_hound', 'd_lantern_wraith',
-  'n_shifter', 'd_bone_knight', 'd_bone_knight', 'd_reaper', 'd_reaper', 'n_cannon',
-  'd_stag',
+  'd_bone_pawn', 'd_bone_pawn', 'd_skeleton', 'd_skeleton', 'd_grave_hound', 'd_grave_hound', 'd_lantern_wraith', 'n_shifter',
+  'd_bone_knight', 'd_bone_knight', 'd_reaper', 'd_reaper', 'd_soul_usurer', 'n_cannon',
+  'd_stag', 'd_demon',
   'd_soul_offering', 'd_soul_offering', 'd_destroy', 'n_elixir', 'n_nova',
-  'd_trap_grave', 'd_trap_grave', 'd_land', 'd_land',
+  'd_trap_grave', 'd_trap_abyss', 'd_land',
 ];
 
 function scaleEnemyDeck(template: string[], band: 1 | 2 | 3 | 4): string[] {
@@ -418,7 +418,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     hp: 30,
     difficulty: 'normal',
     manaBonus: 0,
-    quote: '사슴왕의 촛불 안개를 헤치고 나아갈 자격이 있는지, 내 검으로 시험하겠다!',
+    quote: '성좌신왕의 촛불 안개를 헤치고 나아갈 자격이 있는지, 내 검으로 시험하겠다!',
     archetype: '중립 지휘관 · 전열 진형 돌파',
     rewardGold: 180,
     firstClearGold: 300,
@@ -507,7 +507,7 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     chapter: 4,
     nodeKind: 'elite',
     terrain: 'constellation',
-    name: '사슴왕의 홍련 환영',
+    name: '성좌신왕의 홍련 환영',
     sprite: 'draco',
     title: '영혼의 성좌 · 왕좌 앞뜰',
     masterId: 'kain',
@@ -529,16 +529,16 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     chapter: 5,
     nodeKind: 'boss',
     terrain: 'constellation',
-    name: '촛불 사슴왕',
+    name: '칠흑성좌의 신왕',
     guardian: 'stag',
     title: '영혼의 성좌 · 최종 결전',
     masterId: 'nox',
     el: 'dark',
-    hp: 42,
+    hp: 44,
     difficulty: 'hard',
     manaBonus: 0,
-    quote: '내 뿔의 촛불은 천 년간 거둬들인 소환사들의 영혼이다. 영원한 안식에 불을 보태어라!',
-    archetype: '천년의 봉인 군주 · 언데드 성좌',
+    quote: '여섯 날개의 성좌와 일식 왕관의 촛불은 천 년간 거둬들인 소환사들의 영혼이다. 칠흑의 왕좌 앞에 무릎 꿇어라!',
+    archetype: '천년의 봉인 군주 · 칠흑성좌의 신왕',
     rewardGold: 400,
     firstClearGold: 700,
     deck: scaleEnemyDeck(STAG_CONSTELLATION_DECK, 3),
@@ -606,7 +606,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
         name: '숲지기 에린',
         sprite: 'erin',
         archetype: '대지 맹독·가시 반사 엘리트',
-        quote: '세계수님이 고통에 울부짖고 계셔… 너희도 사슴왕의 앞잡이냐!',
+        quote: '세계수님이 고통에 울부짖고 계셔… 너희도 성좌신왕의 앞잡이냐!',
       },
       elite10: {
         name: '성광과 심연의 쌍둥이',
@@ -767,13 +767,13 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
         name: '백은 성기사 가웨인',
         sprite: 'gawain',
         archetype: '성광 기사도·거울 반사 엘리트',
-        quote: '사슴왕을 완전히 없애는 건 불가능하다… 약간의 영혼 공물만이 세계를 유지하는 길이다!',
+        quote: '성좌신왕을 완전히 없애는 건 불가능하다… 약간의 영혼 공물만이 세계를 유지하는 길이다!',
       },
       elite10: {
         name: '성광과 심연의 쌍둥이',
         sprite: 'twins',
         archetype: '성광·어둠 하이브리드 심판자',
-        quote: '그래, 대성당이 천 년간 사슴왕에게 소환사들의 영혼을 바쳐 봉인을 이어 왔다! 그래도 나아갈 텐가?',
+        quote: '그래, 대성당이 천 년간 성좌신왕에게 소환사들의 영혼을 바쳐 봉인을 이어 왔다! 그래도 나아갈 텐가?',
         useTwinsDeck: true,
       },
       boss15: {
@@ -827,7 +827,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
         name: '성광과 심연의 쌍둥이',
         sprite: 'twins',
         archetype: '성광·어둠 하이브리드 조력자',
-        quote: '루시퍼는 홀로 사슴왕의 저주를 자기 몸에 가두고 있었다. 그를 해방시킬 수 있는 건 너희뿐이야!',
+        quote: '루시퍼는 홀로 성좌신왕의 저주를 자기 몸에 가두고 있었다. 그를 해방시킬 수 있는 건 너희뿐이야!',
         useTwinsDeck: true,
       },
       boss15: {
@@ -850,7 +850,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     terrain: 'constellation',
     sceneKey: 'b_stag',
     bossSprite: 'stag',
-    guardianName: '촛불 사슴왕',
+    guardianName: '칠흑성좌의 신왕',
     mapX: 50,
     mapY: 14,
     connections: [],
@@ -938,7 +938,7 @@ export function getStageFor(
       cleared.includes('dark_10');
     base =
       turned && (stageId === 'forest_10' || stageId === 'water_10')
-        ? { ...gate, preVnId: 'twins_friend_pre', quote: '사슴왕 앞에 서려면 더 강해져야 해. 봐주지 않을 거야!' }
+        ? { ...gate, preVnId: 'twins_friend_pre', quote: '성좌신왕 앞에 서려면 더 강해져야 해. 봐주지 않을 거야!' }
         : gate;
   }
   if (!hardMode) return base;
@@ -953,6 +953,9 @@ export function getStageFor(
     deck: upgradeHardModeDeck(base.deck, base.nodeKind),
   };
   if (stageId === 'star_5') {
+    hardStage.name = '칠흑성좌의 일식신황';
+    hardStage.title = '검은 촛불 · 진 최종 결전';
+    hardStage.quote = '여섯 날개에 깃든 개기일식이여, 모든 별빛과 영혼을 칠흑의 대검 앞에 굴복시켜라!';
     hardStage.preVnId = 'hard_stag_pre';
     hardStage.postVnId = 'hard_ending_true';
   }

@@ -34,7 +34,7 @@
 | `생물_보스_카드배경_일러스트/무속성/n_scout.png` | [무속성 생물 카드 배경] 잿빛 사냥매 (n_scout) | `public/assets/cards/n_scout.png` |
 | `생물_보스_카드배경_일러스트/무속성/n_shifter.png` | [무속성 생물 카드 배경] 성벽 가고일룡 (n_shifter) | `public/assets/cards/n_shifter.png` |
 | `생물_보스_카드배경_일러스트/보스_UR/d_demon.png` | [보스 UR 카드 배경] 마왕 루시퍼 (d_demon) | `public/assets/cards/d_demon.png` |
-| `생물_보스_카드배경_일러스트/보스_UR/d_stag.png` | [보스 UR 카드 배경] 촛불 사슴왕 (d_stag) | `public/assets/cards/d_stag.png` |
+| `생물_보스_카드배경_일러스트/보스_UR/d_stag.png` | [보스 UR 카드 배경] 칠흑성좌의 신왕 (d_stag) | `public/assets/cards/d_stag.png` |
 | `생물_보스_카드배경_일러스트/보스_UR/f_dragon.png` | [보스 UR 카드 배경] 염제 바하무트 (f_dragon) | `public/assets/cards/f_dragon.png` |
 | `생물_보스_카드배경_일러스트/보스_UR/f_surt.png` | [보스 UR 카드 배경] 잿빛 전쟁군주 수르트 (f_surt) | `public/assets/cards/f_surt.png` |
 | `생물_보스_카드배경_일러스트/보스_UR/g_fenrir.png` | [보스 UR 카드 배경] 태고의 포식수 펜리르 (g_fenrir) | `public/assets/cards/g_fenrir.png` |

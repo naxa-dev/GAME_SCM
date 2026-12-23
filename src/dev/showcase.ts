@@ -184,8 +184,8 @@ const MOTION_ROSTER: MotionEntry[] = [
   { id: 'skadi', name: '빙해의 여제 스카디', sub: '냉기 신규 UR · 240×155 32프레임 전용 도트', group: 'boss', badge: '신규 전용 도트', url: './assets/units/skadi_moves.png' },
   { id: 'fenrir', name: '태고의 포식수 펜리르', sub: '대지 신규 UR · 240×155 32프레임 전용 도트', group: 'boss', badge: '신규 전용 도트', url: './assets/units/fenrir_moves.png' },
   { id: 'sol', name: '태양성검 대단장 솔', sub: '성광 신규 UR · 240×155 32프레임 전용 도트', group: 'boss', badge: '신규 전용 도트', url: './assets/units/sol_moves.png' },
-  { id: 'stag', name: '촛불 사슴왕 (UR 카드/1페이즈)', sub: '어둠·언데드 UR · 276×192 32프레임 대형 보스', group: 'boss', badge: '신규 UR 모션', url: './assets/units/stag_moves.png', flipDefault: true },
-  { id: 'stag_true', name: '촛불 사슴왕 (2페이즈 진신)', sub: '최종보스 진신 · 276×192 32프레임 발굽 모션', group: 'boss', badge: '브랜치 병합 모션', url: './assets/battle/stag_true_moves.png' },
+  { id: 'stag', name: '칠흑성좌의 신왕 (UR 카드/1페이즈)', sub: '어둠·언데드 UR · 276×192 32프레임 6익 성좌 패왕', group: 'boss', badge: '신규 UR 모션', url: './assets/units/stag_moves.png', flipDefault: true },
+  { id: 'stag_true', name: '칠흑성좌의 일식신황 (2페이즈 각성)', sub: '최종보스 각성 진신 · 276×192 32프레임 개기일식 모션', group: 'boss', badge: '2페이즈 각성', url: './assets/battle/stag_true_moves.png' },
   { id: 'dragon', name: '염제 바하무트', sub: '화염 UR · 240×155 32프레임 (용암 균열 3단계)', group: 'boss', url: './assets/units/dragon_moves.png' },
   { id: 'leviathan', name: '심연룡 레비아탄', sub: '냉기 UR · 240×155 32프레임', group: 'boss', url: './assets/units/leviathan_moves.png' },
   { id: 'treant', name: '고대 세계수', sub: '대지 UR · 240×155 32프레임', group: 'boss', url: './assets/units/treant_moves.png' },
@@ -505,7 +505,7 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
               const fbName = c.artFallbackId && c.artFallbackId !== c.id ? getCard(c.artFallbackId).name : null;
               const kindLabel = c.type === 'creature' ? `Lv.${c.tier ?? 1} · ${TRIBES[c.tribe!].name}` : c.type === 'spell' ? '마법' : c.type === 'trap' ? '함정' : '랜드';
               const artTag = c.id === 'd_stag'
-                ? `<span class="dg-tag is-own">사슴왕 전용 보스 도트</span>`
+                ? `<span class="dg-tag is-own">성좌신왕 전용 보스 도트</span>`
                 : fbName
                   ? `<span class="dg-tag is-fb">임시 아트 공유: ${fbName}</span>`
                   : `<span class="dg-tag is-own">전용 도트 원화</span>`;
@@ -683,7 +683,7 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
             ${([
               ['all', `전체 (${MOTION_ROSTER.length}종)`],
               ['hero', '👑 주인공 6인 (로안·에린·클로에 합류)'],
-              ['boss', '🐉 UR 대형 보스 11종 (신규 UR 4종·사슴왕·진신 포함)'],
+              ['boss', '🐉 UR 대형 보스 11종 (신규 UR 4종·성좌신왕·일식신황 포함)'],
               ['creature', '⚔️ 생물 도트 시트 (160×96)'],
               ['rival', '🛡️ 관문 라이벌 9인 (160×96)'],
             ] as const).map(([k, label]) => `<button class="dg-chip ${motionGroup === k ? 'on' : ''}" data-mgroup="${k}">${label}</button>`).join('')}
