@@ -1084,9 +1084,8 @@ export function executeGemSummon(
     if (count !== 1) {
       return { ok: false, reason: '광고 무료 소환은 1회씩만 받을 수 있어요' };
     }
-    const today = todayDateKey();
-    if (save.dailyAds?.date && today < save.dailyAds.date) {
-      return { ok: false, reason: '기기 시간이 과거로 바뀌었어요. 시간을 확인해 주세요' };
+    if (dailyAdsClockBack(save)) {
+      return { ok: false, reason: '기기 날짜가 마지막 기록보다 이전이에요. 날짜와 시간을 맞춰 주세요' };
     }
     if (getRemainingDailyAdCount(save, 'freePull') <= 0) {
       return {

@@ -5778,8 +5778,7 @@ export class AppShell {
           return;
         }
         const el = this.root.querySelector('[data-st-reset]');
-        const back = Boolean(this.save.dailyAds?.date && todayDateKey() < this.save.dailyAds.date);
-        if (el) el.textContent = back ? '기기 시간을 확인해 주세요' : storeResetLeft();
+        if (el) el.textContent = this.clockWentBack() ? '기기 날짜를 확인해 주세요' : storeResetLeft();
       }, 20000);
     }
 
@@ -6315,7 +6314,6 @@ export class AppShell {
           return;
         }
         this.sellAsk = '';
-        const before = this.storeSellList();
         const res = sellSingleCardCopy(this.save, cid);
         if (!res.ok) {
           this.toastMsg = res.reason ?? '이 카드는 팔 수 없어요';
@@ -6327,7 +6325,6 @@ export class AppShell {
           if (btn.closest('.card-room')) this.modalCardId = null;
           // The last spare copy is gone: nothing else is picked for the next tap, so a quick tap never sells another card
           if (getSpareCount(this.save, cid) <= 0) {
-            void before;
             this.sellPick = null;
             this.toastMsg = `${josa(getCard(cid).name, '은', '는')} 다 팔았어요 · ${res.gainedGold}골드 · 다음 카드를 고르세요`;
           }
@@ -6351,6 +6348,8 @@ export class AppShell {
         (btn as HTMLButtonElement).disabled = true;
         btn.classList.add('is-busy');
         btn.textContent = btn.classList.contains('st-claim') ? '불러오는 중…' : '광고를 불러오는 중이에요…';
+        btn.setAttribute('aria-busy', 'true');
+        btn.setAttribute('aria-label', '광고 불러오는 중');
         // Every other gift button waits too, so a second ad is never asked for while one plays
         this.adBusy = true;
         this.root.querySelectorAll<HTMLButtonElement>('[data-claim-ad]').forEach(b => (b.disabled = true));

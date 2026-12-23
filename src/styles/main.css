@@ -8009,3 +8009,18 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .st-screen.is-sell .st-pick { font-size: 12.5px; line-height: 1.35; }
   .st-screen.is-sell .st-status-row.is-idle { display: none; }
 }
+/* the pick's numbers run inline (the block rule above is for the plain notes); the hint and the pick share a height */
+.st-screen.is-sell .cf-note.st-pick > span.st-nw { display: inline; margin: 0; }
+.st-screen.is-sell .cf-note.st-pick > span.st-last { display: inline-block; margin: 2px 0 0; }
+/* the sell panel keeps one height whether a card is picked or not, so the grid never moves under the finger */
+@media (orientation: portrait) and (min-height: 701px) {
+  .st-screen.is-sell .cf-altar { min-height: 276px; }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .st-screen.is-sell .cf-altar { min-height: 172px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .st-screen.is-sell .st-buyer { display: none; }
+}
+/* the bulk sale as the main button keeps its count on its own line */
+.st-screen .dk-foot .hp-go small { display: block; margin-top: 2px; }

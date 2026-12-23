@@ -93,13 +93,29 @@ describe('store: selling and the tab a visit opens on', () => {
     expect(defaultStoreTab(save)).toBe('buy');
   });
 
-  it('a gift day set far ahead by a wrong clock no longer locks the gifts; a day or two ahead still waits', async () => {
-    const { getRemainingDailyAdCount, dailyAdsClockBack, todayDateKey } = await import('../src/state/platformServices');
+  it('a gift day set far ahead by a wrong clock counts as today with its uses kept; a day or two ahead still waits', async () => {
+    const { getRemainingDailyAdCount, dailyAdsClockBack, ensureFreshDailyAds, todayDateKey } = await import('../src/state/platformServices');
     const save = createDefaultSave();
     const now = new Date(2026, 11, 23, 12);
-    save.dailyAds = { date: '2027-12-24', gems: 1, freePull: 3, doubleReward: 0, revive: 0, speedBoost: 0, candleRelight: 0 };
+    // Far ahead: no year-long lock, and no fresh day either (what was used stays used)
+    save.dailyAds = { date: '2027-12-24', gems: 1, freePull: 1, doubleReward: 0, revive: 0, speedBoost: 0, candleRelight: 0 };
     expect(dailyAdsClockBack(save, now)).toBe(false);
-    expect(getRemainingDailyAdCount(save, 'gems', now)).toBe(1);
+    expect(getRemainingDailyAdCount(save, 'gems', now)).toBe(0);
+    expect(getRemainingDailyAdCount(save, 'freePull', now)).toBe(2);
+    expect(ensureFreshDailyAds(save, now).date).toBe(todayDateKey(now));
+    // Swinging the clock three days ahead and back again never opens today's gem gift twice
+    const swing = createDefaultSave();
+    let got = 0;
+    for (let i = 0; i < 10; i++) {
+      for (const at of [now, new Date(2026, 11, 26 + 3 * i, 12)]) {
+        if (getRemainingDailyAdCount(swing, 'gems', at) > 0) {
+          const ads = ensureFreshDailyAds(swing, at);
+          ads.gems = (ads.gems ?? 0) + 1;
+          if (at === now) got++;
+        }
+      }
+    }
+    expect(got).toBe(1);
     const tomorrow = new Date(2026, 11, 24, 12);
     save.dailyAds = { date: todayDateKey(tomorrow), gems: 1, freePull: 3, doubleReward: 0, revive: 0, speedBoost: 0, candleRelight: 0 };
     expect(dailyAdsClockBack(save, now)).toBe(true);

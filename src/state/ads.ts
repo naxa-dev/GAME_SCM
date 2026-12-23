@@ -64,22 +64,22 @@ export async function playRewardedAd(): Promise<AdOutcome> {
   if (!Capacitor.isNativePlatform()) return 'rewarded';
   if (showing) return 'failed';
   showing = true;
+  const timers: number[] = [];
+  let closedHandle: { remove: () => Promise<void> } | null = null;
   try {
     if (!(await startAds())) return 'failed';
     const { AdMob, RewardAdPluginEvents } = await admob();
     // A slow network gives up after a while instead of holding every gift button
     await Promise.race([
       AdMob.prepareRewardVideoAd({ adId: ADMOB_IDS.rewarded, isTesting: TEST_ADS }),
-      new Promise((_, reject) => window.setTimeout(() => reject(new Error('ad load timeout')), AD_LOAD_TIMEOUT_MS)),
+      new Promise((_, reject) => timers.push(window.setTimeout(() => reject(new Error('ad load timeout')), AD_LOAD_TIMEOUT_MS))),
     ]);
     // The reward arrives while the ad is still on screen: wait for it to close, so the game's reveal and sound are seen and heard
-    let closedHandle: { remove: () => Promise<void> } | null = null;
     const closed = new Promise<void>(resolve => {
       void AdMob.addListener(RewardAdPluginEvents.Dismissed, () => resolve()).then(h => (closedHandle = h));
     });
     await AdMob.showRewardVideoAd();
-    await Promise.race([closed, new Promise(resolve => window.setTimeout(resolve, 5000))]);
-    void (closedHandle as { remove: () => Promise<void> } | null)?.remove();
+    await Promise.race([closed, new Promise(resolve => timers.push(window.setTimeout(resolve, 5000)))]);
     failedInRow = 0;
     return 'rewarded';
   } catch (err) {
@@ -87,6 +87,8 @@ export async function playRewardedAd(): Promise<AdOutcome> {
     return code === 'REWARDED_AD_CANCELLED' ? 'cancelled' : 'failed';
   } finally {
     showing = false;
+    timers.forEach(t => window.clearTimeout(t));
+    void (closedHandle as { remove: () => Promise<void> } | null)?.remove();
   }
 }
 

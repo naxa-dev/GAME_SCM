@@ -184,7 +184,14 @@ export function ensureFreshDailyAds(
 ): NonNullable<SaveData['dailyAds']> {
   const today = todayDateKey(now);
   const cur = save.dailyAds;
-  if (!cur || !cur.date || today > cur.date || dayGap(today, cur.date) > 2) {
+  // A day far ahead (a clock set forward, then fixed) moves to today but keeps what was used,
+  // so swinging the clock back and forth never opens the day's limits again
+  if (cur && cur.date && dayGap(today, cur.date) > 2) {
+    cur.date = today;
+    if (cur.candleRelight === undefined) cur.candleRelight = 0;
+    return cur;
+  }
+  if (!cur || !cur.date || today > cur.date) {
     const fresh = {
       date: today,
       gems: 0,
@@ -210,8 +217,9 @@ export function getRemainingDailyAdCount(
   const max = DAILY_AD_LIMITS[placement].maxPerDay;
   const today = todayDateKey(now);
   const ads = save.dailyAds;
-  if (!ads || !ads.date || today > ads.date || dayGap(today, ads.date) > 2) return max;
-  if (today < ads.date) return 0;
+  if (!ads || !ads.date || today > ads.date) return max;
+  // Far ahead counts as today, with what was used kept (see ensureFreshDailyAds)
+  if (today < ads.date && dayGap(today, ads.date) <= 2) return 0;
   const used = ads[placement] ?? 0;
   return Math.max(0, max - used);
 }
