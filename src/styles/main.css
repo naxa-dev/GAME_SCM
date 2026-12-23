@@ -8091,3 +8091,9 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   /* with the hero picker on the left, the hero stands a little to the right of centre */
   .gear-room .hp-figure .px-sprite { margin-left: 72px; }
 }
+@media (orientation: portrait) and (max-height: 700px) {
+  /* an empty slot on a short phone: the fill button says enough, so the long note and the empty set panel step aside,
+     and the hero box never gets shorter than the hero picker */
+  .gear-room .hp-figure { min-height: 100px; }
+  .gear-room .hp-copy:has(.gr-fill) .gr-desc, .gear-room .gr-resonance:has(> .gr-res-body.is-empty) { display: none; }
+}
