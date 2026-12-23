@@ -281,6 +281,60 @@ function buildCraftGradeOdds(params: {
   return odds;
 }
 
+
+/** The cards a mixed craft may turn into, the same for the preview and the craft itself.
+ *  `tribeHeld` says whether a shared tribe really narrows the pool, so the screen only promises what happens. */
+export function craftOutcomePool(
+  prev: { fixedFaction?: string; fixedElement?: ElementType; fixedTribe?: Tribe },
+  slotCardIds: string[]
+): { pool: typeof COLLECTIBLE_CARDS; tribeHeld: boolean } {
+  let tribeHeld = false;
+  const craftableCards = COLLECTIBLE_CARDS.filter(c => c.id !== 'd_stag');
+  const inputBases = new Set(slotCardIds.map(baseId));
+  const hasLowRarity = (arr: typeof craftableCards) => arr.some(c => c.rarity === 'N' || c.rarity === 'R');
+  const excludeInputs = (arr: typeof craftableCards) => {
+    const d = arr.filter(c => !inputBases.has(c.id));
+    return d.length > 0 ? d : arr;
+  };
+
+  let pool = craftableCards.slice();
+  if (prev.fixedFaction) {
+    const facMatches = pool.filter(c => factionOf(c) === prev.fixedFaction);
+    if (facMatches.length > 0) pool = facMatches;
+  } else if (prev.fixedElement) {
+    const elMatches = pool.filter(c => c.el === prev.fixedElement);
+    if (elMatches.length > 0) pool = elMatches;
+  }
+
+  if (prev.fixedTribe) {
+    const scopedTribeDiff = pool.filter(
+      c => c.type === 'creature' && c.tribe === prev.fixedTribe && !inputBases.has(c.id)
+    );
+    // A promised element or faction always holds: the tribe only narrows inside it,
+    // and reaches across the whole box only when nothing else was promised
+    const locked = Boolean(prev.fixedFaction || prev.fixedElement);
+    if (scopedTribeDiff.length >= 3 && hasLowRarity(scopedTribeDiff)) {
+      pool = scopedTribeDiff;
+      tribeHeld = true;
+    } else if (locked) {
+      pool = excludeInputs(pool);
+    } else {
+      const globalTribeDiff = craftableCards.filter(
+        c => c.type === 'creature' && c.tribe === prev.fixedTribe && !inputBases.has(c.id)
+      );
+      if (globalTribeDiff.length >= 3 && hasLowRarity(globalTribeDiff)) {
+        pool = globalTribeDiff;
+        tribeHeld = true;
+      } else {
+        pool = excludeInputs(pool);
+      }
+    }
+  } else {
+    pool = excludeInputs(pool);
+  }
+  return { pool, tribeHeld };
+}
+
 export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): RandomCraftPreview {
   const slotCardIds = Array.isArray(selectedCardIds) ? selectedCardIds.slice(0, 3) : [];
 
@@ -331,7 +385,9 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
   if (allSameBase) bonuses.push(`같은 카드 3장이라 성공하면 ${getCard(bases[0]).name} 등급이 올라요`);
   else if (fixedFaction) bonuses.push(`모두 ${FACTIONS[fixedFaction].name} 진영이라 ${FACTIONS[fixedFaction].name} 진영 카드만 나와요`);
   else if (allSameElement) bonuses.push(`모두 ${ELEMENTS[els[0]].name} 속성이라 ${ELEMENTS[els[0]].name} 카드만 나와요`);
-  if (fixedTribe) bonuses.push(`모두 ${josa(TRIBES[fixedTribe].name, '이라', '라')} ${TRIBES[fixedTribe].name} 생물이 먼저 나와요`);
+  if (fixedTribe && craftOutcomePool({ fixedFaction, fixedElement: allSameElement ? els[0] : undefined, fixedTribe }, slotCardIds).tribeHeld) {
+    bonuses.push(`모두 ${josa(TRIBES[fixedTribe].name, '이라', '라')} ${TRIBES[fixedTribe].name} 생물만 나와요`);
+  }
 
   if (!fullCount) {
     return {
@@ -574,47 +630,7 @@ export function executeRandomCraft3(
   if (prev.fixedBaseId && prev.fixedBaseId !== 'd_stag') {
     outBaseId = prev.fixedBaseId;
   } else {
-    const craftableCards = COLLECTIBLE_CARDS.filter(c => c.id !== 'd_stag');
-    const inputBases = new Set(slotCardIds.map(baseId));
-    const hasLowRarity = (arr: typeof craftableCards) => arr.some(c => c.rarity === 'N' || c.rarity === 'R');
-    const excludeInputs = (arr: typeof craftableCards) => {
-      const d = arr.filter(c => !inputBases.has(c.id));
-      return d.length > 0 ? d : arr;
-    };
-
-    let pool = craftableCards.slice();
-    if (prev.fixedFaction) {
-      const facMatches = pool.filter(c => factionOf(c) === prev.fixedFaction);
-      if (facMatches.length > 0) pool = facMatches;
-    } else if (prev.fixedElement) {
-      const elMatches = pool.filter(c => c.el === prev.fixedElement);
-      if (elMatches.length > 0) pool = elMatches;
-    }
-
-    if (prev.fixedTribe) {
-      const scopedTribeDiff = pool.filter(
-        c => c.type === 'creature' && c.tribe === prev.fixedTribe && !inputBases.has(c.id)
-      );
-      // A promised element or faction always holds: the tribe only narrows inside it,
-      // and reaches across the whole box only when nothing else was promised
-      const locked = Boolean(prev.fixedFaction || prev.fixedElement);
-      if (scopedTribeDiff.length >= 3 && hasLowRarity(scopedTribeDiff)) {
-        pool = scopedTribeDiff;
-      } else if (locked) {
-        pool = excludeInputs(pool);
-      } else {
-        const globalTribeDiff = craftableCards.filter(
-          c => c.type === 'creature' && c.tribe === prev.fixedTribe && !inputBases.has(c.id)
-        );
-        if (globalTribeDiff.length >= 3 && hasLowRarity(globalTribeDiff)) {
-          pool = globalTribeDiff;
-        } else {
-          pool = excludeInputs(pool);
-        }
-      }
-    } else {
-      pool = excludeInputs(pool);
-    }
+    const { pool } = craftOutcomePool(prev, slotCardIds);
     // Weight slightly by rarity so UR stays exciting while all summonable cards can emerge
     const weights = CRAFT_STAR_WEIGHTS;
     const totalW = pool.reduce((acc, c) => acc + weights[c.rarity], 0);

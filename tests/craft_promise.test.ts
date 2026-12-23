@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getCard } from '../src/data/cards';
-import { executeRandomCraft3, previewRandomCraft3 } from '../src/data/crafting';
+import { craftOutcomePool, executeRandomCraft3, previewRandomCraft3 } from '../src/data/crafting';
+import { COLLECTIBLE_CARDS } from '../src/data/cards';
 import { createDefaultSave } from '../src/state/storage';
 
 // The craft screen promises "화염 속성 카드 중에서 나와요" when all three cards share an element.
@@ -33,5 +34,32 @@ describe('3-card craft keeps the element it promises', () => {
       expect(res.ok, res.reason).toBe(true);
       expect(getCard(res.outputCardId!).el).toBe('fire');
     }
+  });
+});
+
+describe('3-card craft says a tribe only when the tribe is what comes out', () => {
+  it('for every element and tribe trio, a promised tribe holds and an unheld one is not promised', () => {
+    const creatures = COLLECTIBLE_CARDS.filter(c => c.type === 'creature' && c.tribe && c.id !== 'd_stag' && c.rarity !== 'UR');
+    const groups = new Map<string, string[]>();
+    for (const c of creatures) groups.set(`${c.el}|${c.tribe}`, [...(groups.get(`${c.el}|${c.tribe}`) ?? []), c.id]);
+    let promised = 0;
+    for (const ids of groups.values()) {
+      const trio = [ids[0], ids[1 % ids.length], ids[2 % ids.length]];
+      const save = createDefaultSave();
+      save.gold = 9999;
+      save.decks = save.decks.map(d => ({ ...d, cards: [] }));
+      for (const id of trio) save.collection[id] = 9;
+      const pv = previewRandomCraft3(save, trio);
+      if (pv.allSameBase) continue;
+      const says = pv.bonuses.some(b => b.includes('생물만 나와요'));
+      const { pool, tribeHeld } = craftOutcomePool(pv, trio);
+      expect(says).toBe(tribeHeld);
+      if (says) {
+        promised++;
+        const tribe = getCard(trio[0]).tribe;
+        expect(pool.every(c => c.tribe === tribe)).toBe(true);
+      }
+    }
+    expect(promised).toBeGreaterThan(0);
   });
 });

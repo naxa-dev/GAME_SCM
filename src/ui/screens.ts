@@ -3551,7 +3551,7 @@ export class AppShell {
       (n === 3 && !pv.canExecute
         ? (pv.reason ?? '')
         : n === 3
-          ? `${pv.bonuses.length ? `<b class="cf-bonus">${pv.bonuses.join(' · ')}</b>` : ''}실패하면 재료 3장 중 1장만 돌아오고 골드는 써요`
+          ? `${pv.bonuses.length ? `<b class="cf-bonus">${pv.bonuses.join(' · ')}</b>` : ''}실패하면 재료 3장 중 무작위 1장만 돌아오고 골드는 써요`
           : n === 0
             ? '같은 카드 3장이면 등급이 오르고, 섞으면 무작위예요 · 길게 누르면 자세히'
             : '');
@@ -3591,7 +3591,8 @@ export class AppShell {
     // '한 번에 조합' opens a sheet that lists every set first; it steps aside once the altar is full
     const bulk = planBulkSameCraft(this.save);
     const bulkAny = bulk.total + bulk.heldBack > 0;
-    const bulkBtn = bulkAny
+    // Only from an empty altar: the run plans with every spare card and would take the ones placed here
+    const bulkBtn = bulkAny && n === 0
       ? `<button class="hm-duel cf-bulk" data-act="bulkSameCraft" aria-haspopup="dialog" aria-label="같은 카드 3장 묶음 한 번에 조합, 목록 보기">한 번에 조합<small>${bulk.total ? `${bulk.total}묶음` : `확인할 묶음 ${bulk.heldBack}개`}</small></button>`
       : '';
     const foot =
@@ -3652,7 +3653,7 @@ export class AppShell {
         <div class="hp-top" aria-hidden="true"></div>
         <div class="od-body">
           <h2 class="cr-name">한 번에 조합</h2>
-          <p class="od-lead">같은 카드 3장 묶음을 하나씩 조합해 한 등급 위로 올려요. 묶음마다 따로 실패할 수 있고, 실패하면 그 묶음의 재료 1장만 돌아와요. 줄을 누르면 그 카드는 이번에 빼요.</p>
+          <p class="od-lead">같은 카드 3장 묶음을 하나씩 조합해 한 등급 위로 올려요 (가끔 두 등급, 확률표 참고). 묶음마다 따로 실패할 수 있고, 실패하면 그 묶음의 재료 1장만 돌아와요. 줄을 누르면 그 카드는 이번에 빼요.</p>
           ${all.groups.length ? `<ul class="cf-bulk-list">${rows}</ul>` : '<p class="od-lead">지금 범위에는 조합할 묶음이 없어요.</p>'}
           ${
             heldBack
@@ -3679,6 +3680,12 @@ export class AppShell {
       .map(r => `<tr><th class="g${r.minGrade}">${GRADE_NAMES[r.minGrade]}</th><td>${cell(r.same)}</td><td>${cell(r.oneGrade)}</td><td>${cell(r.mixed)}</td><td>${r.fail}%</td><td>${r.gold}~</td></tr>`)
       .join('');
     const w = CRAFT_STAR_WEIGHTS;
+    // What the weights add up to over the whole box, as real shares
+    const craftable = COLLECTIBLE_CARDS.filter(c => c.id !== 'd_stag');
+    const totalW = craftable.reduce((n, c) => n + w[c.rarity], 0);
+    const starShare = (['N', 'R', 'SR', 'UR'] as const)
+      .map(r => `${rarityStarsLabel(r)} ${((craftable.filter(c => c.rarity === r).length * w[r] * 100) / totalW).toFixed(1)}%`)
+      .join(' · ');
     return `
       <div class="modal-backdrop hero-pick odds-room cf-odds-room" role="dialog" aria-modal="true" aria-label="조합 확률">
         <div class="hp-top" aria-hidden="true"></div>
@@ -3687,7 +3694,7 @@ export class AppShell {
           <p class="od-lead">재료 3장 중 <b>가장 낮은 등급</b>이 기준이에요. 실패하면 카드는 나오지 않고 재료 1장만 돌아오며, 골드는 써요. 전설 3장은 성공하면 <b>다른</b> 전설 카드로 바뀌어요.</p>
           <div class="cf-odds-table"><table><thead><tr><th>기준</th><th>같은 카드</th><th>같은 등급</th><th>섞음</th><th>실패</th><th>골드</th></tr></thead><tbody>${rows}</tbody></table></div>
           <h3>나오는 카드의 ★</h3>
-          <p class="od-lead">같은 카드 3장이 아니면, 나올 수 있는 카드 중에서 ★에 따른 비중으로 하나를 골라요: ★ ${w.N} · ★★ ${w.R} · ★★★ ${w.SR} · ★★★★ ${w.UR}. 재료가 모두 같은 속성·진영이면 그 속성·진영 카드만, 모두 같은 종족이면 그 종족 생물이 먼저 나와요.</p>
+          <p class="od-lead">같은 카드 3장이 아니면, 나올 수 있는 카드 중에서 ★에 따른 비중(카드 한 장마다 ★ ${w.N} · ★★ ${w.R} · ★★★ ${w.SR} · ★★★★ ${w.UR})으로 하나를 골라요. 조건 없이 섞으면 실제로는 ${starShare}로 나와요. 재료가 모두 같은 속성·진영이면 그 속성·진영 카드만 나오고, 모두 같은 종족이고 그 안에 나올 카드가 3종 이상이면 그 종족 생물만 나와요 (조합 화면에 따로 알려요).</p>
           <p class="od-lead">골드는 재료 카드의 ★에 따라 더 들 수 있어요. 성공한 경우의 확률에 실패 확률을 함께 넣어 합이 100%가 되게 적었어요.</p>
         </div>
         <div class="hp-dock"><div class="hm-go"><button class="hp-go" data-act="closeCraftOdds">확인</button></div></div>
