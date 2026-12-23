@@ -8085,3 +8085,9 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .gear-room .gr-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .gear-room .gr-resonance:has(.gr-res-diff) .gr-res-body, .gear-room .gr-resonance .gr-res-lose, .gear-room .gr-res-body.is-empty small { display: none; }
 }
+/* the confirm toast is as tall as its cancel button, and sits under the piece name */
+.gear-room .hp-copy > .gr-toast { top: 2.2em; padding-top: 0; padding-bottom: 0; min-height: 44px; }
+@media (orientation: portrait) and (max-height: 700px) {
+  /* with the hero picker on the left, the hero stands a little to the right of centre */
+  .gear-room .hp-figure .px-sprite { margin-left: 72px; }
+}
