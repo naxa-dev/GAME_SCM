@@ -3214,7 +3214,7 @@ export class AppShell {
           }</p>
           ${note ? `<p class="dc-toast" role="status">${note}</p>` : ''}
           <p class="dc-pips" role="img" aria-label="연속 ${streak}일, 3일째마다 희귀 카드, 7일째 영웅 카드">${pips}</p>
-          <p class="cr-desc dc-gift">${
+          <p class="cr-desc dc-gift" ${clockBack ? 'hidden' : ''}>${
             won
               ? `내일도 이기면 연속 ${streak + 1}일 · 보석 ${dailyGems(streak + 1)}개${/일째에/.test(gift) ? '' : `와 ${gift}`}`
               : canRelight
@@ -3987,6 +3987,15 @@ export class AppShell {
    * no road away from them, or the window under the card would close with it
    */
   private lookOnlyModalDock(): string | undefined {
+    // The seventh day's boss, looked at from attendance: the one thing to do here is choose it
+    if (this.missionModalOpen && this.missionSubTab === 'attendance' && this.modalCardId) {
+      const base = baseId(this.modalCardId);
+      if (PICKUP_UR_BOSSES.some(p => p.cardId === base)) {
+        return base === this.day7BossChoice
+          ? '<div class="hm-go"><button class="hp-go" disabled>7일째에 받을 보스예요</button></div>'
+          : `<div class="hm-go"><button class="hp-go" data-day7-boss="${base}">이 보스로 정하기</button></div>`;
+      }
+    }
     if (this.missionModalOpen || this.packReveal || this.dailyOpen || this.towerOpen || this.screen === 'shop') return '';
     return undefined;
   }
@@ -4341,7 +4350,7 @@ export class AppShell {
           const nm = me.name.split(' ').pop() ?? me.name;
           return `<ul class="ru-tips">
           <li>${pxIcon('mana', 30)}<p><b>기술 · 차례마다 한 번</b>${josa(nm, '은', '는')} 소울 ${me.skillCost}로 「${me.skillName}」${josa(me.skillName, '을', '를').slice(me.skillName.length)} 써요. ${me.skillDesc}</p></li>
-          <li>${pxIcon('crown', 30)}<p><b>필살기 · 전투마다 한 번</b>카드를 내고, 공격하고, 맞을수록 게이지가 차요. 가득 차거나 체력이 절반 아래가 되면 「${me.ultName}」: ${me.ultDesc}</p></li>
+          <li>${pxIcon('crown', 30)}<p><b>필살기 · 전투마다 한 번</b>카드를 내고, 공격하고, 맞을수록 게이지가 차요. 가득 차거나 체력이 절반 이하가 되면 「${me.ultName}」: ${me.ultDesc}</p></li>
           <li>${pxIcon('helm', 30)}<p><b>장비</b>머리·갑옷·무기를 끼우면 주인공이 강해져요. 홈의 장비에서 바꿔요.</p></li>
         </ul>`;
         })(),
@@ -4379,8 +4388,8 @@ export class AppShell {
         </div>`
         }
         <div class="hp-dock">
-          <div class="ru-dots" role="group" aria-label="쪽">${pages.map((x, i) => `<button class="${i === at ? 'on' : ''}" data-rule-page="${i}" aria-label="${i + 1}쪽, ${x.title}" ${i === at ? 'aria-current="page"' : ''}></button>`).join('')}</div>
-          <div class="hm-go is-pager">
+          <div class="ru-dots" role="group" aria-label="쪽" ${this.ruleToc ? 'hidden' : ''}>${pages.map((x, i) => `<button class="${i === at ? 'on' : ''}" data-rule-page="${i}" aria-label="${i + 1}쪽, ${x.title}" ${i === at ? 'aria-current="page"' : ''}></button>`).join('')}</div>
+          <div class="hm-go is-pager" ${this.ruleToc ? 'hidden' : ''}>
             <button class="hm-duel" ${at ? `data-rule-page="${at - 1}"` : 'disabled'}>이전</button>
             ${last ? '<button class="hp-go" data-nav="stages">싸우러 가기</button>' : `<button class="hp-go" data-rule-page="${at + 1}">다음</button>`}
           </div>
@@ -4947,7 +4956,8 @@ export class AppShell {
         this.modalCardId
           ? renderCardDetailModalHtml(
               this.modalCardId,
-              this.save.collection,
+              // A reward looked at before it is won shows the grade it comes in, without the other grades' tabs
+              this.missionModalOpen ? undefined : this.save.collection,
               this.save.lockedCards,
               this.screen === 'collection' ? this.codexNeighbors(this.modalCardId) : undefined,
               this.screen === 'craft'
@@ -6369,6 +6379,8 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.day7BossChoice = btn.dataset.day7Boss!;
+        // Chosen from the card's own window: it closes back onto attendance
+        if (btn.closest('.card-room')) this.modalCardId = null;
         try {
           localStorage.setItem('card_road_day7_pick', this.day7BossChoice);
         } catch {
@@ -6895,10 +6907,15 @@ export class AppShell {
           this.screen = 'stages';
           this.worldViewMode = 'region';
           this.selectedRegionId = 'reg_border';
-          this.render();
+          // The road starts at the first gate: its briefing opens once the prologue is over
+          const firstGate = () => {
+            if (this.screen === 'stages' && !this.save.clearedStages.length) this.briefingStageId = 'border_1';
+            this.render();
+          };
           if (!hasSeenVn(this.save, 'prologue')) {
-            this.playVnScript('prologue');
-          }
+            this.render();
+            this.playVnScript('prologue', firstGate);
+          } else firstGate();
         } else if (act === 'skipOnboarding') {
           if (!this.skipAsk) {
             this.skipAsk = true;

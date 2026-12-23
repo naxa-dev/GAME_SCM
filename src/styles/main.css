@@ -8155,16 +8155,17 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .vn-log { background: rgba(7, 8, 15, .97); }
 .save-warn-actions button { min-width: 44px; }
 /* battle result: reward cards fit their buttons on narrow phones and stay readable sideways */
-@media (max-width: 400px) { .card-room .bt-loot { gap: 10px; } .card-room .bt-loot .tcg { --tw: min(92px, 26vw, 13.5vh); } }
 @media (orientation: landscape) and (max-height: 500px) {
-  .scm-battle .card-room.bt-result.has-loot .bt-loot .tcg { --tw: min(96px, 24vh) !important; }
   .scm-battle .card-room.bt-result.has-loot > .hp-figure .px-sprite { max-height: 46vh; }
 }
 .bt-pick .bt-loot-look { min-height: 36px; padding: 6px 12px; }
 /* card detail on short phones: the card keeps a readable size */
 @media (orientation: portrait) and (max-height: 700px) {
-  .modal-backdrop.card-room .cdm-card { min-height: 160px; }
+  /* the words scroll in their own box, so the card's row keeps room for a readable card */
+  .modal-backdrop.card-room:has(.cdm-card) > .hp-copy { max-height: 30vh; overflow-y: auto; }
+  .welcome-room .hp-line, .welcome-room .hp-more { display: none; }
 }
+@media (max-width: 370px) { .vn-overlay [data-vn-act="skip"].is-armed { font-size: 11.5px; padding-inline: 6px; } }
 @media (orientation: landscape) and (max-height: 500px) {
   .modal-backdrop.card-room .cdm-card .tcg:not(.tcg-boss) { --tw: min(160px, 78cqh) !important; }
 }
@@ -8177,3 +8178,4 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .ru-toc button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; background: rgba(9, 11, 20, .78); color: #eef0f8; font: 700 15px/1.3 var(--font-ui); text-align: left; }
 .ru-toc button.on { border-color: #ffd873; color: #ffd873; }
 .ru-toc button i { flex: 0 0 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 216, 115, .16); color: #ffd873; font-style: normal; font-size: 13px; }
+.ru-dots[hidden], .hm-go.is-pager[hidden] { display: none !important; }

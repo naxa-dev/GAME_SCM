@@ -2206,9 +2206,12 @@
 .sd-unit.is-ko .sd-body { animation: heroKo .8s ease-in forwards; }
 @keyframes heroKo { 0% { filter: brightness(2.2); } 30% { filter: brightness(1); translate: 0 0; opacity: 1; } 100% { translate: 0 calc(10 * var(--u)); opacity: 0; filter: grayscale(1); } }
 .scm-battle .turn-banner.end-word { font-size: clamp(40px, 9vw, 84px); animation-duration: .9s; }
-/* Reward cards readable on phones */
-.mode-portrait .card-room .bt-loot .tcg, .card-room .bt-loot .tcg { --tw: min(132px, 30vw, 17vh); }
-.bt-loot { gap: 10px; }
+/* Reward cards readable on phones: one width for the card and the button that holds it, so they never overlap */
+.card-room .bt-loot { --loot-w: min(132px, 30vw, 17vh); gap: 10px; }
+@media (max-width: 400px) { .card-room .bt-loot { --loot-w: min(100px, 27vw, 16vh); } }
+@media (orientation: landscape) and (max-height: 500px) { .card-room .bt-loot { --loot-w: min(100px, 26vh); } }
+.mode-portrait .card-room .bt-loot .tcg, .card-room .bt-loot .tcg { --tw: var(--loot-w) !important; }
+.card-room .bt-loot .bt-flip { width: var(--loot-w); }
 /* Sideways phone: the tapped card shows on the right, away from my hero and the cog */
 .mode-mobile-landscape .hand-preview { left: auto; right: 176px; top: 58px; }
 /* Hints may take two lines, never cut with "…" */

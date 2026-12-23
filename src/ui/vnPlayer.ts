@@ -169,6 +169,8 @@ export class VnPlayer {
     if (!this.autoMode || this.logOpen || this.destroyed) return;
     if (this.autoTimer !== null) window.clearTimeout(this.autoTimer);
     this.autoTimer = window.setTimeout(() => {
+      // A pending skip holds the scene still, so the second press lands on the same question
+      if (this.skipArmed) return this.scheduleAutoIfNeeded();
       if (this.autoMode && !this.logOpen && !this.destroyed) {
         this.startLine(this.lineIdx + 1);
       }
