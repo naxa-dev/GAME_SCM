@@ -59,8 +59,12 @@ describe('store: selling and the tab a visit opens on', () => {
     expect(save.gold).toBe(gold);
 
     const again = executeBulkSellDuplicates(save);
-    save.gold -= again.gainedGold; // spent
-    expect(undoCardSale(save, { items: again.items!, gold: again.gainedGold })).toBe(save.gold >= again.gainedGold);
+    // The gold was spent, all but one coin: the undo is refused and nothing moves
+    save.gold = again.gainedGold - 1;
+    const sold = { ...save.collection };
+    expect(undoCardSale(save, { items: again.items!, gold: again.gainedGold })).toBe(false);
+    expect(save.collection).toEqual(sold);
+    expect(save.gold).toBe(again.gainedGold - 1);
   });
 
   it('the last copy outside the deck can be sold (the store asks twice first) and comes back with undo', () => {
@@ -87,5 +91,18 @@ describe('store: selling and the tab a visit opens on', () => {
     expect(defaultStoreTab(save)).toBe('sell');
     save.collection = { ...save.collection, n_merc: 1 };
     expect(defaultStoreTab(save)).toBe('buy');
+  });
+
+  it('a gift day set far ahead by a wrong clock no longer locks the gifts; a day or two ahead still waits', async () => {
+    const { getRemainingDailyAdCount, dailyAdsClockBack, todayDateKey } = await import('../src/state/platformServices');
+    const save = createDefaultSave();
+    const now = new Date(2026, 11, 23, 12);
+    save.dailyAds = { date: '2027-12-24', gems: 1, freePull: 3, doubleReward: 0, revive: 0, speedBoost: 0, candleRelight: 0 };
+    expect(dailyAdsClockBack(save, now)).toBe(false);
+    expect(getRemainingDailyAdCount(save, 'gems', now)).toBe(1);
+    const tomorrow = new Date(2026, 11, 24, 12);
+    save.dailyAds = { date: todayDateKey(tomorrow), gems: 1, freePull: 3, doubleReward: 0, revive: 0, speedBoost: 0, candleRelight: 0 };
+    expect(dailyAdsClockBack(save, now)).toBe(true);
+    expect(getRemainingDailyAdCount(save, 'gems', now)).toBe(0);
   });
 });

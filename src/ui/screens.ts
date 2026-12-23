@@ -216,7 +216,7 @@ import {
   cardSourceShort,
   gatedGoButtons,
 } from './cardHtml';
-import { DAILY_AD_LIMITS, speedBoostLeftMs, todayDateKey } from '../state/platformServices';
+import { AD_REWARD_GEMS, dailyAdsClockBack, DAILY_AD_LIMITS, speedBoostLeftMs, todayDateKey } from '../state/platformServices';
 import { adOutcomeNote, adPrivacyOptionsNeeded, playRewardedAd, showAdPrivacyOptions } from '../state/ads';
 import { burstAt, loadFilms, playFilm, type ShowTier, TURN_DELAY } from './cinema';
 import { VnPlayer } from './vnPlayer';
@@ -329,7 +329,7 @@ function storeResetLeft(now = new Date()): string {
   return `새 선물까지 ${h ? `${h}시간 ` : ''}${min % 60}분`;
 }
 
-const SPENDS = '[data-claim-reg-chest], [data-unlock-equip], [data-upgrade-equip], [data-act="useHero"], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad], [data-act="deleteDeck"], [data-act="autoDeck"], [data-act="newDeck"], [data-act="bulkSameCraft"], [data-act="bulkCraftGo"], [data-act="execRandomCraft"], [data-act="autoPickRandomCraft"], [data-rc-add3], [data-close-craft-reveal="again"], [data-act="gemSummon1"], [data-act="gemSummon10"], [data-act="replayGemSummon"], [data-act="replayGemSummonOne"]';
+const SPENDS = '[data-claim-reg-chest], [data-unlock-equip], [data-upgrade-equip], [data-act="useHero"], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad], [data-act="deleteDeck"], [data-act="autoDeck"], [data-act="newDeck"], [data-act="bulkSameCraft"], [data-act="bulkCraftGo"], [data-act="execRandomCraft"], [data-act="autoPickRandomCraft"], [data-rc-add3], [data-close-craft-reveal="again"], [data-act="gemSummon1"], [data-act="gemSummon10"], [data-act="replayGemSummon"], [data-act="replayGemSummonOne"], [data-toggle-lock]';
 
 /** Menus that open during the first land */
 const NEW_DOORS = [['deck', '덱'], ['equip', '꾸미기'], ['shop', '소환과 상점'], ['missions', '미션'], ['craft', '조합'], ['skirmish', '자유 대전']] as const;
@@ -1719,7 +1719,7 @@ export class AppShell {
     };
     const coin = (icon: 'gem' | 'gold', n: number, say: string) =>
       shopUnlocked
-        ? `<button class="hm-coin" data-act="goStore" aria-label="${say}, 상점으로 이동">${pxIcon(icon, 15)}${amount(n)}<i aria-hidden="true">+</i></button>`
+        ? `<button class="hm-coin" data-act="goStore" data-store-to="${icon === 'gem' ? 'buy' : 'sell'}" aria-label="${say}, 상점으로 이동">${pxIcon(icon, 15)}${amount(n)}<i aria-hidden="true">+</i></button>`
         : `<span class="hm-coin" role="img" aria-label="${say}">${pxIcon(icon, 15)}${amount(n)}</span>`;
     const lock = (open: boolean) => (open ? '' : pxIcon('lock', 10, 'hm-lock'));
     const candleDone = this.save.dailyCandle?.lastWonDay === todayDateKey();
@@ -2317,7 +2317,11 @@ export class AppShell {
             ${
               this.screen === 'deck' && this.deckReturn
                 ? `<button class="hp-link" data-act="deckDeployBack">${this.deckReturn.screen === 'skirmish' ? '자유 대전' : this.deckReturn.screen === 'shop' ? '소환' : this.deckReturn.screen === 'home' ? (this.deckReturn.open === 'tower' ? '시련의 탑' : '오늘의 촛불') : this.deckReturn.stageId ? '관문' : this.deckReturn.regionId ? '지역' : '지도'}</button>`
-                : '<button class="hp-link" data-nav="home">홈</button>'
+                : this.screen === 'store' && this.backToCraft
+                  ? '<button class="hp-link ab-back" data-nav="craft" aria-label="조합으로 돌아가기">조합</button>'
+                  : this.screen === 'store' && this.backToSummon
+                    ? '<button class="hp-link ab-back" data-nav="shop" aria-label="소환으로 돌아가기">소환</button>'
+                    : '<button class="hp-link" data-nav="home">홈</button>'
             }
             <h2 class="ab-title">${title}</h2>
             ${opts.extra ?? ''}
@@ -2706,7 +2710,7 @@ export class AppShell {
 
   /** The device clock went back past the day the gifts were counted on */
   private clockWentBack(): boolean {
-    return Boolean(this.save.dailyAds?.date && todayDateKey() < this.save.dailyAds.date);
+    return dailyAdsClockBack(this.save);
   }
 
   private renderShop(): string {
@@ -2915,7 +2919,7 @@ export class AppShell {
     const gemsLeft = getRemainingDailyAdCount(this.save, 'gems');
     const pullLeft = getRemainingDailyAdCount(this.save, 'freePull');
     // The device clock went back: the gifts wait for the saved day, so say that instead of a countdown
-    const clockBack = Boolean(this.save.dailyAds?.date && todayDateKey() < this.save.dailyAds.date);
+    const clockBack = this.clockWentBack();
     let altar = '';
     let status = '';
     let cells = '';
@@ -2927,32 +2931,37 @@ export class AppShell {
 
     if (this.storeTab === 'buy') {
       const wares = [
-        { id: 'gift', ad: 'gems', art: 'shop_gift', left: gemsLeft, reward: '보석 100개', tag: '하루 1회', name: '오늘의 무료 보석', go: '광고 보고 보석 100개 받기' },
-        { id: 'pull', ad: 'freePull', art: 'pack_star', left: pullLeft, reward: '무료 카드 1장', tag: `오늘 ${pullLeft}회 남음`, name: '오늘의 무료 카드', go: '광고 보고 무료 카드 받기' },
+        { id: 'gift', ad: 'gems', art: 'shop_gift', left: gemsLeft, reward: `보석 ${AD_REWARD_GEMS}개`, tag: `오늘 ${gemsLeft} / ${DAILY_AD_LIMITS.gems.maxPerDay}`, name: '오늘의 무료 보석', go: `광고 보고 받기, 보석 ${AD_REWARD_GEMS}개` },
+        { id: 'pull', ad: 'freePull', art: 'pack_star', left: pullLeft, reward: '무료 카드 1장 (상시 소환)', tag: `오늘 ${pullLeft} / ${DAILY_AD_LIMITS.freePull.maxPerDay}`, name: '오늘의 무료 카드', go: '광고 보고 받기, 무료 카드 1장' },
       ];
       const art = (w: (typeof wares)[number]) =>
-        `<span class="wr">${w.left > 0 ? '<i class="st-ad is-px" aria-hidden="true"><img src="./assets/ui/st_ad_badge.png" width="32" height="16" alt="" draggable="false" /></i>' : `<i class="st-done" aria-hidden="true">받음</i>`}<img src="./assets/ui/${w.left > 0 ? w.art : `${w.art}_claimed`}.png" alt="" draggable="false" /></span>`;
+        `<span class="wr">${w.left > 0 ? '<i class="st-ad is-px" aria-hidden="true"><img src="./assets/ui/st_ad_badge.png" width="32" height="16" alt="" draggable="false" /></i>' : clockBack ? '<i class="st-done" aria-hidden="true">대기</i>' : `<i class="st-done" aria-hidden="true">받음</i>`}<img src="./assets/ui/${w.left > 0 ? w.art : `${w.art}_claimed`}.png" alt="" draggable="false" /></span>`;
       open = wares.filter(w => w.left > 0).length;
       // The merchant says how the gifts work, and says what just came in: one voice, no second status line
       const say = note
         ? `<span>${note}</span>`
         : open
           ? '<span>광고를 끝까지 보면</span> <span>선물을 바로 드려요</span>'
-          : '<span>오늘 선물은 다 드렸어요.</span> <span>자정에 보석 100개와</span> <span>무료 카드 3장이 다시 열려요</span>';
+          : clockBack
+            ? '<span>기기 날짜가 마지막 기록보다 이전이에요.</span> <span>날짜를 맞추면 선물이 다시 열려요</span>'
+            : `<span>오늘 선물은 다 드렸어요.</span> <span>자정에 보석 ${AD_REWARD_GEMS}개와</span> <span>무료 카드 ${DAILY_AD_LIMITS.freePull.maxPerDay}장이 다시 열려요</span>`;
       altar = `<p class="cf-note st-host ${note ? 'is-said' : ''}" role="status"><b>떠돌이 상인</b><span class="st-say">${say}</span></p>`;
       // Each gift claims from its own button: one tap, no picking first; while an ad plays, every gift waits
       cells = wares
         .map(
           w =>
-            `<div class="dk-cell is-have st-gift ${w.left > 0 ? '' : 'is-done'}" role="group" aria-label="${w.name}, ${w.left > 0 ? w.tag : '오늘 받음'}">${art(w)}<small><b>${w.reward}</b><span>${w.left > 0 ? w.tag : '오늘 받았어요'}</span></small><button class="${w.left > 0 ? 'hp-go' : 'hm-duel'} st-claim" data-claim-ad="${w.ad}" ${w.left > 0 && !this.adBusy ? '' : 'disabled'} aria-label="${w.left > 0 ? w.go : `${w.name}, 자정에 다시 열려요`}">${w.left > 0 ? (this.adBusy ? '잠시만요' : '광고 보고 받기') : '자정에 다시'}</button></div>`
+            `<div class="dk-cell is-have st-gift ${w.left > 0 ? '' : 'is-done'}" role="group" aria-label="${w.name}, ${w.left > 0 ? w.tag : clockBack ? '기기 날짜 확인 필요' : '오늘 받음'}">${art(w)}<small><b>${w.reward}</b><span>${w.left > 0 ? w.tag : clockBack ? '기기 날짜 확인 필요' : '오늘 받았어요'}</span></small><button class="${w.left > 0 ? 'hp-go' : 'hm-duel'} st-claim" data-claim-ad="${w.ad}" ${w.left > 0 && !this.adBusy ? '' : 'disabled'} ${this.adBusy ? 'aria-busy="true"' : ''} aria-label="${w.left > 0 ? (this.adBusy ? '광고 불러오는 중' : w.go) : clockBack ? `${w.name}, 날짜를 맞추면 열려요` : `${w.name}, 자정에 다시 열려요`}">${w.left > 0 ? (this.adBusy ? '잠시만요' : '광고 보고 받기') : clockBack ? '날짜를 맞추면 열려요' : '자정에 다시'}</button></div>`
         )
         .join('');
       // Nothing left today and cards to sell: point there
       const sellable = previewBulkSellDuplicates(this.save).totalCards;
-      foot = `<button class="hm-duel st-to-summon" data-act="goGemShop"><span>${pxIcon('gem', 15)} 소환하러 가기</span><small>보석 ${(this.save.gems ?? 0).toLocaleString()}개로 새 카드를 불러요</small></button>${!open && sellable ? `<button class="hm-duel" data-store-tab="sell">카드 팔기<small>겹친 카드 ${sellable}장</small></button>` : ''}`;
+      const toSummon = `<button class="hm-duel st-to-summon" data-act="goGemShop"><span>${pxIcon('gem', 15)} 소환하러 가기</span><small>보석 ${(this.save.gems ?? 0).toLocaleString()}개로 새 카드를 불러요</small></button>`;
+      // Come from summon: its way back is the top link, so the foot offers selling instead
+      foot = `${this.backToSummon ? '' : toSummon}${(!open || this.backToSummon) && sellable ? `<button class="hm-duel" data-store-tab="sell">카드 팔기<small>겹친 카드 ${sellable}장</small></button>` : ''}`;
     } else {
       const list = this.storeSellList();
-      const pick = list.find(c => c.id === this.sellPick) ?? (this.sellPick ? undefined : list[0]);
+      // Nothing is picked on entering: the first tap is the player's choice, and the main button tidies duplicates
+      const pick = list.find(c => c.id === this.sellPick);
       const bulk = previewBulkSellDuplicates(this.save);
       // The same merchant buys: who you are selling to, on every screen size
       const buyer = `<p class="st-buyer"><img src="./assets/sprites/merchant_bust.png" width="32" height="32" alt="" draggable="false" /><span><b>떠돌이 상인</b>덱에 넣지 않은 카드를 골드로 사 드려요</span></p>`;
@@ -2962,18 +2971,17 @@ export class AppShell {
         const owned = this.save.collection[pick.id] ?? 0;
         const asking = this.sellAsk === pick.id;
         altar = `${buyer}<button class="${locked ? 'st-locked' : ''}" data-inspect-card="${pick.id}" aria-label="${pick.name}${locked ? ', 잠금' : ''} 자세히">${renderCardFace(pick)}${locked ? `<i class="st-lockmark" aria-hidden="true">${pxIcon('lock', 15)}</i>` : ''}</button>
-          <p class="cf-note"><b>${pick.name}</b><span class="g${gradeOf(pick.id)}">${rarityStarsLabel(pick.rarity)} · ${GRADE_NAMES[gradeOf(pick.id)]}</span>${locked ? `${pxIcon('lock', 12)} 잠근 카드는 팔지 않아요` : `팔 수 있는 <b class="st-n">${spare}장</b> · 가진 ${owned}장${owned <= 1 ? ' (마지막 한 장)' : ''}`}<br />한 장에 ${pxIcon('gold', 12)} ${getCardSellPrice(pick.id)}골드 <button class="hp-link st-lock-btn" data-toggle-lock="${pick.id}">${locked ? '잠금 풀기' : '잠그기'}</button></p>`;
+          <p class="cf-note st-pick"><b class="st-name">${pick.name}</b><span class="g${gradeOf(pick.id)}">${rarityStarsLabel(pick.rarity)} · ${GRADE_NAMES[gradeOf(pick.id)]}</span>${locked ? `${pxIcon('lock', 12)} 잠근 카드는 팔지 않아요` : `<span class="st-nw">팔 수 있는 <b class="st-n">${spare}장</b></span> · <span class="st-nw">가진 ${owned}장</span>${owned <= 1 ? ' <span class="st-nw st-last">마지막 한 장</span>' : ''}`}<br /><span class="st-nw">한 장에 ${pxIcon('gold', 12)} ${getCardSellPrice(pick.id)}골드</span> <button class="hp-link st-lock-btn" data-toggle-lock="${pick.id}">${locked ? '잠금 풀기' : '잠그기'}</button></p>`;
         foot = locked
           ? `<button class="hp-go" data-toggle-lock="${pick.id}">${pxIcon('lock', 15)} 잠금 풀기</button>`
           : `<button class="hp-go ${asking ? 'is-ask' : ''}" data-sell-card="${pick.id}" ${spare > 0 ? '' : 'disabled'}>${asking ? '정말 팔까요?' : '1장 팔기'} ${cost(getCardSellPrice(pick.id))}</button>`;
       } else if (list.length) {
-        foot = `<button class="hp-go" disabled>팔 카드를 고르세요</button>`;
-        altar = `${buyer}<p class="cf-note"><b>팔 카드를 고르세요</b>오른쪽에서 카드를 누르면 값과 팔 수 있는 장수가 보여요</p>`;
+        altar = `${buyer}<p class="cf-note st-hint"><b>팔 카드를 고르세요</b>${bulk.totalCards ? `겹친 카드 ${bulk.totalCards}장은 한 번에 팔 수 있어요` : '카드를 누르면 값과 팔 수 있는 장수가 보여요'}</p>`;
       } else {
         altar = buyer;
       }
       if (list.length || bulk.totalCards) {
-        foot += `<button class="hm-duel" data-act="execBulkSell" ${bulk.totalCards > 0 ? '' : 'disabled'}>한 번에 팔기<small>${bulk.totalCards ? `${bulk.totalCards}장 · ${bulk.totalGold.toLocaleString()}골드` : '팔 겹친 카드 없음'}</small></button>`;
+        foot += `<button class="${pick ? 'hm-duel' : 'hp-go'}" data-act="execBulkSell" ${bulk.totalCards > 0 ? '' : 'disabled'}>한 번에 팔기<small>${bulk.totalCards ? `${bulk.totalCards}장 · ${bulk.totalGold.toLocaleString()}골드` : '팔 겹친 카드 없음'}</small></button>`;
       } else {
         // Nothing to sell yet: one place to get cards, no repeated "nothing" lines
         foot = `<button class="hp-go" data-act="goGemShop">소환하러 가기</button><button class="hm-duel" data-nav="stages">관문으로</button>`;
@@ -3025,8 +3033,11 @@ export class AppShell {
     const tab = (id: 'buy' | 'sell', label: string, dot = '') =>
       `<button role="tab" id="st-tab-${id}" aria-selected="${this.storeTab === id}" aria-controls="st-panel" tabindex="${this.storeTab === id ? 0 : -1}" class="${this.storeTab === id ? 'on' : ''}" data-store-tab="${id}">${label}${dot}</button>`;
     // 되돌리기 stays for the last sale while in the store, outside the announced line
-    const undo = this.storeTab === 'sell' && this.sellUndo && this.save.gold >= this.sellUndo.gold ? `<button class="st-undo" data-act="undoSell">되돌리기</button>` : '';
-    const pill = clockBack ? '기기 시간을 확인해 주세요' : storeResetLeft();
+    const undo =
+      this.storeTab === 'sell' && this.sellUndo && this.save.gold >= this.sellUndo.gold
+        ? `<button class="st-undo" data-act="undoSell" aria-label="방금 판 ${this.sellUndo.items.reduce((n, x) => n + x.n, 0)}장 되돌리기">되돌리기</button>`
+        : '';
+    const pill = clockBack ? '기기 날짜를 확인해 주세요' : storeResetLeft();
     return `
       <div class="screen deck-screen cf-screen st-screen is-${this.storeTab} el-neutral">
         <div class="hp-scene" style="--tall:url('./assets/scenes/store_tall.png');--wide:url('./assets/scenes/store_wide.png')" aria-hidden="true"></div>
@@ -3034,11 +3045,11 @@ export class AppShell {
           ${this.appBar('상점', { gemUp, goldUp })}
           <div class="dk-decks" role="tablist" aria-label="상점 메뉴">${tab('buy', '무료 선물', giftDot)}${tab('sell', '카드 팔기')}</div>
           <div class="cf-altar is-sell"><img class="cf-seller" src="./assets/sprites/merchant.png" alt="떠돌이 상인" draggable="false" />${altar}</div>
-          ${this.storeTab === 'sell' ? `<div class="st-status-row"><p class="dk-status ${note ? 'is-said' : ''}" role="status">${status}</p>${undo}</div>` : ''}
+          ${this.storeTab === 'sell' ? `<div class="st-status-row ${note || undo ? '' : 'is-idle'}"><p class="dk-status ${note ? 'is-said' : ''}" role="status">${status}</p>${undo}</div>` : ''}
         </section>
         <section class="dk-box" id="st-panel" role="tabpanel" aria-labelledby="st-tab-${this.storeTab}">
           ${this.storeTab === 'sell' && !noFilter ? this.renderDeckFilter(false) : ''}
-          ${this.storeTab === 'buy' && (!open || clockBack) ? `<p class="st-reset"><img class="px-ui-ic st-clock-ic" src="./assets/icons/clock.png" width="16" height="16" alt="" draggable="false" /><span data-st-reset>${pill}</span></p>` : ''}
+          ${this.storeTab === 'buy' && (open < 2 || clockBack) ? `<p class="st-reset"><img class="px-ui-ic st-clock-ic" src="./assets/icons/clock.png" width="16" height="16" alt="" draggable="false" /><span data-st-reset>${pill}</span></p>` : ''}
           <div class="dk-grid">${cells || `<p class="dk-none">${empty}</p>`}</div>
         </section>
         <div class="dk-foot hm-go">${foot}</div>
@@ -4691,11 +4702,9 @@ export class AppShell {
       ${this.renderSaveWarningBar()}
       ${html}
       ${
-        this.backToCraft && (this.screen === 'store' || this.screen === 'deck')
+        this.backToCraft && this.screen === 'deck'
           ? '<button class="cf-backlink" data-nav="craft">‹ 조합으로 돌아가기</button>'
-          : this.backToSummon && this.screen === 'store'
-            ? '<button class="cf-backlink" data-nav="shop">‹ 소환으로 돌아가기</button>'
-            : this.backToCodex && ['stages', 'shop', 'craft', 'deck'].includes(this.screen)
+          : this.backToCodex && ['stages', 'shop', 'craft', 'deck'].includes(this.screen)
               ? '<button class="cf-backlink" data-nav="collection">‹ 도감으로 돌아가기</button>'
               : ''
       }
@@ -5858,7 +5867,9 @@ export class AppShell {
         this.toastMsg = nowLocked
           ? wasOnAltar
             ? '잠가서 제단에서 뺐어요. 잠근 카드는 재료로 쓰지 않아요'
-            : '잠갔어요. 한 번에 팔기와 자동 채우기에서 빠져요'
+            : this.screen === 'store'
+              ? '잠갔어요. 잠근 카드는 팔지 않아요'
+              : '잠갔어요. 한 번에 팔기와 자동 채우기에서 빠져요'
           : '잠금을 풀었어요';
         this.render();
       };
@@ -6314,11 +6325,11 @@ export class AppShell {
           this.sellUndo = { items: [{ id: cid, n: 1 }], gold: res.gainedGold ?? 0 };
           // Sold from the card's own page: close it so the sale and the purse show
           if (btn.closest('.card-room')) this.modalCardId = null;
-          // The last spare copy is gone: move on to the next card instead of an empty pick
+          // The last spare copy is gone: nothing else is picked for the next tap, so a quick tap never sells another card
           if (getSpareCount(this.save, cid) <= 0) {
-            const at = before.findIndex(c => c.id === cid);
-            const after = this.storeSellList();
-            this.sellPick = after.find((c, i) => i >= at && !isCardLocked(this.save, c.id))?.id ?? after.filter(c => !isCardLocked(this.save, c.id)).pop()?.id ?? null;
+            void before;
+            this.sellPick = null;
+            this.toastMsg = `${josa(getCard(cid).name, '은', '는')} 다 팔았어요 · ${res.gainedGold}골드 · 다음 카드를 고르세요`;
           }
         }
         this.render();
@@ -6358,7 +6369,7 @@ export class AppShell {
           return;
         }
         if (placement === 'gems') {
-          this.toastMsg = `보석 ${res.rewardGems ?? 100}개를 받았어요`;
+          this.toastMsg = `보석 ${res.rewardGems ?? AD_REWARD_GEMS}개를 받았어요`;
           sfx.play('victory');
         } else if (placement === 'candleRelight') {
           this.toastMsg = '꺼졌던 오늘의 촛불 연속 기록을 되살렸어요!';

@@ -695,7 +695,7 @@ export function sellSingleCardCopy(
     return { ok: false, reason: (save.collection[exactCardId] ?? 0) > 0 ? '덱에 넣은 카드는 팔 수 없어요' : '가진 카드가 없어요' };
   }
   if (!preservesPlayableDeck(save, { [exactCardId]: -1 })) {
-    return { ok: false, reason: MIN_DECK_SOFTLOCK_MSG };
+    return { ok: false, reason: '이 카드를 팔면 출전할 덱을 만들 수 없어요' };
   }
   const gainedGold = getCardSellPrice(exactCardId);
   const cur = save.collection[exactCardId] ?? 0;

@@ -25,6 +25,8 @@ import {
   WORLD_REGIONS,
 } from '../data/worldMap';
 import {
+  AD_REWARD_GEMS,
+  dailyAdsClockBack,
   DAILY_AD_LIMITS,
   ensureFreshDailyAds,
   getRemainingDailyAdCount,
@@ -1875,8 +1877,8 @@ export function claimRewardedAd(
   remaining?: number;
 } {
   const today = todayDateKey();
-  if (save.dailyAds?.date && today < save.dailyAds.date) {
-    return { ok: false, reason: '기기 시간이 과거로 바뀌었어요. 시간을 확인해 주세요' };
+  if (dailyAdsClockBack(save)) {
+    return { ok: false, reason: '기기 날짜가 마지막 기록보다 이전이에요. 날짜와 시간을 맞춰 주세요' };
   }
   const ads = ensureFreshDailyAds(save);
   const max = DAILY_AD_LIMITS[placement].maxPerDay;
@@ -1907,7 +1909,7 @@ export function claimRewardedAd(
 
   ads[placement] = (ads[placement] ?? 0) + 1;
   if (placement === 'gems') {
-    const rewardGems = 100;
+    const rewardGems = AD_REWARD_GEMS;
     save.gems = (save.gems ?? 0) + rewardGems;
     persistSave(save);
     return { ok: true, rewardGems, remaining: Math.max(0, max - ads.gems) };

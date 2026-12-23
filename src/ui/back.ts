@@ -50,6 +50,7 @@ const STEPS = [
   '[data-act="deckDeployBack"]',
   // Came from craft or summon: back goes there, not home
   '.cf-backlink',
+  '.app-bar .ab-back',
   'button[data-nav="home"]',
 ];
 

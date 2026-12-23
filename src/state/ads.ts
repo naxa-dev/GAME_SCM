@@ -24,6 +24,8 @@ export async function showAdPrivacyOptions(): Promise<boolean> {
   }
 }
 let showing = false;
+/** How long an ad may take to load before the tap counts as failed */
+const AD_LOAD_TIMEOUT_MS = 15000;
 
 const admob = () => import('@capacitor-community/admob');
 
@@ -32,14 +34,19 @@ export function startAds(): Promise<boolean> {
   if (!Capacitor.isNativePlatform()) return Promise.resolve(false);
   started ??= (async () => {
     try {
-      const { AdMob, AdmobConsentStatus } = await admob();
+      const { AdMob, AdmobConsentStatus, MaxAdContentRating } = await admob();
       let info = await AdMob.requestConsentInfo();
       if (info.isConsentFormAvailable && info.status === AdmobConsentStatus.REQUIRED) {
         info = await AdMob.showConsentForm();
       }
       privacyOptionsNeeded = String(info.privacyOptionsRequirementStatus) === 'REQUIRED';
       if (!info.canRequestAds) return false;
-      await AdMob.initialize();
+      // The game is for ages 13 and up (not child-directed): ads stay at the Teen rating or below
+      await AdMob.initialize({
+        tagForChildDirectedTreatment: false,
+        tagForUnderAgeOfConsent: false,
+        maxAdContentRating: MaxAdContentRating.Teen,
+      });
       return true;
     } catch {
       return false;
@@ -59,9 +66,21 @@ export async function playRewardedAd(): Promise<AdOutcome> {
   showing = true;
   try {
     if (!(await startAds())) return 'failed';
-    const { AdMob } = await admob();
-    await AdMob.prepareRewardVideoAd({ adId: ADMOB_IDS.rewarded, isTesting: TEST_ADS });
+    const { AdMob, RewardAdPluginEvents } = await admob();
+    // A slow network gives up after a while instead of holding every gift button
+    await Promise.race([
+      AdMob.prepareRewardVideoAd({ adId: ADMOB_IDS.rewarded, isTesting: TEST_ADS }),
+      new Promise((_, reject) => window.setTimeout(() => reject(new Error('ad load timeout')), AD_LOAD_TIMEOUT_MS)),
+    ]);
+    // The reward arrives while the ad is still on screen: wait for it to close, so the game's reveal and sound are seen and heard
+    let closedHandle: { remove: () => Promise<void> } | null = null;
+    const closed = new Promise<void>(resolve => {
+      void AdMob.addListener(RewardAdPluginEvents.Dismissed, () => resolve()).then(h => (closedHandle = h));
+    });
     await AdMob.showRewardVideoAd();
+    await Promise.race([closed, new Promise(resolve => window.setTimeout(resolve, 5000))]);
+    void (closedHandle as { remove: () => Promise<void> } | null)?.remove();
+    failedInRow = 0;
     return 'rewarded';
   } catch (err) {
     const code = (err as { code?: unknown } | null)?.code;
@@ -71,6 +90,14 @@ export async function playRewardedAd(): Promise<AdOutcome> {
   }
 }
 
+/** Failed ad loads in a row; a rewarded ad resets it */
+let failedInRow = 0;
+
 export function adOutcomeNote(outcome: AdOutcome): string {
-  return outcome === 'cancelled' ? '광고를 끝까지 보면 보상을 받을 수 있어요' : '지금은 광고를 불러올 수 없어요. 잠시 뒤에 다시 해 주세요';
+  if (outcome === 'cancelled') return '광고를 끝까지 보면 보상을 받을 수 있어요';
+  failedInRow++;
+  // Twice in a row: say what the player can check
+  return failedInRow >= 2
+    ? `광고를 불러오지 못했어요. 인터넷 연결을 확인해 주세요${privacyOptionsNeeded ? ' · 광고 설정은 설정 › 광고 개인정보 선택에서 바꿀 수 있어요' : ''}`
+    : '지금은 광고를 불러올 수 없어요. 잠시 뒤에 다시 해 주세요';
 }

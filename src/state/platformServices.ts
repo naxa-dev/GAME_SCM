@@ -130,11 +130,14 @@ export const ADMOB_IDS = {
   rewarded: TEST_ADS ? 'ca-app-pub-3940256099942544/5224354917' : 'ca-app-pub-7090845684640158/8361542338',
 } as const;
 
+/** Gems one store gift ad gives: the screen's words are made from this */
+export const AD_REWARD_GEMS = 100;
+
 /** One ad opens battle double speed for this long. */
 export const SPEED_BOOST_MS = 30 * 60 * 1000;
 
 export const DAILY_AD_LIMITS: Record<RewardedAdPlacement, { maxPerDay: number; label: string; rewardDesc: string }> = {
-  gems: { maxPerDay: 1, label: '오늘의 무료 보석', rewardDesc: '하루 한 번 보석 100개' },
+  gems: { maxPerDay: 1, label: '오늘의 무료 보석', rewardDesc: `하루 한 번 보석 ${AD_REWARD_GEMS}개` },
   freePull: { maxPerDay: 3, label: '오늘의 무료 카드', rewardDesc: '상시 소환 1회' },
   doubleReward: { maxPerDay: 5, label: '전투 승리 보상 2배', rewardDesc: '스테이지 클리어 골드 2배' },
   revive: { maxPerDay: 2, label: '패배 시 영혼 부활', rewardDesc: '해당 전투 마스터 체력 회복 후 속행' },
@@ -156,6 +159,24 @@ export function weekDateKey(d: Date = new Date()): string {
   return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
 }
 
+/** Days from one YYYY-MM-DD key to another (b - a) */
+function dayGap(a: string, b: string): number {
+  const t = (k: string) => Date.UTC(Number(k.slice(0, 4)), Number(k.slice(5, 7)) - 1, Number(k.slice(8, 10)));
+  return Math.round((t(b) - t(a)) / 86400000);
+}
+
+/**
+ * The saved gift day is a little ahead of the device's (the clock was set back): the gifts wait for it.
+ * A day more than two ahead came from a clock that was set far forward and then corrected,
+ * so it no longer counts: waiting a year for the next gift would punish the fix.
+ */
+export function dailyAdsClockBack(save: SaveData, now: Date = new Date()): boolean {
+  const date = save.dailyAds?.date;
+  if (!date) return false;
+  const gap = dayGap(todayDateKey(now), date);
+  return gap > 0 && gap <= 2;
+}
+
 /** Resets daily ad counters only when the calendar date advances forward (clock-rollback safe). */
 export function ensureFreshDailyAds(
   save: SaveData,
@@ -163,7 +184,7 @@ export function ensureFreshDailyAds(
 ): NonNullable<SaveData['dailyAds']> {
   const today = todayDateKey(now);
   const cur = save.dailyAds;
-  if (!cur || !cur.date || today > cur.date) {
+  if (!cur || !cur.date || today > cur.date || dayGap(today, cur.date) > 2) {
     const fresh = {
       date: today,
       gems: 0,
@@ -189,7 +210,7 @@ export function getRemainingDailyAdCount(
   const max = DAILY_AD_LIMITS[placement].maxPerDay;
   const today = todayDateKey(now);
   const ads = save.dailyAds;
-  if (!ads || !ads.date || today > ads.date) return max;
+  if (!ads || !ads.date || today > ads.date || dayGap(today, ads.date) > 2) return max;
   if (today < ads.date) return 0;
   const used = ads[placement] ?? 0;
   return Math.max(0, max - used);
