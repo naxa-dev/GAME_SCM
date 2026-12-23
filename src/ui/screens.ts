@@ -4381,7 +4381,7 @@ export class AppShell {
         </div>
         ${
           this.ruleToc
-            ? `<nav class="hp-figure ru-toc" aria-label="목차"><ol>${pages.map((x, i) => `<li><button class="${i === at ? 'on' : ''}" data-rule-page="${i}" ${i === at ? 'aria-current="page"' : ''}><i>${i + 1}</i>${x.title}</button></li>`).join('')}</ol></nav>`
+            ? `<nav class="hp-figure ru-toc" aria-label="목차"><h2 class="cr-name ru-toc-title">목차</h2><ol>${pages.map((x, i) => `<li><button class="${i === at ? 'on' : ''}" data-rule-page="${i}" ${i === at ? 'aria-current="page"' : ''}><i>${i + 1}</i>${x.title}</button></li>`).join('')}</ol></nav>`
             : `<div class="hp-figure ru-figure"><div class="ru-art">${pg.art}</div></div>
         <div class="hp-copy">
           <h2 class="cr-name">${pg.title}</h2>
