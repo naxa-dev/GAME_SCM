@@ -47,7 +47,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         actors: [{ pos: 'center', sprite: 'stag', name: '칠흑성좌의 신왕', emotion: 'dark', isBoss: true }],
         speakerSlot: 'narrator',
         speakerName: '연대기 기록',
-        text: '연대기에는 이렇게 적혀 있다. 천 년 전, 다섯 수호자가 재앙 「칠흑성좌의 신왕」을 영혼의 성좌에 가두었노라고. 그 봉인에 지금, 금이 가고 있다.',
+        text: '연대기에는 이렇게 적혀 있다. 천 년 전, 다섯 수호자가 재앙 「칠흑성좌의 신왕」을 영혼의 성좌에 가두었노라고. 여섯 날개를 펼치고 일식 왕관을 쓴, 거대한 사슴이었다고. 그 봉인에 지금, 금이 가고 있다.',
         fx: 'flash',
       },
       {
@@ -2161,7 +2161,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'normal' }, { pos: 'right', sprite: 'seraph', name: '대천사 미카엘', emotion: 'normal', isBoss: true, flip: true }],
         speakerSlot: 'right',
         speakerName: '대천사 미카엘',
-        text: '연대기는 우리가 썼다. 사슴을 재앙이라 적으라 명한 것도 나다. 우리의 전쟁을 덮으려고.',
+        text: '연대기는 우리가 썼다. 사슴에게 「신왕」이라는 이름을 붙여 재앙으로 적으라 명한 것도 나다. 우리의 전쟁을 덮으려고.',
       },
       {
         bg: 'light',
