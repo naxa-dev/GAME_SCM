@@ -1,4 +1,5 @@
 import type { Faction } from '../art/factions';
+import type { BossMove } from '../types';
 import { playFx } from './fxSprites';
 import type { PixelVfxLayer } from './pixelVfx';
 
@@ -16,6 +17,7 @@ const MAGMA = ['#fff3c4', '#ffb14a', '#e8561e', '#8f1d12', '#1c0b09'];
 const FROST = ['#f2fcff', '#a8ecff', '#52b8e8', '#216096', '#0c2340'];
 const VENOM = ['#eafff2', '#82f5b0', '#34c278', '#176642', '#0a2419'];
 const ABYSS = ['#f3e6ff', '#c79af0', '#9460c4', '#5a2e8a', '#1d1030'];
+const ECLIPSE = ['#fafcff', '#f6cc62', '#74e6ff', '#8e5ef0', '#16132b'];
 
 /** Repeatable noise so every frame of an effect keeps its own grain. */
 const rnd = (n: number) => {
@@ -34,16 +36,85 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
   const host = vfx.host;
   const wait = (ms: number) => new Promise<void>(resolve => setTimeout(resolve, ms * speed));
 
-  if (kind === 'dragon' || kind === 'stag') {
-    const soul = kind === 'stag';
-    // Measured on the sheets: the dragon's jaw, the king's lowered antlers
-    const mx = dir * (soul ? 40 : 35);
-    const my = soul ? -20 : -60;
+  if (kind === 'stag') {
+    // God-King of the Obsidian Constellation: sweeps a Black-Sun Eclipse Crescent + streaking Star-Blades, then erupts Astral Judgement Pillars!
+    const flip = dir > 0;
+    const turn = Math.round((Math.atan2(b.y - 16 * s - (a.y - 24 * s), b.x - a.x) * 180) / Math.PI) + (flip ? 0 : 180);
+    playFx(host, 'eclipse_slash', {
+      from, to, centred: true, flip, turn, dur: 430 * speed, steps: 8,
+      keys: [
+        { go: 0.06, x: dir * 24, y: -24, sx: 0.65, sy: 0.65, alpha: 0.9 },
+        { go: 0.55, y: -20, sx: 1.15, sy: 1.15, at: 0.48 },
+        { go: 1.0, y: -16, sx: 1.35, sy: 1.25, alpha: 0.95, at: 0.86 },
+        { go: 1.05, y: -16, sx: 1.5, sy: 1.4, alpha: 0 },
+      ],
+    });
+    for (let i = 0; i < 6; i++) {
+      const sz = 0.6 + rnd(i) * 0.45;
+      playFx(host, 'soul_puff', {
+        from, to, centred: true, turn: turn - 135, dur: 380 * speed, delay: i * 34 * speed, steps: 6,
+        keys: [
+          { go: 0.05, x: dir * 20, y: -26 + (i - 2.5) * 6, sx: 0.4, sy: 0.4 },
+          { go: 0.55, y: -20 + (rnd(i + 3) - 0.5) * 16, sx: sz, sy: sz, at: 0.5 },
+          { go: 1, x: (rnd(i + 7) - 0.5) * 14, y: -14, sx: sz * 0.8, sy: sz * 0.8, alpha: 0 },
+        ],
+      });
+    }
+    [[0, 0, 1.25], [-20, 5, 0.88], [20, 4, 0.92]].forEach(([x, y, z], i) =>
+      playFx(host, i === 0 ? 'star_pillar' : 'soul_blast', {
+        from: to, dur: 580 * speed, delay: (330 + i * 55) * speed, flip: i === 1,
+        keys: [
+          { x, y: y + 6, up: 0, sx: z * 0.85, sy: z * 0.4 },
+          { x, y: y + 6, up: 1, sx: z, sy: z * 1.18, at: 0.28 },
+          { x, y: y + 6, up: 1, sx: z * 0.95, sy: z, at: 0.72 },
+          { x, y: y + 6, up: 1, sx: z * 0.55, sy: z * 0.6, alpha: 0 },
+        ],
+      })
+    );
+    playFx(host, 'eclipse_seal', {
+      from: to, centred: true, dur: 560 * speed, delay: 320 * speed, steps: 7,
+      keys: [
+        { y: -16, sx: 0.45, sy: 0.45, alpha: 0.9 },
+        { y: -16, sx: 1.25, sy: 1.1, at: 0.36 },
+        { y: -16, sx: 1.45, sy: 1.25, alpha: 0 },
+      ],
+    });
+    return vfx.addEffect(760 * speed, 0.38, (ctx, t, w, h) => {
+      if (t < 0.44) {
+        ctx.fillStyle = `rgba(14,12,32,${(Math.sin((t / 0.44) * Math.PI) * 0.36).toFixed(3)})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+      if (t > 0.32) {
+        const p = Math.min(1, (t - 0.32) / 0.68);
+        const fade = Math.max(0, 1 - p);
+        const cy = b.y - 18 * s;
+        // Black-Sun Total Eclipse corona ring + diagonal golden-cyan star cross at target!
+        const rad = Math.round((12 + p * 42) * s);
+        for (let i = 0; i < 28; i++) {
+          const an = (i / 28) * Math.PI * 2 + p * 0.6;
+          ctx.fillStyle = ECLIPSE[i % 4];
+          const sz = Math.max(2, Math.round((i % 4 === 0 ? 5 : 3) * s * fade));
+          ctx.fillRect(Math.round(b.x + Math.cos(an) * rad), Math.round(cy + Math.sin(an) * rad * 0.65), sz, sz);
+        }
+        if (p < 0.55) {
+          const coreR = Math.round(9 * s * (1 - p * 0.7));
+          ctx.fillStyle = ECLIPSE[1];
+          ctx.fillRect(Math.round(b.x - coreR - 2), Math.round(cy - coreR - 2), (coreR + 2) * 2, (coreR + 2) * 2);
+          ctx.fillStyle = ECLIPSE[4];
+          ctx.fillRect(Math.round(b.x - coreR), Math.round(cy - coreR), coreR * 2, coreR * 2);
+        }
+      }
+    });
+  }
+
+  if (kind === 'dragon') {
+    const mx = dir * 35;
+    const my = -60;
     // The drawn fireball flies down-left; turn it towards the target in eighths
     const turn = Math.round(((Math.atan2(b.y - 14 * s - (a.y + my * 2.2 * s), b.x - (a.x + mx * 2.2 * s)) * 180) / Math.PI - 135) / 45) * 45;
     for (let i = 0; i < 11; i++) {
       const size = 0.75 + rnd(i) * 0.5;
-      playFx(host, soul ? 'soul_puff' : 'puff', {
+      playFx(host, 'puff', {
         from, to, centred: true, turn, dur: 400 * speed, delay: i * 42 * speed, steps: 6,
         keys: [
           { go: 0, x: mx, y: my, sx: 0.4, sy: 0.4 },
@@ -53,7 +124,7 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
       });
     }
     [[0, 0, 1.25], [-19, 5, 0.85], [20, 3, 0.95]].forEach(([x, y, z], i) =>
-      playFx(host, soul ? 'soul_blast' : 'blast', {
+      playFx(host, 'blast', {
         from: to, dur: 560 * speed, delay: (390 + i * 70) * speed, flip: i === 1,
         keys: [{ x, y: y + 5, sx: z, sy: z * 0.3 }, { x, y: y + 5, sx: z, sy: z * 1.15, at: 0.3 }, { x, y: y + 5, sx: z * 0.9, sy: z, at: 0.7 }, { x, y: y + 5, sx: z * 0.5, sy: z * 0.5, alpha: 0 }],
       })
@@ -404,4 +475,170 @@ export function playFactionHit(vfx: PixelVfxLayer, faction: Faction, at: Pt, hea
       for (let i = 0; i < 6; i++) px(ABYSS[3 + (i % 2)], c.x + (rnd(i) - 0.5) * 80 * s, y0 - 30 * s + t * 60 * s * (0.6 + rnd(i + 3)), 7 * s, 2 * s);
     }
   });
+}
+
+/**
+ * Dedicated multi-tile spectacle for telegraphed Boss Skills (`bossStrike`),
+ * including the 3 exclusive Final Boss skills (`eclipseCleave`, `astralSeal`, `eclipseApocalypse`).
+ */
+export function playFinalBossSkillVfx(
+  vfx: PixelVfxLayer,
+  move: BossMove | undefined,
+  from: Pt,
+  targets: Pt[],
+  fast: boolean
+): Promise<void> {
+  const speed = fast ? 0.55 : 1;
+  const host = vfx.host;
+  const s = vfx.artScale;
+  const pts = targets.length ? targets : [from];
+  const canvasPts = pts.map(p => vfx.toCanvas(p.x, p.y));
+
+  if (move === 'eclipseCleave') {
+    // Sweeping horizontal Black-Sun Eclipse Greatsword Wave across the entire row!
+    const first = pts[0];
+    const last = pts[pts.length - 1];
+    playFx(host, 'eclipse_slash', {
+      from: first, to: last, centred: true, dur: 520 * speed, steps: 9,
+      keys: [
+        { go: -0.15, y: -18, sx: 1.25, sy: 1.15, alpha: 0.9 },
+        { go: 0.5,   y: -18, sx: 1.75, sy: 1.35, at: 0.48 },
+        { go: 1.15,  y: -18, sx: 1.45, sy: 1.15, alpha: 0 },
+      ],
+    });
+    pts.forEach((pt, i) => {
+      playFx(host, 'star_pillar', {
+        from: pt, dur: 560 * speed, delay: i * 85 * speed,
+        keys: [
+          { y: 8, up: 0, sx: 0.9, sy: 0.5 },
+          { y: 8, up: 1, sx: 1.15, sy: 1.2, at: 0.28 },
+          { y: 8, up: 1, sx: 1.0, sy: 1.0, at: 0.72 },
+          { y: 8, up: 1, sx: 0.6, sy: 0.6, alpha: 0 },
+        ],
+      });
+    });
+    return vfx.addEffect(620 * speed, 0.34, (ctx, t, w, h) => {
+      if (t < 0.45) {
+        ctx.fillStyle = `rgba(14,12,32,${(Math.sin((t / 0.45) * Math.PI) * 0.35).toFixed(3)})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+      const c0 = canvasPts[0];
+      const c1 = canvasPts[canvasPts.length - 1];
+      const p = Math.min(1, t * 2.4);
+      const fade = t < 0.5 ? 1 : Math.max(0, 1 - (t - 0.5) / 0.5);
+      for (let k = 0; k < 36; k++) {
+        const u = k / 35;
+        if (u > p) continue;
+        const X = c0.x + (c1.x - c0.x) * u;
+        const Y = c0.y + (c1.y - c0.y) * u - 16 * s;
+        const half = Math.max(1, Math.round(9 * s * fade * Math.sin(Math.max(0.08, u) * Math.PI)));
+        ctx.fillStyle = ECLIPSE[3];
+        ctx.fillRect(Math.round(X - 2), Math.round(Y - half - 2), 6, half * 2 + 4);
+        ctx.fillStyle = ECLIPSE[1];
+        ctx.fillRect(Math.round(X - 1), Math.round(Y - half), 4, half * 2);
+        ctx.fillStyle = ECLIPSE[0];
+        ctx.fillRect(Math.round(X), Math.round(Y - Math.round(half * 0.4)), 3, Math.max(2, Math.round(half * 0.8)));
+      }
+    });
+  }
+
+  if (move === 'astralSeal') {
+    // Black-Sun Eclipse Halo & 4 Astral Candle Seal Chains descending to lock down target creatures!
+    pts.forEach((pt, i) => {
+      playFx(host, 'eclipse_seal', {
+        from: pt, centred: true, dur: 680 * speed, delay: i * 90 * speed, steps: 8,
+        keys: [
+          { y: -64, sx: 1.45, sy: 1.45, alpha: 0.85 },
+          { y: -14, sx: 1.15, sy: 1.05, alpha: 1, at: 0.34 },
+          { y: -14, sx: 1.05, sy: 0.98, alpha: 1, at: 0.78 },
+          { y: -14, sx: 0.85, sy: 0.8, alpha: 0 },
+        ],
+      });
+      playFx(host, 'soul_blast', {
+        from: pt, dur: 540 * speed, delay: (140 + i * 90) * speed,
+        keys: [
+          { y: 6, sx: 0.9, sy: 0.35 },
+          { y: 6, sx: 1.1, sy: 1.2, at: 0.3 },
+          { y: 6, sx: 0.75, sy: 0.8, alpha: 0 },
+        ],
+      });
+    });
+    return vfx.addEffect(660 * speed, 0.36, (ctx, t) => {
+      const fade = Math.max(0, 1 - t);
+      for (const c of canvasPts) {
+        for (let i = 0; i < 16; i++) {
+          const an = (i / 16) * Math.PI * 2 + t * 2.2;
+          const r = (34 - t * 18) * s;
+          ctx.fillStyle = ECLIPSE[i % 3];
+          ctx.fillRect(Math.round(c.x + Math.cos(an) * r), Math.round(c.y - 16 * s + Math.sin(an) * r * 0.62), Math.max(2, Math.round(4 * s * fade)), Math.max(2, Math.round(4 * s * fade)));
+        }
+      }
+    });
+  }
+
+  if (move === 'eclipseApocalypse') {
+    // Cataclysmic Black-Sun Total Eclipse Descend + Towering Constellation Pillars + Life-Drain Soul Comets back to God-King!
+    pts.forEach((pt, i) => {
+      playFx(host, 'star_pillar', {
+        from: pt, dur: 740 * speed, delay: (180 + i * 90) * speed,
+        keys: [
+          { y: 10, up: 0, sx: 1.1, sy: 0.5 },
+          { y: 10, up: 1, sx: 1.4, sy: 1.38, at: 0.25 },
+          { y: 10, up: 1, sx: 1.2, sy: 1.15, at: 0.76 },
+          { y: 10, up: 1, sx: 0.7, sy: 0.7, alpha: 0 },
+        ],
+      });
+      playFx(host, 'eclipse_seal', {
+        from: pt, centred: true, dur: 640 * speed, delay: (160 + i * 90) * speed,
+        keys: [
+          { y: -12, sx: 0.6, sy: 0.6 },
+          { y: -12, sx: 1.45, sy: 1.25, at: 0.35 },
+          { y: -12, sx: 1.7, sy: 1.4, alpha: 0 },
+        ],
+      });
+      for (let k = 0; k < 3; k++) {
+        playFx(host, 'soul_puff', {
+          from: pt, to: from, centred: true, turn: -45, dur: 440 * speed, delay: (320 + i * 70 + k * 50) * speed, steps: 6,
+          keys: [
+            { go: 0, y: -16, sx: 0.85, sy: 0.85 },
+            { go: 0.5, x: (k - 1) * 14, y: -42, sx: 1.0, sy: 1.0, at: 0.5 },
+            { go: 1, y: -28, sx: 0.45, sy: 0.45, alpha: 0 },
+          ],
+        });
+      }
+    });
+    return vfx.addEffect(840 * speed, 0.42, (ctx, t, w, h) => {
+      // Total Eclipse sky darkening + overhead Black-Sun Diamond Ring Corona!
+      if (t < 0.75) {
+        ctx.fillStyle = `rgba(10,9,24,${(Math.sin((t / 0.75) * Math.PI) * 0.48).toFixed(3)})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+      const midX = canvasPts.reduce((acc, p) => acc + p.x, 0) / canvasPts.length;
+      const topY = Math.max(44 * s, Math.min(...canvasPts.map(p => p.y)) - 74 * s);
+      const sunOpen = Math.min(1, t / 0.25) * (t > 0.72 ? Math.max(0, 1 - (t - 0.72) / 0.28) : 1);
+      if (sunOpen > 0.05) {
+        const r = Math.round(22 * s * sunOpen);
+        ctx.fillStyle = ECLIPSE[0];
+        ctx.fillRect(Math.round(midX - r * 1.9), Math.round(topY - 2 * s), Math.round(r * 3.8), Math.max(2, Math.round(4 * s)));
+        ctx.fillRect(Math.round(midX - 2 * s), Math.round(topY - r * 1.9), Math.max(2, Math.round(4 * s)), Math.round(r * 3.8));
+        ctx.fillStyle = ECLIPSE[1];
+        ctx.fillRect(Math.round(midX - r - 3 * s), Math.round(topY - r - 3 * s), Math.round((r + 3 * s) * 2), Math.round((r + 3 * s) * 2));
+        ctx.fillStyle = ECLIPSE[4];
+        ctx.fillRect(Math.round(midX - r), Math.round(topY - r), r * 2, r * 2);
+      }
+    });
+  }
+
+  // Regional boss telegraphed strikes (breath, tide, roots, judgement, harvest, charge)
+  const facMap: Record<string, Faction> = {
+    breath: 'inferno',
+    tide: 'abyss',
+    roots: 'grove',
+    judgement: 'heaven',
+    harvest: 'undead',
+    charge: 'none',
+  };
+  const fac = (move && facMap[move]) || 'none';
+  for (const pt of pts) playFactionHit(vfx, fac, pt, true, 1, fast);
+  return new Promise(resolve => setTimeout(resolve, 260 * speed));
 }

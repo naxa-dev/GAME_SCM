@@ -1,4 +1,4 @@
-# 03_보스 — 10대 거대 보스 (촛불 사슴왕 1·2페이즈 진신 및 보스 전용 전장 포함)
+# 03_보스 — 10대 거대 보스 (칠흑성좌의 신왕 1·2페이즈 일식신황 및 보스 전용 전장 포함)
 
 총 **72개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
 
@@ -11,7 +11,7 @@
 | `거대일러_팝아웃/seraph.png` | 대천사 미카엘 (성광 거대 보스 · UR) | `public/assets/boss/seraph.png` |
 | `거대일러_팝아웃/skadi.png` | 빙해의 여제 스카디 (냉기 거대 보스 · UR) | `public/assets/boss/skadi.png` |
 | `거대일러_팝아웃/sol.png` | 태양성검 대단장 솔 (성광 거대 보스 · UR) | `public/assets/boss/sol.png` |
-| `거대일러_팝아웃/stag.png` | 촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR) | `public/assets/boss/stag.png` |
+| `거대일러_팝아웃/stag.png` | 칠흑성좌의 신왕 (최종 보스 1·2페이즈 일식신황 · 어둠 UR) | `public/assets/boss/stag.png` |
 | `거대일러_팝아웃/surt.png` | 잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) | `public/assets/boss/surt.png` |
 | `거대일러_팝아웃/treant.png` | 고대 세계수 (대지 거대 보스 · UR) | `public/assets/boss/treant.png` |
 | `보스전용_전장배경/b_demon_tall.png` | 보스전 전용 배경 씬 (b_demon_tall) | `public/assets/scenes/b_demon_tall.png` |
@@ -33,8 +33,8 @@
 | `스탠딩_초상화/seraph.png` | 대천사 미카엘 (성광 거대 보스 · UR) (스탠딩/초상화) | `public/assets/sprites/seraph.png` |
 | `스탠딩_초상화/skadi.png` | 빙해의 여제 스카디 (냉기 거대 보스 · UR) (스탠딩/초상화) | `public/assets/sprites/skadi.png` |
 | `스탠딩_초상화/sol.png` | 태양성검 대단장 솔 (성광 거대 보스 · UR) (스탠딩/초상화) | `public/assets/sprites/sol.png` |
-| `스탠딩_초상화/stag_face.png` | 촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR) (스탠딩/초상화) | `public/assets/sprites/stag_face.png` |
-| `스탠딩_초상화/stag.png` | 촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR) (스탠딩/초상화) | `public/assets/sprites/stag.png` |
+| `스탠딩_초상화/stag_face.png` | 칠흑성좌의 신왕 (최종 보스 1·2페이즈 일식신황 · 어둠 UR) (스탠딩/초상화) | `public/assets/sprites/stag_face.png` |
+| `스탠딩_초상화/stag.png` | 칠흑성좌의 신왕 (최종 보스 1·2페이즈 일식신황 · 어둠 UR) (스탠딩/초상화) | `public/assets/sprites/stag.png` |
 | `스탠딩_초상화/surt.png` | 잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) (스탠딩/초상화) | `public/assets/sprites/surt.png` |
 | `스탠딩_초상화/treant.png` | 고대 세계수 (대지 거대 보스 · UR) (스탠딩/초상화) | `public/assets/sprites/treant.png` |
 | `전투모션/demon_moves.png` | 마왕 루시퍼 (어둠 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/demon_moves.png` |
@@ -55,8 +55,8 @@
 | `전투모션/skadi.png` | 빙해의 여제 스카디 (냉기 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/skadi.png` |
 | `전투모션/sol_moves.png` | 태양성검 대단장 솔 (성광 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/sol_moves.png` |
 | `전투모션/sol.png` | 태양성검 대단장 솔 (성광 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/sol.png` |
-| `전투모션/stag_moves.png` | 촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR) (32프레임 거대 모션) | `public/assets/units/stag_moves.png` |
-| `전투모션/stag.png` | 촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR) (전투 페이즈 시트) | `public/assets/units/stag.png` |
+| `전투모션/stag_moves.png` | 칠흑성좌의 신왕 (최종 보스 1·2페이즈 일식신황 · 어둠 UR) (32프레임 거대 모션) | `public/assets/units/stag_moves.png` |
+| `전투모션/stag.png` | 칠흑성좌의 신왕 (최종 보스 1·2페이즈 일식신황 · 어둠 UR) (전투 페이즈 시트) | `public/assets/units/stag.png` |
 | `전투모션/surt_moves.png` | 잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/surt_moves.png` |
 | `전투모션/surt.png` | 잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/surt.png` |
 | `전투모션/treant_1.png` | 고대 세계수 (대지 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/treant_1.png` |
@@ -64,15 +64,15 @@
 | `전투모션/treant_3.png` | 고대 세계수 (대지 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/treant_3.png` |
 | `전투모션/treant_moves.png` | 고대 세계수 (대지 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/treant_moves.png` |
 | `전투모션/treant.png` | 고대 세계수 (대지 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/treant.png` |
-| `촛불사슴왕_1페이즈_전투클립/stag_atk_lv.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_atk_lv · 촛불 번호 레이어) | `public/assets/battle/stag_atk_lv.png` |
-| `촛불사슴왕_1페이즈_전투클립/stag_atk.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_atk) | `public/assets/battle/stag_atk.png` |
-| `촛불사슴왕_1페이즈_전투클립/stag_fall_lv.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_fall_lv · 촛불 번호 레이어) | `public/assets/battle/stag_fall_lv.png` |
-| `촛불사슴왕_1페이즈_전투클립/stag_fall.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_fall) | `public/assets/battle/stag_fall.png` |
-| `촛불사슴왕_1페이즈_전투클립/stag_hurt_lv.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_hurt_lv · 촛불 번호 레이어) | `public/assets/battle/stag_hurt_lv.png` |
-| `촛불사슴왕_1페이즈_전투클립/stag_hurt.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_hurt) | `public/assets/battle/stag_hurt.png` |
-| `촛불사슴왕_1페이즈_전투클립/stag_idle_lv.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_idle_lv · 촛불 번호 레이어) | `public/assets/battle/stag_idle_lv.png` |
-| `촛불사슴왕_1페이즈_전투클립/stag_idle.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_idle) | `public/assets/battle/stag_idle.png` |
-| `촛불사슴왕_1페이즈_전투클립/stag_rage_lv.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_rage_lv · 촛불 번호 레이어) | `public/assets/battle/stag_rage_lv.png` |
-| `촛불사슴왕_1페이즈_전투클립/stag_rage.png` | 촛불 사슴왕 1페이즈 전투 클립 (stag_rage) | `public/assets/battle/stag_rage.png` |
-| `촛불사슴왕_2페이즈_각성/stag_true_moves_lv.png` | 촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_true_moves_lv) | `public/assets/battle/stag_true_moves_lv.png` |
-| `촛불사슴왕_2페이즈_각성/stag_true_moves.png` | 촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (stag_true_moves) | `public/assets/battle/stag_true_moves.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_atk_lv.png` | 칠흑성좌의 신왕 1페이즈 전투 클립 (stag_atk_lv · 촛불 번호 레이어) | `public/assets/battle/stag_atk_lv.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_atk.png` | 칠흑성좌의 신왕 1페이즈 전투 클립 (stag_atk) | `public/assets/battle/stag_atk.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_fall_lv.png` | 칠흑성좌의 신왕 1페이즈 전투 클립 (stag_fall_lv · 촛불 번호 레이어) | `public/assets/battle/stag_fall_lv.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_fall.png` | 칠흑성좌의 신왕 1페이즈 전투 클립 (stag_fall) | `public/assets/battle/stag_fall.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_hurt_lv.png` | 칠흑성좌의 신왕 1페이즈 전투 클립 (stag_hurt_lv · 촛불 번호 레이어) | `public/assets/battle/stag_hurt_lv.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_hurt.png` | 칠흑성좌의 신왕 1페이즈 전투 클립 (stag_hurt) | `public/assets/battle/stag_hurt.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_idle_lv.png` | 칠흑성좌의 신왕 1페이즈 전투 클립 (stag_idle_lv · 촛불 번호 레이어) | `public/assets/battle/stag_idle_lv.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_idle.png` | 칠흑성좌의 신왕 1페이즈 전투 클립 (stag_idle) | `public/assets/battle/stag_idle.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_rage_lv.png` | 칠흑성좌의 신왕 1페이즈 전투 클립 (stag_rage_lv · 촛불 번호 레이어) | `public/assets/battle/stag_rage_lv.png` |
+| `촛불사슴왕_1페이즈_전투클립/stag_rage.png` | 칠흑성좌의 신왕 1페이즈 전투 클립 (stag_rage) | `public/assets/battle/stag_rage.png` |
+| `촛불사슴왕_2페이즈_각성/stag_true_moves_lv.png` | 칠흑성좌의 신왕 2페이즈(일식신황) 전용 배틀 시트 (stag_true_moves_lv) | `public/assets/battle/stag_true_moves_lv.png` |
+| `촛불사슴왕_2페이즈_각성/stag_true_moves.png` | 칠흑성좌의 신왕 2페이즈(일식신황) 전용 배틀 시트 (stag_true_moves) | `public/assets/battle/stag_true_moves.png` |

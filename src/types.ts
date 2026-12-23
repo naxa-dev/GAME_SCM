@@ -491,7 +491,16 @@ export interface GameState {
   landDeathTicks?: number;
 }
 
-export type BossMove = 'charge' | 'roots' | 'breath' | 'tide' | 'judgement' | 'harvest';
+export type BossMove =
+  | 'charge'
+  | 'roots'
+  | 'breath'
+  | 'tide'
+  | 'judgement'
+  | 'harvest'
+  | 'eclipseCleave'
+  | 'astralSeal'
+  | 'eclipseApocalypse';
 
 export type Action =
   | { type: 'playCreature'; handIdx: number; slot: number; sacrifices?: number[] }
@@ -532,7 +541,7 @@ export type GameEvent =
   | { kind: 'bossPhase2'; bossName: string; text: string }
   | { kind: 'masterUltimate'; side: 0 | 1; masterId: MasterDef['id']; target?: { side: 0 | 1; slot: number } | null }
   | { kind: 'bossIntent'; name: string; text: string; slots: number[] }
-  | { kind: 'bossStrike'; name: string; text: string; slots: number[] }
+  | { kind: 'bossStrike'; name: string; text: string; slots: number[]; move?: BossMove }
   | { kind: 'win'; winner: -1 | 0 | 1 };
 
 export type TerrainId = 'border' | 'forest' | 'fire' | 'water' | 'light' | 'dark' | 'constellation';

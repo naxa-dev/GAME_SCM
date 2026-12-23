@@ -208,10 +208,10 @@ export const STAGES: StageDef[] = [
     ],
   },
   {
-    id: 'st8', chapter: 8, name: '촛불 사슴왕', title: '최종관문 · 영혼의 성좌',
-    masterId: 'nox', el: 'dark', hp: 38, difficulty: 'hard', manaBonus: 1,
-    quote: '내 뿔의 촛불은 패배한 소환사들의 영혼이다. 네 불도 여기 꽂아 주마.',
-    guardian: 'stag', archetype: '망자의 성좌를 다스리는 사슴왕 언데드·전설 덱', rewardGold: 350, firstClearGold: 600,
+    id: 'st8', chapter: 8, name: '칠흑성좌의 신왕', title: '최종관문 · 영혼의 성좌',
+    masterId: 'nox', el: 'dark', hp: 40, difficulty: 'hard', manaBonus: 1,
+    quote: '여섯 날개와 일식 왕관의 촛불은 패배한 소환사들의 영혼이다. 네 불꽃도 이 성좌에 새겨 주마.',
+    guardian: 'stag', archetype: '망자의 성좌를 다스리는 칠흑성좌의 신왕 언데드·전설 덱', rewardGold: 350, firstClearGold: 600,
     deck: [
       'd_bone_pawn','d_bone_pawn','d_skeleton','d_skeleton','d_grave_hound','d_lantern_wraith','l_wisp','n_shifter',
       'd_bone_knight','d_reaper','d_reaper','l_archon','n_cannon',

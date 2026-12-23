@@ -11,6 +11,7 @@ const SIZE = {
   puff: [26, 28], blast: [37, 64], soul_puff: [26, 28], soul_blast: [37, 64],
   wave: [91, 62], splash: [48, 60], roots: [68, 74], root: [35, 42],
   ice_crystal_burst: [44, 48], root_snare_burst: [48, 44],
+  eclipse_slash: [64, 68], star_pillar: [44, 76], eclipse_seal: [52, 52],
 } as const;
 export type FxName = keyof typeof SIZE;
 

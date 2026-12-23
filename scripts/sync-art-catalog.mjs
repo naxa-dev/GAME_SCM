@@ -21,7 +21,7 @@ const MANIFEST_PATH = path.join(CATALOG_DIR, 'catalog-manifest.json');
 const CATEGORY_ORDER = [
   { dir: '01_주인공', title: '주인공 6인 (2등신 SD 마스터 스탠딩 · 기본 모션 · 전투 시트)' },
   { dir: '02_라이벌_소환사', title: '라이벌 소환사 (각 관문 정예 인간형 수문장 6인)' },
-  { dir: '03_보스', title: '10대 거대 보스 (촛불 사슴왕 1·2페이즈 진신 및 보스 전용 전장 포함)' },
+  { dir: '03_보스', title: '10대 거대 보스 (칠흑성좌의 신왕 1·2페이즈 일식신황 및 보스 전용 전장 포함)' },
   { dir: '04_화염', title: '화염 속성 (생물 스탠딩 · 전투 모션 · 마법/함정/지형)' },
   { dir: '05_냉기', title: '냉기 속성 (생물 스탠딩 · 전투 모션 · 마법/함정/지형)' },
   { dir: '06_성광', title: '성광 속성 (생물 스탠딩 · 전투 모션 · 마법/함정/지형)' },
@@ -89,7 +89,7 @@ const BOSS_LABELS = {
   seraph: '대천사 미카엘 (성광 거대 보스 · UR)',
   sol: '태양성검 대단장 솔 (성광 거대 보스 · UR)',
   demon: '마왕 루시퍼 (어둠 거대 보스 · UR)',
-  stag: '촛불 사슴왕 (최종 보스 1·2페이즈 · 어둠 UR)',
+  stag: '칠흑성좌의 신왕 (최종 보스 1·2페이즈 일식신황 · 어둠 UR)',
 };
 
 function sha256File(filePath) {
@@ -195,8 +195,8 @@ function classifyAsset(relPath, meta) {
       category: '03_보스',
       subPath: `${trueForm ? '촛불사슴왕_2페이즈_각성' : '촛불사슴왕_1페이즈_전투클립'}/${fileName}`,
       desc: trueForm
-        ? `촛불 사슴왕 2페이즈(각성 진신) 전용 배틀 시트 (${stem})`
-        : `촛불 사슴왕 1페이즈 전투 클립 (${stem}${stem.endsWith('_lv') ? ' · 촛불 번호 레이어' : ''})`,
+        ? `칠흑성좌의 신왕 2페이즈(일식신황) 전용 배틀 시트 (${stem})`
+        : `칠흑성좌의 신왕 1페이즈 전투 클립 (${stem}${stem.endsWith('_lv') ? ' · 촛불 번호 레이어' : ''})`,
     };
   }
 

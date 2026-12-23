@@ -48,7 +48,7 @@ import type {
   TargetKind,
   TerrainId,
 } from '../types';
-import { playBossAttack, playFactionHit, type BossKind } from './bossFx';
+import { playBossAttack, playFactionHit, playFinalBossSkillVfx, type BossKind } from './bossFx';
 import { cardTypeLabel, gradeClass, renderCardDetailModalHtml, renderCardFace } from './cardHtml';
 import { josa, josaRo } from './josa';
 import { playFx, preloadFx } from './fxSprites';
@@ -416,7 +416,7 @@ export class BattleController {
     this.render();
 
     if (this.guardian) {
-      void this.showBossArrival('b_stag', 'stag', cfg.enemyName, cfg.stage?.quote ?? '만 개의 촛불이 깨어난다', 'el-water opening', 2100);
+      void this.showBossArrival('b_stag', 'stag', cfg.enemyName, cfg.stage?.quote ?? '칠흑성좌의 왕좌가 깨어난다', 'el-dark opening', 2100);
     } else {
       this.showVersus();
     }
@@ -2989,6 +2989,7 @@ export class BattleController {
 
         case 'bossIntent': {
           sfx.play('trap');
+          if (this.guardian) this.guardian.call();
           // The red band says what is coming; the line above only points at the red tiles
           this.message = '빨간 칸을 보세요. 다음 차례에 공격이 떨어져요';
           this.pushLog(`[예고] ${ev.name}: ${ev.text}`);
@@ -2998,15 +2999,21 @@ export class BattleController {
         }
 
         case 'bossStrike': {
+          if (this.guardian) {
+            const releaseMs = this.guardian.attack();
+            await this.delay(this.fastMode ? releaseMs * 0.5 : releaseMs * 0.85);
+          }
           sfx.play('superHit');
           this.triggerShake('heavy');
-          this.showCutin(ev.text, 'trap', 900);
+          this.showCutin(ev.text, 'trap', 950);
           this.pushLog(`${ev.name}: ${ev.text}`);
+          const kingPos = this.isoPos(1, this.state.p[1].masterSlot);
+          const targets = ev.slots.map(s => this.isoPos(0, s));
+          await playFinalBossSkillVfx(this.vfx, ev.move, kingPos, targets, this.fastMode);
           for (const s of ev.slots) {
-            const pos = this.isoPos(0, s);
-            playFactionHit(this.vfx, 'none', pos, true, 1, this.fastMode);
+            this.playBodyAnim(0, s, 'anim-hit');
           }
-          await this.delay(this.fastMode ? 220 : 480);
+          await this.delay(this.fastMode ? 180 : 340);
           break;
         }
 
@@ -3921,7 +3928,7 @@ export class BattleController {
           ${king ? '' : ghost(figure, 'idle-ground')}
           <div class="scm-overhead master-oh ${predHtml ? 'aimed' : ''}">
             ${predHtml}
-            ${side === 1 && this.guardian ? '<span class="oh-name">사슴왕</span>' : side === 1 ? `<span class="oh-name foe-plate">${P.name.split(' ').pop()}</span>` : pxIcon('crown', 14)}
+            ${side === 1 && this.guardian ? `<span class="oh-name">${this.state.bossPhase2Triggered ? '일식신황' : '성좌신왕'}</span>` : side === 1 ? `<span class="oh-name foe-plate">${P.name.split(' ').pop()}</span>` : pxIcon('crown', 14)}
             <span class="oh-atk">${pxIcon('sword', 11)}${getEffectiveAtk(this.state, side, slot)}</span>
             ${side === 1 && !this.guardian ? `<span class="oh-hp foe-hp">${pxIcon('heart', 11)}${this.shownHp(1, slot, P.hp)}</span>` : ''}
             ${(P.equipWardLeft ?? 0) > 0 ? `<span class="oh-fx oh-ward" title="결계 ${P.equipWardLeft} 피해 흡수">${pxIcon('shield', 12)}<b>${P.equipWardLeft}</b></span>` : ''}

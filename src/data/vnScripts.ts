@@ -44,17 +44,17 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
     lines: [
       {
         bg: 'b_stag',
-        actors: [{ pos: 'center', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true }],
+        actors: [{ pos: 'center', sprite: 'stag', name: '칠흑성좌의 신왕', emotion: 'dark', isBoss: true }],
         speakerSlot: 'narrator',
         speakerName: '연대기 기록',
-        text: '연대기에는 이렇게 적혀 있다. 천 년 전, 다섯 수호자가 재앙 「촛불 사슴왕」을 영혼의 성좌에 가두었노라고. 그 봉인에 지금, 금이 가고 있다.',
+        text: '연대기에는 이렇게 적혀 있다. 천 년 전, 다섯 수호자가 재앙 「칠흑성좌의 신왕」을 영혼의 성좌에 가두었노라고. 그 봉인에 지금, 금이 가고 있다.',
         fx: 'flash',
       },
       {
         bg: 'b_stag',
-        actors: [{ pos: 'center', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true }],
+        actors: [{ pos: 'center', sprite: 'stag', name: '칠흑성좌의 신왕', emotion: 'dark', isBoss: true }],
         speakerSlot: 'center',
-        speakerName: '촛불 사슴왕',
+        speakerName: '칠흑성좌의 신왕',
         speakerTitle: '천년의 봉인 군주',
         text: '재앙이라… 너희는 그렇게 적었지. 누가 먼저 칼을 뽑았는지는 지우고. 이제 다섯 수호자의 심장마다 내 검은 밀랍이 차올랐다. 속성에 기댄 카드는 모두 굳어 버렸지.',
         fx: 'shake',
@@ -234,7 +234,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '백전노장 대장 발렌',
         speakerTitle: '국경 수비대장',
-        text: '성문 너머부터는 사슴왕의 저주에 잠식된 다섯 성역이다. 어설픈 각오라면 여기서 내가 직접 돌려보내겠다!',
+        text: '성문 너머부터는 성좌신왕의 저주에 잠식된 다섯 성역이다. 어설픈 각오라면 여기서 내가 직접 돌려보내겠다!',
         fx: 'bossEntrance',
       },
       {
@@ -315,7 +315,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'center',
         speakerName: '로안',
         speakerTitle: '잿빛 전술가',
-        text: '고목들의 수액이 검게 탁해져 있어요… 사슴왕의 밀랍 안개가 고대 수림 깊숙이 스며든 모양이군요.',
+        text: '고목들의 수액이 검게 탁해져 있어요… 성좌신왕의 밀랍 안개가 고대 수림 깊숙이 스며든 모양이군요.',
       },
       {
         bg: 'forest',
@@ -508,7 +508,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '고대 세계수',
         speakerTitle: '고대 수림의 수호자',
-        text: '그 붉은 검이로구나. 십 년 전 같은 검을 든 소환사가 내 그늘에서 쉬어 갔지. 사슴왕에게 간다며 환하게 웃던 소환사였다.',
+        text: '그 붉은 검이로구나. 십 년 전 같은 검을 든 소환사가 내 그늘에서 쉬어 갔지. 성좌신왕에게 간다며 환하게 웃던 소환사였다.',
         requiresHero: 'kain',
       },
       {
@@ -963,7 +963,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '심연룡 레비아탄',
         speakerTitle: '정화된 냉기 수호자',
-        text: '맑은 빙해의 정신이 돌아왔도다. 사슴왕의 왕좌로 향하는 길에 내 해일의 힘을 기꺼이 보태리라.',
+        text: '맑은 빙해의 정신이 돌아왔도다. 성좌신왕의 왕좌로 향하는 길에 내 해일의 힘을 기꺼이 보태리라.',
       },
       {
         bg: 'b_leviathan',
@@ -1440,7 +1440,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '마왕 루시퍼',
         speakerTitle: '해방된 어둠 수호자',
-        text: '천 년 만의 가벼운 숨이로군… 고맙다, 로안과 녹스여. 내 힘을 카드에 담아 가거라. 사슴왕을 끝낼 열쇠가 될 것이다.',
+        text: '천 년 만의 가벼운 숨이로군… 고맙다, 로안과 녹스여. 내 힘을 카드에 담아 가거라. 성좌신왕을 끝낼 열쇠가 될 것이다.',
         fx: 'flash',
       },
       {
@@ -1460,7 +1460,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '마왕 루시퍼',
         speakerTitle: '망자의 계곡의 수호자',
-        text: '붉은 검을 든 자여. 사슴왕의 뿔 위 촛불은 바쳐진 소환사들의 영혼이다. 네가 찾는 스승의 불꽃도 아직 거기서 타고 있을 것이다.',
+        text: '붉은 검을 든 자여. 성좌신왕의 일식 왕관 위 촛불은 바쳐진 소환사들의 영혼이다. 네가 찾는 스승의 불꽃도 아직 거기서 타고 있을 것이다.',
         requiresHero: 'kain',
       },
       {
@@ -1492,7 +1492,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '녹스',
         speakerTitle: '심연의 소환사',
-        text: '밀랍이 다 타 버렸군, 로안. 사슴왕의 뿔에 묶인 영혼들을 모두 집으로 데려다줄 때까지… 내 심연의 군단도 네 깃발 아래 함께 서겠다.',
+        text: '밀랍이 다 타 버렸군, 로안. 성좌신왕의 왕관에 묶인 영혼들을 모두 집으로 데려다줄 때까지… 내 심연의 군단도 네 깃발 아래 함께 서겠다.',
       },
       {
         bg: 'dark',
@@ -1558,24 +1558,24 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   },
   star_5_pre: {
     id: 'star_5_pre',
-    title: '천년의 재앙, 촛불 사슴왕',
+    title: '천년의 재앙, 칠흑성좌의 신왕',
     chapterLabel: '영혼의 성좌 마지막 관문',
     lines: [
       {
         bg: 'b_stag',
         actors: [
           { pos: 'left', sprite: 'roan', name: '로안', emotion: 'angry' },
-          { pos: 'right', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true, flip: true },
+          { pos: 'right', sprite: 'stag', name: '칠흑성좌의 신왕', emotion: 'dark', isBoss: true, flip: true },
         ],
         speakerSlot: 'right',
-        speakerName: '촛불 사슴왕',
+        speakerName: '칠흑성좌의 신왕',
         speakerTitle: '영혼 포식자의 군주',
-        text: '다섯 수호자를 데리고 여기까지 왔나! 허나 내 뿔 위의 천 개의 촛불이 타오르는 한, 그 누구도 나를 가둘 수 없다!',
+        text: '다섯 수호자를 데리고 여기까지 왔나! 허나 내 왕관 위의 천 개의 촛불이 타오르는 한, 그 누구도 나를 가둘 수 없다!',
         fx: 'bossEntrance',
       },
       {
         bg: 'b_stag',
-        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'shock' }, { pos: 'right', sprite: 'stag', name: '촛불 사슴왕', emotion: 'normal', isBoss: true, flip: true }],
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'shock' }, { pos: 'right', sprite: 'stag', name: '칠흑성좌의 신왕', emotion: 'normal', isBoss: true, flip: true }],
         speakerSlot: 'right',
         speakerName: '가냘픈 사슴의 목소리',
         text: '…무거워… 집으로… 데려가야 하는데…',
@@ -1583,29 +1583,29 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
       },
       {
         bg: 'b_stag',
-        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'angry' }, { pos: 'right', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true, flip: true }],
+        actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'angry' }, { pos: 'right', sprite: 'stag', name: '칠흑성좌의 신왕', emotion: 'dark', isBoss: true, flip: true }],
         speakerSlot: 'left',
         speakerName: '로안',
         speakerTitle: '잿빛 전술가',
-        text: '방금 그 목소리… 들었어요? 뿔에 묶인 넋부터 풀어요. 당신은 그다음이에요.',
+        text: '방금 그 목소리… 들었어요? 왕관에 묶인 넋부터 풀어요. 당신은 그다음이에요.',
       },
       {
         bg: 'b_stag',
         actors: [
           { pos: 'left', sprite: 'kain', name: '카인', emotion: 'shock' },
-          { pos: 'right', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true, flip: true },
+          { pos: 'right', sprite: 'stag', name: '칠흑성좌의 신왕', emotion: 'dark', isBoss: true, flip: true },
         ],
         speakerSlot: 'right',
-        speakerName: '촛불 사슴왕',
+        speakerName: '칠흑성좌의 신왕',
         speakerTitle: '영혼 포식자의 군주',
-        text: '그 붉은 검… 기억난다. 십 년 전 내 뿔에 촛불 하나를 더 밝혀 준 소환사가 들고 있던 검이지.',
+        text: '그 붉은 검… 기억난다. 십 년 전 내 왕관에 촛불 하나를 더 밝혀 준 소환사가 들고 있던 검이지.',
         requiresHero: 'kain',
       },
       {
         bg: 'b_stag',
         actors: [
           { pos: 'left', sprite: 'kain', name: '카인', emotion: 'angry' },
-          { pos: 'right', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true, flip: true },
+          { pos: 'right', sprite: 'stag', name: '칠흑성좌의 신왕', emotion: 'dark', isBoss: true, flip: true },
         ],
         speakerSlot: 'left',
         speakerName: '카인',
@@ -1617,7 +1617,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         bg: 'b_stag',
         actors: [
           { pos: 'left', sprite: 'roan', name: '로안', emotion: 'angry' },
-          { pos: 'right', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true, flip: true },
+          { pos: 'right', sprite: 'stag', name: '칠흑성좌의 신왕', emotion: 'dark', isBoss: true, flip: true },
         ],
         speakerSlot: 'left',
         speakerName: '로안',
@@ -1637,7 +1637,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         actors: [{ pos: 'center', sprite: 'roan', name: '로안', emotion: 'smile' }],
         speakerSlot: 'narrator',
         speakerName: '연대기 기록',
-        text: '사슴왕의 뿔을 장식하던 천 개의 촛불이 일제히 은빛 반딧불이가 되어 밤하늘로 피어올랐다.',
+        text: '성좌신왕의 왕관을 장식하던 천 개의 촛불이 일제히 은빛 반딧불이가 되어 밤하늘로 피어올랐다.',
         fx: 'flash',
       },
       {
@@ -1756,7 +1756,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
       },
       {
         bg: 'b_stag',
-        actors: [{ pos: 'center', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true }],
+        actors: [{ pos: 'center', sprite: 'stag', name: '칠흑성좌의 신왕', emotion: 'dark', isBoss: true }],
         speakerSlot: 'narrator',
         speakerName: '연대기 기록',
         text: '영혼의 성좌에서 빼앗긴 넋들을 돌려보낸 지 얼마 지나지 않은 그믐밤 — 일곱 지역의 제단마다 칠흑 같은 「검은 촛불」이 일제히 다시 타올랐다!',
@@ -1764,7 +1764,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
       },
       {
         bg: 'b_stag',
-        actors: [{ pos: 'center', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true }],
+        actors: [{ pos: 'center', sprite: 'stag', name: '칠흑성좌의 신왕', emotion: 'dark', isBoss: true }],
         speakerSlot: 'center',
         speakerName: '검은 성좌의 잔향',
         speakerTitle: '심연 밀랍의 본체',
@@ -2017,7 +2017,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         actors: [{ pos: 'left', sprite: 'roan', name: '로안', emotion: 'normal' }, { pos: 'right', sprite: 'dragon', name: '염제 바하무트', emotion: 'normal', isBoss: true, flip: true }],
         speakerSlot: 'right',
         speakerName: '염제 바하무트',
-        text: '숨기지 않으마. 내 불이 첫 마을을 태웠다. 그 넋들이 사슴의 뿔에 켜진 첫 촛불이었다.',
+        text: '숨기지 않으마. 내 불이 첫 마을을 태웠다. 그 넋들이 신왕의 왕관에 켜진 첫 촛불이었다.',
       },
       {
         bg: 'fire',
@@ -2295,10 +2295,10 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         bg: 'b_stag',
         actors: [
           { pos: 'left', sprite: 'roan', name: '로안', emotion: 'shock' },
-          { pos: 'right', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true, flip: true },
+          { pos: 'right', sprite: 'stag', name: '칠흑성좌의 신왕', emotion: 'dark', isBoss: true, flip: true },
         ],
         speakerSlot: 'right',
-        speakerName: '검은 촛불 사슴왕',
+        speakerName: '칠흑성좌의 일식신황',
         speakerTitle: '검은 성좌의 진신',
         text: '인질로 삼았던 영혼들을 모두 잃고도 내가 약해졌을 줄 알았느냐! 보아라, 순수한 심연 밀랍으로 빚어낸 칠흑의 왕관을!',
         fx: 'bossEntrance',
@@ -2307,12 +2307,12 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         bg: 'b_stag',
         actors: [
           { pos: 'left', sprite: 'roan', name: '로안', emotion: 'angry' },
-          { pos: 'right', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true, flip: true },
+          { pos: 'right', sprite: 'stag', name: '칠흑성좌의 신왕', emotion: 'dark', isBoss: true, flip: true },
         ],
         speakerSlot: 'left',
         speakerName: '로안',
         speakerTitle: '잿빛 전술가',
-        text: '오히려 잘됐어요! 이제 당신 뿔 위엔 다칠 넋이 하나도 없으니, 우리도 전력을 다해 심지를 사슴에게서 떼어 낼 수 있거든요!',
+        text: '오히려 잘됐어요! 이제 당신 왕관 위엔 다칠 넋이 하나도 없으니, 우리도 전력을 다해 심지를 신왕에게서 떼어 낼 수 있거든요!',
       },
       {
         bg: 'b_stag',
@@ -2342,7 +2342,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         bg: 'b_stag',
         actors: [
           { pos: 'left', sprite: 'roan', name: '로안', emotion: 'angry' },
-          { pos: 'right', sprite: 'stag', name: '촛불 사슴왕', emotion: 'dark', isBoss: true, flip: true },
+          { pos: 'right', sprite: 'stag', name: '칠흑성좌의 신왕', emotion: 'dark', isBoss: true, flip: true },
         ],
         speakerSlot: 'left',
         speakerName: '로안',
