@@ -4,8 +4,10 @@
  * Values: dragon, leviathan, treant, seraph, demon, stag. Never reads or writes the save.
  */
 import { STAGES, STARTER_DECK } from '../data/stages';
-import { createCreature } from '../engine/gameEngine';
-import type { GameState } from '../types';
+import { applyAction, createCreature } from '../engine/gameEngine';
+import { getCard, COLLECTIBLE_CARDS } from '../data/cards';
+import { chooseAiAction } from '../ai/aiPlayer';
+import type { Action, GameEvent, GameState } from '../types';
 import { BattleController } from '../ui/battleView';
 
 const BOSS_CARD: Record<string, string> = {
@@ -38,6 +40,7 @@ export function openShowcase(root: HTMLElement, boss: string) {
   const game = battle as unknown as { state: GameState; render(): void; busy: boolean };
   // Lets layout checks in the browser fill the board directly
   (window as unknown as { __battle: unknown }).__battle = battle;
+  exposeDev(battle);
   if (isVfx) {
     const st = game.state;
     const P = st.p[0];
@@ -95,7 +98,7 @@ export function openShowcase(root: HTMLElement, boss: string) {
  * Development only: http://localhost:5173/?stage=fire_15&hero=sera opens that gate as the story would,
  * with a starter deck, as if every land before it were cleared. Never reads or writes the save.
  */
-export async function openStage(root: HTMLElement, stageId: string, hero: string) {
+export async function openStage(root: HTMLElement, stageId: string, hero: string, hard = false) {
   const { getStageFor, WORLD_REGIONS } = await import('../data/worldMap');
   const { STARTER_DECK_FOREST, STARTER_DECK_FROST, STARTER_DECK_SPIRIT, STARTER_DECK_TACTICAL, STARTER_DECK_UNDEAD } = await import('../data/stages');
   const { withoutLookalikes } = await import('../engine/setup');
@@ -116,7 +119,7 @@ export async function openStage(root: HTMLElement, stageId: string, hero: string
   const deck = deckMap[id];
   const region = stageId.split('_')[0];
   const cleared = WORLD_REGIONS.flatMap(r => r.stages.map(s => s.id)).filter(s => !s.startsWith(region) || Number(s.split('_')[1]) < Number(stageId.split('_')[1]));
-  const st = getStageFor({ clearedStages: cleared } as never, stageId);
+  const st = getStageFor({ clearedStages: cleared, hardClearedStages: cleared } as never, stageId, hard);
   if (!st) return;
   root.classList.add('in-battle');
   const names: Record<HeroKey, string> = {
@@ -148,6 +151,65 @@ export async function openStage(root: HTMLElement, stageId: string, hero: string
     onExit: () => location.assign('/'),
   });
   (window as unknown as { __battle: unknown }).__battle = battle;
+  exposeDev(battle);
+}
+
+/**
+ * Development only: the engine and a way to play one rival move as the rival's turn would show it,
+ * so motion checks in the browser can stage any scene (window.__dev).
+ */
+function exposeDev(battle: BattleController) {
+  type Ctl = {
+    state: GameState;
+    busy: boolean;
+    preActionState: GameState | null;
+    shatteredSlots: Set<number>;
+    snaredSlots: Set<number>;
+    pending: Set<unknown>;
+    render(): void;
+    stageBlow(a: Action, b: GameState, e: GameEvent[]): Promise<void>;
+    playPreActionChoreography(a: Action, b: GameState, e: GameEvent[]): Promise<void>;
+    holdDamage(e: GameEvent[]): void;
+    hideArrivals(e: GameEvent[], b: GameState): void;
+    handleEvents(e: GameEvent[]): Promise<void>;
+    settleBlow(a: Action, b: GameState, e: GameEvent[]): Promise<void>;
+    executePlayerAction(a: Action): Promise<void>;
+  };
+  const b = battle as unknown as Ctl;
+  /** One move by the side whose turn it is, played with the rival turn's own staging */
+  const enemyAct = async (action: Action) => {
+    b.busy = true;
+    const before = structuredClone(b.state);
+    b.preActionState = before;
+    b.shatteredSlots.clear();
+    b.snaredSlots.clear();
+    const events = applyAction(b.state, action, true);
+    if (action.type !== 'endTurn') {
+      await b.stageBlow(action, before, events);
+      await b.playPreActionChoreography(action, before, events);
+    }
+    b.holdDamage(events);
+    b.hideArrivals(events, before);
+    b.render();
+    const ending = events.filter(e => e.kind === 'win');
+    await b.handleEvents(events.filter(e => e.kind !== 'win'));
+    await b.settleBlow(action, before, events);
+    await b.handleEvents(ending);
+    b.preActionState = null;
+    b.pending.clear();
+    b.busy = false;
+    b.render();
+    return events;
+  };
+  (window as unknown as { __dev: unknown }).__dev = {
+    applyAction,
+    createCreature,
+    chooseAiAction,
+    getCard,
+    cards: COLLECTIBLE_CARDS,
+    enemyAct,
+    playerAct: (a: Action) => b.executePlayerAction(a),
+  };
 }
 
 const LEGACY_60_IDS = new Set<string>([

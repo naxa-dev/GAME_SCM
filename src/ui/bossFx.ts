@@ -125,11 +125,11 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
     }
     [[0, 0, 1.25], [-19, 5, 0.85], [20, 3, 0.95]].forEach(([x, y, z], i) =>
       playFx(host, 'blast', {
-        from: to, dur: 560 * speed, delay: (390 + i * 70) * speed, flip: i === 1,
+        from: to, dur: 560 * speed, delay: (320 + i * 60) * speed, flip: i === 1,
         keys: [{ x, y: y + 5, sx: z, sy: z * 0.3 }, { x, y: y + 5, sx: z, sy: z * 1.15, at: 0.3 }, { x, y: y + 5, sx: z * 0.9, sy: z, at: 0.7 }, { x, y: y + 5, sx: z * 0.5, sy: z * 0.5, alpha: 0 }],
       })
     );
-    return wait(430);
+    return wait(360);
   }
 
   if (kind === 'leviathan') {
@@ -617,14 +617,27 @@ export function playFinalBossSkillVfx(
       const topY = Math.max(44 * s, Math.min(...canvasPts.map(p => p.y)) - 74 * s);
       const sunOpen = Math.min(1, t / 0.25) * (t > 0.72 ? Math.max(0, 1 - (t - 0.72) / 0.28) : 1);
       if (sunOpen > 0.05) {
-        const r = Math.round(22 * s * sunOpen);
-        ctx.fillStyle = ECLIPSE[0];
-        ctx.fillRect(Math.round(midX - r * 1.9), Math.round(topY - 2 * s), Math.round(r * 3.8), Math.max(2, Math.round(4 * s)));
-        ctx.fillRect(Math.round(midX - 2 * s), Math.round(topY - r * 1.9), Math.max(2, Math.round(4 * s)), Math.round(r * 3.8));
-        ctx.fillStyle = ECLIPSE[1];
-        ctx.fillRect(Math.round(midX - r - 3 * s), Math.round(topY - r - 3 * s), Math.round((r + 3 * s) * 2), Math.round((r + 3 * s) * 2));
-        ctx.fillStyle = ECLIPSE[4];
-        ctx.fillRect(Math.round(midX - r), Math.round(topY - r), r * 2, r * 2);
+        // A round black sun: a stepped pixel disc inside a gold rim, with a ring of corona sparks turning round it
+        const r = Math.round(26 * s * sunOpen);
+        const step = Math.max(2, Math.round(2 * s));
+        const disc = (rad: number, col: string) => {
+          ctx.fillStyle = col;
+          for (let dy = -rad; dy <= rad; dy += step) {
+            const half = Math.round(Math.sqrt(Math.max(0, rad * rad - dy * dy)) / step) * step;
+            ctx.fillRect(Math.round(midX - half), Math.round(topY + dy), half * 2, step);
+          }
+        };
+        disc(r + 4 * s, ECLIPSE[0]);
+        disc(r + 2 * s, ECLIPSE[1]);
+        disc(r, ECLIPSE[4]);
+        const rays = 20;
+        for (let i = 0; i < rays; i++) {
+          const an = (i / rays) * Math.PI * 2 + t * 2.4;
+          const rr = r + (8 + (i % 2) * 6) * s;
+          const sz = Math.max(2, Math.round((i % 5 === 0 ? 5 : 3) * s));
+          ctx.fillStyle = ECLIPSE[i % 4];
+          ctx.fillRect(Math.round(midX + Math.cos(an) * rr - sz / 2), Math.round(topY + Math.sin(an) * rr - sz / 2), sz, sz);
+        }
       }
     });
   }
@@ -639,6 +652,10 @@ export function playFinalBossSkillVfx(
     charge: 'none',
   };
   const fac = (move && facMap[move]) || 'none';
+  // The boss itself breathes / floods across to each marked tile, so the warned strike lands from somewhere
+  const kindFor: Partial<Record<string, BossKind>> = { breath: 'dragon', tide: 'leviathan', roots: 'treant', judgement: 'seraph', harvest: 'demon' };
+  const kind = move ? kindFor[move] : undefined;
+  if (kind) return Promise.all(pts.map(pt => playBossAttack(vfx, kind, from, pt, fast))).then(() => undefined);
   for (const pt of pts) playFactionHit(vfx, fac, pt, true, 1, fast);
   return new Promise(resolve => setTimeout(resolve, 260 * speed));
 }

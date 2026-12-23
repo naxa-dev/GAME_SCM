@@ -645,6 +645,29 @@ export class PixelVfxLayer {
 
     if (style === 'meteorRain') {
       const targets = extraTargets && extraTargets.length > 0 ? extraTargets : [{ x: toPctX, y: toPctY }];
+      // Fire falls as the drawn fireball sprite (a rolling ball with a flame trail), not a canvas square
+      if (el === 'fire') {
+        const r = this.host.getBoundingClientRect();
+        const fly = Math.round(340 * durScale);
+        targets.forEach((tg, idx) => {
+          const from = { x: tg.x - 14, y: tg.y - 42 };
+          const to = { x: tg.x, y: tg.y - 4 };
+          const ang = (Math.atan2(((to.y - from.y) / 100) * r.height, ((to.x - from.x) / 100) * r.width) * 180) / Math.PI;
+          const turn = Math.round((ang - 135) / 45) * 45;
+          const lag = Math.round(idx * 70 * durScale);
+          [1.25, 0.85, 0.6].forEach((k, i) =>
+            playFx(this.host, 'puff', { from, to, centred: true, turn, dur: fly, delay: lag + i * 36 * durScale, steps: 6, keys: [{ go: 0, sx: k * 0.6, sy: k * 0.6 }, { go: 1, sx: k, sy: k }] })
+          );
+          playFx(this.host, 'blast', { from: to, dur: 420 * durScale, delay: lag + fly, keys: [{ y: 10, sx: 0.85, sy: 0.3 }, { y: 10, sx: 0.9, sy: 1.0, at: 0.3 }, { y: 10, sx: 0.55, sy: 0.55, alpha: 0 }] });
+          setTimeout(() => {
+            const dst = this.toVirtual(tg.x, tg.y);
+            this.rings.push({ x: dst.x, y: dst.y + 4, t: 0, dur: 0.36, maxR: 28, color: pal.main });
+          }, lag + fly);
+        });
+        return new Promise(res => setTimeout(res, Math.round((targets.length - 1) * 70 * durScale) + fly));
+      }
+      // Other elements fall as their own shaped bolt (ice spear, spore, holy spear, shadow bolt)
+      const fallStyle: ProjectileStyle = el === 'water' ? 'iceSpear' : el === 'forest' ? 'poisonSpore' : el === 'light' ? 'holySpear' : el === 'dark' ? 'shadowBolt' : 'magicOrb';
       return new Promise(resolve => {
         let done = 0;
         targets.forEach((tg, idx) => {
@@ -656,7 +679,7 @@ export class PixelVfxLayer {
             y2: dst.y,
             t: -idx * 0.07 * durScale,
             dur: 0.34 * durScale,
-            style: 'fireball',
+            style: fallStyle,
             color: pal.main,
             hi: pal.hi,
             dark: pal.dark,
@@ -676,7 +699,7 @@ export class PixelVfxLayer {
       const targets = extraTargets && extraTargets.length > 0 ? extraTargets : [{ x: toPctX, y: toPctY }];
       targets.forEach((tg, idx) => {
         const dst = this.toVirtual(tg.x, tg.y);
-        this.spires.push({ x: dst.x, y: dst.y + 8, t: -idx * 0.09 * durScale, dur: 0.42 * durScale, color: '#a8845a', hi: '#e8d2a8' });
+        this.spires.push({ x: dst.x, y: dst.y + 8, t: -idx * 0.09 * durScale, dur: 0.42 * durScale, color: '#5a3a1e', hi: '#c89a5e' });
         this.spawnExplosion(dst.x, dst.y, 'forest', 14);
       });
       return new Promise(r => setTimeout(r, Math.round(320 * durScale)));
@@ -702,7 +725,7 @@ export class PixelVfxLayer {
     const p2 = this.toVirtual(toPctX, toPctY - 4);
     const baseDur =
       style === 'artilleryShell'
-        ? 0.40
+        ? 0.34
         : style === 'arrow'
           ? 0.23
           : style === 'holySpear'
@@ -905,21 +928,38 @@ export class PixelVfxLayer {
     }
   }
 
-  public spawnDeathDissolve(pctX: number, pctY: number, el: ElementType) {
+  /** Dust of a fallen figure; a giant falls in a much bigger cloud with a ring on the ground */
+  public spawnDeathDissolve(pctX: number, pctY: number, el: ElementType, giant = false) {
     const { x, y } = this.toVirtual(pctX, pctY);
     const pal = EL_COLORS[el];
-    for (let i = 0; i < 24; i++) {
+    const n = giant ? 60 : 24;
+    const spread = giant ? 54 : 22;
+    if (giant) {
+      this.rings.push({ x, y: y + 6, t: 0, dur: 0.5, maxR: 58, color: pal.hi });
+      this.rings.push({ x, y: y + 6, t: 0.08, dur: 0.5, maxR: 40, color: pal.main });
+    }
+    for (let i = 0; i < n; i++) {
       this.particles.push({
-        x: x + (Math.random() - 0.5) * 22,
-        y: y + (Math.random() - 0.5) * 22,
-        vx: (Math.random() - 0.5) * 34,
-        vy: -20 - Math.random() * 44,
+        x: x + (Math.random() - 0.5) * spread,
+        y: y + (Math.random() - 0.5) * spread,
+        vx: (Math.random() - 0.5) * (giant ? 60 : 34),
+        vy: -20 - Math.random() * (giant ? 64 : 44),
         size: Math.random() < 0.5 ? 3 : 2,
         color: i % 3 === 0 ? '#ffffff' : i % 2 === 0 ? pal.main : pal.dark,
         life: 0,
         maxLife: 0.44 + Math.random() * 0.34,
       });
     }
+  }
+
+  /** A wave that rolls out over a whole side: wide rings and sparks, for spells with no element */
+  public spawnShockwave(pctX: number, pctY: number, el: ElementType) {
+    const { x, y } = this.toVirtual(pctX, pctY);
+    const pal = EL_COLORS[el];
+    this.rings.push({ x, y, t: 0, dur: 0.55, maxR: 120, color: '#fff3c4' });
+    this.rings.push({ x, y, t: 0.08, dur: 0.55, maxR: 92, color: pal.hi });
+    this.rings.push({ x, y, t: 0.16, dur: 0.5, maxR: 64, color: '#ffd27d' });
+    this.spawnExplosion(x, y, el, 30);
   }
 
   public spawnTrapBurst(pctX: number, pctY: number) {
@@ -1006,6 +1046,11 @@ export class PixelVfxLayer {
 
     if (pr.style === 'artilleryShell') {
       // Heavy parabolic mortar cannonball colored by element, with obsidian rim & smoke/ember wake!
+      // Drawn at twice its pixel size: a 9px ball was lost on a phone screen
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(2, 2);
+      ctx.translate(-cx, -cy);
       const el = pr.el ?? 'neutral';
       const shellDark = el === 'fire' ? '#5c140c' : el === 'water' ? '#102848' : el === 'light' ? '#5e4010' : '#2b2630';
       const shellMid = el === 'fire' ? '#e8561e' : el === 'water' ? '#3694d6' : el === 'light' ? '#e8be58' : '#7a7068';
@@ -1026,8 +1071,9 @@ export class PixelVfxLayer {
       // Burning tail fuse / mortar wake
       plotRot(-5, 0, shellHi, 3);
       plotRot(-7, 0, shellMid, 2);
-      const bx = Math.round(cx - ca * 7);
-      const by = Math.round(cy - sa * 7);
+      ctx.restore();
+      const bx = Math.round(cx - ca * 14);
+      const by = Math.round(cy - sa * 14);
       this.particles.push({
         x: bx + (Math.random() - 0.5) * 3,
         y: by + (Math.random() - 0.5) * 3,

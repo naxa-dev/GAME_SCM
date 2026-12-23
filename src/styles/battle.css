@@ -545,6 +545,8 @@
   pointer-events: none;
   animation: trapRevealPop 0.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+.trap-flip-reveal.is-aside { left: 19%; }
+.trap-flip-reveal.is-aside .tcg { --tw: 96px; }
 .trap-flip-reveal .tcg {
   --tw: 132px;
   box-shadow: 0 0 34px rgba(198, 120, 255, 0.85);
@@ -918,9 +920,9 @@
   animation: arrivalScene calc(var(--dur) * 1ms) ease forwards;
 }
 @keyframes arrivalScene {
-  0%, 30% { filter: brightness(0.18) saturate(0.4); transform: scale(1.14); }
-  36% { filter: brightness(1.65); }
-  46%, 100% { filter: brightness(0.82); transform: scale(1); }
+  0%, 18% { filter: brightness(0.18) saturate(0.4); transform: scale(1.14); }
+  24% { filter: brightness(1.25); }
+  34%, 100% { filter: brightness(0.82); transform: scale(1); }
 }
 .boss-arrival .ba-figure {
   position: absolute; left: 50%; bottom: 0; height: 84%; transform: translateX(-50%);
@@ -928,9 +930,9 @@
 }
 @keyframes arrivalFigure {
   0%  { filter: brightness(0); transform: translate(-50%, 32%); }
-  30% { filter: brightness(0); transform: translate(-50%, 3%); }
-  36% { filter: brightness(3); transform: translate(-50%, -2%) scale(1.05); }
-  45%, 100% { filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.85)); transform: translate(-50%, 0); }
+  18% { filter: brightness(0); transform: translate(-50%, 3%); }
+  24% { filter: brightness(1.7); transform: translate(-50%, -2%) scale(1.05); }
+  33%, 100% { filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.85)); transform: translate(-50%, 0); }
 }
 .boss-arrival .ba-title {
   position: absolute; left: 0; right: 0; bottom: 0;
@@ -941,7 +943,7 @@
   backdrop-filter: blur(6px);
   animation: arrivalTitle calc(var(--dur) * 1ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-@keyframes arrivalTitle { 0%, 36% { transform: translateY(102%); } 48%, 100% { transform: none; } }
+@keyframes arrivalTitle { 0%, 24% { transform: translateY(102%); } 36%, 100% { transform: none; } }
 .ba-title small  { display: block; font-size: 13.5px; font-weight: 700; letter-spacing: 0.08em; color: var(--paper-dim); }
 .ba-title strong { display: block; font-family: var(--font-display); font-size: clamp(32px, 6.5vw, 54px); line-height: 1.15; font-weight: 400; color: var(--gold-hi); text-shadow: 0 4px 12px rgba(0, 0, 0, 0.9); }
 
@@ -1485,7 +1487,7 @@
    ========================================================================= */
 .scm-battle > :is(.battle-scene, .float-layer, .pixel-vfx-canvas), .scm-battle .iso-stage { transform: scale(var(--zoom, 1)); transform-origin: var(--cam-x, 50%) var(--cam-y, 50%); transition: transform var(--cam-ms, 170ms) cubic-bezier(.2, .8, .3, 1); }
 /* The rival's turn closes in from the edges */
-.scm-battle::after { content: ''; position: absolute; inset: 0; z-index: 25; pointer-events: none; opacity: 0; background: radial-gradient(70% 62% at 50% 46%, transparent 40%, rgba(58, 6, 14, .78)); transition: opacity .35s; }
+.scm-battle::after { content: ''; position: absolute; inset: 0; z-index: 25; pointer-events: none; opacity: 0; background: radial-gradient(78% 70% at 50% 46%, transparent 62%, rgba(58, 6, 14, .55)); transition: opacity .35s; }
 .scm-battle.foe-turn::after { opacity: 1; }
 /* The last blow: the world goes dark and narrow */
 .scm-battle.is-final::after { opacity: 1; background: linear-gradient(#000 11%, transparent 11.2%, transparent 88.8%, #000 89%), radial-gradient(44% 46% at var(--cam-x) var(--cam-y), transparent 30%, rgba(0, 0, 0, .86)); }
@@ -1496,7 +1498,7 @@
 .bt-lines { position: absolute; inset: -20%; z-index: 46; pointer-events: none; background: repeating-conic-gradient(from 3deg at calc(14.3% + var(--cam-x) * .714) calc(14.3% + var(--cam-y) * .714), rgba(255, 255, 255, .6) 0 1.1deg, transparent 1.1deg 7deg, rgba(255, 255, 255, .35) 7deg 7.7deg, transparent 7.7deg 13deg); -webkit-mask: radial-gradient(circle at calc(14.3% + var(--cam-x) * .714) calc(14.3% + var(--cam-y) * .714), transparent 15%, #000 42%); mask: radial-gradient(circle at calc(14.3% + var(--cam-x) * .714) calc(14.3% + var(--cam-y) * .714), transparent 15%, #000 42%); animation: btLines .26s steps(4) forwards; }
 .bt-lines.is-big { z-index: 81; animation-duration: .6s; background: repeating-conic-gradient(from 3deg at calc(14.3% + var(--cam-x) * .714) calc(14.3% + var(--cam-y) * .714), #ffe2a0 0 1.6deg, transparent 1.6deg 6deg, #fff 6deg 7deg, transparent 7deg 11deg); }
 @keyframes btLines { from { opacity: 1; } 60% { opacity: .85; } to { opacity: 0; transform: scale(1.12); } }
-.bt-ouch { position: absolute; inset: 0; z-index: 48; pointer-events: none; background: radial-gradient(75% 70% at 50% 50%, transparent 34%, rgba(226, 24, 22, var(--a, .6))); animation: btFade .42s ease-out forwards; }
+.bt-ouch { position: absolute; inset: 0; z-index: 48; pointer-events: none; background: radial-gradient(75% 70% at 50% 50%, transparent 50%, rgba(226, 24, 22, var(--a, .6))); animation: btFade .42s ease-out forwards; }
 @keyframes btFade { to { opacity: 0; } }
 .bt-chain { position: absolute; right: 5%; top: 33%; z-index: 56; display: flex; align-items: baseline; gap: 8px; color: #ffe2a0; font-size: 24px; font-weight: 800; transform: rotate(-6deg); text-shadow: -2px 0 #07080f, 2px 0 #07080f, 0 -2px #07080f, 0 2px #07080f, 0 5px 12px #000; pointer-events: none; animation: btChain .95s cubic-bezier(.2, 1.5, .4, 1) forwards; }
 .bt-chain b { font-size: 74px; line-height: .9; color: #fff; -webkit-text-stroke: 2px #d1661b; }
@@ -1671,6 +1673,8 @@
 .mode-portrait .bt-chain, .mode-portrait .bt-chain.is-foe { top: auto; bottom: 26%; left: 4%; right: auto; transform: rotate(-4deg); }
 .mode-portrait .bt-chain b { font-size: 48px; }
 .mode-portrait .bt-alert.is-warn { padding: 4px 10px; font-size: 12.5px; background: rgba(90, 15, 15, .82); }
+/* On a phone the boss warning sits low, just above my hero, so it never covers the boss's face */
+.mode-portrait .bt-alert.is-warn { position: absolute; left: 50%; top: calc(70dvh - 90px); translate: -50% 0; width: max-content; max-width: 94%; margin: 0; }
 
 /* Rewards are shown face up: the choice is which card helps the deck, not a blind guess */
 .bt-loot.is-faceup button, .bt-loot.is-faceup .bt-flip, .bt-loot.is-faceup small { animation: none !important; }
@@ -2128,9 +2132,13 @@
 /* Hits on my own figures: smaller, duller numbers */
 .float-pop.on-me { color: #e58f86; }
 .float-pop.super.on-me { color: #f0b46a; }
-/* Rival figure about to fall: a white flash */
-.sd-body.kill-flash .field-unit { animation: killFlash .32s ease-out; }
-@keyframes killFlash { 0% { filter: brightness(3) saturate(0); } 100% { filter: brightness(1); } }
+/* A blow stopped by a shield: big white word with a blue rim */
+.float-pop.info.block { color: #fff; font-size: 26px; -webkit-text-stroke: 1.5px #2a6fd6; text-shadow: 0 0 10px rgba(110, 180, 255, .9), 0 3px 0 #0b1f45; }
+/* The last blow on the rival hero: a big 격파! at the point of contact */
+.bt-ko { position: absolute; z-index: 82; left: var(--cam-x, 50%); top: calc(var(--cam-y, 50%) - 12%); transform: translate(-50%, -50%); pointer-events: none; font-family: var(--font-ui); font-weight: 900; font-size: clamp(40px, 13vmin, 92px); color: #fff; -webkit-text-stroke: 2px #6b3a06; text-shadow: 0 0 18px rgba(255, 214, 110, .95), 0 5px 0 #3a1c02; animation: btKo .9s cubic-bezier(.2, 1.4, .4, 1) forwards; }
+@keyframes btKo { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); } 18% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -58%) scale(1.04); } }
+/* Losing the fight: the speed lines turn dark red instead of the gold of a win */
+.bt-lines.is-big.is-lose { background: repeating-conic-gradient(from 3deg at calc(14.3% + var(--cam-x) * .714) calc(14.3% + var(--cam-y) * .714), rgba(120, 14, 18, .85) 0 1.6deg, transparent 1.6deg 6deg, rgba(60, 4, 8, .7) 6deg 7deg, transparent 7deg 11deg); }
 /* A shield on a giant: a light rim instead of a thick cloud */
 .is-boss .shield-dome { opacity: .34 !important; width: calc(96 * var(--u)) !important; height: calc(100 * var(--u)) !important; margin-left: calc(-48 * var(--u)) !important; }
 
@@ -2224,3 +2232,13 @@
 .scm-battle .scm-hand:is([data-count='6'], [data-count='7'], [data-count='8']) .peek-card:not(:last-child):not(.selected) .tcg-name { visibility: hidden; }
 /* 다시 싸우기 with a courage bonus: the bonus sits on its own small line instead of breaking the words */
 .bt-result .hm-go .hp-go > span { display: block; font-size: 12px; font-weight: 700; opacity: .9; }
+
+/* 결전 기술 call: the board dims for a breath and the move's name comes up big, high on the screen */
+.scm-battle.ult-dim .battle-scene { filter: brightness(.45) saturate(.6); transition: filter .18s; }
+.bt-ult-call { position: absolute; left: 0; right: 0; top: 16%; z-index: 83; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 12px 12px; text-align: center; background: linear-gradient(90deg, transparent, rgba(40, 18, 4, .9) 18%, rgba(40, 18, 4, .9) 82%, transparent); border-block: 2px solid #ffcf6a; animation: ultCall var(--ms, 1.25s) cubic-bezier(.2, 1, .3, 1) forwards; }
+.bt-ult-call.is-foe { background: linear-gradient(90deg, transparent, rgba(34, 8, 44, .9) 18%, rgba(34, 8, 44, .9) 82%, transparent); border-color: #d9a2ff; }
+.bt-ult-call small { font-family: var(--font-ui); font-weight: 800; font-size: 15px; color: #ffe2a0; letter-spacing: .04em; }
+.bt-ult-call.is-foe small { color: #ecd0ff; }
+.bt-ult-call b { font-family: var(--font-ui); font-weight: 900; font-size: clamp(30px, 9vmin, 60px); line-height: 1.1; color: #fff; text-shadow: 0 0 16px rgba(255, 200, 90, .85), 0 4px 0 #2a1402; word-break: keep-all; }
+.bt-ult-call.is-foe b { text-shadow: 0 0 16px rgba(200, 120, 255, .85), 0 4px 0 #1d0626; }
+@keyframes ultCall { 0% { opacity: 0; transform: scaleY(.2); } 14% { opacity: 1; transform: scaleY(1); } 82% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
