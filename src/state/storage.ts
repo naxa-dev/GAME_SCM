@@ -20,6 +20,7 @@ import {
 } from '../data/stages';
 import {
   getCombinedWorldStars,
+  getFeatureUnlockStatus,
   isHardModeActive,
   type RegionStarRewardDef,
   WORLD_REGIONS,
@@ -229,6 +230,9 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     claimed: Array.isArray(rawMissions?.claimed) ? rawMissions.claimed.slice() : [],
     ...(typeof rawMissions?.dailyDate === 'string' ? { dailyDate: nearDate(rawMissions.dailyDate) } : {}),
     ...(typeof rawMissions?.weekKey === 'string' ? { weekKey: rawMissions.weekKey > weekDateKey() ? weekDateKey() : rawMissions.weekKey } : {}),
+    ...(Array.isArray((rawMissions as { dailyIds?: unknown } | undefined)?.dailyIds)
+      ? { dailyIds: ((rawMissions as { dailyIds: unknown[] }).dailyIds).filter((x): x is string => typeof x === 'string').slice(0, 3) }
+      : {}),
   };
 
   const sanitizedDecks =
@@ -1173,7 +1177,8 @@ export function executeGemSummon(
       ads.freePull = (ads.freePull ?? 0) + 1;
     }
     save.pityUrCount = pity;
-    recordMissionStat(save, 'summons', count);
+    // One summon is one, whether it brings one card or ten
+    recordMissionStat(save, 'summons', 1);
     granted = grantCardsToSave(save, cards);
   } catch {
     const was = JSON.parse(before) as Record<string, unknown>;
@@ -1290,7 +1295,27 @@ export function getGemSummonOddsDisclosure(spec: GemBannerSpec): {
 type MissionsRuntimeState = NonNullable<SaveData['missions']> & {
   dailyDate?: string;
   weekKey?: string;
+  /** The day's three daily missions, fixed when the day starts: a clock set back cannot draw three more */
+  dailyIds?: string[];
 };
+
+/** Missions that need a part of the game still shut: they are not drawn as dailies and show as locked */
+const MISSION_NEEDS: Record<string, ('shop' | 'craft' | 'skirmish')[]> = {
+  m_daily_candle: ['skirmish'],
+  m_daily_summon1: ['shop', 'craft'],
+  m_weekly_candle3: ['skirmish'],
+  m_weekly_summon3: ['shop'],
+  m_weekly_craft3: ['craft'],
+};
+
+/** Why a mission cannot be played yet (what opens it), or null when it can */
+export function missionLockedReason(save: SaveData, id: string): string | null {
+  const needs = MISSION_NEEDS[id];
+  if (!needs) return null;
+  const st = needs.map(f => getFeatureUnlockStatus(save, f));
+  if (st.some(x => x.unlocked)) return null;
+  return st[0].reqText ?? '아직 열리지 않았어요';
+}
 
 function rawTotalBattles(s: SaveData): number {
   return Math.max(s.missions?.stats.battles ?? 0, s.wins + s.losses);
@@ -1369,22 +1394,24 @@ export const DAILY_POOL_IDS = [
   'm_daily_skill3', 'm_daily_ult1', 'm_daily_sac2', 'm_daily_spell3', 'm_daily_star3', 'm_daily_candle', 'm_daily_hero',
 ];
 
-export function todaysDailyIds(now: Date = new Date()): string[] {
+export function todaysDailyIds(now: Date = new Date(), save?: SaveData): string[] {
   const day = todayDateKey(now);
   let h = 2166136261;
   for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619) >>> 0;
   h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
   h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0;
   const first = h % 2 === 0 ? 'm_daily_battle1' : 'm_daily_win1';
-  const rest = DAILY_POOL_IDS.filter(id => id !== 'm_daily_battle1' && id !== 'm_daily_win1');
+  // A new player is never asked for what is still shut (the candle, summoning)
+  const rest = DAILY_POOL_IDS.filter(id => id !== 'm_daily_battle1' && id !== 'm_daily_win1' && !(save && missionLockedReason(save, id)));
   const a = rest[h % rest.length];
   const others = rest.filter(id => id !== a);
   const b = others[Math.floor(h / rest.length) % others.length];
   return [first, a, b];
 }
 
-export function activeMissionDefs(now: Date = new Date()): MissionDef[] {
-  const today = new Set(todaysDailyIds(now));
+export function activeMissionDefs(now: Date = new Date(), save?: SaveData): MissionDef[] {
+  const fixed = (save?.missions as MissionsRuntimeState | undefined)?.dailyIds;
+  const today = new Set(fixed?.length ? fixed : todaysDailyIds(now, save));
   return MISSION_DEFS.filter(m => m.category !== 'daily' || today.has(m.id));
 }
 
@@ -1403,7 +1430,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_daily_hero',
     category: 'daily',
-    title: '오늘의 주인공',
+    title: '로안으로 이기기',
     get desc() {
       const [hid, hname] = heroOfDay();
       return `${hname}${hid === 'kain' || hid === 'roan' ? '으로' : '로'} 한 번 이기기`;
@@ -1495,8 +1522,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_weekly_summon3',
     category: 'weekly',
-    title: '이번 주 보석 소환 세 번 하기',
-    desc: '이번 주에 성좌 보석 소환 세 번 하기',
+    title: '이번 주 소환 세 번 하기',
+    desc: '1회든 10회든, 무료든 광고든 소환 한 번이 한 번이에요',
     target: 3,
     rewardGems: 120,
     progressOf: s => {
@@ -1519,7 +1546,7 @@ export const MISSION_DEFS: MissionDef[] = [
     },
   },
 
-  // Achievements (Dress-up unlocks + 255/510★ Split Stars + Hard Mode Stag King)
+  // Achievements (gear + 255/510★ split stars + hard-mode stag king)
   {
     id: 'm_ach_disc40',
     category: 'achievement',
@@ -1532,8 +1559,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_equip',
     category: 'achievement',
-    title: '새 장비 세 개 열기',
-    desc: '새 장비 세 개 열기',
+    title: '새 장비 세 개 얻기',
+    desc: '보스를 처음 이기거나 골드로 사서 장비 세 개 더 얻기',
     target: 3,
     rewardGems: 150,
     progressOf: s => Math.max(0, (s.unlockedEquip?.length ?? 3) - 3),
@@ -1684,6 +1711,7 @@ export function syncMissionPeriods(save: SaveData, now: Date = new Date()): bool
       claimed: [],
       dailyDate: today,
       weekKey: curWeek,
+      dailyIds: todaysDailyIds(now, save),
     };
     save.missions = fresh;
     return true;
@@ -1715,11 +1743,18 @@ export function syncMissionPeriods(save: SaveData, now: Date = new Date()): bool
     changed = true;
   } else if (today > ms.dailyDate) {
     ms.dailyDate = today;
+    ms.dailyIds = todaysDailyIds(now, save);
     ms.claimed = ms.claimed.filter(id => !dailyIds.has(id));
     for (const k of Object.keys(ms.stats)) if (k.startsWith('d_')) delete ms.stats[k];
     ms.stats.dailyBaseBattles = rawTotalBattles(save);
     ms.stats.dailyBaseWins = rawTotalWins(save);
     ms.stats.dailyBaseSummonsCrafts = rawTotalSummonsCrafts(save);
+    changed = true;
+  }
+
+  // Saves from before the day's list was kept, or with ids no longer in the pool: draw today's now
+  if (!Array.isArray(ms.dailyIds) || ms.dailyIds.length !== 3 || ms.dailyIds.some(id => !DAILY_POOL_IDS.includes(id))) {
+    ms.dailyIds = todaysDailyIds(now, save);
     changed = true;
   }
 
@@ -1828,6 +1863,8 @@ export function claimMissionReward(save: SaveData, missionId: string): { ok: boo
   const def = MISSION_DEFS.find(m => m.id === missionId);
   if (!def) return { ok: false, reason: '존재하지 않는 미션이에요' };
   syncMissionPeriods(save);
+  if (!activeMissionDefs(new Date(), save).some(m => m.id === missionId)) return { ok: false, reason: '오늘의 미션이 아니에요' };
+  if (missionLockedReason(save, missionId)) return { ok: false, reason: '아직 열리지 않은 미션이에요' };
   if (save.missions!.claimed.includes(missionId)) return { ok: false, reason: '이미 받은 미션 보상이에요' };
   if (def.progressOf(save) < def.target) return { ok: false, reason: '아직 달성 조건에 도달하지 못했어요' };
 
@@ -1847,7 +1884,8 @@ export function claimAllReadyMissions(save: SaveData, now: Date = new Date()): {
   let count = 0;
   let totalGems = 0;
   let totalGold = 0;
-  for (const def of activeMissionDefs(now)) {
+  for (const def of activeMissionDefs(now, save)) {
+    if (missionLockedReason(save, def.id)) continue;
     if (save.missions!.claimed.includes(def.id)) continue;
     if (def.progressOf(save) < def.target) continue;
     save.missions!.claimed.push(def.id);
@@ -1927,7 +1965,7 @@ export function hasClaimableMissionOrAttendance(save: SaveData): boolean {
   syncMissionPeriods(save);
   if (canClaimAttendanceToday(save)) return true;
   const claimed = new Set(save.missions?.claimed ?? []);
-  return activeMissionDefs().some(m => !claimed.has(m.id) && m.progressOf(save) >= m.target);
+  return activeMissionDefs(new Date(), save).some(m => !claimed.has(m.id) && !missionLockedReason(save, m.id) && m.progressOf(save) >= m.target);
 }
 
 // =========================================================================

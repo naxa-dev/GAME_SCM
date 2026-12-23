@@ -167,6 +167,7 @@ import {
   MAX_DECK_SLOTS,
   MISSION_DEFS,
   activeMissionDefs,
+  missionLockedReason,
   recordDailyStat,
   normalizeLoadedSave,
   persistSave,
@@ -323,6 +324,26 @@ function renderTurningCard(cardId: string, key: string, isNew: boolean): string 
 }
 
 /** Time until the daily gifts come back (local midnight, the same day key the ad limits use) */
+/** Where a mission is done: its 가기 button goes there */
+const MISSION_GO: Record<string, 'stages' | 'daily' | 'shop' | 'craft'> = {
+  m_daily_battle1: 'stages', m_daily_win1: 'stages', m_daily_skill3: 'stages', m_daily_ult1: 'stages', m_daily_sac2: 'stages',
+  m_daily_spell3: 'stages', m_daily_star3: 'stages', m_daily_hero: 'stages', m_daily_candle: 'daily', m_daily_summon1: 'shop',
+  m_weekly_win5: 'stages', m_weekly_battle10: 'stages', m_weekly_candle3: 'daily', m_weekly_summon3: 'shop', m_weekly_craft3: 'craft',
+};
+/** Time left today, short: '5시간 12분' */
+function untilMidnight(now = new Date()): string {
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  const min = Math.max(1, Math.ceil((next.getTime() - now.getTime()) / 60000));
+  return Math.floor(min / 60) ? `${Math.floor(min / 60)}시간 ${min % 60}분` : `${min}분`;
+}
+/** Time left this week (the week turns on Monday at 0:00) */
+function untilMonday(now = new Date()): string {
+  const days = (8 - (now.getDay() || 7)) % 7 || 7;
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + days);
+  const hours = Math.ceil((next.getTime() - now.getTime()) / 3600000);
+  return hours >= 24 ? `${Math.floor(hours / 24)}일 ${hours % 24}시간` : `${hours}시간`;
+}
+
 function storeResetLeft(now = new Date()): string {
   const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
   const min = Math.max(1, Math.ceil((next.getTime() - now.getTime()) / 60000));
@@ -1758,7 +1779,7 @@ export class AppShell {
     const candleDone = this.save.dailyCandle?.lastWonDay === todayDateKey();
     const towerOpen = isTowerOpen(this.save);
     const claimed = new Set(this.save.missions?.claimed ?? []);
-    const missionsLeft = activeMissionDefs().filter(x => x.category === 'daily' && !claimed.has(x.id)).length;
+    const missionsLeft = activeMissionDefs(new Date(), this.save).filter(x => x.category === 'daily' && !claimed.has(x.id)).length;
     const heroName = m.name.split(' ').pop() ?? m.name;
     const heroLv = heroLevel(this.save, m.id);
     // The last road walked: the black candle waits once the plain one is done
@@ -4486,8 +4507,9 @@ export class AppShell {
     const full = att.daysClaimed > 0 && att.daysClaimed % len === 0 && !canAtt;
     const got = full ? len : att.daysClaimed % len;
     const claimed = new Set(this.save.missions?.claimed ?? []);
-    const isReady = (m: (typeof MISSION_DEFS)[number]) => !claimed.has(m.id) && m.progressOf(this.save) >= m.target;
-    const shown = activeMissionDefs();
+    const locked = (m: (typeof MISSION_DEFS)[number]) => missionLockedReason(this.save, m.id);
+    const isReady = (m: (typeof MISSION_DEFS)[number]) => !claimed.has(m.id) && !locked(m) && m.progressOf(this.save) >= m.target;
+    const shown = activeMissionDefs(new Date(), this.save);
     const ready = shown.filter(isReady);
 
     let altar = '';
@@ -4523,19 +4545,29 @@ export class AppShell {
       ).join('')}</div>`;
       foot = `<button class="hp-go" data-act="claimAttendance" ${canAtt ? '' : 'disabled'}>${canAtt ? `${got + 1}일째 선물 받기` : '내일 또 만나요'}</button>`;
     } else {
-      const doneCount = shown.filter(m => claimed.has(m.id)).length;
-      altar = `<dl class="rg-stats ms-stats"><div><dt>끝낸 미션</dt><dd><b>${doneCount}</b> / ${shown.length}</dd><i style="--v:${(doneCount / shown.length) * 100}%"></i></div><div class="is-star"><dt>받을 보석</dt><dd>${pxIcon('gem', 18)}<b>${ready.reduce((n, m) => n + m.rewardGems, 0)}</b></dd><i style="--v:${ready.length ? 100 : 0}%"></i></div></dl>`;
-      status = note || '매일 미션 세 개는 날마다 다른 것으로 바뀌어요';
+      // Today and this week, the lists that reset; the one-time list has its own heading below
+      const dailies = shown.filter(m => m.category === 'daily');
+      const weeklies = shown.filter(m => m.category === 'weekly' && !locked(m));
+      const dDone = dailies.filter(m => claimed.has(m.id)).length;
+      const wDone = weeklies.filter(m => claimed.has(m.id)).length;
+      altar = `<dl class="rg-stats ms-stats"><div><dt>오늘</dt><dd><b>${dDone}</b> / ${dailies.length}</dd><i style="--v:${dailies.length ? (dDone / dailies.length) * 100 : 0}%"></i></div><div class="is-star"><dt>이번 주</dt><dd><b>${wDone}</b> / ${weeklies.length}</dd><i style="--v:${weeklies.length ? (wDone / weeklies.length) * 100 : 0}%"></i></div></dl>`;
+      status = note || `매일 미션은 ${untilMidnight()} 뒤, 매주 미션은 ${untilMonday()} 뒤에 바뀌어요`;
       const group = (cat: 'daily' | 'weekly' | 'achievement', name: string) => `
-        <h3>${name}</h3>
+        <h3>${name}${cat === 'daily' ? ` <small>${untilMidnight()} 뒤 바뀜</small>` : cat === 'weekly' ? ` <small>월요일 0시에 바뀜</small>` : ''}</h3>
         <ul>${shown.filter(m => m.category === cat)
           .sort((a, b) => Number(isReady(b)) - Number(isReady(a)) || Number(claimed.has(a.id)) - Number(claimed.has(b.id)))
           .map(m => {
             const cur = Math.min(m.progressOf(this.save), m.target);
             const done = claimed.has(m.id);
-            return `<li class="${isReady(m) ? 'is-ready' : done ? 'is-done' : ''}">
-              <div><b>${m.title}</b><small>${m.desc}</small><i style="--v:${done ? 100 : (cur / m.target) * 100}%"></i></div>
-              ${isReady(m) ? `<button data-claim-mission="${m.id}">${pxIcon('gem', 15)} ${m.rewardGems} 받기</button>` : `<span>${done ? '받음' : `${pxIcon('gem', 14)} ${m.rewardGems}<em>${cur} / ${m.target}</em>`}</span>`}
+            const lock = locked(m);
+            const go = !done && !isReady(m) && !lock ? MISSION_GO[m.id] : undefined;
+            return `<li class="${isReady(m) ? 'is-ready' : done ? 'is-done' : lock ? 'is-locked' : ''}">
+              <div><b>${m.title}</b><small>${lock ? `${pxIcon('lock', 11)} ${lock}` : m.desc}</small><i style="--v:${done ? 100 : lock ? 0 : (cur / m.target) * 100}%"></i></div>
+              ${
+                isReady(m)
+                  ? `<button data-claim-mission="${m.id}" aria-label="${m.title}, 보석 ${m.rewardGems}개 받기">${pxIcon('gem', 15)} ${m.rewardGems} 받기</button>`
+                  : `<span>${done ? '받음' : `${pxIcon('gem', 14)} ${m.rewardGems}<em>${lock ? '잠김' : `${cur} / ${m.target}`}</em>`}${go ? `<button class="ms-go" data-mission-go="${go}" aria-label="${m.title}, 하러 가기">가기 ›</button>` : ''}</span>`
+              }
             </li>`;
           })
           .join('')}</ul>`;
@@ -6195,11 +6227,32 @@ export class AppShell {
 
     this.root.querySelectorAll<HTMLElement>('[data-claim-mission]').forEach(btn => {
       btn.onclick = () => {
-        const res = claimMissionReward(this.save, btn.dataset.claimMission!);
-        if (!res.ok) return;
+        const id = btn.dataset.claimMission!;
+        const res = claimMissionReward(this.save, id);
+        if (!res.ok) {
+          // A new day may have just changed the board: say so and show it
+          sfx.play('click');
+          this.toastMsg = res.reason ?? '새 날이 되어 미션이 바뀌었어요';
+          this.render();
+          return;
+        }
         sfx.play('victory');
-        this.toastMsg = '보석을 받았어요';
+        const def = MISSION_DEFS.find(m => m.id === id);
+        this.toastMsg = `「${def?.title ?? '미션'}」 보석 ${res.rewardGems ?? 0}개를 받았어요`;
         this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-mission-go]').forEach(btn => {
+      btn.onclick = () => {
+        sfx.play('click');
+        const to = btn.dataset.missionGo!;
+        this.missionModalOpen = false;
+        this.toastMsg = '';
+        if (to === 'daily') {
+          this.dailyOpen = true;
+          this.navigate('home');
+        } else this.navigate(to as ScreenId);
       };
     });
 
@@ -6957,6 +7010,14 @@ export class AppShell {
           sfx.play('victory');
           this.dayPick = null;
           this.toastMsg = res.reward.gems ? `보석 ${res.reward.gems}개를 받았어요` : res.reward.gold ? `${res.reward.gold}골드를 받았어요` : '';
+          // Missions waiting too: the board turns to them, so the next tap takes them
+          {
+            const claimedNow = new Set(this.save.missions?.claimed ?? []);
+            if (activeMissionDefs(new Date(), this.save).some(m => !claimedNow.has(m.id) && !missionLockedReason(this.save, m.id) && m.progressOf(this.save) >= m.target)) {
+              this.missionSubTab = 'missions';
+              if (this.toastMsg) this.toastMsg += ' · 미션 보상도 받을 수 있어요';
+            }
+          }
           if (res.reward.bonusCardId) {
             const c = getCard(res.reward.bonusCardId);
             this.craftReveal = {
@@ -7277,7 +7338,12 @@ export class AppShell {
           this.render();
         } else if (act === 'claimAllMissions') {
           const res = claimAllReadyMissions(this.save);
-          if (res.count <= 0) return;
+          if (res.count <= 0) {
+            sfx.play('click');
+            this.toastMsg = '받을 보상이 없어요 · 새 날이 되어 미션이 바뀌었을 수 있어요';
+            this.render();
+            return;
+          }
           sfx.play('victory');
           this.toastMsg = `보석 ${res.totalGems.toLocaleString()}개를 받았어요`;
           this.render();

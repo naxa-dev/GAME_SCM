@@ -275,9 +275,10 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     const gemsBefore = save.gems!;
     const att = claimAttendanceToday(save);
     expect(att.ok).toBe(true);
-    const mis = claimMissionReward(save, 'm_daily_summon1');
-    expect(mis.ok).toBe(true);
     expect(save.gems).toBeGreaterThan(gemsBefore);
+    // Only today's own missions pay: one outside the day's three is refused
+    const notToday = ['m_daily_summon1', 'm_daily_candle', 'm_daily_skill3'].find(id => !(save.missions as { dailyIds?: string[] }).dailyIds?.includes(id))!;
+    expect(claimMissionReward(save, notToday).ok).toBe(false);
 
     // Save checksum integrity, backup code round trip (base64 with a checksum, not encryption) and change detection
     expect(verifySaveChecksum(save).valid).toBe(true);

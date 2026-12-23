@@ -240,6 +240,9 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
 
     // Claim-All Missions claims ready daily summon mission in one call
     // A day whose three daily missions include "summon or craft once"
+    // (summoning opens at the third gate; the day's list is kept on the save)
+    fresh.clearedStages = ['border_1', 'border_2', 'border_3', 'border_4', 'border_5'];
+    (fresh.missions as { dailyIds?: string[] }).dailyIds = ['m_daily_battle1', 'm_daily_summon1', 'm_daily_skill3'];
     const batch = claimAllReadyMissions(fresh, new Date(2026, 11, 22));
     expect(batch.count).toBeGreaterThanOrEqual(1);
     expect(batch.totalGems).toBeGreaterThan(0);
