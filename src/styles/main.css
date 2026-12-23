@@ -7988,3 +7988,5 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .cf-bulk-room .cf-bulk-wide::before { grid-row: 1 / span 2; align-self: center; }
 .cf-bulk-room .cf-bulk-wide small { grid-column: 2; }
 .cf-bulk-room .od-body:has(.cf-bulk-list) .cf-bulk-list { max-height: min(56vh, 520px); }
+/* the 3장 ↑ badge sits on the card's lower edge, clear of the cost gem and the panel edge */
+.cf-screen .dk-cell > .cf-up3 { top: auto; bottom: 30px; left: 50%; transform: translateX(-50%); }

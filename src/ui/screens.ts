@@ -3473,6 +3473,8 @@ export class AppShell {
     const fits = (c: CardDef) => this.craftFits(c);
     const filtered = this.elFilter !== 'all' || this.rarityFilter !== 'all' || this.typeFilter !== 'all' || this.tribeFilter !== 'all' || this.gradeFilter !== 'all';
     const all = COLLECTIBLE_CARDS.flatMap(b => GRADES.map(g => getCard(withGrade(b.id, g)))).filter(c => (this.save.collection[c.id] ?? 0) > 0);
+    // Nothing spare at all (often a new player whose every card sits in the deck): say why and where cards come from
+    const noSpare = !all.some(c => getUnlockedSpareCount(this.save, c.id) > 0);
     const cost = (n: number) => `<span>${pxIcon('gold', 15)} ${n}</span>`;
     const said = this.toastMsg.replace(/^[^\p{L}\p{N}[「]+/u, '');
 
@@ -3519,7 +3521,10 @@ export class AppShell {
     const partial = craftOddsTable().find(r => r.minGrade === lowIn)!;
     // One card, one or two copies in: show what its own three would do, the grade-up this screen is for
     // An empty altar shows the same-card odds too: the hint and the fill button both start from three of one card
-    const oneKind = n < 3 && (n === 0 || this.randomCraftSlots.every(id => baseId(id) === baseId(this.randomCraftSlots[0]))) && lowIn < 5;
+    const oneKind =
+      n < 3 &&
+      (n === 0 || (this.randomCraftSlots.every(id => baseId(id) === baseId(this.randomCraftSlots[0])) && getUnlockedSpareCount(this.save, this.randomCraftSlots[0]) >= 3)) &&
+      lowIn < 5;
     const shown = n === 3 ? displayCraftOdds(pv.odds, failNow) : { grades: oneKind ? partial.same : partial.oneGrade, fail: partial.fail };
     const riskyGrade = (risky.length ? Math.max(...risky.map(gradeOf)) : 1) as Grade;
     const short = n === 3 ? Math.max(0, pv.goldCost - this.save.gold) : 0;
@@ -3553,7 +3558,9 @@ export class AppShell {
         : n === 3
           ? `${pv.bonuses.length ? `<b class="cf-bonus">${pv.bonuses.join(' · ')}</b>` : ''}실패하면 재료 3장 중 무작위 1장만 돌아오고 골드는 써요`
           : n === 0
-            ? '같은 카드 3장이면 등급이 오르고, 섞으면 무작위예요 · 길게 누르면 자세히'
+            ? noSpare
+              ? '<b class="is-warn">덱에 든 카드는 재료로 쓸 수 없어요</b>소환이나 전투로 같은 카드를 더 모아 보세요'
+              : '같은 카드 3장이면 등급이 오르고, 섞으면 무작위예요 · 길게 누르면 자세히'
             : '');
 
     // Book order, each card's grades side by side: places never jump after a craft.
@@ -3596,8 +3603,10 @@ export class AppShell {
       ? `<button class="hm-duel cf-bulk" data-act="bulkSameCraft" aria-haspopup="dialog" aria-label="같은 카드 3장 묶음 한 번에 조합, 목록 보기">한 번에 조합<small>${bulk.total ? `${bulk.total}묶음` : `확인할 묶음 ${bulk.heldBack}개`}</small></button>`
       : '';
     const foot =
-      n === 0
-        ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'}>${fillable ? '자동 채우기' : listed.some(c => getUnlockedSpareCount(this.save, c.id) > 0) ? '카드 3장을 골라 주세요' : '재료가 없어요'}</button>${bulkBtn}`
+      n === 0 && noSpare
+        ? '<button class="hp-go" data-nav="shop">소환하러 가기</button>'
+        : n === 0
+        ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'}>${fillable ? '자동 채우기' : listed.some(c => getUnlockedSpareCount(this.save, c.id) > 0) ? '카드 3장을 골라 주세요' : filtered ? '조건에 맞는 재료가 없어요' : '재료가 없어요'}</button>${bulkBtn}`
         : n < 3
           ? `<button class="hp-go is-fill" data-act="autoPickRandomCraft" ${fillable ? '' : 'disabled'} aria-label="${fillable ? `나머지 ${3 - n}장 자동으로 채우기` : '같은 등급 재료가 모자라요'}">${fillable ? `자동 채우기 <small>${3 - n}장</small>` : '같은 등급 재료가 모자라요'}</button>${bulkBtn}`
           : `<button class="hp-go ${short ? 'is-short' : ''} ${this.craftAsk ? 'is-ask' : ''}" data-act="execRandomCraft" aria-label="${short ? `골드 ${short} 부족, 3장 조합하기 ${pv.goldCost}골드` : this.craftAsk ? `한 번 더 눌러 조합, ${pv.goldCost}골드` : `3장 조합하기, ${pv.goldCost}골드`}" ${pv.canExecute || short ? '' : 'disabled'}>${short ? `골드 ${short} 부족` : this.craftAsk ? `한 번 더 눌러 조합 ${cost(pv.goldCost)}` : `3장 조합하기 ${cost(pv.goldCost)}`}</button>
@@ -4828,6 +4837,8 @@ export class AppShell {
     const picks = [...this.randomCraftSlots];
     const used: Record<string, number> = {};
     for (const id of picks) used[id] = (used[id] ?? 0) + 1;
+    const kindLeft = (id: string) =>
+      GRADES.reduce((n, g) => n + (this.save.collection[withGrade(baseId(id), g)] ?? 0), 0) - picks.filter(p => baseId(p) === baseId(id)).length;
     // Only what the filters show; rare kinds and legends only when the player filtered for them
     const pickedRare = this.rarityFilter === 'SR' || this.rarityFilter === 'UR';
     const pool = COLLECTIBLE_CARDS.flatMap(b => GRADES.map(g => getCard(withGrade(b.id, g)))).filter(
@@ -4835,7 +4846,9 @@ export class AppShell {
         this.craftFits(c) &&
         (pickedRare || (c.rarity !== 'SR' && c.rarity !== 'UR')) &&
         (this.gradeFilter === 5 || gradeOf(c.id) < 5) &&
-        getUnlockedSpareCount(this.save, c.id) - (used[c.id] ?? 0) > 0
+        getUnlockedSpareCount(this.save, c.id) - (used[c.id] ?? 0) > 0 &&
+        // The last copy of a kind goes in only for three of that same card
+        (kindLeft(c.id) > 1 || (picks.length > 0 && picks.every(p => baseId(p) === baseId(c.id))))
     );
     if (!picks.length) {
       if (!pool.length) return [];

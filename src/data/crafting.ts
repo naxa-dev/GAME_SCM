@@ -384,7 +384,7 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
   if (allLegend) bonuses.push('전설 3장이라 성공하면 다른 전설 카드로 바뀌어요');
   if (allSameBase) bonuses.push(`같은 카드 3장이라 성공하면 ${getCard(bases[0]).name} 등급이 올라요`);
   else if (fixedFaction) bonuses.push(`모두 ${FACTIONS[fixedFaction].name} 진영이라 ${FACTIONS[fixedFaction].name} 진영 카드만 나와요`);
-  else if (allSameElement) bonuses.push(`모두 ${ELEMENTS[els[0]].name} 속성이라 ${ELEMENTS[els[0]].name} 카드만 나와요`);
+  else if (allSameElement) bonuses.push(`모두 ${els[0] === 'neutral' ? '무속성이라' : `${ELEMENTS[els[0]].name} 속성이라`} ${ELEMENTS[els[0]].name} 카드만 나와요`);
   if (fixedTribe && craftOutcomePool({ fixedFaction, fixedElement: allSameElement ? els[0] : undefined, fixedTribe }, slotCardIds).tribeHeld) {
     bonuses.push(`모두 ${josa(TRIBES[fixedTribe].name, '이라', '라')} ${TRIBES[fixedTribe].name} 생물만 나와요`);
   }
