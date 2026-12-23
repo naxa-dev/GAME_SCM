@@ -1,0 +1,235 @@
+{"label":"HARD border_1","win":90,"ci":18.6,"n":10,"rounds":6.6,"boss":false,"ai":"hard","hp":28,"mana":0,"pGrade":2.9,"pLv":10,"twist":"","enemy":"수련 검객 루크"}
+{"label":"HARD border_2","win":80,"ci":24.8,"n":10,"rounds":6.8,"boss":false,"ai":"hard","hp":33,"mana":0,"pGrade":2.92,"pLv":10,"twist":"","enemy":"순찰 사수 린"}
+{"label":"HARD border_3","win":90,"ci":18.6,"n":10,"rounds":6.9,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":2.94,"pLv":10,"twist":"","enemy":"성소 수습생 이안"}
+{"label":"HARD border_4","win":60,"ci":30.4,"n":10,"rounds":6.5,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":2.96,"pLv":10,"twist":"","enemy":"변경 수비 조장"}
+{"label":"HARD border_5","win":80,"ci":24.8,"n":10,"rounds":8.3,"boss":true,"ai":"hard","hp":27,"mana":0,"pGrade":2.98,"pLv":10,"twist":"","enemy":"백전노장 대장 발렌"}
+{"label":"HARD forest_1 t0","win":40,"ci":30.4,"n":10,"rounds":8.1,"boss":false,"ai":"hard","hp":35,"mana":0,"pGrade":3,"pLv":10,"twist":"","enemy":"포자 숲 파수꾼"}
+{"label":"HARD forest_1 t2","win":50,"ci":31,"n":10,"rounds":8,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.3,"pLv":10,"twist":"","enemy":"포자 숲 파수꾼"}
+{"label":"HARD forest_1 t4","win":70,"ci":28.4,"n":10,"rounds":8.3,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.6,"pLv":10,"twist":"","enemy":"포자 숲 파수꾼"}
+{"label":"HARD forest_2 t0","win":60,"ci":30.4,"n":10,"rounds":7.8,"boss":false,"ai":"hard","hp":35,"mana":0,"pGrade":3.01,"pLv":10,"twist":"","enemy":"바위 이끼 수호병"}
+{"label":"HARD forest_2 t2","win":70,"ci":28.4,"n":10,"rounds":7.5,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.31,"pLv":10,"twist":"","enemy":"바위 이끼 수호병"}
+{"label":"HARD forest_2 t4","win":70,"ci":28.4,"n":10,"rounds":6.8,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.61,"pLv":10,"twist":"","enemy":"바위 이끼 수호병"}
+{"label":"HARD forest_3 t0","win":100,"ci":0,"n":10,"rounds":8.3,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.02,"pLv":10,"twist":"ally","enemy":"신록의 야수 조련사"}
+{"label":"HARD forest_3 t2","win":90,"ci":18.6,"n":10,"rounds":7.7,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.32,"pLv":10,"twist":"ally","enemy":"신록의 야수 조련사"}
+{"label":"HARD forest_3 t4","win":100,"ci":0,"n":10,"rounds":7,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.62,"pLv":10,"twist":"ally","enemy":"신록의 야수 조련사"}
+{"label":"HARD forest_4 t0","win":20,"ci":24.8,"n":10,"rounds":8.6,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.03,"pLv":10,"twist":"trap","enemy":"포자 숲 파수꾼"}
+{"label":"HARD forest_4 t2","win":70,"ci":28.4,"n":10,"rounds":8.9,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.33,"pLv":10,"twist":"trap","enemy":"포자 숲 파수꾼"}
+{"label":"HARD forest_4 t4","win":50,"ci":31,"n":10,"rounds":10.4,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.63,"pLv":10,"twist":"trap","enemy":"포자 숲 파수꾼"}
+{"label":"HARD forest_5 t0","win":90,"ci":18.6,"n":10,"rounds":8.1,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.04,"pLv":10,"twist":"","enemy":"숲지기 에린"}
+{"label":"HARD forest_5 t2","win":90,"ci":18.6,"n":10,"rounds":7.5,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.34,"pLv":10,"twist":"","enemy":"숲지기 에린"}
+{"label":"HARD forest_5 t4","win":90,"ci":18.6,"n":10,"rounds":6.8,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.64,"pLv":10,"twist":"","enemy":"숲지기 에린"}
+{"label":"HARD forest_6 t0","win":90,"ci":18.6,"n":10,"rounds":7.3,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.05,"pLv":10,"twist":"guard","enemy":"신록의 야수 조련사"}
+{"label":"HARD forest_6 t2","win":100,"ci":0,"n":10,"rounds":6.5,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.35,"pLv":10,"twist":"guard","enemy":"신록의 야수 조련사"}
+{"label":"HARD forest_6 t4","win":100,"ci":0,"n":10,"rounds":6.8,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.65,"pLv":10,"twist":"guard","enemy":"신록의 야수 조련사"}
+{"label":"HARD forest_7 t0","win":80,"ci":24.8,"n":10,"rounds":7.5,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.06,"pLv":10,"twist":"rich","enemy":"노련한 포자 숲 파수꾼"}
+{"label":"HARD forest_7 t2","win":100,"ci":0,"n":10,"rounds":6.7,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.36,"pLv":10,"twist":"rich","enemy":"노련한 포자 숲 파수꾼"}
+{"label":"HARD forest_7 t4","win":100,"ci":0,"n":10,"rounds":8.1,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.66,"pLv":10,"twist":"rich","enemy":"노련한 포자 숲 파수꾼"}
+{"label":"HARD forest_8 t0","win":80,"ci":24.8,"n":10,"rounds":6.8,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.07,"pLv":10,"twist":"hand","enemy":"바위 이끼 수호병"}
+{"label":"HARD forest_8 t2","win":100,"ci":0,"n":10,"rounds":5.8,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.37,"pLv":10,"twist":"hand","enemy":"바위 이끼 수호병"}
+{"label":"HARD forest_8 t4","win":100,"ci":0,"n":10,"rounds":5.8,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.67,"pLv":10,"twist":"hand","enemy":"바위 이끼 수호병"}
+{"label":"HARD forest_9 t0","win":90,"ci":18.6,"n":10,"rounds":7.2,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.08,"pLv":10,"twist":"giant","enemy":"노련한 신록의 야수 조련사"}
+{"label":"HARD forest_9 t2","win":90,"ci":18.6,"n":10,"rounds":6.6,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.38,"pLv":10,"twist":"giant","enemy":"노련한 신록의 야수 조련사"}
+{"label":"HARD forest_9 t4","win":90,"ci":18.6,"n":10,"rounds":7.9,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.68,"pLv":10,"twist":"giant","enemy":"노련한 신록의 야수 조련사"}
+{"label":"HARD forest_10 t0","win":30,"ci":28.4,"n":10,"rounds":11.2,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.09,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD forest_10 t2","win":60,"ci":30.4,"n":10,"rounds":10.8,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.39,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD forest_10 t4","win":50,"ci":31,"n":10,"rounds":10.4,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.69,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD forest_11 t0","win":60,"ci":30.4,"n":10,"rounds":6.3,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.1,"pLv":10,"twist":"quick","enemy":"노련한 바위 이끼 수호병"}
+{"label":"HARD forest_11 t2","win":90,"ci":18.6,"n":10,"rounds":5,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.4,"pLv":10,"twist":"quick","enemy":"노련한 바위 이끼 수호병"}
+{"label":"HARD forest_11 t4","win":90,"ci":18.6,"n":10,"rounds":6.7,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.7,"pLv":10,"twist":"quick","enemy":"노련한 바위 이끼 수호병"}
+{"label":"HARD forest_12 t0","win":70,"ci":28.4,"n":10,"rounds":9.3,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.11,"pLv":10,"twist":"ally","enemy":"노련한 포자 숲 파수꾼"}
+{"label":"HARD forest_12 t2","win":100,"ci":0,"n":10,"rounds":7.8,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.41,"pLv":10,"twist":"ally","enemy":"노련한 포자 숲 파수꾼"}
+{"label":"HARD forest_12 t4","win":100,"ci":0,"n":10,"rounds":7.3,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.71,"pLv":10,"twist":"ally","enemy":"노련한 포자 숲 파수꾼"}
+{"label":"HARD forest_13 t0","win":70,"ci":28.4,"n":10,"rounds":7.3,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.12,"pLv":10,"twist":"trap","enemy":"노련한 신록의 야수 조련사"}
+{"label":"HARD forest_13 t2","win":100,"ci":0,"n":10,"rounds":7.3,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.42,"pLv":10,"twist":"trap","enemy":"노련한 신록의 야수 조련사"}
+{"label":"HARD forest_13 t4","win":100,"ci":0,"n":10,"rounds":8,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.72,"pLv":10,"twist":"trap","enemy":"노련한 신록의 야수 조련사"}
+{"label":"HARD forest_14 t0","win":60,"ci":30.4,"n":10,"rounds":7.5,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.13,"pLv":10,"twist":"guard","enemy":"노련한 바위 이끼 수호병"}
+{"label":"HARD forest_14 t2","win":90,"ci":18.6,"n":10,"rounds":6.8,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.43,"pLv":10,"twist":"guard","enemy":"노련한 바위 이끼 수호병"}
+{"label":"HARD forest_14 t4","win":80,"ci":24.8,"n":10,"rounds":7,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.73,"pLv":10,"twist":"guard","enemy":"노련한 바위 이끼 수호병"}
+{"label":"HARD forest_15 t0","win":60,"ci":30.4,"n":10,"rounds":7.8,"boss":true,"ai":"hard","hp":41,"mana":0,"pGrade":3.14,"pLv":10,"twist":"","enemy":"오염된 고대 세계수"}
+{"label":"HARD forest_15 t2","win":70,"ci":28.4,"n":10,"rounds":8.7,"boss":true,"ai":"hard","hp":42,"mana":0,"pGrade":3.44,"pLv":10,"twist":"","enemy":"오염된 고대 세계수"}
+{"label":"HARD forest_15 t4","win":90,"ci":18.6,"n":10,"rounds":7.8,"boss":true,"ai":"hard","hp":42,"mana":0,"pGrade":3.74,"pLv":10,"twist":"","enemy":"오염된 고대 세계수"}
+{"label":"HARD fire_1 t0","win":80,"ci":24.8,"n":10,"rounds":5.8,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3,"pLv":10,"twist":"","enemy":"화구 열풍 술사"}
+{"label":"HARD fire_1 t2","win":50,"ci":31,"n":10,"rounds":7.7,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.3,"pLv":10,"twist":"","enemy":"화구 열풍 술사"}
+{"label":"HARD fire_1 t4","win":40,"ci":30.4,"n":10,"rounds":7.8,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.6,"pLv":10,"twist":"","enemy":"화구 열풍 술사"}
+{"label":"HARD fire_2 t0","win":60,"ci":30.4,"n":10,"rounds":5.2,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.01,"pLv":10,"twist":"","enemy":"적염 선봉 기사"}
+{"label":"HARD fire_2 t2","win":40,"ci":30.4,"n":10,"rounds":7,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.31,"pLv":10,"twist":"","enemy":"적염 선봉 기사"}
+{"label":"HARD fire_2 t4","win":30,"ci":28.4,"n":10,"rounds":7.2,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.61,"pLv":10,"twist":"","enemy":"적염 선봉 기사"}
+{"label":"HARD fire_3 t0","win":80,"ci":24.8,"n":10,"rounds":5.5,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.02,"pLv":10,"twist":"trap","enemy":"불꽃 송곳니 기수"}
+{"label":"HARD fire_3 t2","win":50,"ci":31,"n":10,"rounds":7,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.32,"pLv":10,"twist":"trap","enemy":"불꽃 송곳니 기수"}
+{"label":"HARD fire_3 t4","win":50,"ci":31,"n":10,"rounds":7.4,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.62,"pLv":10,"twist":"trap","enemy":"불꽃 송곳니 기수"}
+{"label":"HARD fire_4 t0","win":70,"ci":28.4,"n":10,"rounds":6.4,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.03,"pLv":10,"twist":"guard","enemy":"화구 열풍 술사"}
+{"label":"HARD fire_4 t2","win":50,"ci":31,"n":10,"rounds":7.5,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.33,"pLv":10,"twist":"guard","enemy":"화구 열풍 술사"}
+{"label":"HARD fire_4 t4","win":60,"ci":30.4,"n":10,"rounds":7.3,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.63,"pLv":10,"twist":"guard","enemy":"화구 열풍 술사"}
+{"label":"HARD fire_5 t0","win":80,"ci":24.8,"n":10,"rounds":6.3,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.04,"pLv":10,"twist":"","enemy":"화염 수련사 레온"}
+{"label":"HARD fire_5 t2","win":60,"ci":30.4,"n":10,"rounds":8.2,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.34,"pLv":10,"twist":"","enemy":"화염 수련사 레온"}
+{"label":"HARD fire_5 t4","win":60,"ci":30.4,"n":10,"rounds":8,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.64,"pLv":10,"twist":"","enemy":"화염 수련사 레온"}
+{"label":"HARD fire_6 t0","win":90,"ci":18.6,"n":10,"rounds":4.4,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.05,"pLv":10,"twist":"rich","enemy":"불꽃 송곳니 기수"}
+{"label":"HARD fire_6 t2","win":100,"ci":0,"n":10,"rounds":6.3,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.35,"pLv":10,"twist":"rich","enemy":"불꽃 송곳니 기수"}
+{"label":"HARD fire_6 t4","win":90,"ci":18.6,"n":10,"rounds":6.3,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.65,"pLv":10,"twist":"rich","enemy":"불꽃 송곳니 기수"}
+{"label":"HARD fire_7 t0","win":90,"ci":18.6,"n":10,"rounds":6.1,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.06,"pLv":10,"twist":"hand","enemy":"노련한 화구 열풍 술사"}
+{"label":"HARD fire_7 t2","win":80,"ci":24.8,"n":10,"rounds":7.4,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.36,"pLv":10,"twist":"hand","enemy":"노련한 화구 열풍 술사"}
+{"label":"HARD fire_7 t4","win":40,"ci":30.4,"n":10,"rounds":8.8,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.66,"pLv":10,"twist":"hand","enemy":"노련한 화구 열풍 술사"}
+{"label":"HARD fire_8 t0","win":100,"ci":0,"n":10,"rounds":4.5,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.07,"pLv":10,"twist":"giant","enemy":"적염 선봉 기사"}
+{"label":"HARD fire_8 t2","win":90,"ci":18.6,"n":10,"rounds":5.6,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.37,"pLv":10,"twist":"giant","enemy":"적염 선봉 기사"}
+{"label":"HARD fire_8 t4","win":60,"ci":30.4,"n":10,"rounds":6.2,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.67,"pLv":10,"twist":"giant","enemy":"적염 선봉 기사"}
+{"label":"HARD fire_9 t0","win":90,"ci":18.6,"n":10,"rounds":3.8,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.08,"pLv":10,"twist":"quick","enemy":"노련한 불꽃 송곳니 기수"}
+{"label":"HARD fire_9 t2","win":70,"ci":28.4,"n":10,"rounds":5.3,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.38,"pLv":10,"twist":"quick","enemy":"노련한 불꽃 송곳니 기수"}
+{"label":"HARD fire_9 t4","win":90,"ci":18.6,"n":10,"rounds":5,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.68,"pLv":10,"twist":"quick","enemy":"노련한 불꽃 송곳니 기수"}
+{"label":"HARD fire_10 t0","win":50,"ci":31,"n":10,"rounds":6.8,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.09,"pLv":10,"twist":"","enemy":"적염의 패왕 드라코"}
+{"label":"HARD fire_10 t2","win":30,"ci":28.4,"n":10,"rounds":7.4,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.39,"pLv":10,"twist":"","enemy":"적염의 패왕 드라코"}
+{"label":"HARD fire_10 t4","win":40,"ci":30.4,"n":10,"rounds":7.7,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.69,"pLv":10,"twist":"","enemy":"적염의 패왕 드라코"}
+{"label":"HARD fire_11 t0","win":90,"ci":18.6,"n":10,"rounds":4.7,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.1,"pLv":10,"twist":"ally","enemy":"노련한 적염 선봉 기사"}
+{"label":"HARD fire_11 t2","win":60,"ci":30.4,"n":10,"rounds":7.6,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.4,"pLv":10,"twist":"ally","enemy":"노련한 적염 선봉 기사"}
+{"label":"HARD fire_11 t4","win":90,"ci":18.6,"n":10,"rounds":7.1,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.7,"pLv":10,"twist":"ally","enemy":"노련한 적염 선봉 기사"}
+{"label":"HARD fire_12 t0","win":100,"ci":0,"n":10,"rounds":5.3,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.11,"pLv":10,"twist":"trap","enemy":"노련한 화구 열풍 술사"}
+{"label":"HARD fire_12 t2","win":60,"ci":30.4,"n":10,"rounds":8.2,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.41,"pLv":10,"twist":"trap","enemy":"노련한 화구 열풍 술사"}
+{"label":"HARD fire_12 t4","win":60,"ci":30.4,"n":10,"rounds":9.1,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.71,"pLv":10,"twist":"trap","enemy":"노련한 화구 열풍 술사"}
+{"label":"HARD fire_13 t0","win":90,"ci":18.6,"n":10,"rounds":5.6,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.12,"pLv":10,"twist":"guard","enemy":"노련한 불꽃 송곳니 기수"}
+{"label":"HARD fire_13 t2","win":80,"ci":24.8,"n":10,"rounds":8.3,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.42,"pLv":10,"twist":"guard","enemy":"노련한 불꽃 송곳니 기수"}
+{"label":"HARD fire_13 t4","win":80,"ci":24.8,"n":10,"rounds":8.1,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.72,"pLv":10,"twist":"guard","enemy":"노련한 불꽃 송곳니 기수"}
+{"label":"HARD fire_14 t0","win":90,"ci":18.6,"n":10,"rounds":5.2,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.13,"pLv":10,"twist":"rich","enemy":"노련한 적염 선봉 기사"}
+{"label":"HARD fire_14 t2","win":70,"ci":28.4,"n":10,"rounds":8.1,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.43,"pLv":10,"twist":"rich","enemy":"노련한 적염 선봉 기사"}
+{"label":"HARD fire_14 t4","win":50,"ci":31,"n":10,"rounds":7.9,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.73,"pLv":10,"twist":"rich","enemy":"노련한 적염 선봉 기사"}
+{"label":"HARD fire_15 t0","win":60,"ci":30.4,"n":10,"rounds":7.8,"boss":true,"ai":"hard","hp":41,"mana":0,"pGrade":3.14,"pLv":10,"twist":"","enemy":"폭주한 염제 바하무트"}
+{"label":"HARD fire_15 t2","win":60,"ci":30.4,"n":10,"rounds":7.9,"boss":true,"ai":"hard","hp":42,"mana":0,"pGrade":3.44,"pLv":10,"twist":"","enemy":"폭주한 염제 바하무트"}
+{"label":"HARD fire_15 t4","win":40,"ci":30.4,"n":10,"rounds":7.5,"boss":true,"ai":"hard","hp":42,"mana":0,"pGrade":3.74,"pLv":10,"twist":"","enemy":"폭주한 염제 바하무트"}
+{"label":"HARD water_1 t0","win":70,"ci":28.4,"n":10,"rounds":9.6,"boss":false,"ai":"hard","hp":35,"mana":0,"pGrade":3,"pLv":10,"twist":"","enemy":"설원 창기병"}
+{"label":"HARD water_1 t2","win":30,"ci":28.4,"n":10,"rounds":9.8,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.3,"pLv":10,"twist":"","enemy":"설원 창기병"}
+{"label":"HARD water_1 t4","win":10,"ci":18.6,"n":10,"rounds":11.2,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.6,"pLv":10,"twist":"","enemy":"설원 창기병"}
+{"label":"HARD water_2 t0","win":70,"ci":28.4,"n":10,"rounds":8.2,"boss":false,"ai":"hard","hp":33,"mana":0,"pGrade":3.01,"pLv":10,"twist":"","enemy":"빙하 선율 세이렌"}
+{"label":"HARD water_2 t2","win":70,"ci":28.4,"n":10,"rounds":10,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.31,"pLv":10,"twist":"","enemy":"빙하 선율 세이렌"}
+{"label":"HARD water_2 t4","win":80,"ci":24.8,"n":10,"rounds":8.6,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.61,"pLv":10,"twist":"","enemy":"빙하 선율 세이렌"}
+{"label":"HARD water_3 t0","win":60,"ci":30.4,"n":10,"rounds":8.5,"boss":false,"ai":"hard","hp":28,"mana":0,"pGrade":3.02,"pLv":10,"twist":"guard","enemy":"만년빙 수호 거병"}
+{"label":"HARD water_3 t2","win":40,"ci":30.4,"n":10,"rounds":9.8,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.32,"pLv":10,"twist":"guard","enemy":"만년빙 수호 거병"}
+{"label":"HARD water_3 t4","win":20,"ci":24.8,"n":10,"rounds":9.8,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.62,"pLv":10,"twist":"guard","enemy":"만년빙 수호 거병"}
+{"label":"HARD water_4 t0","win":30,"ci":28.4,"n":10,"rounds":9.1,"boss":false,"ai":"hard","hp":29,"mana":0,"pGrade":3.03,"pLv":10,"twist":"rich","enemy":"설원 창기병"}
+{"label":"HARD water_4 t2","win":40,"ci":30.4,"n":10,"rounds":9.9,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.33,"pLv":10,"twist":"rich","enemy":"설원 창기병"}
+{"label":"HARD water_4 t4","win":40,"ci":30.4,"n":10,"rounds":9.8,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.63,"pLv":10,"twist":"rich","enemy":"설원 창기병"}
+{"label":"HARD water_5 t0","win":80,"ci":24.8,"n":10,"rounds":9.1,"boss":false,"ai":"hard","hp":25,"mana":0,"pGrade":3.04,"pLv":10,"twist":"","enemy":"빙결술사 클로에"}
+{"label":"HARD water_5 t2","win":70,"ci":28.4,"n":10,"rounds":10.4,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.34,"pLv":10,"twist":"","enemy":"빙결술사 클로에"}
+{"label":"HARD water_5 t4","win":50,"ci":31,"n":10,"rounds":10.4,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.64,"pLv":10,"twist":"","enemy":"빙결술사 클로에"}
+{"label":"HARD water_6 t0","win":80,"ci":24.8,"n":10,"rounds":9.4,"boss":false,"ai":"hard","hp":35,"mana":0,"pGrade":3.05,"pLv":10,"twist":"hand","enemy":"만년빙 수호 거병"}
+{"label":"HARD water_6 t2","win":50,"ci":31,"n":10,"rounds":11,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.35,"pLv":10,"twist":"hand","enemy":"만년빙 수호 거병"}
+{"label":"HARD water_6 t4","win":30,"ci":28.4,"n":10,"rounds":10.3,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.65,"pLv":10,"twist":"hand","enemy":"만년빙 수호 거병"}
+{"label":"HARD water_7 t0","win":70,"ci":28.4,"n":10,"rounds":6.6,"boss":false,"ai":"hard","hp":35,"mana":0,"pGrade":3.06,"pLv":10,"twist":"giant","enemy":"노련한 설원 창기병"}
+{"label":"HARD water_7 t2","win":70,"ci":28.4,"n":10,"rounds":6.5,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.36,"pLv":10,"twist":"giant","enemy":"노련한 설원 창기병"}
+{"label":"HARD water_7 t4","win":50,"ci":31,"n":10,"rounds":8.8,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.66,"pLv":10,"twist":"giant","enemy":"노련한 설원 창기병"}
+{"label":"HARD water_8 t0","win":100,"ci":0,"n":10,"rounds":6.3,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.07,"pLv":10,"twist":"quick","enemy":"빙하 선율 세이렌"}
+{"label":"HARD water_8 t2","win":70,"ci":28.4,"n":10,"rounds":7.5,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.37,"pLv":10,"twist":"quick","enemy":"빙하 선율 세이렌"}
+{"label":"HARD water_8 t4","win":90,"ci":18.6,"n":10,"rounds":7,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.67,"pLv":10,"twist":"quick","enemy":"빙하 선율 세이렌"}
+{"label":"HARD water_9 t0","win":90,"ci":18.6,"n":10,"rounds":8.1,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.08,"pLv":10,"twist":"ally","enemy":"노련한 만년빙 수호 거병"}
+{"label":"HARD water_9 t2","win":50,"ci":31,"n":10,"rounds":9,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.38,"pLv":10,"twist":"ally","enemy":"노련한 만년빙 수호 거병"}
+{"label":"HARD water_9 t4","win":40,"ci":30.4,"n":10,"rounds":9.8,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.68,"pLv":10,"twist":"ally","enemy":"노련한 만년빙 수호 거병"}
+{"label":"HARD water_10 t0","win":30,"ci":28.4,"n":10,"rounds":10.7,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.09,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD water_10 t2","win":0,"ci":0,"n":10,"rounds":11.1,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.39,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD water_10 t4","win":20,"ci":24.8,"n":10,"rounds":11.1,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.69,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD water_11 t0","win":60,"ci":30.4,"n":10,"rounds":9.7,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.1,"pLv":10,"twist":"trap","enemy":"노련한 빙하 선율 세이렌"}
+{"label":"HARD water_11 t2","win":80,"ci":24.8,"n":10,"rounds":10.3,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.4,"pLv":10,"twist":"trap","enemy":"노련한 빙하 선율 세이렌"}
+{"label":"HARD water_11 t4","win":60,"ci":30.4,"n":10,"rounds":10.5,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.7,"pLv":10,"twist":"trap","enemy":"노련한 빙하 선율 세이렌"}
+{"label":"HARD water_12 t0","win":60,"ci":30.4,"n":10,"rounds":9.6,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.11,"pLv":10,"twist":"guard","enemy":"노련한 설원 창기병"}
+{"label":"HARD water_12 t2","win":60,"ci":30.4,"n":10,"rounds":9.9,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.41,"pLv":10,"twist":"guard","enemy":"노련한 설원 창기병"}
+{"label":"HARD water_12 t4","win":50,"ci":31,"n":10,"rounds":11.2,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.71,"pLv":10,"twist":"guard","enemy":"노련한 설원 창기병"}
+{"label":"HARD water_13 t0","win":70,"ci":28.4,"n":10,"rounds":10.2,"boss":false,"ai":"hard","hp":34,"mana":0,"pGrade":3.12,"pLv":10,"twist":"rich","enemy":"노련한 만년빙 수호 거병"}
+{"label":"HARD water_13 t2","win":30,"ci":28.4,"n":10,"rounds":10.8,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.42,"pLv":10,"twist":"rich","enemy":"노련한 만년빙 수호 거병"}
+{"label":"HARD water_13 t4","win":50,"ci":31,"n":10,"rounds":9.9,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.72,"pLv":10,"twist":"rich","enemy":"노련한 만년빙 수호 거병"}
+{"label":"HARD water_14 t0","win":80,"ci":24.8,"n":10,"rounds":8.8,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.13,"pLv":10,"twist":"hand","enemy":"노련한 빙하 선율 세이렌"}
+{"label":"HARD water_14 t2","win":50,"ci":31,"n":10,"rounds":11.2,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.43,"pLv":10,"twist":"hand","enemy":"노련한 빙하 선율 세이렌"}
+{"label":"HARD water_14 t4","win":70,"ci":28.4,"n":10,"rounds":10.6,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.73,"pLv":10,"twist":"hand","enemy":"노련한 빙하 선율 세이렌"}
+{"label":"HARD water_15 t0","win":60,"ci":30.4,"n":10,"rounds":9.4,"boss":true,"ai":"hard","hp":41,"mana":0,"pGrade":3.14,"pLv":10,"twist":"","enemy":"격류의 심연룡 레비아탄"}
+{"label":"HARD water_15 t2","win":70,"ci":28.4,"n":10,"rounds":9.1,"boss":true,"ai":"hard","hp":34,"mana":0,"pGrade":3.44,"pLv":10,"twist":"","enemy":"격류의 심연룡 레비아탄"}
+{"label":"HARD water_15 t4","win":70,"ci":28.4,"n":10,"rounds":9.5,"boss":true,"ai":"hard","hp":42,"mana":0,"pGrade":3.74,"pLv":10,"twist":"","enemy":"격류의 심연룡 레비아탄"}
+{"label":"HARD light_1 t0","win":20,"ci":24.8,"n":10,"rounds":9.4,"boss":false,"ai":"hard","hp":35,"mana":0,"pGrade":3,"pLv":10,"twist":"","enemy":"백은 심문관"}
+{"label":"HARD light_1 t2","win":50,"ci":31,"n":10,"rounds":8.3,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.3,"pLv":10,"twist":"","enemy":"백은 심문관"}
+{"label":"HARD light_1 t4","win":40,"ci":30.4,"n":10,"rounds":9.2,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.6,"pLv":10,"twist":"","enemy":"백은 심문관"}
+{"label":"HARD light_2 t0","win":40,"ci":30.4,"n":10,"rounds":9,"boss":false,"ai":"hard","hp":31,"mana":0,"pGrade":3.01,"pLv":10,"twist":"","enemy":"성당 천마 기사"}
+{"label":"HARD light_2 t2","win":50,"ci":31,"n":10,"rounds":7.8,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.31,"pLv":10,"twist":"","enemy":"성당 천마 기사"}
+{"label":"HARD light_2 t4","win":40,"ci":30.4,"n":10,"rounds":8.2,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.61,"pLv":10,"twist":"","enemy":"성당 천마 기사"}
+{"label":"HARD light_3 t0","win":60,"ci":30.4,"n":10,"rounds":6.8,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.02,"pLv":10,"twist":"rich","enemy":"천상 발키리 근위병"}
+{"label":"HARD light_3 t2","win":70,"ci":28.4,"n":10,"rounds":7,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.32,"pLv":10,"twist":"rich","enemy":"천상 발키리 근위병"}
+{"label":"HARD light_3 t4","win":60,"ci":30.4,"n":10,"rounds":7.6,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.62,"pLv":10,"twist":"rich","enemy":"천상 발키리 근위병"}
+{"label":"HARD light_4 t0","win":60,"ci":30.4,"n":10,"rounds":7.8,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.03,"pLv":10,"twist":"hand","enemy":"백은 심문관"}
+{"label":"HARD light_4 t2","win":70,"ci":28.4,"n":10,"rounds":9.4,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.33,"pLv":10,"twist":"hand","enemy":"백은 심문관"}
+{"label":"HARD light_4 t4","win":80,"ci":24.8,"n":10,"rounds":8.1,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.63,"pLv":10,"twist":"hand","enemy":"백은 심문관"}
+{"label":"HARD light_5 t0","win":90,"ci":18.6,"n":10,"rounds":6.9,"boss":false,"ai":"hard","hp":31,"mana":0,"pGrade":3.04,"pLv":10,"twist":"","enemy":"백은 성기사 가웨인"}
+{"label":"HARD light_5 t2","win":80,"ci":24.8,"n":10,"rounds":7.5,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.34,"pLv":10,"twist":"","enemy":"백은 성기사 가웨인"}
+{"label":"HARD light_5 t4","win":80,"ci":24.8,"n":10,"rounds":7.7,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.64,"pLv":10,"twist":"","enemy":"백은 성기사 가웨인"}
+{"label":"HARD light_6 t0","win":70,"ci":28.4,"n":10,"rounds":5.4,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.05,"pLv":10,"twist":"giant","enemy":"천상 발키리 근위병"}
+{"label":"HARD light_6 t2","win":80,"ci":24.8,"n":10,"rounds":5.3,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.35,"pLv":10,"twist":"giant","enemy":"천상 발키리 근위병"}
+{"label":"HARD light_6 t4","win":70,"ci":28.4,"n":10,"rounds":7.2,"boss":false,"ai":"hard","hp":29,"mana":0,"pGrade":3.65,"pLv":10,"twist":"giant","enemy":"천상 발키리 근위병"}
+{"label":"HARD light_7 t0","win":90,"ci":18.6,"n":10,"rounds":6.1,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.06,"pLv":10,"twist":"quick","enemy":"노련한 백은 심문관"}
+{"label":"HARD light_7 t2","win":100,"ci":0,"n":10,"rounds":5.3,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.36,"pLv":10,"twist":"quick","enemy":"노련한 백은 심문관"}
+{"label":"HARD light_7 t4","win":100,"ci":0,"n":10,"rounds":5.5,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.66,"pLv":10,"twist":"quick","enemy":"노련한 백은 심문관"}
+{"label":"HARD light_8 t0","win":70,"ci":28.4,"n":10,"rounds":7.9,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.07,"pLv":10,"twist":"ally","enemy":"성당 천마 기사"}
+{"label":"HARD light_8 t2","win":70,"ci":28.4,"n":10,"rounds":7.5,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.37,"pLv":10,"twist":"ally","enemy":"성당 천마 기사"}
+{"label":"HARD light_8 t4","win":60,"ci":30.4,"n":10,"rounds":8.4,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.67,"pLv":10,"twist":"ally","enemy":"성당 천마 기사"}
+{"label":"HARD light_9 t0","win":80,"ci":24.8,"n":10,"rounds":6.5,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.08,"pLv":10,"twist":"trap","enemy":"노련한 천상 발키리 근위병"}
+{"label":"HARD light_9 t2","win":70,"ci":28.4,"n":10,"rounds":8,"boss":false,"ai":"hard","hp":29,"mana":0,"pGrade":3.38,"pLv":10,"twist":"trap","enemy":"노련한 천상 발키리 근위병"}
+{"label":"HARD light_9 t4","win":70,"ci":28.4,"n":10,"rounds":8.1,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.68,"pLv":10,"twist":"trap","enemy":"노련한 천상 발키리 근위병"}
+{"label":"HARD light_10 t0","win":30,"ci":28.4,"n":10,"rounds":8.8,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.09,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD light_10 t2","win":0,"ci":0,"n":10,"rounds":10.2,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.39,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD light_10 t4","win":20,"ci":24.8,"n":10,"rounds":10,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.69,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD light_11 t0","win":50,"ci":31,"n":10,"rounds":9.6,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.1,"pLv":10,"twist":"guard","enemy":"노련한 성당 천마 기사"}
+{"label":"HARD light_11 t2","win":50,"ci":31,"n":10,"rounds":12.3,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.4,"pLv":10,"twist":"guard","enemy":"노련한 성당 천마 기사"}
+{"label":"HARD light_11 t4","win":70,"ci":28.4,"n":10,"rounds":9.3,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.7,"pLv":10,"twist":"guard","enemy":"노련한 성당 천마 기사"}
+{"label":"HARD light_12 t0","win":90,"ci":18.6,"n":10,"rounds":6.6,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.11,"pLv":10,"twist":"rich","enemy":"노련한 백은 심문관"}
+{"label":"HARD light_12 t2","win":60,"ci":30.4,"n":10,"rounds":8.4,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.41,"pLv":10,"twist":"rich","enemy":"노련한 백은 심문관"}
+{"label":"HARD light_12 t4","win":80,"ci":24.8,"n":10,"rounds":6.8,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.71,"pLv":10,"twist":"rich","enemy":"노련한 백은 심문관"}
+{"label":"HARD light_13 t0","win":80,"ci":24.8,"n":10,"rounds":7.2,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.12,"pLv":10,"twist":"hand","enemy":"노련한 천상 발키리 근위병"}
+{"label":"HARD light_13 t2","win":60,"ci":30.4,"n":10,"rounds":8.4,"boss":false,"ai":"hard","hp":35,"mana":0,"pGrade":3.42,"pLv":10,"twist":"hand","enemy":"노련한 천상 발키리 근위병"}
+{"label":"HARD light_13 t4","win":60,"ci":30.4,"n":10,"rounds":8.6,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.72,"pLv":10,"twist":"hand","enemy":"노련한 천상 발키리 근위병"}
+{"label":"HARD light_14 t0","win":50,"ci":31,"n":10,"rounds":8.3,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.13,"pLv":10,"twist":"giant","enemy":"노련한 성당 천마 기사"}
+{"label":"HARD light_14 t2","win":50,"ci":31,"n":10,"rounds":8.5,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.43,"pLv":10,"twist":"giant","enemy":"노련한 성당 천마 기사"}
+{"label":"HARD light_14 t4","win":60,"ci":30.4,"n":10,"rounds":9.1,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.73,"pLv":10,"twist":"giant","enemy":"노련한 성당 천마 기사"}
+{"label":"HARD light_15 t0","win":50,"ci":31,"n":10,"rounds":8.9,"boss":true,"ai":"hard","hp":41,"mana":0,"pGrade":3.14,"pLv":10,"twist":"","enemy":"심판자 대천사 미카엘"}
+{"label":"HARD light_15 t2","win":80,"ci":24.8,"n":10,"rounds":8.3,"boss":true,"ai":"hard","hp":37,"mana":0,"pGrade":3.44,"pLv":10,"twist":"","enemy":"심판자 대천사 미카엘"}
+{"label":"HARD light_15 t4","win":70,"ci":28.4,"n":10,"rounds":9.3,"boss":true,"ai":"hard","hp":42,"mana":0,"pGrade":3.74,"pLv":10,"twist":"","enemy":"심판자 대천사 미카엘"}
+{"label":"HARD dark_1 t0","win":60,"ci":30.4,"n":10,"rounds":9.8,"boss":false,"ai":"hard","hp":35,"mana":0,"pGrade":3,"pLv":10,"twist":"","enemy":"그림자 암살단"}
+{"label":"HARD dark_1 t2","win":60,"ci":30.4,"n":10,"rounds":10.3,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.3,"pLv":10,"twist":"","enemy":"그림자 암살단"}
+{"label":"HARD dark_1 t4","win":60,"ci":30.4,"n":10,"rounds":8.7,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.6,"pLv":10,"twist":"","enemy":"그림자 암살단"}
+{"label":"HARD dark_2 t0","win":40,"ci":30.4,"n":10,"rounds":9.5,"boss":false,"ai":"hard","hp":35,"mana":0,"pGrade":3.01,"pLv":10,"twist":"","enemy":"혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_2 t2","win":40,"ci":30.4,"n":10,"rounds":10.9,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.31,"pLv":10,"twist":"","enemy":"혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_2 t4","win":20,"ci":24.8,"n":10,"rounds":10.7,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.61,"pLv":10,"twist":"","enemy":"혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_3 t0","win":10,"ci":18.6,"n":10,"rounds":9.4,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.02,"pLv":10,"twist":"hand","enemy":"안개 협곡 사신"}
+{"label":"HARD dark_3 t2","win":20,"ci":24.8,"n":10,"rounds":10.3,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.32,"pLv":10,"twist":"hand","enemy":"안개 협곡 사신"}
+{"label":"HARD dark_3 t4","win":30,"ci":28.4,"n":10,"rounds":8.9,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.62,"pLv":10,"twist":"hand","enemy":"안개 협곡 사신"}
+{"label":"HARD dark_4 t0","win":80,"ci":24.8,"n":10,"rounds":6.7,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.03,"pLv":10,"twist":"giant","enemy":"그림자 암살단"}
+{"label":"HARD dark_4 t2","win":50,"ci":31,"n":10,"rounds":7.2,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.33,"pLv":10,"twist":"giant","enemy":"그림자 암살단"}
+{"label":"HARD dark_4 t4","win":60,"ci":30.4,"n":10,"rounds":7.7,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.63,"pLv":10,"twist":"giant","enemy":"그림자 암살단"}
+{"label":"HARD dark_5 t0","win":40,"ci":30.4,"n":10,"rounds":9.3,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.04,"pLv":10,"twist":"","enemy":"사령술사 모건"}
+{"label":"HARD dark_5 t2","win":30,"ci":28.4,"n":10,"rounds":10.9,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.34,"pLv":10,"twist":"","enemy":"사령술사 모건"}
+{"label":"HARD dark_5 t4","win":30,"ci":28.4,"n":10,"rounds":10.5,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.64,"pLv":10,"twist":"","enemy":"사령술사 모건"}
+{"label":"HARD dark_6 t0","win":70,"ci":28.4,"n":10,"rounds":7.8,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.05,"pLv":10,"twist":"quick","enemy":"안개 협곡 사신"}
+{"label":"HARD dark_6 t2","win":60,"ci":30.4,"n":10,"rounds":7.5,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.35,"pLv":10,"twist":"quick","enemy":"안개 협곡 사신"}
+{"label":"HARD dark_6 t4","win":40,"ci":30.4,"n":10,"rounds":7.7,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.65,"pLv":10,"twist":"quick","enemy":"안개 협곡 사신"}
+{"label":"HARD dark_7 t0","win":60,"ci":30.4,"n":10,"rounds":11,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.06,"pLv":10,"twist":"ally","enemy":"노련한 그림자 암살단"}
+{"label":"HARD dark_7 t2","win":90,"ci":18.6,"n":10,"rounds":9.1,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.36,"pLv":10,"twist":"ally","enemy":"노련한 그림자 암살단"}
+{"label":"HARD dark_7 t4","win":80,"ci":24.8,"n":10,"rounds":11.2,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.66,"pLv":10,"twist":"ally","enemy":"노련한 그림자 암살단"}
+{"label":"HARD dark_8 t0","win":50,"ci":31,"n":10,"rounds":11.4,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.07,"pLv":10,"twist":"trap","enemy":"혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_8 t2","win":50,"ci":31,"n":10,"rounds":11.4,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.37,"pLv":10,"twist":"trap","enemy":"혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_8 t4","win":60,"ci":30.4,"n":10,"rounds":12,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.67,"pLv":10,"twist":"trap","enemy":"혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_9 t0","win":60,"ci":30.4,"n":10,"rounds":9.8,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.08,"pLv":10,"twist":"guard","enemy":"노련한 안개 협곡 사신"}
+{"label":"HARD dark_9 t2","win":50,"ci":31,"n":10,"rounds":9.3,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.38,"pLv":10,"twist":"guard","enemy":"노련한 안개 협곡 사신"}
+{"label":"HARD dark_9 t4","win":10,"ci":18.6,"n":10,"rounds":10.2,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.68,"pLv":10,"twist":"guard","enemy":"노련한 안개 협곡 사신"}
+{"label":"HARD dark_10 t0","win":10,"ci":18.6,"n":10,"rounds":10.2,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.09,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD dark_10 t2","win":10,"ci":18.6,"n":10,"rounds":10.7,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.39,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD dark_10 t4","win":40,"ci":30.4,"n":10,"rounds":12.3,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.69,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD dark_11 t0","win":90,"ci":18.6,"n":10,"rounds":7.6,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.1,"pLv":10,"twist":"rich","enemy":"노련한 혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_11 t2","win":80,"ci":24.8,"n":10,"rounds":9.3,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.4,"pLv":10,"twist":"rich","enemy":"노련한 혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_11 t4","win":60,"ci":30.4,"n":10,"rounds":10.2,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.7,"pLv":10,"twist":"rich","enemy":"노련한 혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_12 t0","win":70,"ci":28.4,"n":10,"rounds":10.3,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.11,"pLv":10,"twist":"hand","enemy":"노련한 그림자 암살단"}
+{"label":"HARD dark_12 t2","win":70,"ci":28.4,"n":10,"rounds":10.5,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.41,"pLv":10,"twist":"hand","enemy":"노련한 그림자 암살단"}
+{"label":"HARD dark_12 t4","win":80,"ci":24.8,"n":10,"rounds":9.2,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.71,"pLv":10,"twist":"hand","enemy":"노련한 그림자 암살단"}
+{"label":"HARD dark_13 t0","win":60,"ci":30.4,"n":10,"rounds":8.7,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.12,"pLv":10,"twist":"giant","enemy":"노련한 안개 협곡 사신"}
+{"label":"HARD dark_13 t2","win":60,"ci":30.4,"n":10,"rounds":7.6,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.42,"pLv":10,"twist":"giant","enemy":"노련한 안개 협곡 사신"}
+{"label":"HARD dark_13 t4","win":50,"ci":31,"n":10,"rounds":8.5,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.72,"pLv":10,"twist":"giant","enemy":"노련한 안개 협곡 사신"}
+{"label":"HARD dark_14 t0","win":60,"ci":30.4,"n":10,"rounds":6.3,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.13,"pLv":10,"twist":"quick","enemy":"노련한 혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_14 t2","win":70,"ci":28.4,"n":10,"rounds":6.3,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.43,"pLv":10,"twist":"quick","enemy":"노련한 혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_14 t4","win":80,"ci":24.8,"n":10,"rounds":6.8,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.73,"pLv":10,"twist":"quick","enemy":"노련한 혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_15 t0","win":60,"ci":30.4,"n":10,"rounds":8.3,"boss":true,"ai":"hard","hp":41,"mana":0,"pGrade":3.14,"pLv":10,"twist":"","enemy":"저주를 짊어진 마왕 루시퍼"}
+{"label":"HARD dark_15 t2","win":50,"ci":31,"n":10,"rounds":8.3,"boss":true,"ai":"hard","hp":42,"mana":0,"pGrade":3.44,"pLv":10,"twist":"","enemy":"저주를 짊어진 마왕 루시퍼"}
+{"label":"HARD dark_15 t4","win":50,"ci":31,"n":10,"rounds":9,"boss":true,"ai":"hard","hp":42,"mana":0,"pGrade":3.74,"pLv":10,"twist":"","enemy":"저주를 짊어진 마왕 루시퍼"}
+{"label":"HARD star_1","win":50,"ci":31,"n":10,"rounds":8.7,"boss":false,"ai":"hard","hp":58,"mana":0,"pGrade":3.75,"pLv":10,"twist":"","enemy":"성좌의 파수병 아스트라"}
+{"label":"HARD star_2","win":40,"ci":30.4,"n":10,"rounds":8.2,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.8,"pLv":10,"twist":"","enemy":"촛불의 그림자 사신"}
+{"label":"HARD star_3","win":10,"ci":18.6,"n":10,"rounds":9.8,"boss":false,"ai":"hard","hp":47,"mana":0,"pGrade":3.85,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD star_4","win":0,"ci":0,"n":10,"rounds":9.2,"boss":false,"ai":"hard","hp":56,"mana":1,"pGrade":3.9,"pLv":10,"twist":"","enemy":"성좌신왕의 홍련 환영"}
+{"label":"HARD star_5","win":50,"ci":31,"n":10,"rounds":7.5,"boss":true,"ai":"hard","hp":43,"mana":0,"pGrade":3.95,"pLv":10,"twist":"","enemy":"칠흑성좌의 일식신황"}

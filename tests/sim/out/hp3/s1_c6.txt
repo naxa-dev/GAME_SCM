@@ -1,0 +1,60 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/groot/2026/AI/SCM_GAME[39m
+
+[90mstdout[2m | tests/sim/scratch/s1r1.sim.ts[2m > [22m[2mstage1 round robin
+[22m[39m[STAGE1] {
+ "matches": 2160,
+ "draws": 0,
+ "maxTurnGames": 0,
+ "firstWin": "48.6% ±2.1",
+ "rounds": {
+  "avg": 10.31,
+  "p10": 6,
+  "p50": 10,
+  "p90": 15
+ },
+ "comebackFrom5HpBehind": "51.6%",
+ "perMatchUse": {
+  "sac": 3.11,
+  "trapSet": 2.51,
+  "trapTrig": 2.29,
+  "land": 1.21,
+  "move": 14.41,
+  "masterAtk": 1.5,
+  "spell": 4.94,
+  "skill": 6.78,
+  "ult": 2,
+  "redraw": 0.83
+ },
+ "hero": {
+  "kain(fire)": "50.5% ±4 | first 51.9%",
+  "sera(light)": "54.2% ±4 | first 52.5%",
+  "nox(dark)": "50.5% ±4 | first 48.3%",
+  "roan(neutral)": "50% ±4 | first 43.9%",
+  "erin(forest)": "43% ±4 | first 43.9%",
+  "chloe(water)": "51.8% ±4 | first 50.8%"
+ }
+}
+
+ [32m✓[39m tests/sim/scratch/s1r1.sim.ts[2m > [22mstage1 round robin[33m 122020[2mms[22m[39m
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Errors [49m[22m[31m⎯⎯⎯⎯⎯⎯[39m
+[31m[1m
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Unhandled Error [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+[31m[1mError[22m: [vitest-worker]: Timeout calling "onTaskUpdate"[39m
+[90m [2m❯[22m Object.onTimeoutError node_modules/vitest/dist/chunks/rpc.-pEldfrD.js:[2m53:10[22m[39m
+[90m [2m❯[22m Timeout._onTimeout node_modules/vitest/dist/chunks/index.B521nVV-.js:[2m59:62[22m[39m
+[90m [2m❯[22m listOnTimeout node:internal/timers:[2m685:17[22m[39m
+[90m [2m❯[22m processTimers node:internal/timers:[2m618:7[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39m
+
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m     Errors [22m [1m[31m1 error[39m[22m
+[2m   Start at [22m 23:24:58
+[2m   Duration [22m 123.92s[2m (transform 566ms, setup 0ms, collect 711ms, tests 122.02s, environment 0ms, prepare 326ms)[22m
+

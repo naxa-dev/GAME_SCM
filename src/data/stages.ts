@@ -20,14 +20,14 @@ export const STARTER_DECK: string[] = [
 ];
 
 export const STARTER_DECK_SPIRIT: string[] = [
-  // 세라 · 성광/냉기 천벌·방진 수호 덱 (24장 · 태생 UR 없음)
-  'l_wisp', 'l_wisp', 'l_squire', 'l_cleric', 'l_cleric', 'l_cherub', 'l_griffin',
-  'w_slime', 'w_slime', 'w_crab', 'w_acolyte', 'n_merc',
+  // 세라 · 성광 수호·천벌 덱 (24장 · 태생 UR 없음). 밸런스: 냉기 몸통 → 수호기사·가고일룡·페가수스(주인공 PvE 차이)
+  'l_wisp', 'l_wisp', 'l_squire', 'l_cleric', 'l_pegasus', 'l_cherub', 'l_griffin',
+  'l_guard', 'l_guard', 'w_crab', 'n_shifter', 'n_merc',
   // Lv.2 생물 (5장)
   'l_paladin', 'l_paladin', 'l_valkyrie', 'n_captain', 'l_archon',
   // 마법 / 함정 / 랜드 (7장)
   'l_formation', 'l_ray', 'l_ray', 'w_icebolt',
-  'l_trap_mirror', 'w_trap_ice', 'l_land',
+  'l_trap_mirror', 'l_trap_sanctuary', 'l_land',
 ];
 
 export const STARTER_DECK_UNDEAD: string[] = [
@@ -61,13 +61,13 @@ export const STARTER_DECK_TACTICAL: string[] = [
 ];
 
 export const STARTER_DECK_FOREST: string[] = [
-  // 에린 · 신록 야수·정령 성장 & 속박 덱 (24장 · 태생 UR 없음)
+  // 에린 · 신록 야수·정령 성장 & 속박 덱 (24장 · 태생 UR 없음). 밸런스: 위습 2장·두루마리 → 사냥매·숲사수·대지 균열(주인공 PvE 차이)
   'g_sprout', 'g_sprout', 'g_shroom', 'g_shroom', 'g_wolf', 'g_wolf',
-  'l_wisp', 'l_wisp', 'l_griffin', 'l_griffin', 'n_merc', 'n_scout',
+  'n_scout', 'g_archer', 'l_griffin', 'l_griffin', 'n_merc', 'n_scout',
   // Lv.2 제물 생물 (5장)
   'n_captain', 'n_captain', 'l_paladin', 'l_valkyrie', 'f_phoenix',
   // 마법 / 함정 / 랜드 (7장)
-  'g_bloom', 'g_bloom', 'l_formation', 'n_scroll',
+  'g_bloom', 'g_bloom', 'l_formation', 'g_quake',
   'g_trap_thorn', 'l_trap_mirror', 'g_land',
 ];
 

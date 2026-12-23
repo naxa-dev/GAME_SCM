@@ -168,7 +168,8 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
     const sprout = state.p[0].board[2]!;
     expect(sprout.growthStacks).toBe(3);
     expect(sprout.atk).toBe(4);
-    expect(sprout.maxHp).toBe(6);
+    // Base health 4 since the hero PvE pass (docs/BALANCE.md): 4 + 3 growth stacks = 7
+    expect(sprout.maxHp).toBe(7);
   });
 
   it('keeps saved decks valid at the start (grade ups now go through the 5-card craft)', () => {

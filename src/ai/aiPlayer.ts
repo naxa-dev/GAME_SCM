@@ -309,6 +309,14 @@ export function chooseAiAction(
       }
     }
 
+    // Chloe's once-a-battle tide: hold it for 3+ rival creatures unless she is near half health
+    // (balance: the greedy AI spent it on 0-1 targets 41% of the time; hero PvE spread)
+    if (action.type === 'masterUltimate' && aiView.p[side].masterId === 'chloe') {
+      const me = aiView.p[side];
+      const foes = aiView.p[opp].board.filter(Boolean).length;
+      if (foes < 3 && me.hp * 2 > me.maxHp + 2) sc -= 40;
+    }
+
     if (difficulty === 'hard' && sim.cur === side && sim.winner === null) {
       const allFollow = legalActions(sim, false);
       const combatAndSpells = allFollow.filter(

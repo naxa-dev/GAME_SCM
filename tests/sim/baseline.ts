@@ -74,7 +74,8 @@ export function baselinePlayer(b: Battle, hero: HeroId = 'roan'): Player {
   const p = progressFor(b);
   return {
     masterId: hero,
-    deck: raiseDeck(HERO_STARTERS[hero], Math.max(0, p.grade - 1)),
+    // DECKOF=<hero> (sim experiments): play another hero's starter deck with this hero
+    deck: raiseDeck(HERO_STARTERS[(process.env.DECKOF as HeroId) || hero], Math.max(0, p.grade - 1)),
     heroLevel: p.level,
     gear: baseGear(hero, p.guardians),
   };
