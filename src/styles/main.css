@@ -7990,3 +7990,5 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .cf-bulk-room .od-body:has(.cf-bulk-list) .cf-bulk-list { max-height: min(56vh, 520px); }
 /* the 3장 ↑ badge sits on the card's lower edge, clear of the cost gem and the panel edge */
 .cf-screen .dk-cell > .cf-up3 { top: auto; bottom: 30px; left: 50%; transform: translateX(-50%); }
+/* the 3장 ↑ mark rides in the cell's own label line, under the card face, never under its layers */
+.cf-screen .dk-cell small .cf-up3 { position: static; transform: none; display: inline-block; margin-left: 0; padding: 0 4px; border-radius: 6px; background: #2c5f3c; box-shadow: inset 0 0 0 1px #7fd99a; color: #dfffe8; font: 800 11px/1.4 var(--font-ui); font-style: normal; white-space: nowrap; vertical-align: 1px; }
