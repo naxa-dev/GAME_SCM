@@ -108,8 +108,10 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
   }
 
   if (kind === 'dragon') {
-    const mx = dir * 35;
-    const my = -60;
+    // Striking down the screen (a rival dragon on a phone) the breath leaves low and towards the target, not off to the side
+    const down = b.y - a.y > 30 * s;
+    const mx = dir * (down ? 16 : 35);
+    const my = down ? -24 : -60;
     // The drawn fireball flies down-left; turn it towards the target in eighths
     const turn = Math.round(((Math.atan2(b.y - 14 * s - (a.y + my * 2.2 * s), b.x - (a.x + mx * 2.2 * s)) * 180) / Math.PI - 135) / 45) * 45;
     for (let i = 0; i < 11; i++) {
@@ -125,11 +127,11 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
     }
     [[0, 0, 1.25], [-19, 5, 0.85], [20, 3, 0.95]].forEach(([x, y, z], i) =>
       playFx(host, 'blast', {
-        from: to, dur: 560 * speed, delay: (320 + i * 60) * speed, flip: i === 1,
+        from: to, dur: 560 * speed, delay: (260 + i * 60) * speed, flip: i === 1,
         keys: [{ x, y: y + 5, sx: z, sy: z * 0.3 }, { x, y: y + 5, sx: z, sy: z * 1.15, at: 0.3 }, { x, y: y + 5, sx: z * 0.9, sy: z, at: 0.7 }, { x, y: y + 5, sx: z * 0.5, sy: z * 0.5, alpha: 0 }],
       })
     );
-    return wait(360);
+    return wait(280);
   }
 
   if (kind === 'leviathan') {
@@ -147,11 +149,11 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
     );
     [[0, 1.2, 0], [-24, 0.8, 60], [22, 0.9, 90]].forEach(([x, z, d]) =>
       playFx(host, 'splash', {
-        from: to, dur: 480 * speed, delay: (560 + d) * speed,
+        from: to, dur: 480 * speed, delay: (440 + d) * speed,
         keys: [{ x, y: 10, sx: z, sy: z * 0.3 }, { x, y: 10, sx: z, sy: z * 1.15, at: 0.35 }, { x, y: 10, sx: z, sy: z * 0.8, alpha: 0 }],
       })
     );
-    return wait(580);
+    return wait(460);
   }
 
   if (kind === 'treant') {

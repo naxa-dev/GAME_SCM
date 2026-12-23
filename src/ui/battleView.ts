@@ -221,6 +221,8 @@ export class BattleController {
   private state: GameState;
   private sel: UiSelection = { kind: 'none' };
   private busy = false;
+  /** Moves whose ward break was already shown (keyed by the state before the move) */
+  private wardShownFor = new WeakSet<object>();
   private denyCell: string | null = null;
   private destroyed = false;
   /** Double speed: initialized from Settings defaultBattleSpeed or remembered session toggle. */
@@ -549,6 +551,12 @@ export class BattleController {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
+  /** Wind-ups and freezes: only double speed shortens them, so the rival's blows keep the same weight as mine */
+  private motionDelay(ms: number): Promise<void> {
+    const k = this.fastMode ? 0.34 : 1;
+    return new Promise(resolve => setTimeout(resolve, Math.max(16, Math.round(ms * k))));
+  }
+
   private delay(ms: number): Promise<void> {
     // The rival's turn moves along a little quicker than the player's own, so waiting never drags
     const k = this.fastMode ? 0.34 : this.state?.cur === 1 ? 0.7 : 1;
@@ -577,11 +585,46 @@ export class BattleController {
       const el = document.createElement('div');
       el.className = `cutin-banner ${variant}`;
       if (aimAt !== undefined && this.layoutMode === 'portrait') el.style.top = aimAt === 'low' ? '74%' : aimAt === 1 ? '58%' : '22%';
+      // On a wide screen the boss-move band goes to the top, off the struck tiles in the middle
+      else if (aimAt === 'low') el.style.top = '12%';
       el.textContent = text;
       el.style.animationDuration = `${ms}ms`;
       this.battleShell.appendChild(el);
       setTimeout(() => el.remove(), ms);
     });
+  }
+
+  /** Turns a sprung trap of `owner` face up before the move it answers plays out */
+  private async revealTrapFirst(events: GameEvent[], owner: 0 | 1) {
+    const trap = events.find(e => e.kind === 'triggerTrap' && e.side === owner);
+    if (!trap || !this.vfxPlayed || this.vfxPlayed.has(trap) || !this.battleShell) return;
+    this.vfxPlayed.add(trap);
+    sfx.play('trap');
+    this.showTrapFlipReveal((trap as Extract<GameEvent, { kind: 'triggerTrap' }>).cardId, owner);
+    const at = this.isoPos(owner, this.state.p[owner].masterSlot);
+    this.vfx.spawnTrapBurst(at.x, at.y);
+    this.triggerShake('sm');
+    await this.motionDelay(360);
+  }
+
+  /** A rallying 결전 기술: a pillar of light rises on each ally in turn, then one big call over the hero */
+  private async rallyPillars(side: 0 | 1, slots: number[], el: ElementType, call: string) {
+    slots.forEach((s, i) => {
+      const ap = this.isoPos(side, s);
+      this.vfx.spawnCastCircle(ap.x, ap.y, el);
+      playFx(this.battleShell, 'star_pillar', {
+        from: ap, dur: 620, delay: i * 50,
+        keys: [
+          { y: 6, up: 0, sx: 0.9, sy: 0.4 },
+          { y: 6, up: 1, sx: 1, sy: 1.15, at: 0.3 },
+          { y: 6, up: 1, sx: 0.9, sy: 1, at: 0.75 },
+          { y: 6, up: 1, sx: 0.5, sy: 0.6, alpha: 0 },
+        ],
+      });
+    });
+    sfx.play('spell');
+    this.showTacticalCallout(side, this.state.p[side].masterSlot, call, el === 'light' ? 'light' : 'tactical', true);
+    await this.delay(260 + slots.length * 50);
   }
 
   /** Sets the line above the board and shows it at once, without waiting for the next full redraw */
@@ -745,7 +788,7 @@ export class BattleController {
       sfx.play('cineHush');
       bgm.duck(2600);
       this.camera(this.layoutMode === 'portrait' ? 1.22 : 1.24, at, 620);
-      await this.beat(this.fastMode ? 300 : 460);
+      await this.beat(this.fastMode ? 240 : 340);
       return;
     }
     const worst = hits.reduce((m, e) => Math.max(m, e.amount), 0);
@@ -1477,7 +1520,7 @@ export class BattleController {
     pop.style.top = `calc(${at.y}% - ${46 + stack * 15} * var(--u))`;
     // Damage I take grows slowly and stops at 48px, so it never outshouts the damage I deal
     if (amount) {
-      const base = side === 0 ? Math.min(28 + amount * 4, 48) : Math.min(34 + amount * (cls === 'super' ? 10 : 8), 96);
+      const base = side === 0 ? Math.min(22 + amount * 3, 38) : Math.min(40 + amount * (cls === 'super' ? 10 : 8), 96);
       pop.style.fontSize = `${Math.round(base * Math.max(0.9, Math.min(1.5, this.px / 2.1)))}px`;
     }
     this.floatLayer.appendChild(pop);
@@ -1501,11 +1544,12 @@ export class BattleController {
     side: 0 | 1,
     slot: number,
     text: string,
-    tone: 'weak' | 'fire' | 'undead' | 'water' | 'ice' | 'forest' | 'light' | 'tactical'
+    tone: 'weak' | 'fire' | 'undead' | 'water' | 'ice' | 'forest' | 'light' | 'tactical',
+    big = false
   ) {
     const at = this.isoPos(side, slot);
     const el = document.createElement('div');
-    el.className = `tactical-callout tone-${tone}`;
+    el.className = `tactical-callout tone-${tone}${big ? ' is-big' : ''}`;
     el.textContent = text;
     el.style.left = `${at.x}%`;
     // Callouts sit at the figure's feet, so they never land on the damage number rising above its head
@@ -1547,6 +1591,16 @@ export class BattleController {
         this.spawnImpactFlash(side, ev.slot, ev.amount >= 3 || Boolean(ev.superEff));
         this.showFloat(side, ev.slot, ev.superEff ? `-${ev.amount}!` : `-${ev.amount}`, ev.superEff ? 'super' : 'dmg', ev.amount);
         if (ev.superEff) this.showTacticalCallout(side, ev.slot, '약점!', 'weak');
+        // A hero's ward that soaked part of the blow breaks visibly, with how much it took
+        const before = this.preActionState;
+        if (before && ev.slot === this.state.p[side].masterSlot && !this.wardShownFor.has(before)) {
+          const soaked = (before.p[side].equipWardLeft ?? 0) - (this.state.p[side].equipWardLeft ?? 0);
+          if (soaked > 0) {
+            this.wardShownFor.add(before);
+            this.vfx.spawnShieldShatter(pos.x, pos.y);
+            this.showTacticalCallout(side, ev.slot, `결계 -${soaked}`, 'water');
+          }
+        }
         if (slot === undefined) this.playBodyAnim(side, ev.slot, 'anim-hit');
         this.dropHealth(side, ev.slot, ev.amount);
         const curUnit = this.state.p[side].board[ev.slot];
@@ -1765,7 +1819,7 @@ export class BattleController {
 
   private async hitStop(ms: number, full = false) {
     this.battleShell.classList.add('hit-stop');
-    await (full ? this.beat(ms) : this.delay(ms));
+    await (full ? this.beat(ms) : this.motionDelay(ms));
     this.battleShell.classList.remove('hit-stop');
   }
 
@@ -1834,6 +1888,8 @@ export class BattleController {
       if (attacker) this.lastAttacker = getCard(attacker.cardId).name;
       // The line names who strikes now, before the blow, not the one before
       this.sayNow(`${isMaster ? P.name : getCard(attacker!.cardId).name}의 공격!`);
+      // A trap sprung by this attack turns face up first, so the reason is seen before the blow it changes
+      await this.revealTrapFirst(events, opp);
 
       if (this.guardian && side === 1 && this.kingTurn !== before.turnNo) {
         // Looks only: he lowers his antlers and soul fire passes to the one about to strike
@@ -1856,7 +1912,7 @@ export class BattleController {
       if (bossScene(atkMotif)) {
         this.setPose(side, action.from, 'wind');
         sfx.play('spell');
-        await this.delay(170);
+        await this.delay(120);
         this.setPose(side, action.from, 'strike');
         this.triggerShake('md');
         await playBossAttack(this.vfx, atkMotif as BossKind, fromPos, toPos, this.fastMode);
@@ -1988,13 +2044,13 @@ export class BattleController {
         this.setPose(side, action.from, 'wind');
         bodyEl.style.transition = `transform ${this.fastMode ? 55 : 105}ms cubic-bezier(0.32, 0, 0.67, 0)`;
         bodyEl.style.transform = `translate(${(-dx * (big ? 0.15 : 0.11)).toFixed(1)}px, ${(-dy * (big ? 0.15 : 0.11) + crouchDip).toFixed(1)}px) ${big ? 'scale(1.09, 0.9)' : 'scale(1.06, 0.93)'}`;
-        await this.delay(115 + this.windTime(side, action.from));
+        await this.motionDelay((big ? 135 : 115) + this.windTime(side, action.from));
 
         // 2. Accelerated strike lunge + translucent pixel afterimages
         this.vfx.spawnDashDust(fromPos.x, fromPos.y, toPos.x, toPos.y, atkEl);
         if (hasDashTrail) this.spawnDashAfterimages(atkCell, bodyEl, dx, dy, atkEl, bodyScale);
         sfx.play('move');
-        const lungeMs = isMaster ? 120 : 90;
+        const lungeMs = isMaster ? 120 : big ? 105 : 90;
         bodyEl.style.transition = `transform ${this.fastMode ? Math.round(lungeMs * 0.53) : lungeMs}ms cubic-bezier(0.16, 1, 0.3, 1)`;
         bodyEl.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(1.03, 0.97)`;
         await this.delay(lungeMs);
@@ -2003,7 +2059,14 @@ export class BattleController {
         this.setPose(side, action.from, 'strike');
         const heavy = isMaster || (attacker?.tier ?? 1) >= 2 || Boolean(attacker && hasSkill(attacker, 'charge') && attacker.movedThisTurn);
         // A blow stopped by a shield shows the shield breaking, not a slash going through
-        const blocked = events.some(e => e.kind === 'shieldBlock' && e.side === opp && e.slot === action.to);
+        // A trap that cancels the blow (no damage reaches the target) reads as a block too
+        const blocked =
+          events.some(e => e.kind === 'shieldBlock' && e.side === opp && e.slot === action.to) ||
+          (events.some(e => e.kind === 'triggerTrap' && e.side === opp) && !events.some(e => e.kind === 'dmg' && e.side === opp && e.slot === action.to));
+        if (blocked && !events.some(e => e.kind === 'shieldBlock' && e.side === opp && e.slot === action.to)) {
+          this.vfx.spawnShieldShatter(toPos.x, toPos.y);
+          this.showFloat(opp, action.to, '막힘!', 'info block');
+        }
         if (!blocked) this.vfx.spawnWeaponSwing(toPos.x, toPos.y, weaponStyleForMotif(atkMotif), atkEl, heavy, dx < 0 ? -1 : 1);
         this.playBodyAnim(opp, action.to, 'anim-hit');
         this.landHits(events, opp, action.to);
@@ -2012,7 +2075,7 @@ export class BattleController {
         if (faction === 'fallen') void this.vfx.spawnDetailedProjectile(toPos.x, toPos.y, fromPos.x, fromPos.y, 'drainOrb', 'dark', this.fastMode);
         if (faction === 'abyss') this.getCellEl(opp, action.to)?.querySelector('.sd-body')?.classList.add('washed');
         this.triggerShake(heavy ? 'heavy' : 'md');
-        await this.hitStop(heavy ? 72 : 54);
+        await this.hitStop(heavy ? 80 : 54);
         await this.delay(60);
 
         // 4. Agile arcing spring-vault return with mid-air lift
@@ -2052,7 +2115,8 @@ export class BattleController {
       this.vfx.spawnCastCircle(fromPos.x, fromPos.y, def.el);
       await this.masterCast(side, P.masterSlot);
       if (events.some(e => e.kind === 'castSpell' && e.countered)) {
-        // A countered spell never arrives: it flies a third of the way and shatters in the air
+        // The countering trap shows first, then the spell flies a third of the way and shatters in the air
+        await this.revealTrapFirst(events, opp);
         const aim = action.target ? this.isoPos(action.target.side, action.target.slot) : this.isoPos(opp, OP.masterSlot);
         const mid = { x: fromPos.x + (aim.x - fromPos.x) * 0.4, y: fromPos.y + (aim.y - fromPos.y) * 0.4 };
         await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, mid.x, mid.y, 'magicOrb', def.el, this.fastMode);
@@ -2237,8 +2301,8 @@ export class BattleController {
       sfx.play('summonUR');
       this.sayNow(`${m.ultName}!`);
       if (this.battleShell) {
-        const call = this.overlay(`bt-ult-call ${side === 1 ? 'is-foe' : ''}`, this.fastMode ? 760 : 1250);
-        call.innerHTML = `<small>${P.name} · 결전 기술</small><b>${m.ultName}</b>`;
+        const call = this.overlay(`bt-ult-call hero-${P.masterId} ${side === 1 ? 'is-foe' : ''}`, this.fastMode ? 760 : 1250);
+        call.innerHTML = `<img class="ulc-art" src="./assets/sprites/${P.masterId}.png" alt="" draggable="false" /><small>${P.name} · 결전 기술</small><b>${m.ultName}</b>`;
         this.battleShell.classList.add('ult-dim');
         this.triggerShake('md');
         await this.beat(this.fastMode ? 260 : 480);
@@ -2252,7 +2316,7 @@ export class BattleController {
         const col = (action.target?.slot ?? OP.masterSlot) % 3;
         const hitSlots = [col, col + 3].filter(s => isOccupied(OP, s));
         const colPositions = (hitSlots.length ? hitSlots : [col, col + 3]).map(s => this.isoPos(opp, s));
-        if (!this.finalBlow) this.camera(1.12, colPositions[0], 140);
+        if (!this.finalBlow) this.camera(1.2, colPositions[0], 140);
         await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, colPositions[0].x, colPositions[0].y, 'fireball', 'fire', this.fastMode);
         await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, colPositions[0].x, colPositions[0].y, 'meteorRain', 'fire', this.fastMode, colPositions);
         for (const s of hitSlots) {
@@ -2262,7 +2326,7 @@ export class BattleController {
           this.landHits(events, opp, s);
         }
         this.triggerShake('heavy');
-        await this.hitStop(80);
+        await this.hitStop(140);
       } else if (P.masterId === 'sera') {
         const allySlots = [P.masterSlot, ...[0, 1, 2, 3, 4, 5].filter(s => P.board[s] !== null)];
         await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, fromPos.x, fromPos.y, 'holyBeam', 'light', this.fastMode);
@@ -2271,7 +2335,7 @@ export class BattleController {
           this.vfx.spawnHeal(ap.x, ap.y);
           this.vfx.spawnWardCrest(ap.x, ap.y, 'light');
         }
-        await this.delay(140);
+        await this.rallyPillars(side, allySlots, 'light', '전군 축복!');
       } else if (P.masterId === 'nox') {
         const sumSlots = events
           .filter((e): e is Extract<GameEvent, { kind: 'summon' }> => e.kind === 'summon' && e.side === side)
@@ -2283,6 +2347,7 @@ export class BattleController {
         const foeMasterPos = this.isoPos(opp, OP.masterSlot);
         if (!this.finalBlow) this.camera(1.1, foeMasterPos, 140);
         await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, foeMasterPos.x, foeMasterPos.y, 'shadowBolt', 'dark', this.fastMode);
+        playFactionHit(this.vfx, 'abyss', foeMasterPos, true, foeMasterPos.x >= fromPos.x ? 1 : -1, this.fastMode);
         this.playBodyAnim(opp, OP.masterSlot, 'anim-hit');
         this.landHits(events, opp, OP.masterSlot);
         this.triggerShake('md');
@@ -2296,7 +2361,7 @@ export class BattleController {
           this.vfx.spawnHeal(ap.x, ap.y);
         }
         this.triggerShake('md');
-        await this.delay(140);
+        await this.rallyPillars(side, allySlots, 'neutral', '전군 진격!');
       } else if (P.masterId === 'erin') {
         const allySlots = [P.masterSlot, ...[0, 1, 2, 3, 4, 5].filter(s => P.board[s] !== null)];
         for (const s of allySlots) {
@@ -2676,6 +2741,8 @@ export class BattleController {
     );
     const parallelNonBossFall = nonBossDeaths.length > 1;
     let parallelFallDone = false;
+    /** Figures already given their 격파! in this batch, so a figure removed mid-batch never gets a second one */
+    const koCalled = new Set<string>();
 
     for (const ev of events) {
       if (this.destroyed) return;
@@ -2773,11 +2840,13 @@ export class BattleController {
           break;
 
         case 'triggerTrap': {
-          sfx.play('trap');
-          this.showTrapFlipReveal(ev.cardId, ev.side);
           const trapPos = this.isoPos(ev.side, this.state.p[ev.side].masterSlot);
-          this.vfx.spawnTrapBurst(trapPos.x, trapPos.y);
-          this.triggerShake(true);
+          if (!this.vfxPlayed?.has(ev)) {
+            sfx.play('trap');
+            this.showTrapFlipReveal(ev.cardId, ev.side);
+            this.vfx.spawnTrapBurst(trapPos.x, trapPos.y);
+            this.triggerShake(true);
+          }
           const trapMsg = ev.text.includes('발동') ? ev.text : `함정 발동! ${ev.text}`;
           this.message = trapMsg;
           this.pushLog(`함정: ${ev.text}`);
@@ -2894,7 +2963,7 @@ export class BattleController {
         }
 
         case 'freeze': {
-          if (!this.vfxPlayed.has(ev)) {
+          if (!this.vfxPlayed?.has(ev)) {
             this.vfxPlayed.add(ev);
             const pos = this.isoPos(ev.side, ev.slot);
             this.vfx.spawnIceShatter(pos.x, pos.y, false);
@@ -2977,7 +3046,11 @@ export class BattleController {
               parallelFallDone = true;
               const animatedDeaths = nonBossDeaths.filter(d => this.windTime(d.side, d.slot) > 0);
               if (animatedDeaths.length > 0) {
-                for (const d of animatedDeaths) if (d.side === 1) this.showTacticalCallout(1, d.slot, '격파!', 'weak');
+                for (const d of animatedDeaths) {
+                  if (d.side !== 1) continue;
+                  koCalled.add(`${d.side}:${d.slot}`);
+                  this.showTacticalCallout(1, d.slot, '격파!', 'weak');
+                }
                 await this.killFlash(animatedDeaths.filter(d => d.side === 1));
                 for (const d of animatedDeaths) this.setPose(d.side, d.slot, 'fall');
                 await this.delay(440);
@@ -2993,7 +3066,7 @@ export class BattleController {
           } else if (this.windTime(ev.side, ev.slot) && !isMasterSlot) {
             if (ev.side === 1) {
               calledOut = true;
-              this.showTacticalCallout(ev.side, ev.slot, '격파!', 'weak');
+              this.showTacticalCallout(ev.side, ev.slot, '격파!', 'weak', isBossUnit || (def.tier ?? 1) >= 3);
               await this.killFlash([ev]);
             }
             this.setPose(ev.side, ev.slot, 'fall');
@@ -3007,8 +3080,9 @@ export class BattleController {
           // Every rival figure I take down gets the callout; my own losses stay quieter
           if (ev.side === 1) {
             this.triggerShake((def.tier ?? 1) >= 2 ? 'heavy' : 'md');
-            if (!calledOut && !(parallelNonBossFall && parallelFallDone && !isMasterSlot && !isBossUnit && this.windTime(ev.side, ev.slot) > 0)) {
-              this.showTacticalCallout(ev.side, ev.slot, '격파!', 'weak');
+            if (!calledOut && !koCalled.has(`${ev.side}:${ev.slot}`)) {
+              koCalled.add(`${ev.side}:${ev.slot}`);
+              this.showTacticalCallout(ev.side, ev.slot, '격파!', 'weak', giant);
             }
           } else {
             this.triggerShake((def.tier ?? 1) >= 2 ? 'md' : 'sm');
@@ -3071,14 +3145,15 @@ export class BattleController {
 
         case 'bossStrike': {
           this.sayNow(`${ev.name}!`);
+          // The move is named as the boss winds up, not after the blow. Low on a phone: the boss above and the struck tiles stay in view
+          this.bannerFree = 0;
+          this.showCutin(ev.text, 'trap', 950, 'low');
           if (this.guardian) {
             const releaseMs = this.guardian.attack();
             await this.delay(this.fastMode ? releaseMs * 0.5 : releaseMs * 0.85);
           }
           sfx.play('superHit');
           this.triggerShake('heavy');
-          // Low on a phone: the boss above and the struck tiles in the middle both stay in view
-          this.showCutin(ev.text, 'trap', 950, 'low');
           this.pushLog(`${ev.name}: ${ev.text}`);
           const kingPos = this.isoPos(1, this.state.p[1].masterSlot);
           const targets = ev.slots.map(s => this.isoPos(0, s));
@@ -3095,8 +3170,9 @@ export class BattleController {
           sfx.play('summonUR');
           this.triggerShake('heavy');
           // The change of shape comes first, then the band, so eyes are on the boss when it transforms
-          this.guardian?.rage();
-          if (this.guardian) await this.beat(this.fastMode ? 220 : 420);
+          const growMs = this.guardian?.rage() ?? 0;
+          // Let the change of shape finish before the band comes up
+          if (this.guardian) await this.beat(this.fastMode ? Math.min(420, growMs * 0.5) : Math.min(900, growMs + 200));
           this.showBossPhase2Cutin(ev.bossName, ev.text);
           this.message = `${josa(ev.bossName, '이', '가')} 분노했어요!`;
           this.pushLog(`[2페이즈 각성] ${ev.bossName}: ${ev.text}`);
@@ -3292,6 +3368,7 @@ export class BattleController {
     await this.delay(220);
 
     let guard = 0;
+    const foeTurnStart = performance.now();
     while (!this.destroyed && this.state.winner === null && this.state.cur === 1 && guard++ < 25) {
       const action = chooseAiAction(this.state, this.cfg.difficulty);
       const line = this.domLayer.querySelector('.scm-yellow-msg');
@@ -3318,8 +3395,8 @@ export class BattleController {
       if (this.destroyed) return;
       this.pending.clear();
       if (action.type === 'endTurn') break;
-      // A short breath between the rival's moves, so each one can be followed
-      await this.delay(420);
+      // A short breath between the rival's moves, so each one can be followed; halved once the turn runs long
+      await this.delay(performance.now() - foeTurnStart > 5000 ? 200 : 420);
     }
 
     if (!this.destroyed && this.state.winner === null && this.state.cur === 1) {

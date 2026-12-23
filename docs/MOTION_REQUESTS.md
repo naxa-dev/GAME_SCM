@@ -53,14 +53,38 @@
 - 파일 이름: `public/assets/fx/eclipse_sun.png`.
 - 비슷한 기존 파일: `public/assets/fx/eclipse_seal.png`(52×52).
 
-### 7. 떨어지는 얼음·무속성 유성 (선택)
+### 7. 결전 기술 컷인 상반신 6장 (2회차 추가)
+- 어디: 결전 기술을 쓸 때 화면 위쪽에 나오는 이름 띠(`.bt-ult-call`, `src/ui/battleView.ts` masterUltimate).
+- 지금: 2회차에서 대화용 작은 전신 그림(`public/assets/sprites/<주인공>.png`, 약 50×55px)을 띠 옆에 키워 넣었습니다. 작게 키운 그림이라 거칠고, 여섯 결전 기술의 기대감이 아직 약하다는 평가입니다. 띠 그림 `r2_e3/ult_*_390x844_strip.png` #2~#7.
+- 필요한 것: 주인공 6명(kain sera nox roan erin chloe) 각각 기술 쓰는 상반신 포즈 1장, **320×200px**(도트 한 칸 2px), 오른쪽을 봄(상대 쪽은 코드가 좌우 뒤집음), 기준점 아래 가운데.
+- 파일 이름: `public/assets/sprites/ult_<주인공>.png`.
+- 비슷한 기존 파일: `public/assets/sprites/kain.png`(색·옷 기준), `public/assets/gear/<주인공>_moves.png`.
+
+### 8. 칠흑일식 참격 가로 베기 (2회차 추가)
+- 어디: 최종 보스 기술 「칠흑일식 참격」(`eclipseCleave`, `src/ui/bossFx.ts` playFinalBossSkillVfx).
+- 지금 문제: "가로줄 전체 베기"인데 칸마다 파란 수정 기둥이 솟아 세 일식 기술이 비슷해 보이고, 처음 보는 사람이 베기로 알아보지 못했습니다. 띠 그림 `r2_e4/e19_h390_eclipseCleave_strike/08.jpg`.
+- 필요한 것: 왼쪽에서 오른쪽으로 휩쓰는 검은 초승달 칼빛, **6프레임, 한 칸 64×32px**, 기준점 왼쪽 끝 가운데. 금빛 테두리 + 검보라 안쪽.
+- 파일 이름: `public/assets/fx/eclipse_sweep.png`(384×32 시트).
+- 비슷한 기존 파일: `public/assets/fx/eclipse_slash.png`.
+
+### 9. Lv.3 생물 쓰러짐 프레임 (2회차 추가)
+- 어디: 모션 시트(`*_moves.png`)가 없는 Lv.3 생물이 죽을 때.
+- 지금 문제: 쓰러지는 그림 없이 먼지로만 사라져, 큰 생물이 작은 생물과 같은 죽음처럼 보입니다(먼지는 2.5배로 키웠음). 띠 그림 `r2_e2/` 큰 생물 죽음 장면.
+- 필요한 것: 모션 시트가 없는 Lv.3 생물마다 쓰러짐 4프레임, 칸 크기는 그 생물 정지 그림과 같게, 기준점 발밑 가운데. 가능하면 8×4 모션 시트 전체로 만들어 다른 생물과 맞추기.
+- 비슷한 기존 파일: `public/assets/units/dragon_moves.png`의 4번째 줄(쓰러짐).
+
+### 10. 독 거품 / 무속성 파동 고리 (선택, 2회차 추가)
+- 독: 독이 걸리는 순간 위로 떠오르는 초록 거품 **3프레임, 16×24px**, 기준점 아래 가운데. 독이 화상·얼음·뿌리보다 눈에 덜 띈다는 평가. 비슷한 파일 `public/assets/fx/poison_loop.png`. 파일 `public/assets/fx/poison_bubble.png`.
+- 파동: 「종말의 파동」(n_nova) 고리 **4프레임, 96×48px** 납작한 타원, 보라-흰색, 바깥으로 커짐, 기준점 가운데. 지금은 코드로 그린 고리. 비슷한 파일 `public/assets/fx/wave.png`. 파일 `public/assets/fx/nova_ring.png`.
+
+### 11. 떨어지는 얼음·무속성 유성 (선택)
 - 어디: 광역 주문의 "떨어지는 비" 효과(`src/ui/pixelVfx.ts` meteorRain). 카드 「눈보라」류, 클로에·카인 결전 기술.
 - 지금: 불은 기존 불덩이 그림(`puff.png`)으로, 다른 속성은 코드로 그린 창·구슬로 바꿨습니다(1회차). 무속성 「종말의 파동」은 퍼지는 고리로 바꿨습니다.
 - 필요한 것: 얼음 유성 머리 1장(또는 6프레임), **32×48px**, 오른쪽 위에서 왼쪽 아래로 떨어지는 방향, 기준점 머리 끝 가운데.
 - 파일 이름: `public/assets/fx/ice_meteor.png`.
 - 비슷한 기존 파일: `public/assets/fx/puff.png`(불 유성), `public/assets/fx/ice_crystal_burst.png`(색).
 
-### 8. 포격 탄 (선택)
+### 12. 포격 탄 (선택)
 - 어디: 뒷줄 포격 생물(「염라 화포수」, 「빙해 수룡포」 등)의 포탄.
 - 지금: 코드로 그린 포탄을 2배로 키웠습니다(1회차).
 - 필요한 것: 포탄 4프레임(굴러가며 반짝), **16×16px**, 기준점 가운데. 속성 색은 코드가 입힘(회색 바탕).

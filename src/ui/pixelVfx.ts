@@ -650,7 +650,8 @@ export class PixelVfxLayer {
         const r = this.host.getBoundingClientRect();
         const fly = Math.round(340 * durScale);
         targets.forEach((tg, idx) => {
-          const from = { x: tg.x - 14, y: tg.y - 42 };
+          // Starts below the top bars, so the fall never crosses the health bars
+          const from = { x: tg.x - 14, y: Math.max(16, tg.y - 42) };
           const to = { x: tg.x, y: tg.y - 4 };
           const ang = (Math.atan2(((to.y - from.y) / 100) * r.height, ((to.x - from.x) / 100) * r.width) * 180) / Math.PI;
           const turn = Math.round((ang - 135) / 45) * 45;
