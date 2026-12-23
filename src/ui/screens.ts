@@ -120,6 +120,7 @@ import {
   STAGE_REWARD_PITY_LIMIT,
   TERRAIN_DEFS,
   WORLD_REGIONS,
+  ALL_WORLD_STAGES,
   type WorldRegionDef,
   type WorldStageDef,
 } from '../data/worldMap';
@@ -332,7 +333,7 @@ function storeResetLeft(now = new Date()): string {
 const SPENDS = '[data-claim-reg-chest], [data-unlock-equip], [data-upgrade-equip], [data-act="useHero"], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad], [data-act="deleteDeck"], [data-act="autoDeck"], [data-act="newDeck"], [data-act="bulkSameCraft"], [data-act="bulkCraftGo"], [data-act="execRandomCraft"], [data-act="autoPickRandomCraft"], [data-rc-add3], [data-close-craft-reveal="again"], [data-act="gemSummon1"], [data-act="gemSummon10"], [data-act="replayGemSummon"], [data-act="replayGemSummonOne"], [data-toggle-lock]';
 
 /** Menus that open during the first land */
-const NEW_DOORS = [['deck', '덱'], ['equip', '꾸미기'], ['shop', '소환과 상점'], ['missions', '미션'], ['craft', '조합'], ['skirmish', '자유 대전']] as const;
+const NEW_DOORS = [['deck', '덱'], ['equip', '장비'], ['shop', '소환과 상점'], ['missions', '미션'], ['craft', '조합'], ['skirmish', '자유 대전']] as const;
 const APP_VERSION = '0.3.0';
 const SUPPORT_EMAIL = 'support@cardroad.game';
 /** The full privacy policy online, the same page as the store listing; empty until it is published */
@@ -1537,6 +1538,7 @@ export class AppShell {
             this.save.pendingLoot = loot.choices;
             let bossJoinCardId: string | undefined;
             let unlockedEquipName: string | undefined;
+            let equipRefundLine = '';
             let bossBonusGems: number | undefined;
 
             let heroJoined = '';
@@ -1580,10 +1582,18 @@ export class AppShell {
                 bossJoinCardId = ws.bossRewardCardId;
               }
               if (ws.bossRewardEquipId) {
-                const eqSet = new Set(this.save.unlockedEquip ?? []);
-                eqSet.add(ws.bossRewardEquipId);
-                this.save.unlockedEquip = Array.from(eqSet);
-                unlockedEquipName = getEquipDef(ws.bossRewardEquipId).name;
+                const eqDef = findEquipDef(ws.bossRewardEquipId);
+                if (eqDef && isEquipOwned(this.save, eqDef.id)) {
+                  // Already bought with gold: the reward pays that gold back instead of vanishing
+                  this.save.gold += eqDef.unlockGold;
+                  rewardGold += eqDef.unlockGold;
+                  equipRefundLine = `이미 가진 장비 '${eqDef.name}' 대신 ${eqDef.unlockGold}골드를 받았어요`;
+                } else if (eqDef) {
+                  const eqSet = new Set(this.save.unlockedEquip ?? []);
+                  eqSet.add(eqDef.id);
+                  this.save.unlockedEquip = Array.from(eqSet);
+                  unlockedEquipName = eqDef.name;
+                }
               }
               if (ws.bossRewardGems) {
                 this.save.gems = (this.save.gems ?? 0) + ws.bossRewardGems;
@@ -1603,7 +1613,7 @@ export class AppShell {
               bossJoinCardId,
               unlockedEquipName,
               bossBonusGems,
-              unlocked: [heroJoined, stagEndingLine, opened.length ? `새로 열렸어요: ${opened.join(', ')}` : '', lands].filter(Boolean).join('<br />'),
+              unlocked: [heroJoined, stagEndingLine, equipRefundLine, opened.length ? `새로 열렸어요: ${opened.join(', ')}` : '', lands].filter(Boolean).join('<br />'),
               // Only a guardian beaten for the first time sends the player on to choose a land; a rematch stays in its region
               onward: ws.nodeKind === 'boss' ? (firstClear ? (ws.regionId === 'reg_constellation' ? '지도로' : '다음 지역 고르기') : '지역으로') : undefined,
             };
@@ -1776,7 +1786,7 @@ export class AppShell {
         <section class="hm-stage" aria-label="출전 중인 주인공">
           <h1 class="hm-logo"><span class="hm-logo-en" lang="en">Card Road</span>카드 로드<small>촛불의 봉인</small></h1>
           <i class="hp-light"></i>
-          <button class="hm-hero" data-act="openEquipModal" aria-label="${m.name} 꾸미기${equipUnlocked ? '' : `, ${gateOf('equip')} 열림`}"${equipUnlocked ? '' : ' aria-disabled="true"'}>
+          <button class="hm-hero" data-act="openEquipModal" aria-label="${m.name} 장비${equipUnlocked ? '' : `, ${gateOf('equip')} 열림`}"${equipUnlocked ? '' : ' aria-disabled="true"'}>
             ${renderCharacterSpriteHtml(m.motif)}
           </button>
           <span class="hp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -1784,8 +1794,8 @@ export class AppShell {
             <button data-act="openMissionModal" aria-label="미션${missionsLeft ? `, 오늘 ${missionsLeft}개 남음` : ''}${hasMissionDot ? ', 받을 보상 있음' : ''}">
               <span>${homeIcon('mission')}${hasMissionDot ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}</span>미션
             </button>
-            <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal"${equipUnlocked ? '' : ` aria-disabled="true" aria-label="꾸미기, ${gateOf('equip')} 열림"`}>
-              <span>${homeIcon('dress')}${lock(equipUnlocked)}</span>꾸미기
+            <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal"${equipUnlocked ? '' : ` aria-disabled="true" aria-label="장비, ${gateOf('equip')} 열림"`}>
+              <span>${homeIcon('dress')}${lock(equipUnlocked)}</span>장비
             </button>
             ${
               chestRegion
@@ -4291,25 +4301,28 @@ export class AppShell {
     const main = !def
       ? ''
       : !owned(shownId)
-        ? `<button class="hp-go ${gold < def.unlockGold ? 'is-short' : ''}" data-unlock-equip="${shownId}">사서 쓰기 <span>${price(def.unlockGold)}</span></button>`
+        ? `<button class="hp-go ${gold < def.unlockGold ? 'is-short' : ''}" data-unlock-equip="${shownId}">사서 입기 <span>${price(def.unlockGold)}</span></button>`
         : isWorn
           ? `<button class="hm-duel" data-unequip="${slot}">벗기</button>`
-          : `<button class="hp-go" data-try-gear="${shownId}">쓰기</button>`;
+          : `<button class="hp-go" data-try-gear="${shownId}">입기</button>`;
     const nextTierName = upPrice === null ? '' : EQUIP_TIER_NAMES[(shownTier + 1) as EquipTier];
     const upgrade =
       upPrice === null
         ? ''
         : `<button class="hm-duel gr-up ${asking ? 'is-ask' : ''} ${gold < upPrice ? 'is-short' : ''}" data-upgrade-equip="${shownId}">${asking ? '한 번 더 눌러 바꾸기' : `겉모습 ${josaRo(nextTierName)}`}<small>${price(upPrice)} · 능력은 그대로</small></button>`;
-    const note = def && !owned(shownId) ? '<p class="gr-note">한 번 사면 모든 주인공이 써요</p>' : '';
+    const bossFor = def && !owned(shownId) ? ALL_WORLD_STAGES.find((st: { bossRewardEquipId?: string; id: string; name: string }) => st.bossRewardEquipId === shownId && !(this.save.clearedStages ?? []).includes(st.id)) : undefined;
+    const note = def && !owned(shownId) ? `<p class="gr-note">${bossFor ? `${bossFor.name} 보스를 처음 이기면 무료로 받아요 · ` : ''}한 번 사면 모든 주인공이 입을 수 있어요</p>` : '';
 
     // The set effect: what is on now, and what it becomes with this piece
     const setName = (b: MasterEquipBonus) => b.setBonusTitle ?? '세트 효과 없음';
     const setChanged = (now.setBonusTitle ?? '') !== (next.setBonusTitle ?? '');
-    const setLost = (now.setCount ?? 0) > (next.setCount ?? 0) || (Boolean(now.setBonusTitle) && !next.setBonusTitle);
+    // Any set that goes away is a loss to show, even when another set of the same size comes in
+    const setLost = setChanged && Boolean(now.setBonusTitle);
+    const setTone = !setChanged ? '' : (next.setCount ?? 0) > (now.setCount ?? 0) ? 'up' : (next.setCount ?? 0) < (now.setCount ?? 0) || !next.setBonusTitle ? 'down' : 'side';
     const setElInfo = def ? EQUIP_SET_RESONANCES[def.el] : null;
     const resonancePanel = `
       <div class="gr-resonance ${next.setBonusTitle ? `is-active el-${next.setElement ?? 'neutral'}` : ''}">
-        ${setChanged ? `<p class="gr-res-diff ${setLost ? 'down' : 'up'}">지금 ${setName(now)} → 바꾸면 ${setName(next)}</p>` : ''}
+        ${setChanged ? `<p class="gr-res-diff ${setTone}">지금 ${setName(now)} → 바꾸면 ${setName(next)}</p>` : ''}
         ${
           next.setBonusTitle && next.setBonusDesc
             ? `<div class="gr-res-body"><strong>✦ ${next.setBonusTitle}</strong><p>${next.setBonusDesc}</p></div>`
@@ -4349,8 +4362,9 @@ export class AppShell {
           const tier = equipTierOf(this.save, it.id);
           const art = gearPicture(mid, it.id, slot, tier);
           const on = worn[slot] === it.id;
-          const state = on ? '사용 중' : have ? (tier > 1 ? EQUIP_TIER_NAMES[tier] : '보유') : `${pxIcon('gold', 11)}${it.unlockGold}`;
-          return `<button class="el-${it.el} ${it.id === shownId ? 'on' : ''} ${on ? 'is-worn' : ''} ${have ? '' : 'is-unowned'}" data-try-gear="${it.id}" aria-label="${it.name}, ${ELEMENTS[it.el].name}, ${on ? '사용 중' : have ? `${EQUIP_TIER_NAMES[tier]}, 누르면 입기` : `${it.unlockGold}골드, 누르면 미리 보기`}" aria-pressed="${it.id === shownId}">
+          const boss = have ? undefined : ALL_WORLD_STAGES.find((st: { bossRewardEquipId?: string; id: string; name: string }) => st.bossRewardEquipId === it.id && !(this.save.clearedStages ?? []).includes(st.id));
+          const state = on ? '사용 중' : have ? (tier > 1 ? EQUIP_TIER_NAMES[tier] : '보유') : boss ? '보스 보상' : `${pxIcon('gold', 11)}${it.unlockGold}`;
+          return `<button class="el-${it.el} ${it.id === shownId ? 'on' : ''} ${on ? 'is-worn' : ''} ${have ? '' : 'is-unowned'}" data-try-gear="${it.id}" aria-label="${it.name}, ${ELEMENTS[it.el].name}, ${on ? '사용 중' : have ? `${EQUIP_TIER_NAMES[tier]}, 누르면 입기` : boss ? `${boss.name} 보스를 처음 이기면 받아요, ${it.unlockGold}골드로도 살 수 있음, 누르면 미리 보기` : `${it.unlockGold}골드, 누르면 미리 보기`}" aria-pressed="${it.id === shownId}">
             <i class="gr-el" aria-hidden="true">${pxElementIcon(it.el, 12)}</i>
             <span>${art ? `<img src="${art.url}" alt="" draggable="false" />` : pxElementIcon(it.el, 20)}</span>
             <em>${it.name.split(' ').slice(-2).join(' ')}</em>
@@ -4380,6 +4394,8 @@ export class AppShell {
     </div>`;
 
     const allEmpty = !worn.head && !worn.armor && !worn.weapon;
+    // Empty slots that something already owned could fill: one tap puts them all on
+    const fillable = (['head', 'armor', 'weapon'] as const).some(sl => !worn[sl] && EQUIP_ITEMS.some(it => it.slot === sl && owned(it.id)));
     const ownDeck = this.save.decks.some(d => d.masterId === mid);
     const useBtn =
       mid !== activeDeck.masterId
@@ -4388,7 +4404,7 @@ export class AppShell {
     const askCancel = asking || this.equipUseAsk ? '<button class="gr-toast-x" data-cancel-equip-ask="1">취소</button>' : '';
 
     return `
-      <div class="modal-backdrop hero-pick gear-room el-${m.el} ${styleTab ? 'is-style' : ''}" role="dialog" aria-modal="true" aria-label="꾸미기, ${heroName}">
+      <div class="modal-backdrop hero-pick gear-room el-${m.el} ${styleTab ? 'is-style' : ''}" role="dialog" aria-modal="true" aria-label="장비, ${heroName}">
         <div class="hp-scene" style="--tall:url('./assets/scenes/${m.el}_tall.png');--wide:url('./assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-close-equip="1">닫기</button>
@@ -4414,7 +4430,7 @@ export class AppShell {
             ${stat('공격력', m.atk, now.bonusAtk, next.bonusAtk)}
           </dl>
           ${useBtn}
-          ${this.toastMsg ? `<p class="gr-toast ${asking || this.equipUseAsk ? 'is-ask' : ''}">${this.toastMsg}${askCancel}</p>` : ''}
+          ${this.toastMsg ? `<p class="gr-toast ${asking || this.equipUseAsk ? 'is-ask' : ''}" role="status">${this.toastMsg}${askCancel}</p>` : ''}
         </div>
 
         <div class="hp-copy">
@@ -4437,7 +4453,8 @@ export class AppShell {
           <p class="gr-desc">${def.desc}</p>
           ${resonancePanel}`
                 : `<h2 class="gr-name">${EQUIP_SLOT_LABELS[slot].name} 비어 있어요</h2>
-          <p class="gr-desc">아래에서 누르면 바로 입어요. 꾸미기마다 작은 능력이 붙고, 같은 속성을 맞추면 세트 효과가 생겨요.${allEmpty ? ' 시작 꾸미기 3개는 무료예요.' : ''}</p>
+          <p class="gr-desc">아래에서 누르면 바로 입어요. 장비마다 작은 능력이 붙고, 같은 속성을 맞추면 세트 효과가 생겨요.${allEmpty ? ' 시작 장비 3개는 무료예요.' : ''}</p>
+          ${fillable ? `<button class="hp-go gr-fill" data-act="wearAllOwned">가진 장비로 빈 부위 모두 입기</button>` : ''}
           ${resonancePanel}`
           }
         </div>
@@ -6024,6 +6041,7 @@ export class AppShell {
         }
         this.equipTry = null;
         this.equipUpAsk = null;
+        this.equipUseAsk = false;
         this.toastMsg = '';
         this.render();
       };
@@ -6048,14 +6066,23 @@ export class AppShell {
         if (!def) return;
         const mid = this.equipMasterId ?? getActiveDeck(this.save).masterId;
         this.equipUpAsk = null;
+        this.equipUseAsk = false;
         if (isEquipOwned(this.save, id)) {
           this.equipTry = null;
-          if (getMasterEquippedIds(this.save, mid)[def.slot] !== id) {
+          const before = getMasterEquippedIds(this.save, mid);
+          if (before[def.slot] !== id) {
+            const wasEmpty = !before[def.slot];
             const setBefore = resolveMasterEquipBonus(this.save, mid).setBonusTitle ?? '세트 효과 없음';
             wear(def.slot, id);
             const setAfter = resolveMasterEquipBonus(this.save, mid).setBonusTitle ?? '세트 효과 없음';
             sfx.play('move');
-            this.toastMsg = `${josa(def.name, '을', '를')} 썼어요${setBefore !== setAfter ? ` · 세트: ${setBefore} → ${setAfter}` : ''}`;
+            this.toastMsg = `${josa(def.name, '을', '를')} 입었어요${setBefore !== setAfter ? ` · 세트: ${setBefore} → ${setAfter}` : ''}`;
+            // Filling an empty slot moves on to the next empty one
+            if (wasEmpty) {
+              const nowWorn = getMasterEquippedIds(this.save, mid);
+              const nextEmpty = (['head', 'armor', 'weapon'] as const).find(sl => !nowWorn[sl]);
+              if (nextEmpty) this.equipSlotTab = nextEmpty;
+            }
           } else {
             sfx.play('click');
             this.toastMsg = '';
@@ -7461,6 +7488,32 @@ export class AppShell {
           this.packReveal = null;
           this.deckReturnNext = { screen: 'shop' };
           this.navigate('deck');
+        } else if (act === 'wearAllOwned') {
+          const mid = this.equipMasterId ?? getActiveDeck(this.save).masterId;
+          const worn = { ...getMasterEquippedIds(this.save, mid) };
+          const put: string[] = [];
+          for (const sl of ['head', 'armor', 'weapon'] as const) {
+            if (worn[sl]) continue;
+            const els = (['head', 'armor', 'weapon'] as const).map(x => findEquipDef(worn[x])?.el).filter(Boolean);
+            const mine = EQUIP_ITEMS.filter(it => it.slot === sl && isEquipOwned(this.save, it.id));
+            // Same element as what is on first, so a set can form
+            const pick = mine.find(it => els.includes(it.el)) ?? mine[0];
+            if (!pick) continue;
+            worn[sl] = pick.id;
+            put.push(pick.name);
+          }
+          if (put.length) {
+            const all = this.save.masterEquip ?? { ...DEFAULT_MASTER_EQUIP };
+            all[mid] = worn;
+            this.save.masterEquip = all;
+            setHeroLooks(this.save);
+            persistSave(this.save);
+            sfx.play('move');
+            const set = resolveMasterEquipBonus(this.save, mid).setBonusTitle;
+            this.toastMsg = `입었어요: ${put.join(', ')}${set ? ` · ${set}` : ''}`;
+          }
+          this.equipTry = null;
+          this.render();
         } else if (act === 'showLv1') {
           sfx.play('click');
           this.deckPicking = true;

@@ -267,7 +267,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'fire',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '공격력 +1 · 주인공이 자리를 옮긴 차례 공격력 +1 및 타격 시 화상 1을 줘요',
+    desc: '공격력 +1 · 주인공이 자리를 옮긴 차례 공격력 +1 · 주인공이 때리거나 기술을 쓰면 화상 1을 더 줘요',
     auraColor: '#ff6433',
     bonusAtk: 1,
     moveMasterAtkBonus: 1,
@@ -513,6 +513,11 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
     out.setBonusTitle = res.name;
     out.setBonusDesc = res.threeSetDesc;
     out.masterWard += 2;
+    // A piece already gives the extra redraw (it counts once): the set gives one more ward instead, and says so
+    if (out.rainbowExtraRedraw) {
+      out.masterWard += 1;
+      out.setBonusDesc = '전투 시작 결계 +3, 전투 중 무료 자리 이동 1회 추가를 얻어요 (무료 카드 바꾸기는 장비 효과와 겹쳐 결계 +1로 바뀌어요)';
+    }
     out.rainbowExtraRedraw = true;
     out.rainbowExtraMove = true;
   }

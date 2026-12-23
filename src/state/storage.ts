@@ -1532,8 +1532,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_equip',
     category: 'achievement',
-    title: '새 꾸미기 세 개 열기',
-    desc: '새 꾸미기 세 개 열기',
+    title: '새 장비 세 개 열기',
+    desc: '새 장비 세 개 열기',
     target: 3,
     rewardGems: 150,
     progressOf: s => Math.max(0, (s.unlockedEquip?.length ?? 3) - 3),

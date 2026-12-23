@@ -662,10 +662,8 @@ export function predictAttack(
       if (isMasterAtk && (P.equip?.armorDamageReduct ?? 0) > 0 && cDmg > 1) {
         // 얼음 날개 (allFirstHitReduct): only the first hit of the turn is softened, counters included
         if (!P.equip?.allFirstHitReduct) cDmg = Math.max(1, cDmg - P.equip!.armorDamageReduct);
-        else if (!P.equipFirstHitReductUsedThisTurn) {
-          P.equipFirstHitReductUsedThisTurn = true;
-          cDmg = Math.max(1, cDmg - P.equip!.armorDamageReduct);
-        }
+        // A preview only reads: the real hit marks the softening as used (see dealDamage)
+        else if (!P.equipFirstHitReductUsedThisTurn) cDmg = Math.max(1, cDmg - P.equip!.armorDamageReduct);
       }
       if (A && from < 3 && hasSkill(A, 'chivalry')) cDmg = Math.max(0, cDmg - 1);
       if (cDmg > 0 && A && from < 3 && A.tribe === 'knight' && hasTribeSynergy(st, side, 'knight')) {
