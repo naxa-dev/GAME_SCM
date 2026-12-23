@@ -1,0 +1,10 @@
+{"label":"tower 10F","win":66.7,"ci":16.9,"n":30,"rounds":7.8,"boss":true,"ai":"normal","hp":29,"mana":0,"pGrade":1.52,"pLv":6,"twist":"","enemy":"폭주한 염제 바하무트"}
+{"label":"tower 11F","win":83.3,"ci":13.3,"n":30,"rounds":10.4,"boss":false,"ai":"normal","hp":28,"mana":0,"pGrade":1.58,"pLv":6,"twist":"guard","enemy":"성광과 심연의 쌍둥이"}
+{"label":"tower 12F","win":60,"ci":17.5,"n":30,"rounds":7.2,"boss":false,"ai":"normal","hp":28,"mana":0,"pGrade":1.64,"pLv":6,"twist":"trap","enemy":"적염의 패왕 드라코"}
+{"label":"tower 13F","win":86.7,"ci":12.2,"n":30,"rounds":10.2,"boss":false,"ai":"normal","hp":29,"mana":0,"pGrade":1.69,"pLv":6,"twist":"rich","enemy":"성광과 심연의 쌍둥이"}
+{"label":"tower 14F","win":86.7,"ci":12.2,"n":30,"rounds":9.8,"boss":false,"ai":"normal","hp":29,"mana":0,"pGrade":1.75,"pLv":6,"twist":"hand","enemy":"성광과 심연의 쌍둥이"}
+{"label":"tower 15F","win":50,"ci":17.9,"n":30,"rounds":11.6,"boss":true,"ai":"normal","hp":32,"mana":0,"pGrade":1.79,"pLv":8,"twist":"","enemy":"격류의 심연룡 레비아탄"}
+{"label":"tower 16F","win":90,"ci":10.7,"n":30,"rounds":8,"boss":false,"ai":"normal","hp":30,"mana":0,"pGrade":1.84,"pLv":8,"twist":"trap","enemy":"노련한 포자 숲 파수꾼"}
+{"label":"tower 17F","win":76.7,"ci":15.1,"n":30,"rounds":6.9,"boss":false,"ai":"normal","hp":31,"mana":0,"pGrade":1.88,"pLv":8,"twist":"rich","enemy":"노련한 화구 열풍 술사"}
+{"label":"tower 18F","win":60,"ci":17.5,"n":30,"rounds":10.8,"boss":false,"ai":"normal","hp":31,"mana":0,"pGrade":1.93,"pLv":8,"twist":"hand","enemy":"노련한 설원 창기병"}
+{"label":"tower 19F","win":86.7,"ci":12.2,"n":30,"rounds":6.3,"boss":false,"ai":"normal","hp":32,"mana":0,"pGrade":1.97,"pLv":8,"twist":"quick","enemy":"노련한 백은 심문관"}

@@ -1,3 +1,4 @@
+import { CRAFT_SIZE } from '../data/crafting';
 import { pxElementIcon, pxIcon, pxSkillIcon } from '../art/pixelIcons';
 import { FACTIONS, factionOf } from '../art/factions';
 import { bossScene, cardImage, creaturePopoutImage, renderCharacterSpriteHtml } from '../art/svgArt';
@@ -59,7 +60,7 @@ function gradeGems(cardId: string): string {
 
 export function cardTypeLabel(c: CardDef): string {
   if (c.type === 'creature') {
-    if (c.tier === 3) return 'Lv.3, 제물 둘';
+    if (c.tier === 3) return 'Lv.3, 제물 셋';
     if (c.tier === 2) return 'Lv.2, 제물 하나';
     return 'Lv.1 생물';
   }
@@ -435,7 +436,7 @@ function buildMysterySourceClues(c: CardDef): {
   // 4. Accurate loot / gem sanctum / 3-card random craft clue
   const lootAndSummonClue =
     c.rarity === 'UR'
-      ? `보석 소환이나 ${elName} 카드 3장 조합에서 나와요.`
+      ? `보석 소환이나 ${elName} 카드 5장 조합에서 나와요.`
       : c.el === 'neutral'
         ? '어느 지역이든 이기면 나올 수 있어요. 소환과 조합에서도 나와요.'
         : `${regionName}에서 이기면 나올 수 있어요. 소환과 조합에서도 나와요.`;
@@ -519,7 +520,7 @@ export function renderCardDetailModalHtml(
 
   const kind = c.type === 'creature' ? `Lv.${c.tier ?? 1} 생물` : cardTypeLabel(c);
   const stars = rarityStarsLabel(c.rarity);
-  const sacrifice = c.type === 'creature' && (c.tier ?? 1) > 1 ? `제물 ${(c.tier ?? 1) - 1}장 필요` : '';
+  const sacrifice = c.type === 'creature' && (c.tier ?? 1) > 1 ? ((c.tier ?? 1) >= 3 ? '제물 3장 필요(Lv.2는 2장으로 침)' : '제물 1장 필요') : '';
   const role = [ELEMENTS[c.el].name, stars, c.tribe ? TRIBES[c.tribe].name : '', kind, sacrifice].filter(Boolean).join(', ');
 
   const notes = [
@@ -535,7 +536,7 @@ export function renderCardDetailModalHtml(
     source = `<details open><summary>얻는 방법</summary><p>${STAG_SOURCE_GUIDE}</p></details>`;
   } else if (owned && !c.tokenOnly) {
     const src = getCardSourceGuide(cardId);
-    source = `<details><summary>얻는 방법</summary><p><b>소환</b> 일반 소환, ${ELEMENTS[c.el].name} 속성 소환, ${src.packNames.slice(0, 2).join(', ')}에서 나와요.</p><p><b>조합</b> 같은 이름 3장을 조합하면 이 카드의 등급을 올릴 수 있어요.</p></details>`;
+    source = `<details><summary>얻는 방법</summary><p><b>소환</b> 일반 소환, ${ELEMENTS[c.el].name} 속성 소환, ${src.packNames.slice(0, 2).join(', ')}에서 나와요.</p><p><b>조합</b> 같은 이름 5장을 조합하면 이 카드의 등급을 올릴 수 있어요.</p></details>`;
   }
 
   return `
@@ -582,10 +583,10 @@ export function renderCardDetailModalHtml(
         </div>
         ${
           craft
-            ? `<div class="hm-go"><button class="hp-go" data-rc-add="${cardId}" ${craft.left && !craft.full ? '' : 'disabled'}>${craft.locked ? '잠긴 카드예요 · 위에서 잠금을 풀어요' : craft.full ? '세 자리가 다 찼어요' : craft.left ? `재료로 넣기 <small>남는 ${craft.left}장</small>` : craft.inDeck?.[cardId] ? `덱에 ${craft.inDeck[cardId]}장 · 남는 카드가 없어요` : '남는 카드가 없어요'}</button>${
-                // Three of one card go up a grade; three legends only turn into another legend, so no shortcut for them
-                craft.left >= 3 && !craft.locked && grade < 5
-                  ? `<button class="hm-duel" data-rc-add3="${cardId}" aria-label="${craft.empty ? '이 카드 3장을 한 번에 넣기' : '제단을 이 카드 3장으로 바꾸기'}, 성공하면 등급이 올라요">${craft.empty ? '3장 넣기' : '3장으로 바꾸기'}</button>`
+            ? `<div class="hm-go"><button class="hp-go" data-rc-add="${cardId}" ${craft.left && !craft.full ? '' : 'disabled'}>${craft.locked ? '잠긴 카드예요 · 위에서 잠금을 풀어요' : craft.full ? '자리가 다 찼어요' : craft.left ? `재료로 넣기 <small>남는 ${craft.left}장</small>` : craft.inDeck?.[cardId] ? `덱에 ${craft.inDeck[cardId]}장 · 남는 카드가 없어요` : '남는 카드가 없어요'}</button>${
+                // Five of one card go up a grade; five legends only turn into another legend, so no shortcut for them
+                craft.left >= CRAFT_SIZE && !craft.locked && grade < 5
+                  ? `<button class="hm-duel" data-rc-add3="${cardId}" aria-label="${craft.empty ? `이 카드 ${CRAFT_SIZE}장을 한 번에 넣기` : `제단을 이 카드 ${CRAFT_SIZE}장으로 바꾸기`}, 성공하면 등급이 올라요">${craft.empty ? `${CRAFT_SIZE}장 넣기` : `${CRAFT_SIZE}장으로 바꾸기`}</button>`
                   : ''
               }</div>`
             : dock !== undefined

@@ -9,3 +9,4 @@ Thumbs.db
 *.aab
 *.keystore
 *.jks
+tests/sim/scratch/

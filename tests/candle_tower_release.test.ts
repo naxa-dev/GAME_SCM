@@ -30,9 +30,10 @@ describe('daily candle: midnight, clock and streak words', () => {
   });
 
   it('the gift line reads as plain words', () => {
-    expect(nextStreakGift(3)).toBe('희귀 카드');
-    expect(nextStreakGift(7)).toBe('영웅 카드');
-    expect(nextStreakGift(2)).toBe('3일째에 희귀 카드');
+    // Balance stage 5: streak cards one grade lower (고급 every third day, 희귀 every seventh)
+    expect(nextStreakGift(3)).toBe('고급 카드');
+    expect(nextStreakGift(7)).toBe('희귀 카드');
+    expect(nextStreakGift(2)).toBe('3일째에 고급 카드');
   });
 });
 

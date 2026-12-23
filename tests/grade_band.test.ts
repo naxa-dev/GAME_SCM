@@ -16,12 +16,22 @@ describe('card grade bands by difficulty', () => {
     }
   });
 
-  it('gives hard rivals hero cards, and the last guardian a legend card', () => {
+  // Balance stage 3: every story gate plays the normal AI and grows its cards with the baseline (normal may field 영웅);
+  // 전설 cards are left to the black candle, where the border boss still raises its ace to 전설
+  it('gives the last guardian higher grades than the first, and the black-candle border boss a legend card', () => {
     const cleared = [...border, ...lands.slice(0, 4).flatMap(all)];
-    const boss = getStageFor({ clearedStages: cleared } as any, 'dark_15')!;
-    expect(boss.difficulty).toBe('hard');
-    expect(boss.deck.filter(id => gradeOf(id) >= 4).length).toBe(hardLifts(15 + 12));
-    expect(boss.deck.some(id => gradeOf(id) === 5)).toBe(true);
+    const boss = getStageFor({ clearedStages: cleared } as any, 'dark_15', false)!;
+    expect(boss.difficulty).toBe('normal');
+    // (balance stage 4 lowered late-land card power by 0.4, so the last guardian fields 희귀 cards, still well above the first)
+    const first = getStageFor({ clearedStages: border } as any, 'dark_15', false)!;
+    const top = (d: string[]) => Math.max(...d.map(id => gradeOf(id)));
+    expect(top(boss.deck)).toBeGreaterThanOrEqual(3);
+    expect(top(boss.deck)).toBeGreaterThan(top(first.deck));
+    expect(boss.deck.some(id => gradeOf(id) === 5)).toBe(false);
+    const hardBorder = getStageFor({ clearedStages: [...border, 'star_5'] } as any, 'border_5', true)!;
+    expect(hardBorder.difficulty).toBe('hard');
+    expect(hardBorder.deck.some(id => gradeOf(id) === 5)).toBe(true);
+    expect(hardLifts(27)).toBeGreaterThan(0);
   });
 
   it('never lifts cards on easy or normal', () => {

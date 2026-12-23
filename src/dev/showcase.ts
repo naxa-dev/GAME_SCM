@@ -134,7 +134,7 @@ export async function openStage(root: HTMLElement, stageId: string, hero: string
     playerEquip: resolveMasterEquipBonus({} as never, id),
     enemyName: st.name,
     enemyMaster: st.masterId,
-    enemyDeck: withoutLookalikes(st.deck, st.guardian ? undefined : st.sprite),
+    enemyDeck: withoutLookalikes(st.deck, st.guardian || st.nodeKind === 'boss' ? undefined : st.sprite),
     enemyHp: st.hp,
     enemyManaBonus: st.manaBonus,
     difficulty: st.difficulty,

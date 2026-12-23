@@ -47,8 +47,8 @@ function passFail(rng: () => number): () => number {
   };
 }
 
-describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-Slot Equip, ? Mystery Seal, 3-Card Random Craft & Sell, Gem Sanctum', () => {
-  it('validates 24-card decks, max 1 Mythic (g5) per species, and max 1 innate UR per species', () => {
+describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-Slot Equip, ? Mystery Seal, 5-Card Random Craft & Sell, Gem Sanctum', () => {
+  it('validates 24-card decks; legends (g5) and innate UR bosses follow the 3-copy rule (balance stage 2 user decision)', () => {
     const save = createDefaultSave();
     const baseDeck = save.decks[0].cards.slice();
     // Exactly 24 cards: fewer or more is rejected
@@ -62,7 +62,7 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     expect(fitDeckSize([...baseDeck, 'w_slime', 'w_slime'], save.collection).length).toBe(24);
     expect(validateDeck(fitDeckSize(baseDeck.slice(0, 20), save.collection), save.collection).ok).toBe(true);
 
-    // Multiple g5 Mythics of DIFFERENT species are allowed, but 2 g5 of the SAME species are rejected!
+    // g5 legends of different species and of the same species are both allowed (3-copy rule only)
     save.collection['g_wolf~5'] = 2;
     save.collection['n_merc~5'] = 1;
     const rest18 = baseDeck.filter(id => id !== 'g_wolf' && id !== 'n_merc').slice(0, 18);
@@ -70,21 +70,22 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     expect(validateDeck(twoDiffMythics, save.collection).ok).toBe(true);
 
     const twoSameMythics = fitDeckSize(['g_wolf~5', 'g_wolf~5', ...rest18], save.collection);
-    const sameMythicCheck = validateDeck(twoSameMythics, save.collection);
-    expect(sameMythicCheck.ok).toBe(false);
-    expect(sameMythicCheck.reason).toContain('전설');
+    expect(validateDeck(twoSameMythics, save.collection).ok).toBe(true);
 
-    // upgradeDeckToBestGrades never puts more than 1 g5 of the same species
+    // upgradeDeckToBestGrades uses every owned g5 copy (both g_wolf~5)
     const upgraded = upgradeDeckToBestGrades(baseDeck.slice(), save.collection);
-    expect(upgraded.cards.filter(id => id === 'g_wolf~5').length).toBe(1);
+    expect(upgraded.cards.filter(id => id === 'g_wolf~5').length).toBe(2);
     expect(validateDeck(upgraded.cards, save.collection).ok).toBe(true);
 
-    // Innate UR boss cannot exceed 1 copy per species
-    save.collection['f_dragon'] = 2;
-    const twoSameUr = fitDeckSize(['f_dragon', 'f_dragon', ...baseDeck.slice(0, 18)], save.collection);
-    const urCheck = validateDeck(twoSameUr, save.collection);
+    // An innate UR boss goes in up to 3; a 4th copy of any card is rejected
+    save.collection['f_dragon'] = 4;
+    const rest = baseDeck.filter(id => getCard(id).type !== 'creature' || (getCard(id).tier ?? 1) === 1).slice(0, 18);
+    const threeUr = fitDeckSize(['f_dragon', 'f_dragon', 'f_dragon', ...rest], save.collection);
+    expect(validateDeck(threeUr, save.collection).ok).toBe(true);
+    const fourUr = [...threeUr.slice(0, 20), 'f_dragon', ...threeUr.slice(20, 23)];
+    const urCheck = validateDeck(fourUr, save.collection);
     expect(urCheck.ok).toBe(false);
-    expect(urCheck.reason).toContain('보스');
+    expect(urCheck.reason).toContain('3장');
   });
 
   it('inflicts -1 Master HP on empty-deck draw without grave reshuffle and resolves Turn 35 by HP% ratio', () => {
@@ -134,11 +135,11 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     };
 
     const bonus = resolveMasterEquipBonus(save, 'kain');
-    // Uniform non-inflationary base stats: Head +2 HP, Armor +3 HP, Weapon +1 ATK (+5 HP, +1 ATK) + Fire 3-Set Resonance!
-    expect(bonus.bonusHp).toBe(5);
+    // Balance stage 4: the fire set trades health for its effects (hat 0, back +1 with reflect 1, sigil +1 attack)
+    expect(bonus.bonusHp).toBe(1);
     expect(bonus.bonusAtk).toBe(1);
     expect(bonus.firstTurnMana).toBe(0);
-    expect(bonus.thornsReflect).toBe(2);
+    expect(bonus.thornsReflect).toBe(1);
     expect(bonus.onMasterHitBurn).toBe(1);
     expect(bonus.setElement).toBe('fire');
     expect(bonus.setCount).toBe(3);
@@ -154,7 +155,7 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
       first: 0,
     });
 
-    expect(state.p[0].maxHp).toBe(35);
+    expect(state.p[0].maxHp).toBe(31);
     expect(state.p[0].masterAtk).toBe(3);
     expect(state.p[0].mana).toBe(1);
     expect(getEffectiveMasterSkillCost(state.p[0])).toBe(2);
@@ -177,49 +178,52 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     expect(isCardDiscovered(save, 'd_demon')).toBe(true);
   });
 
-  it('executes 3-card random synthesis (55/40/5%, 10-try pity, same-card lock, same-element lock) & safe bulk sell', () => {
+  it('executes 5-card random synthesis (97/3% same card, no pity, same-card lock, same-element lock) & safe bulk sell', () => {
     const save = createDefaultSave();
     save.gold = 2000;
     // Give 6 spare copies of f_wolf~1 (Deck 1 uses 2 copies, so 8 total -> 6 spare)
     save.collection['f_wolf'] = 8;
 
-    // 3x exact same card -> activates Same-Grade (55/40/5%) AND Same-Card lock (f_wolf)!
-    const prevSame = previewRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf']);
+    // 5x exact same card -> activates Same-Card lock (f_wolf)!
+    // balance stage 5: crafting takes five cards
+    const wolf5 = ['f_wolf', 'f_wolf', 'f_wolf', 'f_wolf', 'f_wolf'];
+    const prevSame = previewRandomCraft3(save, wolf5);
     expect(prevSame.canExecute).toBe(true);
     expect(prevSame.fixedBaseId).toBe('f_wolf');
-    // Same card x3 always climbs at least one grade
+    // Same card x5 always climbs at least one grade (was 95/5)
     expect(prevSame.odds).toEqual([
-      { grade: 2, pct: 95 },
-      { grade: 3, pct: 5 },
+      { grade: 2, pct: 97 },
+      { grade: 3, pct: 3 },
     ]);
 
     // Roll 0.98 (98%) -> hits +2 grade jump (g3 Rare) of the locked species `f_wolf`!
-    const resJump = executeRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf'], passFail(() => 0.98));
+    const resJump = executeRandomCraft3(save, wolf5, passFail(() => 0.98));
     expect(resJump.ok).toBe(true);
     expect(resJump.outputCardId).toBe('f_wolf~3');
 
     // Every craft rolls the same odds: there is no guarantee after a run of crafts
-    const prevPity = previewRandomCraft3(save, ['f_wolf', 'f_wolf', 'f_wolf']);
+    const prevPity = previewRandomCraft3(save, wolf5);
     expect(prevPity.odds).toEqual([
-      { grade: 2, pct: 95 },
-      { grade: 3, pct: 5 },
+      { grade: 2, pct: 97 },
+      { grade: 3, pct: 3 },
     ]);
 
-    // Mixed trio never returns one of its own inputs
-    save.collection['n_merc'] = 6;
-    save.collection['f_imp'] = 6;
-    save.collection['w_slime'] = 6;
+    // Mixed set of five never returns one of its own inputs
+    // balance stage 5: crafting takes five cards
+    const mixed5 = ['n_merc', 'f_imp', 'w_slime', 'g_sprout', 'l_wisp'];
+    const refill = () => { for (const id of mixed5) save.collection[id] = 6; };
+    refill();
     for (let i = 0; i < 6; i++) {
-      const r = executeRandomCraft3(save, ['n_merc', 'f_imp', 'w_slime'], passFail(() => (i + 0.5) / 6));
+      const r = executeRandomCraft3(save, mixed5, passFail(() => (i + 0.5) / 6));
       if (!r.ok) break;
-      expect(['n_merc', 'f_imp', 'w_slime']).not.toContain(r.outputCardId!.split('~')[0]);
-      save.collection['n_merc'] = 6; save.collection['f_imp'] = 6; save.collection['w_slime'] = 6;
+      expect(mixed5).not.toContain(r.outputCardId!.split('~')[0]);
+      refill();
     }
 
-    // Auto-pick selects 3 valid unlocked spares without breaking any saved deck
+    // Auto-pick selects 5 valid unlocked spares without breaking any saved deck
     save.collection['n_merc'] = 6;
     const autoPicks = autoPickRandomCraft3(save);
-    expect(autoPicks.length).toBe(3);
+    expect(autoPicks.length).toBe(5); // balance stage 5: crafting takes five cards (was 3)
 
     // Bulk Sell: keeps top 3 copies per species, never sells deck cards, never sells g5 Mythics, never sells ★locked cards
     save.collection['f_imp~5'] = 4; // Mythic g5 -> must NEVER be bulk-sold!
@@ -256,7 +260,9 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     expect(pull10.cards?.length).toBe(10);
     const tenthCard = pull10.cards![9];
     expect(['SR', 'UR']).toContain(getCard(tenthCard).rarity);
-    expect(gradeOf(tenthCard)).toBeGreaterThanOrEqual(3);
+    // Balance stage 5: the 10th card's promise is its star (★★★+); its grade follows the 10th-slot odds 30/55/13/2/0
+    expect(['SR', 'UR']).toContain(getCard(tenthCard).rarity);
+    expect(gradeOf(tenthCard)).toBeLessThanOrEqual(4);
 
     // 60-pull UR Pity: at pity 59, next single pull guarantees UR and resets pity to 0!
     save.pityUrCount = UR_PITY_LIMIT - 1;

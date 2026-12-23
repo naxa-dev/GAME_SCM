@@ -6,7 +6,8 @@
 import { COLLECTIBLE_CARDS } from './cards';
 import { raiseDeck, type GateTwist } from './gates';
 import { withGrade } from './grades';
-import { getWorldStage, isOnboardingFullyUnlocked, type WorldStageDef } from './worldMap';
+import { capStars, towerStarCap } from './starCurve';
+import { getWorldStage, GUARDIAN_CARD, isOnboardingFullyUnlocked, type WorldStageDef } from './worldMap';
 import type { SaveData } from '../types';
 
 const LANDS = ['forest', 'fire', 'water', 'light', 'dark'] as const;
@@ -46,10 +47,18 @@ export function nextTowerFloor(save: SaveData): number {
   return towerBest(save) + 1;
 }
 
-/** Rival health keeps climbing: one a floor up to 60, then one every second floor, up to 90 */
+/**
+ * Balance stage 3: the old tower turned hard at floor 5 and added souls at 25 and 50 with health up to 90, so no
+ * player could pass floor 25. Now it follows the stage-2 baseline: a floor f is met with about the power of the
+ * matching story point; the hard AI from floor 25; floor 50 is hard but possible for a well-grown player.
+ */
 function towerHp(f: number): number {
-  const fast = 26 + f;
-  return fast <= 60 ? fast : Math.min(90, 60 + Math.floor((fast - 60) / 2));
+  return Math.round(22 + 0.5 * f);
+}
+
+function towerPower(f: number, guardian: boolean): number {
+  const p = f < 25 ? 0.06 * f - 0.1 : 0.03 * f + 0.5;
+  return Math.max(0, p + (guardian ? (f < 25 ? -0.2 : f >= 50 ? 0.4 : 0) : 0.2));
 }
 
 export function towerFloor(floor: number): TowerFloor {
@@ -66,10 +75,10 @@ export function towerFloor(floor: number): TowerFloor {
     ...base,
     id: `tower_${f}`,
     title: `시련의 탑 · ${f}층`,
-    hp: f <= 4 ? 18 + 2 * f + (isGuardian ? 4 : 0) : towerHp(f) + (isGuardian ? 4 : 0),
-    deck: raiseDeck(base.deck, f <= 4 ? 0.1 * (f - 1) : Math.min(4.2, 0.45 + f * 0.075)),
-    difficulty: f <= 4 ? 'normal' : 'hard',
-    manaBonus: f >= 50 ? 2 : f >= 25 ? 1 : 0,
+    hp: towerHp(f) + (isGuardian ? 2 : 0),
+    deck: raiseDeck(capStars(base.fullDeck ?? base.deck, towerStarCap(f, isGuardian), isGuardian ? [GUARDIAN_CARD[land as keyof typeof GUARDIAN_CARD]] : []), towerPower(f, isGuardian)),
+    difficulty: f < 25 ? 'normal' : 'hard',
+    manaBonus: 0,
     twist: rule.twist,
     nodeKind: isGuardian ? 'boss' : 'elite',
   };
@@ -82,7 +91,8 @@ export function towerReward(floor: number): { gems: number; gold: number; cardId
   return {
     gems: Math.min(80, 20 + 2 * floor),
     gold: 100 + 5 * floor,
-    cardId: tf.isGuardian && pool.length ? withGrade(pool[floor % pool.length].id, floor >= 20 ? 4 : 3) : undefined,
+    // Balance stage 5: guardian floors give 고급 below floor 20, 희귀 to 39, 영웅 from 40 (was 희귀, then 영웅 from 20)
+    cardId: tf.isGuardian && pool.length ? withGrade(pool[floor % pool.length].id, floor >= 40 ? 4 : floor >= 20 ? 3 : 2) : undefined,
     title: TOWER_TITLES[floor],
   };
 }

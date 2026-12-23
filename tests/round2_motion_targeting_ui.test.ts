@@ -420,13 +420,15 @@ describe('Round 2 Motion, Hero Targeting, VFX & Responsive UI', () => {
   });
 
   it('Round 3: supports Lv.3 drag-drop first-sacrifice transition, Sera Style B donor ward discharge & column highlight, and hero-aware ult hints', async () => {
-    // 1. Lv.3 creature drag-drop onto 2 Lv.1 sacrifices
+    // 1. Lv.3 creature drag-drop onto 3 Lv.1 sacrifices (balance stage 3: a boss card needs three; a Lv.2 counts two)
     const st = seedBoardForSkillTests('kain', 'A');
-    // Put a second Lv.1 creature on friendly slot 1, and a Lv.3 dragon in hand[0] with exact cost mana (no soul-summon surplus)
+    // Put Lv.1 creatures on friendly slots 1 and 2, and a Lv.3 dragon in hand[0] with exact cost mana (no soul-summon surplus)
     st.p[0].hand[0] = 'l_wisp';
     applyAction(st, { type: 'playCreature', handIdx: 0, slot: 1, sacrifices: [] });
+    st.p[0].hand[0] = 'l_wisp';
+    applyAction(st, { type: 'playCreature', handIdx: 0, slot: 2, sacrifices: [] });
     st.p[0].hand[0] = 'f_dragon';
-    st.p[0].mana = 6; // f_dragon cost is 6; soulSummonExtra(3) needs +4 = 10, so 2 sacrifices are required
+    st.p[0].mana = 6; // f_dragon cost is 6; soulSummonExtra(3) needs +6 = 12, so 3 sacrifices are required
 
     const { ctrl } = createControllerHarness(st);
     const firstDrop = ctrl.resolveCreatureCardDropSlot(0, 0);
@@ -434,12 +436,17 @@ describe('Round 2 Motion, Hero Targeting, VFX & Responsive UI', () => {
 
     ctrl.applyFirstSacrificeDrop(0, 0);
     expect(ctrl.sel).toEqual({ kind: 'hand', handIdx: 0, sacPicked: [0] });
-    expect(ctrl.message).toBe('제물 하나를 더 고르세요');
+    expect(ctrl.message).toBe('제물을 더 고르세요. Lv.1 둘이나 Lv.2 하나가 더 필요해요');
 
-    const secondDrop = ctrl.resolveCreatureCardDropSlot(0, 1);
-    expect(secondDrop).toEqual({
+    expect(ctrl.resolveCreatureCardDropSlot(0, 1)).toEqual({ kind: 'sac1', slot: 1 });
+    ctrl.applyFirstSacrificeDrop(0, 1);
+    expect(ctrl.sel).toEqual({ kind: 'hand', handIdx: 0, sacPicked: [0, 1] });
+    expect(ctrl.message).toBe('제물 하나를 더 고르세요. 마지막 칸에 나타나요');
+
+    const thirdDrop = ctrl.resolveCreatureCardDropSlot(0, 2);
+    expect(thirdDrop).toEqual({
       kind: 'play',
-      action: { type: 'playCreature', handIdx: 0, slot: 1, sacrifices: [0, 1] },
+      action: { type: 'playCreature', handIdx: 0, slot: 2, sacrifices: [0, 1, 2] },
     });
 
     // 2. Sera Style B occupied column highlight consistency & donor shield discharge VFX

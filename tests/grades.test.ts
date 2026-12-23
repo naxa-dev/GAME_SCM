@@ -16,7 +16,8 @@ describe('Five card grades', () => {
         const c = getCard(withGrade(base.id, g));
         const fx = c.spellFx?.value ?? c.trapFx?.value ?? 0;
         const land = (c.landFx?.allyAtkBonus ?? 0) + (c.landFx?.allyHpBonus ?? 0);
-        return (c.atk ?? 0) + (c.hp ?? 0) + (c.onSummon?.value ?? 0) + fx + (c.spellFx?.atk ?? 0) + (c.spellFx?.hp ?? 0) + land + (c.skills?.length ?? 0) - c.cost;
+        // (balance stage 4: number-less spells grow by healing the own hero, so that counts too)
+        return (c.atk ?? 0) + (c.hp ?? 0) + (c.onSummon?.value ?? 0) + fx + (c.spellFx?.atk ?? 0) + (c.spellFx?.hp ?? 0) + (c.spellFx?.bonusHealMaster ?? 0) + land + (c.skills?.length ?? 0) - c.cost;
       });
       for (let i = 1; i < power.length; i++) expect(power[i], `${base.id} grade ${i + 1}`).toBeGreaterThanOrEqual(power[i - 1]);
       expect(power[4], base.id).toBeGreaterThan(power[0]);
@@ -24,8 +25,10 @@ describe('Five card grades', () => {
     }
   });
 
+  // Balance stage 4: spell numbers grow every grade and a 2-soul spell keeps its cost (fireball 3 → 6 damage at 2 souls)
   it('rules text names the new numbers', () => {
-    expect(getCard('f_fireball~5').desc).toContain('5 피해');
+    expect(getCard('f_fireball~5').desc).toContain('6 피해');
+    expect(getCard('f_fireball~3').cost).toBe(2);
     expect(getCard('f_dragon~4').desc).toContain('4 피해');
   });
 

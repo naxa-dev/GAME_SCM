@@ -1,0 +1,13 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/groot/2026/AI/SCM_GAME[39m
+
+[90mstdout[2m | tests/sim/stage4.sim.ts[2m > [22m[2mstage4
+[22m[39m[S4 fair gear=1 lv=10] n=1440 first 53.2±2.6 | kain 51 sera 49.5 nox 53.5 roan 50.7 erin 45.3 chloe 50
+
+ [32m✓[39m tests/sim/stage4.sim.ts[2m > [22mstage4[33m 39839[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 19:34:13
+[2m   Duration [22m 40.47s[2m (transform 215ms, setup 0ms, collect 320ms, tests 39.84s, environment 0ms, prepare 85ms)[22m
+

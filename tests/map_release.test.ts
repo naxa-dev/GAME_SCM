@@ -42,6 +42,8 @@ describe('map: the data holds together', () => {
       if (hard) {
         save.clearedStages = WORLD_REGIONS.flatMap(r => r.stages.map(s => s.id));
         save.hardClearedStages = [];
+        // Balance stage 5: black-candle lands also ask for first-run stars; this walk has them all
+        save.stageStars = Object.fromEntries(WORLD_REGIONS.flatMap(r => r.stages.map(s => [s.id, [true, true, true]]))) as typeof save.stageStars;
       }
       const list = () => (hard ? save.hardClearedStages! : save.clearedStages);
       const all = WORLD_REGIONS.flatMap(r => r.stages);
@@ -52,6 +54,14 @@ describe('map: the data holds together', () => {
       }
       expect(list().length, hard ? '검은 촛불' : '보통').toBe(all.length);
     }
+  });
+
+  it('the black candle without first-run stars stops after the border, and says why', () => {
+    const save = createDefaultSave();
+    save.clearedStages = WORLD_REGIONS.flatMap(r => r.stages.map(s => s.id));
+    save.hardClearedStages = WORLD_REGIONS[0].stages.map(s => s.id);
+    const land = WORLD_REGIONS.find(r => r.id === 'reg_forest')!;
+    expect(isWorldStageUnlocked(save, land.stages[0].id, true)).toBe(false);
   });
 });
 

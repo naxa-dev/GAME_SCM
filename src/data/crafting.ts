@@ -60,14 +60,15 @@ export interface CollectionMilestone {
   bonusCardId?: string;
 }
 
+/** Codex milestones (balance stage 5: each card one grade lower) */
 export const COLLECTION_MILESTONES: CollectionMilestone[] = [
-  { id: 'ms_15', kind: 'species', target: 15, rewardGold: 150, bonusCardId: 'f_mage~2' },
-  { id: 'ms_30', kind: 'species', target: 42, rewardGold: 300, bonusCardId: 'n_captain~3' },
-  { id: 'ms_45', kind: 'species', target: 70, rewardGold: 450, bonusCardId: 'l_valkyrie~3' },
-  { id: 'ms_60', kind: 'species', target: 95, rewardGold: 650, bonusCardId: 'f_dragon~4' },
-  { id: 'ms_120', kind: 'species', target: 120, rewardGold: 1200, bonusCardId: 'l_sol~5' },
-  { id: 'ms_rare8', kind: 'rarePlus', target: 12, rewardGold: 200, bonusCardId: 'l_valkyrie~4' },
-  { id: 'ms_heroic3', kind: 'heroicPlus', target: 5, rewardGold: 320, bonusCardId: 'd_reaper~4' },
+  { id: 'ms_15', kind: 'species', target: 15, rewardGold: 150, bonusCardId: 'f_mage' },
+  { id: 'ms_30', kind: 'species', target: 42, rewardGold: 300, bonusCardId: 'n_captain~2' },
+  { id: 'ms_45', kind: 'species', target: 70, rewardGold: 450, bonusCardId: 'l_valkyrie~2' },
+  { id: 'ms_60', kind: 'species', target: 95, rewardGold: 650, bonusCardId: 'f_dragon~3' },
+  { id: 'ms_120', kind: 'species', target: 120, rewardGold: 1200, bonusCardId: 'l_sol~4' },
+  { id: 'ms_rare8', kind: 'rarePlus', target: 12, rewardGold: 200, bonusCardId: 'l_valkyrie~3' },
+  { id: 'ms_heroic3', kind: 'heroicPlus', target: 5, rewardGold: 320, bonusCardId: 'd_reaper~3' },
 ];
 
 /** Computes Codex discovery & grade milestones, preserving 0-copy discovered species. */
@@ -182,12 +183,12 @@ export function getCardSourceGuide(cardId: string): CardSourceGuide {
   const elName = ELEMENTS[c.el].name;
   const guideText =
     c.rarity === 'UR'
-      ? `보석 소환(일반·${elName}·픽업)이나 3장 조합에서 얻을 수 있어요`
+      ? `보석 소환(일반·${elName}·픽업)이나 5장 조합에서 얻을 수 있어요`
       : c.el === 'neutral'
-        ? '보석 소환, 3장 조합, 모든 지역 전투 전리품에서 얻을 수 있어요'
-        : `보석 소환, 3장 조합, ${elName} 지역 전투 전리품에서 얻을 수 있어요`;
+        ? '보석 소환, 5장 조합, 모든 지역 전투 전리품에서 얻을 수 있어요'
+        : `보석 소환, 5장 조합, ${elName} 지역 전투 전리품에서 얻을 수 있어요`;
   return {
-    packNames: ['보석 소환', '3장 조합'],
+    packNames: ['보석 소환', '5장 조합'],
     endingExclusive: false,
     guideText,
   };
@@ -198,28 +199,35 @@ export function elementLabelOf(el: ElementType): string {
 }
 
 // =========================================================================
-// UNIFIED 3-CARD SYNTHESIS (55/40/5% · Mixed 80/20% · each craft can fail · odds and cost always shown)
+// UNIFIED 5-CARD SYNTHESIS (same card 97/3% · one grade 70/28/2% · mixed 80/20% · each craft can fail)
+// Balance stage 5 (user decision): five cards instead of three, so the third copies the 3-per-deck rule brings get used
+// and high grades come slower; a failure gives three of the five back instead of one.
 // =========================================================================
 
+/** Cards one craft takes */
+export const CRAFT_SIZE = 5;
+/** Cards a failed craft gives back */
+export const CRAFT_FAIL_RETURN = 3;
+
 export const CRAFT_RARITY_BASE_COST: Record<Rarity, number> = {
-  N: 40,
-  R: 80,
-  SR: 160,
-  UR: 320,
+  N: 100,
+  R: 150,
+  SR: 300,
+  UR: 600,
 };
 
 export const RANDOM_CRAFT_GOLD_COST: Record<Grade, number> = {
-  1: 40,
-  2: 80,
-  3: 140,
-  4: 220,
-  5: 320,
+  1: 150,
+  2: 400,
+  3: 1200,
+  4: 2400,
+  5: 3000,
 };
 
-/** A craft can fail: the higher the lowest grade put in, the likelier (일반 5% … 전설 25%).
- *  On a failure no card comes out and one of the three inputs comes back; the gold is spent. */
+/** A craft can fail: the higher the lowest grade put in, the likelier (일반 3% … 전설 15%).
+ *  On a failure no card comes out and three of the five inputs come back; the gold is spent. */
 export function craftFailPct(minGrade: Grade): number {
-  return minGrade * 5;
+  return minGrade * 3;
 }
 
 export function getUnlockedSpareCount(save: SaveData, exactCardId: string): number {
@@ -244,7 +252,7 @@ export interface RandomCraftPreview {
   fixedTribe?: Tribe;
   goldCost: number;
   odds: { grade: Grade; pct: number }[];
-  /** What this set of three fixes about the outcome (one element, faction or tribe), in a line each */
+  /** What this set of five fixes about the outcome (one element, faction or tribe), in a line each */
   bonuses: string[];
 }
 
@@ -261,17 +269,17 @@ function buildCraftGradeOdds(params: {
   } else if (allSameBase) {
     const up = Math.min(5, minGrade + 1) as Grade;
     const up2 = Math.min(5, minGrade + 2) as Grade;
-    if (up2 > up) odds.push({ grade: up, pct: 95 }, { grade: up2, pct: 5 });
+    if (up2 > up) odds.push({ grade: up, pct: 97 }, { grade: up2, pct: 3 });
     else odds.push({ grade: up, pct: 100 });
   } else if (allSameGrade) {
     if (minGrade <= 3) {
       odds.push(
-        { grade: minGrade, pct: 55 },
-        { grade: (minGrade + 1) as Grade, pct: 40 },
-        { grade: (minGrade + 2) as Grade, pct: 5 }
+        { grade: minGrade, pct: 70 },
+        { grade: (minGrade + 1) as Grade, pct: 28 },
+        { grade: (minGrade + 2) as Grade, pct: 2 }
       );
     } else {
-      odds.push({ grade: 4, pct: 55 }, { grade: 5, pct: 45 });
+      odds.push({ grade: 4, pct: 70 }, { grade: 5, pct: 30 });
     }
   } else {
     const up = Math.min(5, minGrade + 1) as Grade;
@@ -336,35 +344,29 @@ export function craftOutcomePool(
 }
 
 export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): RandomCraftPreview {
-  const slotCardIds = Array.isArray(selectedCardIds) ? selectedCardIds.slice(0, 3) : [];
+  const slotCardIds = Array.isArray(selectedCardIds) ? selectedCardIds.slice(0, CRAFT_SIZE) : [];
 
-  // Pad missing slots (< 3) with default N grade-1 baseline so odds & baseline cost are ALWAYS visible!
+  // Pad missing slots with grade-1 so odds & baseline cost are ALWAYS visible
   const selectedCards = slotCardIds.map(id => getCard(id));
   const paddedGrades: Grade[] = slotCardIds.map(gradeOf);
-  while (paddedGrades.length < 3) paddedGrades.push(1);
+  while (paddedGrades.length < CRAFT_SIZE) paddedGrades.push(1);
+  const same = <T,>(xs: T[]) => xs.every(x => x === xs[0]);
 
   const minGrade = Math.min(...paddedGrades) as Grade;
-  const allSameGrade = paddedGrades[0] === paddedGrades[1] && paddedGrades[1] === paddedGrades[2];
-  const fullCount = slotCardIds.length === 3;
+  const allSameGrade = same(paddedGrades);
+  const fullCount = slotCardIds.length === CRAFT_SIZE;
   const allLegend = fullCount && allSameGrade && minGrade === 5;
   const bases = slotCardIds.map(baseId);
-  const allSameBase = fullCount && !allLegend && bases[0] === bases[1] && bases[1] === bases[2];
+  const allSameBase = fullCount && !allLegend && same(bases);
   const els = selectedCards.map(c => c.el);
-  const allSameElement = fullCount && els[0] === els[1] && els[1] === els[2];
+  const allSameElement = fullCount && same(els);
   const facs = selectedCards.map(c => factionOf(c));
   const firstFac = facs[0];
-  const allSameFaction =
-    fullCount &&
-    !allSameBase &&
-    !allLegend &&
-    (firstFac === 'undead' || firstFac === 'fallen') &&
-    facs[1] === firstFac &&
-    facs[2] === firstFac;
+  const allSameFaction = fullCount && !allSameBase && !allLegend && (firstFac === 'undead' || firstFac === 'fallen') && same(facs);
   const fixedFaction = allSameFaction ? (firstFac as 'undead' | 'fallen') : undefined;
   const tribes = selectedCards.map(c => (c.type === 'creature' ? c.tribe : undefined));
   const firstTribe = tribes[0];
-  const allSameTribe =
-    fullCount && !allSameBase && !allLegend && Boolean(firstTribe) && tribes[1] === firstTribe && tribes[2] === firstTribe;
+  const allSameTribe = fullCount && !allSameBase && !allLegend && Boolean(firstTribe) && same(tribes);
   const fixedTribe = allSameTribe ? firstTribe : undefined;
 
   const maxRarityCost =
@@ -381,8 +383,8 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
   });
 
   const bonuses: string[] = [];
-  if (allLegend) bonuses.push('전설 3장이라 성공하면 다른 전설 카드로 바뀌어요');
-  if (allSameBase) bonuses.push(`같은 카드 3장이라 성공하면 ${getCard(bases[0]).name} 등급이 올라요`);
+  if (allLegend) bonuses.push(`전설 ${CRAFT_SIZE}장이라 성공하면 다른 전설 카드로 바뀌어요`);
+  if (allSameBase) bonuses.push(`같은 카드 ${CRAFT_SIZE}장이라 성공하면 ${getCard(bases[0]).name} 등급이 올라요`);
   else if (fixedFaction) bonuses.push(`모두 ${FACTIONS[fixedFaction].name} 진영이라 ${FACTIONS[fixedFaction].name} 진영 카드만 나와요`);
   else if (allSameElement) bonuses.push(`모두 ${els[0] === 'neutral' ? '무속성이라' : `${ELEMENTS[els[0]].name} 속성이라`} ${ELEMENTS[els[0]].name} 카드만 나와요`);
   if (fixedTribe && craftOutcomePool({ fixedFaction, fixedElement: allSameElement ? els[0] : undefined, fixedTribe }, slotCardIds).tribeHeld) {
@@ -393,7 +395,7 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
     return {
       validCount: false,
       canExecute: false,
-      reason: '재료 카드 세 장을 골라 주세요',
+      reason: '재료 카드 다섯 장을 골라 주세요',
       minGrade,
       allSameGrade,
       allLegend: false,
@@ -407,7 +409,7 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
     };
   }
 
-  // Verify spare availability for the selected 3 cards
+  // Verify spare availability for the selected cards
   const neededByExact: Record<string, number> = {};
   for (const id of slotCardIds) neededByExact[id] = (neededByExact[id] ?? 0) + 1;
   for (const [id, need] of Object.entries(neededByExact)) {
@@ -501,19 +503,21 @@ export function autoPickRandomCraft3(save: SaveData, elFilter: ElementType | 'al
   }
   sparePool.sort((a, b) => a.grade - b.grade || b.spare - a.spare);
 
+  const N = CRAFT_SIZE;
+  const allSame = (bases: string[]) => bases.every(b => b === bases[0]);
   const isPickSafe = (picks: string[]) => {
-    if (picks.length !== 3) return false;
+    if (picks.length !== N) return false;
     const delta: Record<string, number> = {};
     for (const id of picks) delta[id] = (delta[id] ?? 0) - 1;
     const bases = picks.map(baseId);
-    // Never spend the last copy of a kind unasked: a same-card trio keeps the kind, a mix must leave one behind
-    if (!(bases[0] === bases[1] && bases[1] === bases[2])) {
+    // Never spend the last copy of a kind unasked: a same-card set keeps the kind, a mix must leave one behind
+    if (!allSame(bases)) {
       for (const b of new Set(bases)) {
         const owned = GRADES.reduce((n, g) => n + (save.collection[withGrade(b, g)] ?? 0), 0);
         if (owned - bases.filter(x => x === b).length < 1) return false;
       }
     }
-    if (bases[0] === bases[1] && bases[1] === bases[2]) {
+    if (allSame(bases)) {
       const minG = Math.min(...picks.map(gradeOf)) as Grade;
       const outId = withGrade(bases[0], Math.min(5, minG + 1) as Grade);
       delta[outId] = (delta[outId] ?? 0) + 1;
@@ -521,56 +525,54 @@ export function autoPickRandomCraft3(save: SaveData, elFilter: ElementType | 'al
     return preservesPlayableDeck(save, delta);
   };
 
-  // 1. Prefer 3 copies of the exact same card & grade (activates BOTH Same-Card & Same-Grade bonus!)
+  // 1. Prefer copies of the exact same card & grade (activates BOTH Same-Card & Same-Grade bonus!)
   for (const x of sparePool) {
-    if (x.spare >= 3) {
-      const cand = [x.id, x.id, x.id];
+    if (x.spare >= N) {
+      const cand = Array(N).fill(x.id) as string[];
       if (isPickSafe(cand)) return cand;
     }
   }
 
-  // 2. Prefer 3 spare cards of the same grade & same element
+  // 2. Prefer spare cards of the same grade & same element
   for (const g of [1, 2, 3, 4] as const) {
     const byEl = new Map<ElementType, string[]>();
     for (const item of sparePool.filter(x => x.grade === g)) {
       const arr = byEl.get(item.el) ?? [];
-      for (let i = 0; i < item.spare && arr.length < 3; i++) arr.push(item.id);
+      for (let i = 0; i < item.spare && arr.length < N; i++) arr.push(item.id);
       byEl.set(item.el, arr);
-      if (arr.length === 3 && isPickSafe(arr)) return arr;
+      if (arr.length === N && isPickSafe(arr)) return arr;
     }
   }
 
-  // 3. Prefer any 3 spare cards of the same grade
+  // 3. Prefer any spare cards of the same grade
   for (const g of [1, 2, 3, 4] as const) {
     const picks: string[] = [];
     for (const item of sparePool.filter(x => x.grade === g)) {
-      for (let i = 0; i < item.spare && picks.length < 3; i++) picks.push(item.id);
-      if (picks.length === 3) {
+      for (let i = 0; i < item.spare && picks.length < N; i++) picks.push(item.id);
+      if (picks.length === N) {
         if (isPickSafe(picks)) return picks;
         break;
       }
     }
   }
 
-  // 4. Same card in mixed grades comes after every same-grade trio: the result follows the lowest grade
+  // 4. Same card in mixed grades comes after every same-grade set: the result follows the lowest grade
   const byBase = new Map<string, string[]>();
   for (const item of sparePool) {
     const arr = byBase.get(item.base) ?? [];
-    for (let i = 0; i < item.spare && arr.length < 3; i++) arr.push(item.id);
+    for (let i = 0; i < item.spare && arr.length < N; i++) arr.push(item.id);
     byBase.set(item.base, arr);
-    if (arr.length === 3 && isPickSafe(arr)) return arr;
+    if (arr.length === N && isPickSafe(arr)) return arr;
   }
 
-  // 5. Fallback: any 3 lowest-grade spare cards that keep playable deck intact
+  // 5. Fallback: the lowest-grade spare cards that keep a playable deck intact
   const flatSpares: string[] = [];
   for (const item of sparePool) {
     for (let i = 0; i < item.spare; i++) flatSpares.push(item.id);
   }
-  if (flatSpares.length >= 3) {
-    for (let i = 0; i <= flatSpares.length - 3; i++) {
-      const cand = [flatSpares[i], flatSpares[i + 1], flatSpares[i + 2]];
-      if (isPickSafe(cand)) return cand;
-    }
+  for (let i = 0; i + N <= flatSpares.length; i++) {
+    const cand = flatSpares.slice(i, i + N);
+    if (isPickSafe(cand)) return cand;
   }
   return [];
 }
@@ -585,9 +587,10 @@ export function executeRandomCraft3(
   outGrade?: Grade;
   upgradedGrade?: boolean;
   newlyDiscovered?: string[];
-  /** The craft failed: no card came out, this input came back */
+  /** The craft failed: no card came out, these inputs came back (CRAFT_FAIL_RETURN of them) */
   failed?: boolean;
   returnedCardId?: string;
+  returnedCardIds?: string[];
   reason?: string;
 } {
   const prev = previewRandomCraft3(save, slotCardIds);
@@ -595,7 +598,7 @@ export function executeRandomCraft3(
     return { ok: false, reason: prev.reason ?? '조합 조건을 만족하지 않아요' };
   }
 
-  // Consume the 3 cards
+  // Consume the input cards
   for (const id of slotCardIds) {
     const cur = save.collection[id] ?? 0;
     if (cur <= 1) delete save.collection[id];
@@ -603,14 +606,18 @@ export function executeRandomCraft3(
   }
   save.gold -= prev.goldCost;
 
-  // Failure first: one of the inputs comes back, nothing else
+  // Failure first: three of the five inputs come back, nothing else
   if (rng() * 100 < craftFailPct(prev.minGrade)) {
-    const back = slotCardIds[Math.min(slotCardIds.length - 1, Math.floor(rng() * slotCardIds.length))];
-    save.collection[back] = (save.collection[back] ?? 0) + 1;
+    const left = slotCardIds.slice();
+    const back: string[] = [];
+    for (let k = 0; k < CRAFT_FAIL_RETURN && left.length; k++) {
+      back.push(left.splice(Math.min(left.length - 1, Math.floor(rng() * left.length)), 1)[0]);
+    }
+    for (const id of back) save.collection[id] = (save.collection[id] ?? 0) + 1;
     recordMissionStat(save, 'crafts', 1);
     // Saved now, like a success: closing the app must never undo a failed craft
     persistSave(save);
-    return { ok: true, failed: true, returnedCardId: back };
+    return { ok: true, failed: true, returnedCardId: back[0], returnedCardIds: back };
   }
 
   // Roll output grade according to preview odds
@@ -715,7 +722,7 @@ export interface BulkSellPlanItem {
 
 /**
  * Computes all copies exceeding 3 per species (keeping highest grades first!),
- * while 100% excluding deck-locked copies, g5 Mythic cards (saved for Mythic 3-card reroll!), ★Locked cards,
+ * while 100% excluding deck-locked copies, g5 Mythic cards (saved for Mythic 5-card reroll!), ★Locked cards,
  * and guaranteeing at least one valid 20+ card playable deck remains!
  */
 export function previewBulkSellDuplicates(save: SaveData): {
@@ -818,7 +825,7 @@ export function defaultStoreTab(save: SaveData): 'buy' | 'sell' {
 }
 
 // =========================================================================
-// BULK SAME-CARD CRAFT: every spare set of three identical cards, in one go
+// BULK SAME-CARD CRAFT: every spare set of five identical cards, in one go
 // =========================================================================
 export interface BulkSameCraftPlan {
   groups: { id: string; times: number; goldEach: number; failPct: number }[];
@@ -835,7 +842,7 @@ function bulkNeedsAsk(id: string): boolean {
   return gradeOf(id) >= 3 || r === 'SR' || r === 'UR';
 }
 
-/** Each exact card with three or more spare, unlocked copies (legends left out) makes floor(spare / 3) crafts.
+/** Each exact card with CRAFT_SIZE or more spare, unlocked copies (legends left out) makes floor(spare / CRAFT_SIZE) crafts.
  *  By default only 일반·고급 grades of ★/★★ cards; `wide` adds 희귀·영웅 and ★★★/★★★★ too; `skip` leaves cards out.
  *  Gold is not checked here: the plan lists every set, the sheet says how much gold is short, and the run stops when it runs out. */
 export function planBulkSameCraft(save: SaveData, opts: { wide?: boolean; skip?: Iterable<string> } = {}): BulkSameCraftPlan {
@@ -846,15 +853,15 @@ export function planBulkSameCraft(save: SaveData, opts: { wide?: boolean; skip?:
   for (const id of Object.keys(save.collection)) {
     if (gradeOf(id) === 5) continue;
     const spare = getUnlockedSpareCount(save, id);
-    if (spare < 3) continue;
-    const pv = previewRandomCraft3(rich, [id, id, id]);
+    if (spare < CRAFT_SIZE) continue;
+    const pv = previewRandomCraft3(rich, Array(CRAFT_SIZE).fill(id));
     if (!pv.canExecute) continue;
     if (skip.has(id)) continue;
     if (!opts.wide && bulkNeedsAsk(id)) {
-      heldBack += Math.floor(spare / 3);
+      heldBack += Math.floor(spare / CRAFT_SIZE);
       continue;
     }
-    groups.push({ id, times: Math.floor(spare / 3), goldEach: pv.goldCost, failPct: craftFailPct(gradeOf(id)) });
+    groups.push({ id, times: Math.floor(spare / CRAFT_SIZE), goldEach: pv.goldCost, failPct: craftFailPct(gradeOf(id)) });
   }
   groups.sort((a, b) => gradeOf(a.id) - gradeOf(b.id) || a.id.localeCompare(b.id));
   return {
@@ -867,7 +874,7 @@ export function planBulkSameCraft(save: SaveData, opts: { wide?: boolean; skip?:
 
 export interface BulkSameCraftResult {
   ok: boolean;
-  results: { inputId: string; outputCardId?: string; failed?: boolean; returnedCardId?: string; newlyDiscovered?: string[] }[];
+  results: { inputId: string; outputCardId?: string; failed?: boolean; returnedCardId?: string; returnedCardIds?: string[]; newlyDiscovered?: string[] }[];
   goldSpent: number;
   /** Stopped early because the gold ran out */
   outOfGold: boolean;
@@ -877,7 +884,7 @@ export interface BulkSameCraftResult {
 /** Runs the plan one craft at a time (each can fail like any craft); stops when the gold runs out */
 export function executeBulkSameCraft(save: SaveData, rng: () => number = Math.random, opts: { wide?: boolean; skip?: Iterable<string> } = {}): BulkSameCraftResult {
   const plan = planBulkSameCraft(save, opts);
-  if (!plan.total) return { ok: false, results: [], goldSpent: 0, outOfGold: false, reason: '같은 카드 3장 묶음이 없어요' };
+  if (!plan.total) return { ok: false, results: [], goldSpent: 0, outOfGold: false, reason: `같은 카드 ${CRAFT_SIZE}장 묶음이 없어요` };
   const results: BulkSameCraftResult['results'] = [];
   const goldBefore = save.gold;
   let outOfGold = false;
@@ -889,9 +896,9 @@ export function executeBulkSameCraft(save: SaveData, rng: () => number = Math.ra
           outOfGold = true;
           break;
         }
-        const res = executeRandomCraft3(save, [g.id, g.id, g.id], rng);
+        const res = executeRandomCraft3(save, Array(CRAFT_SIZE).fill(g.id), rng);
         if (!res.ok) break;
-        results.push({ inputId: g.id, outputCardId: res.outputCardId, failed: res.failed, returnedCardId: res.returnedCardId, newlyDiscovered: res.newlyDiscovered });
+        results.push({ inputId: g.id, outputCardId: res.outputCardId, failed: res.failed, returnedCardId: res.returnedCardId, returnedCardIds: res.returnedCardIds, newlyDiscovered: res.newlyDiscovered });
       }
       if (outOfGold) break;
     }
@@ -915,11 +922,11 @@ export function displayCraftOdds(odds: { grade: Grade; pct: number }[], failPct:
   return { grades: odds.map((o, i) => ({ grade: o.grade, pct: floors[i] })), fail: floors[floors.length - 1] };
 }
 
-/** Every craft's odds by its lowest grade, for the odds table: three of the same card, three of one grade, mixed */
+/** Every craft's odds by its lowest grade, for the odds table: five of the same card, five of one grade, mixed */
 export function craftOddsTable(): { minGrade: Grade; gold: number; fail: number; same: { grade: Grade; pct: number }[]; oneGrade: { grade: Grade; pct: number }[]; mixed: { grade: Grade; pct: number }[] }[] {
   return GRADES.map(minGrade => {
     const fail = craftFailPct(minGrade);
-    // Three legends (the only way the lowest grade is 전설) always roll another legend
+    // Five legends (the only way the lowest grade is 전설) always roll another legend
     const allLegend = minGrade === 5;
     const shown = (allSameGrade: boolean, allSameBase: boolean) =>
       displayCraftOdds(buildCraftGradeOdds({ minGrade, allSameGrade, allLegend, allSameBase: allSameBase && !allLegend }), fail).grades;

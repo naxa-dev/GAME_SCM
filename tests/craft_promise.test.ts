@@ -4,8 +4,8 @@ import { craftOutcomePool, executeRandomCraft3, previewRandomCraft3 } from '../s
 import { COLLECTIBLE_CARDS } from '../src/data/cards';
 import { createDefaultSave } from '../src/state/storage';
 
-// The craft screen promises "화염 속성 카드 중에서 나와요" when all three cards share an element.
-// Three fire arcane cards once fell back to arcane cards of any element (a water one came out).
+// The craft screen promises "화염 속성 카드 중에서 나와요" when all five cards share an element.
+// Fire arcane cards once fell back to arcane cards of any element (a water one came out).
 
 /** The first roll of a craft is the failure check: 0.99 passes it, then the given rolls follow */
 function passFail(rng: () => number): () => number {
@@ -19,9 +19,10 @@ function passFail(rng: () => number): () => number {
   };
 }
 
-describe('3-card craft keeps the element it promises', () => {
-  it('three fire arcane cards always give a fire card', () => {
-    const ids = ['f_cannoneer', 'f_mage', 'f_mage'];
+describe('5-card craft keeps the element it promises', () => {
+  it('five fire arcane cards always give a fire card', () => {
+    // balance stage 5: crafting takes five cards
+    const ids = ['f_cannoneer', 'f_cannoneer', 'f_mage', 'f_mage', 'f_mage'];
     for (let i = 0; i < 40; i++) {
       const save = createDefaultSave();
       save.gold = 5000;
@@ -37,14 +38,16 @@ describe('3-card craft keeps the element it promises', () => {
   });
 });
 
-describe('3-card craft says a tribe only when the tribe is what comes out', () => {
-  it('for every element and tribe trio, a promised tribe holds and an unheld one is not promised', () => {
+describe('5-card craft says a tribe only when the tribe is what comes out', () => {
+  it('for every element and tribe set of five, a promised tribe holds and an unheld one is not promised', () => {
     const creatures = COLLECTIBLE_CARDS.filter(c => c.type === 'creature' && c.tribe && c.id !== 'd_stag' && c.rarity !== 'UR');
     const groups = new Map<string, string[]>();
     for (const c of creatures) groups.set(`${c.el}|${c.tribe}`, [...(groups.get(`${c.el}|${c.tribe}`) ?? []), c.id]);
     let promised = 0;
     for (const ids of groups.values()) {
-      const trio = [ids[0], ids[1 % ids.length], ids[2 % ids.length]];
+      // balance stage 5: crafting takes five cards
+      // the same three kinds as before, the first two doubled to fill five slots
+      const trio = [0, 1, 2, 0, 1].map(k => ids[k % ids.length]);
       const save = createDefaultSave();
       save.gold = 9999;
       save.decks = save.decks.map(d => ({ ...d, cards: [] }));

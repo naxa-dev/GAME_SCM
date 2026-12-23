@@ -259,18 +259,18 @@ describe('Roan, Erin, and Chloe — Style A, Style B, Lv.6 Royal Swap, and Ultim
     expect(E.board[0]).toBeNull();
     expect(E.board[3]).toBe(foeCol0);
 
-    // Style A (빙결 역류진) on swappable col 0 (slot 3): 1 cold dmg, swaps back to slot 0, freezes!
+    // Style A (빙결 역류진) on swappable col 0 (slot 3): 2 cold dmg (balance stage 1: was 1), swaps back to slot 0, freezes!
     applyAction(state, { type: 'masterSkill', target: { side: 1, slot: 3 } });
     expect(E.board[0]).toBe(foeCol0);
-    expect(foeCol0.hp).toBe(4);
+    expect(foeCol0.hp).toBe(3);
     expect(foeCol0.frozen).toBe(true);
 
-    // Style A (빙결 역류진) on master-blocked col 1 (slot 1, enemy master at slot 4): cannot swap -> deals 1 + 2 = 3 cold dmg & freezes!
+    // Style A (빙결 역류진) on master-blocked col 1 (slot 1, enemy master at slot 4): cannot swap -> deals 2 + 2 = 4 cold dmg & freezes!
     P.skillUsed = false;
     P.mana = 10;
     applyAction(state, { type: 'masterSkill', target: { side: 1, slot: 1 } });
     expect(E.board[1]).toBe(foeCol1);
-    expect(foeCol1.hp).toBe(2); // 5 - 3
+    expect(foeCol1.hp).toBe(1); // 5 - 4
     expect(foeCol1.frozen).toBe(true);
 
     // Style B (절대영도 쇄빙창) on frozen foeCol0 at slot 0 with unfrozen neighbor at slot 2 (adjacent to 1) -> test neighbor at slot 3!
@@ -282,7 +282,7 @@ describe('Roan, Erin, and Chloe — Style A, Style B, Lv.6 Royal Swap, and Ultim
     P.skillUsed = false;
     P.mana = 10;
     applyAction(state, { type: 'masterSkill', target: { side: 1, slot: 0 } });
-    // foeCol0 had 4 HP and was frozen -> takes 4 shatter dmg -> dies, and adjacent slot 3 is frozen!
+    // foeCol0 had 3 HP and was frozen -> takes 4 shatter dmg -> dies, and adjacent slot 3 is frozen!
     expect(E.board[0]).toBeNull();
     expect(foeBack0.frozen).toBe(true);
 

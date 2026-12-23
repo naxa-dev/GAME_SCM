@@ -167,12 +167,10 @@ describe('v7.0 Release 10-Item Overhaul Verification', () => {
     for (const st of sampleStages) {
       const normalOdds = getStageBandOdds(st, false);
       const hardOdds = getStageBandOdds(st, true);
-      expect(hardOdds[3]).toBeGreaterThan(normalOdds[3]); // g4 Heroic strictly higher on every band
-      if (st.stageNo >= 6 || st.nodeKind === 'boss' || st.regionId === 'reg_constellation') {
-        expect(hardOdds[4]).toBeGreaterThan(normalOdds[4]); // g5 Legendary strictly higher from stage 6+ & bosses
-      } else {
-        expect(hardOdds[4]).toBeGreaterThanOrEqual(normalOdds[4]);
-      }
+      // Balance stage 5: 희귀+ strictly likelier in the black candle on every band, 영웅/전설 never less likely
+      expect(hardOdds[2] + hardOdds[3] + hardOdds[4]).toBeGreaterThan(normalOdds[2] + normalOdds[3] + normalOdds[4]);
+      expect(hardOdds[3]).toBeGreaterThanOrEqual(normalOdds[3]);
+      expect(hardOdds[4]).toBeGreaterThanOrEqual(normalOdds[4]);
       expect(hardOdds.reduce((a, b) => a + b, 0)).toBe(100);
     }
 
@@ -202,13 +200,13 @@ describe('v7.0 Release 10-Item Overhaul Verification', () => {
       const res = rollStageRewardChoices(save, darkBossStage, false, () => (i * 0.13) % 1);
       expect(res.choices.some(c => c.startsWith('d_stag'))).toBe(false);
     }
-    // 3-card dark UR craft cannot roll d_stag
+    // 5-card dark UR craft cannot roll d_stag
+    // balance stage 5: crafting takes five cards
     save.gold = 99999;
+    const urFive = ['d_demon', 'f_dragon', 'w_leviathan', 'g_treant', 'l_seraph'];
     for (let i = 0; i < 30; i++) {
-      save.collection['d_demon'] = 2;
-      save.collection['f_dragon'] = 2;
-      save.collection['w_leviathan'] = 2;
-      const cr = executeRandomCraft3(save, ['d_demon', 'f_dragon', 'w_leviathan'], passFail(() => (i * 0.07) % 1));
+      for (const id of urFive) save.collection[id] = 2;
+      const cr = executeRandomCraft3(save, urFive, passFail(() => (i * 0.07) % 1));
       expect(cr.ok).toBe(true);
       expect(cr.outputCardId!.startsWith('d_stag')).toBe(false);
     }
@@ -260,10 +258,10 @@ describe('v7.0 Release 10-Item Overhaul Verification', () => {
     expect(bonus.firstIgniteRefreshSkill).toBe(true);
   });
 
-  it('4 & 5. Unified 3-Card Synthesis with empty-slot always-visible odds/cost + ★~★★★★ innate rarity separation', () => {
+  it('4 & 5. Unified 5-Card Synthesis with empty-slot always-visible odds/cost + ★~★★★★ innate rarity separation', () => {
     const save = createDefaultSave();
 
-    // Even with 0, 1, or 2 slots filled, previewRandomCraft3 exposes grade odds (100% sum) & base cost
+    // Even with 0 to 4 slots filled, previewRandomCraft3 exposes grade odds (100% sum) & base cost
     const prev0 = previewRandomCraft3(save, []);
     expect(prev0.canExecute).toBe(false);
     expect(prev0.odds.length).toBeGreaterThan(0);
@@ -272,7 +270,7 @@ describe('v7.0 Release 10-Item Overhaul Verification', () => {
 
     const prev1 = previewRandomCraft3(save, ['n_merc']);
     expect(prev1.odds.reduce((s, o) => s + o.pct, 0)).toBe(100);
-    expect(prev1.goldCost).toBe(40);
+    expect(prev1.goldCost).toBe(150); // balance stage 5: crafting takes five cards (was 40: 일반 grade now costs 150G)
 
     // Star rarity labels (★ ~ ★★★★) completely avoid map '정예' collision
     expect(RARITY_STARS).toEqual({ N: '★', R: '★★', SR: '★★★', UR: '★★★★' });

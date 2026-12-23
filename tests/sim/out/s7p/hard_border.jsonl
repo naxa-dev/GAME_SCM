@@ -1,0 +1,5 @@
+{"label":"HARD border_1","win":100,"ci":0,"n":30,"rounds":6.3,"boss":false,"ai":"hard","hp":28,"mana":0,"pGrade":2.9,"pLv":10,"twist":"","enemy":"수련 검객 루크"}
+{"label":"HARD border_2","win":66.7,"ci":16.9,"n":30,"rounds":8.6,"boss":false,"ai":"hard","hp":33,"mana":0,"pGrade":2.92,"pLv":10,"twist":"","enemy":"순찰 사수 린"}
+{"label":"HARD border_3","win":83.3,"ci":13.3,"n":30,"rounds":7.9,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":2.94,"pLv":10,"twist":"","enemy":"성소 수습생 이안"}
+{"label":"HARD border_4","win":50,"ci":17.9,"n":30,"rounds":7.8,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":2.96,"pLv":10,"twist":"","enemy":"변경 수비 조장"}
+{"label":"HARD border_5","win":73.3,"ci":15.8,"n":30,"rounds":8.5,"boss":true,"ai":"hard","hp":27,"mana":0,"pGrade":2.98,"pLv":10,"twist":"","enemy":"백전노장 대장 발렌"}

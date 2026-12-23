@@ -12,8 +12,6 @@ import { baseId, Grade, gradeOf, GRADES, PACK_ODDS, rollGrade, withGrade } from 
 import {
   DECK_SIZE,
   MAX_COPIES,
-  MAX_MYTHIC_PER_CARD,
-  MAX_UR_PER_CARD,
   PackDef,
   STARTER_COLLECTION,
   STARTER_DECK_TACTICAL,
@@ -24,6 +22,7 @@ import {
   isHardModeActive,
   type RegionStarRewardDef,
   WORLD_REGIONS,
+  chestRewardCard,
 } from '../data/worldMap';
 import {
   AD_REWARD_GEMS,
@@ -321,6 +320,14 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     },
     clearedStages: cleared,
     duelCardDay: typeof parsed.duelCardDay === 'string' ? nearDate(parsed.duelCardDay) : undefined,
+    skirmishRewards:
+      parsed.skirmishRewards && typeof parsed.skirmishRewards.day === 'string'
+        ? { day: nearDate(parsed.skirmishRewards.day), count: count(parsed.skirmishRewards.count, 0) }
+        : undefined,
+    goldSummon:
+      parsed.goldSummon && typeof parsed.goldSummon.day === 'string'
+        ? { day: nearDate(parsed.goldSummon.day), count: count(parsed.goldSummon.count, 0) }
+        : undefined,
     storeSeenDay: typeof parsed.storeSeenDay === 'string' ? nearDate(parsed.storeSeenDay) : undefined,
     pendingVn: typeof parsed.pendingVn === 'string' ? parsed.pendingVn : undefined,
     claimedMilestones: [...new Set(texts(parsed.claimedMilestones))],
@@ -350,6 +357,7 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     hardStageStars: cleanStars(parsed.hardStageStars),
     hardRegionStarClaims: texts(parsed.hardRegionStarClaims),
     stageRewardPity: Math.min(count(parsed.stageRewardPity, 0), 100),
+    stageRewardPityHard: Math.min(count(parsed.stageRewardPityHard, 0), 100),
     seenVnScripts: texts(parsed.seenVnScripts),
     heroesUnlocked,
     titles: texts(parsed.titles),
@@ -663,22 +671,11 @@ export function recordDiscoveredCards(save: SaveData, cardIds: string[]): string
 /** Can `inId` take the place of one `outId` in the deck without breaking a copy limit? (Ownership is checked by the caller.) */
 export function canReplaceDeckCardWith(deckCards: string[], outId: string, inId: string): boolean {
   if (outId === inId) return false;
-  const inDef = getCard(inId);
   const inBase = baseId(inId);
   const outBase = baseId(outId);
-  const inGrade = gradeOf(inId);
 
-  const maxSpecies = inDef.rarity === 'UR' ? MAX_UR_PER_CARD : MAX_COPIES;
   const curSpecies = deckCards.filter(c => baseId(c) === inBase).length - (outBase === inBase ? 1 : 0);
-  if (curSpecies >= maxSpecies) return false;
-
-  if (inGrade === 5) {
-    const curMythic =
-      deckCards.filter(c => baseId(c) === inBase && gradeOf(c) === 5).length -
-      (outBase === inBase && gradeOf(outId) === 5 ? 1 : 0);
-    if (curMythic >= MAX_MYTHIC_PER_CARD) return false;
-  }
-  return true;
+  return curSpecies < MAX_COPIES;
 }
 
 /** Cuts a deck to DECK_SIZE, or fills it with owned cards, small creatures first (decks from the older 20 to 30 rule) */
@@ -693,12 +690,9 @@ export function fitDeckSize(cards: string[], collection: Record<string, number>)
 
 export function deckRoomFor(cards: string[], collection: Record<string, number>, id: string): number {
   const b = baseId(id);
-  const mythic = gradeOf(id) === 5;
   const same = cards.filter(x => baseId(x) === b);
   const unused = (collection[id] ?? 0) - cards.filter(x => x === id).length;
-  const copies = (getCard(id).rarity === 'UR' ? MAX_UR_PER_CARD : MAX_COPIES) - same.length;
-  const mythics = mythic ? MAX_MYTHIC_PER_CARD - same.filter(x => gradeOf(x) === 5).length : copies;
-  return Math.max(0, Math.min(unused, copies, mythics));
+  return Math.max(0, Math.min(unused, MAX_COPIES - same.length));
 }
 
 export function validateDeck(cards: string[], collection: Record<string, number>): { ok: boolean; reason?: string } {
@@ -707,28 +701,17 @@ export function validateDeck(cards: string[], collection: Record<string, number>
   }
   const counts: Record<string, number> = {};
   const perCard: Record<string, number> = {};
-  const perMythic: Record<string, number> = {};
   let lv1Count = 0;
 
   for (const id of cards) {
     counts[id] = (counts[id] ?? 0) + 1;
     const owned = collection[id] ?? 0;
     const base = baseId(id);
-    const g = gradeOf(id);
     const def = getCard(id);
 
     perCard[base] = (perCard[base] ?? 0) + 1;
-    if (def.rarity === 'UR' && perCard[base] > MAX_UR_PER_CARD) {
-      return { ok: false, reason: `보스 카드(${def.name})는 1장만 넣을 수 있어요` };
-    }
     if (perCard[base] > MAX_COPIES) {
       return { ok: false, reason: `같은 카드는 ${MAX_COPIES}장까지 넣을 수 있어요` };
-    }
-    if (g === 5) {
-      perMythic[base] = (perMythic[base] ?? 0) + 1;
-      if (perMythic[base] > MAX_MYTHIC_PER_CARD) {
-        return { ok: false, reason: `전설 등급은 같은 카드로 1장만 넣을 수 있어요` };
-      }
     }
     if (counts[id] > owned) {
       return { ok: false, reason: `가진 것보다 많이 넣은 카드가 있어요` };
@@ -744,11 +727,10 @@ export function validateDeck(cards: string[], collection: Record<string, number>
 export function buildAutoDeck(collection: Record<string, number>, preferEl?: ElementType, preferTribe?: Tribe): string[] {
   const pool: string[] = [];
   for (const c of COLLECTIBLE_CARDS) {
-    let room = c.rarity === 'UR' ? MAX_UR_PER_CARD : MAX_COPIES;
+    let room = MAX_COPIES;
     for (const g of [...GRADES].reverse()) {
       const id = withGrade(c.id, g);
-      const maxForGrade = g === 5 ? Math.min(room, MAX_MYTHIC_PER_CARD) : room;
-      const take = Math.min(maxForGrade, collection[id] ?? 0);
+      const take = Math.min(room, collection[id] ?? 0);
       for (let i = 0; i < take; i++, room--) pool.push(id);
     }
   }
@@ -984,8 +966,7 @@ export function upgradeDeckToBestGrades(
     const bestPool: string[] = [];
     for (const g of [...GRADES].reverse()) {
       const gid = withGrade(bId, g);
-      const rawAvail = collection[gid] ?? 0;
-      const avail = g === 5 ? Math.min(MAX_MYTHIC_PER_CARD, rawAvail) : rawAvail;
+      const avail = collection[gid] ?? 0;
       for (let k = 0; k < avail && bestPool.length < indices.length; k++) {
         bestPool.push(gid);
       }
@@ -1002,7 +983,8 @@ export function upgradeDeckToBestGrades(
 }
 
 // =========================================================================
-// GEM SUMMON SANCTUM (N 60% / R 30% / SR 8.5% / UR 1.5% + 60 UR Pity · 'd_stag' Excluded!)
+// GEM SUMMON SANCTUM (N 62% / R 30% / SR 7% / UR 1% + 80 UR Pity · 'd_stag' Excluded!)
+// Balance stage 5 (user decision: high stars and high grades rare): ★★★★ 1.5 → 1%, 영웅/전설 holo 3 → 0.3%
 // =========================================================================
 
 export type GemBannerKind = 'standard' | 'element' | 'pickup';
@@ -1014,21 +996,21 @@ export interface GemBannerSpec {
 }
 
 export const GEM_RARITY_ODDS: Record<Rarity, number> = {
-  N: 0.60,
+  N: 0.62,
   R: 0.30,
-  SR: 0.085,
-  UR: 0.015,
+  SR: 0.07,
+  UR: 0.01,
 };
 
 export const GEM_TEN_GUARANTEE_ODDS: Record<'SR' | 'UR', number> = {
-  SR: 0.85,
-  UR: 0.15,
+  SR: 0.9,
+  UR: 0.1,
 };
 
-export const GEM_FOIL_ODDS_NORMAL: readonly [number, number, number, number, number] = [0.70, 0.20, 0.07, 0.025, 0.005];
-export const GEM_FOIL_ODDS_TEN_SLOT: readonly [number, number, number, number, number] = [0, 0, 0.70, 0.25, 0.05];
+export const GEM_FOIL_ODDS_NORMAL: readonly [number, number, number, number, number] = [0.92, 0.06, 0.018, 0.0015, 0.0005];
+export const GEM_FOIL_ODDS_TEN_SLOT: readonly [number, number, number, number, number] = [0.5, 0.42, 0.07, 0.01, 0];
 
-export const UR_PITY_LIMIT = 60;
+export const UR_PITY_LIMIT = 80;
 export const GEM_COST_SINGLE = 100;
 export const GEM_COST_TEN = 900;
 
@@ -1067,6 +1049,78 @@ function rollFoilGrade(odds: readonly [number, number, number, number, number], 
     if (r < 0) return GRADES[i];
   }
   return highestNonZero;
+}
+
+// =========================================================================
+// GOLD SUMMON (balance stage 5, user decision): gold only, no gems or payment. Low stars and low grades, so the
+// high-star cards stay a discovery of the story; the odds table on screen reads these same numbers.
+// =========================================================================
+
+export const GOLD_SUMMON_PRICE = 300;
+export const GOLD_SUMMON_DAILY_MAX = 20;
+/** Star odds: only ★ and ★★ cards come out */
+export const GOLD_STAR_ODDS: Record<'N' | 'R', number> = { N: 0.7, R: 0.3 };
+/** Grade odds [일반, 고급, 희귀, 영웅, 전설] */
+export const GOLD_GRADE_ODDS: readonly [number, number, number, number, number] = [0.93, 0.065, 0.005, 0, 0];
+
+/** Opens after the first land guardian falls */
+export function isGoldSummonOpen(save: SaveData): boolean {
+  return ['forest_15', 'fire_15', 'water_15', 'light_15', 'dark_15'].some(id => save.clearedStages.includes(id));
+}
+
+export function goldSummonsLeft(save: SaveData): number {
+  const g = save.goldSummon;
+  return g && g.day === todayDateKey() ? Math.max(0, GOLD_SUMMON_DAILY_MAX - g.count) : GOLD_SUMMON_DAILY_MAX;
+}
+
+function goldSummonPool(r: 'N' | 'R') {
+  return COLLECTIBLE_CARDS.filter(c => c.rarity === r && c.id !== 'd_stag');
+}
+
+export function executeGoldSummon(
+  save: SaveData,
+  count: number,
+  rng: () => number = Math.random
+): { ok: boolean; cards?: string[]; newCards?: string[]; newlyDiscovered?: string[]; reason?: string } {
+  if (!isGoldSummonOpen(save)) return { ok: false, reason: '첫 지역 수호자를 이기면 열려요' };
+  const left = goldSummonsLeft(save);
+  if (left < count) return { ok: false, reason: left ? `오늘은 ${left}번만 더 할 수 있어요` : '오늘 골드 소환은 다 했어요. 내일 다시 열려요' };
+  const cost = GOLD_SUMMON_PRICE * count;
+  if (save.gold < cost) return { ok: false, reason: `골드가 모자라요 (필요 ${cost}골드)` };
+  save.gold -= cost;
+  const today = todayDateKey();
+  save.goldSummon = { day: today, count: (save.goldSummon?.day === today ? save.goldSummon.count : 0) + count };
+  const cards: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const star: 'N' | 'R' = rng() < GOLD_STAR_ODDS.N ? 'N' : 'R';
+    const pool = goldSummonPool(star);
+    const base = pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
+    let roll = rng();
+    let grade: Grade = 1;
+    for (let g = 0; g < GOLD_GRADE_ODDS.length; g++) {
+      roll -= GOLD_GRADE_ODDS[g];
+      if (roll < 0) {
+        grade = (g + 1) as Grade;
+        break;
+      }
+    }
+    cards.push(withGrade(base.id, grade));
+  }
+  // One pull counts once for missions, like a gem summon (balance stage 5: per card made gold → gems)
+  recordMissionStat(save, 'summons', 1);
+  const granted = grantCardsToSave(save, cards);
+  return { ok: true, cards, newCards: granted.newCards, newlyDiscovered: granted.newlyDiscovered };
+}
+
+/** The gold summon's odds as shown: each star's share and each card's own chance, and the grade odds */
+export function getGoldSummonOddsDisclosure(): { stars: { rarity: 'N' | 'R'; pct: number; kinds: number; each: number }[]; grades: number[] } {
+  return {
+    stars: (['N', 'R'] as const).map(r => {
+      const kinds = goldSummonPool(r).length;
+      return { rarity: r, pct: GOLD_STAR_ODDS[r] * 100, kinds, each: (GOLD_STAR_ODDS[r] * 100) / kinds };
+    }),
+    grades: GOLD_GRADE_ODDS.map(x => x * 100),
+  };
 }
 
 export function executeGemSummon(
@@ -1469,7 +1523,7 @@ export const MISSION_DEFS: MissionDef[] = [
     id: 'm_daily_summon1',
     category: 'daily',
     title: '소환이나 조합 한 번',
-    desc: '소환(무료·광고 포함)이나 3장 조합 한 번 하기',
+    desc: '소환(무료·광고 포함)이나 5장 조합 한 번 하기',
     target: 1,
     rewardGems: 50,
     progressOf: s => {
@@ -1497,7 +1551,7 @@ export const MISSION_DEFS: MissionDef[] = [
     id: 'm_weekly_craft3',
     category: 'weekly',
     title: '이번 주 세 번 조합하기',
-    desc: '이번 주에 3장 카드 조합 세 번 하기',
+    desc: '이번 주에 5장 카드 조합 세 번 하기',
     target: 3,
     rewardGems: 120,
     progressOf: s => {
@@ -1795,14 +1849,14 @@ export const ATTENDANCE_DAYS: AttendanceDayDef[] = [
   { day: 1, label: '보석 100개', gems: 100 },
   { day: 2, label: '150 G', gold: 150 },
   { day: 3, label: '보석 150개', gems: 150 },
-  { day: 4, label: '불사조(희귀)', bonusCardId: 'f_phoenix~3' },
+  { day: 4, label: '불사조(고급)', bonusCardId: 'f_phoenix~2' },
   { day: 5, label: '보석 200개', gems: 200 },
   { day: 6, label: '300 G', gold: 300 },
   {
     day: 7,
-    label: '보석 300개 + ★★★★ 보스(희귀)',
-    desc: '보석 300개 + 원하는 ★★★★ 보스(희귀) 확정 선택',
-    bonusCardId: 'd_demon~3',
+    label: '보석 300개 + ★★★★ 보스(고급)',
+    desc: '보석 300개 + 원하는 ★★★★ 보스(고급) 확정 선택',
+    bonusCardId: 'd_demon~2',
     gems: 300,
   },
 ];
@@ -1842,7 +1896,7 @@ export function claimAttendanceToday(
   if (baseReward.day === 7 && opts?.chosenBossBaseId) {
     const pickedBase = baseId(opts.chosenBossBaseId);
     if (ATTENDANCE_DAY7_UR_POOL.has(pickedBase)) {
-      reward = { ...baseReward, bonusCardId: withGrade(pickedBase, 3) };
+      reward = { ...baseReward, bonusCardId: withGrade(pickedBase, 2) };
     }
   }
   att.daysClaimed += 1;
@@ -2020,7 +2074,7 @@ export function claimRegionStarChest(
   }
   save.gems = (save.gems ?? 0) + chest.rewardGems;
   save.gold += chest.rewardGold;
-  grantCardsToSave(save, [chest.rewardCardId]);
+  grantCardsToSave(save, [chestRewardCard(chest, hardMode)]);
   return { ok: true };
 }
 

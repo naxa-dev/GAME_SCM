@@ -1,6 +1,8 @@
 import { getCard } from '../data/cards';
 import {
   applyAction,
+  getEffectiveCardCost,
+  soulSummonExtra,
   canSlotAttack,
   cloneState,
   getActiveTribes,
@@ -99,7 +101,8 @@ export function evaluateState(st: GameState, side: 0 | 1): number {
   score += (P.equipWardLeft ?? 0) * 0.85 - (OP.equipWardLeft ?? 0) * 0.85;
   score += (P.nextSpellDiscount ?? 0) * 1.8 + (P.tempMasterAtk ?? 0) * 1.4;
   score += (OP.nextTurnManaPenalty ?? 0) * 2.0 - (P.nextTurnManaPenalty ?? 0) * 2.0;
-  score += P.traps.length * 3.6 - OP.traps.length * 2.2;
+  // A set trap fires about 9 times in 10 (balance stage 1); valued so the AI sets traps instead of always spending the soul elsewhere
+  score += P.traps.length * 9.6 - OP.traps.length * 2.2;
   score += (P.hand.length - OP.hand.length) * 1.1;
 
   if (st.land) {
@@ -134,6 +137,28 @@ function maskHiddenForAi(st: GameState, side: 0 | 1, rng: () => number): GameSta
   return masked;
 }
 
+/**
+ * Swaps one dead card per turn, like a player would: one that costs 2+ more souls than next turn brings,
+ * or a trap while both trap slots are full. Returns the hand index or -1.
+ */
+function redrawPick(st: GameState, side: 0 | 1): number {
+  const P = st.p[side];
+  if (P.redrawUsed || P.deck.length === 0) return -1;
+  let best = -1;
+  let worst = 0;
+  P.hand.forEach((id, i) => {
+    const d = getCard(id);
+    const cost = getEffectiveCardCost(st, side, id);
+    let dead = cost > Math.min(10, P.maxMana + 1) ? cost - P.maxMana : 0;
+    if (d.type === 'trap' && P.traps.length >= 2) dead = Math.max(dead, 2);
+    if (dead > worst) {
+      worst = dead;
+      best = i;
+    }
+  });
+  return worst >= 2 ? best : -1;
+}
+
 export function chooseAiAction(
   st: GameState,
   difficulty: 'easy' | 'normal' | 'hard',
@@ -145,6 +170,11 @@ export function chooseAiAction(
   const isAwakenedBoss = side === 1 && Boolean(aiView.isBossStage && aiView.bossPhase2Triggered);
   const actions = legalActions(aiView, difficulty !== 'easy');
   if (actions.length <= 1) return { type: 'endTurn' };
+
+  if (difficulty !== 'easy') {
+    const swap = redrawPick(st, side);
+    if (swap >= 0) return { type: 'redraw', handIdx: swap };
+  }
 
   if (difficulty === 'easy' && !isAwakenedBoss) {
     const nonEnd = actions.filter(a => a.type !== 'endTurn');
@@ -209,24 +239,48 @@ export function chooseAiAction(
           }
         }
       }
+      // Calling a Lv.2+ creature without sacrifices costs extra souls, which the board score cannot see
+      if (!action.sacrifices?.length) {
+        sc -= soulSummonExtra(getCard(aiView.p[side].hand[action.handIdx]).tier ?? 1) * 5;
+      }
       if (isAwakenedBoss) {
         const card = getCard(aiView.p[side].hand[action.handIdx]);
         if ((card.tier ?? 1) >= 2) sc += card.tier === 3 ? 3.4 : 1.8;
       }
     }
     if (action.type === 'setTrap') sc += 0.3;
+    // Drawing is worth more than the 1.1 per card in hand the board score gives it
+    if (action.type === 'playSpell') {
+      const kind = getCard(aiView.p[side].hand[action.handIdx]).spellFx?.kind;
+      if (kind === 'draw' || kind === 'sacDrawRequiem') sc += 9;
+    }
     if (action.type === 'move') {
       const movedUnit = sim.p[side].board[action.to];
       const wasMasterMove = action.from === aiView.p[side].masterSlot || action.to === aiView.p[side].masterSlot;
       const activatesCharge = Boolean(movedUnit && hasSkill(movedUnit, 'charge'));
-      const activatesRoyalSwap = Boolean(wasMasterMove && aiView.p[side].equip?.royalSwapUnlocked && aiView.p[side].board[action.to === aiView.p[side].masterSlot ? action.from : action.to]);
+      // A Royal Swap only counts when the hero ends in the back row (balance stage 4: Nox swapped ~7 times a game and
+      // lost ~10 %p by stepping forward); Nox's swap also needs a rival creature in that column to weaken
+      const newMasterSlot = sim.p[side].masterSlot;
+      const col = newMasterSlot % 3;
+      const noxHasTarget = aiView.p[side].masterId !== 'nox' || Boolean(sim.p[opp].board[col] || sim.p[opp].board[col + 3]);
+      const activatesRoyalSwap = Boolean(
+        wasMasterMove &&
+          aiView.p[side].equip?.royalSwapUnlocked &&
+          aiView.p[side].board[action.to === aiView.p[side].masterSlot ? action.from : action.to] &&
+          newMasterSlot >= 3 &&
+          noxHasTarget
+      );
       const formsArtilleryBridge =
         Boolean(action.to < 3 && sim.p[side].board[action.to + 3] && hasSkill(sim.p[side].board[action.to + 3]!, 'artillery')) ||
         Boolean(action.to >= 3 && movedUnit && hasSkill(movedUnit, 'artillery') && isArtilleryShot(sim.p[side], action.to, movedUnit));
-      if (activatesCharge || activatesRoyalSwap || formsArtilleryBridge) {
+      // A Royal Swap is scored on the board it leaves (its effect is in `sim`), like any other move: the pass it used
+      // to get made the AI swap whenever it was not clearly bad (balance stage 4: Kain and Nox lost ~10 %p, Chloe gained 14)
+      void activatesRoyalSwap;
+      if (activatesCharge || formsArtilleryBridge) {
         sc += 0.35;
       } else {
-        sc -= 0.15;
+        // End of turn is scored after the rival's turn starts (about 6 lower), so an aimless move must cost more than that
+        sc -= 6;
       }
     }
 

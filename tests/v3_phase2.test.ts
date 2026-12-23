@@ -14,6 +14,7 @@ import {
   isRegionUnlocked,
   rollStageRewardChoices,
   STAGE_REWARD_PITY_LIMIT,
+  STAGE_REWARD_PITY_LIMIT_NORMAL,
   WORLD_REGIONS,
 } from '../src/data/worldMap';
 import { applyAction, getEffectiveAtk, newGame } from '../src/engine/gameEngine';
@@ -113,27 +114,29 @@ describe('v3.0 Phase 2 — 7-Region World Map, HD-2D VN Scripts, Terrain & Boss 
     expect(save.collection[chest5.rewardCardId]).toBeGreaterThanOrEqual(1);
   });
 
-  it('rolls 3-Pick-1 stage loot choices with band odds, first-clear +1 grade bump, and 10-try Rare+ pity', () => {
+  // Balance stage 5: odds by lands beaten; the first-clear lift is one candidate at elite and boss gates;
+  // normal-mode pity promises a 고급 card within 15 wins (the black candle keeps 희귀 within 10)
+  it('rolls 3-Pick-1 stage loot choices with band odds, first-clear +1 grade bump, and the pity floor', () => {
     const save = createDefaultSave();
     const st1 = getWorldStage('forest_1')!;
     const st15 = getWorldStage('forest_15')!;
-    expect(getStageBandOdds(st1)).toEqual([70, 30, 0, 0, 0]);
-    expect(getStageBandOdds(st15)).toEqual([0, 40, 35, 20, 5]);
+    expect(getStageBandOdds(st1)).toEqual([97, 3, 0, 0, 0]);
+    expect(getStageBandOdds(st15)).toEqual([72, 25, 3, 0, 0]);
 
-    // First clear bumps minimum grade from g1 to at least g2!
+    // A first clear of an ordinary gate lifts nothing; of the guardian, the first candidate goes up one grade
     const firstLoot = rollStageRewardChoices(save, st1, true, () => 0.1);
     expect(firstLoot.choices.length).toBe(3);
     expect(new Set(firstLoot.choices).size).toBe(3);
-    for (const cid of firstLoot.choices) {
-      expect(gradeOf(cid)).toBeGreaterThanOrEqual(2);
-    }
+    for (const cid of firstLoot.choices) expect(gradeOf(cid)).toBe(1);
+    const bossFirst = rollStageRewardChoices(save, st15, true, () => 0.1);
+    expect(gradeOf(bossFirst.choices[0])).toBe(2);
 
-    // At stageRewardPity === 9 (10th repeat clear without Rare+), forces Rare (g3+) and resets pity!
-    save.stageRewardPity = STAGE_REWARD_PITY_LIMIT - 1;
+    save.stageRewardPity = STAGE_REWARD_PITY_LIMIT_NORMAL - 1;
     const pityLoot = rollStageRewardChoices(save, st1, false, () => 0.05);
     expect(pityLoot.pityTriggered).toBe(true);
-    expect(pityLoot.choices.some(cid => gradeOf(cid) >= 3)).toBe(true);
+    expect(pityLoot.choices.some(cid => gradeOf(cid) >= 2)).toBe(true);
     expect(save.stageRewardPity).toBe(0);
+    expect(STAGE_REWARD_PITY_LIMIT).toBe(10);
   });
 
   it('applies Regional Terrain effects and triggers Boss 50% HP Phase 2 Awakening in gameEngine', () => {

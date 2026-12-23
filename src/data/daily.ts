@@ -46,7 +46,8 @@ export function dailyCandleFor(save: SaveData, day: string): DailyCandle {
   const reached = WORLD_REGIONS.filter(r => r.id === 'reg_border' || (open && r.id !== 'reg_constellation'));
   const pool = reached
     .flatMap(r => r.stages)
-    .filter(s => s.nodeKind !== 'boss' && (open || s.stageNo <= 4));
+    // Balance stage 3: no gate past 12 (the land's last rivals with a twist made a few days walls)
+    .filter(s => s.nodeKind !== 'boss' && (open ? s.stageNo <= 12 : s.stageNo <= 4));
   const base = pool[h % pool.length];
   const stage = getStageFor(save, base.id, false) ?? base;
   const [y, m, d] = day.split('-').map(Number);
@@ -73,8 +74,8 @@ export function nextDay(day: string): string {
   return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
 }
 
-/** Every third day in a row also gives a rare (grade 3) creature of the day's hero's element */
-export function dailyStreakCard(hero: MasterDef['id'], day: string, grade: 3 | 4 = 3): string {
+/** Every third day in a row also gives a 고급 (grade 2) creature of the day's hero's element, every seventh a 희귀 one (balance stage 5: was 희귀/영웅) */
+export function dailyStreakCard(hero: MasterDef['id'], day: string, grade: 2 | 3 = 2): string {
   const el = MASTERS[hero].el;
   const pool = COLLECTIBLE_CARDS.filter(c => c.el === el && c.type === 'creature' && c.rarity !== 'UR' && c.id !== 'd_stag');
   return withGrade(pool[hashDay(day + hero) % pool.length].id, grade);
@@ -149,10 +150,10 @@ export function winDailyCandle(
   const gems = dailyGems(c.streak);
   save.gems = (save.gems ?? 0) + gems;
   save.gold += DAILY_REWARD.gold;
-  // Every third day a rare card; every seventh day a heroic one instead
+  // Every third day an uncommon (g2) card; every seventh day a rare (g3) one instead
   const cardId =
     c.streak % 7 === 0
-      ? dailyStreakCard(hero, today, 4)
+      ? dailyStreakCard(hero, today, 3)
       : c.streak % 3 === 0
         ? dailyStreakCard(hero, today)
         : undefined;
@@ -161,9 +162,9 @@ export function winDailyCandle(
 
 /** What winning on the next day in the streak would add, in a few words */
 export function nextStreakGift(streakAfterWin: number): string {
-  if (streakAfterWin % 7 === 0) return '영웅 카드';
-  if (streakAfterWin % 3 === 0) return '희귀 카드';
+  if (streakAfterWin % 7 === 0) return '희귀 카드';
+  if (streakAfterWin % 3 === 0) return '고급 카드';
   const toRare = 3 - (streakAfterWin % 3);
   const toHero = 7 - (streakAfterWin % 7);
-  return toHero <= toRare ? `${streakAfterWin + toHero}일째에 영웅 카드` : `${streakAfterWin + toRare}일째에 희귀 카드`;
+  return toHero <= toRare ? `${streakAfterWin + toHero}일째에 희귀 카드` : `${streakAfterWin + toRare}일째에 고급 카드`;
 }

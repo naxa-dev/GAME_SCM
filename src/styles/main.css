@@ -8190,3 +8190,28 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 }
 .bt-pick .bt-loot-look { min-height: 40px; }
 .ru-toc-title { margin: 0 auto 10px; max-width: 460px; font-size: 20px; }
+
+/* Five-card altar (balance stage 5: crafting takes five cards). The five material cards sit at about two thirds of the
+   old three-card size so the row, the arrow and the result card still fit; the merge sweep spaces for five. */
+.cf-altar.is-random.is-five { gap: 4px; }
+.cf-altar.is-random.is-five > button:not(.cf-result) .tcg,
+.cf-altar.is-random.is-five > .cf-hole { width: calc(var(--tw) * .68); }
+.cf-altar.is-random.is-five .cf-hole b { font-size: calc(var(--tw) * .24); }
+.cf-altar.is-random.is-five .cf-chip { font-size: 10px; }
+.cf-altar.is-five > :nth-child(4) { --k: 3; }
+.cf-altar.is-five > :nth-child(5) { --k: 4; }
+.cf-altar.is-five.is-merging > button { transform: translateX(calc((4 - var(--k, 0)) * 40px)) scale(.3) rotate(160deg); }
+.cf-altar.n4::before { opacity: .9; }
+.cf-altar.n5::before { opacity: 1; animation: cfPulse 1.1s ease-in-out infinite alternate; }
+.cf-altar.n3.is-five::before { opacity: .82; animation: none; }
+
+/* Free duel: own deck / random deck (balance stage 5) — the same quiet tabs as the difficulty row */
+.du-mode { display: grid; grid-template-columns: repeat(2, 1fr); }
+.du-mode button { min-height: 40px; padding: 0; border: 0; border-bottom: 2px solid rgba(255, 255, 255, .16); background: none; color: #aab1c8; font: 700 15px/1 var(--font-ui); cursor: pointer; }
+.du-mode .on { border-color: #ffd36b; color: #fff; }
+/* PC: the five cards still fit one row above the result */
+@media (min-width: 860px) and (min-height: 600px) {
+  .cf-screen .cf-altar.is-random.is-five { gap: 8px 4px; }
+  .cf-altar.is-random.is-five > button:not(.cf-result) .tcg,
+  .cf-altar.is-random.is-five > .cf-hole { width: calc(var(--tw) * .62); }
+}

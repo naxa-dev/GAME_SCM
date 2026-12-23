@@ -23,7 +23,7 @@ describe('gear room: release safeguards', () => {
     expect(bare.setBonusTitle).toBeUndefined();
     save.masterEquip!.roan = { head: 'eq_head_iron', armor: NO_GEAR, weapon: NO_GEAR };
     const hat = resolveMasterEquipBonus(save, 'roan');
-    expect(hat.bonusHp - bare.bonusHp).toBe(2);
+    expect(hat.bonusHp - bare.bonusHp).toBe(3); // iron hat +3 health since balance stage 4
     expect(hat.setBonusTitle).toBeUndefined();
   });
 

@@ -21,6 +21,8 @@ import {
   getUltimateTargets,
   ultimateProgress,
   soulSummonExtra,
+  sacrificeWeight,
+  LV3_SACRIFICE_WEIGHT,
   BOSS_MOVE_TEXT,
   getRoundNo,
   getSpellTargets,
@@ -863,21 +865,13 @@ export class BattleController {
     if (tier === 2 && empty && canSoul) {
       return { kind: 'play', action: { type: 'playCreature', handIdx, slot, sacrifices: [] } };
     }
-    if (tier === 3 && unit) {
-      if (alreadyPicked.length === 1 && !alreadyPicked.includes(slot)) {
-        return {
-          kind: 'play',
-          action: { type: 'playCreature', handIdx, slot, sacrifices: [alreadyPicked[0], slot] },
-        };
+    if (tier === 3 && unit && !alreadyPicked.includes(slot)) {
+      const next = [...alreadyPicked, slot];
+      if (this.sacWeight(next) >= LV3_SACRIFICE_WEIGHT) {
+        return { kind: 'play', action: { type: 'playCreature', handIdx, slot, sacrifices: next } };
       }
-      if (alreadyPicked.length === 0 && unit.tier >= 2) {
-        return { kind: 'play', action: { type: 'playCreature', handIdx, slot, sacrifices: [slot] } };
-      }
-      if (alreadyPicked.length === 0) {
-        const otherCreatures = P0.board.filter((u, idx) => u !== null && idx !== slot).length;
-        if (otherCreatures >= 1) {
-          return { kind: 'sac1', slot };
-        }
+      if (this.sacWeight(next) + this.sacWeight(this.otherSacSlots(next)) >= LV3_SACRIFICE_WEIGHT) {
+        return { kind: 'sac1', slot };
       }
     }
     if (tier === 3 && empty && alreadyPicked.length === 0 && canSoul) {
@@ -888,9 +882,28 @@ export class BattleController {
 
   public applyFirstSacrificeDrop(handIdx: number, slot: number) {
     sfx.play('click');
-    this.sel = { kind: 'hand', handIdx, sacPicked: [slot] };
-    this.message = '제물 하나를 더 고르세요';
+    const before = this.sel.kind === 'hand' && this.sel.handIdx === handIdx ? this.sel.sacPicked : [];
+    const picked = before.includes(slot) ? before : [...before, slot];
+    this.sel = { kind: 'hand', handIdx, sacPicked: picked };
+    this.message = this.sacMoreHint(picked);
     this.render();
+  }
+
+  /** Weight of chosen sacrifices for a Lv.3: a Lv.1 counts 1, a Lv.2+ counts 2 */
+  private sacWeight(slots: number[]): number {
+    const P0 = this.state.p[0];
+    return slots.reduce((sum, s) => sum + (P0.board[s] ? sacrificeWeight(P0.board[s]!) : 0), 0);
+  }
+
+  /** My creatures not chosen yet */
+  private otherSacSlots(picked: number[]): number[] {
+    const P0 = this.state.p[0];
+    return [0, 1, 2, 3, 4, 5].filter(s => P0.board[s] && !picked.includes(s));
+  }
+
+  private sacMoreHint(picked: number[]): string {
+    const left = LV3_SACRIFICE_WEIGHT - this.sacWeight(picked);
+    return left >= 2 ? '제물을 더 고르세요. Lv.1 둘이나 Lv.2 하나가 더 필요해요' : '제물 하나를 더 고르세요. 마지막 칸에 나타나요';
   }
   /** Centre of a figure in screen pixels of the battle */
   private spotPx(side: 0 | 1, slot: number): { x: number; y: number } {
@@ -2742,8 +2755,8 @@ export class BattleController {
 
         case 'redraw':
           sfx.play('move');
-          this.message = '카드를 한 장 바꿨어요';
-          this.pushLog('아군 패 1장 교체');
+          this.message = ev.side === 0 ? '카드를 한 장 바꿨어요' : '상대가 카드를 한 장 바꿨어요';
+          this.pushLog(`${ev.side === 0 ? '아군' : '적'} 패 1장 교체`);
           break;
 
         case 'attack': {
@@ -3385,7 +3398,7 @@ export class BattleController {
     if (effCost > this.state.p[0].mana) return `소울이 ${effCost - this.state.p[0].mana}만큼 모자라요`;
     if (def.type === 'land' && this.isSameOwnedLand(id)) return '이미 같은 땅이에요';
     if (def.type === 'creature' && (def.tier ?? 1) >= 2)
-      return (def.tier === 2 ? 'Lv.2는 내 생물 하나를 바치거나' : 'Lv.3은 내 생물 둘(또는 Lv.2 하나)\u2060을 바치거나') +
+      return (def.tier === 2 ? 'Lv.2는 내 생물 하나를 바치거나' : 'Lv.3은 내 생물 셋(Lv.2는 둘로 쳐요)\u2060을 바치거나') +
         ` 소울을 ${soulSummonExtra(def.tier ?? 2)} 더 내면 나와요`;
     if (def.type === 'creature') return '빈 칸이 없어요';
     if (def.type === 'trap') return '함정은 2장까지 놓을 수 있어요';
@@ -3445,7 +3458,7 @@ export class BattleController {
     } else if (def.type === 'creature') {
       const soul = (def.tier ?? 1) >= 2 && this.canSoulSummon(id, def.tier ?? 1) ? ` 빈 칸은 소울 +${soulSummonExtra(def.tier ?? 1)}` : '';
       if (def.tier === 2) this.message = `제물로 바칠 내 생물 위로 끌어 놓아요.${soul}`;
-      else if (def.tier === 3) this.message = `제물 위로 끌어 놓아요. Lv.2 하나나 생물 둘이 필요해요.${soul}`;
+      else if (def.tier === 3) this.message = `제물 위로 끌어 놓아요. 생물 셋이 필요해요(Lv.2는 둘로 쳐요).${soul}`;
       else this.message = '초록 칸으로 끌어 놓거나 초록 칸을 누르면 소환돼요';
     } else if (def.type === 'trap') {
       this.message = tapToPlace ? '전장 위로 끌어 놓거나 함정 놓기를 누르세요' : '전장 위로 끌어 놓으면 함정을 놓아요';
@@ -3543,23 +3556,24 @@ export class BattleController {
             return;
           }
           if (tier === 3 && unit) {
-            if (this.sel.sacPicked.length === 0 && unit.tier >= 2) {
-              this.executePlayerAction({ type: 'playCreature', handIdx, slot, sacrifices: [slot] });
-              return;
-            }
             if (this.sel.sacPicked.includes(slot)) {
               this.sel.sacPicked = this.sel.sacPicked.filter(s => s !== slot);
               this.render();
               return;
             }
             const nextPicked = [...this.sel.sacPicked, slot];
-            if (nextPicked.length === 2) {
+            if (this.sacWeight(nextPicked) >= LV3_SACRIFICE_WEIGHT) {
               this.executePlayerAction({ type: 'playCreature', handIdx, slot, sacrifices: nextPicked });
+              return;
+            }
+            if (this.sacWeight(nextPicked) + this.sacWeight(this.otherSacSlots(nextPicked)) < LV3_SACRIFICE_WEIGHT) {
+              this.message = '제물이 모자라요. 생물 셋이 필요해요(Lv.2는 둘로 쳐요)';
+              this.render();
               return;
             }
             sfx.play('click');
             this.sel.sacPicked = nextPicked;
-            this.message = '하나 더 고르세요. 두 번째 칸에 나타나요';
+            this.message = this.sacMoreHint(nextPicked);
             this.render();
             return;
           }
@@ -3813,7 +3827,8 @@ export class BattleController {
                 overlayHtml = `<div class="iso-tag sac-tag-iso">고름</div>`;
               } else {
                 diamondCls += ' dia-sac';
-                overlayHtml = `<div class="iso-tag sac-tag-iso">${this.sel.sacPicked.length === 1 ? '여기 등장' : unit.tier >= 2 ? '대제물' : '제물'}</div>`;
+                const completes = this.sacWeight([...this.sel.sacPicked, slot]) >= LV3_SACRIFICE_WEIGHT;
+                overlayHtml = `<div class="iso-tag sac-tag-iso">${completes && this.sel.sacPicked.length > 0 ? '여기 등장' : unit.tier >= 2 ? '대제물' : '제물'}</div>`;
               }
             }
           } else if (def.type === 'spell') {
@@ -4230,7 +4245,8 @@ export class BattleController {
     const left = this.state.p[1].hp;
     const m = MASTERS[this.state.p[0].masterId];
     const tips: string[] = [];
-    if (left <= 6) tips.push(`상대 체력이 ${left} 남았어요. 조금만 더 하면 이겨요!`);
+    // Said plainly, not as a nudge next to the revive ad (balance stage 6, 13+ review)
+    if (left <= 6) tips.push(`상대 체력이 ${left} 남았어요. 다시 싸우면 이길 수 있어요`);
     if (this.cfg.isBossStage) tips.push('빨간 칸은 다음 차례에 공격이 떨어지는 곳이에요. 주인공과 생물을 미리 옮겨 보세요');
     if (!this.playerHighTierSummoned) tips.push('바칠 생물이 없으면 소울을 더 내고 큰 생물을 빈 칸에 부를 수 있어요');
     if (!this.state.p[0].ultUsed) tips.push(`이름 아래 주황 막대가 차면 결전 기술 ${josaRo(`'${m.ultName}'`)} 뒤집을 수 있어요`);

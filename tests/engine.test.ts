@@ -21,7 +21,8 @@ describe('Soul Card Chronicle Engine', () => {
     }
   });
 
-  it('supports Lv.2 (1 sacrifice) and Lv.3 (2 sacrifices or 1 Lv.2 sacrifice) summons', () => {
+  // Balance stage 3 user decision: a Lv.3 (boss) needs sacrifices worth 3 — three Lv.1, or a Lv.2 (counts 2) and one more
+  it('supports Lv.2 (1 sacrifice) and Lv.3 (3 sacrifices, a Lv.2 counting 2) summons', () => {
     const deck0 = ['f_imp', 'f_imp', 'f_knight', 'f_dragon', 'f_wolf', ...STARTER_DECK.slice(0, 19)];
     const { state } = newGame({
       players: [
@@ -51,13 +52,15 @@ describe('Soul Card Chronicle Engine', () => {
     expect(state.p[0].board[0]?.cardId).toBe('f_knight');
     expect(state.p[0].grave).toContain('f_imp');
 
-    // Lv.3 dragon can now sacrifice ONLY the Lv.2 knight (1 high-tier sacrifice)!
+    // Lv.3 dragon: the Lv.2 knight alone is no longer enough; the knight (2) with the imp (1) is
     const lv3Opts = getCreaturePlayOptions(state, 0, 'f_dragon');
-    const singleLv2Sac = lv3Opts.find(o => o.sacrifices.length === 1 && o.sacrifices[0] === 0);
-    expect(singleLv2Sac).toBeDefined();
+    expect(lv3Opts.find(o => o.sacrifices.length === 1)).toBeUndefined();
+    const knightAndImp = lv3Opts.find(o => o.sacrifices.length === 2 && o.sacrifices.includes(0) && o.sacrifices.includes(1));
+    expect(knightAndImp).toBeDefined();
 
-    applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0, sacrifices: [0] });
-    expect(state.p[0].board[0]?.cardId).toBe('f_dragon');
+    applyAction(state, { type: 'playCreature', handIdx: 0, slot: knightAndImp!.slot, sacrifices: knightAndImp!.sacrifices });
+    expect(state.p[0].board[knightAndImp!.slot]?.cardId).toBe('f_dragon');
+    expect(state.p[0].board.filter(Boolean).length).toBe(1);
   });
 
   it('supports position swap (including swapping Master) and front-row protection', () => {
@@ -110,17 +113,19 @@ describe('Soul Card Chronicle Engine', () => {
     state.p[0].mana = 10;
 
     // P1 summons Swift Wolf (3/2) and attacks P2 Master -> Mirror Trap triggers & reflects 3 dmg!
+    // Sera's start HP is a balance number (stage 1: 32 → 30), so compare with what she started at
+    const p2Hp = state.p[1].hp;
     applyAction(state, { type: 'playCreature', handIdx: 0, slot: 0 });
     const evAtk = applyAction(state, { type: 'attack', from: 0, to: 4 });
     expect(evAtk.some(e => e.kind === 'triggerTrap' && e.cardId === 'l_trap_mirror')).toBe(true);
     expect(state.p[0].board[0]).toBeNull(); // Wolf died from reflected damage!
-    expect(state.p[1].hp).toBe(32); // P2 Master untouched
+    expect(state.p[1].hp).toBe(p2Hp); // P2 Master untouched
 
     // P1 casts Fireball -> Counter Spell triggers!
     const p1HpBefore = state.p[0].hp;
     const evSpell = applyAction(state, { type: 'playSpell', handIdx: 0, target: { side: 1, slot: 4 } });
     expect(evSpell.some(e => e.kind === 'triggerTrap' && e.cardId === 'w_trap_counter')).toBe(true);
-    expect(state.p[1].hp).toBe(32); // Fireball countered
+    expect(state.p[1].hp).toBe(p2Hp); // Fireball countered
     expect(state.p[0].hp).toBe(p1HpBefore - 2); // P1 took 2 counter damage
 
     // P1 overwrites Water Land with Fire Land -> Fire creatures get +1 ATK / +1 HP

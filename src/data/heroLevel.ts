@@ -1,6 +1,7 @@
 /**
  * Hero Mastery (Lv.1 ~ Lv.10):
- * Compact, non-inflationary mastery progression (+3 max HP cap across all 10 levels)
+ * Compact, non-inflationary mastery progression (+4 max HP across all 10 levels, one visible reward per level;
+ * balance stage 4 spread the old big steps — skill power at Lv.4, Royal Swap with ward — and filled the empty Lv.7)
  * that unlocks horizontal tactical playstyles (Style B at Lv.3, Royal Swap at Lv.6, Awakening at Lv.10)
  * instead of snowballing raw HP/Mana stats over card strategy.
  */
@@ -15,12 +16,13 @@ export const CATCH_UP_XP_MULTIPLIER = 2.5;
 export const HERO_PERKS: { level: number; text: string }[] = [
   { level: 2, text: '주인공 체력 +1' },
   { level: 3, text: '전술 유파 B 기술 해금!' },
-  { level: 4, text: '주인공 기술 위력 +1' },
-  { level: 5, text: '주인공 체력 +1' },
+  { level: 4, text: '주인공 체력 +1' },
+  { level: 5, text: '전투 시작 결계 +2' },
   { level: 6, text: '왕의 교대 패시브 해금!' },
-  { level: 8, text: '주인공 체력 +1' },
-  { level: 9, text: '전투 시작 결계 +2' },
-  { level: 10, text: '마스터 각성: 주인공 공격력 +1 & 오라 각성' },
+  { level: 7, text: '주인공 체력 +1' },
+  { level: 8, text: '주인공 공격력 +1' },
+  { level: 9, text: '주인공 체력 +1' },
+  { level: 10, text: '마스터 각성: 전투 시작 결계 +2 & 오라 각성' },
 ];
 
 export function heroXp(save: SaveData, hero: MasterDef['id']): number {
@@ -64,15 +66,17 @@ export function heroLevelProgress(save: SaveData, hero: MasterDef['id']): number
   return (heroXp(save, hero) - from) / (to - from);
 }
 
-/** Adds compact mastery bonuses without stat inflation (max +3 HP, +1 ATK, +2 Ward, no Turn-1 Mana snowball). */
+/** Adds compact mastery bonuses without stat inflation (max +4 HP, +1 ATK, +4 Ward, Royal Swap). */
 export function addHeroLevelBonus(out: MasterEquipBonus, level: number) {
   if (level >= 2) out.bonusHp += 1;
-  if (level >= 4) out.skillPowerBonus += 1;
-  if (level >= 5) out.bonusHp += 1;
+  if (level >= 4) out.bonusHp += 1;
+  if (level >= 5) out.masterWard += 2;
   if (level >= 6) out.royalSwapUnlocked = true;
-  if (level >= 8) out.bonusHp += 1;
-  if (level >= 9) out.masterWard += 2;
-  if (level >= 10) out.bonusAtk += 1;
+  if (level >= 7) out.bonusHp += 1;
+  if (level >= 8) out.bonusAtk += 1;
+  if (level >= 9) out.bonusHp += 1;
+  // Lv.10: ward, not skill power — +1 skill power was worth 5 points to Nox and 32 to Chloe (balance stage 4)
+  if (level >= 10) out.masterWard += 2;
 }
 
 /** Wins teach more than losses; harder fights teach more. Newly joined heroes below maxHeroLevel get 2.5x catch-up XP. */

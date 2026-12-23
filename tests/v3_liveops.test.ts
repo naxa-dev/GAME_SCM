@@ -10,6 +10,7 @@ import {
   sellSingleCardCopy,
 } from '../src/data/crafting';
 import { resolveMasterEquipBonus, STARTER_UNLOCKED_EQUIP } from '../src/data/equipment';
+import { GATE_CURVE } from '../src/data/gates';
 import { gradeOf } from '../src/data/grades';
 import { SHOP_PACKS, STARTER_DECK } from '../src/data/stages';
 import { VN_SCRIPTS } from '../src/data/vnScripts';
@@ -161,46 +162,51 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
     expect(canCollectionFormValidDeck(save.collection)).toBe(true);
     expect(previewBulkSellDuplicates(save).totalCards).toBe(0);
 
-    // 3-card synthesis from this minimum boundary must also be safely blocked
+    // 5-card synthesis from this minimum boundary must also be safely blocked
+    // balance stage 5: crafting takes five cards
     const remIds = Object.entries(save.collection).flatMap(([id, cnt]) => Array(cnt).fill(id) as string[]);
-    if (remIds.length >= 3) {
-      const prev3 = previewRandomCraft3(save, remIds.slice(0, 3));
+    if (remIds.length >= 5) {
+      const prev3 = previewRandomCraft3(save, remIds.slice(0, 5));
       expect(prev3.canExecute).toBe(false);
-      expect(executeRandomCraft3(save, remIds.slice(0, 3)).ok).toBe(false);
+      expect(executeRandomCraft3(save, remIds.slice(0, 5)).ok).toBe(false);
     }
   });
 
-  it('has no 10-try guarantee, can fail (one input back), and enforces lock/discovery/mission on 3-card synthesis', () => {
+  it('has no 10-try guarantee, can fail (three inputs back), and enforces lock/discovery/mission on 5-card synthesis', () => {
     const save = createDefaultSave();
     save.gold = 5000;
     save.collection['f_imp'] = 10;
 
-    const prev10th = previewRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp']);
+    // balance stage 5: crafting takes five cards
+    const prev10th = previewRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp', 'f_imp', 'f_imp']);
 
-    // A failure (일반 inputs: 5%) gives no card back but one input, and spends the gold
-    expect(craftFailPct(1)).toBe(5);
-    expect(craftFailPct(5)).toBe(25);
+    // A failure (일반 inputs: 3%) gives no card back but three of the five inputs, and spends the gold
+    expect(craftFailPct(1)).toBe(3); // was 5
+    expect(craftFailPct(5)).toBe(15); // was 25
     const impsBefore = save.collection['f_imp'];
     const goldBefore = save.gold;
     let k = 0;
-    const failed = executeRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp'], () => [0.01, 0.4][k++] ?? 0.5);
+    const failed = executeRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp', 'f_imp', 'f_imp'], () => [0.01, 0.4, 0.4, 0.4][k++] ?? 0.5);
     expect(failed.ok).toBe(true);
     expect(failed.failed).toBe(true);
     expect(failed.outputCardId).toBeUndefined();
     expect(failed.returnedCardId).toBe('f_imp');
-    expect(save.collection['f_imp']).toBe(impsBefore - 2);
+    expect(failed.returnedCardIds).toEqual(['f_imp', 'f_imp', 'f_imp']);
+    expect(save.collection['f_imp']).toBe(impsBefore - 2); // 5 spent, 3 back
     expect(save.gold).toBe(goldBefore - prev10th.goldCost);
 
-    // Unified 3-card synthesis respects ★ card locks, unlocks undiscovered Codex entry, and increments crafts mission stat
+    // Unified 5-card synthesis respects ★ card locks, unlocks undiscovered Codex entry, and increments crafts mission stat
     save.collection['d_skeleton'] = 3;
     save.collection['d_bone_pawn'] = 3;
     save.collection['d_grave_hound'] = 3;
     toggleCardLock(save, 'd_skeleton');
-    expect(executeRandomCraft3(save, ['d_skeleton', 'd_bone_pawn', 'd_grave_hound']).ok).toBe(false);
+    // balance stage 5: crafting takes five cards
+    const darkFive = ['d_skeleton', 'd_skeleton', 'd_bone_pawn', 'd_bone_pawn', 'd_grave_hound'];
+    expect(executeRandomCraft3(save, darkFive).ok).toBe(false);
 
     toggleCardLock(save, 'd_skeleton');
     const craftsBefore = save.missions?.stats.crafts ?? 0;
-    const crafted = executeRandomCraft3(save, ['d_skeleton', 'd_bone_pawn', 'd_grave_hound'], passFail(() => 0.15));
+    const crafted = executeRandomCraft3(save, darkFive, passFail(() => 0.15));
     expect(crafted.ok).toBe(true);
     expect(isCardDiscovered(save, crafted.outputCardId!)).toBe(true);
     expect(save.missions?.stats.crafts).toBe(craftsBefore + 1);
@@ -385,18 +391,24 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
     for (const el of ELEMENT_ORDER) {
       if (el === 'neutral') continue;
       const reg = WORLD_REGIONS.find(r => r.el === el)!;
+      // Balance stage 3: a gate's health may dip where its twist or rival kind eases it (an easing below 일반 cards
+      // comes off health), so the climb is checked on the base health curve; gold still climbs gate by gate
       for (let i = 1; i < reg.stages.length; i++) {
-        expect(reg.stages[i].hp).toBeGreaterThanOrEqual(reg.stages[i - 1].hp);
+        expect(GATE_CURVE.hp[i]).toBeGreaterThanOrEqual(GATE_CURVE.hp[i - 1]);
         expect(reg.stages[i].rewardGold).toBeGreaterThanOrEqual(reg.stages[i - 1].rewardGold);
       }
     }
 
-    // Repeat-clear on boss stage can roll g5 (~5%) when rng hits the top 5% bucket!
+    // Balance stage 5: odds follow the lands beaten; the first guardian tops out at 희귀 (3%), and the top roll lands there
     const save = createDefaultSave();
     const boss = WORLD_REGIONS[1].stages[14];
-    expect(getStageBandOdds(boss)).toEqual([0, 40, 35, 20, 5]);
-    const topRollLoot = rollStageRewardChoices(save, boss, false, () => 0.97);
-    expect(topRollLoot.choices.some(id => gradeOf(id) === 5)).toBe(true);
+    expect(getStageBandOdds(boss)).toEqual([72, 25, 3, 0, 0]);
+    expect(getStageBandOdds(boss, false, 4)).toEqual([25, 53, 20, 2, 0]);
+    // A guardian beaten again rolls like gates 11-14 (no farming the boss row); the first win keeps the boss row
+    const topRollLoot = rollStageRewardChoices(save, boss, false, () => 0.99);
+    expect(Math.max(...topRollLoot.choices.map(gradeOf))).toBe(2);
+    const firstWin = rollStageRewardChoices(save, boss, true, () => 0.99);
+    expect(firstWin.choices.some(id => gradeOf(id) >= 3)).toBe(true);
 
     // Every VN script has at least 2 dramatic lines (zero 1-line stubs!)
     for (const [id, sc] of Object.entries(VN_SCRIPTS)) {

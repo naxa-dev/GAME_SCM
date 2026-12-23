@@ -171,11 +171,11 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
     expect(sprout.maxHp).toBe(6);
   });
 
-  it('keeps saved decks valid at the start (grade ups now go through the 3-card craft)', () => {
+  it('keeps saved decks valid at the start (grade ups now go through the 5-card craft)', () => {
     const save = createDefaultSave();
     save.gold = 1000;
 
-    // 1. Deck protection blocks 3-card synthesis when copies of g_wolf are locked in Deck 1 (2 in Deck 1, 2 owned -> 0 spares)
+    // 1. Deck protection blocks 5-card synthesis when copies of g_wolf are locked in Deck 1 (2 in Deck 1, 2 owned -> 0 spares)
     expect(validateDeck(save.decks[0].cards, save.collection).ok).toBe(true);
 
   });
@@ -189,13 +189,13 @@ describe('v2.0 Phase 1 — Elemental Archetypes, Synthesis Altar, Milestones & S
     const c15 = claimCollectionMilestone(save, 'ms_15');
     expect(c15.ok).toBe(true);
     expect(save.gold).toBeGreaterThan(goldBefore);
-    expect(save.collection['f_mage~2']).toBe(1);
+    expect(save.collection['f_mage']).toBeGreaterThanOrEqual(1); // balance stage 5: milestone cards one grade lower
     // Cannot double-claim
     expect(claimCollectionMilestone(save, 'ms_15').ok).toBe(false);
 
-    // Card acquisition source guide points to Gem Summon & 3-Card Synthesis (and marks Stag King ending-exclusive)
+    // Card acquisition source guide points to Gem Summon & 5-Card Synthesis (and marks Stag King ending-exclusive)
     const dragonGuide = getCardSourceGuide('f_dragon');
-    expect(dragonGuide.packNames).toEqual(['보석 소환', '3장 조합']);
+    expect(dragonGuide.packNames).toEqual(['보석 소환', '5장 조합']); // balance stage 5: crafting takes five cards (was '3장 조합')
     expect(getCardSourceGuide('d_stag').endingExclusive).toBe(true);
 
     // Story Chronicle architecture check

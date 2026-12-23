@@ -27,10 +27,15 @@ export function withGrade(id: string, grade: Grade): string {
 const ATK_GAIN = [0, 0, 1, 1, 2];
 const HP_GAIN = [0, 1, 1, 2, 2];
 const ARRIVAL = [0, 0, 0, 1, 1];
-const VALUE = [0, 1, 1, 2, 2];
-// Non-flat spells/traps drop cost by at most -1 (preventing simultaneous -2 cost & +2 damage 4x explosion)
-const CHEAPER_TUNED = [0, 0, 1, 1, 1];
-const CHEAPER_FLAT = [0, 1, 1, 2, 2];
+/**
+ * Balance stage 4: every grade step changes something on the card, and no 2-soul card turns into a 1-soul card
+ * (that grade-3 cut made a fireball 4 damage for 1 soul and undid stage-1 cost fixes).
+ * Spells and traps with a number: the number grows every step; a card costing 3 or more also costs 1 less at grade 4.
+ */
+const VALUE = [0, 1, 2, 3, 3];
+const TRAP_VALUE = [0, 1, 2, 3, 4];
+/** Spells with no number (draw, destroy, revive): heal for the own hero from grade 3 */
+const FLAT_HEAL = [0, 0, 1, 2, 3];
 
 /** Swaps only the primary scaled number in rules text without touching slot/turn/stack markers. */
 function retell(desc: string, from: number, to: number): string {
@@ -140,16 +145,15 @@ export function gradeCard(base: CardDef, grade: Grade): CardDef {
   if (c.type === 'land' && base.landFx) {
     const a0 = base.landFx.allyAtkBonus ?? 0;
     const h0 = base.landFx.allyHpBonus ?? 0;
+    // Balance stage 4: +1 health at grades 2 and 4; grade 3 costs one less, or +1 health where the cost cannot drop;
+    // +1 attack at grade 5 (grade 4 changed nothing before, and 망자의 묘지 was the same at grades 2-4)
     const l = { ...base.landFx };
-    if (grade >= 3) l.allyHpBonus = (l.allyHpBonus ?? 0) + 1;
-    if (grade >= 5) l.allyAtkBonus = (l.allyAtkBonus ?? 0) + 1;
-    c.landFx = l;
     const floor = base.landFx.minCostFloor ?? 1;
     c.cost = Math.max(floor, base.cost - (grade >= 3 ? 1 : 0));
-    if (grade >= 2 && c.cost === base.cost && grade < 3) {
-      // Grade 2 on minCostFloor=2 lands grants +1 체력 early so every step strictly improves
-      c.landFx = { ...l, allyHpBonus: (l.allyHpBonus ?? 0) + 1 };
-    }
+    const hpUp = (grade >= 2 ? 1 : 0) + (grade >= 4 ? 1 : 0) + (grade >= 3 && c.cost === base.cost ? 1 : 0);
+    l.allyHpBonus = (l.allyHpBonus ?? 0) + hpUp;
+    if (grade >= 5) l.allyAtkBonus = (l.allyAtkBonus ?? 0) + 1;
+    c.landFx = l;
     const a1 = c.landFx.allyAtkBonus ?? 0;
     const h1 = c.landFx.allyHpBonus ?? 0;
     c.desc = retellBuff(c.desc, a0, h0, a1, h1);
@@ -170,24 +174,42 @@ export function gradeCard(base: CardDef, grade: Grade): CardDef {
     (base.trapFx !== undefined && base.trapFx.value === undefined);
 
   const minFloor = base.spellFx?.minCostFloor ?? 1;
-  c.cost = Math.max(minFloor, base.cost - (flat ? CHEAPER_FLAT[g] : CHEAPER_TUNED[g]));
 
   if (flat) {
-    // Draw cap guardrail: NEVER jump to 3-card draw; grant +1/+2 Master heal bonus on high grades instead!
-    if (
-      base.spellFx &&
-      (base.spellFx.kind === 'draw' || base.spellFx.kind === 'sacDrawRequiem' || base.spellFx.kind === 'formationCleanse') &&
-      grade >= 3
-    ) {
-      const bonusHeal = grade >= 5 ? 2 : 1;
-      c.spellFx = { ...base.spellFx, bonusHealMaster: bonusHeal };
-      if (!c.desc.includes('주인공 체력')) c.desc = `${c.desc} (내 주인공 체력 ${bonusHeal} 회복)`;
-      if (c.shortDesc && !c.shortDesc.includes('체력')) c.shortDesc = `${c.shortDesc}·체력 ${bonusHeal} 회복`;
-    } else if (base.trapFx && base.trapFx.value === undefined && grade >= 4) {
-      c.trapFx = { ...base.trapFx, value: grade === 5 ? 2 : 1 };
+    // Cost −1 at grade 2 for cards costing 3 or more; a 2-soul card keeps its cost and the step gives what later ones give
+    c.cost = Math.max(minFloor, base.cost - (grade >= 2 && base.cost >= 3 ? 1 : 0));
+    const early = grade >= 2 && c.cost === base.cost ? 1 : 0;
+    if (base.spellFx) {
+      // No 3-card draw ever: higher grades heal the own hero instead
+      const bonusHeal = FLAT_HEAL[g] + early;
+      if (bonusHeal > 0) {
+        c.spellFx = { ...base.spellFx, bonusHealMaster: bonusHeal };
+        c.desc = `${c.desc} (내 주인공 체력 ${bonusHeal} 회복)`;
+        if (c.shortDesc) c.shortDesc = `${c.shortDesc}·체력 ${bonusHeal} 회복`;
+      }
+    } else if (base.trapFx) {
+      // Traps with no number (얼음·포자·거울) get one the engine reads (balance stage 4: it was shown but unused)
+      const v = Math.max(0, g - 1) + early;
+      if (v > 0) {
+        c.trapFx = { ...base.trapFx, value: v };
+        const more: Record<string, string> = {
+          freezeNegatePull: `공격자에게 냉기 ${v} 피해`,
+          freezeNegate: `공격자에게 냉기 ${v} 피해`,
+          mirrorShieldReflect: `되돌리는 피해 +${v}`,
+          sporeBloomSpawn: `가시덩굴수 +${v}/+${v}`,
+        };
+        const line = more[base.trapFx.kind];
+        if (line) {
+          c.desc = `${c.desc} (${line})`;
+          if (c.shortDesc) c.shortDesc = `${c.shortDesc}·${line}`;
+        }
+      }
     }
     return c;
   }
+
+  // Cards costing 3 or more cost one less from grade 4; cheaper ones keep their cost
+  c.cost = Math.max(minFloor, base.cost - (grade >= 4 && base.cost >= 3 ? 1 : 0));
 
   if (base.spellFx) {
     const fx = { ...base.spellFx };
@@ -221,7 +243,7 @@ export function gradeCard(base: CardDef, grade: Grade): CardDef {
   }
   if (base.trapFx && base.trapFx.value !== undefined) {
     const fromVal = base.trapFx.value;
-    const toVal = fromVal + VALUE[g] + (grade === 5 && base.cost === 1 ? 1 : 0);
+    const toVal = fromVal + TRAP_VALUE[g];
     c.trapFx = { ...base.trapFx, value: toVal };
     c.desc = retell(c.desc, fromVal, toVal);
     if (c.shortDesc) c.shortDesc = retell(c.shortDesc, fromVal, toVal);

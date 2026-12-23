@@ -1,0 +1,6 @@
+[S4 set neutral] 57.6% → 13.3 pts (n=2880)
+[S4 set fire] 63.5% → 24.1 pts (n=2880)
+[S4 set water] 61.7% → 20.7 pts (n=2880)
+[S4 set forest] 64.5% → 26 pts (n=2880)
+[S4 set light] 61.3% → 20 pts (n=2880)
+[S4 set dark] 62.6% → 22.4 pts (n=2880)

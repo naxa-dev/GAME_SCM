@@ -4,11 +4,15 @@ import { HERO_LEVEL_XP } from '../src/data/heroLevel';
 import { createDefaultSave, normalizeLoadedSave } from '../src/state/storage';
 
 describe('horizontal tactical equipment & set resonance (replacing legacy weapon grade bloat)', () => {
-  it('enforces uniform non-inflationary base stats across all 18 equipment pieces (+2 HP / +3 HP / +1 ATK)', () => {
+  // Balance stage 4: base stats differ by piece (a strong effect comes with less health), so the check is that every
+  // piece says what it gives: "체력 +N" in its text exactly when it adds N health, and sigils keep their +1 attack
+  it('keeps every piece honest about its base stats, within the slot budgets', () => {
     expect(EQUIP_ITEMS.length).toBe(18);
     for (const it of EQUIP_ITEMS) {
-      if (it.slot === 'head') expect(it.bonusHp).toBe(2);
-      if (it.slot === 'armor') expect(it.bonusHp).toBe(3);
+      const said = it.desc.match(/체력 \+(\d+)/);
+      expect(said ? Number(said[1]) : 0, it.id).toBe(it.bonusHp ?? 0);
+      if (it.slot === 'head') expect(it.bonusHp ?? 0).toBeLessThanOrEqual(3);
+      if (it.slot === 'armor') expect(it.bonusHp ?? 0).toBeLessThanOrEqual(4);
       if (it.slot === 'weapon') expect(it.bonusAtk).toBe(1);
       if (it.el !== 'neutral') {
         expect(it.rarity).toBe('SR');
@@ -25,7 +29,7 @@ describe('horizontal tactical equipment & set resonance (replacing legacy weapon
     // 1. 2-Set Water + 1 Fire -> Water 2-Set Resonance
     save.masterEquip!.kain = { head: 'eq_head_water', armor: 'eq_armor_water', weapon: 'eq_weapon_fire' };
     const twoSet = resolveMasterEquipBonus(save, 'kain');
-    expect(twoSet.bonusHp).toBe(5);
+    expect(twoSet.bonusHp).toBe(2); // water hat +2, water back 0, fire sigil 0 (balance stage 4)
     expect(twoSet.bonusAtk).toBe(1);
     expect(twoSet.setElement).toBe('water');
     expect(twoSet.setCount).toBe(2);

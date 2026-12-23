@@ -8,6 +8,7 @@ import {
   GEM_COST_TEN,
   getGemSummonOddsDisclosure,
   PICKUP_UR_BOSSES,
+  UR_PITY_LIMIT,
 } from '../src/state/storage';
 
 /** A seeded random source (mulberry32), so runs are the same every time */
@@ -96,7 +97,8 @@ describe('summon: what the screen shows is what happens', () => {
     expect(save.pityUrCount).toBe(before + 1);
   });
 
-  it('the ★★★★ pity holds across banners: never more than 60 pulls between two', () => {
+  // Balance stage 5: the pity count is UR_PITY_LIMIT (80, was 60)
+  it('the ★★★★ pity holds across banners: never more than UR_PITY_LIMIT pulls between two', () => {
     const save = createDefaultSave();
     save.freeTenPullAvailable = false;
     const rng = seeded(42);
@@ -110,7 +112,7 @@ describe('summon: what the screen shows is what happens', () => {
       gap = getCard(baseId(res.cards![0])).rarity === 'UR' ? 0 : gap + 1;
       worst = Math.max(worst, gap);
     }
-    expect(worst).toBeLessThan(60);
+    expect(worst).toBeLessThan(UR_PITY_LIMIT);
   });
 
   it('a summon that fails half way leaves the gems where they were', () => {

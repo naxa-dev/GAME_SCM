@@ -1,0 +1,45 @@
+{"label":"HARD dark_1 t0","win":53.3,"ci":17.9,"n":30,"rounds":10.7,"boss":false,"ai":"hard","hp":35,"mana":0,"pGrade":3,"pLv":10,"twist":"","enemy":"그림자 암살단"}
+{"label":"HARD dark_1 t2","win":46.7,"ci":17.9,"n":30,"rounds":10.9,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.3,"pLv":10,"twist":"","enemy":"그림자 암살단"}
+{"label":"HARD dark_1 t4","win":70,"ci":16.4,"n":30,"rounds":9.8,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.6,"pLv":10,"twist":"","enemy":"그림자 암살단"}
+{"label":"HARD dark_2 t0","win":53.3,"ci":17.9,"n":30,"rounds":10,"boss":false,"ai":"hard","hp":35,"mana":0,"pGrade":3.01,"pLv":10,"twist":"","enemy":"혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_2 t2","win":36.7,"ci":17.2,"n":30,"rounds":10.3,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.31,"pLv":10,"twist":"","enemy":"혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_2 t4","win":23.3,"ci":15.1,"n":30,"rounds":11.2,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.61,"pLv":10,"twist":"","enemy":"혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_3 t0","win":20,"ci":14.3,"n":30,"rounds":9.5,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.02,"pLv":10,"twist":"hand","enemy":"안개 협곡 사신"}
+{"label":"HARD dark_3 t2","win":13.3,"ci":12.2,"n":30,"rounds":9.7,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.32,"pLv":10,"twist":"hand","enemy":"안개 협곡 사신"}
+{"label":"HARD dark_3 t4","win":20,"ci":14.3,"n":30,"rounds":9.9,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.62,"pLv":10,"twist":"hand","enemy":"안개 협곡 사신"}
+{"label":"HARD dark_4 t0","win":56.7,"ci":17.7,"n":30,"rounds":7.8,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.03,"pLv":10,"twist":"giant","enemy":"그림자 암살단"}
+{"label":"HARD dark_4 t2","win":56.7,"ci":17.7,"n":30,"rounds":8.8,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.33,"pLv":10,"twist":"giant","enemy":"그림자 암살단"}
+{"label":"HARD dark_4 t4","win":56.7,"ci":17.7,"n":30,"rounds":7.6,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.63,"pLv":10,"twist":"giant","enemy":"그림자 암살단"}
+{"label":"HARD dark_5 t0","win":60,"ci":17.5,"n":30,"rounds":9,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.04,"pLv":10,"twist":"","enemy":"사령술사 모건"}
+{"label":"HARD dark_5 t2","win":56.7,"ci":17.7,"n":30,"rounds":10.4,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.34,"pLv":10,"twist":"","enemy":"사령술사 모건"}
+{"label":"HARD dark_5 t4","win":40,"ci":17.5,"n":30,"rounds":9.6,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.64,"pLv":10,"twist":"","enemy":"사령술사 모건"}
+{"label":"HARD dark_6 t0","win":56.7,"ci":17.7,"n":30,"rounds":7.8,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.05,"pLv":10,"twist":"quick","enemy":"안개 협곡 사신"}
+{"label":"HARD dark_6 t2","win":53.3,"ci":17.9,"n":30,"rounds":6.9,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.35,"pLv":10,"twist":"quick","enemy":"안개 협곡 사신"}
+{"label":"HARD dark_6 t4","win":63.3,"ci":17.2,"n":30,"rounds":7.5,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.65,"pLv":10,"twist":"quick","enemy":"안개 협곡 사신"}
+{"label":"HARD dark_7 t0","win":80,"ci":14.3,"n":30,"rounds":10.7,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.06,"pLv":10,"twist":"ally","enemy":"노련한 그림자 암살단"}
+{"label":"HARD dark_7 t2","win":66.7,"ci":16.9,"n":30,"rounds":10.2,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.36,"pLv":10,"twist":"ally","enemy":"노련한 그림자 암살단"}
+{"label":"HARD dark_7 t4","win":70,"ci":16.4,"n":30,"rounds":10.2,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.66,"pLv":10,"twist":"ally","enemy":"노련한 그림자 암살단"}
+{"label":"HARD dark_8 t0","win":53.3,"ci":17.9,"n":30,"rounds":11.8,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.07,"pLv":10,"twist":"trap","enemy":"혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_8 t2","win":43.3,"ci":17.7,"n":30,"rounds":11.4,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.37,"pLv":10,"twist":"trap","enemy":"혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_8 t4","win":70,"ci":16.4,"n":30,"rounds":12.1,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.67,"pLv":10,"twist":"trap","enemy":"혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_9 t0","win":43.3,"ci":17.7,"n":30,"rounds":10.8,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.08,"pLv":10,"twist":"guard","enemy":"노련한 안개 협곡 사신"}
+{"label":"HARD dark_9 t2","win":53.3,"ci":17.9,"n":30,"rounds":9.5,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.38,"pLv":10,"twist":"guard","enemy":"노련한 안개 협곡 사신"}
+{"label":"HARD dark_9 t4","win":36.7,"ci":17.2,"n":30,"rounds":9.8,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.68,"pLv":10,"twist":"guard","enemy":"노련한 안개 협곡 사신"}
+{"label":"HARD dark_10 t0","win":33.3,"ci":16.9,"n":30,"rounds":11.2,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.09,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD dark_10 t2","win":36.7,"ci":17.2,"n":30,"rounds":11.9,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.39,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD dark_10 t4","win":40,"ci":17.5,"n":30,"rounds":11.7,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.69,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD dark_11 t0","win":76.7,"ci":15.1,"n":30,"rounds":10.4,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.1,"pLv":10,"twist":"rich","enemy":"노련한 혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_11 t2","win":83.3,"ci":13.3,"n":30,"rounds":10,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.4,"pLv":10,"twist":"rich","enemy":"노련한 혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_11 t4","win":73.3,"ci":15.8,"n":30,"rounds":9.8,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.7,"pLv":10,"twist":"rich","enemy":"노련한 혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_12 t0","win":83.3,"ci":13.3,"n":30,"rounds":9.3,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.11,"pLv":10,"twist":"hand","enemy":"노련한 그림자 암살단"}
+{"label":"HARD dark_12 t2","win":70,"ci":16.4,"n":30,"rounds":11.9,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.41,"pLv":10,"twist":"hand","enemy":"노련한 그림자 암살단"}
+{"label":"HARD dark_12 t4","win":80,"ci":14.3,"n":30,"rounds":11.1,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.71,"pLv":10,"twist":"hand","enemy":"노련한 그림자 암살단"}
+{"label":"HARD dark_13 t0","win":66.7,"ci":16.9,"n":30,"rounds":10,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.12,"pLv":10,"twist":"giant","enemy":"노련한 안개 협곡 사신"}
+{"label":"HARD dark_13 t2","win":53.3,"ci":17.9,"n":30,"rounds":8.5,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.42,"pLv":10,"twist":"giant","enemy":"노련한 안개 협곡 사신"}
+{"label":"HARD dark_13 t4","win":53.3,"ci":17.9,"n":30,"rounds":8.1,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.72,"pLv":10,"twist":"giant","enemy":"노련한 안개 협곡 사신"}
+{"label":"HARD dark_14 t0","win":56.7,"ci":17.7,"n":30,"rounds":9.4,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.13,"pLv":10,"twist":"quick","enemy":"노련한 혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_14 t2","win":73.3,"ci":15.8,"n":30,"rounds":7.4,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.43,"pLv":10,"twist":"quick","enemy":"노련한 혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_14 t4","win":53.3,"ci":17.9,"n":30,"rounds":8,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.73,"pLv":10,"twist":"quick","enemy":"노련한 혈월의 귀족 뱀파이어"}
+{"label":"HARD dark_15 t0","win":50,"ci":17.9,"n":30,"rounds":9,"boss":true,"ai":"hard","hp":41,"mana":0,"pGrade":3.14,"pLv":10,"twist":"","enemy":"저주를 짊어진 마왕 루시퍼"}
+{"label":"HARD dark_15 t2","win":60,"ci":17.5,"n":30,"rounds":8.6,"boss":true,"ai":"hard","hp":42,"mana":0,"pGrade":3.44,"pLv":10,"twist":"","enemy":"저주를 짊어진 마왕 루시퍼"}
+{"label":"HARD dark_15 t4","win":60,"ci":17.5,"n":30,"rounds":9.2,"boss":true,"ai":"hard","hp":42,"mana":0,"pGrade":3.74,"pLv":10,"twist":"","enemy":"저주를 짊어진 마왕 루시퍼"}

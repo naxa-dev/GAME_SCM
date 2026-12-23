@@ -152,7 +152,8 @@ export function raiseDeck(deck: string[], power: number): string[] {
 }
 
 /** Which grades each difficulty may field. Easy stays common/uncommon, normal tops out at rare. */
-export const GRADE_BAND: Record<'easy' | 'normal' | 'hard', [Grade, Grade]> = { easy: [1, 2], normal: [1, 3], hard: [1, 5] };
+// Balance stage 3: every story gate plays the normal AI now, so late lands need 영웅 cards too (normal was capped at 희귀)
+export const GRADE_BAND: Record<'easy' | 'normal' | 'hard', [Grade, Grade]> = { easy: [1, 2], normal: [1, 4], hard: [1, 5] };
 
 /** How many of a hard rival's cards are lifted to hero grade: 1 at the first hard gate, up to 4. */
 export function hardLifts(step: number): number {
@@ -211,25 +212,79 @@ export interface GateTuning {
   manaBonus: number;
 }
 
+/**
+ * Balance stage 3: rivals follow the stage-2 baseline player (docs/BALANCE.md). The player gains about 0.3 card grade
+ * per guardian, so rivals do too (was 0.08); every gate plays the normal AI (the old jump to the hard AI at
+ * step 14 cost about 30 %p in one gate). Twists that help the rival take a little of its card power back.
+ */
 export const GATE_CURVE = {
-  hp: [22, 24, 25, 26, 28, 28, 29, 30, 30, 31, 31, 32, 32, 33, 34],
-  /** Extra health and card grades for each guardian already beaten */
+  hp: [26, 26, 27, 27, 28, 28, 29, 29, 30, 30, 31, 31, 32, 32, 32],
+  /** Extra health for each guardian already beaten */
   tierHp: 0.5,
-  powerPerGate: 0.035,
-  powerPerTier: 0.08,
-  bossPower: 0,
+  /** Card power within a land (the player grows about 0.3 grade across its 15 gates) */
+  powerPerGate: 0.02,
+  /** Card power by guardians already beaten (0-4) */
+  /** (balance stage 4 lowered tiers 1-4 by 0.4: the baseline player's Lv.10 and gear bonuses shrank by about that much) */
+  tierPower: [0.15, 0.55, 0.87, 1.19, 1.51],
+  bossPower: -0.25,
+  /** The gate-5 elite ran low and the gate-10 twins high against the baseline */
+  elitePower: { 5: -0.45 } as Record<number, number>,
+  /** The gate-10 twins (four lands): [first land, later lands] */
+  twinsPower: [0.4, 0.9] as [number, number],
   bossHp: 0,
-  bossManaFromTier: 9,
+  twistPower: { giant: -0.35, guard: -0.25, rich: -0.45, trap: -0.15, hand: -0.1, ally: 0.15, quick: 0.15 } as Record<GateTwist['kind'], number>,
+  /**
+   * Per land: [first land (only Roan is open), later lands (more heroes)]. Element match-ups made some lands far
+   * easier or harder for the baseline player (balance stage 3 measurements).
+   */
+  landPower: {
+    forest: [0.9, 0],
+    fire: [-1.2, -0.15],
+    water: [-0.25, 0],
+    light: [0, 0],
+    dark: [0.5, 0.35],
+  } as Record<El, [number, number]>,
+  /**
+   * Each land's three rivals were uneven (balance stage 3): the wall rivals ran low (the light one most: healing,
+   * shields and the light terrain), the dark rush rival far too easy.
+   */
+  kindPower: {
+    forest: { wall: -0.3, trick: 0.15 },
+    fire: { wall: -0.3, trick: 0.2 },
+    water: { rush: 0.2 },
+    light: { wall: -1.0, rush: -0.3 },
+    dark: { rush: 0.5, wall: -0.25 },
+  } as Partial<Record<El, Partial<Record<DeckKind, number>>>>,
+  /** Guardians on top of bossPower: [first land, later lands]. Their rage effects differ a lot by land */
+  bossAdj: {
+    forest: [0.25, 0.35],
+    fire: [1.05, -0.3],
+    water: [0.15, -0.9],
+    light: [0.35, -0.75],
+    dark: [0.25, 0],
+  } as Record<El, [number, number]>,
 };
 
-export function tuneGate(no: number, tier: number): GateTuning {
+export function tuneGate(no: number, tier: number, el?: El, kind?: DeckKind, twins = false): GateTuning {
   const c = GATE_CURVE;
   const boss = no === 15;
-  const step = no + tier * 3;
+  const t = Math.max(0, Math.min(4, tier));
+  const twist = el ? gateTwist(el, no) : undefined;
+  const power =
+    c.tierPower[t] +
+    (no - 1) * c.powerPerGate +
+    (c.elitePower[no] ?? 0) +
+    (twins ? c.twinsPower[t ? 1 : 0] : 0) +
+    (boss ? c.bossPower + (el ? c.bossAdj[el][t ? 1 : 0] : 0) : 0) +
+    (twist ? c.twistPower[twist.kind] : 0) +
+    (el ? c.landPower[el][t ? 1 : 0] : 0) +
+    ((el && kind && c.kindPower[el]?.[kind]) ?? 0);
+  // Cards cannot go below 일반, so what is left of an easing comes off the rival's health (1 grade ≈ 22 health)
+  const below = Math.min(0, power);
   return {
-    hp: c.hp[no - 1] + Math.round(tier * c.tierHp) + (boss ? c.bossHp : 0),
-    power: (no - 1) * c.powerPerGate + tier * c.powerPerTier + (boss ? c.bossPower : 0),
-    difficulty: step >= 14 ? 'hard' : step >= 3 ? 'normal' : 'easy',
-    manaBonus: boss && tier >= c.bossManaFromTier ? 1 : 0,
+    hp: Math.max(16, c.hp[no - 1] + Math.round(t * c.tierHp) + (boss ? c.bossHp : 0) + Math.round(below * 22)),
+    power: Math.max(0, power),
+    difficulty: 'normal',
+    manaBonus: 0,
   };
 }

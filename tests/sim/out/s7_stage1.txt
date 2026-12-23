@@ -1,0 +1,45 @@
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mD:/groot/2026/AI/SCM_GAME[39m
+
+[90mstdout[2m | tests/sim/stage1.sim.ts[2m > [22m[2mstage1 round robin
+[22m[39m[STAGE1] {
+ "matches": 2160,
+ "draws": 0,
+ "maxTurnGames": 0,
+ "firstWin": "50% ±2.1",
+ "rounds": {
+  "avg": 10.52,
+  "p10": 6,
+  "p50": 10,
+  "p90": 15
+ },
+ "comebackFrom5HpBehind": "43.4%",
+ "perMatchUse": {
+  "sac": 3.28,
+  "trapSet": 2.49,
+  "trapTrig": 2.3,
+  "land": 1.24,
+  "move": 14.37,
+  "masterAtk": 1.38,
+  "spell": 4.96,
+  "skill": 6.71,
+  "ult": 2,
+  "redraw": 0.85
+ },
+ "hero": {
+  "kain(fire)": "50.3% ±4 | first 52.2%",
+  "sera(light)": "54.8% ±4 | first 55.3%",
+  "nox(dark)": "46.7% ±4 | first 45.3%",
+  "roan(neutral)": "54.5% ±4 | first 47.8%",
+  "erin(forest)": "48.2% ±4 | first 49.4%",
+  "chloe(water)": "45.5% ±4 | first 50.3%"
+ }
+}
+
+ [32m✓[39m tests/sim/stage1.sim.ts[2m > [22mstage1 round robin[33m 49595[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m   Start at [22m 19:33:13
+[2m   Duration [22m 50.31s[2m (transform 166ms, setup 0ms, collect 198ms, tests 49.60s, environment 0ms, prepare 146ms)[22m
+

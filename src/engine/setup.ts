@@ -56,8 +56,11 @@ export function withoutLookalikes(deck: string[], heroSprite: string | undefined
     if (def.type !== 'creature' || def.motif !== heroSprite) return id;
     const fits = (c: (typeof COLLECTIBLE_CARDS)[number]) =>
       c.type === 'creature' && c.motif !== heroSprite && (c.tier ?? 1) === (def.tier ?? 1) && c.rarity !== 'UR';
-    // Same element first; then the same cost from any element; then any creature of the same level
+    // Same element first (same star and cost before others); then the same cost from any element; then any creature of the same level
+    // Same star and cost first, so the swap keeps the deck's shape and the star curve (balance stage 3)
     const tiers = [
+      COLLECTIBLE_CARDS.filter(c => fits(c) && c.el === def.el && c.rarity === def.rarity && c.cost === def.cost),
+      COLLECTIBLE_CARDS.filter(c => fits(c) && c.el === def.el && c.rarity === def.rarity),
       COLLECTIBLE_CARDS.filter(c => fits(c) && c.el === def.el),
       COLLECTIBLE_CARDS.filter(c => fits(c) && c.cost === def.cost),
       COLLECTIBLE_CARDS.filter(fits),

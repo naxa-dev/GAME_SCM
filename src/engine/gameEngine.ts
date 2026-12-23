@@ -25,7 +25,10 @@ export const RULES = {
   maxTraps: 2,
   maxTurns: 35,
   overheatTurn: 28,
-  secondFirstMana: 1,
+  /** Extra souls for the second player on their first turn (balance stage 1: 1 → 2) */
+  secondFirstMana: 2,
+  /** Extra soul for the second player on their second turn too; games are short, so the opening tempo decides them */
+  secondSecondMana: 1,
   secondFirstWard: 2,
 };
 
@@ -406,8 +409,8 @@ export function getEffectiveAtk(st: GameState, side: 0 | 1, slot: number): numbe
     atk += P.equip!.ephemeralAtkBonus!;
   }
 
-  // Tribe Synergy ATK bonuses: dragon, knight, beast!
-  if (c.tribe && (c.tribe === 'dragon' || c.tribe === 'knight' || c.tribe === 'beast') && hasTribeSynergy(st, side, c.tribe)) {
+  // Tribe Synergy ATK bonuses: dragon, knight, beast, undead (not soul tokens: they switch the bond on, real undead hit harder)
+  if (c.tribe && (c.tribe === 'dragon' || c.tribe === 'knight' || c.tribe === 'beast' || (c.tribe === 'undead' && !c.ephemeral)) && hasTribeSynergy(st, side, c.tribe)) {
     atk += 1;
   }
   if (st.land) {
@@ -699,9 +702,18 @@ export function predictAttack(
   return { dmg, counter, superEff: res.superEff, shield: D.shield, why: why.filter(w => w !== '약점').join(', ') || undefined };
 }
 
-/** Extra souls to call a big creature with no sacrifice: +2 for tier 2, +4 for tier 3 */
+/**
+ * Sacrifices a Lv.3 (boss) creature needs, counted by weight: a Lv.1 counts 1, a Lv.2 or bigger counts 2.
+ * Balance stage 3 user decision: boss cards may be taken 3 to a deck, so calling one costs three sacrifices (was two).
+ */
+export const LV3_SACRIFICE_WEIGHT = 3;
+export function sacrificeWeight(c: CreatureInstance): number {
+  return c.tier >= 2 ? 2 : 1;
+}
+
+/** Extra souls to call a big creature with no sacrifice: 2 per sacrifice it would need (Lv.2 +2, Lv.3 +6) */
 export function soulSummonExtra(tier: number): number {
-  return Math.max(0, (tier - 1) * 2);
+  return tier >= 3 ? LV3_SACRIFICE_WEIGHT * 2 : tier === 2 ? 2 : 0;
 }
 
 export function getCreaturePlayOptions(
@@ -735,20 +747,30 @@ export function getCreaturePlayOptions(
     return [...allySlots.map(s => ({ slot: s, sacrifices: [s] })), ...forced];
   }
 
+  // Lv.3: sacrifices worth LV3_SACRIFICE_WEIGHT — a Lv.2+ with one more, or three Lv.1. It lands on the last one
+  // (or, when the chosen ones sit in both rows, on one in the other row too).
   const out: { slot: number; sacrifices: number[] }[] = [];
-  for (const s of allySlots) {
-    const c = P.board[s]!;
-    if (c.tier >= 2) {
-      out.push({ slot: s, sacrifices: [s] });
+  const w = (s: number) => sacrificeWeight(P.board[s]!);
+  const push = (set: number[]) => {
+    const last = set[set.length - 1];
+    out.push({ slot: last, sacrifices: set });
+    const other = set.filter(s => (s < 3) !== (last < 3));
+    if (other.length) {
+      const o = other[other.length - 1];
+      out.push({ slot: o, sacrifices: [...set.filter(s => s !== o), o] });
     }
-  }
+  };
   for (let i = 0; i < allySlots.length; i++) {
     for (let j = i + 1; j < allySlots.length; j++) {
       const a = allySlots[i];
       const b = allySlots[j];
-      out.push({ slot: b, sacrifices: [a, b] });
-      if ((a < 3) !== (b < 3)) {
-        out.push({ slot: a, sacrifices: [b, a] });
+      if (w(a) + w(b) >= LV3_SACRIFICE_WEIGHT) {
+        push([a, b]);
+        continue;
+      }
+      for (let k = j + 1; k < allySlots.length; k++) {
+        const c = allySlots[k];
+        if (w(a) + w(b) + w(c) >= LV3_SACRIFICE_WEIGHT && w(c) === 1) push([a, b, c]);
       }
     }
   }
@@ -1505,7 +1527,7 @@ function triggerBossPhase2(st: GameState, ev: GameEvent[] | null) {
     border: '부하 모두 공격력 +1',
     forest: '부하 모두 보호막',
     fire: '내 생물 모두 화상',
-    water: '내 앞줄 생물이 얼어붙어요',
+    water: '내 가장 센 생물이 얼어붙어요',
     light: '보스가 빛의 결계 6을 둘러요',
     dark: '내 주인공의 생명 2를 빨아들여요',
     constellation: '별빛 결계 4, 부하 모두 공격력·체력 +1',
@@ -1516,8 +1538,19 @@ function triggerBossPhase2(st: GameState, ev: GameEvent[] | null) {
     if (c && terrain === 'constellation') { c.hp += 1; c.maxHp += 1; }
     if (c && terrain === 'forest') c.shield = true;
     const m = Pl.board[s];
-    if (m && terrain === 'fire') m.burn = Math.max(m.burn ?? 0, 2);
-    if (m && terrain === 'water' && s < 3) { m.frozen = true; pushEv(ev, { kind: 'freeze', side: 0, slot: s }); }
+    // Balance stage 3: fire anger burn 2 → 1, water anger freezes only the strongest creature (was the whole front row)
+    if (m && terrain === 'fire') m.burn = Math.max(m.burn ?? 0, 1);
+  }
+  if (terrain === 'water') {
+    let best = -1;
+    for (let s = 0; s < 6; s++) {
+      const m = Pl.board[s];
+      if (m && (best < 0 || m.atk + m.hp > Pl.board[best]!.atk + Pl.board[best]!.hp)) best = s;
+    }
+    if (best >= 0) {
+      Pl.board[best]!.frozen = true;
+      pushEv(ev, { kind: 'freeze', side: 0, slot: best });
+    }
   }
   if (terrain === 'light') B.equipWardLeft = (B.equipWardLeft ?? 0) + 6;
   if (terrain === 'constellation') B.equipWardLeft = (B.equipWardLeft ?? 0) + 4;
@@ -1736,10 +1769,12 @@ function resolveDeaths(st: GameState, ev: GameEvent[] | null, lastAttacker?: { s
               beast.ephemeral = true;
               beast.sick = false;
               beast.atkLeft = 1;
-              if (c.growthStacks > 0) {
-                beast.atk += c.growthStacks;
-                beast.hp += c.growthStacks;
-                beast.maxHp += c.growthStacks;
+              // Inherited growth, plus a graded spore trap's value (balance stage 4)
+              const grow = c.growthStacks + (fx.value ?? 0);
+              if (grow > 0) {
+                beast.atk += grow;
+                beast.hp += grow;
+                beast.maxHp += grow;
               }
               P.board[slot] = beast;
               pushEv(ev, { kind: 'summon', side, slot, cardId: 'tok_vine_beast', sacrificed: [] });
@@ -1848,6 +1883,9 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
   P.mana = P.maxMana;
   if (side !== st.first && P.turns === 1) {
     P.mana = Math.min(RULES.maxMana, P.mana + st.secondFirstMana);
+  }
+  if (side !== st.first && P.turns === 2) {
+    P.mana = Math.min(RULES.maxMana, P.mana + RULES.secondSecondMana);
   }
   if (P.turns === 1 && (P.equip?.firstTurnMana ?? 0) > 0) {
     P.mana = Math.min(RULES.maxMana, P.mana + P.equip!.firstTurnMana);
@@ -1968,7 +2006,8 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
     c.movedThisTurn = false;
     c.summonedThisTurn = false;
     c.reattackUsed = false;
-    c.tempAtk = 0;
+    c.tempAtk = -(c.atkDownNext ?? 0);
+    c.atkDownNext = 0;
     c.tempPierce = false;
     c.tempDouble = false;
     c.crabProtectedThisTurn = false;
@@ -2233,7 +2272,7 @@ function doPlayCreature(
   // Forest 2-Set Equipment Resonance: first sacrifice summon gains +1/+1
   if (sacrifices.length > 0 && P.equip?.firstSacBonusGrow && !P.equipSacGrowUsed) {
     P.equipSacGrowUsed = true;
-    cr.atk += 1;
+    // Balance stage 4: +0/+1 (the +1/+1 was worth four times the set budget)
     cr.hp += 1;
     cr.maxHp += 1;
   }
@@ -3598,7 +3637,8 @@ function doAttack(st: GameState, side: 0 | 1, from: number, to: number, ev: Game
     const tDef = getCard(trap.cardId);
     const tfx = tDef.trapFx!;
     if (tfx.kind === 'reflectAttack' || tfx.kind === 'mirrorShieldReflect') {
-      const atkVal = getTargetAwareAtk(st, side, from, to).atk;
+      // A graded mirror reflects its value on top (balance stage 4)
+      const atkVal = getTargetAwareAtk(st, side, from, to).atk + (tfx.kind === 'mirrorShieldReflect' ? tfx.value ?? 0 : 0);
       pushEv(ev, { kind: 'triggerTrap', side: opp, cardId: trap.cardId, text: `${tDef.name} 발동! ${atkVal} 피해를 되돌려줬어요` });
       if (tfx.kind === 'mirrorShieldReflect' && to !== OP.masterSlot && OP.board[to]) {
         grantShieldToCreature(st, opp, to, ev);
@@ -3617,6 +3657,12 @@ function doAttack(st: GameState, side: 0 | 1, from: number, to: number, ev: Game
           swapBoardPair(P, from, from - 3);
           pushEv(ev, { kind: 'move', side, from, to: from - 3 });
           onEnemyDisplaced(st, opp, side, from - 3, ev);
+        }
+        // A graded ice trap also bites (balance stage 4)
+        const at = P.board[from] === A ? from : from - 3;
+        if ((tfx.value ?? 0) > 0 && P.board[at] === A) {
+          dealDamage(st, side, at, tfx.value!, ev, { isSpellOrPierce: true, isTrigger: true });
+          resolveDeaths(st, ev);
         }
       }
       return;
@@ -3961,8 +4007,10 @@ function doMove(st: GameState, side: 0 | 1, from: number, to: number, ev: GameEv
         const foe = OP.board[col] ?? OP.board[col + 3];
         const foeSlot = OP.board[col] ? col : OP.board[col + 3] ? col + 3 : -1;
         if (foe && foeSlot >= 0) {
-          foe.tempAtk = (foe.tempAtk ?? 0) - 1;
-          pushEv(ev, { kind: 'buff', side: opp, slot: foeSlot, text: '왕의 교대: ATK -1' });
+          // −2 now and through the rival's next turn (balance stage 4: it was −1 and cleared before the rival could attack)
+          foe.tempAtk = (foe.tempAtk ?? 0) - 2;
+          foe.atkDownNext = (foe.atkDownNext ?? 0) + 2;
+          pushEv(ev, { kind: 'buff', side: opp, slot: foeSlot, text: '왕의 교대: ATK -2' });
         }
       } else if (P.masterId === 'roan') {
         grantShieldToCreature(st, side, allySlot, ev, false);
@@ -4262,12 +4310,12 @@ function doMasterSkill(
         resolveDeaths(st, ev);
       }
     } else {
-      // [빙결 역류진]: 적 생물 냉기 1 피해 + 그 세로줄 적 앞줄·뒷줄 강제 교환 + 1차례 빙결(교환 불가 시 +2 피해)
+      // [빙결 역류진]: 적 생물 냉기 2 피해 + 그 세로줄 적 앞줄·뒷줄 강제 교환 + 1차례 빙결(교환 불가 시 +2 피해)
       const victim = OP.board[target.slot];
       if (victim) {
         const col = target.slot % 3;
         const canSwap = OP.masterSlot !== col && OP.masterSlot !== col + 3;
-        const baseDmg = (canSwap ? 1 : 3) + pwrBonus;
+        const baseDmg = (canSwap ? 2 : 4) + pwrBonus;
         const d = elemDmg(baseDmg, 'water', victim.el);
         dealDamage(st, opp, target.slot, d.dmg, ev, { superEff: d.superEff, isSpellOrPierce: true });
         if (OP.board[target.slot] === victim && victim.hp > 0 && skillBurn > 0) {
@@ -4411,7 +4459,8 @@ export const BOSS_MOVE_TEXT: Record<BossMove, { name: string; warn: string; hit:
   harvest: { name: '영혼 수확', warn: '다음 차례에 빨간 세로줄의 생명을 빨아들여요 ({d} 피해, 그만큼 회복)', hit: '영혼 수확!' },
 };
 
-const BOSS_MOVE_DMG: Record<BossMove, number> = { charge: 3, roots: 2, breath: 3, tide: 3, judgement: 5, harvest: 3 };
+// Balance stage 3: tide (hits the whole front row) and breath were the two moves that turned bosses into walls (3 → 2)
+const BOSS_MOVE_DMG: Record<BossMove, number> = { charge: 3, roots: 2, breath: 2, tide: 2, judgement: 5, harvest: 3 };
 function bossBlow(st: GameState, kind: BossMove): number {
   return BOSS_MOVE_DMG[kind] + (st.bossPhase2Triggered ? 1 : 0);
 }

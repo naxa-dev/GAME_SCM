@@ -4,9 +4,8 @@ import type { ElementType, StageDef } from '../types';
 export const DECK_SIZE = 24;
 export const MIN_DECK_SIZE = DECK_SIZE;
 export const MAX_DECK_SIZE = DECK_SIZE;
+/** Same card (any grade, boss cards too) up to 3 in a deck — user decision in balance stage 2 (was: legend 1, boss 1) */
 export const MAX_COPIES = 3;
-export const MAX_MYTHIC_PER_CARD = 1;
-export const MAX_UR_PER_CARD = 1;
 
 export const STARTER_DECK: string[] = [
   // 카인 · 적염 용기사단 돌격·화상 밸런스 덱 (24장 · 태생 UR 없음)
@@ -130,7 +129,7 @@ export const STAGES: StageDef[] = [
   },
   {
     id: 'st2', chapter: 2, name: '숲의 파수꾼 에린', sprite: 'erin', title: '제2관문 · 고대 수림',
-    masterId: 'sera', el: 'forest', hp: 25, difficulty: 'easy', manaBonus: 0,
+    masterId: 'erin', el: 'forest', hp: 25, difficulty: 'easy', manaBonus: 0,
     quote: '숲의 덩굴 속박과 맹독, 그리고 세계수의 축복을 견딜 수 있을까?',
     archetype: '속박과 맹독으로 묶고 자라나는 대지 덱', rewardGold: 100, firstClearGold: 180,
     deck: [
@@ -143,7 +142,7 @@ export const STAGES: StageDef[] = [
   },
   {
     id: 'st3', chapter: 3, name: '빙결술사 클로에', sprite: 'chloe', title: '제3관문 · 만년설 요새',
-    masterId: 'sera', el: 'water', hp: 28, difficulty: 'normal', manaBonus: 0,
+    masterId: 'chloe', el: 'water', hp: 28, difficulty: 'normal', manaBonus: 0,
     quote: '섣불리 공격하면 얼어붙고 부서질 뿐. 마법도 함정으로 되받아쳐 주지.',
     archetype: '해류로 밀어내고 쇄빙으로 깨뜨리는 냉기 덱', rewardGold: 130, firstClearGold: 220,
     deck: [
@@ -175,7 +174,7 @@ export const STAGES: StageDef[] = [
     deck: [
       'd_bone_pawn','d_bone_pawn','d_bone_pawn','d_skeleton','d_skeleton','d_skeleton',
       'd_grave_hound','d_grave_hound','d_lantern_wraith','d_lantern_wraith',
-      'd_bone_knight','d_bone_knight','d_reaper','d_reaper','d_stag',
+      'd_bone_knight','d_bone_knight','d_reaper','d_reaper','d_bone_knight',
       'd_soul_offering','d_soul_offering','d_destroy','n_elixir',
       'd_trap_grave','d_trap_grave','d_land','d_land','n_scroll',
     ],

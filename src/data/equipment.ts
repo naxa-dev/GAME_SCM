@@ -10,7 +10,7 @@ export interface EquipItemDef {
   unlockGold: number;
   desc: string;
   auraColor: string;
-  // Uniform non-inflationary base stats (Head +2 체력, Armor +3 체력, Weapon +1 공격력)
+  // Base stats per piece (balance stage 4: strong effects come with less health; was a flat +2 / +3 / +1 for every piece)
   bonusHp?: number;
   bonusAtk?: number;
   // Horizontal tactical archetype modifiers
@@ -51,7 +51,7 @@ export const EQUIP_SET_RESONANCES: Record<ElementType | 'rainbow', EquipSetReson
   neutral: {
     el: 'neutral',
     name: '수련 결투자 세트',
-    twoSetDesc: '전투 시작 시 결계 +1을 얻어요',
+    twoSetDesc: '전투 시작 시 결계 +2를 얻어요',
     threeSetDesc: '결계 +1을 더 얻고, 전투 중 무료 자리 이동을 한 번 더 써요',
   },
   fire: {
@@ -69,14 +69,14 @@ export const EQUIP_SET_RESONANCES: Record<ElementType | 'rainbow', EquipSetReson
   forest: {
     el: 'forest',
     name: '고대숲 생태 공명',
-    twoSetDesc: '첫 제물 소환 생물이 공격력 +1, 체력 +1 자라나요',
+    twoSetDesc: '첫 제물 소환 생물의 체력이 1 올라요',
     threeSetDesc: '내 야수·정령이 속박된 적을 공격할 때 관통을 얻어요',
   },
   light: {
     el: 'light',
     name: '백은 천상 공명',
     twoSetDesc: '아군 보호막 파쇄 천벌 피해가 1 늘어나요',
-    threeSetDesc: '내 결계가 처음 깨질 때 앞줄 아군 하나에게 보호막을 줘요 (판당 1회)',
+    threeSetDesc: '보호막 파쇄 천벌 피해가 1 더 늘어나요',
   },
   dark: {
     el: 'dark',
@@ -93,11 +93,12 @@ export const EQUIP_SET_RESONANCES: Record<ElementType | 'rainbow', EquipSetReson
 
 /**
  * 18 Horizontal Tactical Gear Pieces:
- * All 5 elemental sets share equal base stat budget (+2 체력 / +3 체력 / +1 공격력),
+ * Base stats differ by piece since balance stage 4: a piece with a strong effect gives less health (the back pieces
+ * of fire, light, frost and forest and the light hat), so each set fits the equipment cap (docs/BALANCE.md stage 4).
  * keeping full 2/3-Set Elemental & Rainbow Resonances. Each piece is bought at 기본 for 150G, then raised to 고급 (300G) and 전설 (600G): the tier only changes how it looks.
  */
 export const EQUIP_ITEMS: EquipItemDef[] = [
-  // ===================== HEAD (모자 6종 · 전부 체력 +2 · 해금 150G) =====================
+  // ===================== HEAD (모자 6종 · 속성마다 다른 기본 능력 · 해금 150G) =====================
   {
     id: 'eq_head_iron',
     slot: 'head',
@@ -105,9 +106,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'neutral',
     rarity: 'N',
     unlockGold: 0,
-    desc: '체력 +2 · 첫 차례에 카드를 한 번 더 바꿀 수 있어요',
+    desc: '체력 +3 · 첫 차례에 카드를 한 번 더 바꿀 수 있어요',
     auraColor: '#c2bcd6',
-    bonusHp: 2,
+    bonusHp: 3,
     rainbowExtraRedraw: true,
   },
   {
@@ -117,9 +118,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'fire',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +2 · 주인공 기술에 맞은 생물에게 화상 1을 줘요',
+    desc: '주인공 기술에 맞은 생물에게 화상 1을 줘요',
     auraColor: '#ff7042',
-    bonusHp: 2,
     skillHitBurn: 1,
   },
   {
@@ -129,10 +129,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'water',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +2 · 전투 시작 시 결계 +2를 얻어요',
+    desc: '체력 +2 · 전투 시작 시 결계 +1을 얻어요',
     auraColor: '#58c4ff',
     bonusHp: 2,
-    masterWard: 2,
+    masterWard: 1,
   },
   {
     id: 'eq_head_forest',
@@ -141,10 +141,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'forest',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +2 · 처음 부르는 내 야수·정령의 체력이 1 올라요',
+    desc: '체력 +2 · 처음 부르는 내 야수·정령의 체력이 2 올라요',
     auraColor: '#76db58',
     bonusHp: 2,
-    firstBeastSpiritHp: 1,
+    firstBeastSpiritHp: 2,
   },
   {
     id: 'eq_head_light',
@@ -153,9 +153,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'light',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +2 · 처음 보호막을 받는 내 생물의 체력이 1 올라요',
+    desc: '체력 +1 · 처음 보호막을 받는 내 생물의 체력이 1 올라요',
     auraColor: '#ffe074',
-    bonusHp: 2,
+    bonusHp: 1,
     firstShieldBonusHp: 1,
   },
   {
@@ -165,13 +165,13 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'dark',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +2 · 내 생물이 처음 쓰러지거나 제물이 될 때 소울 +1을 얻어요',
+    desc: '체력 +3 · 내 생물이 처음 쓰러지거나 제물이 될 때 소울 +1을 얻어요',
     auraColor: '#c474ff',
-    bonusHp: 2,
+    bonusHp: 3,
     firstDeathGainMana: true,
   },
 
-  // ===================== ARMOR (등 장식 6종 · 전부 체력 +3 · 해금 150G) =====================
+  // ===================== ARMOR (등 장식 6종 · 속성마다 다른 기본 능력 · 해금 150G) =====================
   {
     id: 'eq_armor_leather',
     slot: 'armor',
@@ -179,9 +179,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'neutral',
     rarity: 'N',
     unlockGold: 0,
-    desc: '체력 +3 · 전투 시작 시 결계 +1을 얻어요',
+    desc: '체력 +4 · 전투 시작 시 결계 +1을 얻어요',
     auraColor: '#b5ad9e',
-    bonusHp: 3,
+    bonusHp: 4,
     masterWard: 1,
   },
   {
@@ -191,10 +191,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'fire',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +3 · 주인공을 근접 공격한 적에게 화염 2 피해를 되돌려줘요',
+    desc: '체력 +1 · 주인공을 근접 공격한 적에게 화염 1 피해를 되돌려줘요',
     auraColor: '#ff6638',
-    bonusHp: 3,
-    thornsReflect: 2,
+    bonusHp: 1,
+    thornsReflect: 1,
   },
   {
     id: 'eq_armor_water',
@@ -203,9 +203,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'water',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +3 · 매 차례 주인공이 처음 받는 피해가 1 줄어요 (마법 포함, 1 피해는 그대로)',
+    desc: '매 차례 주인공이 처음 받는 피해가 1 줄어요 (마법 포함, 1 피해는 그대로)',
     auraColor: '#4eb8ff',
-    bonusHp: 3,
     armorDamageReduct: 1,
     allFirstHitReduct: true,
   },
@@ -228,9 +227,8 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'light',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +3 · 처음 부르는 내 생물이 보호막을 받아요',
+    desc: '처음 부르는 내 생물이 보호막을 받아요',
     auraColor: '#ffd968',
-    bonusHp: 3,
     firstSummonShield: true,
   },
   {
@@ -240,10 +238,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'dark',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '체력 +3 · 결계 +2를 얻고, 첫 혈계약 체력 지불이 2 줄어요',
+    desc: '체력 +3 · 결계 +3을 얻고, 첫 혈계약 체력 지불이 2 줄어요',
     auraColor: '#b366ff',
     bonusHp: 3,
-    masterWard: 2,
+    masterWard: 3,
     firstPactMitigate: 2,
   },
 
@@ -267,10 +265,9 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'fire',
     rarity: 'SR',
     unlockGold: 150,
-    desc: '공격력 +1 · 주인공이 자리를 옮긴 차례 공격력 +1 · 주인공이 때리거나 기술을 쓰면 화상 1을 더 줘요',
+    desc: '공격력 +1 · 주인공이 때리거나 기술을 쓰면 화상 1을 더 줘요',
     auraColor: '#ff6433',
     bonusAtk: 1,
-    moveMasterAtkBonus: 1,
     skillHitBurn: 1,
   },
   {
@@ -485,7 +482,8 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
     out.setBonusDesc = matchedCount >= 3 ? `${res.twoSetDesc} · ${res.threeSetDesc}` : res.twoSetDesc;
 
     if (matchedEl === 'neutral') {
-      out.masterWard += 1;
+      // Balance stage 4: +2 (the plain set was the weakest by far for Roan)
+      out.masterWard += 2;
       if (matchedCount >= 3) {
         out.masterWard += 1;
         out.rainbowExtraMove = true;
@@ -500,8 +498,8 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
       out.firstSacBonusGrow = true;
       if (matchedCount >= 3) out.rootedPreyPierce = true;
     } else if (matchedEl === 'light') {
-      out.aegisBonusDmg = 1;
-      if (matchedCount >= 3) out.wardBreakFrontShield = true;
+      // Balance stage 4: the 3-set ward-break shield pushed the light set over the equipment cap; it deepens the shield burst instead
+      out.aegisBonusDmg = matchedCount >= 3 ? 2 : 1;
     } else if (matchedEl === 'dark') {
       out.ephemeralAtkBonus = 1;
       if (matchedCount >= 3) out.firstReviveOrPactDraw = true;

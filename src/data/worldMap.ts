@@ -4,6 +4,7 @@ const cardCost = (id: string) => getCard(id).cost;
 import { AGAIN } from './midScenes';
 import { DeckKind, RIVAL_AT, gateDeck, GateTwist, gateTwist, KIND_TEXT, bandDeck, hardLifts, raiseDeck, tuneGate } from './gates';
 import { Grade, gradeOf, GRADES, withGrade } from './grades';
+import { borderStarCap, capStars, landStarCap } from './starCurve';
 import type {
   BattleTelemetry,
   ElementType,
@@ -86,6 +87,33 @@ export interface WorldStageDef extends StageDef {
   bossRewardCardId?: string;
   bossRewardEquipId?: string;
   bossRewardGems?: number;
+  /** The deck before the star curve trimmed it (black candle and the tower start from this one) */
+  fullDeck?: string[];
+}
+
+/** Each land guardian's own boss card: the first ★★★★ the player meets, kept whatever the star cap */
+export const GUARDIAN_CARD: Record<Exclude<ElementType, 'neutral'>, string> = {
+  forest: 'g_treant',
+  fire: 'f_dragon',
+  water: 'w_leviathan',
+  light: 'l_seraph',
+  dark: 'd_demon',
+};
+
+/**
+ * The card a star chest gives in a mode. Normal mode uses the chest's own card (balance stage 5 lowered them:
+ * border 일반/일반/고급, a land 일반/고급/희귀, the constellation 희귀/희귀/영웅); 검은 촛불 gives its own higher grades
+ * instead of repeating the first run's card (a land 희귀/희귀/영웅, the border 희귀, the constellation 영웅/영웅/전설).
+ */
+export function chestRewardCard(chest: { id: string; rewardCardId: string }, hardMode: boolean): string {
+  if (!hardMode) return chest.rewardCardId;
+  const g: Grade = chest.id.startsWith('rc_star') ? (chest.id.endsWith('_15') ? 5 : 4) : chest.id.endsWith('_45') ? 4 : 3;
+  return withGrade(chest.rewardCardId, g);
+}
+
+/** A guardian's card on its first defeat: 일반 in the first run (the ★★★★ card itself is the prize), 희귀 in 검은 촛불 */
+export function bossRewardCard(stage: { bossRewardCardId?: string }, hardMode: boolean): string | undefined {
+  return stage.bossRewardCardId ? withGrade(stage.bossRewardCardId, hardMode ? 3 : 1) : undefined;
 }
 
 export interface RegionStarRewardDef {
@@ -162,6 +190,14 @@ const TWINS_HYBRID_DECK: string[] = [
   'd_drain', 'd_abyss_contract', 'l_ray', 'l_judgement', 'l_trap_sanctuary', 'l_trap_mirror', 'd_trap_curse', 'd_land_pact',
 ];
 
+/** star_4 "사슴왕의 홍련 환영": the heroes of the old war of the elements, all five lands together */
+const ALL_STAR_ECHO_DECK: string[] = [
+  'f_imp', 'g_sprout', 'w_slime', 'l_wisp', 'd_skeleton', 'n_merc', 'n_merc', 'f_wolf', 'g_wolf',
+  'f_knight', 'f_phoenix', 'g_golem', 'g_beast', 'w_glacier', 'w_knight', 'l_paladin', 'l_valkyrie', 'd_vampire', 'd_reaper',
+  'f_surt', 'g_fenrir',
+  'n_nova', 'n_scroll', 'n_elixir',
+];
+
 const STAG_CONSTELLATION_DECK: string[] = [
   'd_bone_pawn', 'd_bone_pawn', 'd_skeleton', 'd_skeleton', 'd_skeleton', 'd_grave_hound', 'd_grave_hound', 'd_lantern_wraith',
   'n_shifter', 'd_bone_knight', 'd_bone_knight', 'd_reaper', 'd_reaper', 'n_cannon',
@@ -217,7 +253,7 @@ function build15StagesForElementRegion(cfg: {
     const isBoss = no === 15;
     const isElite = no === 5 || no === 10;
     const nodeKind: WorldStageDef['nodeKind'] = isBoss ? 'boss' : isElite ? 'elite' : 'normal';
-    const tune = tuneGate(no, tier);
+    const tune = tuneGate(no, tier, cfg.el, !isBoss && !isElite ? cfg.vanguardNames[RIVAL_AT[no - 1]]?.kind : undefined, no === 10 && Boolean(cfg.elite10.useTwinsDeck));
     const id = `${cfg.prefix}_${no}`;
 
     let name = '';
@@ -243,7 +279,8 @@ function build15StagesForElementRegion(cfg: {
       archetype = cfg.elite10.archetype;
       quote = cfg.elite10.quote;
       // The twins bring a little of the land they were sent to
-      if (cfg.elite10.useTwinsDeck) deck = [...TWINS_HYBRID_DECK.slice(0, 16), ...gateDeck(cfg.el, 'trick').slice(4, 12)];
+      // (the angel and demon boss cards stay with the twins' own constellation fight; the judges bring their spells)
+      if (cfg.elite10.useTwinsDeck) deck = [...TWINS_HYBRID_DECK.slice(0, 12), ...TWINS_HYBRID_DECK.slice(16, 20), ...gateDeck(cfg.el, 'trick').slice(4, 12)];
     } else {
       const who = RIVAL_AT[no - 1];
       const vg = cfg.vanguardNames[who];
@@ -258,7 +295,9 @@ function build15StagesForElementRegion(cfg: {
     const { hp, difficulty, manaBonus } = tune;
     // A hard rival's few hero-grade cards are paid for by the rest of its deck sitting a little lower
     const lifts = difficulty === 'hard' ? hardLifts(no + tier * 3) : 0;
-    deck = bandDeck(raiseDeck(deck, Math.max(0, tune.power - lifts * 0.1)), difficulty, no + tier * 3, isBoss, cardCost);
+    const grow = (d: string[]) => bandDeck(raiseDeck(d, Math.max(0, tune.power - lifts * 0.1)), difficulty, no + tier * 3, isBoss, cardCost);
+    const fullDeck = grow(deck);
+    deck = grow(capStars(deck, landStarCap(tier, no), isBoss ? [GUARDIAN_CARD[cfg.el]] : []));
     const rewardGold = ELEMENTAL_REWARD_GOLD[no - 1];
     const firstClearGold = ELEMENTAL_FIRST_GOLD[no - 1];
     const star3Rule = isBoss
@@ -288,6 +327,7 @@ function build15StagesForElementRegion(cfg: {
       rewardGold,
       firstClearGold,
       deck,
+      fullDeck,
       star3Rule,
       twist: gateTwist(cfg.el, no),
       preVnId,
@@ -349,8 +389,8 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 제2관문',
     masterId: 'sera',
     el: 'forest',
-    hp: 26,
-    difficulty: 'easy',
+    hp: 24,
+    difficulty: 'normal',
     manaBonus: 0,
     quote: '활은 앞줄을 넘어와요. 차례마다 한 번, 자리를 공짜로 옮겨 보세요!',
     archetype: '원거리 견제 · 위치 기동',
@@ -372,7 +412,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     masterId: 'sera',
     el: 'light',
     hp: 28,
-    difficulty: 'easy',
+    difficulty: 'normal',
     manaBonus: 0,
     quote: '주인공 기술과 마법을 써 보세요!',
     archetype: '성광 치유 · 보호막 기초',
@@ -415,18 +455,18 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 최종 시험',
     masterId: 'kain',
     el: 'neutral',
-    hp: 30,
-    difficulty: 'normal',
+    hp: 20,
+    difficulty: 'hard',
     manaBonus: 0,
     quote: '사슴왕의 촛불 안개를 헤치고 나아갈 자격이 있는지, 내 검으로 시험하겠다!',
     archetype: '중립 지휘관 · 전열 진형 돌파',
     rewardGold: 180,
     firstClearGold: 300,
-    deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.neutral, 2),
+    deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.neutral, 1),
     star3Rule: { kind: 'maxRounds', turns: 16, label: '16턴 안에 이기기' },
     preVnId: 'border_5_pre',
     postVnId: 'border_5_post',
-    bossRewardCardId: 'n_captain~3',
+    bossRewardCardId: 'n_captain',
     bossRewardEquipId: 'eq_armor_water',
     bossRewardGems: 150,
   },
@@ -445,14 +485,14 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     title: '영혼의 성좌 · 제1계단',
     masterId: 'sera',
     el: 'light',
-    hp: 34,
+    hp: 44,
     difficulty: 'hard',
     manaBonus: 0,
     quote: '다섯 수호자의 인장을 지닌 자여, 성좌의 심판을 견뎌 보아라.',
     archetype: '성광 비행 · 천상 강림',
     rewardGold: 220,
     firstClearGold: 320,
-    deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.light, 2),
+    deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.light, 3),
     star3Rule: { kind: 'maxRounds', turns: 13, label: '13턴 안에 이기기' },
     preVnId: 'star_1_pre',
   },
@@ -468,7 +508,7 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     title: '영혼의 성좌 · 제2계단',
     masterId: 'nox',
     el: 'dark',
-    hp: 35,
+    hp: 32,
     difficulty: 'hard',
     manaBonus: 0,
     quote: '꺼지지 않는 밀랍 불꽃이 너희의 기억마저 태울 것이다.',
@@ -512,14 +552,15 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     title: '영혼의 성좌 · 왕좌 앞뜰',
     masterId: 'kain',
     el: 'fire',
-    hp: 38,
+    hp: 42,
     difficulty: 'hard',
     manaBonus: 1,
     quote: '천 년 전 패배한 영웅들의 잔향이 왕좌를 지키고 있다!',
     archetype: '고등급 제물 올스타',
     rewardGold: 280,
     firstClearGold: 420,
-    deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.fire, 3),
+    // The echo of the old war of the elements: big creatures of all five lands (it was the fire land's deck)
+    deck: raiseDeck(ALL_STAR_ECHO_DECK, 1.0),
     star3Rule: { kind: 'summonHighTier', label: '제물 소환하고 이기기' },
   },
   {
@@ -534,18 +575,17 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     title: '영혼의 성좌 · 최종 결전',
     masterId: 'nox',
     el: 'dark',
-    hp: 42,
+    hp: 34,
     difficulty: 'hard',
     manaBonus: 0,
     quote: '내 뿔의 촛불은 천 년간 거둬들인 소환사들의 영혼이다. 영원한 안식에 불을 보태어라!',
     archetype: '천년의 봉인 군주 · 언데드 성좌',
     rewardGold: 400,
     firstClearGold: 700,
-    deck: scaleEnemyDeck(STAG_CONSTELLATION_DECK, 3),
+    deck: scaleEnemyDeck(STAG_CONSTELLATION_DECK, 2),
     star3Rule: { kind: 'maxRounds', turns: 16, label: '16턴 안에 이기기' },
     preVnId: 'star_5_pre',
     postVnId: 'star_5_post',
-    bossRewardCardId: 'l_valkyrie~5',
     bossRewardEquipId: 'eq_head_dark',
     bossRewardGems: 500,
   },
@@ -566,11 +606,11 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     mapY: 84,
     connections: ['reg_forest', 'reg_dark', 'reg_fire'],
     starChests: [
-      { id: 'rc_border_5', reqStars: 5, rewardGems: 100, rewardGold: 120, rewardCardId: 'n_merc~3' },
-      { id: 'rc_border_10', reqStars: 10, rewardGems: 160, rewardGold: 200, rewardCardId: 'n_captain~4' },
-      { id: 'rc_border_15', reqStars: 15, rewardGems: 260, rewardGold: 320, rewardCardId: 'n_nova~5', titleBadge: '국경의 개척자' },
+      { id: 'rc_border_5', reqStars: 5, rewardGems: 100, rewardGold: 120, rewardCardId: 'n_merc' },
+      { id: 'rc_border_10', reqStars: 10, rewardGems: 160, rewardGold: 200, rewardCardId: 'n_captain' },
+      { id: 'rc_border_15', reqStars: 15, rewardGems: 260, rewardGold: 320, rewardCardId: 'n_nova~2', titleBadge: '국경의 개척자' },
     ],
-    stages: BORDER_STAGES,
+    stages: BORDER_STAGES.map(s => ({ ...s, fullDeck: s.deck, deck: capStars(s.deck, borderStarCap(s.stageNo)) })),
   },
   {
     id: 'reg_forest',
@@ -586,9 +626,9 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     mapY: 61,
     connections: ['reg_water', 'reg_constellation'],
     starChests: [
-      { id: 'rc_forest_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'g_golem~3' },
-      { id: 'rc_forest_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'g_beast~4' },
-      { id: 'rc_forest_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'g_treant~4', titleBadge: '신록의 정화자' },
+      { id: 'rc_forest_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'g_golem' },
+      { id: 'rc_forest_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'g_beast~2' },
+      { id: 'rc_forest_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'g_treant~3', titleBadge: '신록의 정화자' },
     ],
     ...landStages({
       regionId: 'reg_forest',
@@ -596,7 +636,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       regionName: '고대 수림',
       el: 'forest',
       terrain: 'forest',
-      masterId: 'sera',
+      masterId: 'erin',
       vanguardNames: [
         { name: '포자 숲 파수꾼', sprite: 'archer', kind: 'trick', quote: '검은 안개에 물든 숲에 발을 들이지 마라!' },
         { name: '바위 이끼 수호병', sprite: 'golem', kind: 'wall', quote: '뿌리가 명하는 대로 침입자를 막아선다.' },
@@ -621,7 +661,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
         hp: 35,
         archetype: '대지 태고 수호자 · 재생 & 반사 보스',
         quote: '천 년의 뿌리에 스며든 촛불의 독기가… 모든 생명을 삼킨다…!',
-        rewardCardId: 'g_treant~3',
+        rewardCardId: 'g_treant',
         rewardEquipId: 'eq_armor_forest',
       },
     }),
@@ -640,9 +680,9 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     mapY: 61,
     connections: ['reg_light', 'reg_constellation'],
     starChests: [
-      { id: 'rc_fire_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'f_knight~3' },
-      { id: 'rc_fire_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'f_phoenix~4' },
-      { id: 'rc_fire_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'f_dragon~4', titleBadge: '홍련의 용제' },
+      { id: 'rc_fire_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'f_knight' },
+      { id: 'rc_fire_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'f_phoenix~2' },
+      { id: 'rc_fire_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'f_dragon~3', titleBadge: '홍련의 용제' },
     ],
     ...landStages({
       regionId: 'reg_fire',
@@ -653,7 +693,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       masterId: 'kain',
       vanguardNames: [
         { name: '화구 열풍 술사', sprite: 'mage', kind: 'trick', quote: '이 뜨거운 화산에서 얼마나 버틸까!' },
-        { name: '적염 선봉 기사', sprite: 'knight', kind: 'wall', quote: '불꽃보다 빠르게 적진을 유린하라!' },
+        { name: '적염 선봉 기사', sprite: 'knight', kind: 'wall', quote: '용암 방벽 너머로는 한 발짝도 못 간다!' },
         { name: '불꽃 송곳니 기수', sprite: 'wolf', kind: 'rush', quote: '재가 되기 전에 항복해라!' },
       ],
       elite5: {
@@ -674,7 +714,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
         hp: 33,
         archetype: '화염 태고 수호자 · 광역 화염 숨결 보스',
         quote: '크아아아! 내 심장에 박힌 검은 촛불이 대지를 불태우라 외친다!',
-        rewardCardId: 'f_dragon~3',
+        rewardCardId: 'f_dragon',
         rewardEquipId: 'eq_weapon_fire',
       },
     }),
@@ -693,9 +733,9 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     mapY: 36,
     connections: ['reg_constellation'],
     starChests: [
-      { id: 'rc_water_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'w_glacier~3' },
-      { id: 'rc_water_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'w_knight~4' },
-      { id: 'rc_water_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'w_leviathan~4', titleBadge: '빙해의 지배자' },
+      { id: 'rc_water_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'w_glacier' },
+      { id: 'rc_water_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'w_knight~2' },
+      { id: 'rc_water_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'w_leviathan~3', titleBadge: '빙해의 지배자' },
     ],
     ...landStages({
       regionId: 'reg_water',
@@ -703,7 +743,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       regionName: '만년설 요새',
       el: 'water',
       terrain: 'water',
-      masterId: 'sera',
+      masterId: 'chloe',
       vanguardNames: [
         { name: '설원 창기병', sprite: 'lancer', kind: 'rush', quote: '얼음 성벽 앞에서 너희 앞줄은 소용없다.' },
         { name: '빙하 선율 세이렌', sprite: 'siren', kind: 'trick', quote: '차가운 파도 속에서 영원히 잠드세요.' },
@@ -728,7 +768,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
         hp: 34,
         archetype: '냉기 태고 수호자 · 전열 붕괴 & 빙결 보스',
         quote: '심해의 정적을 깨운 대가로, 만년설의 해일이 모든 진형을 뒤집으리라!',
-        rewardCardId: 'w_leviathan~3',
+        rewardCardId: 'w_leviathan',
         rewardEquipId: 'eq_head_water',
       },
     }),
@@ -747,9 +787,9 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     mapY: 36,
     connections: ['reg_constellation'],
     starChests: [
-      { id: 'rc_light_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'l_paladin~3' },
-      { id: 'rc_light_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'l_valkyrie~4' },
-      { id: 'rc_light_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'l_seraph~4', titleBadge: '성광의 심판자' },
+      { id: 'rc_light_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'l_paladin' },
+      { id: 'rc_light_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'l_valkyrie~2' },
+      { id: 'rc_light_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'l_seraph~3', titleBadge: '성광의 심판자' },
     ],
     ...landStages({
       regionId: 'reg_light',
@@ -782,7 +822,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
         hp: 32,
         archetype: '성광 태고 수호자 · 성역 보호막 & 부활 보스',
         quote: '희생 없는 평화는 없다! 거짓된 안식을 깨뜨리려 한다면, 천상의 검으로 너희의 의지를 증명하라!',
-        rewardCardId: 'l_seraph~3',
+        rewardCardId: 'l_seraph',
         rewardEquipId: 'eq_head_light',
       },
     }),
@@ -801,9 +841,9 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     mapY: 44,
     connections: ['reg_constellation'],
     starChests: [
-      { id: 'rc_dark_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'd_vampire~3' },
-      { id: 'rc_dark_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'd_reaper~4' },
-      { id: 'rc_dark_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'd_demon~4', titleBadge: '심연의 계승자' },
+      { id: 'rc_dark_15', reqStars: 15, rewardGems: 150, rewardGold: 180, rewardCardId: 'd_vampire' },
+      { id: 'rc_dark_30', reqStars: 30, rewardGems: 250, rewardGold: 300, rewardCardId: 'd_reaper~2' },
+      { id: 'rc_dark_45', reqStars: 45, rewardGems: 450, rewardGold: 500, rewardCardId: 'd_demon~3', titleBadge: '심연의 계승자' },
     ],
     ...landStages({
       regionId: 'reg_dark',
@@ -836,7 +876,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
         hp: 33,
         archetype: '어둠 타락 군주 · 혈계약 소울 강탈 보스',
         quote: '더 가까이 오지 마라… 내 안의 촛불 저주가 폭주하기 전에, 전력으로 나를 쓰러뜨려 정화해 다오!',
-        rewardCardId: 'd_demon~3',
+        rewardCardId: 'd_demon',
         rewardEquipId: 'eq_armor_dark',
       },
     }),
@@ -855,9 +895,9 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
     mapY: 14,
     connections: [],
     starChests: [
-      { id: 'rc_star_5', reqStars: 5, rewardGems: 200, rewardGold: 250, rewardCardId: 'w_leviathan~5' },
-      { id: 'rc_star_10', reqStars: 10, rewardGems: 350, rewardGold: 400, rewardCardId: 'd_demon~5' },
-      { id: 'rc_star_15', reqStars: 15, rewardGems: 600, rewardGold: 800, rewardCardId: 'l_seraph~5', titleBadge: '성좌의 구원자' },
+      { id: 'rc_star_5', reqStars: 5, rewardGems: 200, rewardGold: 250, rewardCardId: 'w_leviathan~3' },
+      { id: 'rc_star_10', reqStars: 10, rewardGems: 350, rewardGold: 400, rewardCardId: 'd_demon~3' },
+      { id: 'rc_star_15', reqStars: 15, rewardGems: 600, rewardGold: 800, rewardCardId: 'l_seraph~4', titleBadge: '성좌의 구원자' },
     ],
     stages: CONSTELLATION_STAGES,
   },
@@ -894,8 +934,17 @@ export function getGateTier(save: SaveData, stageId: string, hardMode = false): 
   return Math.min(4, before.filter(id => (ELEMENTAL_BOSS_STAGE_IDS as readonly string[]).includes(id)).length);
 }
 
-function upgradeHardModeDeck(deck: string[], nodeKind: WorldStageDef['nodeKind']): string[] {
-  const bump = nodeKind === 'normal' ? 1 : 2;
+/**
+ * 검은 촛불 lifts every rival's cards. Balance stage 3: the first gates of a land climb two grades (they were too easy),
+ * the gate-5 elite and the land bosses one (they were walls), the border boss and the gate-10 twins two.
+ * Only the border boss still raises its ace to 전설.
+ */
+const HARD_TIER_STEP = [0, 0, 1, 1, 2];
+
+function upgradeHardModeDeck(deck: string[], base: WorldStageDef): string[] {
+  const { nodeKind, stageNo, regionId } = base;
+  const border = regionId === 'reg_border';
+  const bump = nodeKind === 'normal' ? (!border && stageNo <= 4 ? 2 : 1) : nodeKind === 'boss' ? (border ? 2 : 1) : stageNo === 5 ? 1 : 2;
   const rarityRank: Record<string, number> = { UR: 4, SR: 3, R: 2, N: 1 };
   let aceIdx = 0;
   let bestScore = -1;
@@ -910,8 +959,8 @@ function upgradeHardModeDeck(deck: string[], nodeKind: WorldStageDef['nodeKind']
   });
   return deck.map((cid, idx) => {
     const cur = gradeOf(cid);
-    if (nodeKind === 'boss' && idx === aceIdx) return withGrade(cid, 5);
-    const cap: Grade = idx === aceIdx ? 5 : 4;
+    if (nodeKind === 'boss' && border && idx === aceIdx) return withGrade(cid, 5);
+    const cap: Grade = idx === aceIdx && (nodeKind !== 'boss' || border) ? 5 : 4;
     const next = Math.max(cur, Math.min(cap, cur + bump)) as Grade;
     return withGrade(cid, next);
   });
@@ -928,7 +977,10 @@ export function getStageFor(
   const tiers = LAND_TIERS.get(st.regionId);
   let base: WorldStageDef = st;
   if (tiers) {
-    const gate = tiers[getGateTier(save, stageId, hardMode)][st.stageNo - 1];
+    // 검은 촛불 starts every land strong; its baseline grows less per guardian (3.0 → 3.75) than the first run does,
+    // so it climbs the land strengths at half speed (balance stage 3)
+    const t = getGateTier(save, stageId, hardMode);
+    const gate = tiers[hardMode ? HARD_TIER_STEP[t] : t][st.stageNo - 1];
     const cleared = hardMode ? (save.hardClearedStages ?? []) : save.clearedStages;
     // The twins change sides in the light and dark lands; met afterwards, they come as friends
     const turned =
@@ -945,12 +997,13 @@ export function getStageFor(
 
   const hardStage: WorldStageDef = {
     ...base,
-    hp: Math.round(base.hp * 1.28) + (base.nodeKind === 'boss' ? 4 : 2),
+    // Balance stage 3: bosses ×1.15 health (was ×1.28) and no extra soul (one soul was worth about 30 %p)
+    hp: Math.round(base.hp * (base.nodeKind === 'boss' ? 1.15 : 1.28)) + (base.nodeKind === 'boss' ? 4 : 2),
     difficulty: 'hard',
-    manaBonus: Math.max(base.manaBonus, base.nodeKind === 'boss' ? 1 : 0),
+    manaBonus: base.manaBonus,
     rewardGold: Math.round(base.rewardGold * 1.5),
     firstClearGold: Math.round(base.firstClearGold * 1.5),
-    deck: upgradeHardModeDeck(base.deck, base.nodeKind),
+    deck: upgradeHardModeDeck(base.fullDeck ?? base.deck, base),
   };
   // The second run tells its own story: the first run's scenes (and their first-meeting lines) stay behind
   const prefix = stageId.split('_')[0];
@@ -1021,8 +1074,22 @@ export function nextUnlockHint(save: SaveData): string {
   const c = new Set(save.clearedStages);
   if (!c.has('border_2')) return '2관문을 깨면 덱과 장비가 열려요';
   if (!c.has('border_3')) return '3관문을 깨면 소환과 상점, 첫 10회 무료 소환이 열려요';
-  if (!c.has('border_4')) return '4관문을 깨면 3장 카드 조합이 열려요';
+  if (!c.has('border_4')) return '4관문을 깨면 5장 카드 조합이 열려요';
   return '5관문을 깨면 다섯 지역, 자유 대전, 오늘의 촛불, 시련의 탑이 열려요';
+}
+
+/** First-run stars a black-candle land needs, by its place in the black-candle order (of 45) */
+// (balance stage 5 economy check: 30/34/38/41/44 needed no replays; these ask ~48 replays for a 1 h/day player)
+export const HARD_LAND_STAR_REQ = [36, 39, 42, 44, 45] as const;
+
+/** The black candle's land order: the order the guardians fell the first time, then any left in map order */
+export function hardLandOrder(save: SaveData): string[] {
+  const lands = WORLD_REGIONS.filter(r => r.id !== 'reg_border' && r.id !== 'reg_constellation').map(r => r.id);
+  const byBoss = (save.clearedStages ?? [])
+    .filter(id => (ELEMENTAL_BOSS_STAGE_IDS as readonly string[]).includes(id))
+    .map(id => lands.find(r => getWorldRegion(r).stages[0].id.startsWith(id.split('_')[0] + '_'))!)
+    .filter(Boolean);
+  return [...new Set([...byBoss, ...lands])];
 }
 
 export function isRegionUnlocked(
@@ -1037,9 +1104,21 @@ export function isRegionUnlocked(
     if (regionId === 'reg_border') return { unlocked: true };
     const hardCleared = save.hardClearedStages ?? [];
     if (regionId !== 'reg_constellation') {
-      return hardCleared.includes('border_5')
+      if (!hardCleared.includes('border_5')) return { unlocked: false, reason: '검은 촛불 국경 마을 5관문을 깨면 열려요' };
+      // Balance stage 5 (user decision): the black candle opens one land at a time, in the order the player beat the
+      // guardians the first time; each also asks for that land's first-run stars (a light growth step, no date gate)
+      const order = hardLandOrder(save);
+      const idx = order.indexOf(regionId);
+      const prev = order[idx - 1];
+      if (prev) {
+        const prevBoss = `${getWorldRegion(prev).stages[0].id.split('_')[0]}_15`;
+        if (!hardCleared.includes(prevBoss)) return { unlocked: false, reason: `검은 촛불 ${getWorldRegion(prev).name} 수호자를 이기면 열려요` };
+      }
+      const need = HARD_LAND_STAR_REQ[Math.max(0, idx)];
+      const have = getRegionEarnedStars(save, regionId, false).earned;
+      return have >= need
         ? { unlocked: true }
-        : { unlocked: false, reason: '검은 촛불 국경 마을 5관문을 깨면 열려요' };
+        : { unlocked: false, reason: `보통 모드 ${getWorldRegion(regionId).name}에서 별 ${need}개를 모으면 열려요 (지금 ${have}개)` };
     }
     const hardPurifiedCount = ELEMENTAL_BOSS_STAGE_IDS.filter(id => hardCleared.includes(id)).length;
     return hardPurifiedCount >= 5
@@ -1179,23 +1258,51 @@ export function hasClaimableRegionStarChest(
 // STAGE REWARD BAND ODDS & 3-PICK-1 LOOT GENERATOR (With 10-Try Rare+ Pity!)
 // =========================================================================
 
+/** Normal mode: a 고급+ card within this many wins without one; 검은 촛불: a 희귀+ card within STAGE_REWARD_PITY_LIMIT */
 export const STAGE_REWARD_PITY_LIMIT = 10;
+export const STAGE_REWARD_PITY_LIMIT_NORMAL = 15;
 
-/** Returns [g1%, g2%, g3%, g4%, g5%] according to stage band & Normal/Hard ('검은 촛불') mode. */
-export function getStageBandOdds(
-  stage: WorldStageDef,
-  hardMode = false
-): readonly [number, number, number, number, number] {
-  if (hardMode) {
-    if (stage.nodeKind === 'boss') return [0, 0, 35, 45, 20];
-    if (stage.stageNo >= 11 || stage.regionId === 'reg_constellation') return [0, 25, 45, 22, 8];
-    if (stage.stageNo >= 6) return [15, 35, 32, 15, 3];
-    return [30, 40, 22, 8, 0];
+/** The reward floor promise for a mode: within `limit` wins, a card of `grade` or better */
+export function stageRewardPity(hardMode: boolean): { limit: number; grade: Grade } {
+  return hardMode ? { limit: STAGE_REWARD_PITY_LIMIT, grade: 3 } : { limit: STAGE_REWARD_PITY_LIMIT_NORMAL, grade: 2 };
+}
+
+type BandOdds = readonly [number, number, number, number, number];
+/**
+ * Reward-card grade odds by land strength (guardians beaten, 0-4) and gate stretch [1-4, 5-10, 11-14, boss].
+ * Balance stage 5 (user decisions: half-speed growth; high grades rare): odds rise with the lands beaten, not only
+ * with the gate number, so early lands give 일반 cards and 영웅/전설 stay rare.
+ */
+const LAND_ODDS: BandOdds[][] = [
+  [[97, 3, 0, 0, 0], [95, 5, 0, 0, 0], [92, 8, 0, 0, 0], [72, 25, 3, 0, 0]],
+  [[94, 6, 0, 0, 0], [91, 9, 0, 0, 0], [88, 11, 1, 0, 0], [60, 34, 6, 0, 0]],
+  [[89, 10, 1, 0, 0], [85, 14, 1, 0, 0], [81, 17, 2, 0, 0], [45, 45, 10, 0, 0]],
+  [[84, 14, 2, 0, 0], [79, 18, 3, 0, 0], [74, 22, 4, 0, 0], [35, 50, 14, 1, 0]],
+  [[78, 19, 3, 0, 0], [73, 23, 4, 0, 0], [68, 27, 5, 0, 0], [25, 53, 20, 2, 0]],
+];
+const HARD_LAND_ODDS: BandOdds[][] = [
+  [[50, 40, 9, 1, 0], [45, 43, 11, 1, 0], [40, 45, 13, 2, 0], [10, 45, 38, 7, 0]],
+  [[45, 43, 11, 1, 0], [40, 45, 13, 2, 0], [35, 46, 16, 3, 0], [5, 42, 43, 10, 0]],
+  [[40, 45, 13, 2, 0], [35, 46, 16, 3, 0], [30, 47, 19, 4, 0], [0, 40, 46, 13, 1]],
+  [[35, 46, 16, 3, 0], [30, 47, 19, 4, 0], [25, 48, 22, 5, 0], [0, 35, 48, 15, 2]],
+  [[30, 47, 19, 4, 0], [25, 48, 22, 5, 0], [20, 48, 26, 6, 0], [0, 30, 50, 18, 2]],
+];
+
+/**
+ * Returns [g1%, g2%, g3%, g4%, g5%] for a gate, its mode, and how many land guardians the player has beaten.
+ * `repeat`: a guardian beaten again rolls like gates 11-14 (balance stage 5: farming the last bosses gave 영웅+ cards
+ * 20-66% of the time).
+ */
+export function getStageBandOdds(stage: WorldStageDef, hardMode = false, tier = 0, repeat = false): BandOdds {
+  const t = Math.max(0, Math.min(4, tier));
+  const seg = stage.nodeKind === 'boss' && !repeat ? 3 : stage.stageNo >= 11 || stage.nodeKind === 'boss' ? 2 : stage.stageNo >= 5 ? 1 : 0;
+  if (stage.regionId === 'reg_border') return hardMode ? [60, 35, 5, 0, 0] : [100, 0, 0, 0, 0];
+  if (stage.regionId === 'reg_constellation') {
+    const boss = stage.nodeKind === 'boss' && !repeat;
+    if (hardMode) return boss ? [0, 20, 50, 26, 4] : [15, 45, 32, 7, 1];
+    return boss ? [10, 50, 33, 6, 1] : [55, 35, 9, 1, 0];
   }
-  if (stage.nodeKind === 'boss') return [0, 40, 35, 20, 5];
-  if (stage.stageNo >= 11 || stage.regionId === 'reg_constellation') return [45, 32, 17, 6, 0];
-  if (stage.stageNo >= 6) return [55, 33, 12, 0, 0];
-  return [70, 30, 0, 0, 0];
+  return (hardMode ? HARD_LAND_ODDS : LAND_ODDS)[t][seg];
 }
 
 function rollBandGrade(
@@ -1213,8 +1320,8 @@ function rollBandGrade(
 /**
  * Generates 3 distinct reward card candidates for the player's 3-Pick-1 Victory Loot choice:
  * - 80% region element / 20% other elements & neutral (NEVER includes ending-exclusive 'd_stag')
- * - First clear bumps each rolled grade by +1 (up to g5)
- * - 10-consecutive clears without Rare+ (g3+) triggers 100% Rare+ pity on slot 0!
+ * - First clear of an elite or boss gate lifts one candidate by +1 grade (balance stage 5; it was all three, every gate)
+ * - Pity: normal mode 15 wins without 고급+, black candle 10 wins without 희귀+, then slot 0 meets the floor
  */
 export function rollStageRewardChoices(
   save: SaveData,
@@ -1224,7 +1331,7 @@ export function rollStageRewardChoices(
   hardMode = false
 ): { choices: string[]; pityTriggered: boolean } {
   const reg = getWorldRegion(stage.regionId);
-  const odds = getStageBandOdds(stage, hardMode);
+  const odds = getStageBandOdds(stage, hardMode, getGateTier(save, stage.id, hardMode), !firstClear);
   const eligible = COLLECTIBLE_CARDS.filter(c => c.id !== 'd_stag' && c.rarity !== 'UR');
   const regionalPool = eligible.filter(c =>
     reg.el === 'neutral' || reg.id === 'reg_constellation' ? true : c.el === reg.el
@@ -1245,17 +1352,19 @@ export function rollStageRewardChoices(
     baseIds.push(picked.id);
 
     let g = rollBandGrade(odds, rng);
-    if (firstClear) {
+    if (firstClear && i === 0 && stage.nodeKind !== 'normal') {
       g = Math.min(5, g + 1) as Grade;
     }
     grades.push(g);
   }
 
-  let pity = save.stageRewardPity ?? 0;
+  const rule = stageRewardPity(hardMode);
+  // Each mode counts its own wins without the floor grade (balance stage 5: one shared count misled the screen)
+  let pity = (hardMode ? save.stageRewardPityHard : save.stageRewardPity) ?? 0;
   let pityTriggered = false;
-  if (!grades.some(g => g >= 3)) {
-    if (pity >= STAGE_REWARD_PITY_LIMIT - 1) {
-      grades[0] = 3;
+  if (!grades.some(g => g >= rule.grade)) {
+    if (pity >= rule.limit - 1) {
+      grades[0] = rule.grade;
       pity = 0;
       pityTriggered = true;
     } else {
@@ -1264,7 +1373,8 @@ export function rollStageRewardChoices(
   } else {
     pity = 0;
   }
-  save.stageRewardPity = pity;
+  if (hardMode) save.stageRewardPityHard = pity;
+  else save.stageRewardPity = pity;
 
   const choices = baseIds.map((b, idx) => withGrade(b, grades[idx]));
   return { choices, pityTriggered };

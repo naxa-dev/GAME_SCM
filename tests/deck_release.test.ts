@@ -105,18 +105,18 @@ describe('deck: swapping a card in', () => {
     expect(canReplaceDeckCardWith(deck, 'f_imp', 'f_imp~3')).toBe(true);
   });
 
-  it('a second legend of the same card only takes the place of the first', () => {
-    const deck = ['f_imp~5', 'w_slime'];
-    expect(canReplaceDeckCardWith(deck, 'w_slime', 'f_imp~5')).toBe(false);
-    expect(canReplaceDeckCardWith(deck, 'f_imp~5', 'f_imp~5')).toBe(false);
+  // Balance stage 2 user decision: legends and boss cards go in up to 3 like any card (was 1 each)
+  it('a second legend of the same card goes in; a fourth copy does not', () => {
+    expect(canReplaceDeckCardWith(['f_imp~5', 'w_slime'], 'w_slime', 'f_imp~5')).toBe(true);
+    expect(canReplaceDeckCardWith(['f_imp~5', 'f_imp~5', 'f_imp', 'w_slime'], 'w_slime', 'f_imp~5')).toBe(false);
   });
 
-  it('a boss card: one in the deck', () => {
-    expect(canReplaceDeckCardWith(['f_dragon', 'w_slime'], 'w_slime', 'f_dragon')).toBe(false);
-    expect(canReplaceDeckCardWith(['w_slime'], 'w_slime', 'f_dragon')).toBe(true);
+  it('a boss card: up to three in the deck', () => {
+    expect(canReplaceDeckCardWith(['f_dragon', 'w_slime'], 'w_slime', 'f_dragon')).toBe(true);
+    expect(canReplaceDeckCardWith(['f_dragon', 'f_dragon', 'f_dragon', 'w_slime'], 'w_slime', 'f_dragon')).toBe(false);
   });
 
-  it('a legend owned twice still goes in only once (what the box cell shows)', () => {
+  it('a legend owned twice goes in twice (what the box cell shows)', () => {
     const col = { 'f_imp~5': 2 };
     const sim: string[] = [];
     let room = 0;
@@ -124,6 +124,6 @@ describe('deck: swapping a card in', () => {
       sim.push('f_imp~5');
       room++;
     }
-    expect(room).toBe(1);
+    expect(room).toBe(2);
   });
 });

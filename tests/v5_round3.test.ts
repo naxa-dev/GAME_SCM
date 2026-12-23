@@ -26,11 +26,14 @@ describe('round 3', () => {
     expect(state.p[0].hp).toBe(me - foeAtk);
   });
 
+  // Balance stage 3: the tower follows the stage-2 baseline — normal AI up to floor 24, the hard AI from 25 (was 6)
   it('first tower floors are gentle, then the climb hardens', () => {
     expect(towerFloor(1).stage.difficulty).toBe('normal');
-    expect(towerFloor(1).stage.hp).toBeLessThanOrEqual(22);
+    expect(towerFloor(1).stage.hp).toBeLessThanOrEqual(24);
     expect(towerFloor(5).stage.hp).toBeLessThan(towerFloor(6).stage.hp + 5);
-    expect(towerFloor(6).stage.difficulty).toBe('hard');
+    expect(towerFloor(24).stage.difficulty).toBe('normal');
+    expect(towerFloor(25).stage.difficulty).toBe('hard');
+    expect(towerFloor(50).stage.hp).toBeGreaterThan(towerFloor(10).stage.hp);
   });
 
   it('hero levels reach compact Lv.10 mastery without stat inflation', () => {
@@ -39,8 +42,8 @@ describe('round 3', () => {
     addHeroLevelBonus(out, 10);
     expect(out.bonusAtk).toBe(1);
     expect(out.royalSwapUnlocked).toBe(true);
-    expect(out.masterWard).toBe(2);
-    expect(out.bonusHp).toBe(3);
+    expect(out.masterWard).toBe(4); // balance stage 4: ward +2 at Lv.5 and Lv.10 (skill power left the table)
+    expect(out.bonusHp).toBe(4); // balance stage 4: Lv.7 filled with +1 HP (was empty)
     expect(out.firstTurnMana).toBe(0);
   });
 

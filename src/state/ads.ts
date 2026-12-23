@@ -59,6 +59,25 @@ export function startAds(): Promise<boolean> {
   return started;
 }
 
+/**
+ * '광고 제거' (one of the two things sold; user decision 12, balance stage 6): the owner gets each ad gift straight away,
+ * with the same daily limits, except the 30-minute 2배속, which stays ad-only because 2배속 is sold on its own.
+ * Ownership comes from Play Billing's restored purchases, never from the save; Billing is not wired yet, so this stays
+ * false until it is (setAdFreeOwned is the hook).
+ */
+let adFree = false;
+export function setAdFreeOwned(owned: boolean) {
+  adFree = owned;
+}
+export function adFreeOwned(): boolean {
+  return adFree;
+}
+/** A rewarded gift: skips the ad for an ad-removal owner (not for the 2배속 gift) */
+export async function playRewardedAdFor(placement: string): Promise<AdOutcome> {
+  if (adFree && placement !== 'speedBoost') return 'rewarded';
+  return playRewardedAd();
+}
+
 /** Plays one rewarded ad. The reward is due only on 'rewarded': closing the ad early gives 'cancelled'. */
 export async function playRewardedAd(): Promise<AdOutcome> {
   if (!Capacitor.isNativePlatform()) return 'rewarded';
@@ -66,6 +85,7 @@ export async function playRewardedAd(): Promise<AdOutcome> {
   showing = true;
   const timers: number[] = [];
   let closedHandle: { remove: () => Promise<void> } | null = null;
+  let rewardHandle: { remove: () => Promise<void> } | null = null;
   try {
     if (!(await startAds())) return 'failed';
     const { AdMob, RewardAdPluginEvents } = await admob();
@@ -78,8 +98,15 @@ export async function playRewardedAd(): Promise<AdOutcome> {
     const closed = new Promise<void>(resolve => {
       void AdMob.addListener(RewardAdPluginEvents.Dismissed, () => resolve()).then(h => (closedHandle = h));
     });
-    await AdMob.showRewardVideoAd();
+    // The reward is due only when the ad says it was earned (balance stage 6: closing early must not pay)
+    let earned = false;
+    void AdMob.addListener(RewardAdPluginEvents.Rewarded, () => {
+      earned = true;
+    }).then(h => (rewardHandle = h));
+    const item = (await AdMob.showRewardVideoAd()) as { amount?: number } | undefined;
+    if (item && typeof item.amount === 'number' && item.amount > 0) earned = true;
     await Promise.race([closed, new Promise(resolve => timers.push(window.setTimeout(resolve, 5000)))]);
+    if (!earned) return 'cancelled';
     failedInRow = 0;
     return 'rewarded';
   } catch (err) {
@@ -89,6 +116,7 @@ export async function playRewardedAd(): Promise<AdOutcome> {
     showing = false;
     timers.forEach(t => window.clearTimeout(t));
     void (closedHandle as { remove: () => Promise<void> } | null)?.remove();
+    void (rewardHandle as { remove: () => Promise<void> } | null)?.remove();
   }
 }
 

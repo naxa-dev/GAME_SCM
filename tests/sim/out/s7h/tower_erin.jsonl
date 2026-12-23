@@ -1,0 +1,50 @@
+{"label":"tower 1F","win":70,"ci":28.4,"n":10,"rounds":9.7,"boss":false,"ai":"normal","hp":23,"mana":0,"pGrade":1.1,"pLv":3,"twist":"","enemy":"신록의 야수 조련사"}
+{"label":"tower 2F","win":10,"ci":18.6,"n":10,"rounds":6.9,"boss":false,"ai":"normal","hp":23,"mana":0,"pGrade":1.15,"pLv":3,"twist":"","enemy":"불꽃 송곳니 기수"}
+{"label":"tower 3F","win":100,"ci":0,"n":10,"rounds":9.8,"boss":false,"ai":"normal","hp":24,"mana":0,"pGrade":1.19,"pLv":3,"twist":"","enemy":"만년빙 수호 거병"}
+{"label":"tower 4F","win":60,"ci":30.4,"n":10,"rounds":12.8,"boss":false,"ai":"normal","hp":24,"mana":0,"pGrade":1.24,"pLv":3,"twist":"","enemy":"천상 발키리 근위병"}
+{"label":"tower 5F","win":60,"ci":30.4,"n":10,"rounds":8.2,"boss":true,"ai":"normal","hp":27,"mana":0,"pGrade":1.28,"pLv":3,"twist":"","enemy":"오염된 고대 세계수"}
+{"label":"tower 6F","win":40,"ci":30.4,"n":10,"rounds":8.3,"boss":false,"ai":"normal","hp":25,"mana":0,"pGrade":1.33,"pLv":3,"twist":"giant","enemy":"바위 이끼 수호병"}
+{"label":"tower 7F","win":0,"ci":0,"n":10,"rounds":6.3,"boss":false,"ai":"normal","hp":26,"mana":0,"pGrade":1.38,"pLv":3,"twist":"guard","enemy":"적염 선봉 기사"}
+{"label":"tower 8F","win":100,"ci":0,"n":10,"rounds":9.4,"boss":false,"ai":"normal","hp":26,"mana":0,"pGrade":1.42,"pLv":3,"twist":"trap","enemy":"빙하 선율 세이렌"}
+{"label":"tower 9F","win":40,"ci":30.4,"n":10,"rounds":8.8,"boss":false,"ai":"normal","hp":27,"mana":0,"pGrade":1.47,"pLv":6,"twist":"rich","enemy":"성당 천마 기사"}
+{"label":"tower 10F","win":10,"ci":18.6,"n":10,"rounds":8.7,"boss":true,"ai":"normal","hp":29,"mana":0,"pGrade":1.52,"pLv":6,"twist":"","enemy":"폭주한 염제 바하무트"}
+{"label":"tower 11F","win":70,"ci":28.4,"n":10,"rounds":10.3,"boss":false,"ai":"normal","hp":28,"mana":0,"pGrade":1.58,"pLv":6,"twist":"guard","enemy":"성광과 심연의 쌍둥이"}
+{"label":"tower 12F","win":10,"ci":18.6,"n":10,"rounds":8.3,"boss":false,"ai":"normal","hp":28,"mana":0,"pGrade":1.64,"pLv":6,"twist":"trap","enemy":"적염의 패왕 드라코"}
+{"label":"tower 13F","win":100,"ci":0,"n":10,"rounds":9.2,"boss":false,"ai":"normal","hp":29,"mana":0,"pGrade":1.69,"pLv":6,"twist":"rich","enemy":"성광과 심연의 쌍둥이"}
+{"label":"tower 14F","win":100,"ci":0,"n":10,"rounds":10.4,"boss":false,"ai":"normal","hp":29,"mana":0,"pGrade":1.75,"pLv":6,"twist":"hand","enemy":"성광과 심연의 쌍둥이"}
+{"label":"tower 15F","win":60,"ci":30.4,"n":10,"rounds":11,"boss":true,"ai":"normal","hp":32,"mana":0,"pGrade":1.79,"pLv":8,"twist":"","enemy":"격류의 심연룡 레비아탄"}
+{"label":"tower 16F","win":60,"ci":30.4,"n":10,"rounds":8.9,"boss":false,"ai":"normal","hp":30,"mana":0,"pGrade":1.84,"pLv":8,"twist":"trap","enemy":"노련한 포자 숲 파수꾼"}
+{"label":"tower 17F","win":40,"ci":30.4,"n":10,"rounds":8.2,"boss":false,"ai":"normal","hp":31,"mana":0,"pGrade":1.88,"pLv":8,"twist":"rich","enemy":"노련한 화구 열풍 술사"}
+{"label":"tower 18F","win":80,"ci":24.8,"n":10,"rounds":9.6,"boss":false,"ai":"normal","hp":31,"mana":0,"pGrade":1.93,"pLv":8,"twist":"hand","enemy":"노련한 설원 창기병"}
+{"label":"tower 19F","win":90,"ci":18.6,"n":10,"rounds":8.1,"boss":false,"ai":"normal","hp":32,"mana":0,"pGrade":1.97,"pLv":8,"twist":"quick","enemy":"노련한 백은 심문관"}
+{"label":"tower 20F","win":50,"ci":31,"n":10,"rounds":9.4,"boss":true,"ai":"normal","hp":34,"mana":0,"pGrade":2.02,"pLv":8,"twist":"","enemy":"심판자 대천사 미카엘"}
+{"label":"tower 21F","win":70,"ci":28.4,"n":10,"rounds":8.8,"boss":false,"ai":"normal","hp":33,"mana":0,"pGrade":2.07,"pLv":10,"twist":"rich","enemy":"신록의 야수 조련사"}
+{"label":"tower 22F","win":10,"ci":18.6,"n":10,"rounds":7.2,"boss":false,"ai":"normal","hp":33,"mana":0,"pGrade":2.14,"pLv":10,"twist":"hand","enemy":"불꽃 송곳니 기수"}
+{"label":"tower 23F","win":70,"ci":28.4,"n":10,"rounds":8.2,"boss":false,"ai":"normal","hp":34,"mana":0,"pGrade":2.2,"pLv":10,"twist":"quick","enemy":"만년빙 수호 거병"}
+{"label":"tower 24F","win":50,"ci":31,"n":10,"rounds":9.7,"boss":false,"ai":"normal","hp":34,"mana":0,"pGrade":2.26,"pLv":10,"twist":"ally","enemy":"천상 발키리 근위병"}
+{"label":"tower 25F","win":30,"ci":28.4,"n":10,"rounds":10.2,"boss":true,"ai":"hard","hp":37,"mana":0,"pGrade":2.33,"pLv":10,"twist":"","enemy":"저주를 짊어진 마왕 루시퍼"}
+{"label":"tower 26F","win":10,"ci":18.6,"n":10,"rounds":7.8,"boss":false,"ai":"hard","hp":35,"mana":0,"pGrade":2.4,"pLv":10,"twist":"hand","enemy":"바위 이끼 수호병"}
+{"label":"tower 27F","win":20,"ci":24.8,"n":10,"rounds":5.8,"boss":false,"ai":"hard","hp":36,"mana":0,"pGrade":2.47,"pLv":10,"twist":"quick","enemy":"적염 선봉 기사"}
+{"label":"tower 28F","win":100,"ci":0,"n":10,"rounds":7.5,"boss":false,"ai":"hard","hp":36,"mana":0,"pGrade":2.55,"pLv":10,"twist":"ally","enemy":"빙하 선율 세이렌"}
+{"label":"tower 29F","win":10,"ci":18.6,"n":10,"rounds":9.3,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":2.62,"pLv":10,"twist":"","enemy":"성당 천마 기사"}
+{"label":"tower 30F","win":40,"ci":30.4,"n":10,"rounds":8.6,"boss":true,"ai":"hard","hp":39,"mana":0,"pGrade":2.7,"pLv":10,"twist":"","enemy":"오염된 고대 세계수"}
+{"label":"tower 31F","win":40,"ci":30.4,"n":10,"rounds":6.8,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":2.77,"pLv":10,"twist":"quick","enemy":"성광과 심연의 쌍둥이"}
+{"label":"tower 32F","win":20,"ci":24.8,"n":10,"rounds":7,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":2.85,"pLv":10,"twist":"ally","enemy":"적염의 패왕 드라코"}
+{"label":"tower 33F","win":100,"ci":0,"n":10,"rounds":11.1,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":2.92,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"tower 34F","win":80,"ci":24.8,"n":10,"rounds":10.7,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3,"pLv":10,"twist":"guard","enemy":"성광과 심연의 쌍둥이"}
+{"label":"tower 35F","win":20,"ci":24.8,"n":10,"rounds":6.3,"boss":true,"ai":"hard","hp":42,"mana":0,"pGrade":3.07,"pLv":10,"twist":"","enemy":"폭주한 염제 바하무트"}
+{"label":"tower 36F","win":80,"ci":24.8,"n":10,"rounds":7.3,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.15,"pLv":10,"twist":"ally","enemy":"노련한 포자 숲 파수꾼"}
+{"label":"tower 37F","win":10,"ci":18.6,"n":10,"rounds":7.9,"boss":false,"ai":"hard","hp":41,"mana":0,"pGrade":3.23,"pLv":10,"twist":"","enemy":"노련한 화구 열풍 술사"}
+{"label":"tower 38F","win":80,"ci":24.8,"n":10,"rounds":10.4,"boss":false,"ai":"hard","hp":41,"mana":0,"pGrade":3.3,"pLv":10,"twist":"guard","enemy":"노련한 설원 창기병"}
+{"label":"tower 39F","win":50,"ci":31,"n":10,"rounds":8.7,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.38,"pLv":10,"twist":"giant","enemy":"노련한 백은 심문관"}
+{"label":"tower 40F","win":60,"ci":30.4,"n":10,"rounds":10.8,"boss":true,"ai":"hard","hp":44,"mana":0,"pGrade":3.45,"pLv":10,"twist":"","enemy":"격류의 심연룡 레비아탄"}
+{"label":"tower 41F","win":80,"ci":24.8,"n":10,"rounds":7.8,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.52,"pLv":10,"twist":"","enemy":"신록의 야수 조련사"}
+{"label":"tower 42F","win":10,"ci":18.6,"n":10,"rounds":6.8,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.6,"pLv":10,"twist":"guard","enemy":"불꽃 송곳니 기수"}
+{"label":"tower 43F","win":30,"ci":28.4,"n":10,"rounds":8.9,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.68,"pLv":10,"twist":"giant","enemy":"만년빙 수호 거병"}
+{"label":"tower 44F","win":0,"ci":0,"n":10,"rounds":10.7,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.75,"pLv":10,"twist":"guard","enemy":"천상 발키리 근위병"}
+{"label":"tower 45F","win":80,"ci":24.8,"n":10,"rounds":8.6,"boss":true,"ai":"hard","hp":47,"mana":0,"pGrade":3.82,"pLv":10,"twist":"","enemy":"심판자 대천사 미카엘"}
+{"label":"tower 46F","win":40,"ci":30.4,"n":10,"rounds":7.7,"boss":false,"ai":"hard","hp":45,"mana":0,"pGrade":3.9,"pLv":10,"twist":"guard","enemy":"바위 이끼 수호병"}
+{"label":"tower 47F","win":20,"ci":24.8,"n":10,"rounds":5.5,"boss":false,"ai":"hard","hp":46,"mana":0,"pGrade":3.97,"pLv":10,"twist":"giant","enemy":"적염 선봉 기사"}
+{"label":"tower 48F","win":80,"ci":24.8,"n":10,"rounds":9.1,"boss":false,"ai":"hard","hp":46,"mana":0,"pGrade":4.02,"pLv":10,"twist":"guard","enemy":"빙하 선율 세이렌"}
+{"label":"tower 49F","win":50,"ci":31,"n":10,"rounds":11.8,"boss":false,"ai":"hard","hp":47,"mana":0,"pGrade":4.06,"pLv":10,"twist":"trap","enemy":"성당 천마 기사"}
+{"label":"tower 50F","win":70,"ci":28.4,"n":10,"rounds":8.1,"boss":true,"ai":"hard","hp":49,"mana":0,"pGrade":4.1,"pLv":10,"twist":"","enemy":"저주를 짊어진 마왕 루시퍼"}

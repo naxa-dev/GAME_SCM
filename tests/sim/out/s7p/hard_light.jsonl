@@ -1,0 +1,45 @@
+{"label":"HARD light_1 t0","win":66.7,"ci":16.9,"n":30,"rounds":8,"boss":false,"ai":"hard","hp":35,"mana":0,"pGrade":3,"pLv":10,"twist":"","enemy":"백은 심문관"}
+{"label":"HARD light_1 t2","win":76.7,"ci":15.1,"n":30,"rounds":7.2,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.3,"pLv":10,"twist":"","enemy":"백은 심문관"}
+{"label":"HARD light_1 t4","win":73.3,"ci":15.8,"n":30,"rounds":7.8,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.6,"pLv":10,"twist":"","enemy":"백은 심문관"}
+{"label":"HARD light_2 t0","win":46.7,"ci":17.9,"n":30,"rounds":9,"boss":false,"ai":"hard","hp":31,"mana":0,"pGrade":3.01,"pLv":10,"twist":"","enemy":"성당 천마 기사"}
+{"label":"HARD light_2 t2","win":46.7,"ci":17.9,"n":30,"rounds":9,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.31,"pLv":10,"twist":"","enemy":"성당 천마 기사"}
+{"label":"HARD light_2 t4","win":43.3,"ci":17.7,"n":30,"rounds":8.9,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.61,"pLv":10,"twist":"","enemy":"성당 천마 기사"}
+{"label":"HARD light_3 t0","win":56.7,"ci":17.7,"n":30,"rounds":7.2,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.02,"pLv":10,"twist":"rich","enemy":"천상 발키리 근위병"}
+{"label":"HARD light_3 t2","win":60,"ci":17.5,"n":30,"rounds":7.4,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.32,"pLv":10,"twist":"rich","enemy":"천상 발키리 근위병"}
+{"label":"HARD light_3 t4","win":80,"ci":14.3,"n":30,"rounds":6.7,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.62,"pLv":10,"twist":"rich","enemy":"천상 발키리 근위병"}
+{"label":"HARD light_4 t0","win":63.3,"ci":17.2,"n":30,"rounds":8.9,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.03,"pLv":10,"twist":"hand","enemy":"백은 심문관"}
+{"label":"HARD light_4 t2","win":63.3,"ci":17.2,"n":30,"rounds":9,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.33,"pLv":10,"twist":"hand","enemy":"백은 심문관"}
+{"label":"HARD light_4 t4","win":73.3,"ci":15.8,"n":30,"rounds":8.4,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.63,"pLv":10,"twist":"hand","enemy":"백은 심문관"}
+{"label":"HARD light_5 t0","win":96.7,"ci":6.4,"n":30,"rounds":6.5,"boss":false,"ai":"hard","hp":31,"mana":0,"pGrade":3.04,"pLv":10,"twist":"","enemy":"백은 성기사 가웨인"}
+{"label":"HARD light_5 t2","win":90,"ci":10.7,"n":30,"rounds":8.1,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.34,"pLv":10,"twist":"","enemy":"백은 성기사 가웨인"}
+{"label":"HARD light_5 t4","win":73.3,"ci":15.8,"n":30,"rounds":8.2,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.64,"pLv":10,"twist":"","enemy":"백은 성기사 가웨인"}
+{"label":"HARD light_6 t0","win":73.3,"ci":15.8,"n":30,"rounds":6.4,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.05,"pLv":10,"twist":"giant","enemy":"천상 발키리 근위병"}
+{"label":"HARD light_6 t2","win":70,"ci":16.4,"n":30,"rounds":6.7,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.35,"pLv":10,"twist":"giant","enemy":"천상 발키리 근위병"}
+{"label":"HARD light_6 t4","win":80,"ci":14.3,"n":30,"rounds":6.3,"boss":false,"ai":"hard","hp":29,"mana":0,"pGrade":3.65,"pLv":10,"twist":"giant","enemy":"천상 발키리 근위병"}
+{"label":"HARD light_7 t0","win":83.3,"ci":13.3,"n":30,"rounds":6.5,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.06,"pLv":10,"twist":"quick","enemy":"노련한 백은 심문관"}
+{"label":"HARD light_7 t2","win":93.3,"ci":8.9,"n":30,"rounds":6.3,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.36,"pLv":10,"twist":"quick","enemy":"노련한 백은 심문관"}
+{"label":"HARD light_7 t4","win":86.7,"ci":12.2,"n":30,"rounds":5.9,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.66,"pLv":10,"twist":"quick","enemy":"노련한 백은 심문관"}
+{"label":"HARD light_8 t0","win":86.7,"ci":12.2,"n":30,"rounds":8,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.07,"pLv":10,"twist":"ally","enemy":"성당 천마 기사"}
+{"label":"HARD light_8 t2","win":76.7,"ci":15.1,"n":30,"rounds":8.1,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.37,"pLv":10,"twist":"ally","enemy":"성당 천마 기사"}
+{"label":"HARD light_8 t4","win":66.7,"ci":16.9,"n":30,"rounds":8.2,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.67,"pLv":10,"twist":"ally","enemy":"성당 천마 기사"}
+{"label":"HARD light_9 t0","win":83.3,"ci":13.3,"n":30,"rounds":7.3,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.08,"pLv":10,"twist":"trap","enemy":"노련한 천상 발키리 근위병"}
+{"label":"HARD light_9 t2","win":76.7,"ci":15.1,"n":30,"rounds":8.1,"boss":false,"ai":"hard","hp":29,"mana":0,"pGrade":3.38,"pLv":10,"twist":"trap","enemy":"노련한 천상 발키리 근위병"}
+{"label":"HARD light_9 t4","win":60,"ci":17.5,"n":30,"rounds":9,"boss":false,"ai":"hard","hp":38,"mana":0,"pGrade":3.68,"pLv":10,"twist":"trap","enemy":"노련한 천상 발키리 근위병"}
+{"label":"HARD light_10 t0","win":30,"ci":16.4,"n":30,"rounds":9.5,"boss":false,"ai":"hard","hp":40,"mana":0,"pGrade":3.09,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD light_10 t2","win":20,"ci":14.3,"n":30,"rounds":10.2,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.39,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD light_10 t4","win":16.7,"ci":13.3,"n":30,"rounds":10.7,"boss":false,"ai":"hard","hp":42,"mana":0,"pGrade":3.69,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"HARD light_11 t0","win":73.3,"ci":15.8,"n":30,"rounds":9.4,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.1,"pLv":10,"twist":"guard","enemy":"노련한 성당 천마 기사"}
+{"label":"HARD light_11 t2","win":70,"ci":16.4,"n":30,"rounds":9.3,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.4,"pLv":10,"twist":"guard","enemy":"노련한 성당 천마 기사"}
+{"label":"HARD light_11 t4","win":50,"ci":17.9,"n":30,"rounds":9.8,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.7,"pLv":10,"twist":"guard","enemy":"노련한 성당 천마 기사"}
+{"label":"HARD light_12 t0","win":96.7,"ci":6.4,"n":30,"rounds":6.3,"boss":false,"ai":"hard","hp":39,"mana":0,"pGrade":3.11,"pLv":10,"twist":"rich","enemy":"노련한 백은 심문관"}
+{"label":"HARD light_12 t2","win":86.7,"ci":12.2,"n":30,"rounds":7.3,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.41,"pLv":10,"twist":"rich","enemy":"노련한 백은 심문관"}
+{"label":"HARD light_12 t4","win":86.7,"ci":12.2,"n":30,"rounds":7.1,"boss":false,"ai":"hard","hp":43,"mana":0,"pGrade":3.71,"pLv":10,"twist":"rich","enemy":"노련한 백은 심문관"}
+{"label":"HARD light_13 t0","win":90,"ci":10.7,"n":30,"rounds":6.8,"boss":false,"ai":"hard","hp":22,"mana":0,"pGrade":3.12,"pLv":10,"twist":"hand","enemy":"노련한 천상 발키리 근위병"}
+{"label":"HARD light_13 t2","win":73.3,"ci":15.8,"n":30,"rounds":7.9,"boss":false,"ai":"hard","hp":35,"mana":0,"pGrade":3.42,"pLv":10,"twist":"hand","enemy":"노련한 천상 발키리 근위병"}
+{"label":"HARD light_13 t4","win":70,"ci":16.4,"n":30,"rounds":8.8,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.72,"pLv":10,"twist":"hand","enemy":"노련한 천상 발키리 근위병"}
+{"label":"HARD light_14 t0","win":46.7,"ci":17.9,"n":30,"rounds":9,"boss":false,"ai":"hard","hp":37,"mana":0,"pGrade":3.13,"pLv":10,"twist":"giant","enemy":"노련한 성당 천마 기사"}
+{"label":"HARD light_14 t2","win":56.7,"ci":17.7,"n":30,"rounds":8.8,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.43,"pLv":10,"twist":"giant","enemy":"노련한 성당 천마 기사"}
+{"label":"HARD light_14 t4","win":46.7,"ci":17.9,"n":30,"rounds":8.2,"boss":false,"ai":"hard","hp":44,"mana":0,"pGrade":3.73,"pLv":10,"twist":"giant","enemy":"노련한 성당 천마 기사"}
+{"label":"HARD light_15 t0","win":50,"ci":17.9,"n":30,"rounds":9.3,"boss":true,"ai":"hard","hp":41,"mana":0,"pGrade":3.14,"pLv":10,"twist":"","enemy":"심판자 대천사 미카엘"}
+{"label":"HARD light_15 t2","win":76.7,"ci":15.1,"n":30,"rounds":7.8,"boss":true,"ai":"hard","hp":37,"mana":0,"pGrade":3.44,"pLv":10,"twist":"","enemy":"심판자 대천사 미카엘"}
+{"label":"HARD light_15 t4","win":63.3,"ci":17.2,"n":30,"rounds":9.2,"boss":true,"ai":"hard","hp":42,"mana":0,"pGrade":3.74,"pLv":10,"twist":"","enemy":"심판자 대천사 미카엘"}

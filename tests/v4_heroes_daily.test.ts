@@ -131,8 +131,9 @@ describe('v4 long goals: hero levels and the trial tower', () => {
     expect(heroLevel(save, 'kain')).toBe(4);
     expect(isStyleBUnlocked(save, 'kain')).toBe(true);
     const now = resolveMasterEquipBonus(save, 'kain');
-    expect(now.bonusHp).toBe(base.bonusHp + 1);
-    expect(now.skillPowerBonus).toBe(base.skillPowerBonus + 1);
+    // Balance stage 4 level table: Lv.2 and Lv.4 each +1 health (skill power moved off Lv.4)
+    expect(now.bonusHp).toBe(base.bonusHp + 2);
+    expect(now.skillPowerBonus).toBe(base.skillPowerBonus);
     expect(heroLevel(save, 'sera')).toBe(1);
   });
 
@@ -149,11 +150,12 @@ describe('v4 long goals: hero levels and the trial tower', () => {
     expect(nextTowerFloor(save)).toBe(2);
   });
 
-  it('a seven-day candle streak gives a heroic card', () => {
+  // Balance stage 5: the seventh day gives a 희귀 card (was 영웅)
+  it('a seven-day candle streak gives a rare card', () => {
     const save = createDefaultSave();
     let last = null as ReturnType<typeof winDailyCandle>;
     for (let d = 1; d <= 7; d++) last = winDailyCandle(save, `2026-12-0${d}`, 'nox');
     expect(last?.streak).toBe(7);
-    expect(last?.cardId?.endsWith('~4')).toBe(true);
+    expect(last?.cardId?.endsWith('~3')).toBe(true);
   });
 });

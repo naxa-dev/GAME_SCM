@@ -319,6 +319,8 @@ export interface CreatureInstance {
   summonedThisTurn?: boolean;
   reattackUsed?: boolean;
   tempAtk?: number;
+  /** Attack lost during its owner's next turn (Nox's Royal Swap), applied when that turn starts */
+  atkDownNext?: number;
   tempPierce?: boolean;
   tempDouble?: boolean;
   killGrowthCount?: number;
@@ -661,11 +663,17 @@ export interface SaveData {
   hardStageStars?: Record<string, [boolean, boolean, boolean]>;
   hardRegionStarClaims?: string[];
   stageRewardPity?: number;
+  /** The black candle's own pity count (balance stage 5) */
+  stageRewardPityHard?: number;
   seenVnScripts?: string[];
   pendingLoot?: string[];
   vibrateOff?: boolean;
   pendingVn?: string;
   duelCardDay?: string;
+  /** Gold summons used today (balance stage 5: a gold-only common summon with a daily limit) */
+  goldSummon?: { day: string; count: number };
+  /** Free-duel wins paid today (balance stage 5: daily reward cap) */
+  skirmishRewards?: { day: string; count: number };
   /** Day (YYYY-MM-DD) the store was last opened: its home dot shows once a day, not all day */
   storeSeenDay?: string;
   dailyCandle?: { lastWonDay: string; streak: number; best: number; total: number };

@@ -54,20 +54,22 @@ describe('craft: release safeguards', () => {
     const save = createDefaultSave();
     save.gold = 1000;
     save.collection['f_imp'] = 10;
-    const pv = previewRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp']);
+    // balance stage 5: crafting takes five cards
+    const pv = previewRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp', 'f_imp', 'f_imp']);
     let k = 0;
-    // first roll under the 5% failure, second picks which input comes back
-    const res = executeRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp'], () => [0.01, 0.4][k++] ?? 0.5);
+    // first roll under the 3% failure, the next three pick which inputs come back
+    const res = executeRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp', 'f_imp', 'f_imp'], () => [0.01, 0.4, 0.4, 0.4][k++] ?? 0.5);
     expect(res.failed).toBe(true);
+    expect(res.returnedCardIds).toHaveLength(3);
 
     const reloaded = loadSave();
     expect(reloaded.gold).toBe(1000 - pv.goldCost);
-    expect(reloaded.collection['f_imp']).toBe(8);
+    expect(reloaded.collection['f_imp']).toBe(8); // 10 - 5 spent + 3 back
   });
 
   it('shown odds always add up to 100%, failure included', () => {
     for (const row of craftOddsTable()) {
-      // three legends have no mixed case: the lowest grade is 전설 only when all three are
+      // five legends have no mixed case: the lowest grade is 전설 only when all five are
       for (const odds of [row.same, row.oneGrade, row.mixed].filter(x => x.length)) {
         expect(odds.reduce((n, o) => n + o.pct, 0) + row.fail).toBe(100);
       }
@@ -85,15 +87,16 @@ describe('craft: release safeguards', () => {
     expect(shown.fail).toBe(10);
   });
 
-  it('every real set of three shows odds adding up to 100%', () => {
+  it('every real set of five shows odds adding up to 100%', () => {
     const save = createDefaultSave();
     save.gold = 99999;
     for (const g of GRADES) save.collection[withGrade('f_imp', g)] = 9;
     for (const g of GRADES) {
       const id = withGrade('f_imp', g);
-      const pv = previewRandomCraft3(save, [id, id, id]);
+      // balance stage 5: crafting takes five cards
+      const pv = previewRandomCraft3(save, [id, id, id, id, id]);
       if (!pv.odds.length) continue;
-      const fail = g * 5;
+      const fail = craftFailPct(g); // was g * 5
       const shown = displayCraftOdds(pv.odds, fail);
       expect(shown.grades.reduce((n, o) => n + o.pct, 0) + shown.fail).toBe(100);
     }
@@ -103,8 +106,9 @@ describe('craft: release safeguards', () => {
     const save = createDefaultSave();
     save.gold = 99999;
     save.collection['f_wolf'] = (save.collection['f_wolf'] ?? 0) + 6;
-    save.collection[withGrade('f_wolf', 4)] = 3;
-    save.collection['f_phoenix'] = 3;
+    // balance stage 5: crafting takes five cards
+    save.collection[withGrade('f_wolf', 4)] = 5;
+    save.collection['f_phoenix'] = 5;
 
     const narrow = planBulkSameCraft(save);
     expect(narrow.groups.some(g => g.id === 'f_wolf')).toBe(true);
@@ -138,8 +142,9 @@ describe('craft: protection and rules the screen promises', () => {
     save.lockedCards = ['f_imp'];
     expect(getUnlockedSpareCount(save, 'f_imp')).toBe(0);
     expect(getUnlockedSpareCount(save, inDeck)).toBe(0);
-    expect(previewRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp']).canExecute).toBe(false);
-    expect(executeRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp']).ok).toBe(false);
+    // balance stage 5: crafting takes five cards
+    expect(previewRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp', 'f_imp', 'f_imp']).canExecute).toBe(false);
+    expect(executeRandomCraft3(save, ['f_imp', 'f_imp', 'f_imp', 'f_imp', 'f_imp']).ok).toBe(false);
     const res = executeBulkSameCraft(save, seeded(1), { wide: true });
     for (const r of res.results) {
       expect(r.inputId).not.toBe('f_imp');
@@ -163,22 +168,23 @@ describe('craft: protection and rules the screen promises', () => {
     expect(save.gold).toBe(10);
   });
 
-  it('the odds table has the legend row: 25% to fail, no mixed case', () => {
+  it('the odds table has the legend row: 15% to fail, no mixed case', () => {
     const legend = craftOddsTable().find(r => r.minGrade === 5)!;
     expect(legend.fail).toBe(craftFailPct(5));
-    expect(legend.fail).toBe(25);
+    expect(legend.fail).toBe(15); // balance stage 5: crafting takes five cards (was 25)
     expect(legend.mixed).toEqual([]);
     expect(legend.same.reduce((n, o) => n + o.pct, 0) + legend.fail).toBe(100);
     expect(legend.same.every(o => o.grade === 5)).toBe(true);
   });
 
-  it('three legends of one card become a different legend card', () => {
+  it('five legends of one card become a different legend card', () => {
     const save = createDefaultSave();
     save.gold = 99999;
     const id = withGrade('f_wolf', 5);
-    save.collection[id] = 3;
-    // rolls well above the 25% failure line
-    const res = executeRandomCraft3(save, [id, id, id], seeded(7));
+    // balance stage 5: crafting takes five cards
+    save.collection[id] = 5;
+    // rolls well above the 15% failure line
+    const res = executeRandomCraft3(save, [id, id, id, id, id], seeded(7));
     if (res.failed) return; // the seeded run should not fail, but a failure is a valid outcome too
     expect(res.ok).toBe(true);
     expect(gradeOf(res.outputCardId!)).toBe(5);
@@ -195,8 +201,11 @@ describe('craft: protection and rules the screen promises', () => {
       save.collection['f_imp'] = (save.collection['f_imp'] ?? 0) + 3;
       save.collection['f_whelp'] = (save.collection['f_whelp'] ?? 0) + 3;
       save.collection['f_wolf'] = (save.collection['f_wolf'] ?? 0) + 3;
-      // three different 일반 cards: 같은 등급 odds
-      const res = executeRandomCraft3(save, ['f_imp', 'f_whelp', 'f_wolf'], rng);
+      save.collection['f_vanguard'] = (save.collection['f_vanguard'] ?? 0) + 3;
+      save.collection['f_fireball'] = (save.collection['f_fireball'] ?? 0) + 3;
+      // balance stage 5: crafting takes five cards
+      // five different 일반 cards: 같은 등급 odds
+      const res = executeRandomCraft3(save, ['f_imp', 'f_whelp', 'f_wolf', 'f_vanguard', 'f_fireball'], rng);
       expect(res.ok).toBe(true);
       const key = res.failed ? 'fail' : String(gradeOf(res.outputCardId!));
       counts[key] = (counts[key] ?? 0) + 1;

@@ -1,0 +1,28 @@
+{"label":"daily 2026-12-27 t0","win":93.3,"ci":8.9,"n":30,"rounds":7,"boss":false,"ai":"normal","hp":27,"mana":0,"pGrade":1.3,"pLv":3,"twist":"ally","enemy":"포자 숲 파수꾼"}
+{"label":"daily 2026-12-28 t0","win":60,"ci":17.5,"n":30,"rounds":9.8,"boss":false,"ai":"normal","hp":27,"mana":0,"pGrade":1.3,"pLv":3,"twist":"trap","enemy":"안개 협곡 사신"}
+{"label":"daily 2026-12-29 t0","win":73.3,"ci":15.8,"n":30,"rounds":8.7,"boss":false,"ai":"normal","hp":28,"mana":0,"pGrade":1.3,"pLv":3,"twist":"guard","enemy":"신록의 야수 조련사"}
+{"label":"daily 2026-12-30 t0","win":73.3,"ci":15.8,"n":30,"rounds":6.3,"boss":false,"ai":"normal","hp":16,"mana":0,"pGrade":1.3,"pLv":3,"twist":"rich","enemy":"적염 선봉 기사"}
+{"label":"daily 2026-12-31 t0","win":90,"ci":10.7,"n":30,"rounds":8.5,"boss":false,"ai":"normal","hp":26,"mana":0,"pGrade":1.3,"pLv":3,"twist":"hand","enemy":"포자 숲 파수꾼"}
+{"label":"daily 2027-01-01 t0","win":50,"ci":17.9,"n":30,"rounds":7.3,"boss":false,"ai":"normal","hp":26,"mana":0,"pGrade":1.3,"pLv":3,"twist":"giant","enemy":"백은 심문관"}
+{"label":"daily 2027-01-02 t0","win":93.3,"ci":8.9,"n":30,"rounds":6.9,"boss":false,"ai":"normal","hp":26,"mana":0,"pGrade":1.3,"pLv":3,"twist":"quick","enemy":"만년빙 수호 거병"}
+{"label":"skirmish st1 easy","win":100,"ci":0,"n":30,"rounds":4.2,"boss":false,"ai":"easy","hp":24,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"견습 기사 레온"}
+{"label":"skirmish st1 normal","win":100,"ci":0,"n":30,"rounds":5,"boss":false,"ai":"normal","hp":28,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"견습 기사 레온"}
+{"label":"skirmish st1 hard","win":96.7,"ci":6.4,"n":30,"rounds":6,"boss":false,"ai":"hard","hp":30,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"견습 기사 레온"}
+{"label":"skirmish st2 easy","win":100,"ci":0,"n":30,"rounds":4.4,"boss":false,"ai":"easy","hp":24,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"숲의 파수꾼 에린"}
+{"label":"skirmish st2 normal","win":100,"ci":0,"n":30,"rounds":5.8,"boss":false,"ai":"normal","hp":28,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"숲의 파수꾼 에린"}
+{"label":"skirmish st2 hard","win":90,"ci":10.7,"n":30,"rounds":7.1,"boss":false,"ai":"hard","hp":30,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"숲의 파수꾼 에린"}
+{"label":"skirmish st3 easy","win":100,"ci":0,"n":30,"rounds":5,"boss":false,"ai":"easy","hp":24,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"빙결술사 클로에"}
+{"label":"skirmish st3 normal","win":96.7,"ci":6.4,"n":30,"rounds":7.4,"boss":false,"ai":"normal","hp":28,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"빙결술사 클로에"}
+{"label":"skirmish st3 hard","win":56.7,"ci":17.7,"n":30,"rounds":9.7,"boss":false,"ai":"hard","hp":30,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"빙결술사 클로에"}
+{"label":"skirmish st4 easy","win":100,"ci":0,"n":30,"rounds":4.6,"boss":false,"ai":"easy","hp":24,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"성기사단장 가웨인"}
+{"label":"skirmish st4 normal","win":96.7,"ci":6.4,"n":30,"rounds":6.7,"boss":false,"ai":"normal","hp":28,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"성기사단장 가웨인"}
+{"label":"skirmish st4 hard","win":76.7,"ci":15.1,"n":30,"rounds":7.8,"boss":false,"ai":"hard","hp":30,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"성기사단장 가웨인"}
+{"label":"skirmish st5 easy","win":100,"ci":0,"n":30,"rounds":4.7,"boss":false,"ai":"easy","hp":24,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"사령술사 모건"}
+{"label":"skirmish st5 normal","win":90,"ci":10.7,"n":30,"rounds":7,"boss":false,"ai":"normal","hp":28,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"사령술사 모건"}
+{"label":"skirmish st5 hard","win":66.7,"ci":16.9,"n":30,"rounds":7.8,"boss":false,"ai":"hard","hp":30,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"사령술사 모건"}
+{"label":"skirmish st6 easy","win":100,"ci":0,"n":30,"rounds":4.1,"boss":false,"ai":"easy","hp":24,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"적염의 패왕 드라코"}
+{"label":"skirmish st6 normal","win":100,"ci":0,"n":30,"rounds":4.8,"boss":false,"ai":"normal","hp":28,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"적염의 패왕 드라코"}
+{"label":"skirmish st6 hard","win":96.7,"ci":6.4,"n":30,"rounds":5.5,"boss":false,"ai":"hard","hp":30,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"적염의 패왕 드라코"}
+{"label":"skirmish st7 easy","win":100,"ci":0,"n":30,"rounds":4.5,"boss":false,"ai":"easy","hp":24,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"skirmish st7 normal","win":96.7,"ci":6.4,"n":30,"rounds":6.1,"boss":false,"ai":"normal","hp":28,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
+{"label":"skirmish st7 hard","win":50,"ci":17.9,"n":30,"rounds":8.7,"boss":false,"ai":"hard","hp":30,"mana":0,"pGrade":2.05,"pLv":10,"twist":"","enemy":"성광과 심연의 쌍둥이"}
