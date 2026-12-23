@@ -1584,13 +1584,11 @@ export class AppShell {
               if (ws.bossRewardEquipId) {
                 const eqDef = findEquipDef(ws.bossRewardEquipId);
                 if (eqDef && isEquipOwned(this.save, eqDef.id)) {
-                  if (battleHard) {
-                    // 검은 촛불: the piece came with the normal clear, nothing more to give
-                  } else {
-                  // Already bought with gold: the reward pays that gold back instead of vanishing
-                  this.save.gold += eqDef.unlockGold;
-                  rewardGold += eqDef.unlockGold;
-                  equipRefundLine = `이미 가진 장비 '${eqDef.name}' 대신 ${eqDef.unlockGold}골드를 받았어요`;
+                  // Already bought with gold: the normal clear pays that gold back instead of the piece vanishing (검은 촛불 gave it already)
+                  if (!battleHard) {
+                    this.save.gold += eqDef.unlockGold;
+                    rewardGold += eqDef.unlockGold;
+                    equipRefundLine = `이미 가진 장비 '${eqDef.name}' 대신 ${eqDef.unlockGold}골드를 받았어요`;
                   }
                 } else if (eqDef) {
                   const eqSet = new Set(this.save.unlockedEquip ?? []);
@@ -6163,7 +6161,7 @@ export class AppShell {
         if (this.equipUpAsk !== def.id) {
           sfx.play('click');
           this.equipUpAsk = def.id;
-          this.toastMsg = `${josa(def.name, '을', '를')} 겉모습 ${josaRo(EQUIP_TIER_NAMES[tier])} 바꿔요 · ${cost}골드, 능력은 그대로예요. 한 번 더 누르면 바꿔요`;
+          this.toastMsg = `겉모습 ${EQUIP_TIER_NAMES[tier]} · ${cost}골드 · 능력은 그대로`;
           this.render();
           return;
         }

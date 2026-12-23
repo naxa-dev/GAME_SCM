@@ -8070,9 +8070,9 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 }
 @media (orientation: portrait) and (max-height: 700px) {
   /* the hero picker narrows to two small columns so it stays off the hero's wings */
-  .gear-room .gr-heroes { grid-template-columns: repeat(2, 36px); gap: 4px; }
-  .gear-room .gr-heroes > * { width: 36px; height: 36px; min-height: 36px; padding: 0; }
-  .gear-room .gr-heroes .hp-face .face, .gear-room .gr-heroes .face { width: 32px; height: 32px; }
+  /* short phones: only the heroes that can be picked, in two rows of full-size buttons, so none hides behind the text */
+  .gear-room .gr-heroes { grid-template-columns: none; grid-template-rows: repeat(2, 44px); grid-auto-flow: column; grid-auto-columns: 44px; gap: 4px; }
+  .gear-room .gr-heroes .hp-face.is-locked { display: none; }
 }
 
 .gear-room .hp-dock .gr-fill-chip { display: block; margin: 4px auto 0; }
