@@ -1531,7 +1531,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'left',
         speakerName: '에린',
         speakerTitle: '고대숲의 조련사',
-        text: '숲과 바다, 화산과 성당, 계곡의 힘이 모두 우리 등 뒤를 받쳐 주고 있어요!',
+        text: '숲만 지키면 된다던 제가 여기까지 왔네요. 바다도, 화산도, 성당도, 계곡도… 이젠 전부 제 숲 같아요.',
         requiresHero: 'erin',
       },
       {
@@ -1881,7 +1881,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '백전노장 대장 발렌',
         speakerTitle: '국경 수비대장',
-        text: '국경의 검은 촛불이 꺼졌네! 다섯 성역으로 가는 길이 다시 열렸어.',
+        text: '국경의 촛불이 꺼졌네. 십 년 전엔 이 문 앞에서 아무것도 못 했지. 이번엔 배웅이라도 제대로 하마. 다녀오게, 로안.',
       },
       {
         bg: 'drill',
@@ -2273,7 +2273,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'right',
         speakerName: '백전노장 대장 발렌',
         speakerTitle: '국경 수비대장',
-        text: '국경에서 시작한 길이 다시 여기까지 왔군. 이번이 정말 마지막이길 바라네.',
+        text: '이리스가 혼자 오른 계단이다. 이번엔… 여섯이 오르는구나.',
       },
       {
         bg: 'b_stag',
