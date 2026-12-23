@@ -8140,3 +8140,6 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .bt-pick .bt-loot-look::after { content: ''; position: absolute; inset: -6px -4px; }
 .daily-room .hp-figure .px-sprite { transform: scaleX(var(--sp-flip, 1)); animation: none; }
 @media (orientation: landscape) and (max-height: 599px) { .ru-grades { align-items: center; align-content: center; } .ru-grades > span { height: auto; align-self: center; } }
+.duel-room .dc-toast { margin: 6px 0 0; color: #ffd98a; font-weight: 700; font-size: 14px; }
+@media (orientation: landscape) and (max-height: 599px) { .tower-room > .hp-top .hp-link { min-height: 44px; } }
+@media (max-width: 380px) { .ru-tips, .ru-tribes { padding-inline: 4px; box-sizing: border-box; max-width: 100%; } }

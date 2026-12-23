@@ -89,6 +89,8 @@ export interface BattleResultSummary {
   onward?: string;
   /** A once-only fight (a won tower floor or today's candle): no rematch button */
   noRematch?: boolean;
+  /** The unlocked line is meant for a loss too (the tower's 'next time') */
+  lossNote?: boolean;
   /** Gold paid back for gear already owned: not doubled by the reward ad */
   equipRefundGold?: number;
   /** Extra health the next try at this gate starts with */
@@ -4334,7 +4336,7 @@ export class BattleController {
           ${stars}
           ${gains.length ? `<p class="bt-gain">${gains.map(g => `<span>${g}</span>`).join('')}</p>` : ''}
           ${join}
-          ${rs?.unlocked && (won || rs.noRematch) ? `<p class="bt-unlock">${rs.unlocked}</p>` : ''}
+          ${rs?.unlocked && (won || rs.lossNote) ? `<p class="bt-unlock">${rs.unlocked}</p>` : ''}
         </div>
         <div class="hp-dock">
           ${loot}
@@ -4503,8 +4505,8 @@ export class BattleController {
       </div>
 
       ${this.renderOpening()}
-      ${this.modalCardId ? renderCardDetailModalHtml(this.modalCardId) : ''}
       ${this.renderResultModal()}
+      ${this.modalCardId ? renderCardDetailModalHtml(this.modalCardId) : ''}
       ${this.battleMenu && !this.confirmExit && this.state.winner === null ? this.renderBattleMenu() : ''}
       ${
         this.confirmExit && this.state.winner === null

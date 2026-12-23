@@ -28,6 +28,8 @@ const STEPS = [
   '[data-act="closeTower"]',
   '[data-act="cancelImport"]',
   '[data-act="settingsMain"]',
+  // Rules opened from settings step back to settings
+  '[data-act="guideBack"]',
   '[data-act="closeSaveRoom"]',
   '[data-act="cancelQuickSwap"]',
   // Craft: the bulk sheet and the odds table close, a pending second tap is called off

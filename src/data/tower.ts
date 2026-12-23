@@ -83,9 +83,12 @@ export function towerReward(floor: number): { gems: number; gold: number; cardId
     gems: Math.min(80, 20 + 2 * floor),
     gold: 100 + 5 * floor,
     cardId: tf.isGuardian && pool.length ? withGrade(pool[floor % pool.length].id, floor >= 20 ? 4 : 3) : undefined,
-    title: floor === 10 ? '탑을 오르는 자' : floor === 25 ? '구름 위의 결투가' : floor === 50 ? '하늘 끝 정복자' : undefined,
+    title: TOWER_TITLES[floor],
   };
 }
+
+/** Floors that give a title, and the title */
+export const TOWER_TITLES: Record<number, string> = { 10: '탑을 오르는 자', 25: '구름 위의 결투가', 50: '하늘 끝 정복자' };
 
 /** Records a cleared floor. Rewards come only the first time a floor is passed. */
 export function clearTowerFloor(save: SaveData, floor: number): ReturnType<typeof towerReward> | null {

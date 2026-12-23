@@ -28,7 +28,7 @@ import {
   isRoyalSwapUnlocked,
   isStyleBUnlocked,
 } from '../data/heroLevel';
-import { clearTowerFloor, isTowerOpen, nextTowerFloor, towerBest, towerFloor, towerReward, type TowerFloor } from '../data/tower';
+import { clearTowerFloor, isTowerOpen, nextTowerFloor, towerBest, towerFloor, towerReward, TOWER_TITLES, type TowerFloor } from '../data/tower';
 import {
   COLLECTIBLE_CARDS,
   ELEMENT_ORDER,
@@ -1529,6 +1529,7 @@ export class AppShell {
               ? `시련의 탑 ${opts.tower.floor}층을 올랐어요${got?.title ? `. 칭호 '${got.title}'를 얻었어요` : ''}`
               : `${opts.tower.floor}층은 다음에 다시 올라요`,
             noRematch: won,
+            lossNote: !won,
           };
         }
         if (won && opts.daily) {
@@ -2373,6 +2374,7 @@ export class AppShell {
           <p class="hp-role">${foe.archetype}</p>
           <h2 class="cr-name">${foe.name}</h2>
           <p class="cr-desc">${foe.quote}</p>
+          ${this.toastMsg ? `<p class="dc-toast" role="status">${this.toastMsg}</p>` : ''}
           ${this.duelCardReady() ? '<p class="sm-sure">오늘 처음 이기면 카드도 한 장 받아요</p>' : ''}
         </div>
         <div class="hp-dock">
@@ -3163,7 +3165,8 @@ export class AppShell {
     const dc = dailyCandleFor(this.save, today);
     const hero = MASTERS[dc.hero];
     const name = hero.name.split(' ').pop() ?? '';
-    const won = this.save.dailyCandle?.lastWonDay === today;
+    // A clock turned back before the last win reads as already lit: nothing to win until the date catches up
+    const won = (this.save.dailyCandle?.lastWonDay ?? '') >= today;
     const streak = liveStreak(this.save, today);
     const canRelight = canRelightDailyCandle(this.save, today);
     const prevBrokenStreak = this.save.dailyCandle?.streak ?? 0;
@@ -3204,10 +3207,10 @@ export class AppShell {
           <p class="dc-pips" role="img" aria-label="연속 ${streak}일, 3일째마다 희귀 카드, 7일째 영웅 카드">${pips}</p>
           <p class="cr-desc dc-gift">${
             won
-              ? `내일도 이기면 연속 ${streak + 1}일 · 보석 ${dailyGems(streak + 1)}개${/일째에/.test(gift) ? '' : `와 ${gift}`}`
+              ? `내일도 이기면 연속 ${streak + 1}일 · 보석 ${dailyGems(streak + 1)}개${/일째에/.test(gift) ? '' : `와 ${gift}`}`
               : canRelight
-                ? `되살리고 이기면 연속 ${prevBrokenStreak + 1}일 · 보석 ${dailyGems(prevBrokenStreak + 1)}개. 그냥 이기면 보석 ${dailyGems(1)}개`
-                : `이기면 보석 ${dailyGems(streak + 1)}개와 ${DAILY_REWARD.gold}골드 · ${giftLine}`
+                ? `되살리고 이기면 연속 ${prevBrokenStreak + 1}일 · 보석 ${dailyGems(prevBrokenStreak + 1)}개. 그냥 이기면 보석 ${dailyGems(1)}개`
+                : `이기면 보석 ${dailyGems(streak + 1)}개와 ${DAILY_REWARD.gold}골드 · ${giftLine}`
           }</p>
           <p class="cr-desc dc-next">내일: ${tmr.ruleName} · ${tmrHero}, 상대 ${tmr.stage.name}</p>
         </div>
@@ -3266,10 +3269,10 @@ export class AppShell {
     const heroName = hero.name.split(' ').pop() ?? '';
     // The next milestones above this floor: a guardian every five, titles at 10, 25 and 50
     const nextGuard = tf.isGuardian ? tf.floor : Math.ceil(tf.floor / 5) * 5;
-    const nextTitle = [10, 25, 50, 100].find(f => f >= tf.floor);
+    const nextTitle = Object.keys(TOWER_TITLES).map(Number).sort((a, b) => a - b).find(f => f > tf.floor);
     const goal = [
-      tf.isGuardian ? '' : `${nextGuard}층 수호자까지 ${nextGuard - tf.floor + 1}층`,
-      nextTitle && nextTitle !== tf.floor ? `${nextTitle}층 칭호` : '',
+      tf.isGuardian ? '' : nextGuard - tf.floor === 1 ? '다음 층에 수호자' : `${nextGuard - tf.floor}층 더 오르면 ${nextGuard}층 수호자`,
+      nextTitle ? `${nextTitle}층에 칭호` : '',
     ].filter(Boolean).join(' · ');
     return `
       <div class="modal-backdrop hero-pick card-room brief-room tower-room el-${tf.stage.el} ${(SPRITE_HEIGHT[tf.stage.sprite ?? ''] ?? 54) > 70 ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="시련의 탑">
@@ -4328,7 +4331,7 @@ export class AppShell {
           <li>${pxIcon('card', 30)}<p><b>덱은 ${MAX_DECK_SIZE}장</b>Lv.1 생물 ${MIN_LV1_CREATURES}장 이상. 같은 카드 ${MAX_COPIES}장, 전설 등급과 보스 카드는 1장까지</p></li>
           <li>${pxIcon('skull', 30)}<p><b>카드가 다 떨어지면</b>차례마다 체력이 점점 더 많이 줄어요</p></li>
           <li>${pxIcon('fire', 30)}<p><b>${RULES.overheatTurn}라운드부터 붕괴</b>양쪽 주인공 모두 차례마다 체력 1씩 줄어요</p></li>
-          <li>${pxIcon('heart', 30)}<p><b>${RULES.maxTurns}라운드가 지나면</b>체력이 더 많이 남은 쪽이 이겨요</p></li>
+          <li>${pxIcon('heart', 30)}<p><b>${RULES.maxTurns}라운드가 지나면</b>남은 체력의 비율이 높은 쪽이 이겨요</p></li>
           <li>${pxIcon('crown', 30)}<p><b>보스는 반쯤 다치면</b>분노해서 더 세져요</p></li>
         </ul>`,
       },
@@ -5575,6 +5578,7 @@ export class AppShell {
           this.render();
           return;
         }
+        this.toastMsg = '';
         this.skirmishStageIdx = Number(btn.dataset.pickRival);
         saveSkirmishPick(this.skirmishStageIdx, this.skirmishDiff);
         this.render();

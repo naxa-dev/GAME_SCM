@@ -43,3 +43,11 @@ describe('free duel pays like a replayed gate, never more than the best one', ()
     expect(SKIRMISH_LEVELS.easy.gold).toBeLessThan(SKIRMISH_LEVELS.normal.gold);
   });
 });
+
+describe('tower goals name only real titles', () => {
+  it('every title floor gives that title', async () => {
+    const { TOWER_TITLES, towerReward } = await import('../src/data/tower');
+    for (const [f, t] of Object.entries(TOWER_TITLES)) expect(towerReward(Number(f)).title).toBe(t);
+    expect(towerReward(100).title).toBeUndefined();
+  });
+});

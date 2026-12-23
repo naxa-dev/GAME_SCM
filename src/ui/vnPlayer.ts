@@ -105,6 +105,8 @@ export class VnPlayer {
   }
 
   private clearTimers() {
+    // Moving on to another line calls off a pending skip: the next press asks again
+    this.skipArmed = false;
     if (this.skipTimer !== null) {
       window.clearTimeout(this.skipTimer);
       this.skipTimer = null;
