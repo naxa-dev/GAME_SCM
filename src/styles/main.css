@@ -8102,3 +8102,12 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .ms-screen .ms-list .ms-go { min-height: 44px; padding: 0 10px; border: 0; border-radius: 10px; background: rgba(255, 216, 115, .16); box-shadow: inset 0 0 0 1px rgba(255, 216, 115, .5); color: #ffd98a; font: 800 13px/1 var(--font-ui); white-space: nowrap; cursor: pointer; }
 .ms-screen .ms-list li.is-locked { opacity: .7; }
 .ms-screen .ms-list h3 small { margin-left: 6px; color: #c3c8d9; font: 600 12px/1 var(--font-ui); }
+/* MISSIONS round 2: 44px tabs, reward over progress, an all-done group in one line, the boss card opens */
+.ms-screen .dk-decks button { min-height: 44px; min-width: 64px; }
+.ms-screen .ms-list li > span { display: flex; align-items: center; gap: 8px; }
+.ms-screen .ms-list .ms-rw { display: grid; justify-items: end; font-style: normal; }
+.ms-screen .ms-list .ms-rw em { grid-column: auto; }
+.ms-screen .ms-list li.ms-alldone b { color: #ffd98a; }
+.ms-screen .ms-card { padding: 0; border: 0; background: none; cursor: pointer; }
+.ms-screen .ms-boss button { min-width: 44px; min-height: 44px; }
+.ms-screen.is-attendance .dk-grid { align-content: safe center; }

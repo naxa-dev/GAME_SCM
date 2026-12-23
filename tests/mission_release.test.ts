@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { activeMissionDefs, claimAllReadyMissions, createDefaultSave, missionLockedReason, syncMissionPeriods, todaysDailyIds } from '../src/state/storage';
+import { activeMissionDefs, claimAllReadyMissions, claimMissionReward, createDefaultSave, executeGemSummon, missionLockedReason, syncMissionPeriods, todaysDailyIds } from '../src/state/storage';
 
 function stubStorage() {
   const data = new Map<string, string>();
@@ -51,5 +51,35 @@ describe('missions: what the board asks is what can be done, once a day', () => 
       expect(claimAllReadyMissions(save, past).count).toBe(0);
     }
     expect(save.gems).toBe(before);
+  });
+
+  it('a locked weekly mission pays nothing even when its count is full', () => {
+    const save = createDefaultSave();
+    save.clearedStages = ['border_1', 'border_2'];
+    syncMissionPeriods(save);
+    save.missions!.stats.crafts = (save.missions!.stats.weeklyBaseCrafts ?? 0) + 5;
+    expect(claimMissionReward(save, 'm_weekly_craft3').ok).toBe(false);
+    claimAllReadyMissions(save);
+    expect(save.missions!.claimed).not.toContain('m_weekly_craft3');
+  });
+
+  it('weekly claims last until Monday 0:00, across the new year', () => {
+    const save = createDefaultSave();
+    syncMissionPeriods(save, new Date(2026, 11, 31, 12));
+    save.missions!.claimed.push('m_weekly_win5');
+    syncMissionPeriods(save, new Date(2027, 0, 3, 23));
+    expect(save.missions!.claimed).toContain('m_weekly_win5');
+    syncMissionPeriods(save, new Date(2027, 0, 4, 0, 30));
+    expect(save.missions!.claimed).not.toContain('m_weekly_win5');
+  });
+
+  it('a ten-card summon counts as one summon', () => {
+    const save = createDefaultSave();
+    save.gems = 5000;
+    save.freeTenPullAvailable = false;
+    syncMissionPeriods(save);
+    const before = save.missions!.stats.summons ?? 0;
+    expect(executeGemSummon(save, { kind: 'standard' }, 10).ok).toBe(true);
+    expect((save.missions!.stats.summons ?? 0) - before).toBe(1);
   });
 });

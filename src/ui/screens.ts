@@ -323,7 +323,6 @@ function renderTurningCard(cardId: string, key: string, isNew: boolean): string 
   return `<div class="op-flip t${t}" data-flip="${key}" data-tier="${t}" style="--d:${TURN_DELAY[t]}ms"><img class="op-back" src="./assets/cards/back.png" alt="" draggable="false" />${renderCardFace(getCard(cardId))}${isNew ? NEW_STAMP : ''}</div>`;
 }
 
-/** Time until the daily gifts come back (local midnight, the same day key the ad limits use) */
 /** Where a mission is done: its 가기 button goes there */
 const MISSION_GO: Record<string, 'stages' | 'daily' | 'shop' | 'craft'> = {
   m_daily_battle1: 'stages', m_daily_win1: 'stages', m_daily_skill3: 'stages', m_daily_ult1: 'stages', m_daily_sac2: 'stages',
@@ -344,11 +343,9 @@ function untilMonday(now = new Date()): string {
   return hours >= 24 ? `${Math.floor(hours / 24)}일 ${hours % 24}시간` : `${hours}시간`;
 }
 
+/** Time until the daily gifts come back (local midnight, the same day key the ad limits use) */
 function storeResetLeft(now = new Date()): string {
-  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  const min = Math.max(1, Math.ceil((next.getTime() - now.getTime()) / 60000));
-  const h = Math.floor(min / 60);
-  return `새 선물까지 ${h ? `${h}시간 ` : ''}${min % 60}분`;
+  return `새 선물까지 ${untilMidnight(now)}`;
 }
 
 const SPENDS = '[data-claim-reg-chest], [data-unlock-equip], [data-upgrade-equip], [data-act="useHero"], [data-sell-card], [data-act="execBulkSell"], [data-act="skipOnboarding"], [data-act="importBackupCode"], [data-act="confirmResetSave"], [data-claim-ad], [data-act="deleteDeck"], [data-act="autoDeck"], [data-act="newDeck"], [data-act="bulkSameCraft"], [data-act="bulkCraftGo"], [data-act="execRandomCraft"], [data-act="autoPickRandomCraft"], [data-rc-add3], [data-close-craft-reveal="again"], [data-act="gemSummon1"], [data-act="gemSummon10"], [data-act="replayGemSummon"], [data-act="replayGemSummonOne"], [data-toggle-lock]';
@@ -635,7 +632,15 @@ export class AppShell {
   // Missions & 7-Day Attendance Modal
   private missionModalOpen = false;
   private missionSubTab: 'attendance' | 'missions' = 'attendance';
-  private day7BossChoice = 'd_demon';
+  /** The boss picked for the 7th attendance day, kept on the device so a pick made early stays */
+  private day7BossChoice = (() => {
+    try {
+      const v = localStorage.getItem('scc_day7_pick');
+      return v && PICKUP_UR_BOSSES.some(p => p.cardId === v) ? v : 'd_demon';
+    } catch {
+      return 'd_demon';
+    }
+  })();
   /** Day looked at on the gift board; null follows today */
   private dayPick: number | null = null;
   private rulePage = 0;
@@ -4522,7 +4527,7 @@ export class AppShell {
       const bossId = withGrade(this.day7BossChoice, 3);
       const cardOf = (d: (typeof ATTENDANCE_DAYS)[number]) => (d.day === 7 ? bossId : d.bonusCardId);
       const text = (d: (typeof ATTENDANCE_DAYS)[number]) =>
-        [cardOf(d) ? `${getCard(cardOf(d)!).name} (희귀)` : '', d.gems ? `보석 ${d.gems}개` : '', d.gold ? `${d.gold}골드` : ''].filter(Boolean).join(', ');
+        [cardOf(d) ? `${getCard(cardOf(d)!).name} (희귀 등급)` : '', d.gems ? `보석 ${d.gems}개` : '', d.gold ? `${d.gold}골드` : ''].filter(Boolean).join(', ');
       const art = (d: (typeof ATTENDANCE_DAYS)[number]) =>
         cardOf(d)
           ? renderCardFace(getCard(cardOf(d)!))
@@ -4531,7 +4536,7 @@ export class AppShell {
       const at = Math.min(this.dayPick ?? now, len - 1);
       const d = ATTENDANCE_DAYS[at];
       const state = at < got ? '받았어요' : at === got && canAtt ? '오늘 받을 수 있어요' : at === got ? '내일 받을 수 있어요' : `${at - got + (canAtt ? 0 : 1)}일 뒤에 받아요`;
-      altar = `${art(d)}<p class="cf-note"><b>${d.day}일째</b>${text(d)}<br />${state}</p>`;
+      altar = `${cardOf(d) ? `<button class="ms-card" data-inspect-card="${cardOf(d)}" aria-label="${getCard(cardOf(d)!).name} 자세히">${art(d)}</button>` : art(d)}<p class="cf-note"><b>${d.day}일째</b>${text(d)}<br />${state}</p>`;
       status =
         note ||
         (d.day === 7 && at >= got
@@ -4543,7 +4548,7 @@ export class AppShell {
         (x, i) =>
           `<button class="dk-cell ${i < got ? 'is-out' : ''} is-have ${i === at ? 'is-picked' : ''}" data-day-pick="${i}" aria-pressed="${i === at}" aria-label="${x.day}일째, ${text(x)}${i < got ? ', 받음' : ''}">${art(x)}<small>${i < got ? '받음' : i === got && canAtt ? '<b class="wr-free">오늘</b>' : `${x.day}일째`}</small>${i === got && canAtt ? '<i class="hm-dot"></i>' : ''}</button>`
       ).join('')}</div>`;
-      foot = `<button class="hp-go" data-act="claimAttendance" ${canAtt ? '' : 'disabled'}>${canAtt ? `${got + 1}일째 선물 받기` : '내일 또 만나요'}</button>`;
+      foot = `<button class="hp-go" data-act="claimAttendance" ${canAtt ? '' : 'disabled'}>${canAtt ? `${got + 1}일째 선물 받기` : full ? '내일부터 새 이레가 시작돼요' : '내일 또 만나요'}</button>`;
     } else {
       // Today and this week, the lists that reset; the one-time list has its own heading below
       const dailies = shown.filter(m => m.category === 'daily');
@@ -4551,26 +4556,32 @@ export class AppShell {
       const dDone = dailies.filter(m => claimed.has(m.id)).length;
       const wDone = weeklies.filter(m => claimed.has(m.id)).length;
       altar = `<dl class="rg-stats ms-stats"><div><dt>오늘</dt><dd><b>${dDone}</b> / ${dailies.length}</dd><i style="--v:${dailies.length ? (dDone / dailies.length) * 100 : 0}%"></i></div><div class="is-star"><dt>이번 주</dt><dd><b>${wDone}</b> / ${weeklies.length}</dd><i style="--v:${weeklies.length ? (wDone / weeklies.length) * 100 : 0}%"></i></div></dl>`;
-      status = note || `매일 미션은 ${untilMidnight()} 뒤, 매주 미션은 ${untilMonday()} 뒤에 바뀌어요`;
+      status = note || (ready.length ? `받을 보상 ${ready.length}개가 있어요` : '가기를 누르면 바로 하러 가요');
       const group = (cat: 'daily' | 'weekly' | 'achievement', name: string) => `
-        <h3>${name}${cat === 'daily' ? ` <small>${untilMidnight()} 뒤 바뀜</small>` : cat === 'weekly' ? ` <small>월요일 0시에 바뀜</small>` : ''}</h3>
-        <ul>${shown.filter(m => m.category === cat)
-          .sort((a, b) => Number(isReady(b)) - Number(isReady(a)) || Number(claimed.has(a.id)) - Number(claimed.has(b.id)))
+        <h3>${name}${cat === 'daily' ? ` <small>${untilMidnight()} 뒤 바뀜</small>` : cat === 'weekly' ? ` <small>${untilMonday()} 뒤 바뀜</small>` : ''}</h3>
+        <ul>${
+          cat !== 'achievement' && shown.filter(m => m.category === cat).every(m => claimed.has(m.id))
+            ? `<li class="is-done ms-alldone"><div><b>${cat === 'daily' ? '오늘 미션' : '이번 주 미션'} ${shown.filter(m => m.category === cat).length}개를 모두 받았어요 ✓</b><small>${cat === 'daily' ? `${untilMidnight()} 뒤 새 미션이 와요` : `${untilMonday()} 뒤 새 미션이 와요`}</small></div></li>`
+            : shown.filter(m => m.category === cat)
+          .sort((a, b) => Number(isReady(b)) - Number(isReady(a)) || Number(Boolean(locked(a))) - Number(Boolean(locked(b))) || Number(claimed.has(a.id)) - Number(claimed.has(b.id)))
           .map(m => {
             const cur = Math.min(m.progressOf(this.save), m.target);
             const done = claimed.has(m.id);
             const lock = locked(m);
-            const go = !done && !isReady(m) && !lock ? MISSION_GO[m.id] : undefined;
+            // The candle burns once a day: after today's, there is nothing to go to until tomorrow
+            const candleDone = MISSION_GO[m.id] === 'daily' && this.save.dailyCandle?.lastWonDay === todayDateKey();
+            const go = !done && !isReady(m) && !lock && !candleDone ? MISSION_GO[m.id] : undefined;
             return `<li class="${isReady(m) ? 'is-ready' : done ? 'is-done' : lock ? 'is-locked' : ''}">
               <div><b>${m.title}</b><small>${lock ? `${pxIcon('lock', 11)} ${lock}` : m.desc}</small><i style="--v:${done ? 100 : lock ? 0 : (cur / m.target) * 100}%"></i></div>
               ${
                 isReady(m)
                   ? `<button data-claim-mission="${m.id}" aria-label="${m.title}, 보석 ${m.rewardGems}개 받기">${pxIcon('gem', 15)} ${m.rewardGems} 받기</button>`
-                  : `<span>${done ? '받음' : `${pxIcon('gem', 14)} ${m.rewardGems}<em>${lock ? '잠김' : `${cur} / ${m.target}`}</em>`}${go ? `<button class="ms-go" data-mission-go="${go}" aria-label="${m.title}, 하러 가기">가기 ›</button>` : ''}</span>`
+                  : `<span>${done ? '받음' : `<i class="ms-rw">${pxIcon('gem', 14)} ${m.rewardGems}<em>${lock ? '잠김' : `${cur} / ${m.target}`}</em></i>`}${go ? `<button class="ms-go" data-mission-go="${go}" aria-label="${m.title}, 하러 가기">가기 ›</button>` : ''}</span>`
               }
             </li>`;
           })
-          .join('')}</ul>`;
+          .join('')
+        }</ul>`;
       box = `<div class="ms-list">${group('daily', '매일')}${group('weekly', '매주')}${group('achievement', '한 번만')}</div>`;
       foot = `<button class="hp-go" data-act="claimAllMissions" ${ready.length ? '' : 'disabled'}>${ready.length ? `모두 받기 <span>${pxIcon('gem', 15)} ${ready.reduce((n, m) => n + m.rewardGems, 0)}</span>` : '아직 받을 게 없어요'}</button>`;
     }
@@ -6212,6 +6223,11 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.day7BossChoice = btn.dataset.day7Boss!;
+        try {
+          localStorage.setItem('scc_day7_pick', this.day7BossChoice);
+        } catch {
+          /* storage blocked: the pick lasts this run */
+        }
         this.render();
       };
     });
@@ -7015,7 +7031,7 @@ export class AppShell {
             const claimedNow = new Set(this.save.missions?.claimed ?? []);
             if (activeMissionDefs(new Date(), this.save).some(m => !claimedNow.has(m.id) && !missionLockedReason(this.save, m.id) && m.progressOf(this.save) >= m.target)) {
               this.missionSubTab = 'missions';
-              if (this.toastMsg) this.toastMsg += ' · 미션 보상도 받을 수 있어요';
+              this.toastMsg = this.toastMsg ? `${this.toastMsg} · 미션 보상도 받을 수 있어요` : '미션 보상도 받을 수 있어요';
             }
           }
           if (res.reward.bonusCardId) {

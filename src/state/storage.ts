@@ -1469,7 +1469,7 @@ export const MISSION_DEFS: MissionDef[] = [
     id: 'm_daily_summon1',
     category: 'daily',
     title: '소환이나 조합 한 번',
-    desc: '보석 소환이나 3장 조합 해 보기',
+    desc: '소환(무료·광고 포함)이나 3장 조합 한 번 하기',
     target: 1,
     rewardGems: 50,
     progressOf: s => {
@@ -1863,7 +1863,7 @@ export function claimMissionReward(save: SaveData, missionId: string): { ok: boo
   const def = MISSION_DEFS.find(m => m.id === missionId);
   if (!def) return { ok: false, reason: '존재하지 않는 미션이에요' };
   syncMissionPeriods(save);
-  if (!activeMissionDefs(new Date(), save).some(m => m.id === missionId)) return { ok: false, reason: '오늘의 미션이 아니에요' };
+  if (!activeMissionDefs(new Date(), save).some(m => m.id === missionId)) return { ok: false, reason: '날이 바뀌어 미션이 새로 바뀌었어요' };
   if (missionLockedReason(save, missionId)) return { ok: false, reason: '아직 열리지 않은 미션이에요' };
   if (save.missions!.claimed.includes(missionId)) return { ok: false, reason: '이미 받은 미션 보상이에요' };
   if (def.progressOf(save) < def.target) return { ok: false, reason: '아직 달성 조건에 도달하지 못했어요' };
