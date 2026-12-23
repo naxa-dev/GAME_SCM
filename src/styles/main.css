@@ -8143,3 +8143,37 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .duel-room .dc-toast { margin: 6px 0 0; color: #ffd98a; font-weight: 700; font-size: 14px; }
 @media (orientation: landscape) and (max-height: 599px) { .tower-room > .hp-top .hp-link { min-height: 44px; } }
 @media (max-width: 380px) { .ru-tips, .ru-tribes { padding-inline: 4px; box-sizing: border-box; max-width: 100%; } }
+/* 2026-12 leftover windows */
+/* first start: the top links stay above the figure's glow, and the hero fits its own row */
+.modal-backdrop.hero-pick > .hp-top { position: relative; z-index: 12; }
+.hp-light, .hp-shadow, .hp-motes { pointer-events: none; }
+.welcome-room > .hp-figure { container-type: size; overflow: clip; min-height: 0; }
+.welcome-room > .hp-figure .px-sprite { max-height: calc(100cqh - 8px); width: auto; }
+.hp-face span small { font-size: 11px; }
+/* story: the armed skip keeps its place in the row */
+.vn-overlay [data-vn-act="skip"].is-armed { white-space: nowrap; font-size: 12.5px; }
+.vn-log { background: rgba(7, 8, 15, .97); }
+.save-warn-actions button { min-width: 44px; }
+/* battle result: reward cards fit their buttons on narrow phones and stay readable sideways */
+@media (max-width: 400px) { .card-room .bt-loot { gap: 10px; } .card-room .bt-loot .tcg { --tw: min(92px, 26vw, 13.5vh); } }
+@media (orientation: landscape) and (max-height: 500px) {
+  .scm-battle .card-room.bt-result.has-loot .bt-loot .tcg { --tw: min(96px, 24vh) !important; }
+  .scm-battle .card-room.bt-result.has-loot > .hp-figure .px-sprite { max-height: 46vh; }
+}
+.bt-pick .bt-loot-look { min-height: 36px; padding: 6px 12px; }
+/* card detail on short phones: the card keeps a readable size */
+@media (orientation: portrait) and (max-height: 700px) {
+  .modal-backdrop.card-room .cdm-card { min-height: 160px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .modal-backdrop.card-room .cdm-card .tcg:not(.tcg-boss) { --tw: min(160px, 78cqh) !important; }
+}
+/* briefing sideways: the top links are full-height touch targets */
+@media (orientation: landscape) and (max-height: 599px) { .brief-room > .hp-top .hp-link { min-height: 44px; } }
+/* rules: table of contents */
+.ru-screen .ru-toc-btn { min-height: 44px; }
+.ru-screen .ru-toc { display: block; overflow-y: auto; padding: 8px 4px; }
+.ru-toc ol { list-style: none; margin: 0 auto; padding: 0; max-width: 460px; display: grid; gap: 6px; }
+.ru-toc button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 14px; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; background: rgba(9, 11, 20, .78); color: #eef0f8; font: 700 15px/1.3 var(--font-ui); text-align: left; }
+.ru-toc button.on { border-color: #ffd873; color: #ffd873; }
+.ru-toc button i { flex: 0 0 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 216, 115, .16); color: #ffd873; font-style: normal; font-size: 13px; }

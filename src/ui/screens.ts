@@ -19,6 +19,7 @@ import {
   nextStreakGift,
   winDailyCandle,
   candleWinDay,
+  candleLitToday,
   type DailyCandle,
 } from '../data/daily';
 import {
@@ -614,6 +615,8 @@ export class AppShell {
   private saveRoomOpen = false;
   /** The rules were opened from settings: their back button returns there */
   private guideFromSettings = false;
+  /** The rules' table of contents is open */
+  private ruleToc = false;
   private saveWarnDismissed = false;
   /** Card already turned over, so a re-render does not play it again */
   private flipShown = '';
@@ -970,7 +973,10 @@ export class AppShell {
       }
     }
 
-    if (next === 'guide' && this.screen !== 'guide') this.guideFromSettings = this.saveRoomOpen;
+    if (next === 'guide' && this.screen !== 'guide') {
+      this.guideFromSettings = this.saveRoomOpen;
+      this.ruleToc = false;
+    }
     if (next === 'deck' && this.screen !== 'deck') {
       this.deckReturn =
         this.screen === 'stages' && this.briefingStageId
@@ -1815,7 +1821,7 @@ export class AppShell {
         ? `<button class="hm-coin" data-act="goStore" data-store-to="${icon === 'gem' ? 'buy' : 'sell'}" aria-label="${say}, 상점으로 이동">${pxIcon(icon, 15)}${amount(n)}<i aria-hidden="true">+</i></button>`
         : `<span class="hm-coin" role="img" aria-label="${say}">${pxIcon(icon, 15)}${amount(n)}</span>`;
     const lock = (open: boolean) => (open ? '' : pxIcon('lock', 10, 'hm-lock'));
-    const candleDone = this.save.dailyCandle?.lastWonDay === todayDateKey();
+    const candleDone = candleLitToday(this.save, todayDateKey());
     const towerOpen = isTowerOpen(this.save);
     const claimed = new Set(this.save.missions?.claimed ?? []);
     const missionsLeft = activeMissionDefs(new Date(), this.save).filter(x => x.category === 'daily' && !claimed.has(x.id)).length;
@@ -2291,7 +2297,7 @@ export class AppShell {
     const role = m.name.slice(0, m.name.length - name.length).trim();
 
     return `
-      <div class="modal-backdrop hero-pick el-${m.el}" role="dialog" aria-modal="true" aria-label="첫 주인공 안내">
+      <div class="modal-backdrop hero-pick welcome-room el-${m.el}" role="dialog" aria-modal="true" aria-label="첫 주인공 안내">
         <div class="hp-scene" style="--tall:url('./assets/scenes/${m.el}_tall.png');--wide:url('./assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
 
         <div class="hp-top">
@@ -2311,8 +2317,8 @@ export class AppShell {
           <h2 class="hp-name">${name}</h2>
           <p class="hp-line">${sel.line}</p>
           <p class="hp-skill"><b>${pxElementIcon(m.el, 15)} ${m.skillName}</b> ${m.skillDesc.replace(/\)(?=[가-힣])/g, ')&#8288;')}</p>
-          <details class="hp-more" open>
-            <summary>능력치와 다속성 시작 덱</summary>
+          <details class="hp-more" ${window.innerHeight >= 820 ? 'open' : ''}>
+            <summary>능력치와 시작 덱</summary>
             <dl>
               <div><dt>체력</dt><dd>${m.hp}</dd></div>
               <div><dt>공격력</dt><dd>${m.atk}</dd></div>
@@ -3166,7 +3172,8 @@ export class AppShell {
     const hero = MASTERS[dc.hero];
     const name = hero.name.split(' ').pop() ?? '';
     // A clock turned back before the last win reads as already lit: nothing to win until the date catches up
-    const won = (this.save.dailyCandle?.lastWonDay ?? '') >= today;
+    const won = candleLitToday(this.save, today);
+    const clockBack = (this.save.dailyCandle?.lastWonDay ?? '') > today;
     const streak = liveStreak(this.save, today);
     const canRelight = canRelightDailyCandle(this.save, today);
     const prevBrokenStreak = this.save.dailyCandle?.streak ?? 0;
@@ -3200,7 +3207,9 @@ export class AppShell {
           <h2 class="cr-name">${rival}</h2>
           <p class="cr-desc">${
             won
-              ? `내일 촛불은 ${untilMidnight()} 뒤에 켜져요.`
+              ? clockBack
+                ? '기기 날짜가 마지막으로 이긴 날보다 앞이에요. 날짜를 확인해 주세요.'
+                : `내일 촛불은 ${untilMidnight()} 뒤에 켜져요.`
               : `오늘은 ${josa(name, '이', '가')} 나서요. ${dc.twist.text}. 카드는 지금 덱 「${escapeAttr(deck.name)}」${josa(deck.name, '을', '를').slice(deck.name.length)} 써요.`
           }</p>
           ${note ? `<p class="dc-toast" role="status">${note}</p>` : ''}
@@ -4325,6 +4334,19 @@ export class AppShell {
         art: `<div class="ru-grades">${GRADES.map(g => `<span class="g${g}">${renderCardFace(getCard(withGrade('l_valkyrie', g)))}<b>${GRADE_NAMES[g]}</b></span>`).join('')}</div>`,
       },
       {
+        title: '주인공의 기술과 필살기',
+        text: '',
+        art: (() => {
+          const me = MASTERS[getActiveDeck(this.save).masterId];
+          const nm = me.name.split(' ').pop() ?? me.name;
+          return `<ul class="ru-tips">
+          <li>${pxIcon('mana', 30)}<p><b>기술 · 차례마다 한 번</b>${josa(nm, '은', '는')} 소울 ${me.skillCost}로 「${me.skillName}」${josa(me.skillName, '을', '를').slice(me.skillName.length)} 써요. ${me.skillDesc}</p></li>
+          <li>${pxIcon('crown', 30)}<p><b>필살기 · 전투마다 한 번</b>카드를 내고, 공격하고, 맞을수록 게이지가 차요. 가득 차거나 체력이 절반 아래가 되면 「${me.ultName}」: ${me.ultDesc}</p></li>
+          <li>${pxIcon('helm', 30)}<p><b>장비</b>머리·갑옷·무기를 끼우면 주인공이 강해져요. 홈의 장비에서 바꿔요.</p></li>
+        </ul>`;
+        })(),
+      },
+      {
         title: '알아 두면 좋아요',
         text: '',
         art: `<ul class="ru-tips">
@@ -4345,13 +4367,17 @@ export class AppShell {
         <div class="hp-scene" style="--tall:url('./assets/scenes/drill_tall.png');--wide:url('./assets/scenes/drill_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           ${this.guideFromSettings ? '<button class="hp-link ab-back" data-act="guideBack" aria-label="설정으로 돌아가기">설정</button>' : '<button class="hp-link" data-nav="home">홈</button>'}
-          <span class="op-count">${at + 1} / ${pages.length}</span>
+          <button class="hp-link ru-toc-btn" data-act="toggleRuleToc" aria-expanded="${this.ruleToc}">${this.ruleToc ? '닫기' : `목차 · ${at + 1} / ${pages.length}`}</button>
         </div>
-        <div class="hp-figure ru-figure"><div class="ru-art">${pg.art}</div></div>
+        ${
+          this.ruleToc
+            ? `<nav class="hp-figure ru-toc" aria-label="목차"><ol>${pages.map((x, i) => `<li><button class="${i === at ? 'on' : ''}" data-rule-page="${i}" ${i === at ? 'aria-current="page"' : ''}><i>${i + 1}</i>${x.title}</button></li>`).join('')}</ol></nav>`
+            : `<div class="hp-figure ru-figure"><div class="ru-art">${pg.art}</div></div>
         <div class="hp-copy">
           <h2 class="cr-name">${pg.title}</h2>
           ${pg.text ? `<p class="cr-desc">${pg.text}</p>` : ''}
-        </div>
+        </div>`
+        }
         <div class="hp-dock">
           <div class="ru-dots" role="group" aria-label="쪽">${pages.map((x, i) => `<button class="${i === at ? 'on' : ''}" data-rule-page="${i}" aria-label="${i + 1}쪽, ${x.title}" ${i === at ? 'aria-current="page"' : ''}></button>`).join('')}</div>
           <div class="hm-go is-pager">
@@ -4675,7 +4701,7 @@ export class AppShell {
             const done = claimed.has(m.id);
             const lock = locked(m);
             // The candle burns once a day: after today's, there is nothing to go to until tomorrow
-            const candleDone = MISSION_GO[m.id] === 'daily' && this.save.dailyCandle?.lastWonDay === todayDateKey();
+            const candleDone = MISSION_GO[m.id] === 'daily' && candleLitToday(this.save, todayDateKey());
             const go = !done && !isReady(m) && !lock && !candleDone ? MISSION_GO[m.id] : undefined;
             return `<li class="${isReady(m) ? 'is-ready' : done ? 'is-done' : lock ? 'is-locked' : ''}">
               <div><b>${m.title}</b><small>${lock ? `${pxIcon('lock', 11)} ${lock}` : candleDone && !done ? `${m.desc} · 오늘은 켰어요, 내일 다시` : m.desc}</small><i style="--v:${done ? 100 : lock ? 0 : (cur / m.target) * 100}%"></i></div>
@@ -6404,6 +6430,7 @@ export class AppShell {
     const turnRule = (to: number) => {
       sfx.play('cardFlip');
       this.rulePage = to;
+      this.ruleToc = false;
       this.render();
     };
     this.root.querySelectorAll<HTMLElement>('[data-rule-page]').forEach(btn => {
@@ -7115,6 +7142,10 @@ export class AppShell {
           this.towerOpen = false;
           this.dailyOpen = false;
           this.navigate('deck');
+        } else if (act === 'toggleRuleToc') {
+          sfx.play('click');
+          this.ruleToc = !this.ruleToc;
+          this.render();
         } else if (act === 'guideBack') {
           sfx.play('click');
           this.navigate('home');

@@ -101,6 +101,12 @@ export function liveStreak(save: SaveData, today: string): number {
   return c.lastWonDay === today || c.lastWonDay === previousDay(today) ? c.streak : 0;
 }
 
+/** Today's candle is lit (a clock set back before the last win counts as lit too: nothing more to win yet) */
+export function candleLitToday(save: SaveData, today: string): boolean {
+  const last = save.dailyCandle?.lastWonDay ?? '';
+  return last !== '' && last >= today;
+}
+
 /** How many missed days a relight can still cover */
 export const RELIGHT_DAYS = 7;
 

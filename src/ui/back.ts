@@ -28,6 +28,8 @@ const STEPS = [
   '[data-act="closeTower"]',
   '[data-act="cancelImport"]',
   '[data-act="settingsMain"]',
+  // The rules' table of contents closes first
+  '[data-act="toggleRuleToc"][aria-expanded="true"]',
   // Rules opened from settings step back to settings
   '[data-act="guideBack"]',
   '[data-act="closeSaveRoom"]',
