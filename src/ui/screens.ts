@@ -4556,7 +4556,8 @@ export class AppShell {
       const dDone = dailies.filter(m => claimed.has(m.id)).length;
       const wDone = weeklies.filter(m => claimed.has(m.id)).length;
       altar = `<dl class="rg-stats ms-stats"><div><dt>오늘</dt><dd><b>${dDone}</b> / ${dailies.length}</dd><i style="--v:${dailies.length ? (dDone / dailies.length) * 100 : 0}%"></i></div><div class="is-star"><dt>이번 주</dt><dd><b>${wDone}</b> / ${weeklies.length}</dd><i style="--v:${weeklies.length ? (wDone / weeklies.length) * 100 : 0}%"></i></div></dl>`;
-      status = note || (ready.length ? `받을 보상 ${ready.length}개가 있어요` : '가기를 누르면 바로 하러 가요');
+      const anyGo = shown.some(m => m.category !== 'achievement' && !claimed.has(m.id) && !locked(m) && MISSION_GO[m.id]);
+      status = note || (ready.length ? `받을 보상 ${ready.length}개가 있어요` : anyGo ? '가기를 누르면 바로 하러 가요' : '오늘 할 일은 다 했어요');
       const group = (cat: 'daily' | 'weekly' | 'achievement', name: string) => `
         <h3>${name}${cat === 'daily' ? ` <small>${untilMidnight()} 뒤 바뀜</small>` : cat === 'weekly' ? ` <small>${untilMonday()} 뒤 바뀜</small>` : ''}</h3>
         <ul>${
@@ -4572,11 +4573,11 @@ export class AppShell {
             const candleDone = MISSION_GO[m.id] === 'daily' && this.save.dailyCandle?.lastWonDay === todayDateKey();
             const go = !done && !isReady(m) && !lock && !candleDone ? MISSION_GO[m.id] : undefined;
             return `<li class="${isReady(m) ? 'is-ready' : done ? 'is-done' : lock ? 'is-locked' : ''}">
-              <div><b>${m.title}</b><small>${lock ? `${pxIcon('lock', 11)} ${lock}` : m.desc}</small><i style="--v:${done ? 100 : lock ? 0 : (cur / m.target) * 100}%"></i></div>
+              <div><b>${m.title}</b><small>${lock ? `${pxIcon('lock', 11)} ${lock}` : candleDone && !done ? `${m.desc} · 오늘은 켰어요, 내일 다시` : m.desc}</small><i style="--v:${done ? 100 : lock ? 0 : (cur / m.target) * 100}%"></i></div>
               ${
                 isReady(m)
                   ? `<button data-claim-mission="${m.id}" aria-label="${m.title}, 보석 ${m.rewardGems}개 받기">${pxIcon('gem', 15)} ${m.rewardGems} 받기</button>`
-                  : `<span>${candleDone && !done && !lock ? '<small class="ms-why">오늘은 켰어요 · 내일 다시</small>' : ''}${done ? '받음' : `<i class="ms-rw"><b>${pxIcon('gem', 14)} ${m.rewardGems}</b><em>${lock ? '잠김' : `${cur} / ${m.target}`}</em></i>`}${go ? `<button class="ms-go" data-mission-go="${go}" aria-label="${m.title}, 하러 가기">가기 ›</button>` : ''}</span>`
+                  : `<span>${done ? '받음' : `<i class="ms-rw"><b>${pxIcon('gem', 14)} ${m.rewardGems}</b><em>${lock ? '잠김' : `${cur} / ${m.target}`}</em></i>`}${go ? `<button class="ms-go" data-mission-go="${go}" aria-label="${m.title}, 하러 가기">가기 ›</button>` : ''}</span>`
               }
             </li>`;
           })
