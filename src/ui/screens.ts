@@ -388,8 +388,8 @@ const REGION_OF_EL: Record<ElementType, string> = { fire: 'reg_fire', water: 're
 /** Upright screens show the deck as card faces, sideways ones as art plus a name strip: only that one is drawn */
 const UPRIGHT = typeof window === 'undefined' ? null : window.matchMedia('(orientation: portrait)');
 const LOW_BOOK = typeof window === 'undefined' ? null : window.matchMedia('(orientation: landscape) and (max-height: 500px)');
-/** Tall upright screen: the codex shows 3 x 3 cards a page instead of 3 x 2. Below 720 the cards would shrink past reading */
-const TALL_BOOK = typeof window === 'undefined' ? null : window.matchMedia('(orientation: portrait) and (min-height: 720px)');
+/** Tall upright screen: the codex shows 3 x 3 cards a page instead of 3 x 2. Below 840 nine cards would shrink past reading */
+const TALL_BOOK = typeof window === 'undefined' ? null : window.matchMedia('(orientation: portrait) and (min-height: 840px)');
 
 const TYPE_NAMES = { creature: '생물', spell: '마법', trap: '함정', land: '땅' } as const;
 
@@ -4053,7 +4053,7 @@ export class AppShell {
     const filterRow = this.codexFindOpen
       ? `<form class="cx-find" role="search" aria-label="찾은 카드 이름으로 검색"><input id="codex-find" type="search" enterkeyhint="search" autocomplete="off" placeholder="찾은 카드 이름" aria-label="찾은 카드 이름" value="${escapeAttr(this.codexFindQuery)}" /><button type="submit">검색</button><button type="button" data-act="closeCodexFind">닫기</button></form>${
           this.codexFindHits.length
-            ? `<div class="cx-hits" role="group" aria-label="검색 결과 ${this.codexFindHits.length}종">${this.codexFindHits.map(id => `<button data-codex-hit="${id}">${getCard(id).name}<small>${ELEMENTS[getCard(id).el].name} · ${rarityStarsLabel(getCard(id).rarity)}</small></button>`).join('')}</div>`
+            ? `<div class="cx-hits" role="group" aria-label="검색 결과 ${this.codexFindHits.length}종"><p class="cx-hits-n" aria-hidden="true">${this.codexFindHits.length}종 · 골라 주세요</p>${this.codexFindHits.map(id => `<button data-codex-hit="${id}">${getCard(id).name}<small>${ELEMENTS[getCard(id).el].name} · ${rarityStarsLabel(getCard(id).rarity)}</small></button>`).join('')}</div>`
             : ''
         }`
       : here.el === 'rewards'
