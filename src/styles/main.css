@@ -8050,7 +8050,10 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 }
 .codex-screen .cx-hits-n { flex-basis: 100%; margin: 0 0 2px; color: #ffe08a; font: 700 12px/1.3 var(--font-ui); }
 /* GEAR, release pass: the toast and the hero swap button sit in the text column, never over the hero's feet */
-.gear-room .hp-copy > .gr-toast { position: static; margin: 0 0 6px; animation: none; }
+/* the toast floats over the text column (not the hero), so the hero's box never shrinks and the hat stays in view */
+.gear-room .hp-copy { position: relative; }
+.gear-room .hp-copy > .gr-toast { position: absolute; top: 0; bottom: auto; left: 0; right: 0; margin: 0; }
+.gear-room .hp-copy > .gr-toast.is-ask { animation: none; }
 .gear-room .hp-copy > .gr-use { position: static; transform: none; display: block; margin: 0 auto 6px; }
 .gear-room .gr-toast-x { position: relative; min-height: 44px; }
 /* Narrow phones: a slot says which part it is; an empty one shows just its + */
@@ -8063,11 +8066,22 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .gear-room .gr-fill-chip { min-height: 44px; color: #ffd98a; font-weight: 700; }
 @media (orientation: portrait) and (max-height: 700px) {
   /* short phones: a toast takes the place of the piece's text for a moment, so the hero keeps its room */
-  .gear-room .hp-copy:has(> .gr-toast) .gr-desc, .gear-room .hp-copy:has(> .gr-toast) .gr-resonance { display: none; }
   .gear-room .hp-copy > .gr-toast { padding: 4px 8px; font-size: 12px; line-height: 1.35; }
 }
 @media (orientation: portrait) and (max-height: 700px) {
   /* the hero picker narrows to two small columns so it stays off the hero's wings */
   .gear-room .gr-heroes { grid-template-columns: repeat(2, 36px); gap: 4px; }
-  .gear-room .gr-heroes > * { width: 36px; height: 36px; min-height: 36px; }
+  .gear-room .gr-heroes > * { width: 36px; height: 36px; min-height: 36px; padding: 0; }
+  .gear-room .gr-heroes .hp-face .face, .gear-room .gr-heroes .face { width: 32px; height: 32px; }
+}
+
+.gear-room .hp-dock .gr-fill-chip { display: block; margin: 4px auto 0; }
+.gear-room .gr-unequip { justify-self: center; width: auto; flex: 0 0 auto; }
+/* the hero always fits its box: a short box scales the picture down instead of cutting off the hat */
+.gear-room .hp-figure { container-type: size; }
+.gear-room .hp-figure .px-sprite { max-height: calc(100cqh - 16px); width: auto; }
+@media (orientation: portrait) and (max-height: 700px) {
+  /* short phones: the piece text stays short (two lines, the set change in one line) so the hero keeps its room */
+  .gear-room .gr-desc { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .gear-room .gr-resonance:has(.gr-res-diff) .gr-res-body, .gear-room .gr-resonance .gr-res-lose, .gear-room .gr-res-body.is-empty small { display: none; }
 }

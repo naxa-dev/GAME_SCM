@@ -4455,7 +4455,7 @@ export class AppShell {
               : def
                 ? `<h2 class="gr-name">${def.name}${owned(shownId) ? ` <span class="gr-tier t${shownTier}">겉모습 ${EQUIP_TIER_NAMES[shownTier]}</span>` : ''}</h2>
           <p class="gr-desc">${def.desc}</p>
-          ${fillable ? `<button class="hp-link gr-fill-chip" data-act="wearAllOwned">빈 부위 ${(['head', 'armor', 'weapon'] as const).filter(sl => !worn[sl]).length}곳 채우기 ›</button>` : ''}
+
           ${resonancePanel}`
                 : `<h2 class="gr-name">${EQUIP_SLOT_LABELS[slot].name} 비어 있어요</h2>
           <p class="gr-desc">아래에서 누르면 바로 입어요. 장비마다 작은 능력이 붙고, 같은 속성을 맞추면 세트 효과가 생겨요.${allEmpty ? ' 시작 장비 3개는 무료예요.' : ''}</p>
@@ -4471,6 +4471,7 @@ export class AppShell {
               ? stylePanel
               : `${picker}
           ${main || upgrade ? `<div class="hm-go">${main}${upgrade}</div>` : ''}
+          ${def && fillable ? `<button class="hp-link gr-fill-chip" data-act="wearAllOwned">빈 부위 ${(['head', 'armor', 'weapon'] as const).filter(sl => !worn[sl]).length}곳 채우기 ›</button>` : ''}
           ${note}`
           }
         </div>
@@ -7503,6 +7504,7 @@ export class AppShell {
         } else if (act === 'wearAllOwned') {
           const mid = this.equipMasterId ?? getActiveDeck(this.save).masterId;
           this.equipUseAsk = false;
+          this.equipUpAsk = null;
           const worn = { ...getMasterEquippedIds(this.save, mid) };
           const put: string[] = [];
           // The element that makes the biggest set: what is worn plus what is owned for the empty slots
