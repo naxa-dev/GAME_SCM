@@ -635,7 +635,7 @@ export class AppShell {
   /** The boss picked for the 7th attendance day, kept on the device so a pick made early stays */
   private day7BossChoice = (() => {
     try {
-      const v = localStorage.getItem('scc_day7_pick');
+      const v = localStorage.getItem('card_road_day7_pick');
       return v && PICKUP_UR_BOSSES.some(p => p.cardId === v) ? v : 'd_demon';
     } catch {
       return 'd_demon';
@@ -4536,7 +4536,7 @@ export class AppShell {
       const at = Math.min(this.dayPick ?? now, len - 1);
       const d = ATTENDANCE_DAYS[at];
       const state = at < got ? '받았어요' : at === got && canAtt ? '오늘 받을 수 있어요' : at === got ? '내일 받을 수 있어요' : `${at - got + (canAtt ? 0 : 1)}일 뒤에 받아요`;
-      altar = `${cardOf(d) ? `<button class="ms-card" data-inspect-card="${cardOf(d)}" aria-label="${getCard(cardOf(d)!).name} 자세히">${art(d)}</button>` : art(d)}<p class="cf-note"><b>${d.day}일째</b>${text(d)}<br />${state}</p>`;
+      altar = `${cardOf(d) ? `<button class="ms-card" data-inspect-card="${cardOf(d)}" aria-label="${getCard(cardOf(d)!).name} 자세히">${art(d)}<small class="ms-card-hint" aria-hidden="true">눌러서 자세히</small></button>` : art(d)}<p class="cf-note"><b>${d.day}일째</b>${text(d)}<br />${state}</p>`;
       status =
         note ||
         (d.day === 7 && at >= got
@@ -4548,7 +4548,7 @@ export class AppShell {
         (x, i) =>
           `<button class="dk-cell ${i < got ? 'is-out' : ''} is-have ${i === at ? 'is-picked' : ''}" data-day-pick="${i}" aria-pressed="${i === at}" aria-label="${x.day}일째, ${text(x)}${i < got ? ', 받음' : ''}">${art(x)}<small>${i < got ? '받음' : i === got && canAtt ? '<b class="wr-free">오늘</b>' : `${x.day}일째`}</small>${i === got && canAtt ? '<i class="hm-dot"></i>' : ''}</button>`
       ).join('')}</div>`;
-      foot = `<button class="hp-go" data-act="claimAttendance" ${canAtt ? '' : 'disabled'}>${canAtt ? `${got + 1}일째 선물 받기` : full ? '내일부터 새 이레가 시작돼요' : '내일 또 만나요'}</button>`;
+      foot = `<button class="hp-go" data-act="claimAttendance" ${canAtt ? '' : 'disabled'}>${canAtt ? `${got + 1}일째 선물 받기` : full ? '내일부터 새 7일 출석이 시작돼요' : '내일 또 만나요'}</button>`;
     } else {
       // Today and this week, the lists that reset; the one-time list has its own heading below
       const dailies = shown.filter(m => m.category === 'daily');
@@ -4560,8 +4560,8 @@ export class AppShell {
       const group = (cat: 'daily' | 'weekly' | 'achievement', name: string) => `
         <h3>${name}${cat === 'daily' ? ` <small>${untilMidnight()} 뒤 바뀜</small>` : cat === 'weekly' ? ` <small>${untilMonday()} 뒤 바뀜</small>` : ''}</h3>
         <ul>${
-          cat !== 'achievement' && shown.filter(m => m.category === cat).every(m => claimed.has(m.id))
-            ? `<li class="is-done ms-alldone"><div><b>${cat === 'daily' ? '오늘 미션' : '이번 주 미션'} ${shown.filter(m => m.category === cat).length}개를 모두 받았어요 ✓</b><small>${cat === 'daily' ? `${untilMidnight()} 뒤 새 미션이 와요` : `${untilMonday()} 뒤 새 미션이 와요`}</small></div></li>`
+          cat !== 'achievement' && shown.filter(m => m.category === cat && !locked(m)).length > 0 && shown.filter(m => m.category === cat && !locked(m)).every(m => claimed.has(m.id))
+            ? `<li class="is-done ms-alldone"><div><b>${cat === 'daily' ? '오늘 미션' : '이번 주 미션'} ${shown.filter(m => m.category === cat && !locked(m)).length}개를 모두 받았어요 ✓</b><small>${cat === 'daily' ? '내일 새 미션이 와요' : '다음 주 새 미션이 와요'}${shown.some(m => m.category === cat && locked(m)) ? ' · 잠긴 미션은 관문을 깨면 열려요' : ''}</small></div></li>`
             : shown.filter(m => m.category === cat)
           .sort((a, b) => Number(isReady(b)) - Number(isReady(a)) || Number(Boolean(locked(a))) - Number(Boolean(locked(b))) || Number(claimed.has(a.id)) - Number(claimed.has(b.id)))
           .map(m => {
@@ -4576,7 +4576,7 @@ export class AppShell {
               ${
                 isReady(m)
                   ? `<button data-claim-mission="${m.id}" aria-label="${m.title}, 보석 ${m.rewardGems}개 받기">${pxIcon('gem', 15)} ${m.rewardGems} 받기</button>`
-                  : `<span>${done ? '받음' : `<i class="ms-rw">${pxIcon('gem', 14)} ${m.rewardGems}<em>${lock ? '잠김' : `${cur} / ${m.target}`}</em></i>`}${go ? `<button class="ms-go" data-mission-go="${go}" aria-label="${m.title}, 하러 가기">가기 ›</button>` : ''}</span>`
+                  : `<span>${candleDone && !done && !lock ? '<small class="ms-why">오늘은 켰어요 · 내일 다시</small>' : ''}${done ? '받음' : `<i class="ms-rw"><b>${pxIcon('gem', 14)} ${m.rewardGems}</b><em>${lock ? '잠김' : `${cur} / ${m.target}`}</em></i>`}${go ? `<button class="ms-go" data-mission-go="${go}" aria-label="${m.title}, 하러 가기">가기 ›</button>` : ''}</span>`
               }
             </li>`;
           })
@@ -6224,7 +6224,7 @@ export class AppShell {
         sfx.play('click');
         this.day7BossChoice = btn.dataset.day7Boss!;
         try {
-          localStorage.setItem('scc_day7_pick', this.day7BossChoice);
+          localStorage.setItem('card_road_day7_pick', this.day7BossChoice);
         } catch {
           /* storage blocked: the pick lasts this run */
         }
@@ -7039,7 +7039,7 @@ export class AppShell {
             this.craftReveal = {
               kicker: `출석 ${res.reward.day}일째 보상`,
               title: '출석 보상을 받았어요',
-              subtitle: `${c.name} (${GRADE_NAMES[gradeOf(c.id)]})${res.reward.gems ? `, 보석 ${res.reward.gems}개` : ''}`,
+              subtitle: `${c.name} (${GRADE_NAMES[gradeOf(c.id)]} 등급)${res.reward.gems ? `, 보석 ${res.reward.gems}개` : ''}`,
               cardId: res.reward.bonusCardId,
             };
           }
