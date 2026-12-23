@@ -8049,3 +8049,25 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .codex-screen .cx-find button { min-width: 44px; padding: 0 6px; }
 }
 .codex-screen .cx-hits-n { flex-basis: 100%; margin: 0 0 2px; color: #ffe08a; font: 700 12px/1.3 var(--font-ui); }
+/* GEAR, release pass: the toast and the hero swap button sit in the text column, never over the hero's feet */
+.gear-room .hp-copy > .gr-toast { position: static; margin: 0 0 6px; animation: none; }
+.gear-room .hp-copy > .gr-use { position: static; transform: none; display: block; margin: 0 auto 6px; }
+.gear-room .gr-toast-x { position: relative; min-height: 44px; }
+/* Narrow phones: a slot says which part it is; an empty one shows just its + */
+@media (max-width: 430px) {
+  .gear-room .gr-slot em { display: block; font-size: 11px; font-style: normal; }
+  .gear-room .gr-slot.is-empty small { display: none; }
+}
+/* Taking a piece off is a small link, not the room's big button */
+.gear-room .gr-unequip { min-height: 44px; padding: 0 16px; color: #c3c8d9; text-decoration: underline; text-underline-offset: 3px; }
+.gear-room .gr-fill-chip { min-height: 44px; color: #ffd98a; font-weight: 700; }
+@media (orientation: portrait) and (max-height: 700px) {
+  /* short phones: a toast takes the place of the piece's text for a moment, so the hero keeps its room */
+  .gear-room .hp-copy:has(> .gr-toast) .gr-desc, .gear-room .hp-copy:has(> .gr-toast) .gr-resonance { display: none; }
+  .gear-room .hp-copy > .gr-toast { padding: 4px 8px; font-size: 12px; line-height: 1.35; }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  /* the hero picker narrows to two small columns so it stays off the hero's wings */
+  .gear-room .gr-heroes { grid-template-columns: repeat(2, 36px); gap: 4px; }
+  .gear-room .gr-heroes > * { width: 36px; height: 36px; min-height: 36px; }
+}

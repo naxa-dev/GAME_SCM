@@ -1584,10 +1584,14 @@ export class AppShell {
               if (ws.bossRewardEquipId) {
                 const eqDef = findEquipDef(ws.bossRewardEquipId);
                 if (eqDef && isEquipOwned(this.save, eqDef.id)) {
+                  if (battleHard) {
+                    // 검은 촛불: the piece came with the normal clear, nothing more to give
+                  } else {
                   // Already bought with gold: the reward pays that gold back instead of vanishing
                   this.save.gold += eqDef.unlockGold;
                   rewardGold += eqDef.unlockGold;
                   equipRefundLine = `이미 가진 장비 '${eqDef.name}' 대신 ${eqDef.unlockGold}골드를 받았어요`;
+                  }
                 } else if (eqDef) {
                   const eqSet = new Set(this.save.unlockedEquip ?? []);
                   eqSet.add(eqDef.id);
@@ -4303,7 +4307,7 @@ export class AppShell {
       : !owned(shownId)
         ? `<button class="hp-go ${gold < def.unlockGold ? 'is-short' : ''}" data-unlock-equip="${shownId}">사서 입기 <span>${price(def.unlockGold)}</span></button>`
         : isWorn
-          ? `<button class="hm-duel" data-unequip="${slot}">벗기</button>`
+          ? `<button class="hp-link gr-unequip" data-unequip="${slot}">벗기</button>`
           : `<button class="hp-go" data-try-gear="${shownId}">입기</button>`;
     const nextTierName = upPrice === null ? '' : EQUIP_TIER_NAMES[(shownTier + 1) as EquipTier];
     const upgrade =
@@ -4429,11 +4433,11 @@ export class AppShell {
             ${stat('체력', m.hp, now.bonusHp, next.bonusHp)}
             ${stat('공격력', m.atk, now.bonusAtk, next.bonusAtk)}
           </dl>
-          ${useBtn}
-          ${this.toastMsg ? `<p class="gr-toast ${asking || this.equipUseAsk ? 'is-ask' : ''}" role="status">${this.toastMsg}${askCancel}</p>` : ''}
         </div>
 
         <div class="hp-copy">
+          ${useBtn}
+          ${this.toastMsg ? `<p class="gr-toast ${asking || this.equipUseAsk ? 'is-ask' : ''}" role="status">${this.toastMsg}${askCancel}</p>` : ''}
           ${
             styleTab
               ? `<h2 class="gr-name">${m.name}</h2>
@@ -4451,6 +4455,7 @@ export class AppShell {
               : def
                 ? `<h2 class="gr-name">${def.name}${owned(shownId) ? ` <span class="gr-tier t${shownTier}">겉모습 ${EQUIP_TIER_NAMES[shownTier]}</span>` : ''}</h2>
           <p class="gr-desc">${def.desc}</p>
+          ${fillable ? `<button class="hp-link gr-fill-chip" data-act="wearAllOwned">빈 부위 ${(['head', 'armor', 'weapon'] as const).filter(sl => !worn[sl]).length}곳 채우기 ›</button>` : ''}
           ${resonancePanel}`
                 : `<h2 class="gr-name">${EQUIP_SLOT_LABELS[slot].name} 비어 있어요</h2>
           <p class="gr-desc">아래에서 누르면 바로 입어요. 장비마다 작은 능력이 붙고, 같은 속성을 맞추면 세트 효과가 생겨요.${allEmpty ? ' 시작 장비 3개는 무료예요.' : ''}</p>
@@ -6023,6 +6028,13 @@ export class AppShell {
         sfx.play('click');
         const mid = btn.dataset.eqMaster as MasterDef['id'];
         this.equipMasterId = mid;
+        // Another hero opens like the room does: on its first empty slot, not on the style tab
+        const worn = getMasterEquippedIds(this.save, mid);
+        const empty = (['head', 'armor', 'weapon'] as const).find(sl => !worn[sl]);
+        if (empty) {
+          this.equipSlotTab = empty;
+          this.equipStyleTab = false;
+        }
         this.equipTry = null;
         this.equipUpAsk = null;
         this.equipUseAsk = false;
@@ -6126,7 +6138,7 @@ export class AppShell {
         this.equipTry = null;
         this.equipUpAsk = null;
         wear(def.slot, def.id);
-        this.toastMsg = `${josa(def.name, '을', '를')} 사서 썼어요`;
+        this.toastMsg = `${josa(def.name, '을', '를')} 사서 입었어요`;
         sfx.play('move');
         this.render();
       };
@@ -7490,14 +7502,20 @@ export class AppShell {
           this.navigate('deck');
         } else if (act === 'wearAllOwned') {
           const mid = this.equipMasterId ?? getActiveDeck(this.save).masterId;
+          this.equipUseAsk = false;
           const worn = { ...getMasterEquippedIds(this.save, mid) };
           const put: string[] = [];
+          // The element that makes the biggest set: what is worn plus what is owned for the empty slots
+          const empties = (['head', 'armor', 'weapon'] as const).filter(sl => !worn[sl]);
+          const elScore = (el: string) =>
+            (['head', 'armor', 'weapon'] as const).filter(sl => (worn[sl] ? findEquipDef(worn[sl])?.el === el : EQUIP_ITEMS.some(it => it.slot === sl && it.el === el && isEquipOwned(this.save, it.id)))).length;
+          const bestEl = [...new Set(EQUIP_ITEMS.filter(it => empties.includes(it.slot as 'head') && isEquipOwned(this.save, it.id)).map(it => it.el))].sort(
+            (a, b) => elScore(b) - elScore(a) || (a === 'neutral' ? 1 : 0) - (b === 'neutral' ? 1 : 0)
+          )[0];
           for (const sl of ['head', 'armor', 'weapon'] as const) {
             if (worn[sl]) continue;
-            const els = (['head', 'armor', 'weapon'] as const).map(x => findEquipDef(worn[x])?.el).filter(Boolean);
             const mine = EQUIP_ITEMS.filter(it => it.slot === sl && isEquipOwned(this.save, it.id));
-            // Same element as what is on first, so a set can form
-            const pick = mine.find(it => els.includes(it.el)) ?? mine[0];
+            const pick = mine.find(it => it.el === bestEl) ?? mine[0];
             if (!pick) continue;
             worn[sl] = pick.id;
             put.push(pick.name);
