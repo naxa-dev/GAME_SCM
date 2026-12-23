@@ -885,34 +885,6 @@ export function openCardPack(
   return results.map((id, i) => withGrade(id, rollGrade(odds, rng, i === results.length - 1 ? finalFloor : 1)));
 }
 
-export function openAndGrantCardPack(
-  save: SaveData,
-  pack: PackDef,
-  rng: () => number = Math.random
-): { cards: string[]; newCards: string[]; newlyDiscovered: string[]; srPityTriggered?: boolean } {
-  const usesSrPity = pack.guaranteedRarity !== 'SR' && Boolean(pack.pureElement || pack.element || pack.faction);
-  if (!save.packPitySr) save.packPitySr = {};
-  const curPity = usesSrPity ? (save.packPitySr[pack.id] ?? 0) : 0;
-  const forceSrPlusFinal = usesSrPity && curPity >= PACK_SR_PITY_LIMIT - 1;
-
-  const cards = openCardPack(pack, rng, { forceSrPlusFinal });
-  if (usesSrPity) {
-    const gotSrPlus = cards.some(cid => {
-      const r = getCard(cid).rarity;
-      return r === 'SR' || r === 'UR';
-    });
-    save.packPitySr[pack.id] = gotSrPlus ? 0 : curPity + 1;
-  }
-
-  const granted = grantCardsToSave(save, cards);
-  return {
-    cards,
-    newCards: granted.newCards,
-    newlyDiscovered: granted.newlyDiscovered,
-    srPityTriggered: forceSrPlusFinal,
-  };
-}
-
 export function grantCardsToSave(
   save: SaveData,
   cardIds: string[]
@@ -1034,10 +1006,6 @@ export function buildGemBannerPool(spec: GemBannerSpec) {
     }
     return true;
   });
-}
-
-export function getGemBannerPool(spec: GemBannerSpec) {
-  return buildGemBannerPool(spec);
 }
 
 function rollFoilGrade(odds: readonly [number, number, number, number, number], rng: () => number): Grade {

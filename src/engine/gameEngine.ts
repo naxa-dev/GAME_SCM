@@ -919,11 +919,6 @@ export function getMasterSkillTargets(st: GameState, side: 0 | 1): ({ side: 0 | 
   return out;
 }
 
-/** Fixed 100pt tactical action gauge (decoupled from maxHp so gear never delays Ultimates!) */
-export function ultimateNeed(_P?: PlayerState): number {
-  return 100;
-}
-
 /** 0..1 progress toward the once-a-battle move */
 export function ultimateProgress(P: PlayerState): number {
   if (P.ultUsed) return 0;

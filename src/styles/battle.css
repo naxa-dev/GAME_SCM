@@ -607,8 +607,7 @@
 }
 .scm-overhead.aimed .oh-atk,
 .scm-overhead.aimed .oh-fx,
-.scm-overhead.aimed .oh-name,
-.scm-overhead.aimed > .px-ic { display: none; }
+.scm-overhead.aimed .oh-name { display: none; }
 .oh-pred { color: #ffd7cf; font-weight: 800; }
 .oh-pred.is-weak { color: #ffe494; }
 .oh-pred.is-lethal {
@@ -666,7 +665,6 @@
   border: 1.5px solid;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.8);
 }
-.hit-tag     { top: calc(50% + 15 * var(--u)); background: rgba(132, 34, 28, 0.95); border-color: #ffa396; }
 .sum-tag     { display: none; }
 .sac-tag-iso { background: rgba(114, 62, 18, 0.95); border-color: var(--gold-hi); }
 .move-tag    { background: rgba(28, 78, 134, 0.95); border-color: #bfe0ff; }
@@ -1061,13 +1059,7 @@
 .bt-more button { min-height: 26px; padding: 0 4px; border: 0; background: none; color: #e2b8ff; font-size: 14px; font-weight: 700; text-shadow: inherit; }
 
 .bt-mid { position: absolute; left: 50%; top: max(8px, env(safe-area-inset-top)); z-index: 31; width: min(560px, calc(100% - 2 * var(--side) - 640px)); transform: translateX(-50%); color: #fff; text-align: center; text-shadow: 0 1px 4px #000, 0 0 3px #000; pointer-events: none; }
-.bt-sys { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; pointer-events: auto; }
-.bt-sys > b { font-size: 18px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.bt-sys > :first-child { justify-self: start; }
-.bt-sys > span:last-child { justify-self: end; display: flex; white-space: nowrap; }
-.bt-sys button, .bt-state button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 8px; border: 0; background: none; color: #dfe3f0; font-size: 14px; font-weight: 600; text-shadow: inherit; white-space: nowrap; }
-.bt-sys button:hover { color: #fff; }
-.bt-sys .on { color: #ffd873; }
+.bt-state button { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 8px; border: 0; background: none; color: #dfe3f0; font-size: 14px; font-weight: 600; text-shadow: inherit; white-space: nowrap; }
 .scm-yellow-msg { display: inline-block; max-width: 100%; margin: 2px 0 0; padding: 5px 16px; border-radius: 10px; background: rgba(7, 8, 15, .62); color: #fff; font-size: 15.5px; font-weight: 600; line-height: 1.4; text-wrap: balance; transition: transform .12s; }
 .scm-yellow-msg.is-guide { background: #f2cf7c; color: #1c1406; text-shadow: none; font-weight: 700; }
 .scm-yellow-msg.busy-pulse { transform: scale(1.05); color: #ffb3a8; }
@@ -1203,8 +1195,6 @@
 .mode-portrait .bt-more { font-size: 13px; }
 .mode-portrait .bt-more button { font-size: 13px; }
 .mode-portrait .bt-mid { top: calc(max(12px, env(safe-area-inset-top)) + 78px); width: calc(100% - 16px); }
-.mode-portrait .bt-sys > b { font-size: 16px; }
-.mode-portrait .bt-sys button { padding: 0 6px; font-size: 13.5px; }
 .mode-portrait .scm-yellow-msg { font-size: 14.5px; }
 .mode-portrait .bt-bar { left: 12px; right: 12px; bottom: var(--strip); grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; width: auto; }
 .mode-portrait .bt-soul b { font-size: 25px; }
@@ -1240,10 +1230,7 @@
 .mode-mobile-landscape .bt-more button { min-height: 20px; font-size: 12.5px; }
 /* Wide boards: the rival stands right of centre, so the controls sit beside the player's own corner */
 .mode-mobile-landscape .bt-mid { left: 214px; top: 2px; width: 270px; transform: none; text-align: left; }
-.mode-mobile-landscape .bt-sys { grid-template-columns: auto auto auto; justify-content: space-between; }
 .mode-desktop .bt-mid { left: calc(var(--side) + 330px); width: 356px; transform: none; text-align: left; }
-.mode-mobile-landscape .bt-sys > b { font-size: 15px; }
-.mode-mobile-landscape .bt-sys button { min-height: 32px; padding: 0 5px; font-size: 13px; }
 .mode-mobile-landscape .scm-yellow-msg { margin: 0; padding: 3px 12px; font-size: 13px; }
 .mode-mobile-landscape .bt-bar { bottom: 10px; gap: 6px; width: 148px; }
 .mode-mobile-landscape .bt-soul span { display: none; }
@@ -1255,7 +1242,6 @@
 .mode-mobile-landscape .bt-say p { font-size: 13px; line-height: 1.35; }
 .mode-mobile-landscape .bt-links button { min-height: 32px; padding: 0 6px; font-size: 13px; }
 .mode-mobile-landscape .bt-dock > :is(.bt-main, .bt-sub) { grid-column: 1 / -1; min-height: 38px; font-size: 14.5px; }
-.mode-desktop .bt-sys { grid-template-columns: auto auto auto; justify-content: space-between; }
 .mode-desktop .bt-state, .mode-mobile-landscape .bt-state { justify-content: flex-start; }
 
 @media (max-height: 760px) and (orientation: portrait) {
@@ -1367,7 +1353,6 @@
 .iso-diamond:is(.dia-cyan, .dia-orange, .dia-ally, .dia-summon, .dia-sac, .dia-sac-picked, .dia-move)::after, .iso-cell.ready .iso-diamond::after { opacity: .95; }
 
 .scm-battle .scm-overhead, .scm-battle .opp-cell .scm-overhead { gap: 6px; padding: 0 2px; background: none; box-shadow: none; font-size: clamp(14px, calc(8 * var(--u)), 23px); font-weight: 800; text-shadow: -1.5px 0 #07080f, 1.5px 0 #07080f, 0 -1.5px #07080f, 0 1.5px #07080f, 1px 1px #07080f, -1px -1px #07080f, 1px -1px #07080f, -1px 1px #07080f, 0 3px 5px #000; }
-.scm-overhead .px-ic { filter: drop-shadow(0 1px 1px #000) drop-shadow(0 0 1px #000); width: 1em !important; height: 1em !important; }
 .scm-battle .oh-name { font-size: .78em; color: #ffe2a0; }
 .scm-battle .scm-overhead.aimed { padding: 3px 9px; background: #a3241f; text-shadow: none; font-size: 15px; }
 .scm-battle .lethal-hit .scm-overhead.aimed { background: #f2cf7c; }
@@ -1417,7 +1402,6 @@
 .scm-battle.mode-portrait { --strip: calc(var(--cw) * 1.37 + 24px + env(safe-area-inset-bottom)); }
 .mode-portrait .scm-hand { bottom: calc(10px + env(safe-area-inset-bottom)); }
 .mode-portrait .bt-turn { display: none; }
-.mode-portrait .bt-sys { position: absolute; left: 8px; right: 8px; top: calc(max(12px, env(safe-area-inset-top)) + 78px); z-index: 31; color: #fff; text-align: center; text-shadow: 0 1px 4px #000, 0 0 3px #000; }
 .mode-portrait .bt-mid { top: calc(max(12px, env(safe-area-inset-top)) + 120px); }
 .mode-portrait .bt-dock { bottom: calc(var(--cw) * 1.37 + 26px + env(safe-area-inset-bottom)); }
 .mode-portrait .bt-dock.is-unit { bottom: var(--strip); }
@@ -1443,9 +1427,6 @@
 .bt-turn { position: absolute; left: 50%; top: 14px; z-index: 31; transform: translateX(-50%); color: #fff; font-size: 46px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; text-shadow: -2px 0 #07080f, 2px 0 #07080f, 0 -2px #07080f, 0 2px #07080f, 0 4px 8px #000; }
 :is(.mode-desktop, .mode-mobile-landscape) .bt-mid { left: 50%; top: 104px; width: min(620px, 46%); transform: translateX(-50%); text-align: center; }
 :is(.mode-desktop, .mode-mobile-landscape) .bt-state { justify-content: center; }
-:is(.mode-desktop, .mode-mobile-landscape) .bt-sys { position: absolute; left: 10px; bottom: 12px; z-index: 36; display: grid; grid-template-columns: auto; justify-content: start; justify-items: start; color: #fff; text-shadow: 0 1px 4px #000, 0 0 3px #000; }
-:is(.mode-desktop, .mode-mobile-landscape) .bt-sys > b { display: none; }
-:is(.mode-desktop, .mode-mobile-landscape) .bt-sys > :is(:first-child, span:last-child) { justify-self: start; }
 .scm-battle:not(.mode-portrait) .scm-yellow-msg:not(.is-guide) { padding: 0; background: none; font-size: 18px; font-weight: 700; text-shadow: -1px 0 #07080f, 1px 0 #07080f, 0 -1px #07080f, 0 1px #07080f, 0 3px 6px #000; }
 .scm-battle.mode-desktop { --cw: 108px; --peek: calc(var(--cw) * 1.37); }
 .mode-desktop .scm-hand, .mode-desktop .scm-hand[data-count] { left: 204px; right: 218px; bottom: 12px; --cw: min(108px, calc((100cqw - 460px) / 5.2)); gap: 8px; }
@@ -1462,8 +1443,6 @@
   .mode-desktop .bt-more { font-size: 13.5px; margin-top: 3px; gap: 2px 8px; }
   .mode-desktop .bt-turn { top: 10px; font-size: 34px; }
   .mode-desktop .bt-mid { top: 84px; width: min(520px, calc(100cqw - 36px)); }
-  .mode-desktop .bt-sys { left: 12px; bottom: 162px; }
-  .mode-desktop .bt-sys button { min-height: 32px; padding: 0 6px; font-size: 13px; }
   .mode-desktop .bt-bar { right: 14px; bottom: 162px; width: 172px; gap: 7px; }
   .mode-desktop .bt-bar .bt-main { min-height: 52px; font-size: 16px; }
   .mode-desktop .bt-bar :is(.bt-sub, .bt-ult) { min-height: 44px; font-size: 14.5px; padding: 0 10px; }
@@ -1492,8 +1471,6 @@
 .mode-mobile-landscape .bt-turn { top: 8px; font-size: 30px; }
 .mode-mobile-landscape .bt-mid { top: 58px; }
 .scm-battle.mode-mobile-landscape .scm-yellow-msg:not(.is-guide) { font-size: 14.5px; }
-.mode-mobile-landscape .bt-sys { left: 4px; bottom: 4px; }
-.mode-mobile-landscape .bt-sys button { min-height: 34px; padding: 0 6px; font-size: 13px; }
 /* The diagonal leaves the upper left corner empty */
 .mode-desktop .bt-dock { left: 18px; top: 120px; width: clamp(270px, 27cqw, 350px); }
 @media (max-width: 1024px) {
@@ -1648,8 +1625,6 @@
 .mode-mobile-landscape .bt-open .bt-goal span { display: inline; margin: 0 10px; }
 .mode-mobile-landscape .scm-hand:is([data-count='6'], [data-count='7'], [data-count='8']) { left: 196px; right: 168px; }
 .mode-mobile-landscape .scm-hand:is([data-count='7'], [data-count='8']) { --cw: min(56px, calc((100cqw - 384px) / 7.5)); gap: 4px; }
-.scm-hand:is([data-count='7'], [data-count='8']) .pk-tag { font-size: 9.5px; }
-.scm-hand:is([data-count='7'], [data-count='8']) .pk-tag img { width: 11px; height: 11px; }
 /* The rival stands taller than creatures of the same kind */
 .sd-unit.is-rival:not(.is-boss) .sd-body { scale: 1.3; transform-origin: 50% 90%; }
 @media (max-height: 700px) and (orientation: portrait) {
@@ -1678,25 +1653,13 @@
 .iso-tag.warn-tag { background: #b3201a; color: #fff; }
 .bt-alert.is-warn { background: #5a0f0f; border: 1px solid #ff6a5a; color: #fff; font-size: 14px; max-width: 92%; text-align: center; }
 
-/* ---- Once-a-battle move ---- */
-.bt-ult { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 0 12px; border: 2px solid #ff8a4c; border-radius: 14px; background: linear-gradient(#5a1a0c, #2a0a06); color: #fff; font: 800 15px/1.1 var(--font-ui); white-space: nowrap; animation: ultReady 1s ease-in-out infinite alternate; cursor: pointer; }
-.bt-ult small { font-size: 11px; color: #ffc49a; font-weight: 700; }
-.bt-ult.on { background: #fff; color: #14172a; animation: none; }
 @keyframes ultReady { from { box-shadow: 0 0 0 rgba(255, 120, 60, 0); } to { box-shadow: 0 0 14px rgba(255, 120, 60, .8); } }
-.mode-portrait .bt-bar:has(.bt-ult) { grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 6px; }
-.mode-portrait .bt-bar:has(.bt-ult) :is(.bt-sub, .bt-main, .bt-ult) { padding: 0 9px; font-size: 14px; }
 
 /* invalid target: short shake so the tap is never silent */
 .iso-cell.deny .sd-unit { animation: bt-deny 0.4s steps(6) 1; }
 .iso-cell.deny .iso-diamond { box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85); }
 @keyframes bt-deny { 0%,100% { translate: 0 0; } 20% { translate: -4px 0; } 40% { translate: 4px 0; } 60% { translate: -3px 0; } 80% { translate: 3px 0; } }
 
-/* Tablet-wide screens: the corner tools stack upward so they never sit under the first card */
-@media (min-width: 1025px) and (max-width: 1180px) {
-  .mode-desktop .bt-sys { grid-template-columns: auto; justify-content: start; }
-  .mode-desktop .bt-sys > span:last-child { flex-direction: column; align-items: flex-start; }
-  .mode-desktop .bt-sys button { min-height: 34px; }
-}
 
 /* Whose is whose: a cool ring under my creatures, a warm one under the rival's */
 .me-cell .sd-unit:not(.is-master) .sd-shadow { box-shadow: 0 0 0 calc(1.6 * var(--u)) rgba(110, 200, 255, .7); }
@@ -2029,8 +1992,7 @@
 .oh-fx :is(.px-ic-freeze, .px-ic-frostbite) { animation: fxFrostGlint 2.4s ease-in-out infinite; }
 .oh-fx :is(.px-ic-shield, .px-ic-revive),
 .oh-ward .px-ic-shield { animation: fxHolyPulse 2.25s ease-in-out infinite; }
-.oh-fx .px-ic-sleep,
-.px-zz { animation: fxSleepDrift 2.4s ease-in-out infinite; }
+.oh-fx .px-ic-sleep { animation: fxSleepDrift 2.4s ease-in-out infinite; }
 .oh-fx .px-ic-taunt { animation: fxTauntBeat 1.85s ease-in-out infinite; }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2042,8 +2004,7 @@
   .bt-soul i.on,
   .oh-fx .px-icon,
   .oh-ward .px-icon,
-  .briar-mine-badge .px-icon,
-  .px-zz {
+  .briar-mine-badge .px-icon {
     animation: none !important;
   }
 }

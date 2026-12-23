@@ -2378,21 +2378,7 @@ export class BattleController {
     const shellRect = this.battleShell.getBoundingClientRect();
     if (!shellRect.width || !shellRect.height) return;
 
-    const handCardEl = side === 0 ? this.domLayer.querySelector<HTMLElement>(`[data-hand-idx="${handIdx}"]`) : null;
-    const dropOrigin = side === 0 && this.cardDropOrigin?.handIdx === handIdx ? this.cardDropOrigin : null;
-    if (dropOrigin) this.cardDropOrigin = null;
-    let startX = side === 0 ? shellRect.width * 0.45 : shellRect.width - 70;
-    let startY = side === 0 ? shellRect.height - 54 : 44;
-    if (dropOrigin) {
-      startX = dropOrigin.x;
-      startY = dropOrigin.y;
-      if (handCardEl) handCardEl.style.opacity = '0.15';
-    } else if (handCardEl) {
-      const hr = handCardEl.getBoundingClientRect();
-      startX = hr.left - shellRect.left + hr.width / 2;
-      startY = hr.top - shellRect.top + hr.height / 2;
-      handCardEl.style.opacity = '0.15';
-    }
+    const { x: startX, y: startY } = this.liftHandCard(side, handIdx, shellRect);
 
     const endX = (dst.x / 100) * shellRect.width;
     const endY = (dst.y / 100) * shellRect.height;
@@ -2459,19 +2445,8 @@ export class BattleController {
     setTimeout(() => layer.remove(), 260);
   }
 
-  /** Physical Card Activation for Spells, Face-Down Traps, and Lands */
-  private async playCardCastRitual(
-    side: 0 | 1,
-    handIdx: number,
-    cardId: string,
-    dst: { x: number; y: number },
-    mode: 'spell' | 'trap' | 'land'
-  ) {
-    sfx.play('cardPlay');
-    const def = getCard(cardId);
-    const shellRect = this.battleShell.getBoundingClientRect();
-    if (!shellRect.width || !shellRect.height) return;
-
+  /** Where a played card starts its flight (drop point, its hand slot, or the default corner); dims the hand card. */
+  private liftHandCard(side: 0 | 1, handIdx: number, shellRect: DOMRect): { x: number; y: number } {
     const handCardEl = side === 0 ? this.domLayer.querySelector<HTMLElement>(`[data-hand-idx="${handIdx}"]`) : null;
     const dropOrigin = side === 0 && this.cardDropOrigin?.handIdx === handIdx ? this.cardDropOrigin : null;
     if (dropOrigin) this.cardDropOrigin = null;
@@ -2487,6 +2462,23 @@ export class BattleController {
       startY = hr.top - shellRect.top + hr.height / 2;
       handCardEl.style.opacity = '0.15';
     }
+    return { x: startX, y: startY };
+  }
+
+  /** Physical Card Activation for Spells, Face-Down Traps, and Lands */
+  private async playCardCastRitual(
+    side: 0 | 1,
+    handIdx: number,
+    cardId: string,
+    dst: { x: number; y: number },
+    mode: 'spell' | 'trap' | 'land'
+  ) {
+    sfx.play('cardPlay');
+    const def = getCard(cardId);
+    const shellRect = this.battleShell.getBoundingClientRect();
+    if (!shellRect.width || !shellRect.height) return;
+
+    const { x: startX, y: startY } = this.liftHandCard(side, handIdx, shellRect);
 
     const endX = (dst.x / 100) * shellRect.width;
     const endY = (dst.y / 100) * shellRect.height - (mode === 'spell' ? 28 : 0);
@@ -4977,9 +4969,4 @@ export class BattleController {
       };
     });
   }
-}
-
-export function formatCardQuickLine(cardId: string): string {
-  const c = getCard(cardId);
-  return `${c.name} (${cardTypeLabel(c)} · 비용 ${c.cost}) — ${c.desc}`;
 }

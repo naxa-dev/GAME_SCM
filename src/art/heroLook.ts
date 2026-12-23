@@ -1,5 +1,4 @@
 import { EQUIP_ITEMS, equipLookTiers, getMasterEquippedIds, type EquipTier } from '../data/equipment';
-import type { Grade } from '../data/grades';
 import { HERO_MOVES, MOVE_COLS, MOVE_ROWS } from './moves';
 import type { ElementType, EquipSlot, MasterDef, SaveData } from '../types';
 
@@ -30,15 +29,6 @@ const FH = 28;
 const BELOW = 10;
 const COLS: ElementType[] = ['neutral', 'fire', 'water', 'forest', 'light', 'dark'];
 const HEROES: HeroId[] = ['kain', 'sera', 'nox', 'roan', 'erin', 'chloe'];
-
-/** Same colours as the card grades. */
-export const GRADE_RGB: Record<Grade, [number, number, number]> = {
-  1: [150, 156, 182],
-  2: [98, 207, 136],
-  3: [85, 174, 248],
-  4: [198, 120, 255],
-  5: [255, 208, 84],
-};
 
 const atlas = new Map<HeroId | 'floor' | `${HeroId}_moves`, HTMLImageElement>();
 const cache = new Map<string, HeroPicture>();
@@ -211,9 +201,6 @@ export function heroSheet(id: HeroId, look = looks.get(id)): HeroPicture | null 
     return { url: out.canvas.toDataURL(), height: 92, below: 0 };
   });
 }
-
-/** Does this hero have a full motion sheet? */
-export const heroMoves = (id: string): boolean => isHero(id) && atlas.has(`${id}_moves`);
 
 /** Whether this hero's motion sheet uses 160x96 wide cells (all six heroes now; 120x92 kept as a fallback). */
 export function heroMovesIsWide(id: string): boolean {

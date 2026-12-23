@@ -381,7 +381,6 @@ export function getMasterEquippedIds(
 
 /** Look tiers of a cosmetic piece: 기본 / 고급 / 전설 (iron, silver, gold trim). Pure looks, no stats. */
 export type EquipTier = 1 | 2 | 3;
-export const EQUIP_TIERS: EquipTier[] = [1, 2, 3];
 export const EQUIP_TIER_NAMES: Record<EquipTier, string> = { 1: '기본', 2: '고급', 3: '전설' };
 /** Gold to buy a piece at 기본, then to raise it to 고급 and to 전설. Free starter pieces skip the first step. */
 export const EQUIP_TIER_PRICE: Record<EquipTier, number> = { 1: 150, 2: 300, 3: 600 };

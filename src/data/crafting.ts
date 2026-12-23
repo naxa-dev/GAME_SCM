@@ -194,10 +194,6 @@ export function getCardSourceGuide(cardId: string): CardSourceGuide {
   };
 }
 
-export function elementLabelOf(el: ElementType): string {
-  return ELEMENTS[el].name;
-}
-
 // =========================================================================
 // UNIFIED 5-CARD SYNTHESIS (same card 97/3% · one grade 70/28/2% · mixed 80/20% · each craft can fail)
 // Balance stage 5 (user decision): five cards instead of three, so the third copies the 3-per-deck rule brings get used

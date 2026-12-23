@@ -57,15 +57,6 @@ export function isRoyalSwapUnlocked(save: SaveData, hero: MasterDef['id']): bool
   return heroLevel(save, hero) >= 6;
 }
 
-/** How far into the current level, 0..1 (1 at the top level) */
-export function heroLevelProgress(save: SaveData, hero: MasterDef['id']): number {
-  const lv = heroLevel(save, hero);
-  if (lv >= HERO_MAX_LEVEL) return 1;
-  const from = HERO_LEVEL_XP[lv - 1];
-  const to = HERO_LEVEL_XP[lv];
-  return (heroXp(save, hero) - from) / (to - from);
-}
-
 /** Adds compact mastery bonuses without stat inflation (max +4 HP, +1 ATK, +4 Ward, Royal Swap). */
 export function addHeroLevelBonus(out: MasterEquipBonus, level: number) {
   if (level >= 2) out.bonusHp += 1;
