@@ -4998,10 +4998,11 @@ export class AppShell {
     const note = this.toastMsg.replace(/^[^\p{L}\p{N}[「]+/u, '');
 
     if (this.missionSubTab === 'attendance') {
-      const bossId = withGrade(this.day7BossChoice, 3);
+      // The same grade claimAttendanceToday gives (고급)
+      const bossId = withGrade(this.day7BossChoice, gradeOf(ATTENDANCE_DAYS[len - 1].bonusCardId!));
       const cardOf = (d: (typeof ATTENDANCE_DAYS)[number]) => (d.day === 7 ? bossId : d.bonusCardId);
       const text = (d: (typeof ATTENDANCE_DAYS)[number]) =>
-        [cardOf(d) ? `${d.day === 7 ? '고른 보스: ' : ''}${getCard(cardOf(d)!).name} (희귀 홀로)` : '', d.gems ? `보석 ${d.gems}개` : '', d.gold ? `${d.gold}골드` : ''].filter(Boolean).join(', ');
+        [cardOf(d) ? `${d.day === 7 ? '고른 보스: ' : ''}${getCard(cardOf(d)!).name} (${GRADE_NAMES[gradeOf(cardOf(d)!)]} 홀로)` : '', d.gems ? `보석 ${d.gems}개` : '', d.gold ? `${d.gold}골드` : ''].filter(Boolean).join(', ');
       const art = (d: (typeof ATTENDANCE_DAYS)[number]) =>
         cardOf(d)
           ? renderCardFace(getCard(cardOf(d)!))
@@ -5020,7 +5021,7 @@ export class AppShell {
           : '7일째에는 9종 ★★★★ 보스 중 원하는 카드를 골라 받아요 (칠흑성좌의 신왕은 엔딩 전용)');
       box = `<div class="dk-grid">${ATTENDANCE_DAYS.map(
         (x, i) =>
-          `<button class="dk-cell ${i < got ? 'is-out' : ''} is-have ${i === at ? 'is-picked' : ''}" data-day-pick="${i}" aria-pressed="${i === at}" aria-label="${x.day}일째, ${text(x)}${i < got ? ', 받음' : ''}">${art(x)}<small>${i < got ? '받음' : i === got && canAtt ? '<b class="wr-free">오늘</b>' : `${x.day}일째`}<span class="ms-qty">${x.day === 7 ? '보스 골라 받기' : x.bonusCardId ? '희귀 카드' : x.gems ? `보석 ${x.gems}` : x.gold ? `${x.gold}골드` : ''}</span></small>${i === got && canAtt ? '<i class="hm-dot"></i>' : ''}</button>`
+          `<button class="dk-cell ${i < got ? 'is-out' : ''} is-have ${i === at ? 'is-picked' : ''}" data-day-pick="${i}" aria-pressed="${i === at}" aria-label="${x.day}일째, ${text(x)}${i < got ? ', 받음' : ''}">${art(x)}<small>${i < got ? '받음' : i === got && canAtt ? '<b class="wr-free">오늘</b>' : `${x.day}일째`}<span class="ms-qty">${x.day === 7 ? '보스 골라 받기' : x.bonusCardId ? `${GRADE_NAMES[gradeOf(x.bonusCardId)]} 카드` : x.gems ? `보석 ${x.gems}` : x.gold ? `${x.gold}골드` : ''}</span></small>${i === got && canAtt ? '<i class="hm-dot"></i>' : ''}</button>`
       ).join('')}</div>`;
       foot = `<button class="hp-go" data-act="claimAttendance" ${canAtt ? '' : 'disabled'}>${canAtt ? `${got + 1}일째 선물 받기` : full ? '내일부터 새 7일 출석이 시작돼요' : '내일 또 만나요'}</button>`;
     } else {
