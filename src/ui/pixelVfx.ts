@@ -582,23 +582,37 @@ export class PixelVfxLayer {
   }
 
   /** Crisp directional cannon muzzle flash + gunpowder smoke ring (fx/muzzle_blast.png) for artillery attacks. */
-  public spawnMuzzleBlast(pctX: number, pctY: number, dir: number, el: ElementType) {
+  public spawnMuzzleBlast(pctX: number, pctY: number, dir: number, el: ElementType, target?: { x: number; y: number }) {
     const { x, y } = this.toVirtual(pctX, pctY - 8);
     const pal = EL_COLORS[el];
     const d = dir >= 0 ? 1 : -1;
     const mx = x + d * 9;
     const my = y - 2;
+    // Pointed at the target in eighths (at most one eighth up or down), so a shot up the board does not burst sideways
+    let turn = 0;
+    if (target) {
+      const r = this.host.getBoundingClientRect();
+      const dx = ((target.x - pctX) / 100) * r.width;
+      const dy = ((target.y - pctY) / 100) * r.height;
+      const ang = (Math.atan2(dy, Math.abs(dx) || 1) * 180) / Math.PI;
+      turn = Math.max(-45, Math.min(45, Math.round(ang / 45) * 45)) * d;
+    }
+    const rad = (turn * Math.PI) / 180;
+    const ux = Math.cos(rad) * d;
+    const uy = Math.sin(rad) * d;
+    // Whole-number size only: the flash fades instead of swelling, so the drawn pixels stay crisp
     playFx(this.host, 'muzzle_blast', {
       from: { x: pctX, y: pctY },
       centred: true,
       anchorLeft: true,
       flip: d < 0,
+      turn,
       dur: 280,
       steps: 4,
       keys: [
-        { x: d * 10, y: -12, sx: 1.2,  sy: 1.2,  alpha: 1 },
-        { x: d * 11, y: -12, sx: 1.38, sy: 1.38, alpha: 1, at: 0.5 },
-        { x: d * 13, y: -12, sx: 1.44, sy: 1.44, alpha: 0 },
+        { x: Math.round(ux * 10), y: Math.round(-12 + uy * 10), sx: 1, sy: 1, alpha: 1 },
+        { x: Math.round(ux * 11), y: Math.round(-12 + uy * 11), sx: 1, sy: 1, alpha: 1, at: 0.5 },
+        { x: Math.round(ux * 13), y: Math.round(-12 + uy * 13), sx: 1, sy: 1, alpha: 0 },
       ],
     });
     this.rings.push({ x: mx, y: my, t: 0, dur: 0.24, maxR: 15, color: pal.hi });
@@ -754,7 +768,7 @@ export class PixelVfxLayer {
       const r = this.host.getBoundingClientRect();
       const ang = (Math.atan2(((to.y - from.y) / 100) * r.height, ((to.x - from.x) / 100) * r.width) * 180) / Math.PI;
       const turn = Math.round((ang - 135) / 45) * 45;
-      const fly = Math.round(360 * durScale);
+      const fly = Math.round(300 * durScale);
       [1.3, 0.9, 0.75, 0.6, 0.45].forEach((k, i) =>
         playFx(this.host, 'puff', { from, to, centred: true, turn, dur: fly, delay: i * 38 * durScale, steps: 6, keys: [{ go: 0, sx: k * 0.6, sy: k * 0.6 }, { go: 1, sx: k, sy: k }] })
       );
@@ -767,8 +781,8 @@ export class PixelVfxLayer {
     const p2 = this.toVirtual(toPctX, toPctY - 4);
     const baseDur =
       style === 'artilleryShell'
-        ? 0.34
-        : style === 'arrow'
+        ? 0.28
+        : style === 'arrow' || style === 'poisonArrow'
           ? 0.23
           : style === 'holySpear'
             ? 0.25
@@ -784,7 +798,7 @@ export class PixelVfxLayer {
           ? 22
           : style === 'poisonSpore'
             ? 20
-            : style === 'arrow'
+            : style === 'arrow' || style === 'poisonArrow'
               ? 15
               : style === 'holySpear'
                 ? 11
@@ -1000,12 +1014,15 @@ export class PixelVfxLayer {
       playFx(this.host, 'nova_ring', {
         from: { x: pctX, y: pctY },
         centred: true,
-        dur: 520,
-        steps: 4,
+        dur: 600,
+        // Whole-number sizes only (1x, 2x, 3x), held and jumped, so the drawn ring never smears
+        steps: 1,
         keys: [
-          { sx: 0.75, sy: 0.75, alpha: 0.95 },
-          { sx: 1.85, sy: 1.75, alpha: 1, at: 0.55 },
-          { sx: 2.35, sy: 2.15, alpha: 0 },
+          { sx: 1, sy: 1, alpha: 0.95 },
+          { sx: 2, sy: 2, alpha: 1, at: 0.3 },
+          { sx: 3, sy: 3, alpha: 1, at: 0.62 },
+          { sx: 3, sy: 3, alpha: 0.5, at: 0.84 },
+          { sx: 3, sy: 3, alpha: 0 },
         ],
       });
     }

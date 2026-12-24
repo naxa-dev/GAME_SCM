@@ -259,7 +259,7 @@
 
 .sd-body.anim-hit { animation: hitRecoil 0.34s steps(6) !important; }
 @keyframes hitRecoil {
-  0%, 18% { transform: translateX(0) scale(1.05); filter: brightness(0) invert(1); }
+  0%, 18% { transform: translate(0, calc(-1 * var(--u))); filter: brightness(0) invert(1); }
   38% { transform: translateX(calc(var(--kick, 1) * 9.5 * var(--u))); filter: brightness(1.65) sepia(1) hue-rotate(-42deg) saturate(4.5); }
   68% { transform: translateX(calc(var(--kick, 1) * 3.5 * var(--u))); filter: none; }
   100% { transform: none; filter: none; }
@@ -547,6 +547,8 @@
 }
 .trap-flip-reveal.is-aside { left: 19%; }
 .trap-flip-reveal.is-aside .tcg { --tw: 96px; }
+.trap-flip-reveal.is-aside.is-mine { left: 12%; }
+.trap-flip-reveal.is-aside.is-mine .tcg { --tw: 80px; }
 .trap-flip-reveal .tcg {
   --tw: 132px;
   box-shadow: 0 0 34px rgba(198, 120, 255, 0.85);
@@ -931,7 +933,7 @@
 @keyframes arrivalFigure {
   0%  { filter: brightness(0); transform: translate(-50%, 32%); }
   18% { filter: brightness(0); transform: translate(-50%, 3%); }
-  24% { filter: brightness(1.7); transform: translate(-50%, -2%) scale(1.05); }
+  24% { filter: brightness(1.4); transform: translate(-50%, -2%); }
   33%, 100% { filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.85)); transform: translate(-50%, 0); }
 }
 .boss-arrival .ba-title {
@@ -1496,7 +1498,7 @@
 .is-final :is(.bt-me, .bt-foe, .bt-turn, .bt-mid, .bt-sys, .bt-bar, .scm-hand, .bt-dock) { opacity: 0; transition: opacity .2s; }
 .bt-flash { position: absolute; inset: 0; z-index: 80; background: #fff; pointer-events: none; animation: btFlash .7s ease-out forwards; }
 @keyframes btFlash { 0%, 18% { opacity: 1; } 100% { opacity: 0; } }
-.bt-lines { position: absolute; inset: -20%; z-index: 46; pointer-events: none; background: repeating-conic-gradient(from 3deg at calc(14.3% + var(--cam-x) * .714) calc(14.3% + var(--cam-y) * .714), rgba(255, 255, 255, .6) 0 1.1deg, transparent 1.1deg 7deg, rgba(255, 255, 255, .35) 7deg 7.7deg, transparent 7.7deg 13deg); -webkit-mask: radial-gradient(circle at calc(14.3% + var(--cam-x) * .714) calc(14.3% + var(--cam-y) * .714), transparent 15%, #000 42%); mask: radial-gradient(circle at calc(14.3% + var(--cam-x) * .714) calc(14.3% + var(--cam-y) * .714), transparent 15%, #000 42%); animation: btLines .26s steps(4) forwards; }
+.bt-lines { position: absolute; inset: -20%; z-index: 46; pointer-events: none; background: repeating-conic-gradient(from 3deg at calc(14.3% + var(--cam-x) * .714) calc(14.3% + var(--cam-y) * .714), rgba(255, 255, 255, .42) 0 1.1deg, transparent 1.1deg 7deg, rgba(255, 255, 255, .25) 7deg 7.7deg, transparent 7.7deg 13deg); -webkit-mask: radial-gradient(circle at calc(14.3% + var(--cam-x) * .714) calc(14.3% + var(--cam-y) * .714), transparent 15%, #000 42%); mask: radial-gradient(circle at calc(14.3% + var(--cam-x) * .714) calc(14.3% + var(--cam-y) * .714), transparent 15%, #000 42%); animation: btLines .26s steps(4) forwards; }
 .bt-lines.is-big { z-index: 81; animation-duration: .6s; background: repeating-conic-gradient(from 3deg at calc(14.3% + var(--cam-x) * .714) calc(14.3% + var(--cam-y) * .714), rgba(255, 214, 120, .85) 0 1.6deg, transparent 1.6deg 6deg, rgba(255, 236, 190, .6) 6deg 7deg, transparent 7deg 11deg); }
 @keyframes btLines { from { opacity: 1; } 60% { opacity: .85; } to { opacity: 0; transform: scale(1.12); } }
 .bt-ouch { position: absolute; inset: 0; z-index: 48; pointer-events: none; background: radial-gradient(75% 70% at 50% 50%, transparent 50%, rgba(226, 24, 22, var(--a, .6))); animation: btFade .42s ease-out forwards; }
@@ -1753,8 +1755,8 @@
 .field-unit.moves[data-pose='strike'] { background-position: 0 66.667%; animation: moveStrike .2s step-end both; }
 .field-unit.moves[data-pose='back'] { background-position: 0 0; animation: moveBack .24s step-end, moveIdle 1.68s .24s step-end infinite; }
 .field-unit.moves[data-pose='fall'] { animation: moveFall .62s step-end both; }
-.field-unit.boss:not(.boss-stag).moves[data-pose='fall'] { animation: moveFall8 .68s step-end both; }
-.field-unit.moves[data-pose='win'] { background-size: 400% 100%; background-position: 0 0; animation: moveWinRaise .34s step-end forwards, moveWinLoop .56s .34s step-end infinite; }
+.field-unit.boss:not(.boss-stag).moves[data-pose='fall'] { animation: moveFall8 1s step-end both; }
+.field-unit.moves[data-pose='win'] { background-size: 400% 100%; background-position: 0 0; animation: moveWinRaise .62s step-end forwards, moveWinLoop .56s .62s step-end infinite; }
 .field-unit.moves:is([data-pose='atk-down'], [data-pose='atk-down-s']) { background-size: 800% 100%; background-position: 0 0; animation: moveAtkDown .52s step-end both; }
 .field-unit.moves[data-pose='call'] { background-size: 600% 100%; background-position: 0 0; animation: moveCall .5s step-end both; }
 /* Boss cells are 240x155: 28 wider on each side and 5 taller than the still picture, so spread wings fit */
@@ -1778,9 +1780,13 @@
   right: calc(-18 * var(--u));
 }
 .field-unit.boss.moves[data-pose='idle'] { animation-duration: 2.1s; }
-.field-unit.boss.moves[data-pose='fall'] { animation-duration: .85s; }
+.field-unit.boss.moves[data-pose='fall'] { animation-duration: 1s; }
 .sd-body.anim-hit .field-unit.moves:not([data-pose='fall']) { animation: moveHurt .46s step-end, moveIdle 1.68s .46s step-end infinite; }
 .sd-body.idle-ground:has(.moves):not([class*='anim-']) { animation: none; }
+/* Heroes breathe with the whole body: a 1px lift held for a beat, on a slower clock than the creatures */
+.sd-unit.is-master:not(.is-boss) .sd-body.idle-ground:has(.moves):not([class*='anim-']) { animation: heroBreath 2.4s steps(1) infinite; animation-delay: var(--idle-delay, 0s); }
+@keyframes heroBreath { 0%, 40% { translate: 0 0; } 45%, 65% { translate: 0 calc(-1 * var(--u)); } 70%, 100% { translate: 0 0; } }
+.sd-unit.is-master .field-unit.moves[data-pose='idle'] { animation-duration: 2s; }
 /* Explicit 14-step ping-pong cycle (0..7..1) so frame 0 and frame 7 are never held 2x on reversal */
 @keyframes moveIdle {
   0.00%   { background-position: 0.0% 0.0%; }
@@ -1803,8 +1809,10 @@
 @keyframes moveBack { 0.0% { background-position: 71.429% 33.333%; } 33.33% { background-position: 85.714% 33.333%; } 66.67% { background-position: 100.0% 33.333%; } 100% { background-position: 100.0% 33.333%; } }
 @keyframes moveStrike { 0% { background-position: 0.0% 66.667%; } 16% { background-position: 14.286% 66.667%; } 34% { background-position: 28.571% 66.667%; } 60% { background-position: 42.857% 66.667%; } 100% { background-position: 42.857% 66.667%; } }
 @keyframes moveHurt { 0% { background-position: 57.143% 66.667%; } 12% { background-position: 71.429% 66.667%; } 28% { background-position: 85.714% 66.667%; } 55% { background-position: 100.0% 66.667%; } 74% { background-position: 71.429% 66.667%; } 88% { background-position: 57.143% 66.667%; } 100% { background-position: 57.143% 66.667%; } }
-@keyframes moveFall { 0% { background-position: 0.0% 100.0%; } 18% { background-position: 14.286% 100.0%; } 36% { background-position: 28.571% 100.0%; } 54% { background-position: 42.857% 100.0%; } 74% { background-position: 57.143% 100.0%; } 100% { background-position: 57.143% 100.0%; } }
-@keyframes moveFall8 { 0% { background-position: 0.0% 100.0%; } 12.5% { background-position: 14.286% 100.0%; } 25% { background-position: 28.571% 100.0%; } 37.5% { background-position: 42.857% 100.0%; } 50% { background-position: 57.143% 100.0%; } 62.5% { background-position: 71.429% 100.0%; } 75% { background-position: 85.714% 100.0%; } 87.5%, 100% { background-position: 100.0% 100.0%; } }
+/* The figure reaches the ground sooner and lies there longer, so the fall reads before it is taken off */
+@keyframes moveFall { 0% { background-position: 0.0% 100.0%; } 15% { background-position: 14.286% 100.0%; } 30% { background-position: 28.571% 100.0%; } 45% { background-position: 42.857% 100.0%; } 60% { background-position: 57.143% 100.0%; } 100% { background-position: 57.143% 100.0%; } }
+/* Giant fall: quick buckle (1-4), a held impact frame (5), settle (6-7), then a long still hold on the last frame (8) */
+@keyframes moveFall8 { 0% { background-position: 0.0% 100.0%; } 9% { background-position: 14.286% 100.0%; } 18% { background-position: 28.571% 100.0%; } 26% { background-position: 42.857% 100.0%; } 33% { background-position: 57.143% 100.0%; } 48% { background-position: 71.429% 100.0%; } 59% { background-position: 85.714% 100.0%; } 70%, 100% { background-position: 100.0% 100.0%; } }
 @keyframes moveWinRaise { 0% { background-position: 0.0% 0%; } 50%, 100% { background-position: 33.333% 0%; } }
 @keyframes moveWinLoop { 0% { background-position: 66.667% 0%; } 50%, 100% { background-position: 100.0% 0%; } }
 @keyframes moveAtkDown { 0% { background-position: 0.0% 0%; } 12.5% { background-position: 14.286% 0%; } 25% { background-position: 28.571% 0%; } 37.5% { background-position: 42.857% 0%; } 50% { background-position: 57.143% 0%; } 62.5% { background-position: 71.429% 0%; } 75% { background-position: 85.714% 0%; } 87.5%, 100% { background-position: 100.0% 0%; } }
@@ -2185,6 +2193,20 @@
 /* A beaten hero without a fall motion sinks and fades */
 .sd-unit.is-ko .sd-body, .sd-unit.is-ko .sd-body.idle-ground:has(.moves):not([class*='anim-']) { animation: heroKo .8s ease-in forwards; }
 @keyframes heroKo { 0% { filter: brightness(2.2); } 30% { filter: brightness(1); translate: 0 0; opacity: 1; } 100% { translate: 0 calc(10 * var(--u)); opacity: 0; filter: grayscale(1); } }
+/* My own beaten hero: a soft double blink, then it stays as a faint grey figure under the end word */
+.sd-unit.is-ko.ko-lose .sd-body, .sd-unit.is-ko.ko-lose .sd-body.idle-ground:has(.moves):not([class*='anim-']) { animation: heroLose .8s ease-in forwards; }
+@keyframes heroLose { 0% { filter: brightness(1.4); } 15% { filter: brightness(1); } 22% { filter: brightness(1.4); } 30% { filter: brightness(1); translate: 0 0; opacity: 1; } 100% { translate: 0 calc(4 * var(--u)); opacity: .35; filter: grayscale(1); } }
+/* A fallen giant just sinks into its dust: no bright flash, the last fall frame stays visible */
+.sd-unit.is-ko.ko-soft .sd-body, .sd-unit.is-ko.ko-soft .sd-body.idle-ground:has(.moves):not([class*='anim-']) { animation: giantKo .5s steps(5) forwards; }
+@keyframes giantKo { 0%, 30% { translate: 0 0; opacity: 1; } 100% { translate: 0 calc(4 * var(--u)); opacity: 0; } }
+/* The winning hero hops: a 2px crouch, up to 6px and held while the weapon rises, a 1px landing squat, then a 2px bob in time with the loop frames */
+.sd-unit.is-master.is-winning .sd-body, .sd-unit.is-master.is-winning .sd-body.idle-ground:has(.moves):not([class*='anim-']) { animation: winHop .62s steps(1) forwards, winBob .56s .62s steps(1) infinite; }
+@keyframes winHop { 0% { translate: 0 calc(2 * var(--u)); } 11% { translate: 0 calc(-3 * var(--u)); } 22% { translate: 0 calc(-6 * var(--u)); } 45% { translate: 0 calc(-4 * var(--u)); } 55% { translate: 0 calc(-1 * var(--u)); } 62% { translate: 0 calc(1 * var(--u)); } 72%, 100% { translate: 0 0; } }
+@keyframes winBob { 0%, 49% { translate: 0 0; } 50%, 100% { translate: 0 calc(-2 * var(--u)); } }
+.sd-unit.is-master.is-winning .sd-shadow { animation: winShadow .62s steps(1) forwards; }
+@keyframes winShadow { 0%, 11% { opacity: 1; } 22%, 45% { opacity: .6; } 55%, 100% { opacity: 1; } }
+/* On a wide screen the big end word sits high, so the hero's win pose underneath stays visible */
+:is(.mode-mobile-landscape, .mode-desktop) .scm-battle .turn-banner.end-word, .scm-battle:is(.mode-mobile-landscape, .mode-desktop) .turn-banner.end-word { top: 12%; }
 .scm-battle .turn-banner.end-word { font-size: clamp(40px, 9vw, 84px); animation-duration: .9s; }
 /* Reward cards readable on phones: one width for the card and the button that holds it, so they never overlap */
 .card-room .bt-loot { --loot-w: min(132px, 30vw, 17vh); gap: 10px; }
@@ -2257,8 +2279,8 @@
 /* A giant hit: a short pale flash instead of a white silhouette that a hit-stop would freeze over a quarter of the screen */
 .sd-unit.is-boss .sd-body.anim-hit { animation-name: hitRecoilBig !important; }
 @keyframes hitRecoilBig {
-  0%, 8% { transform: translateX(0) scale(1.02); filter: brightness(1.6) saturate(.4); }
-  30% { transform: translateX(calc(var(--kick, 1) * 6 * var(--u))); filter: brightness(1.3) sepia(1) hue-rotate(-42deg) saturate(3); }
+  0%, 8% { transform: translateX(0); filter: brightness(1.6) saturate(.4); }
+  30% { transform: translateX(calc(var(--kick, 1) * 6 * var(--u))); filter: brightness(1.35) saturate(.7); }
   62% { transform: translateX(calc(var(--kick, 1) * 2 * var(--u))); filter: none; }
   100% { transform: none; filter: none; }
 }
@@ -2323,6 +2345,8 @@
 
 /* A fallen figure redrawn while its dust plays: the last fall frame, held */
 .field-unit.moves[data-pose='down'] { background-position: 57.143% 100%; animation: none; }
+/* An eight-frame giant lies on its last fall frame (dust settled), not the fifth */
+.field-unit.boss:not(.boss-stag).moves[data-pose='down'] { background-position: 100% 100%; }
 
 /* The 결전 기술 call on a phone: larger and nearer the middle, like a great card's entrance */
 .mode-portrait .bt-ult-call { top: 26%; padding: 14px 12px 16px; }

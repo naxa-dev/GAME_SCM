@@ -110,18 +110,20 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
   if (kind === 'dragon') {
     // Striking down the screen (a rival dragon on a phone) the breath leaves low and towards the target, not off to the side
     const down = b.y - a.y > 30 * s;
-    const mx = dir * (down ? 16 : 35);
-    const my = down ? -24 : -60;
+    // On a phone the figure is drawn larger, so the breath starts further out, past the snout, where it can be seen
+    const tall = host.clientHeight > host.clientWidth;
+    const mx = dir * (down ? 16 : tall ? 48 : 35);
+    const my = down ? -24 : tall ? -70 : -60;
     // The drawn fireball flies down-left; turn it towards the target in eighths
     const turn = Math.round(((Math.atan2(b.y - 14 * s - (a.y + my * 2.2 * s), b.x - (a.x + mx * 2.2 * s)) * 180) / Math.PI - 135) / 45) * 45;
     // On a phone the dragon keeps its wind-up pose (its drawn breath points sideways), so the coded breath is the whole
     // show: a longer, thicker stream of fire from the mouth to the target
-    const tall = host.clientHeight > host.clientWidth;
-    const puffs = tall ? 16 : 11;
+    // Fewer, closer puffs on a phone: the same thick stream with fewer elements for a slow phone to draw
+    const puffs = tall ? 12 : 11;
     for (let i = 0; i < puffs; i++) {
       const size = (0.75 + rnd(i) * 0.5) * (tall ? 1.35 : 1);
       playFx(host, 'puff', {
-        from, to, centred: true, turn, dur: 400 * speed, delay: i * (tall ? 28 : 42) * speed, steps: 6,
+        from, to, centred: true, turn, dur: 400 * speed, delay: i * (tall ? 18 : 42) * speed, steps: 6,
         keys: [
           { go: 0, x: mx, y: my, sx: 0.4, sy: 0.4 },
           { go: 0.5, x: mx / 2 + (rnd(i + 3) - 0.5) * 14, y: (my - 16) / 2 + (rnd(i + 5) - 0.5) * 14, sx: size, sy: size, at: 0.5 },
@@ -131,11 +133,11 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
     }
     [[0, 0, 1.25], [-19, 5, 0.85], [20, 3, 0.95]].forEach(([x, y, z], i) =>
       playFx(host, 'blast', {
-        from: to, dur: 560 * speed, delay: (260 + i * 60) * speed, flip: i === 1,
+        from: to, dur: 560 * speed, delay: ((tall ? 200 : 260) + i * 60) * speed, flip: i === 1,
         keys: [{ x, y: y + 5, sx: z, sy: z * 0.3 }, { x, y: y + 5, sx: z, sy: z * 1.15, at: 0.3 }, { x, y: y + 5, sx: z * 0.9, sy: z, at: 0.7 }, { x, y: y + 5, sx: z * 0.5, sy: z * 0.5, alpha: 0 }],
       })
     );
-    return wait(280);
+    return wait(tall ? 220 : 280);
   }
 
   if (kind === 'leviathan') {
@@ -424,8 +426,11 @@ export function playFactionHit(vfx: PixelVfxLayer, faction: Faction, at: Pt, hea
   // Fire, sea, forest and the dead have drawn effects; light and shadow are cut straight into the air below
   if (faction === 'inferno' || faction === 'abyss') {
     playFx(host, faction === 'inferno' ? 'blast' : 'splash', {
-      from: at, dur: 460 * speed,
-      keys: [{ y: 6, sx: z, sy: z * 0.35 }, { y: 6, sx: z, sy: z * 1.15, at: 0.3 }, { y: 6, x: faction === 'abyss' ? dir * 14 : 0, sx: z * 0.7, sy: z * 0.7, alpha: 0 }],
+      // Short and low enough that the struck figure's recoil and fall frames still show through it
+      from: at, dur: 320 * speed,
+      keys: faction === 'abyss'
+        ? [{ y: 16, sx: z, sy: z * 0.35, alpha: 0.75 }, { y: 16, sx: z, sy: z * 0.9, at: 0.3, alpha: 0.75 }, { y: 16, x: dir * 14, sx: z * 0.7, sy: z * 0.7, alpha: 0 }]
+        : [{ y: 6, sx: z, sy: z * 0.35 }, { y: 6, sx: z, sy: z * 0.9, at: 0.3 }, { y: 6, sx: z * 0.7, sy: z * 0.7, alpha: 0 }],
     });
     return;
   }
