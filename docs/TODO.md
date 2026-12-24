@@ -2879,3 +2879,170 @@ Redraw the neutral (no element) battle arena background neutral_tall.png (240x43
 Redraw the shop product icon shop_noads.png (128x128 px, centred, anchor at centre) for the 'remove ads' purchase. Keep the ornate gold medallion frame language of shop_speed2x.png (gold filigree ring, small wings or crown accent, deep navy inner disc) so the two premium products look like a pair. Inside the disc draw a small pixel video-screen shape with a bold play triangle in the middle, clearly recognisable as a video ad, covered by a thick diagonal crimson prohibition slash with a round crimson ring, the slash 6-8 px wide so it reads at 48 px display size. High contrast between screen (light grey-white) and navy disc. Light from the upper left. Match shop_speed2x.png in size, outline weight and gold palette; replace shop_noads.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 2배속 아이콘과 짝이 되는 금 메달 테두리+남색 원판 안에, 재생 삼각형이 있는 영상 화면을 그리고 굵은 진홍 금지 원+빗금(6~8px)을 덮음. 48px로 줄여도 '광고 없음'으로 읽히게.
+
+### 13_지도 — 7.0점
+그림 품질 7.0 · 통일감 6.6 · 가독성·개성 7.3
+- 그림 품질: 18개 모두 1배 원본 픽셀이고 반투명·안티에일리어싱 픽셀은 0개라 기본기는 깨끗하다. 세계지도·섬·깃발·탑·봉인석 대부분은 외곽선 #080911과 4~5단계 음영을 잘 지킨다. 다만 지역 배경(240x424) 여러 장에 그라데이션을 색 수만 줄여 찍은 띠·덩어리 자국(화염 중앙 얼룩, 어둠 V자 띠, 숲 계단 빛줄기, 냉기 사선 띠)이 남아 있고, 숲·냉기 봉인석은 잡티 같은 픽셀과 흐린 문양 때문에 다른 비석보다 확실히 거칠다.
+- 통일감: 봉인석·깃발·탑은 1px #080911 외곽선의 아이콘풍으로 서로 잘 맞고, 지역 배경 6장도 위에서 본 길 구도로 대체로 묶이지만 star.png는 혼자 정면 시점·평면 채색이고, 세계지도 위의 isle.png는 world.png와 밀도가 크게 달라 한 화면에서 그림체가 갈린다. 빛 방향(forest는 오른쪽 위, light는 위 가운데)과 성광 지역 색(light.png 이끼 폐허 vs 세계지도·전장의 흰 대성당)이 어긋나고, stone_forest만 돌이 아닌 흙 원통이다. 참고: 지역 배경(240x424)은 화면에서 약 1.6~2배로 늘어나 1배로 그려지는 봉인석·깃발보다 픽셀이 굵게 보여 도트 크기가 섞인다(해상도 규격이 고정이라 그림 교체가 아니라 표시 방식에서 정할 문제).
+- 가독성·개성: 실제 지도·지역 길 화면(390x844)에서 봉인석 7종은 윗면 무늬(벽돌·보라 고리·용암 균열·잔디·금빛 원·별자리·얼음)로 속성이 잘 갈리고, 지역 바닥 그림도 색만으로 어느 지역인지 바로 알 수 있다. 하지만 화염 바닥 가운데의 지워진 듯한 납작한 얼룩, 성좌 바닥에 박힌 갈색 원(눌러야 할 표식처럼 보임), 같은 계열 색 바닥 위에서 묻히는 성광·냉기·화염 봉인석, 세계지도에서 만년설 요새와 백은 대성당이 둘 다 흰 회색이라 헷갈리는 점이 눈에 띈다. 시련의 탑 아이콘은 32px 칩에서 보이긴 하지만 '성좌의 탑'다운 개성이 없다.
+
+**1. 화염 지역 배경: 중앙 바닥에 네모난 얼룩 덩어리** (급함, 지적: 그림 품질, 가독성·개성)
+- 파일: `art_catalog/13_지도/세계지도_지역/fire.png`
+- 문제: 길 중앙(대략 x40~200, y80~200)에 그라데이션을 색 수만 줄여 찍은 듯한 각진 어두운 얼룩판이 여러 겹 겹쳐 있어, 갈라진 바닥 무늬가 끊기고 압축 잡음처럼 보인다. 지역 화면 전체에 깔려서 바로 눈에 띈다.
+- 함께 본 지적 — 가독성·개성: 길 가운데(대략 x60~160, y80~170)에 갈라진 땅 무늬가 지워진 듯한 납작한 검붉은 덩어리와 세로 직사각형 띠가 있어, 지역 길 화면 7~9관문 사이에서 깨진 그림처럼 보인다. 바닥도 전체가 어두운 갈색이라 어두운 화염 봉인석이 묻힌다.
+- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`, `art_catalog/13_지도/세계지도_지역/star.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw fire.png, a 240x424 portrait full-frame region background for a dark fantasy volcanic area, seen from a high top-down angle looking along a path that runs from the bottom to the top of the frame. Centre: a wide cracked basalt floor of dark grey-brown polygonal plates with crisp 1px dark crack lines, evenly detailed from top to bottom, with no blotchy shadow patches; any shading on the floor uses clean hand-placed tone shapes (3-4 tones) or ordered dithering, never posterized blobs. Both side edges: glowing lava rivers (4 tones from deep red to pale yellow) hugging jagged rock spires, a few thin smoke plumes drawn as stepped pixel shapes, tiny ember specks. Light from the top left. Keep the composition, palette and level of detail of the existing fire.png sides, and match the clean floor rendering of light.png and star.png. Output file name: fire.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 240x424 세로 화염 지역 배경 다시 그리기. 중앙 현무암 바닥은 균일한 갈라짐 무늬와 손으로 찍은 3~4단 음영만, 얼룩 덩어리 금지. 양옆 용암 강(4단)과 바위 첨탑·연기는 유지. 왼쪽 위 빛, light/star 배경 수준의 깔끔한 바닥.
+
+**2. 숲 봉인석: 잡티 이끼와 튀는 연두색** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/13_지도/지역_봉인석/stone_forest.png`
+- 문제: 윗면 이끼가 무작위 점을 흩뿌린 잡음 픽셀이고, 연두색이 형광에 가까워 다른 6개 비석의 어두운 톤에서 혼자 튄다. 나이테 고리도 모서리가 뭉개져 문양이 읽히지 않는다.
+- 함께 본 지적 — 통일감: 다른 6개 봉인석은 모두 벽돌·돌 옆면의 원형 단 위에 속성 문양을 새긴 같은 형태인데, stone_forest만 잔디 윗면+흙 옆면이라 '봉인 비석' 세트에서 혼자 다른 물건처럼 보인다. 색 수도 15색으로 가장 많다.
+- 크기 88x64, 배치 한 장 (내용은 x3~85, y18~64), 기준점 아래 가운데
+- 맞출 파일: `art_catalog/13_지도/지역_봉인석/stone_fire.png`, `art_catalog/13_지도/지역_봉인석/stone_star.png`, `art_catalog/13_지도/지역_봉인석/stone_dark.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw stone_forest.png: a round seal pedestal for the forest region, seen from the same 3/4 top-down angle as the other region seal stones, 88x64 canvas with the pedestal occupying x3-85 and y18-64 exactly like stone_fire.png, anchored at bottom centre, transparent above. Shape: a thick tree-stump disc; top face shows clean concentric growth rings in 3 warm brown tones forming a readable glowing rune ring in muted moss green, with a few small moss clumps drawn as solid clustered shapes (not scattered single pixels); side wall is dark bark with vertical grooves and a short mossy overhang along the rim. Use a muted, deep forest-green palette (4 tones) that sits with the dark tones of stone_fire.png, stone_dark.png and stone_star.png; no neon lime. Light from the top left: left side lit, right side in shadow. Output file name: stone_forest.png, 88x64. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 88x64 숲 봉인석 다시 그리기(내용 위치 x3~85·y18~64, 아래 가운데 기준). 나무 그루터기 원판, 윗면 나이테 3단 + 차분한 이끼색 룬 고리, 이끼는 덩어리로만. 형광 연두 대신 깊은 숲색 4단, 왼쪽 위 빛.
+
+**3. 영혼의 성좌 지역 배경: 혼자 정면 시점·평평한 채색** (급함, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/13_지도/세계지도_지역/star.png`
+- 문제: 다른 6개 지역 배경은 모두 위에서 내려다본 길(양옆 지형, 가운데 길) 구도에 거친 질감 채색인데, star.png만 정면 시점(지평선·산·하늘)에 단색 면 위주의 단순한 채색이라 지역을 넘길 때 다른 게임 그림처럼 튄다. 바닥의 원형 궤도선도 장식 없이 밋밋해 같은 폴더 밀도(44색)가 가장 낮다.
+- 함께 본 지적 — 가독성·개성: 아래쪽에 단색 갈색 이중 원(점 4개)이 그려져 있어 바로 옆에 놓인 성좌 봉인석(금빛 원)과 겹쳐 보이고, 누를 수 있는 표식이나 덜 그린 자리처럼 읽힌다. 바닥색도 보라라서 망자의 계곡(dark.png)과 색이 비슷하다.
+- 크기 240x424, 배치 한 장, 기준점 전체 화면(가운데 기준, 세로형 cover로 늘려 씀)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/dark.png`, `art_catalog/13_지도/세계지도_지역/light.png`, `art_catalog/13_지도/세계지도_지역/border.png`, `art_catalog/13_지도/세계지도_지역/world.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Full-frame vertical region backdrop for the 'Constellation Sanctum' region, 240x424 px, seen from the same high top-down three-quarter camera as the other region backdrops: a stone path runs from the bottom edge up to the top edge through the middle third of the frame, framed on both sides by terrain. Terrain: dark violet-blue rock ledges with broken star-marked stone pillars and small floating rock shards on the left and right edges; the path is worn indigo flagstones with faint inlaid gold star-chart lines and a few glowing pale-cyan star points; at the top of the frame the path reaches a low stair toward a distant shrine (only its first steps visible, no sky, no horizon). Keep the central path area calm and mid-dark so pads and character sprites read on top of it. Light from the upper left; shadows fall to the lower right. Palette: deep indigo #1a1932, violet #3b3566, slate blue, muted gold accents, pale cyan stars; detail density and texture roughness matching dark.png and border.png (about 50 colours total). Replace art_catalog/13_지도/세계지도_지역/star.png, same size. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 영혼의 성좌 배경을 다른 지역처럼 위에서 본 세로 길 구도로 다시 그림. 양옆은 별 문양 바위·부서진 기둥, 가운데는 금빛 별자리 선이 박힌 남보라 돌길, 위쪽은 신전 계단 시작만. 하늘·지평선 없음, 빛은 왼쪽 위, dark/border와 같은 밀도. 240x424.
+
+**4. 성좌의 섬: 세계지도 위에서 혼자 단순한 아이콘풍** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/13_지도/세계지도_지역/isle.png`
+- 문제: 세계지도(world.png)는 128색의 촘촘한 질감·잔디·절벽 묘사인데, 그 바로 위에 뜨는 isle.png는 18색 평면 채색의 아이콘 그림이라 한 화면 안에서 그림체가 둘로 갈린다. 섬 바닥 절벽도 world.png의 갈색 층진 절벽과 전혀 다른 매끈한 회보라색이다.
+- 함께 본 지적 — 그림 품질: 세계지도(world.png) 위에 겹쳐 쓰이는데, world는 잔 디테일이 많은 고밀도 묘사인 반면 isle은 큰 면 위주 3~4색 단순 음영이라 같은 화면에서 픽셀 밀도가 달라 보인다. 바위 아랫면도 큰 사각 면 반복이라 성의 없어 보인다.
+- 크기 90x123, 배치 한 장, 기준점 섬 바닥 뾰족 끝 기준 가운데(현재 bbox 4,3–85,119 유지)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/world.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Floating sky island for the world map, 90x123 px, same high top-down three-quarter view and the same rendering density as world.png (textured grass tufts, layered rock strata, small highlight pixels, around 50-60 colours). Top: a small round plateau with a white-marble domed shrine of six columns in the centre, a ring of short broken pillars around the rim, a faint gold star-circle inlaid in the floor, and a hovering pale-gold diamond crystal above the dome. Underside: an inverted rocky cone with layered strata in the same brown-grey and slate tones as the cliffs of world.png, cut by a thin glowing cyan vein spiralling down, with a few small rock shards floating beside it. Light from the upper left, shadow side on the lower right. Keep the overall silhouette and footprint of the current file so it sits in the same spot above the world map. Replace art_catalog/13_지도/세계지도_지역/isle.png, same size. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 세계지도 위 성좌의 섬을 world.png와 같은 밀도(질감 잔디·층진 절벽, 50~60색)로 다시 그림. 위는 흰 대리석 원형 신전과 금빛 별 원, 아래는 world.png 절벽색의 바위 원뿔에 청록 빛줄기. 실루엣·크기 90x123 유지.
+
+**5. 어둠 지역 배경: 길 위 V자 색 띠** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/13_지도/세계지도_지역/dark.png`
+- 문제: 길 한가운데 보랏빛 바닥에 그라데이션을 몇 단계로 끊은 넓은 V자·세로 띠가 선명하게 남아 있어, 안개 표현이 아니라 색 단계 깨짐으로 보인다.
+- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/star.png`, `art_catalog/13_지도/세계지도_지역/border.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw dark.png, a 240x424 portrait full-frame region background for a haunted graveyard area, seen from a high top-down angle along a path running from bottom to top. Centre: a dusty violet dirt path with scattered pebbles, dead leaves and thin dark root cracks; the mist over the path is drawn as a few soft-edged but hard-pixel cloud shapes or ordered dithering, never as wide straight or V-shaped colour bands. Both sides: twisted leafless trees, leaning tombstones, broken iron fence, small pale cyan wisp lights with tiny pixel halos. Palette: 4-5 tones of violet and blue-grey plus a pale cyan accent. Light from the top left. Keep the existing layout and props of dark.png. Output file name: dark.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 240x424 어둠(묘지) 지역 배경 다시 그리기. 길 위 안개는 구름 모양 덩어리나 규칙 디더로만, V자·세로 색 띠 금지. 양옆 마른 나무·비석·철책·청록 도깨비불은 유지, 보라 4~5단, 왼쪽 위 빛.
+
+**6. 숲 지역 배경: 계단 모양 빛줄기와 텅 빈 길** (보통, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/13_지도/세계지도_지역/forest.png`
+- 문제: 길 위 햇빛 줄기가 각진 계단형 다각형으로 끊겨 있고, 길 자체는 거의 한 색 덩어리라 양옆의 촘촘한 풀·뿌리 묘사와 밀도 차이가 크다.
+- 함께 본 지적 — 통일감: 게임 규칙은 왼쪽 위 빛인데 forest.png의 큰 빛줄기 두 개는 오른쪽 위에서 왼쪽 아래로 비스듬히 떨어진다. 같은 폴더 water.png는 왼쪽 위에서 들어와 두 지역의 빛 방향이 서로 반대다.
+- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw forest.png, a 240x424 portrait full-frame region background for an ancient deep forest, seen from a high top-down angle along a mossy dirt path running from bottom to top. Centre path: packed earth with small stones, fallen leaves, moss patches and faint footprints so it carries the same detail density as the sides. Light shafts: 2-3 diagonal sunbeams from the top left drawn with straight clean edges and one lighter tone step (or a sparse ordered dither), not jagged stair-stepped polygons. Both sides: huge gnarled roots, ferns, mushrooms with pale caps, firefly specks. Palette: 4-5 deep greens, 3 earth browns. Keep the existing layout of forest.png. Output file name: forest.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 240x424 숲 지역 배경 다시 그리기. 가운데 흙길에 돌·잎·이끼를 채워 양옆과 밀도 맞춤. 빛줄기는 왼쪽 위에서 오는 곧은 2~3줄, 한 단계 밝은 색만(계단형 금지). 뿌리·고사리·버섯·반딧불 유지.
+
+**7. 냉기 지역 배경: 바닥 전체의 사선 줄무늬 띠** (보통, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/13_지도/세계지도_지역/water.png`
+- 문제: 얼음 바닥 전체에 넓은 사선 띠가 일정 간격으로 반복돼 빛 표현이 아니라 색 단계 띠처럼 보이고, 얼음 결·균열 묘사를 덮어 버린다.
+- 함께 본 지적 — 통일감: 다른 지역 배경은 외곽선 없이 질감으로 형태를 잡는데 water.png만 바위·얼음에 굵은 남색 선을 두르고 바닥 전체에 같은 간격의 빛 줄무늬를 깔아 만화 컷처럼 보인다. 지역을 넘길 때 그림체 차이가 느껴진다.
+- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`, `art_catalog/13_지도/세계지도_지역/star.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw water.png, a 240x424 portrait full-frame region background for a frozen canyon, seen from a high top-down angle along an icy floor running from bottom to top between cracked blue stone cliffs with hanging icicles. Floor: frosted pale-blue ice with clear crack lines, a few frozen puddles showing deeper blue, scattered snow pebbles and small ice crystal clusters; brightness falls off from the top left using hand-placed tone shapes, with at most one or two broad light beams, never repeating evenly spaced diagonal stripes. Palette: 5 blues from near-navy to near-white. Keep the existing cliffs and crystal props of water.png. Output file name: water.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 240x424 냉기(얼음 협곡) 배경 다시 그리기. 얼음 바닥은 균열·얼어붙은 웅덩이·결정으로 채우고, 빛은 왼쪽 위에서 손으로 찍은 명암, 빛줄기는 많아야 1~2줄. 반복 사선 띠 금지. 파랑 5단.
+
+**8. 냉기 봉인석: 윗면이 얼룩지고 문양이 안 읽힘** (보통, 지적: 그림 품질, 가독성·개성)
+- 파일: `art_catalog/13_지도/지역_봉인석/stone_water.png`
+- 문제: 윗면이 크고 작은 파랑 얼룩 덩어리로만 채워져 가운데 룬 고리가 거의 보이지 않고, 흰 테두리와 밝은 하늘색이 붙어 형태가 흐릿하다. 다른 비석처럼 고리 문양이 또렷해야 한다.
+- 함께 본 지적 — 가독성·개성: 몸통 전체가 연하늘·흰색이라 만년설 요새 바닥(water.png)의 연한 얼음색과 겹쳐 외곽선 말고는 구분이 약하다.
+- 크기 88x64, 배치 한 장 (내용은 x3~85, y18~64), 기준점 아래 가운데
+- 맞출 파일: `art_catalog/13_지도/지역_봉인석/stone_star.png`, `art_catalog/13_지도/지역_봉인석/stone_dark.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw stone_water.png: a round seal pedestal for the frost region, same 3/4 top-down angle, same silhouette and placement as stone_star.png (88x64 canvas, pedestal at x3-85 and y18-64, anchored at bottom centre, transparent above). Top face: smooth frozen ice in 3 blues with a clearly readable double rune ring in near-white with a few small rune ticks, framed by a darker blue rim so the ring stands out; one or two crisp crack lines. Side wall: blue stone blocks with short icicles hanging from the rim, left side lit and right side in shadow (light from the top left). Keep strong value contrast between rim, top face and ring. Output file name: stone_water.png, 88x64. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 88x64 냉기 봉인석 다시 그리기(stone_star와 같은 형태·위치). 윗면은 3단 파랑 얼음에 흰색 이중 룬 고리를 또렷하게, 진한 파랑 테두리로 대비. 옆면 푸른 돌+고드름, 왼쪽 위 빛.
+
+**9. 백은 대성당 배경: 흐린 이끼 폐허라 세계지도·전장과 색이 다름** (보통, 지적: 통일감)
+- 파일: `art_catalog/13_지도/세계지도_지역/light.png`
+- 문제: 세계지도의 성광 지역은 흰·연보라 설산과 하얀 대성당, 전장 배경 light_tall.png는 흰 대리석+금 무늬인데, light.png는 누런 이끼가 덮인 어두운 회갈색 폐허라 같은 지역으로 안 읽힌다. 빛도 화면 위 가운데에서 둥글게 번져 왼쪽 위 규칙과 어긋난다.
+- 크기 240x424, 배치 한 장, 기준점 전체 화면
+- 맞출 파일: `art_catalog/15_etc/전장_및_로비시설_배경/light_tall.png`, `art_catalog/13_지도/세계지도_지역/world.png`, `art_catalog/13_지도/세계지도_지역/border.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Full-frame vertical region backdrop for the 'White Silver Cathedral' holy-light region, 240x424 px, high top-down three-quarter view like the other region backdrops: a wide processional path of pale cream-white marble flagstones runs from the bottom edge to the top edge through the middle, with thin inlaid gold lines and a small gold sun emblem every so often; on both sides, white marble colonnades, kneeling angel statues and low balustrades, with patches of light snow at the edges; at the top of the frame the first steps of a cathedral stair. Light from the upper left as one or two flat stepped bands of warm pale light (hard edges, no radial glow), shadows in cool lavender-grey on the lower right. Palette: white #e8e4dc, cream, lavender-grey shadows, muted gold #c8a24a accents, no mossy yellow-brown. Keep the central path calm so pads and sprites read on top. Detail density like border.png. Replace art_catalog/13_지도/세계지도_지역/light.png, same size. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 백은 대성당 배경을 흰 대리석+금 무늬 행렬길로 다시 그림. 양옆 흰 기둥·천사상·눈, 위쪽 대성당 계단. 빛은 왼쪽 위 단단한 띠, 그림자는 연보라 회색. 누런 이끼·둥근 빛 번짐 없앰. light_tall·세계지도 색과 맞춤.
+
+**10. 성광 봉인석: 밝은 돌바닥 위에서 묻힘** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/13_지도/지역_봉인석/stone_light.png`
+- 문제: 크림색 몸통이 백은 대성당 바닥(light.png)의 밝은 돌길과 거의 같은 밝기라, 길 화면에서 관문 자리가 잘 안 보인다.
+- 크기 88x64, 배치 한 장, 기준점 아래 가운데(받침 바닥)
+- 맞출 파일: `art_catalog/13_지도/지역_봉인석/stone_border.png`, `art_catalog/13_지도/지역_봉인석/stone_star.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the holy light region stage platform: a short round stone pedestal seen from a three-quarter top view, 88x64 px, single image, anchored at the bottom centre, same shape, ellipse proportions and thickness as stone_border.png and stone_star.png. Top face: polished ivory marble with a bright gold ring and a small glowing golden sun disc in the centre, as now. Side wall: change it to a much darker warm bronze-brown band (dark value) with small gold rivet dots, and add a 1-2 px dark shadow line under the top rim, so the platform separates clearly from a pale cream cobblestone ground. Light from the upper left. Replace file stone_light.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): stone_light.png(88x64, 아래 가운데 기준). 윗면 상아 대리석+금빛 고리+해 무늬는 유지, 옆면을 짙은 청동 갈색 띠로 바꾸고 윗테 아래 그림자 줄을 넣어 밝은 돌바닥 위에서 떠 보이게.
+
+**11. 화염 봉인석: 어두운 용암 바닥에 묻힘** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/13_지도/지역_봉인석/stone_fire.png`
+- 문제: 검은 현무암 몸통이 용암 화구의 어두운 갈색 바닥과 밝기가 같아, 용암 균열 몇 줄만 보이고 관문 자리 모양이 잘 안 잡힌다.
+- 크기 88x64, 배치 한 장, 기준점 아래 가운데(받침 바닥)
+- 맞출 파일: `art_catalog/13_지도/지역_봉인석/stone_dark.png`, `art_catalog/13_지도/지역_봉인석/stone_border.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the fire region stage platform: a short round pedestal seen from a three-quarter top view, 88x64 px, single image, anchored at the bottom centre, same shape, ellipse proportions and thickness as stone_border.png and stone_dark.png. Top face: dark basalt with branching glowing lava cracks, as now, but add a continuous 1-2 px bright orange-to-yellow glowing rim along the whole top edge of the ellipse and a lighter grey-brown highlight on the upper-left part of the top face, so the platform silhouette stands out on a dark brown volcanic ground. Side wall: dark basalt with a few short vertical lava seams. Light from the upper left. Replace file stone_fire.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): stone_fire.png(88x64, 아래 가운데 기준). 현무암+용암 균열은 유지하되 윗면 둘레 전체에 밝은 주황·노랑 테를 두르고 윗면 왼쪽 위에 밝은 하이라이트를 넣어 어두운 용암 바닥에서 모양이 보이게.
+
+**12. 세계지도: 만년설 요새와 백은 대성당이 둘 다 흰 회색** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/13_지도/세계지도_지역/world.png`
+- 문제: 위쪽 왼편(냉기)과 오른편(성광) 구역이 둘 다 흰 눈산+회색 건물이라 이름표를 가리면 어느 쪽이 성광인지 구분이 안 된다. 다른 구역(초록 숲·붉은 화산·보라 계곡)처럼 색만으로 속성이 보여야 한다.
+- 크기 384x367, 배치 한 장, 기준점 아래 가운데(섬 밑동), 지역 위치는 코드의 퍼센트 좌표에 맞춰 그대로
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`, `art_catalog/13_지도/세계지도_지역/water.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Revise the world map island, 384x367 px, single image, round floating island seen from a three-quarter top view, transparent outside the island. Keep every region in exactly the same place and size as in the current world.png: frost fortress on snowy mountains at upper left, holy cathedral town at upper right, ancient forest at left, volcano at right, haunted purple valley at bottom, the small border village with farm fields in the centre, and the dirt roads joining them. Change only the upper-right holy region: recolour its mountains and ground to warm ivory and pale gold, give the cathedral white walls with gold roofs and a soft golden halo of light rays above it, and add small golden banners, so it reads warm gold. Push the upper-left frost region to cooler icy blue and cyan with blue-shadowed snow, so the two top regions are clearly different by colour alone. Light from the upper left. Replace file world.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): world.png(384x367) 구역 배치는 그대로 두고, 오른쪽 위 성광 구역을 따뜻한 상아·금색(금빛 지붕, 빛줄기, 금 깃발)으로, 왼쪽 위 냉기 구역은 더 차가운 얼음 파랑으로 옮겨 색만으로 두 구역을 구분.
+
+**13. 변경 마을 배경: 등불 빛무리가 격자 점 모양** (여유, 지적: 그림 품질)
+- 파일: `art_catalog/13_지도/세계지도_지역/border.png`
+- 문제: 등불 주변 노란 빛무리가 둥근 그라데이션을 색 수만 줄인 결과라 격자형 점무늬로 깨져 있고, 길 바닥에도 흐릿한 점 노이즈가 넓게 깔려 있다.
+- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw border.png, a 240x424 portrait full-frame region background for a frontier village at dusk, seen from a high top-down angle along a wide dirt road running from bottom to top. Keep the existing layout: wooden houses with slate roofs at the corners, low dry-stone walls along both road edges, broken wooden fences, a cart, iron street lamps. Lamp glow: each pool of light is 2-3 concentric hard-edged tone rings of warm amber (or a clean ordered dither), never a grid of scattered dots. Road: packed brown earth with wheel ruts, small stones and dry grass tufts drawn deliberately, no blurry dot noise. Palette: 4-5 warm browns, 3 slate greys, 3 amber tones. Light from the top left plus local lamp light. Output file name: border.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 240x424 변경 마을 배경 다시 그리기(배치 유지). 등불 빛무리는 2~3겹 딱 떨어지는 호박색 고리나 규칙 디더로, 격자 점 금지. 흙길은 바퀴자국·돌·마른 풀을 의도적으로 찍고 흐린 점 잡음 제거.
+
+**14. 시련의 탑: 흔한 성탑이라 '성좌의 탑' 느낌이 없음** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/13_지도/시련의탑/tower.png`
+- 문제: 홈 화면 칩(높이 32px, 작은 화면 26px)에서 회색 돌탑+빨간 깃발로만 보여, 일반 성 아이콘과 다를 바 없고 지역 클리어 깃발(flag.png)의 빨강과도 겹친다.
+- 크기 40x56, 배치 한 장, 기준점 아래 가운데(탑 밑동)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/isle.png`, `art_catalog/13_지도/세계지도_지역/flag.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the trial tower icon: a tall, narrow, slightly tapering stone spire seen from the front, 40x56 px, single image, anchored at the bottom centre. Dark slate-blue stone with clearly stacked tiers separated by thin gold bands (suggesting many floors), two or three glowing pale-gold windows, and at the very top a floating four-point gold star crystal instead of a flag, with 2-3 tiny silver sparkle pixels around it, echoing the gold crystal above isle.png. No red anywhere, so it never looks like the red clear flag flag.png. The silhouette must stay readable when shown at 32 px high: keep the outline bold and the tier bands simple. Light from the upper left. Replace file tower.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): tower.png(40x56, 아래 가운데 기준). 짙은 청회색 층층 탑, 층마다 금띠, 금빛 창, 꼭대기는 빨간 깃발 대신 떠 있는 금빛 별 결정(isle.png와 맞춤). 빨강은 빼서 클리어 깃발과 안 겹치게, 32px에서도 실루엣이 읽히게.
