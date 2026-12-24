@@ -77,6 +77,8 @@ export class StagGuardian {
   private hurtAt = -1e9;
   private rafId = 0;
   private lastKey = '';
+  /** Painted frames (candle state included), reused instead of repainting pixel by pixel */
+  private frameCache = new Map<string, ImageData>();
 
   constructor() {
     this.el = document.createElement('div');
@@ -261,6 +263,13 @@ export class StagGuardian {
     const key = `true${cell},${flicker},${lit},${Math.round(grow * 12)}`;
     if (key === this.lastKey) return;
     this.lastKey = key;
+    // A frame already painted (once fully grown) is put back as it was, instead of repainting every pixel again
+    const cached = grow >= 1 ? this.frameCache.get(key) : undefined;
+    if (cached) {
+      this.bigCtx.putImageData(cached, 0, 0);
+      this.big.style.transform = '';
+      return;
+    }
 
     const sx = (cell % 8) * TRUE_W;
     const sy = Math.floor(cell / 8) * TRUE_H;
@@ -283,6 +292,7 @@ export class StagGuardian {
       else if ((level + flicker) % 4 === 0) for (let k = 0; k < 3; k++) img.data[p * 4 + k] = Math.min(255, img.data[p * 4 + k] + 45);
     }
     c.putImageData(img, 0, 0);
+    if (grow >= 1) this.remember(key, img);
     if (grow < 1) {
       // Rises out of white light
       c.globalCompositeOperation = 'source-atop';
@@ -298,6 +308,11 @@ export class StagGuardian {
     const key = `${clip.art.src}${frame}:${lit}`;
     if (key === this.lastKey) return;
     this.lastKey = key;
+    const cached = this.frameCache.get(key);
+    if (cached) {
+      this.ctx.putImageData(cached, 0, 0);
+      return;
+    }
 
     const sx = (frame % COLS) * FRAME_W;
     const sy = Math.floor(frame / COLS) * FRAME_H;
@@ -334,5 +349,13 @@ export class StagGuardian {
       }
     }
     this.ctx.putImageData(img, 0, 0);
+    this.remember(key, img);
+  }
+
+  /** Keeps a painted frame for reuse; the oldest go first so the cache stays a few megabytes */
+  private remember(key: string, img: ImageData) {
+    this.frameCache.delete(key);
+    this.frameCache.set(key, img);
+    if (this.frameCache.size > 48) this.frameCache.delete(this.frameCache.keys().next().value as string);
   }
 }

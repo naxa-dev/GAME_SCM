@@ -187,6 +187,8 @@ const BOARD_GAP = 0.6;
  * phones held upright turn it steeper, so the board fills the height and figures stay apart.
  */
 const GRID = { colX: 41, colY: 17, depthX: 17, depthY: 43, width: 214 };
+/** Upright only: extra depth (in rows) between a side's front and back rows */
+const ROW_GAP = 0.3;
 
 /** Fights finished on this device: beginner hints stop after a few */
 let fightsSeen = Number(typeof localStorage === 'undefined' ? 0 : localStorage.getItem('card_road_fights') ?? 0) || 0;
@@ -239,6 +241,8 @@ export class BattleController {
   private destroyed = false;
   /** Double speed: initialized from Settings defaultBattleSpeed or remembered session toggle. */
   private static quick: boolean | null = null;
+  /** Great (UR) cards whose entrance was already shown this session */
+  private static urSeen = new Set<string>();
   public static setQuickPreference(on: boolean) {
     BattleController.quick = on;
   }
@@ -563,7 +567,9 @@ export class BattleController {
       return { x: ((wx * this.px) / this.shellSize.w) * 100, y: ((wy * this.px) / this.shellSize.h) * 100 };
     }
     const g = GRID;
-    const depth = side === 0 ? (isFront ? 1 : 0) : (isFront ? 2 : 3) + BOARD_GAP;
+    // A little extra room between each side's front and back rows, so a front-row figure no longer stands on top of
+    // the hero behind it (and the rival's front row clears the rival hero's stats)
+    const depth = side === 0 ? (isFront ? 1 + ROW_GAP : 0) : (isFront ? 2 + ROW_GAP : 3 + ROW_GAP * 2) + BOARD_GAP - ROW_GAP;
     // The player's board hangs a little lower so a clear gap separates the two sides.
     const x = (this.origin.x + g.depthX * depth + g.colX * col - (side === 0 ? 4 : 0)) * this.px;
     const y = (this.origin.y + g.colY * col - g.depthY * depth + (side === 0 ? 8 : 0)) * this.px;
@@ -746,7 +752,10 @@ export class BattleController {
 
     const scene = bossScene(def.motif);
     if (scene) {
-      await this.showBossArrival(scene, def.motif, def.name, def.flavor, `el-${def.el}`, 2000);
+      // The first entrance of a great card plays in full; later ones in the same session are shorter
+      const seen = BattleController.urSeen.has(def.motif);
+      BattleController.urSeen.add(def.motif);
+      await this.showBossArrival(scene, def.motif, def.name, def.flavor, `el-${def.el}${seen ? ' is-again' : ''}`, seen ? 1150 : 2000);
       return;
     }
     const overlay = document.createElement('div');
@@ -5006,7 +5015,7 @@ export class BattleController {
       </div>
       <button class="bt-gear" data-act="openBattleMenu" aria-label="전투 메뉴" title="전투 메뉴">${GEAR_SVG}</button>
       <div class="bt-mid">
-        <p class="scm-yellow-msg ${this.sel.kind === 'none' && tutoBannerHtml ? 'is-guide' : ''}" role="status">${this.endAsk ? this.message : this.sel.kind === 'none' && tutoBannerHtml ? tutoBannerHtml : this.sel.kind === 'none' && canEnd ? (this.state.bossIntent ? '' : this.idleHint()) : this.message}</p>
+        <p class="scm-yellow-msg ${this.sel.kind === 'none' && tutoBannerHtml ? 'is-guide' : ''}" role="status">${this.endAsk || this.state.winner !== null ? this.message : this.sel.kind === 'none' && tutoBannerHtml ? tutoBannerHtml : this.sel.kind === 'none' && canEnd ? (this.state.bossIntent ? '' : this.idleHint()) : this.message}</p>
         ${this.state.bossIntent && this.state.winner === null && this.sel.kind === 'none' ? `<p class="bt-alert is-warn">${BOSS_MOVE_TEXT[this.state.bossIntent.kind].name}: ${this.state.bossIntent.text}</p>` : view.chance && this.sel.kind === 'none' ? '<p class="bt-alert is-chance">지금 이길 수 있어요!</p>' : view.danger && this.state.cur === 0 && this.sel.kind === 'none' ? '<p class="bt-alert">위험! 다음 공격에 질 수 있어요</p>' : ''}
         ${landCard || tribePillsHtml || terrainDef ? `<p class="bt-state">${terrainDef ? `<button data-act="terrainInfo" title="${terrainDef.fullDesc}">${pxElementIcon(terrainDef.el, 13)} ${terrainDef.name}</button>` : ''}${landCard ? `<button data-inspect-card="${landCard.id}">${pxElementIcon(landCard.el, 13)} ${landCard.name}</button>` : ''}${tribePillsHtml}</p>` : ''}
       </div>
