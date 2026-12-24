@@ -11,6 +11,7 @@ import {
   skirmishDeck,
   skirmishRewardsLeft,
   skirmishRivalLock,
+  skirmishRivalLockShort,
   type SkirmishLevel,
 } from '../data/skirmish';
 import { josa, josaRo } from './josa';
@@ -2463,6 +2464,7 @@ export class AppShell {
         <div class="hp-copy">
           <p class="hp-role">${role} · 시작 주인공</p>
           <h2 class="hp-name">${name}</h2>
+          <p class="hp-mini" aria-hidden="true">체력 <b>${m.hp}</b> · 공격력 <b>${m.atk}</b></p>
           <p class="hp-line">${sel.line}</p>
           <p class="hp-skill"><b>${pxElementIcon(m.el, 15)} ${m.skillName}</b> ${m.skillDesc.replace(/\)(?=[가-힣])/g, ')&#8288;')}</p>
           <details class="hp-more" ${window.innerHeight >= 820 ? 'open' : ''}>
@@ -2543,7 +2545,7 @@ export class AppShell {
           <div class="du-mode" role="group" aria-label="덱 고르기"><button class="${randomMode ? '' : 'on'}" data-duel-mode="mine" aria-pressed="${!randomMode}">내 덱</button><button class="${randomMode ? 'on' : ''}" data-duel-mode="random" aria-pressed="${randomMode}">랜덤 덱</button></div>
           <div class="du-foes" role="group" aria-label="상대 고르기">${SKIRMISH_RIVALS.map((st, i) =>
             skirmishRivalLock(this.save, st)
-              ? `<button class="hp-face is-locked" data-pick-rival="locked" data-lock-why="${skirmishRivalLock(this.save, st)}" aria-disabled="true" aria-label="잠긴 상대, ${skirmishRivalLock(this.save, st)}"><span class="face du-lockface">${LOCK_BOX}</span><small class="du-lockel" aria-hidden="true">${ELEMENTS[st.el].name}</small></button>`
+              ? `<button class="hp-face is-locked" data-pick-rival="locked" data-lock-why="${skirmishRivalLock(this.save, st)}" aria-disabled="true" aria-label="잠긴 상대, ${skirmishRivalLock(this.save, st)}"><span class="face du-lockface">${LOCK_BOX}</span><small class="du-lockel" aria-hidden="true">${skirmishRivalLockShort(this.save, st)}</small></button>`
               : `<button class="hp-face el-${st.el} ${st === foe ? 'on' : ''}" data-pick-rival="${i}" aria-pressed="${st === foe}" aria-label="${st.name}, ${ELEMENTS[st.el].name} 속성">${renderFaceHtml(MASTERS[st.masterId].motif, st.el, st.guardian ?? st.sprite)}</button>`
           ).join('')}</div>
           <div class="du-levels" role="group" aria-label="난이도">${(Object.keys(levels) as (keyof typeof levels)[])
@@ -3441,6 +3443,12 @@ export class AppShell {
       const gift = n % 7 === 0 ? '희귀 카드' : n % 3 === 0 ? '고급 카드' : '';
       return `<i class="${n <= streak ? 'on' : ''} ${gift ? 'is-gift' : ''}" title="${n}일째${gift ? ` · ${gift}` : ''}"></i>`;
     }).join('');
+    // What each bordered candle gives, right under it (the candles themselves are dimmed until lit)
+    const pipGifts = Array.from({ length: 7 }, (_, i) => {
+      const n = base + i + 1;
+      const gift = n % 7 === 0 ? '희귀' : n % 3 === 0 ? '고급' : '';
+      return `<span class="${gift === '희귀' ? 'is-rare' : ''}">${gift ? `${n}일<br />${gift}` : ''}</span>`;
+    }).join('');
     const rival = dc.stage.name;
     const foeFile = dc.stage.sprite ?? MASTERS[dc.stage.masterId].motif.replace('master_', '');
     const deck = getActiveDeck(this.save);
@@ -3469,8 +3477,9 @@ export class AppShell {
               : `오늘은 ${josa(name, '이', '가')} 나서요. ${dc.twist.text}. 카드는 지금 덱 「${escapeAttr(deck.name)}」${josa(deck.name, '을', '를').slice(deck.name.length)} 써요.`
           }</p>
           ${note ? `<p class="dc-toast" role="status">${note}</p>` : ''}
-          <p class="dc-pips" role="img" aria-label="연속 ${streak}일, 3일째마다 고급 카드, 7일째 희귀 카드">${pips}</p>
-          <p class="dc-pips-key" aria-hidden="true"><b>${won ? `연속 ${streak}일째 밝힘` : `이기면 연속 ${streak + 1}일째`}</b> · 촛불 하나가 하루, 테두리 촛불은 3일째 고급·7일째 희귀 카드</p>
+          <p class="dc-pips" role="img" aria-label="연속 ${streak}일, 3일째와 6일째 고급 카드, 7일째 희귀 카드">${pips}</p>
+          <p class="dc-pip-gifts" aria-hidden="true">${pipGifts}</p>
+          <p class="dc-pips-key" aria-hidden="true"><b>${won ? `연속 ${streak}일째 밝힘` : `이기면 연속 ${streak + 1}일째`}</b></p>
           <p class="cr-desc dc-gift" ${clockBack ? 'hidden' : ''}>${
             won
               ? `내일도 이기면 연속 ${streak + 1}일 · 보석 ${dailyGems(streak + 1)}개${/일째에/.test(gift) ? '' : `와 ${gift}`}`
@@ -3581,7 +3590,23 @@ export class AppShell {
     const note = this.toastMsg.replace(/^[^\p{L}\p{N}[「]+/u, '');
     const vnSpd: VnTextSpeed = this.save.vnSpeed ?? 'normal';
     const btSpd: 1 | 2 = this.save.defaultBattleSpeed ?? 1;
-    const vol = (v: number | undefined) => (Math.round((v ?? 1) * 100) ? `${Math.round((v ?? 1) * 100)}%` : '꺼짐');
+    // Volume: the same four steps the old cycle had (0 / 40 / 70 / 100%), as a row of choices like the other settings
+    const VOL_CHOICES = [
+      [0, '끔'],
+      [0.4, '작게'],
+      [0.7, '보통'],
+      [1, '크게'],
+    ] as const;
+    const volSeg = (key: 'musicVol' | 'sfxVol', label: string, v: number | undefined) => {
+      const now = v ?? 1;
+      return `<div class="se-row-seg se-vol" role="group" aria-label="${label}">
+          <b>${label}</b>
+          <span class="se-seg">${VOL_CHOICES.map(([x, name]) => {
+            const on = Math.abs(now - x) < 0.05;
+            return `<button class="${on ? 'on' : ''}" data-act="setVol" data-vol-key="${key}" data-vol="${x}" aria-pressed="${on}" aria-label="${label} ${name}${x ? ` (${Math.round(x * 100)}%)` : ''}">${name}</button>`;
+          }).join('')}</span>
+        </div>`;
+    };
     let title = '설정';
     let body = '';
     let dock = '';
@@ -3639,8 +3664,8 @@ export class AppShell {
       body = `<div class="se-list">
         ${head('소리')}
         ${toggle('toggleSound', '소리', this.save.soundOn)}
-        ${this.save.soundOn ? row('cycleMusicVol', '배경 음악 크기', vol(this.save.musicVol)) : ''}
-        ${this.save.soundOn ? row('cycleSfxVol', '효과음 크기', vol(this.save.sfxVol)) : ''}
+        ${this.save.soundOn ? volSeg('musicVol', '배경 음악 크기', this.save.musicVol) : ''}
+        ${this.save.soundOn ? volSeg('sfxVol', '효과음 크기', this.save.sfxVol) : ''}
         ${toggle('toggleVibrate', '진동', !this.save.vibrateOff)}
         ${head('기록 · 문의')}
         ${row('settingsMove', '기록 옮기기', '옮기기 코드', true)}
@@ -3661,13 +3686,13 @@ export class AppShell {
             ${
               speedBoostLeftMs(this.save) > 0
                 ? `<button class="${btSpd === 2 ? 'on' : ''}" data-bt-speed="2" aria-pressed="${btSpd === 2}">2배속</button>`
-                : `<button class="is-locked" data-bt-speed="2" aria-pressed="false" aria-label="2배속, 잠김. 전투 중 속도 버튼에서 열 수 있어요">${pxIcon('lock', 12)} 2배속</button>`
+                : `<button class="is-locked" data-bt-speed="2" aria-pressed="false" aria-label="2배속, 잠김. 전투 중 속도 버튼에서 광고를 보면 30분 동안 쓸 수 있어요">${pxIcon('lock', 12)} 2배속<small>전투 중 광고로 30분</small></button>`
             }
           </span>
         </div>
         ${this.speedNote ? `<p class="se-inline-note" role="status">${this.speedNote}</p>` : ''}
         <div class="se-row-seg" role="group" aria-label="카드 내는 방법">
-          <b>카드 내는 방법</b>
+          <b>카드 내는 방법<small>${this.save.tapToPlace ? '카드를 누른 뒤 칸을 눌러도 내요' : '카드를 칸까지 끌어다 놓아 내요'}</small></b>
           <span class="se-seg">
             <button class="${!this.save.tapToPlace ? 'on' : ''}" data-tap-place="0" aria-pressed="${!this.save.tapToPlace}">끌어서만</button>
             <button class="${this.save.tapToPlace ? 'on' : ''}" data-tap-place="1" aria-pressed="${!!this.save.tapToPlace}">누르기도</button>
@@ -3829,7 +3854,7 @@ export class AppShell {
           ${(() => {
             const top = pr.cards[pr.cards.length - 1];
             const tc = getCard(top);
-            return pr.cards.length > 1 ? `${showKey ? '<p class="sum-key">별은 카드의 체급, 홀로는 같은 카드의 반짝임 등급이에요 · 중복 카드는 조합 재료가 돼요</p>' : ''}<p class="sum-best">가장 좋은 카드 <b>${tc.name}</b> <span class="chip-star">${rarityStarsLabel(tc.rarity)}</span><span class="chip-holo g${gradeOf(top)}">홀로 · ${GRADE_NAMES[gradeOf(top)]}</span></p>` : '';
+            return pr.cards.length > 1 ? `${showKey ? '<p class="sum-key">별은 카드 체급, 홀로는 반짝임 등급 · 중복은 조합 재료예요</p>' : ''}<p class="sum-best">가장 좋은 카드 <b>${tc.name}</b> <span class="chip-star">${rarityStarsLabel(tc.rarity)}</span><span class="chip-holo g${gradeOf(top)}">홀로 · ${GRADE_NAMES[gradeOf(top)]}</span></p>` : '';
           })()}
         </div>
         <div class="sum-grid n${pr.cards.length}">
@@ -4064,7 +4089,8 @@ export class AppShell {
           <div class="cf-altar is-random is-five n${n}" role="group" aria-label="재료 ${n}/${CRAFT_SIZE}장">${altar}</div>
           ${oddsCol}
           ${log ? `<p class="cf-log">이번에 ${log}번 조합 · 성공 ${this.craftLog.ok}${this.craftLog.fail ? ` · 실패 ${this.craftLog.fail}` : ''}</p>` : ''}
-          <p class="dk-status ${status || n ? '' : 'is-empty'} ${!said && !warn ? 'is-hint' : ''}">${status}${n ? ` <button class="cf-link cf-clear" data-act="clearRandomCraft" aria-label="제단의 재료 모두 빼기">모두 빼기</button>` : ''}</p>
+          <p class="dk-status ${status || n ? '' : 'is-empty'} ${!said && !warn ? 'is-hint' : ''}">${status}</p>
+          ${n ? `<button class="cf-link cf-clear is-row" data-act="clearRandomCraft" aria-label="제단의 재료 모두 빼기">모두 빼기</button>` : ''}
           ${n === CRAFT_SIZE ? `<p class="cf-mini ${warn ? 'is-warn' : ''}" aria-hidden="true">${warn ? warn.short : pv.giftSure ? '꼭 성공 (100%)' : `실패 ${shown.fail}%`}</p>` : ''}
         </section>
         <section class="dk-box" aria-label="카드 고르기">
@@ -4101,24 +4127,27 @@ export class AppShell {
     const plan = planBulkSameCraft(this.save, { wide: this.bulkCraftWide, skip: this.bulkCraftSkip });
     const heldBack = planBulkSameCraft(this.save).heldBack;
     const short = Math.max(0, plan.gold - this.save.gold);
+    // The gold the first craft of the run needs (the gift's set starts free)
+    const first = plan.groups[0];
+    const firstNeed = !first ? 0 : first.gift ? 0 : first.goldEach;
     const rows = all.groups
       .map(g => {
         const c = getCard(g.id);
         const gr = gradeOf(g.id);
         const up = Math.min(5, gr + 1) as Grade;
         const off = this.bulkCraftSkip.has(g.id);
-        return `<li><button class="cf-bulk-row g${gr} ${off ? 'is-off' : ''}" data-act="toggleBulkSkip" data-bulk-id="${g.id}" role="checkbox" aria-checked="${!off}" aria-label="${c.name} ${GRADE_NAMES[gr]} ${g.times}번, 성공하면 ${GRADE_NAMES[up]}, 실패 ${g.failPct}%, ${g.goldEach * g.times}골드${off ? ', 빼 둠' : ''}">
+        return `<li><button class="cf-bulk-row g${gr} ${off ? 'is-off' : ''}" data-act="toggleBulkSkip" data-bulk-id="${g.id}" role="checkbox" aria-checked="${!off}" aria-label="${c.name} ${GRADE_NAMES[gr]} ${g.times}번, 성공하면 ${GRADE_NAMES[up]}, ${g.gift ? (g.times > 1 ? `첫 번은 무료로 꼭 성공, 그다음 실패 ${g.failPct}%` : '무료로 꼭 성공') : `실패 ${g.failPct}%`}, ${g.gold}골드${off ? ', 빼 둠' : ''}">
           <span class="cf-bulk-thumb" aria-hidden="true">${renderDeckCardHtml(c, 1)}</span>
-          <span class="cf-bulk-name">${c.name}<i class="g${gr}">${GRADE_NAMES[gr]}</i><b class="g${up}">→ ${GRADE_NAMES[up]}</b></span>
+          <span class="cf-bulk-name"><span class="nm">${c.name}</span><i class="g${gr}">${GRADE_NAMES[gr]}</i><b class="g${up}">→ ${GRADE_NAMES[up]}</b></span>
           <span class="cf-bulk-n">×${g.times}</span>
-          <em class="${g.failPct >= 15 ? 'is-risky' : ''}">실패 ${g.failPct}%</em>
-          <small>${pxIcon('gold', 11)}${g.goldEach * g.times}</small>
+          <em class="${g.gift ? 'is-sure' : g.failPct >= 15 ? 'is-risky' : ''}">${g.gift ? (g.times > 1 ? `첫 번 100%<small>뒤 실패 ${g.failPct}%</small>` : '꼭 성공') : `실패 ${g.failPct}%`}</em>
+          <small>${pxIcon('gold', 11)}${g.gold}</small>
         </button></li>`;
       })
       .join('');
     return `
       <div class="modal-backdrop hero-pick odds-room cf-bulk-room" role="dialog" aria-modal="true" aria-label="한 번에 조합">
-        <div class="hp-top" aria-hidden="true"></div>
+        <div class="hp-top"><button class="hp-link od-x" data-act="cancelBulkCraft" aria-label="한 번에 조합 닫기">닫기</button></div>
         <div class="od-body">
           <h2 class="cr-name">한 번에 조합</h2>
           <p class="od-lead">같은 카드 ${CRAFT_SIZE}장 묶음을 하나씩 조합해 한 등급 위로 올려요 (가끔 두 등급, 확률표 참고). 묶음마다 따로 실패할 수 있고, 실패하면 그 묶음의 재료 ${CRAFT_FAIL_RETURN}장이 돌아와요. 줄을 누르면 그 카드는 이번에 빼요.</p>
@@ -4132,8 +4161,8 @@ export class AppShell {
         </div>
         <div class="hp-dock"><div class="hm-go">
           ${
-            plan.total && this.save.gold < (plan.groups.find(g => !this.bulkCraftSkip.has(g.id))?.goldEach ?? 0)
-              ? `<button class="hp-go is-short" data-act="goSellCards">골드 ${(plan.groups.find(g => !this.bulkCraftSkip.has(g.id))?.goldEach ?? 0) - this.save.gold} 부족 ›<small>카드 팔기</small></button>`
+            plan.total && this.save.gold < firstNeed
+              ? `<button class="hp-go is-short" data-act="goSellCards">골드 ${firstNeed - this.save.gold} 부족 ›<small>카드 팔기</small></button>`
               : `<button class="hp-go" data-act="bulkCraftGo" ${plan.total ? '' : 'disabled'}>${plan.total}번 조합 <span>${pxIcon('gold', 15)} ${plan.gold}</span></button>`
           }
           <button class="hm-duel" data-act="cancelBulkCraft">취소</button>
@@ -4156,7 +4185,7 @@ export class AppShell {
       .join(' · ');
     return `
       <div class="modal-backdrop hero-pick odds-room cf-odds-room" role="dialog" aria-modal="true" aria-label="조합 확률">
-        <div class="hp-top" aria-hidden="true"></div>
+        <div class="hp-top"><button class="hp-link od-x" data-act="closeCraftOdds" aria-label="조합 확률 닫기">닫기</button></div>
         <div class="od-body">
           <h2 class="cr-name">조합 확률</h2>
           <p class="od-lead">재료 ${CRAFT_SIZE}장 중 <b>가장 낮은 등급</b>이 기준이에요. 실패하면 카드는 나오지 않고 재료 ${CRAFT_FAIL_RETURN}장이 돌아오며, 골드는 써요. 전설 ${CRAFT_SIZE}장은 성공하면 <b>다른</b> 전설 카드로 바뀌어요.</p>
@@ -4165,7 +4194,7 @@ export class AppShell {
           <p class="od-lead">같은 카드 ${CRAFT_SIZE}장이 아니면, 나올 수 있는 카드 중에서 ★에 따른 비중(카드 한 장마다 ★ ${w.N} · ★★ ${w.R} · ★★★ ${w.SR} · ★★★★ ${w.UR})으로 하나를 골라요. 조건 없이 섞으면 실제로는 ${starShare}로 나와요. 재료가 모두 같은 속성·진영이면 그 속성·진영 카드만 나오고, 모두 같은 종족이고 그 안에 나올 카드가 3종 이상이면 그 종족 생물만 나와요 (조합 화면에 따로 알려요).</p>
           <p class="od-lead">골드는 재료 카드의 ★에 따라 더 들 수 있어요. 성공한 경우의 확률에 실패 확률을 함께 넣고, 소수점 아래는 반올림해 합이 100%가 되게 적었어요(한 칸이 실제와 많아야 1%p 달라요).</p>
         </div>
-        <div class="hp-dock"><div class="hm-go"><button class="hp-go" data-act="closeCraftOdds">확인</button></div></div>
+        <div class="od-foot"><button class="hp-go" data-act="closeCraftOdds">확인</button></div>
       </div>`;
   }
 
@@ -4504,7 +4533,7 @@ export class AppShell {
             : ''
         }`
       : here.el === 'rewards'
-        ? `<p class="cx-rsum">수집 보상 <b>${doneCount} / ${rewards.length}</b> 받음${readyCount ? ` · 받을 보상 <b>${readyCount}</b>개` : ''}</p>`
+        ? `<p class="cx-rsum">${readyCount ? `받을 보상 <b>${readyCount}</b>개 · ` : ''}${goal}</p>`
         : `<div class="cx-filter" role="group" aria-label="보기">
               ${(
                 [
@@ -4533,7 +4562,7 @@ export class AppShell {
             <p class="dk-count cx-total" aria-label="모은 카드 ${found.length}종, 전체 ${COLLECTIBLE_CARDS.length}종"><b>${found.length}</b> / ${COLLECTIBLE_CARDS.length}종 모음</p>
             ${filterRow}
           </div>
-          <p class="dk-status" ${this.toastMsg ? 'role="status"' : ''}>${status}</p>
+          ${here.el === 'rewards' && !this.toastMsg ? '' : `<p class="dk-status" ${this.toastMsg ? 'role="status"' : ''}>${status}</p>`}
         </section>
 
         <section class="dk-box bk" aria-label="도감 책" data-codex-swipe="1">
@@ -4784,7 +4813,7 @@ export class AppShell {
             ? `<div class="gr-res-body"><strong>✦ ${next.setBonusTitle}</strong><p>${next.setBonusDesc}</p></div>`
             : `<div class="gr-res-body is-empty">
                 <strong>세트 효과 없음</strong>
-                <p>장비 옆 속성 무늬가 같은 것을 2부위 이상 입거나, 세 부위를 모두 다른 무늬로 입으면 세트 효과가 생겨요</p>
+                <p>같은 무늬 2부위 이상, 또는 세 무늬 모두 다르면 세트 효과</p>
                 ${setElInfo?.twoSetDesc ? `<small>${setElInfo.name} · 2세트: ${setElInfo.twoSetDesc} · 3세트: ${setElInfo.threeSetDesc}</small>` : ''}
               </div>`
         }
@@ -4923,8 +4952,8 @@ export class AppShell {
           <p class="gr-desc">${def.desc}</p>
 
           ${resonancePanel}`
-                : `<h2 class="gr-name">${EQUIP_SLOT_LABELS[slot].name} 비어 있어요</h2>
-          <p class="gr-desc">아래에서 누르면 바로 입어요. 장비마다 작은 능력이 붙고, 같은 속성을 맞추면 세트 효과가 생겨요.${allEmpty ? ' 시작 장비 3개는 무료예요.' : ''}</p>
+                : `<h2 class="gr-name is-empty">${allEmpty ? '장비를 입어 보세요' : `${josa(EQUIP_SLOT_LABELS[slot].name, '을', '를')} 골라 입어 보세요`}</h2>
+          <p class="gr-desc is-empty">아래 장비를 누르면 바로 입고, 장비마다 작은 능력이 붙어요${allEmpty ? ' · 시작 장비 3개는 무료' : ''}</p>
           ${fillable ? `<button class="hp-go gr-fill" data-act="wearAllOwned">가진 장비로 빈 부위 모두 입기</button>` : ''}
           ${resonancePanel}`
           }
@@ -5067,12 +5096,15 @@ export class AppShell {
     return `
       <div class="modal-backdrop hero-pick odds-room" role="dialog" aria-modal="true" aria-label="소환 확률">
         <div class="hp-top"><button class="hp-link od-x" data-close-odds="1" aria-label="확률 닫기">닫기</button></div>
-        <div class="od-body">
+        <div class="od-body is-split">
+          <div class="od-intro">
           <h2 class="cr-name">${name} 확률</h2>
           <p class="od-lead">10회 소환의 <b>10번째 카드</b>는 ★★★ 이상이 확정이에요. 1회 소환과 1~9번째 카드는 같은 확률이에요.</p>
           <p class="od-lead">광고 무료 소환은 탭과 상관없이 <b>상시 소환</b> 확률로 나와요.</p>
           <div class="od-pity"><span>★★★★ 천장 · <b class="od-left">${UR_PITY_LIMIT - (this.save.pityUrCount ?? 0)}번 남음</b></span><b>${this.save.pityUrCount ?? 0} / ${UR_PITY_LIMIT}</b><i style="--v:${((this.save.pityUrCount ?? 0) / UR_PITY_LIMIT) * 100}%"></i></div>
           <p>★★★★가 ${UR_PITY_LIMIT - 1}번 연속 안 나오면 ${UR_PITY_LIMIT}번째에는 꼭 나와요. 천장은 모든 소환이 함께 세요.</p>
+          </div>
+          <div class="od-rest">
           <h3>별(★) 확률</h3>
           ${table(['', '★', '★★', '★★★', '★★★★'], [['1~9번째', ...(['N', 'R', 'SR', 'UR'] as const).map(r => pctOf(GEM_RARITY_ODDS[r]))], ['10번째', ...(['N', 'R', 'SR', 'UR'] as const).map(r => pctOf(r === 'SR' || r === 'UR' ? GEM_TEN_GUARANTEE_ODDS[r] : 0))]])}
           <h3>홀로 등급 확률</h3>
@@ -5092,6 +5124,7 @@ export class AppShell {
                 : '';
             })
             .join('')}
+          </div>
         </div>
         <div class="od-foot"><button class="hp-go" data-close-odds="1">확인</button></div>
       </div>
@@ -7259,7 +7292,17 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-act]').forEach(btn => {
       btn.onclick = () => {
         const act = btn.dataset.act;
-        if (act === 'cycleMusicVol' || act === 'cycleSfxVol') {
+        if (act === 'setVol') {
+          const key = btn.dataset.volKey === 'sfxVol' ? 'sfxVol' : 'musicVol';
+          const v = Number(btn.dataset.vol);
+          this.save[key] = Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 1;
+          bgm.volume = this.save.musicVol ?? 1;
+          sfx.volume = this.save.sfxVol ?? 1;
+          persistSave(this.save);
+          sfx.play('click');
+          this.render();
+          this.root.querySelector<HTMLElement>(`[data-vol-key="${key}"][data-vol="${btn.dataset.vol}"]`)?.focus({ preventScroll: true });
+        } else if (act === 'cycleMusicVol' || act === 'cycleSfxVol') {
           // 100 → 70 → 40 → 0 → 100
           const steps = [1, 0.7, 0.4, 0];
           const key = act === 'cycleMusicVol' ? 'musicVol' : 'sfxVol';
@@ -7862,7 +7905,7 @@ export class AppShell {
             subtitle: `${res.results.length}번 조합 · 성공 ${made.length}${fails ? ` · 실패 ${fails}` : ''}`,
             cardId: best,
             newlyDiscovered: found,
-            summary: `${res.goldSpent}골드 사용${fails ? ` · 실패한 ${fails}묶음은 재료 1장씩 돌아왔어요` : ''}${res.outOfGold ? ' · 골드가 떨어져 멈췄어요' : ''}`,
+            summary: `${res.goldSpent}골드 사용${fails ? ` · 실패한 ${fails}묶음은 재료 ${CRAFT_FAIL_RETURN}장씩 돌아왔어요` : ''}${res.outOfGold ? ' · 골드가 떨어져 멈췄어요' : ''}`,
             extra: made.length + back.length > 1 ? made : undefined,
             failedBack: made.length + back.length > 1 ? back : undefined,
             noMerge: true,

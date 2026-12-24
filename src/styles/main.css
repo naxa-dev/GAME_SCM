@@ -7897,3 +7897,133 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 @media (orientation: portrait) and (min-height: 760px) and (max-width: 600px) {
   .st-screen.is-sell .cf-altar .cf-seller { height: 108px !important; width: auto !important; margin-right: -14px !important; flex: none; }
 }
+
+/* ===== [12/24] round 9 fixes (outside battle) ===== */
+/* Craft gift note: the five cards show their picture (no name plate or rules text at this size); buttons inside the card's padding */
+.cf-gift-cards > span { width: 70px; margin-inline: -7px; }
+.cf-gift-cards .tcg .tcg-bottom, .cf-gift-cards .tcg .tcg-plate { display: none !important; }
+.cf-gift-card .hm-go { margin: 0 !important; width: auto !important; max-width: none !important; padding: 0 !important; box-sizing: border-box; }
+.cf-gift-card .hm-go > button { min-width: 0 !important; }
+/* Altar: placed cards show picture + cost (no name plate); 모두 빼기 sits on its own line under the sentence */
+.cf-altar [data-rc-unslot] .tcg .tcg-bottom, .cf-altar [data-rc-unslot] .tcg .tcg-plate { display: none !important; }
+.cf-screen .dk-mine > .cf-clear.is-row { align-self: center; flex: none; width: max-content; display: flex; align-items: center; justify-content: center; min-height: 32px; margin: -2px auto 2px; padding: 0 14px; border: 0; border-radius: 999px; background: rgba(10, 11, 19, .72); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); color: #dfe3f0; font: 700 12.5px/1 var(--font-ui); cursor: pointer; }
+@media (min-width: 860px) and (min-height: 600px) { .cf-screen .dk-mine > .dk-status { margin-bottom: 0; } .cf-screen .dk-mine > .cf-clear.is-row { margin-bottom: auto; } }
+/* Codex on short phones: the card is drawn a size up and zoomed down, so the cost/star badges and the health pill shrink with it
+   (they no longer cover the picture or run off the right edge) */
+@media (orientation: portrait) and (max-height: 700px) {
+  .codex-screen .bk-slot .tcg { width: calc(var(--tw) / .72); zoom: .72; }
+}
+/* Ten-card results, short landscape: the title, 덱에 넣으러 가기 and the best card share one row (the pack name steps aside),
+   so the two rows of cards get the height back and grow a size */
+@media (orientation: landscape) and (max-height: 500px) {
+  .sum-room .sum-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; column-gap: 12px; row-gap: 2px; padding-inline: 118px; }
+  .sum-room .sum-head .hp-role { display: none; }
+  .sum-room .sum-head > :is(.cr-name, .sum-deck, .sum-best) { margin: 0 !important; }
+  .sum-room .sum-head .cr-name { font-size: 20px; }
+  .sum-room .sum-head .sum-deck { min-height: 32px; padding-block: 0; }
+  .sum-room .sum-head .sum-key { order: 9; flex-basis: 100%; margin: 0; font-size: 11px; line-height: 1.3; }
+  .sum-room .sum-grid.sum-grid.n10 { --cw: min(80px, calc((100dvh - 186px) / 3.2)); row-gap: 4px; padding-top: 4px; }
+  .sum-room:has(.sum-key) .sum-grid.sum-grid.n10 { --cw: min(80px, calc((100dvh - 204px) / 3.2)); }
+  /* the best card a little under two columns, so its own line never makes the two rows taller */
+  .sum-room .sum-grid.sum-grid.n10 > :first-child { --sw: calc(var(--cw) * 1.72); }
+}
+@media (orientation: landscape) and (max-height: 500px) { .sum-room .sum-grid.sum-grid.n10 > :not(:first-child) .sum-own { font-size: 9.5px; letter-spacing: -.03em; padding-inline: 3px; } }
+@media (orientation: portrait) { .sum-room .sum-head .sum-deck { min-height: 32px; padding-block: 0; margin-block: 4px 2px; } }
+/* Deck full view (portrait): the name plate is one line again, so the picture shows over half the card (the strip keeps two lines) */
+@media (orientation: portrait) {
+  .screen.dkb.is-view .dk-tray .dk-face .tcg .tcg-name.tcg-name { display: block !important; -webkit-line-clamp: unset; line-clamp: unset; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis; font-size: 10px !important; line-height: 1.2 !important; }
+}
+@media (orientation: portrait) and (max-width: 480px) {
+  .screen.dkb.is-view .dk-mine .dk-tray.dk-tray { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; column-gap: 10px; --tw: min(80px, calc((100vw - 74px) / 4)) !important; }
+  .screen.dkb.is-view .dk-mine .dk-tray.dk-tray > button, .screen.dkb.is-view .dk-mine .dk-tray.dk-tray .dk-face, .screen.dkb.is-view .dk-mine .dk-tray.dk-tray .tcg { --tw: min(80px, calc((100vw - 74px) / 4)) !important; }
+}
+/* Deck, short landscape: the purse shortens (12.8만) so it stays clear of the card box on the right */
+@media (orientation: landscape) and (max-height: 500px) { .screen.dkb .ab-coin .ab-n-full.is-long { display: none; } .screen.dkb .ab-coin .ab-n-full.is-long + .ab-n-short { display: inline; } }
+/* Odds sheets: one footer for all three (summon odds, craft odds, bulk craft): centred, as wide as the odds sheet's */
+.modal-backdrop.odds-room.cf-bulk-room > .hp-dock { justify-self: center; width: 100%; max-width: 620px; }
+.modal-backdrop.odds-room.cf-bulk-room > .hp-dock .hm-go { display: grid; grid-template-columns: minmax(0, 1fr) minmax(96px, auto); gap: 8px; width: 100%; }
+.modal-backdrop.odds-room.cf-odds-room > .od-foot { width: 100%; }
+/* Summon odds, short landscape: what the odds mean on the left, the tables on the right, so a table is in sight at once */
+@media (orientation: landscape) and (max-height: 500px) {
+  .odds-room .od-body.is-split { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
+  .odds-room .od-body.is-split > .od-intro { position: sticky; top: 0; }
+  .odds-room .od-body.is-split > .od-intro > :first-child, .odds-room .od-body.is-split > .od-rest > :first-child { margin-top: 0; }
+}
+/* Bulk craft: every row two lines (name, then grade → grade), the list scrolls on its own and the 희귀·영웅 toggle stays whole under it */
+.cf-bulk-room .cf-bulk-name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; }
+.cf-bulk-room .cf-bulk-name > .nm { flex: 0 0 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-bulk-room .cf-bulk-row em { display: grid; justify-items: start; line-height: 1.2; }
+.cf-bulk-room .cf-bulk-row em.is-sure { color: #8fe3a7; font-weight: 800; }
+.cf-bulk-room .cf-bulk-row em small { display: block; color: #ffb3a8; font: 600 10.5px/1.2 var(--font-ui); }
+.modal-backdrop.odds-room.cf-bulk-room > .od-body { display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
+.modal-backdrop.odds-room.cf-bulk-room > .od-body > * { flex: none; }
+.modal-backdrop.odds-room.cf-bulk-room > .od-body > .cf-bulk-list { flex: 0 1 auto; min-height: 60px; max-height: none; overflow-y: auto; }
+/* Craft odds and bulk craft close like the other sheets: ‹ 닫기 at the top left */
+.hp-link.od-x { min-width: 52px; text-align: left; }
+.hp-link.od-x::before { content: '‹'; display: inline-block; margin-right: 4px; font-size: 1.3em; line-height: 0; vertical-align: -.06em; }
+/* Bulk rows on narrow phones: the last two columns a little narrower so "일반 → 고급" stays on one line */
+@media (max-width: 380px) {
+  .cf-bulk-room .cf-bulk-row { grid-template-columns: 34px minmax(0, 1fr) 30px 56px 50px; gap: 6px; padding-inline: 8px; }
+  .cf-bulk-room .cf-bulk-name { column-gap: 4px; }
+  .cf-bulk-room .cf-bulk-name b { padding-inline: 4px; }
+}
+.cf-bulk-room .cf-bulk-name :is(i, b) { white-space: nowrap; }
+/* Bulk craft, short landscape: the rules and the toggle on the left, the list of sets on the right using the full height */
+@media (orientation: landscape) and (max-height: 500px) {
+  .modal-backdrop.odds-room.cf-bulk-room > .od-body { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); grid-template-rows: auto auto auto auto minmax(0, 1fr); column-gap: 20px; align-content: stretch; }
+  .modal-backdrop.odds-room.cf-bulk-room > .od-body > * { grid-column: 1; }
+  .modal-backdrop.odds-room.cf-bulk-room > .od-body > .cf-bulk-list { grid-column: 2; grid-row: 1 / -1; margin: 0; align-self: stretch; }
+}
+/* Settings: the list fades at the top too, so rows slide under the title instead of being cut by it */
+.save-room .se-list {
+  padding-top: 20px;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 28px, #000 calc(100% - 34px), transparent);
+  mask-image: linear-gradient(180deg, transparent 0, #000 28px, #000 calc(100% - 34px), transparent);
+}
+/* A setting's one-line help under its name; 2배속's lock says why on the button itself */
+.save-room .se-row-seg > b small { display: block; margin-top: 3px; color: #aeb3c6; font: 500 12px/1.35 var(--font-ui); }
+.save-room .se-seg button.is-locked { flex-direction: row; flex-wrap: wrap; justify-content: center; align-content: center; gap: 1px 4px; line-height: 1.1; }
+.save-room .se-seg button.is-locked small { flex: 0 0 100%; display: block; text-align: center; font: 600 10.5px/1.15 var(--font-ui); color: #c9cede; }
+/* Today's candle: what each bordered candle gives sits right under it (same 14px columns and 10px gaps as the candles) */
+.daily-room .dc-pips, .daily-room .dc-pip-gifts { gap: 12px; }
+.daily-room .dc-pip-gifts { display: flex; justify-content: center; margin: -4px 0 6px; }
+.daily-room .dc-pip-gifts > span { display: flex; justify-content: center; width: 14px; white-space: nowrap; text-align: center; color: #ffd98a; font: 700 9.5px/1.1 var(--font-ui); letter-spacing: -.03em; }
+.daily-room .dc-pip-gifts > span.is-rare { color: #9cc8ff; }
+/* Free duel: a locked face says what opens it ("용암 화구 보스", "엔딩 후"), on up to two lines;
+   upright phones lay the nine faces out 5 + 4 instead of leaving the ninth alone */
+.duel-room .du-foes .hp-face.is-locked > .du-lockel { white-space: normal; word-break: keep-all; text-align: center; font-size: 10px; line-height: 1.15; color: #aeb4c8; }
+@media (orientation: portrait) and (min-height: 700px) {
+  .duel-room .du-foes { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 2px; }
+}
+@media (orientation: portrait) and (max-height: 699px) {
+  .duel-room .du-foes .hp-face.is-locked > .du-lockel { white-space: normal !important; max-width: 58px; margin-inline: auto; }
+}
+/* Gear, empty slot: the title says what to do and is no longer the biggest thing on screen; its one-line note stays on short phones */
+.gear-room .gr-name.is-empty { font-size: 19px; }
+.gear-room .gr-desc.is-empty { font-size: 12.5px; line-height: 1.4; }
+@media (orientation: portrait) and (max-height: 700px) { .gear-room .hp-copy:has(.gr-fill) .gr-desc.is-empty { display: block; margin: 2px 0 6px; font-size: 12px; } }
+/* Region road, upright phones: the three chests get their name above them, as landscape has it */
+@media (orientation: portrait) and (max-width: 859px) {
+  .rg-screen .rg-chests { top: 60px; }
+  .rg-screen .rg-chests::before { content: '별 상자'; position: absolute; left: 0; right: 0; bottom: calc(100% + 1px); color: #c3c8da; font: 700 11.5px/1.2 var(--font-ui); text-align: center; text-shadow: 0 1px 5px #000; pointer-events: none; }
+}
+/* World map: 받을 별 상자가 있어요 and the land's rule line keep the same 6–8px spacing as the lines above them */
+.wm-screen .wm-next { row-gap: 6px; margin-bottom: 6px; }
+/* Deck list and the craft gift note: the screen behind shows faintly (about 70% darker), so it is clear where the sheet came from */
+#app:has(.modal-backdrop:is(.dk-list-modal, .cf-gift)) > .screen { filter: blur(2px) brightness(.55); }
+.modal-backdrop:is(.dk-list-modal, .cf-gift) { background: rgba(4, 5, 10, .45) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* Today's candle and the tower: "연속 N일" / "첫 도전" sits on the same line as ‹ 닫기 */
+.modal-backdrop:is(.daily-room, .tower-room) > .hp-top { align-items: center; }
+.modal-backdrop:is(.daily-room, .tower-room) > .hp-top > .dc-streak-n { display: flex; align-items: center; min-height: 44px; line-height: 1; }
+@media (orientation: landscape) and (max-height: 500px) { .modal-backdrop.tower-room > .hp-top > .dc-streak-n { translate: 0 6px; } }
+/* Hero pick: locked companions as bright as the gear room's locked faces; where the stats fold away (short phones, landscape)
+   a one-line 체력 · 공격력 stays under the name */
+.welcome-room .hp-faces .hp-face.is-locked .face { opacity: .85; filter: grayscale(1) brightness(.72); }
+.welcome-room .hp-faces .hp-face.is-locked { color: #aab0c4; }
+.hp-mini { display: none; margin: 2px 0 0; color: #c9cede; font: 600 13px/1.3 var(--font-ui); }
+.hp-mini b { color: #fff; font-weight: 800; }
+@media (orientation: portrait) and (max-height: 700px), (orientation: landscape) and (max-height: 599px) { .welcome-room .hp-mini { display: block; } }
+/* Story scenes: 지난 대사 · 자동 · 속도 · 건너뛰기 read as buttons (thin rounded backing), not bare words */
+.vn-overlay .vn-stage > .hp-top .hp-link { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; background: rgba(10, 11, 19, .58); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); text-shadow: none; }
+.vn-overlay .vn-stage > .hp-top .hp-link[aria-pressed="true"] { background: rgba(243, 205, 120, .22); box-shadow: inset 0 0 0 1.5px #f3cd78; color: #ffe08a; }
+.vn-overlay .vn-stage > .hp-top { gap: 6px; }

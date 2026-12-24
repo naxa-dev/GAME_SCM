@@ -54,6 +54,13 @@ export function skirmishRivalLock(save: Pick<SaveData, 'clearedStages'>, st: Sta
   return `${LAND_NAME[st.el]} 수호자를 이기면 열려요`;
 }
 
+/** The same lock in two or three words, for the label under a locked face ("용암 화구 보스", "엔딩 후") */
+export function skirmishRivalLockShort(save: Pick<SaveData, 'clearedStages'>, st: StageDef): string | null {
+  if (!skirmishRivalLock(save, st)) return null;
+  if (st.guardian) return '엔딩 후';
+  return `${LAND_NAME[st.el]} 보스`;
+}
+
 /** Free-duel wins that still pay each day; after that the duel goes on without gold */
 export const SKIRMISH_DAILY_REWARDS = 10;
 

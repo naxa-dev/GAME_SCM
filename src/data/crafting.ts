@@ -877,7 +877,9 @@ export function defaultStoreTab(save: SaveData): 'buy' | 'sell' {
 // BULK SAME-CARD CRAFT: every spare set of five identical cards, in one go
 // =========================================================================
 export interface BulkSameCraftPlan {
-  groups: { id: string; times: number; goldEach: number; failPct: number }[];
+  /** `gift`: the first-craft gift's set: its first craft is free and sure, the rest pay `goldEach` and keep `failPct`.
+   *  `gold` is what the group costs in all */
+  groups: { id: string; times: number; goldEach: number; failPct: number; gold: number; gift?: boolean }[];
   total: number;
   gold: number;
   /** Sets left out by the default range (영웅 grade, ★★★/★★★★ cards), countable when `wide` is off */
@@ -910,13 +912,17 @@ export function planBulkSameCraft(save: SaveData, opts: { wide?: boolean; skip?:
       heldBack += Math.floor(spare / CRAFT_SIZE);
       continue;
     }
-    groups.push({ id, times: Math.floor(spare / CRAFT_SIZE), goldEach: pv.goldCost, failPct: craftFailPct(gradeOf(id)) });
+    const times = Math.floor(spare / CRAFT_SIZE);
+    // The gift's sure craft is only the first set: every later set of the same card pays and may fail
+    const gift = !!pv.giftSure;
+    const goldEach = gift ? previewRandomCraft3({ ...rich, firstCraftGift: 'used' }, Array(CRAFT_SIZE).fill(id)).goldCost : pv.goldCost;
+    groups.push({ id, times, goldEach, failPct: craftFailPct(gradeOf(id)), gold: (times - (gift ? 1 : 0)) * goldEach, ...(gift ? { gift } : {}) });
   }
   groups.sort((a, b) => gradeOf(a.id) - gradeOf(b.id) || a.id.localeCompare(b.id));
   return {
     groups,
     total: groups.reduce((n, g) => n + g.times, 0),
-    gold: groups.reduce((n, g) => n + g.times * g.goldEach, 0),
+    gold: groups.reduce((n, g) => n + g.gold, 0),
     heldBack,
   };
 }
@@ -941,7 +947,7 @@ export function executeBulkSameCraft(save: SaveData, rng: () => number = Math.ra
   withDeferredSave(() => {
     for (const g of plan.groups) {
       for (let t = 0; t < g.times; t++) {
-        if (save.gold < g.goldEach) {
+        if (save.gold < (g.gift && t === 0 ? 0 : g.goldEach)) {
           outOfGold = true;
           break;
         }

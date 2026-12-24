@@ -3,8 +3,11 @@ import {
   CRAFT_GIFT_CARD,
   craftFailPct,
   CRAFT_SIZE,
+  executeBulkSameCraft,
   executeRandomCraft3,
+  getUnlockedSpareCount,
   grantFirstCraftGift,
+  planBulkSameCraft,
   previewRandomCraft3,
 } from '../src/data/crafting';
 import { createDefaultSave, normalizeLoadedSave } from '../src/state/storage';
@@ -63,6 +66,27 @@ describe('first-craft gift', () => {
     expect(craftFailPct(pv.minGrade)).toBeGreaterThan(0);
     const res = executeRandomCraft3(save, five(), () => 0);
     expect(res.failed).toBe(true);
+  });
+
+  it('bulk craft: with two gift sets only the first is free and sure; the plan gold is what the run spends', () => {
+    const save = createDefaultSave();
+    grantFirstCraftGift(save);
+    const spare = getUnlockedSpareCount(save, CRAFT_GIFT_CARD);
+    save.collection[CRAFT_GIFT_CARD] = (save.collection[CRAFT_GIFT_CARD] ?? 0) + (CRAFT_SIZE * 2 - spare);
+    save.gold = 99999;
+    const plan = planBulkSameCraft(save);
+    const g = plan.groups.find(x => x.id === CRAFT_GIFT_CARD)!;
+    expect(g.times).toBe(2);
+    expect(g.gift).toBe(true);
+    expect(g.goldEach).toBeGreaterThan(0);
+    expect(g.failPct).toBe(craftFailPct(1));
+    expect(g.gold).toBe(g.goldEach);
+    const goldBefore = save.gold;
+    const res = executeBulkSameCraft(save, () => 0.5);
+    expect(res.results.filter(r => r.inputId === CRAFT_GIFT_CARD)).toHaveLength(2);
+    expect(res.goldSpent).toBe(plan.gold);
+    expect(goldBefore - save.gold).toBe(plan.gold);
+    expect(save.firstCraftGift).toBe('used');
   });
 
   it('old records load without the field, and junk values are dropped', () => {
