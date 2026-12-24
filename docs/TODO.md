@@ -6,12 +6,7 @@
 코드로는 할 수 없고 직접 결정하거나 콘솔·웹에서 처리해야 하는 일이에요.
 - **Play Console 등록:** 순서와 답은 `docs/PLAY_CONSOLE.md`. 개인정보처리방침(https://naxa-dev.github.io/privacy.html)과 app-ads.txt는 올렸고, 앱의 `PRIVACY_URL`과 문의 메일(`sounghan94@gmail.com`)에 넣었어요. 남은 일: 계정 종류(개인/조직) 결정, 업로드 키 만들기, 출시 빌드 올리기.
 - **배경음악 사용권:** 배경음악 8곡을 상업적으로 써도 되는지 확인하고, 필요하면 출처 표기를 정하기.
-- **플레이 콘솔:**
-  - '타겟층 및 콘텐츠'에서 대상 연령을 **만 13세 이상**으로 설정하기(앱의 광고 설정과 개인정보처리방침이 이 기준이에요).
-  - 데이터 보안(Data safety) 양식에 **광고 ID 수집**(AdMob)을 적기.
 - **유료 상품(결제):** 출시 계획인 2배속·광고 제거를 팔려면 상점에 유료 상품 자리가 필요해요. 결제를 붙일 때 상점 탭 구성(지금은 '무료 선물 / 카드 팔기')과 광고 제거를 산 사람에게 '광고 보고 받기' 선물을 어떻게 보여 줄지 정하기. 유료 그림(`shop_noads.png`, `shop_speed2x.png`)은 준비돼 있어요(`shop_pass.png`는 패스를 팔지 않으므로 쓰지 않음). 구매 여부는 세이브에 두지 말고 Play 결제의 구매 복원으로 확인하기.
-- **보석은 돈으로 팔지 않아요** (밸런스 6단계 확인: 판매는 2배속·광고 제거뿐, 보석·카드·장비·패스는 팔지 않음). 그래서 `shop_pass.png`·보석 팩 그림은 쓰지 않아요. 게임 안 확률표(보석 소환·골드 소환·조합·관문 보상)는 이미 있어요.
-- **출시 빌드 전 동기화:** `npm run build` 뒤 `npx cap sync android`로 안드로이드 쪽 파일을 최신으로 맞추기. 지금 `android/app/src/main/assets/public`은 예전 빌드라 '꾸미기' 같은 옛 문구가 남아 있어요.
 
 ## 밸런스 메모 (화면 평가 1회차, 2026-12-24, 나중에 볼 것)
 화면 평가는 밸런스를 바꾸지 않는 규칙이라 적어만 두었어요. 출시 전에 밸런스 세션에서 시뮬레이션으로 확인하기.
@@ -29,25 +24,23 @@
 - **덱 칸 아래 표시 세 가지:** '가득', '덱 n장', '⇄ 바꿔 넣기'. 바꿔 넣기 안내는 맨 위 줄에 한 번만.
 - **조합 결과(5.4점):** 등급이 올라도 결과 카드 한 장과 글자만. 전·후 카드를 나란히, 바뀐 수치 강조. 실패해서 돌아온 3장은 ×3 한 칸으로.
 - **조합 제단:** 고른 카드가 못 쓰는 카드처럼 어두워짐(고른 카드는 밝게+금테). 같은 카드 5장이 없는데 빈 제단이 '고급 94%'를 보임. 자동 채우기가 섞인 재료를 넣으면 버튼에 '섞임' 표시.
-- **덱:** 긴 '넣었어요: …' 안내가 360·1280에서 규칙 줄 위로 겹침, '덱 크게 보기'의 비용 분포가 오른쪽에서 잘림, 덱 2개면 '+ 새 덱' 탭이 잘림.
 - **지역 길:** 세로 화면에 '별 상자' 제목이 없음(가로에만). 위 정보판이 화면 1/3을 차지해 5관문 보스가 첫 화면에 안 보임.
 - **자유 대전:** 잠긴 상대 칸에 '○○ 수호자 후' 같은 짧은 조건 글.
 - **첫 주인공 고르기:** 잠긴 주인공 이름 아래 '용암 화구 보스'만 있어 그 주인공이 보스처럼 읽힘 → '용암 화구 보스를 이기면 합류'. 가로 화면에서 능력치 줄이 빠짐.
 - **꾸미기:** 3세트 → 2세트로 바뀔 때 '잃는 효과'에 2세트에도 남는 줄까지 들어감(`screens.ts` 세트 비교).
 - **설정:** '끌어서만/누르기도', 잠긴 2배속에 설명 한 줄. 기록 옮기기에서 코드를 넣기 전에도 '불러오기'가 금색.
 - **이야기 장면:** 위쪽 '지난 대사·자동·속도·건너뛰기'가 테두리 없는 작은 글씨라 버튼으로 안 보임.
-- **평가 부탁 창:** 이번 실행에서 이긴 뒤에만 뜨게 바꿔서, 평가자 자동 조작으로는 띄우지 못해 4·5회차 점수가 없음.
 
 ## 이야기 다듬기 (2026-12-23)
-설정은 `docs/STORY_BIBLE.md`. 편집 평가 5.1 → 8.7. 출시 뒤로 미룬 것: 지형 규칙 설명을 대사 대신 지형 배너로 옮기기(대사에서는 이미 뺐음), 쌍둥이 첫 만남과 재회를 가르는 VnLine 조건(requiresStage) 코드, 출시 빌드 전 `npx cap sync android`로 바뀐 장면 반영.
+설정은 `docs/STORY_BIBLE.md`. 편집 평가 5.1 → 8.7. 출시 뒤로 미룬 것: 지형 규칙 설명을 대사 대신 지형 배너로 옮기기(대사에서는 이미 뺐음), 쌍둥이 첫 만남과 재회를 가르는 VnLine 조건(requiresStage) 코드.
 
 ## 화면 평가 마무리 (2026-12-23)
 모든 화면과 창을 평가 3종(시각·사용성·출시 품질) 평균 8.5 이상으로 마쳤어요. 마지막 묶음: 자유 대전·오늘의 촛불·시련의 탑·규칙 안내(시각 8.6, 사용성 8.6, 품질 8.75), 첫 시작·관문 브리핑·카드 상세·이야기 장면·평점·전투 결과(시각 8.3, 사용성 8.6, 품질 8.7).
-출시 뒤로 미룬 것: 전투 중 규칙 보기, 자유 대전 상대별 보상 차등, 촛불 남은 시간 실시간 갱신과 이긴 날 다음 할 일, 탑 5층 난이도 곡선과 층 사다리 그림, 규칙 카드 캡션과 기술 쪽 그림, 평점 창을 승리 직후에 띄우기와 Play 인앱 리뷰, 전투 결과 창 포커스 이동과 광고 버튼 위치, 이야기 대사 화면 읽기 알림, 큰 JS 청크 나누기.
+출시 뒤로 미룬 것: 전투 중 규칙 보기, 자유 대전 상대별 보상 차등, 촛불 남은 시간 실시간 갱신과 이긴 날 다음 할 일, 탑 5층 난이도 곡선과 층 사다리 그림, 규칙 카드 캡션과 기술 쪽 그림, Play 인앱 리뷰, 전투 결과 창 포커스 이동과 광고 버튼 위치, 이야기 대사 화면 읽기 알림, 큰 JS 청크 나누기.
 
 ## 전체 평가 기록 (2026-12-22, 6개 화면 + 월드맵·전투 + 스토리)
 - 점수: 7.9 → 8.2 → 8.3 → 8.2 (4회, 목표 8.5 미달). 그림을 다 그리면 약 8.5~8.7로 봤어요.
-- 남은 지적: 조합 결과가 '같은 속성' 약속을 어김(crafting.ts 종족 풀 분기), 전투 손패 카드 효과 글자 7.9px·설명 패널이 떠오른 카드에 가려짐, 도감에서 찾았지만 지금 0장인 카드가 '못 찾음'처럼 회색, 회차 전환 전체 화면 타이틀 카드와 진 엔딩 결산 화면 없음, 지역 길 4관문 라벨이 버튼 패널에 가려짐, 브리핑의 '1회차보다 강해요'를 '보통보다 강해요'로, 1턴 소울 표시 분모가 바뀜, 전투 메뉴·나가기 확인 창 장식 없음. (덱 트레이 크기 지적은 덱 화면 개편으로 끝났어요.)
+- 남은 지적: 조합 결과가 '같은 속성' 약속을 어김(crafting.ts 종족 풀 분기), 전투 손패 카드 효과 글자 7.9px·설명 패널이 떠오른 카드에 가려짐, 도감에서 찾았지만 지금 0장인 카드가 '못 찾음'처럼 회색, 회차 전환 전체 화면 타이틀 카드와 진 엔딩 결산 화면 없음, 지역 길 4관문 라벨이 버튼 패널에 가려짐, 1턴 소울 표시 분모가 바뀜, 전투 메뉴·나가기 확인 창 장식 없음. (덱 트레이 크기 지적은 덱 화면 개편으로 끝났어요.)
 
 ## 그림과 움직임
 - **주인공 시작 모자:** 여섯 주인공의 무료 시작 모자가 모두 같은 철제 서클릿이라, 스토리 장면에서 동료끼리 구분이 흐려져요(전체 평가 지적). 주인공마다 다른 기본 머리 장비 그림이 필요해요.
@@ -206,7 +199,7 @@
 | battle | 2분 7초 | 보통 전투 |
 | hard | 2분 11초 | 검은 촛불(어려움) 전투 |
 | boss | 2분 10초 | 보스 전투 |
-| stag | 2분 11초 | 촛불 사슴왕 |
+| stag | 2분 11초 | 칠흑성좌의 신왕 (최종 보스) |
 | ending | 2분 23초 | 최종관문 뒤 이야기 |
 | true_ending | 2분 17초 | 검은 촛불 진 엔딩 |
 
@@ -230,7 +223,6 @@
 - **레벨 특전 고르기:** 주인공 레벨 특전을 둘 중 하나 고르는 방식으로 바꾸기.
 
 ## 전투
-- **초반 긴장감:** 1~3관문이 너무 쉬워요. 상대 AI를 '보통'으로 올리면 승률이 50~68%로 너무 떨어지니, 중간 단계를 찾기.
 - **주인공별 전용 시작 덱과 자원:** 예를 들어 카인은 연속 처치 보너스, 세라는 보호막 터뜨리기, 녹스는 영혼 쌓기.
 
 ## 전투 움직임 (2026-12-24 평가 뒤 남은 것)
@@ -298,69 +290,8 @@
 - **휴대폰 성능(5.9점):** CPU 4배 느리게에서 기술마다 0.2~0.5초 멈칫(최악 533ms). 기술 중 전체 `render()`가 원인으로 보여요(아래 '휴대폰 성능').
 - **로안 깃발(`roan_banner`)이 들어왔어요:** 세라와 충분히 달라졌는지 다음 평가에서 확인.
 
-### 그림이 필요한 것
-- **포구 불꽃 `muzzle_blast.png`(4프레임, 32×32):** 그림 프롬프트는 `docs/MOTION_REQUESTS.md` '지금 남은 요청' 1번.
-- **바하무트 쓰러짐 줄 다시(8프레임, 240×155), 주인공 6명 승리 자세 `<주인공>_win.png`(4프레임, 160×96):** 그림 프롬프트는 `docs/MOTION_REQUESTS.md` '지금 남은 요청' 2~3번.
-
 ### 휴대폰 성능
 - **큰 연출마다 끊김(CPU 4배 느리게, 최악 167ms):** 신왕 그림은 한 번 칠한 장면을 48장까지 저장해 다시 쓰게 했어요(`stagGuardian.ts` `frameCache`). 그래도 보스 기술 턴의 최악 프레임은 그대로라, 원인은 기술 중 전체 `render()`(판 다시 그리기)로 보여요. 큰 기술 중에는 `render()`를 효과 끝난 뒤 한 번으로, 또는 바뀐 칸만 고치기.
-
-## 전투 화면 UX 다듬기 (2·3회차 남음)
-메인 화면처럼 에이전트 3회로 전투 화면을 평균 9점 이상 만드는 작업이에요. 2026-12-22에 1회차를 끝냈어요 (6.65점 → 7.9점). 아래 프롬프트를 에이전트에게 그대로 주면 2회차, 그다음 3회차를 이어서 할 수 있어요. 3회차 프롬프트의 "남은 문제"는 2회차 보고서 내용으로 바꿔 넣어요.
-
-**1회차에서 한 것:** 내 차례 / 상대 차례 표시, 1배속·기록·나가기 버튼 정리, 못 내는 카드 흐리게, 캐릭터 몸을 눌러도 선택, 기록 창 닫기 버튼, 결과 화면에서 "승리"가 잘리고 스크롤바가 생기던 문제, 패배 팁 다시 보이기, 전투 전 설명 화면의 상대 그림 키우기. CSS는 `main.css` 끝의 "BATTLE UX PASS (round 1)" 블록이에요.
-
-### 2회차 프롬프트
-```text
-You are round 2 of 3 of a UX/UI improvement pass on the BATTLE screens of a mobile card game. Goal: after round 3 every scored category averages 9/10 or higher. Round 1 went 6.65 -> 7.9 (clarity 8.0, consistency 7.9, convenience 7.8, layout 7.8). Score honestly from scratch first, fix what keeps things under 9, re-score, report.
-
-Project
-- Repo root (Vite + TypeScript, Capacitor Android app "카드 로드: 촛불의 봉인"). Korean UI, landscape-only on phones.
-- Battle UI code: src/ui/battleView.ts, src/ui/screens.ts (briefing/results), src/ui/cardHtml.ts, src/ui/cinema.ts, src/styles/main.css. Round 1 added the block "BATTLE UX PASS (round 1)" at the end of main.css and in battleView.ts: `is-pricey` on unaffordable hand cards, a new hint text, and a `.bt-log-close` button in the log sheet (no data-act on purpose: the click bubbles to the sheet, which closes it). Home screens were polished earlier ("UX PASS (round 1/2/3)" blocks); keep battle consistent with them. Add your CSS as "BATTLE UX PASS (round 2)".
-- Dev server: Browser preview `preview_start` name "soul-card-chronicle"; Vite serves at http://localhost:5173. Keep the Browser pane visible (a hidden pane throttles timers and makes enemy turns look slow).
-- Save: localStorage 'soul_card_chronicle_save_v1' (+ '_good'). Back up first, restore exactly at the end, remove any keys your test battles create (card_road_fights, card_road_loss_run, card_road_last_tip). Mid-game state: const wm = await import('/src/data/worldMap.ts'); const k='soul_card_chronicle_save_v1'; const s=JSON.parse(localStorage.getItem(k)); s.clearedStages = wm.WORLD_REGIONS.filter(r=>['reg_border','reg_forest'].includes(r.id)).flatMap(r=>r.stages.map(x=>x.id)); s.gold=5000; localStorage.setItem(k,JSON.stringify(s)); localStorage.setItem(k+'_good',JSON.stringify(s)); location.reload();
-- The dev handle window.bt can speed up reaching result screens (test only; leave nothing in the code).
-
-Scope: everything in a battle — briefing, intro/skip, first hand, field and HUD, hand, card/figure detail, targeting, warnings, log, quit/speed dialogs, win/lose results, rewards, return. Play an early stage, a boss, a free battle and the first tutorial battle on a new save. Viewports 844x390, 740x360, 1280x720 (reset to preset "desktop" at the end).
-
-Remaining problems from round 1, most important first
-1. Card panel covers the hero (740x360, 844x390): with a card selected, the panel (top ~66 to ~180) hides the hero's head/crown in the back-middle slot. Move links into the title row or move the panel when the hero is under it.
-2. Tutorial first battle: nothing points at which card to tap ("아래 생물 카드를 누르고…"); all playable cards glow the same. After summoning, the guide says '다 했으면 차례 끝내기를 누르세요' while the hero can still attack. Wording/emphasis only.
-3. Hand card text ~7-8px at 844/740; only readable via the panel. Consider a larger press-to-zoom / bigger card on press.
-4. Boss (dragon) at 844x390: wings overlap the enemy HUD's second row (soul and deck counts).
-5. Short black screen between 싸우기/출격하기 and the battle with no loading cue.
-6. Card detail modal inside battle shows the 일반/고급/희귀/영웅/전설 tier tabs; its skill list is cut off under the tabs at 844x390.
-7. Win result: stars animate in late, so for a moment the gold sits alone pushed right.
-8. Desktop 1280x720: hand cards (115px) small for the space; 소환하러 가기 on the result small.
-9. Spell targeting shows no damage preview on targets (unit attacks do).
-10. At the moment of winning the hint line briefly shows the idle hint before '이겼어요'.
-
-Score per state 1-10 on: UX/UI clarity, design consistency, user convenience (tap targets >= ~40px, no overlap/clipping, easy cancel, readable numbers), composition/layout. Category averages + overall, start -> end, per state.
-
-Rules
-- Do NOT change game rules, card stats, AI, economy, rewards or confirmed design decisions; don't remove features. Presentation/UX only. Report gameplay bugs instead of redesigning.
-- Do NOT edit/regenerate image or video files (public/assets, art_catalog, art/); don't run art:apply/art:export.
-- Korean text: short, friendly "~해요" endings.
-- No docs/markdown edits. No commit/push.
-- Another tool may edit files concurrently: re-read exact lines before each edit, keep edits small and local, never rewrite main.css wholesale; keep its current line endings.
-- Finally `npx tsc --noEmit -p .`, `npx vitest run`, `npm run build` must pass. Re-check fixed states at all three viewports.
-
-Report (concise): 1) score table start -> end; 2) changes (file + what + why); 3) remaining problems ranked and specific for round 3; 4) gameplay bugs noticed; 5) test/build results.
-```
-
-### 3회차 프롬프트
-```text
-You are round 3 of 3 (final) of a UX/UI improvement pass on the BATTLE screens of a mobile card game. Goal: at the end of this round every scored category averages 9/10 or higher and no battle state is below ~8.7. Round 1 went 6.65 -> 7.9; round 2 went <ROUND 2 START> -> <ROUND 2 END>. Score honestly and strictly from scratch first, fix what keeps things under 9, re-score, report.
-
-Project, scope, viewports, save handling, scoring and rules: same as round 2 (see the round 2 prompt in docs/TODO.md). Read the "BATTLE UX PASS (round 1)" and "(round 2)" blocks at the end of src/styles/main.css and the round 1/2 changes in src/ui/battleView.ts first. Add your CSS as "BATTLE UX PASS (round 3)".
-
-Known remaining items from round 2 (most important first)
-<PASTE ROUND 2 REPORT SECTION 3 HERE>
-
-Also verify round 1 and 2 changes still work: turn pill, dimmed unaffordable cards, body tap on figures, log close, result screen without scrollbar, tutorial flow on a new save, quit dialog, return to map. Look for any other issue keeping a state under 9 (consistency with home screens, button/panel styles, font sizes, spacing).
-
-Report (concise): 1) score table start -> end (category averages, overall, per state); 2) changes; 3) anything still under 9 and why; 4) gameplay bugs noticed; 5) test/build results.
-```
 
 ## [12/24] 아트 카탈로그 평가 — 남은 코드 메모
 아트 카탈로그 평가의 디자인 항목과 움직임 항목 13개는 지웠어요(12/24 결정). 그림은 지금 디자인과 품질 그대로 둬요. 아래는 그림이 아니라 코드로 볼 것만 남겼어요.
