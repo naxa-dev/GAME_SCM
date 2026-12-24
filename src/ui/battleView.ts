@@ -5262,7 +5262,7 @@ export class BattleController {
       joinName && !joinSaid
         ? `<p class="sm-sure">${josa(joinName, '이', '가')} 함께해요${rs?.unlockedEquipName ? `. 장비 '${rs.unlockedEquipName}'도 얻었어요` : ''}</p>`
         : '';
-    const unlockLine = rs?.unlocked ? `${rs.unlocked}${joinSaid && rs.unlockedEquipName ? ` 장비 '${rs.unlockedEquipName}'도 얻었어요` : ''}` : '';
+    const unlockLine = rs?.unlocked ? `${rs.unlocked}${joinSaid && rs.unlockedEquipName ? ` <span class="bt-unlock-gear">장비 '${rs.unlockedEquipName}'도 얻었어요</span>` : ''}` : '';
     const picked = this.pickedRewardCardId;
     const loot =
       won && rs?.rewardChoices && rs.rewardChoices.length > 0

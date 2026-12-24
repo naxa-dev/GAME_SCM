@@ -1643,7 +1643,9 @@
 .mode-mobile-landscape .bt-open .hp-go { min-height: 44px; }
 .bt-swap { position: absolute; right: 12px; bottom: calc(100% + 8px); min-height: 44px; padding: 0 18px; border: 2px solid rgba(255, 255, 255, .55); border-radius: 13px; background: rgba(20, 22, 34, .92); color: #fff; font: 800 15px/1 var(--font-ui); animation: btSwap 1s ease-in-out infinite alternate; cursor: pointer; }
 @keyframes btSwap { to { box-shadow: 0 0 18px #ffb938; } }
-.bt-unlock { margin: 8px auto 0 !important; color: #ffe2a0; font: 700 16px/1.45 var(--font-ui); }
+.bt-unlock { margin: 8px auto 0 !important; color: #ffe2a0; font: 700 16px/1.45 var(--font-ui); word-break: keep-all; }
+/* [12/24] The gear sentence starts its own line on an upright phone (two sentences never run together); a wide screen keeps it on the same line so the reward rows below keep their room */
+@media (orientation: portrait) { .bt-unlock .bt-unlock-gear { display: block; } }
 .bt-vs em { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); z-index: 3; width: max-content; max-width: 90%; padding: 8px 18px; border-radius: 12px; background: rgba(7, 8, 15, .8); color: #ffe2a0; font: 700 16px/1.4 var(--font-ui); font-style: normal; }
 .sd-unit.is-rival:not(.is-stag) .sd-shadow::after { content: ''; position: absolute; left: 50%; top: 50%; width: 170%; aspect-ratio: 2.1; transform: translate(-50%, -50%); border: 3px solid #ff6a50; border-radius: 50%; opacity: .85; box-shadow: 0 0 10px rgba(255, 80, 50, .5), inset 0 0 10px rgba(255, 80, 50, .35); }
 /* A beaten hero leaves no aim ring (or shadow) on its empty tile: both go in 200ms, two steps */
@@ -2432,3 +2434,10 @@
 .bt-result.is-tight .bt-stars small { display: none; }
 .bt-result.is-tight .bt-stars { margin: 2px 0 0; }
 .bt-result.no-figure .hp-figure > :not(.hp-light) { visibility: hidden; }
+
+/* [12/24] Short wide screens: the result copy row grows with its lines instead of running into the card row below */
+@media (orientation: landscape) and (max-height: 599px) {
+  .scm-battle .modal-backdrop.card-room.bt-result { grid-template-rows: auto auto minmax(0, 1fr) auto; }
+  .scm-battle .bt-result .bt-unlock { font-size: 13px; line-height: 1.35; }
+  .bt-result .bt-pick { min-height: 32px; }
+}
