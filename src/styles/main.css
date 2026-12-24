@@ -7818,3 +7818,27 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .duel-room .hp-copy .cr-desc { font-size: 13px; line-height: 1.35; }
   .duel-room .hp-figure .gr-stats { font-size: 12px; }
 }
+
+/* Deck full view on narrow phones: the element icon sits under the stars (not beside them), so the cost row fits the
+   card's width; nothing passes the card's right edge */
+@media (orientation: portrait) and (max-width: 480px) {
+  .screen.dkb.is-view .dk-tray .tcg .tcg-top-right { flex-direction: column; align-items: flex-end; gap: 2px; transform: none; }
+  .screen.dkb.is-view .dk-tray .tcg .tcg-top { right: 2px; }
+}
+@media (orientation: portrait) and (max-width: 480px) {
+  .screen.dkb.is-view .dk-tray .tcg .tcg-top-right > span { flex-direction: column; align-items: flex-end; }
+}
+/* Full view: ×2 rides on the card's top edge in the middle, clear of the numbers, the kind label and the stars */
+.screen.dkb.is-view .dk-tray > button .dk-x { top: -7px !important; bottom: auto !important; left: 50% !important; right: auto !important; transform: translateX(-50%) !important; }
+/* (narrow phones) the top edge has no room between cost and stars: ×2 sits on the picture's middle instead */
+@media (orientation: portrait) and (max-width: 480px) {
+  .screen.dkb.is-view .dk-tray > button .dk-x { top: 40% !important; }
+}
+/* (narrow phones, final) ×2 hangs just under the card, in a row gap made wide enough for it: it covers no number,
+   label, name or badge */
+@media (orientation: portrait) and (max-width: 480px) {
+  .screen.dkb.is-view .dk-tray > button .dk-x { top: calc(100% + 2px) !important; bottom: auto !important; }
+  .screen.dkb.is-view .dk-tray, .screen.dkb.is-view .dk-tray.is-dense, .screen.dkb.is-view .dk-tray.is-few, .screen.dkb.is-view .dk-tray.is-many { row-gap: 22px !important; }
+}
+/* Deck strip names: exactly two lines, the third never peeks under the … */
+.screen.dkb .dk-tray .tcg .tcg-name { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; padding-bottom: 0 !important; max-height: calc(2.3em + 1.5px); }

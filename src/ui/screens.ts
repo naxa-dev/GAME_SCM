@@ -2959,7 +2959,10 @@ export class AppShell {
               ? `<button class="hp-go ${justDone ? 'is-done' : ''}"${footWait} ${this.deckReturn && this.deckReturn.screen !== 'shop' ? 'data-act="deckDeployBack"' : 'data-nav="stages" data-continue-road="1" aria-label="이 덱으로 출전, 다음 관문 안내 열기"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.screen === 'shop' ? '이 덱으로 출전' : this.deckReturn?.screen === 'home' ? (this.deckReturn.open === 'tower' ? '탑으로 출전' : '촛불로 출전') : this.deckReturn?.stageId ? '이 덱으로 관문에' : this.deckReturn?.regionId ? '이 덱으로 지역에' : this.deckReturn ? '이 덱으로 지도에' : this.deckPicking ? '이 덱으로 출전' : '출전'}</span></button>
           <button class="hm-duel ${autoAsking ? 'is-ask' : ''}"${footWait} data-act="autoDeck">${autoAsking ? '한 번 더 눌러 확정' : '추천 덱'}</button>`
               : `<button class="hp-go is-locked" data-act="deckLockedWhy" aria-disabled="true"${swapIn ? ' disabled' : ''} aria-label="이 덱으로 출전, 잠김: ${short > 0 ? `${short}장 부족` : escapeAttr(check.reason ?? '')}"><span>${pxIcon('lock', 12)} 이 덱으로 출전</span>${short > 0 ? `<small>${deck.cards.length} / ${MIN_DECK_SIZE}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? '' : `<small>${lockedWhyShort}</small>`}</button>
-          <button class="hm-duel is-gold"${footWait} data-act="autoDeck">${short > 0 ? `빈 자리 채우기<small>${short}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? `Lv.1 생물 채우기<small>${MIN_LV1_CREATURES - lv1Creatures}장</small>` : '추천 덱'}</button>`
+          <button class="hm-duel is-gold"${footWait} data-act="autoDeck">${
+            // Two lines at most in the narrow third column: the verb, then what and how many
+            short > 0 ? `채우기<small>빈 자리 ${short}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? `채우기<small>Lv.1 생물 ${MIN_LV1_CREATURES - lv1Creatures}장</small>` : '추천 덱'
+          }</button>`
           }
         </div>
       </div>
