@@ -20,80 +20,27 @@
   transition: opacity .5s ease;
 }
 .title-screen:focus { outline: none; }
-/* Dark at the top and bottom for the words, open in the middle for the king */
+/* Soft vignette only behind top/bottom text so the key visual in the middle stays completely clear */
 .title-screen::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(5, 6, 11, .86) 0%, rgba(5, 6, 11, .5) 34%, rgba(5, 6, 11, .22) 58%, rgba(5, 6, 11, .9) 88%);
+  background: linear-gradient(180deg, rgba(5, 6, 11, .76) 0%, rgba(5, 6, 11, .26) 20%, transparent 32%, transparent 75%, rgba(5, 6, 11, .38) 84%, rgba(5, 6, 11, .86) 100%);
 }
 .tt-name {
   position: absolute;
   z-index: 2;
-  top: max(6vh, calc(env(safe-area-inset-top) + 22px));
+  top: max(4.2vh, calc(env(safe-area-inset-top) + 16px));
   left: 0;
   right: 0;
   font-family: 'Song Myung', var(--font-serif, serif);
-  text-shadow: 0 3px 18px rgba(0, 0, 0, .95);
+  text-shadow: 0 3px 18px rgba(0, 0, 0, .95), 0 1px 4px #000;
 }
-.tt-name i { display: block; font: 400 26px/1 'UnifrakturMaguntia', var(--font-serif, serif); opacity: .9; }
-.tt-name b { display: block; margin: 6px 0 10px; font-size: 68px; font-weight: 400; line-height: 1.05; letter-spacing: .02em; }
-.tt-name small { display: block; font-size: 27px; letter-spacing: .16em; text-indent: .16em; color: var(--gold-hi); }
-/* The game's own cards: the king in the middle, the five guardians around him.
-   The group is laid out at one size and scaled as a whole, so cards keep their proportions. */
-.tt-cards {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: 49.5%;
-  width: 0;
-  height: 0;
-  transform: scale(var(--hand, .8));
-}
-.tt-card { position: absolute; left: -52px; top: -71px; width: 104px; filter: brightness(.86) drop-shadow(0 6px 10px rgba(0, 0, 0, .75)); }
-.tt-card .tcg { --tw: 104px; width: var(--tw); }
-.tt-card.is-king {
-  left: -80px;
-  top: -46px;
-  width: 160px;
-  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .9)) drop-shadow(0 0 22px rgba(243, 205, 99, .35));
-}
-.tt-card.is-king .tcg { --tw: 160px; animation: ttFloat 3.6s ease-in-out infinite alternate; }
-/* Too small to read at this size, and the picture says enough */
-.title-screen .tt-card .tcg .tcg-short { display: none !important; }
-
-/* The heroes' heads cross the king's name plate; half a name reads as a mistake */
-.tt-card.is-king .tcg-name { visibility: hidden; }
-
-/* The heroes stand below, mid-attack. --k spreads them; --hero is screen pixels per picture pixel (whole numbers only) */
-.tt-heroes { --k: 1; position: absolute; z-index: 3; left: 50%; bottom: calc(18.5% + env(safe-area-inset-bottom)); width: 0; height: 0; }
-.tt-heroes i {
-  --u: var(--hero, 2);
-  position: absolute;
-  left: calc(var(--x) * var(--k) - 80px * var(--u));
-  bottom: calc(var(--up) * var(--k) - 8px * var(--u));
-  width: calc(160px * var(--u));
-  height: calc(96px * var(--u));
-  background-position: calc(-160px * var(--u) * var(--f)) calc(-96px * var(--u));
-  background-size: calc(1280px * var(--u)) calc(384px * var(--u));
-  background-repeat: no-repeat;
-  image-rendering: pixelated;
-  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .8));
-}
-/* Gold light where the two sides meet */
-.tt-clash {
-  position: absolute;
-  z-index: 2;
-  left: -10%;
-  right: -10%;
-  top: 60%;
-  height: 90px;
-  transform: rotate(-7deg);
-  background: radial-gradient(closest-side, rgba(255, 214, 120, .5), rgba(255, 170, 70, .16) 55%, transparent), linear-gradient(transparent 48.5%, rgba(255, 236, 190, .85) 50%, transparent 51.5%);
-  animation: ttClash 2.6s ease-in-out infinite alternate;
-}
-.tt-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: max(7vh, calc(env(safe-area-inset-bottom) + 28px)); }
-.tt-candles { display: flex; justify-content: center; gap: 14px; margin-bottom: 20px; }
+.tt-name i { display: block; font: 400 24px/1 'UnifrakturMaguntia', var(--font-serif, serif); opacity: .92; }
+.tt-name b { display: block; margin: 5px 0 8px; font-size: 62px; font-weight: 400; line-height: 1.05; letter-spacing: .02em; }
+.tt-name small { display: block; font-size: 25px; letter-spacing: .16em; text-indent: .16em; color: var(--gold-hi); }
+.tt-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: max(4.5vh, calc(env(safe-area-inset-bottom) + 18px)); }
+.tt-candles { display: flex; justify-content: center; gap: 14px; margin-bottom: 14px; }
 .tt-candles i {
   width: 18px;
   height: 32px;
@@ -108,40 +55,30 @@
 .title-screen.is-tapped .tt-start { animation: none; opacity: .75; }
 .title-screen.is-leaving { opacity: 0; pointer-events: none; }
 
-@keyframes ttFloat { from { transform: none; } to { transform: translateY(-7px); } }
-@keyframes ttClash { from { opacity: .5; } to { opacity: .95; } }
 @keyframes ttInvite { 50% { opacity: .45; } }
 
 @media (max-height: 700px) and (orientation: portrait) {
-  .tt-name { top: 4vh; }
-  .tt-name b { font-size: 58px; }
-  .tt-cards { top: 51%; --hand: .62; }
-  .tt-heroes { --k: .86; }
+  .tt-name { top: 2.8vh; }
+  .tt-name b { font-size: 52px; }
+  .tt-name small { font-size: 21px; }
+  .tt-foot { bottom: 3vh; }
 }
-/* Sideways: the name on the left, the king on the right */
+/* Sideways: the name and candles on the left colonnade, the 6 heroes & God-King on the right */
 @media (orientation: landscape) {
-  .title-screen { background-image: var(--wide); }
-  .title-screen::before { background: linear-gradient(90deg, rgba(5, 6, 11, .9) 0%, rgba(5, 6, 11, .6) 46%, rgba(5, 6, 11, .1) 78%); }
-  .tt-name { top: 17vh; right: 44%; }
-  .tt-name b { font-size: 62px; }
-  .tt-cards { left: 80%; top: 45%; --hand: .68; }
-  .tt-heroes { --k: .82; left: 66%; bottom: 7%; }
-  .tt-clash { left: 44%; top: 50%; }
-  .tt-foot { right: 44%; bottom: max(11vh, calc(env(safe-area-inset-bottom) + 16px)); }
-  .tt-candles { margin-bottom: 14px; }
+  .title-screen { background-image: var(--wide); background-position: 68% center; }
+  .title-screen::before { background: linear-gradient(90deg, rgba(5, 6, 11, .82) 0%, rgba(5, 6, 11, .46) 34%, transparent 52%); }
+  .tt-name { top: 17vh; right: 54%; }
+  .tt-name b { font-size: 58px; }
+  .tt-foot { right: 54%; bottom: max(10vh, calc(env(safe-area-inset-bottom) + 16px)); }
+  .tt-candles { margin-bottom: 12px; }
 }
 @media (min-width: 700px) and (min-height: 640px) {
-  /* Scaled as a whole, so the king, the frame and the words keep their proportions */
-  .tt-cards { --hand: 1.25; }
-  .tt-heroes { --k: 1.6; --hero: 3; }
-  .tt-name b { font-size: 104px; }
-  .tt-name i { font-size: 38px; }
-  .tt-name small { font-size: 40px; }
+  .tt-name b { font-size: 88px; }
+  .tt-name i { font-size: 34px; }
+  .tt-name small { font-size: 34px; }
   .tt-candles i { width: 27px; height: 48px; background-size: 27px 48px; }
-  .tt-start { font-size: 24px; }
+  .tt-start { font-size: 23px; }
 }
-/* Upright tablets: smaller cards, clear of the name above */
-@media (min-width: 700px) and (min-height: 640px) and (orientation: portrait) { .tt-cards { top: 51%; --hand: 1.02; } }
 @media (prefers-reduced-motion: reduce) {
-  .tt-clash, .tt-card.is-king .tcg, .title-screen.is-ready .tt-start { animation: none; }
+  .title-screen.is-ready .tt-start { animation: none; }
 }

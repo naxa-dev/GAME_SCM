@@ -1,6 +1,6 @@
 # 15_etc — 기타 (속성 전장/로비 시설 배경 · 보드 타일 · UI 패널/버튼 · 상점 상품 · NPC · 시네마틱 · BGM)
 
-총 **58개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
+총 **60개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
 
 | 카탈로그 내 경로 | 설명 (카드/캐릭터명) | 실제 런타임 경로 (`public/assets/`) |
 | :--- | :--- | :--- |
@@ -49,6 +49,8 @@
 | `전장_및_로비시설_배경/store_wide.png` | 전장 및 로비 시설 배경 씬 (store_wide) | `public/assets/scenes/store_wide.png` |
 | `전장_및_로비시설_배경/summon_tall.png` | 전장 및 로비 시설 배경 씬 (summon_tall) | `public/assets/scenes/summon_tall.png` |
 | `전장_및_로비시설_배경/summon_wide.png` | 전장 및 로비 시설 배경 씬 (summon_wide) | `public/assets/scenes/summon_wide.png` |
+| `전장_및_로비시설_배경/title_tall.png` | 전장 및 로비 시설 배경 씬 (title_tall) | `public/assets/scenes/title_tall.png` |
+| `전장_및_로비시설_배경/title_wide.png` | 전장 및 로비 시설 배경 씬 (title_wide) | `public/assets/scenes/title_wide.png` |
 | `전장_및_로비시설_배경/water_tall.png` | 전장 및 로비 시설 배경 씬 (water_tall) | `public/assets/scenes/water_tall.png` |
 | `전장_및_로비시설_배경/water_wide.png` | 전장 및 로비 시설 배경 씬 (water_wide) | `public/assets/scenes/water_wide.png` |
 | `전장타일_UI패널_버튼/brick.png` | 전장 쿼터뷰 타일 및 UI 프레임/버튼 (brick) | `public/assets/ui/brick.png` |
