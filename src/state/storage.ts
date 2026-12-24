@@ -391,6 +391,13 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     tapToPlace: parsed.tapToPlace === true,
     ratingPromptHandled: Boolean(parsed.ratingPromptHandled),
     firstCraftGift: parsed.firstCraftGift === 'given' || parsed.firstCraftGift === 'used' ? parsed.firstCraftGift : undefined,
+    // The boss pickup summon is gone (user decision 17): an old 'pickup' choice opens on 상시
+    lastGemBanner: (() => {
+      const b = parsed.lastGemBanner as { kind?: unknown; el?: unknown } | undefined;
+      if (!b || typeof b !== 'object') return undefined;
+      const el = typeof b.el === 'string' && b.el in ELEMENTS && b.el !== 'neutral' ? (b.el as ElementType) : undefined;
+      return { kind: b.kind === 'element' ? 'element' : 'standard', el };
+    })(),
   };
   syncMissionPeriods(merged);
   stampSaveChecksum(merged);
@@ -962,12 +969,12 @@ export function upgradeDeckToBestGrades(
 // Balance stage 5 (user decision: high stars and high grades rare): ★★★★ 1.5 → 1%, 영웅/전설 holo 3 → 0.3%
 // =========================================================================
 
-export type GemBannerKind = 'standard' | 'element' | 'pickup';
+// The boss pickup summon was removed (user decision 17): boss cards come from 상시·속성 summons, crafting and boss rewards
+export type GemBannerKind = 'standard' | 'element';
 
 export interface GemBannerSpec {
   kind: GemBannerKind;
   element?: Exclude<ElementType, 'neutral'>;
-  pickupUrId?: string;
 }
 
 export const GEM_RARITY_ODDS: Record<Rarity, number> = {
@@ -989,7 +996,8 @@ export const UR_PITY_LIMIT = 80;
 export const GEM_COST_SINGLE = 100;
 export const GEM_COST_TEN = 900;
 
-export const PICKUP_UR_BOSSES: { cardId: string }[] = [
+/** The ★★★★ boss cards (the 7th attendance day lets the player pick one) */
+export const BOSS_UR_CARDS: { cardId: string }[] = [
   { cardId: 'f_dragon' },
   { cardId: 'f_surt' },
   { cardId: 'w_leviathan' },
@@ -1139,15 +1147,7 @@ export function executeGemSummon(
   };
   const pickFrom = (arr: typeof pool) => arr[Math.floor(rng() * arr.length)].id;
 
-  const pickUrId = () => {
-    const urList = byRarity('UR');
-    if (spec.kind === 'pickup' && spec.pickupUrId && urList.some(c => c.id === spec.pickupUrId)) {
-      const others = urList.filter(c => c.id !== spec.pickupUrId);
-      if (others.length === 0 || rng() < 0.5) return spec.pickupUrId;
-      return pickFrom(others);
-    }
-    return pickFrom(urList);
-  };
+  const pickUrId = () => pickFrom(byRarity('UR'));
 
   const ownedBases = new Set(
     Object.keys(save.collection ?? {})
@@ -1261,9 +1261,7 @@ export function getGemSummonOddsDisclosure(spec: GemBannerSpec): {
   const nList = pool.filter(c => c.rarity === 'N');
 
   const bannerTitle =
-    spec.kind === 'pickup'
-      ? `기간 픽업 소환 (${getCard(spec.pickupUrId ?? 'f_dragon').name} 50% 픽업)`
-      : spec.kind === 'element' && spec.element
+    spec.kind === 'element' && spec.element
         ? `${ELEMENTS[spec.element].name} 속성 선택 소환`
         : '상시 소환';
 
@@ -1274,15 +1272,8 @@ export function getGemSummonOddsDisclosure(spec: GemBannerSpec): {
     let normalProb = 0;
     let tenProb = 0;
     if (c.rarity === 'UR') {
-      if (spec.kind === 'pickup' && spec.pickupUrId && urList.some(u => u.id === spec.pickupUrId)) {
-        const others = Math.max(1, urList.length - 1);
-        const share = c.id === spec.pickupUrId ? (urList.length === 1 ? 1 : 0.5) : 0.5 / others;
-        normalProb = GEM_RARITY_ODDS.UR * share;
-        tenProb = GEM_TEN_GUARANTEE_ODDS.UR * share;
-      } else {
-        normalProb = GEM_RARITY_ODDS.UR / Math.max(1, urList.length);
-        tenProb = GEM_TEN_GUARANTEE_ODDS.UR / Math.max(1, urList.length);
-      }
+      normalProb = GEM_RARITY_ODDS.UR / Math.max(1, urList.length);
+      tenProb = GEM_TEN_GUARANTEE_ODDS.UR / Math.max(1, urList.length);
     } else if (c.rarity === 'SR') {
       normalProb = GEM_RARITY_ODDS.SR / Math.max(1, srList.length);
       tenProb = GEM_TEN_GUARANTEE_ODDS.SR / Math.max(1, srList.length);

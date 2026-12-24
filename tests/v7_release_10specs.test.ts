@@ -51,7 +51,7 @@ import {
   getGemSummonOddsDisclosure,
   grantEndingStagReward,
   MAX_DECK_SLOTS,
-  PICKUP_UR_BOSSES,
+  BOSS_UR_CARDS,
   recordStageStars,
   renameDeck,
   saveErrorState,
@@ -180,12 +180,9 @@ describe('v7.0 Release 10-Item Overhaul Verification', () => {
     expect(getVnScript('hard_ending_true', save)).toBeDefined();
 
     // Stag King ('d_stag') is 100% excluded from all summon banners, crafting, attendance, milestones, daily streak & stage loot
-    expect(PICKUP_UR_BOSSES.some(p => p.cardId === 'd_stag')).toBe(false);
-    for (const spec of [
-      { kind: 'standard' as const },
-      { kind: 'element' as const, element: 'dark' as const },
-      ...PICKUP_UR_BOSSES.map(p => ({ kind: 'pickup' as const, pickupUrId: p.cardId })),
-    ]) {
+    // (the boss pickup banners were removed, user decision 17; the boss list now feeds only the 7th attendance day)
+    expect(BOSS_UR_CARDS.some(p => p.cardId === 'd_stag')).toBe(false);
+    for (const spec of [{ kind: 'standard' as const }, { kind: 'element' as const, element: 'dark' as const }]) {
       const disc = getGemSummonOddsDisclosure(spec);
       expect(disc.rows.some(r => r.cardId === 'd_stag')).toBe(false);
     }

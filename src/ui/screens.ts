@@ -205,7 +205,7 @@ import {
   recordBeforeImport,
   keepBeforeImport,
   dropBeforeImport,
-  PICKUP_UR_BOSSES,
+  BOSS_UR_CARDS,
   recordMissionStat,
   recordStageStars,
   renameDeck,
@@ -351,10 +351,16 @@ const STAR_RANK: Record<Rarity, number> = { N: 0, R: 1, SR: 2, UR: 3 };
 /** Reveal order: stars first, then holo grade, so the best card by stars is always last */
 const revealRank = (cardId: string) => STAR_RANK[getCard(cardId).rarity] * 10 + gradeOf(cardId);
 
+/** A ★★★ card that is not already a grand reveal: its back glows blue and it waits a beat before turning
+ *  (weaker than the ★★★★ / 영웅·전설 show, no new pictures) */
+const SR_PAUSE_MS = 650;
+const isSrPause = (cardId: string) => getCard(cardId).rarity === 'SR' && showTier(cardId) < 2;
+
 /** Face-down card that turns over; is-fresh is added once, when it first appears */
 function renderTurningCard(cardId: string, key: string, isNew: boolean): string {
   const t = showTier(cardId);
-  return `<div class="op-flip t${t}" data-flip="${key}" data-tier="${t}" style="--d:${TURN_DELAY[t]}ms"><img class="op-back" src="./assets/cards/back.png" alt="" draggable="false" />${renderCardFace(getCard(cardId))}${isNew ? NEW_STAMP : ''}</div>`;
+  const sr = isSrPause(cardId);
+  return `<div class="op-flip t${t} ${sr ? 'is-sr' : ''}" data-flip="${key}" data-tier="${t}" ${sr ? 'data-sr="1"' : ''} style="--d:${sr ? SR_PAUSE_MS : TURN_DELAY[t]}ms"><img class="op-back" src="./assets/cards/back.png" alt="" draggable="false" />${renderCardFace(getCard(cardId))}${isNew ? NEW_STAMP : ''}</div>`;
 }
 
 /** Where a mission is done: its 가기 button goes there */
@@ -672,7 +678,6 @@ export class AppShell {
   private gemBannerRestored = false;
   private gemBannerKind: GemBannerKind = 'standard';
   private gemBannerEl: Exclude<ElementType, 'neutral'> = 'fire';
-  private gemPickupUrId: string = PICKUP_UR_BOSSES[0].cardId;
   private oddsModalOpen = false;
   /** The gold summon tab (balance stage 5) and its odds sheet */
   private goldTab = false;
@@ -713,7 +718,7 @@ export class AppShell {
   private day7BossChoice = (() => {
     try {
       const v = localStorage.getItem('card_road_day7_pick');
-      return v && PICKUP_UR_BOSSES.some(p => p.cardId === v) ? v : 'd_demon';
+      return v && BOSS_UR_CARDS.some(p => p.cardId === v) ? v : 'd_demon';
     } catch {
       return 'd_demon';
     }
@@ -980,7 +985,6 @@ export class AppShell {
     return {
       kind: this.gemBannerKind,
       element: this.gemBannerKind === 'element' ? this.gemBannerEl : undefined,
-      pickupUrId: this.gemBannerKind === 'pickup' ? this.gemPickupUrId : undefined,
     };
   }
 
@@ -2954,9 +2958,8 @@ export class AppShell {
     if (heroEl && heroEl !== 'neutral' && heroEl in ELEMENT_COVER) this.gemBannerEl = heroEl as Exclude<ElementType, 'neutral'>;
     // The one free 10-pull is best spent on 상시, so the room opens there while it is left
     if (!last || this.save.freeTenPullAvailable) return;
-    if (last.kind === 'standard' || last.kind === 'element' || last.kind === 'pickup') this.gemBannerKind = last.kind;
+    if (last.kind === 'standard' || last.kind === 'element') this.gemBannerKind = last.kind;
     if (last.el && last.el in ELEMENT_COVER) this.gemBannerEl = last.el as Exclude<ElementType, 'neutral'>;
-    if (last.pickup && PICKUP_UR_BOSSES.some(p => p.cardId === last.pickup)) this.gemPickupUrId = last.pickup;
   }
 
   /** Where 보석 얻기 leads: the store while its free gems are left, else the gates (star chests, the daily candle) */
@@ -2983,7 +2986,6 @@ export class AppShell {
       [
         ['standard', '상시', 'star'],
         ['element', '속성', 'elem'],
-        ['pickup', '보스', 'boss'],
       ] as const
     )
       .map(
@@ -3003,44 +3005,26 @@ export class AppShell {
       };
       return `<div class="sm-fan" data-fan="1">${side(-1)}${side(1)}${front}</div>`;
     };
-    const pips = (ids: string[], on: string, attr: string, icon: (id: string) => string, names: (id: string) => string, extraCls = '') =>
-      `<div class="sm-pips ${extraCls}" role="group" aria-label="${extraCls ? '보스 고르기' : '속성 고르기'}">${ids.map(id => `<button class="${id === on ? 'on' : ''}" ${attr}="${id}" aria-pressed="${id === on}" aria-label="${names(id)}" title="${names(id)}">${icon(id)}</button>`).join('')}</div>`;
+    const pips = (ids: string[], on: string, attr: string, icon: (id: string) => string, names: (id: string) => string) =>
+      `<div class="sm-pips" role="group" aria-label="속성 고르기">${ids.map(id => `<button class="${id === on ? 'on' : ''}" ${attr}="${id}" aria-pressed="${id === on}" aria-label="${names(id)}" title="${names(id)}">${icon(id)}</button>`).join('')}</div>`;
 
-    const validPickup = PICKUP_UR_BOSSES.some(p => p.cardId === this.gemPickupUrId)
-      ? this.gemPickupUrId
-      : PICKUP_UR_BOSSES[0].cardId;
-    this.gemPickupUrId = validPickup;
-    const boss = getCard(validPickup);
-    const coverId = tab === 'pickup' ? boss.id : tab === 'element' ? ELEMENT_COVER[this.gemBannerEl] : 'l_seraph';
+    const coverId = tab === 'element' ? ELEMENT_COVER[this.gemBannerEl] : 'l_seraph';
     const cover = getCard(coverId);
     const el: ElementType = cover.el;
     const scene = tab === 'standard' ? 'summon' : cover.el;
     const left = UR_PITY_LIMIT - (this.save.pityUrCount ?? 0);
     const elName = ELEMENTS[this.gemBannerEl].name;
-    const title = tab === 'standard' ? '상시 소환' : tab === 'element' ? `${elName} 소환` : `${boss.name} 소환`;
-    const desc =
-      tab === 'standard'
-        ? '모든 카드가 나오는 기본 소환이에요'
-        : tab === 'element'
-          ? `${elName} 속성 카드만 나와요`
-          : `★★★★가 나오면 절반은 ${josa(boss.name, '이에요', '예요')}`;
+    const title = tab === 'standard' ? '상시 소환' : `${elName} 소환`;
+    const desc = tab === 'standard' ? '모든 카드가 나오는 기본 소환이에요' : `${elName} 속성 카드만 나와요`;
     const card = (id: string, g: Grade) => renderCardFace(getCard(withGrade(id, g)));
     const front = `<button class="is-front" data-inspect-card="${withGrade(coverId, 5)}" aria-label="${cover.name} 자세히, 전설 홀로 모습">${card(coverId, 5)}<span class="sm-sample">전설 홀로 모습</span></button>`;
     const els = Object.keys(ELEMENT_COVER) as Exclude<ElementType, 'neutral'>[];
-    const bosses = PICKUP_UR_BOSSES.map(p => p.cardId);
-    const elOf = (id: string) => getCard(id).el;
     const fan =
       tab === 'element'
         ? stage(els, els.indexOf(this.gemBannerEl), 'data-gem-el', e => card(ELEMENT_COVER[e as Exclude<ElementType, 'neutral'>], 4), front, e => `${ELEMENTS[e as ElementType].name} 소환`)
-        : tab === 'pickup'
-          ? stage(bosses, Math.max(0, bosses.indexOf(boss.id)), 'data-gem-pickup', id => card(id, 4), front, id => getCard(id).name)
-          : `<div class="sm-fan"><span class="is-prev">${card('f_dragon', 4)}</span><span class="is-next">${card('d_demon', 4)}</span>${front}</div>`;
-    const dots =
-      tab === 'element'
-        ? pips(els, this.gemBannerEl, 'data-gem-el', e => pxElementIcon(e as ElementType, 20), e => ELEMENTS[e as ElementType].name)
-        : tab === 'pickup'
-          ? pips(bosses, boss.id, 'data-gem-pickup', id => `<span class="face el-${elOf(id)} face-boss32"><img src="./assets/ui/icons/boss_${getCard(id).motif}.png" width="32" height="32" alt="" draggable="false" /></span>`, id => getCard(id).name, 'is-boss-pips')
-          : `<p class="sm-pips-note"><span class="sm-hop" role="group" aria-label="속성 소환으로 가기">${els.map(e => `<button data-gem-hop="${e}" aria-label="${ELEMENTS[e].name} 소환으로" title="${ELEMENTS[e].name} 소환으로">${pxElementIcon(e, 16)}</button>`).join('')}</span><span>속성 골라 소환 ›</span></p>`;
+        : `<div class="sm-fan"><span class="is-prev">${card('f_dragon', 4)}</span><span class="is-next">${card('d_demon', 4)}</span>${front}</div>`;
+    // 상시 has no element row: picking an element is what the 속성 tab is for
+    const dots = tab === 'element' ? pips(els, this.gemBannerEl, 'data-gem-el', e => pxElementIcon(e as ElementType, 20), e => ELEMENTS[e as ElementType].name) : '';
     // Short of gems: one button to where gems come from. The store while its free gems are left, else the stages
     const storeGems = getRemainingDailyAdCount(this.save, 'gems') > 0;
     const gemDoor = (need: number, small: boolean) => {
@@ -3073,7 +3057,9 @@ export class AppShell {
         ${dots}
         ${
           freeTen
-            ? ''
+            ? tab === 'standard'
+              ? '<p class="sm-ad-note">무료 10회는 아직 없는 카드가 먼저 나와요</p>'
+              : ''
             : adFirst
             ? '<p class="sm-ad-note">보석이 모자라도 광고로 상시 소환 1회를 받을 수 있어요</p>'
             : `<button class="hp-link sm-ad-odds" data-act="openOddsAd">광고 무료 소환 확률 (상시 소환)</button><button class="sm-ad-pull" data-claim-ad="freePull" ${pullAdLeft > 0 ? '' : 'disabled'}>${pullAdLeft > 0 ? `<img class="px-ui-ic" src="./assets/ui/icons/ad_play.png" width="16" height="16" alt="" draggable="false" /> 광고 보고 무료 1회${tab === 'standard' ? '' : ' · <em>상시 소환</em>'}<b>${pullAdLeft} / ${DAILY_AD_LIMITS.freePull.maxPerDay}</b>` : this.clockWentBack() ? '기기 날짜가 마지막 기록보다 이전이에요 · 날짜를 맞추면 열려요' : '광고 무료 소환은 내일 다시 열려요'}</button>`
@@ -3085,9 +3071,9 @@ export class AppShell {
           ${gemDoor(GEM_COST_SINGLE, true)}`
               : `${
                   freeTen
-                    ? `<button class="hp-go is-tall is-free" data-act="gemSummon10">10회 소환 <span>무료</span><small>${tab === 'standard' ? '10번째 카드 ★★★ 이상 확정 · 없는 카드 먼저' : '10번째 카드 ★★★ 이상 확정'}</small></button>`
+                    ? `<button class="hp-go is-tall is-free" data-act="gemSummon10">10회 소환 <span>무료</span><small>★★★ 이상 1장 확정</small></button>`
                     : gems >= GEM_COST_TEN
-                      ? `<button class="hp-go is-tall" data-act="gemSummon10">10회 소환 <span>${pxIcon('gem', 15)} ${GEM_COST_TEN}</span><small>10번째 카드 ★★★ 이상 확정 · 소환 뒤 보석 ${(gems - GEM_COST_TEN).toLocaleString()}개</small></button>`
+                      ? `<button class="hp-go is-tall" data-act="gemSummon10">10회 소환 <span>${pxIcon('gem', 15)} ${GEM_COST_TEN}</span><small>★★★ 이상 1장 확정</small></button>`
                       : gemDoor(GEM_COST_TEN, false)
                 }
           ${
@@ -3129,8 +3115,11 @@ export class AppShell {
     const gold = this.save.gold;
     const can = (n: number) => left >= n && gold >= GOLD_SUMMON_PRICE * n;
     const card = (id: string) => renderCardFace(getCard(id));
-    const btn = (n: number, big: boolean) =>
-      `<button class="${big ? 'hp-go is-tall' : 'hm-duel'}" data-act="goldSummon${n}" ${can(n) ? '' : 'disabled'}>${n}회 소환 <span>${pxIcon('gold', big ? 15 : 12)} ${(GOLD_SUMMON_PRICE * n).toLocaleString()}</span><small>${left < n ? (left ? `오늘 ${left}번 남음` : '오늘은 다 했어요 · 내일 다시') : gold < GOLD_SUMMON_PRICE * n ? `골드 ${GOLD_SUMMON_PRICE * n - gold} 부족` : `오늘 ${left} / ${GOLD_SUMMON_DAILY_MAX}번 남음`}</small></button>`;
+    // The day's count is said once, on the big button; the small one speaks only when it cannot be pressed
+    const btn = (n: number, big: boolean) => {
+      const why = left < n ? (left ? `오늘 ${left}번 남음` : '오늘은 다 했어요 · 내일 다시') : gold < GOLD_SUMMON_PRICE * n ? `골드 ${GOLD_SUMMON_PRICE * n - gold} 부족` : big ? `오늘 ${left} / ${GOLD_SUMMON_DAILY_MAX}번 남음` : '';
+      return `<button class="${big ? 'hp-go is-tall' : 'hm-duel'}" data-act="goldSummon${n}" ${can(n) ? '' : 'disabled'}>${n}회 소환 <span>${pxIcon('gold', big ? 15 : 12)} ${(GOLD_SUMMON_PRICE * n).toLocaleString()}</span>${why ? `<small>${why}</small>` : ''}</button>`;
+    };
     return `
       <div class="screen sm-screen el-neutral is-gold">
         <div class="hp-scene" style="--tall:url('${ASSET}scenes/summon_tall.png');--wide:url('${ASSET}scenes/summon_wide.png')" aria-hidden="true"></div>
@@ -3693,16 +3682,14 @@ export class AppShell {
       this.packPageKey = pageKey;
       this.replayReadyAt = Date.now() + 800;
     }
-    const cover = getCard(pr.coverId);
-    const pickup = pr.gemReplay?.spec.kind === 'pickup';
-    const skin = pr.packEl ?? (pickup ? 'boss' : pr.gemReplay ? 'star' : pr.isRoyal ? 'royal' : 'basic');
+    const skin = pr.packEl ?? (pr.gemReplay ? 'star' : pr.isRoyal ? 'royal' : 'basic');
     const best = Math.max(...pr.cards.map(gradeOf));
     const hasBoss = pr.cards.some(id => getCard(id).rarity === 'UR');
     const stage = (scene: string) =>
       `<div class="hp-scene" style="--tall:url('${ASSET}scenes/${scene}_tall.png');--wide:url('${ASSET}scenes/${scene}_wide.png')" aria-hidden="true"></div>`;
 
     if (pr.stage === 'sealed') {
-      const el = pr.packEl ?? (pickup ? cover.el : 'neutral');
+      const el = pr.packEl ?? 'neutral';
       const hint = pr.pityTriggered
         ? pr.gemReplay
           ? '★★★★ 확정'
@@ -3716,7 +3703,7 @@ export class AppShell {
               : `카드 ${pr.cards.length}장`;
       return `
         <div class="modal-backdrop hero-pick card-room open-room el-${el} g${hasBoss ? 5 : best} ${pr.slashing ? 'is-slashing' : ''}" role="dialog" aria-modal="true" aria-label="${pr.packName} 열기">
-          ${stage(pr.packEl ?? (pickup ? cover.el : 'summon'))}
+          ${stage(pr.packEl ?? 'summon')}
           <div class="hp-top"></div>
           <div class="hp-figure">
             <i class="hp-light"></i>
@@ -3797,7 +3784,8 @@ export class AppShell {
     let showKey = true;
     try {
       const seen = Number(localStorage.getItem(SUM_KEY_SEEN) ?? 0);
-      showKey = seen < 3;
+      // Once is enough: the legend lines push the cards down on every later page
+      showKey = seen < 1;
       if (showKey && !pr.keyCounted) {
         localStorage.setItem(SUM_KEY_SEEN, String(seen + 1));
         pr.keyCounted = true;
@@ -3805,10 +3793,10 @@ export class AppShell {
     } catch {
       /* storage blocked: keep the legend */
     }
-    const el = pr.packEl ?? (pickup ? cover.el : 'neutral');
+    const el = pr.packEl ?? 'neutral';
     return `
       <div class="modal-backdrop hero-pick card-room sum-room el-${el}" role="dialog" aria-modal="true" aria-label="${pr.packName} 결과">
-        ${stage(pr.packEl ?? (pickup ? cover.el : 'summon'))}
+        ${stage(pr.packEl ?? 'summon')}
         <span class="op-purse" aria-label="보석 ${(this.save.gems ?? 0).toLocaleString()}개">${pxIcon('gem', 15)} ${(this.save.gems ?? 0).toLocaleString()}</span>
         <div class="sum-head">
           <p class="hp-role">${pr.packName}</p>
@@ -4263,7 +4251,7 @@ export class AppShell {
     // The seventh day's boss, looked at from attendance: the one thing to do here is choose it
     if (this.missionModalOpen && this.missionSubTab === 'attendance' && this.modalCardId) {
       const base = baseId(this.modalCardId);
-      if (PICKUP_UR_BOSSES.some(p => p.cardId === base)) {
+      if (BOSS_UR_CARDS.some(p => p.cardId === base)) {
         const got7 = (this.save.attendance?.daysClaimed ?? 0) >= 7;
         return base === this.day7BossChoice
           ? `<div class="hm-go"><button class="hp-go" disabled>${got7 ? '받은 보스예요' : '7일째에 받을 보스예요'}</button></div>`
@@ -4956,7 +4944,7 @@ export class AppShell {
       status =
         note ||
         (d.day === 7 && at >= got
-          ? `<span class="ms-boss" role="group" aria-label="받을 보스 고르기">${PICKUP_UR_BOSSES.map(p => p.cardId)
+          ? `<span class="ms-boss" role="group" aria-label="받을 보스 고르기">${BOSS_UR_CARDS.map(p => p.cardId)
               .map(id => `<button class="${this.day7BossChoice === id ? 'on' : ''}" data-day7-boss="${id}" aria-pressed="${this.day7BossChoice === id}" aria-label="${getCard(id).name}${this.day7BossChoice === id ? ', 고른 보스' : ', 눌러서 자세히 보고 고르기'}" title="${getCard(id).name}">${renderFaceHtml(getCard(id).motif, getCard(id).el)}</button>`)
               .join('')}</span>`
           : '7일째에는 9종 ★★★★ 보스 중 원하는 카드를 골라 받아요 (칠흑성좌의 신왕은 엔딩 전용)');
@@ -5031,11 +5019,7 @@ export class AppShell {
     if (!this.oddsModalOpen) return '';
     const { rows } = getGemSummonOddsDisclosure(this.oddsStandard ? { kind: 'standard' } : this.getCurrentGemBannerSpec());
     const name =
-      this.oddsStandard || this.gemBannerKind === 'standard'
-        ? '상시 소환'
-        : this.gemBannerKind === 'element'
-          ? `${ELEMENTS[this.gemBannerEl].name} 소환`
-          : `${getCard(this.gemPickupUrId).name} 소환`;
+      this.oddsStandard || this.gemBannerKind === 'standard' ? '상시 소환' : `${ELEMENTS[this.gemBannerEl].name} 소환`;
     // From the exact chance: same odds read the same; five decimals, no trailing zeros (0.09375%, 7.5%)
     const oneEl = new Set(rows.map(x => x.elName)).size === 1;
     const pctOf = (p: number) => `${parseFloat((p * 100).toFixed(2))}%`;
@@ -5050,7 +5034,7 @@ export class AppShell {
           <p class="od-lead">10회 소환의 <b>10번째 카드</b>는 ★★★ 이상이 확정이에요. 1회 소환과 1~9번째 카드는 같은 확률이에요.</p>
           <p class="od-lead">광고 무료 소환은 탭과 상관없이 <b>상시 소환</b> 확률로 나와요.</p>
           <div class="od-pity"><span>★★★★ 천장 · <b class="od-left">${UR_PITY_LIMIT - (this.save.pityUrCount ?? 0)}번 남음</b></span><b>${this.save.pityUrCount ?? 0} / ${UR_PITY_LIMIT}</b><i style="--v:${((this.save.pityUrCount ?? 0) / UR_PITY_LIMIT) * 100}%"></i></div>
-          <p>★★★★가 ${UR_PITY_LIMIT - 1}번 연속 안 나오면 ${UR_PITY_LIMIT}번째에는 꼭 나와요. 천장은 모든 소환이 함께 세요.${this.gemBannerKind === 'pickup' ? ` 천장으로 나온 ★★★★도 절반은 ${josa(getCard(this.gemPickupUrId).name, '이에요', '예요')}.` : ''}</p>
+          <p>★★★★가 ${UR_PITY_LIMIT - 1}번 연속 안 나오면 ${UR_PITY_LIMIT}번째에는 꼭 나와요. 천장은 모든 소환이 함께 세요.</p>
           <h3>별(★) 확률</h3>
           ${table(['', '★', '★★', '★★★', '★★★★'], [['1~9번째', ...(['N', 'R', 'SR', 'UR'] as const).map(r => pctOf(GEM_RARITY_ODDS[r]))], ['10번째', ...(['N', 'R', 'SR', 'UR'] as const).map(r => pctOf(r === 'SR' || r === 'UR' ? GEM_TEN_GUARANTEE_ODDS[r] : 0))]])}
           <h3>홀로 등급 확률</h3>
@@ -5343,15 +5327,21 @@ export class AppShell {
     }
     this.flipShown = key;
     const tier = Number(flip.dataset.tier) as ShowTier;
-    flip.closest('.turn-room')?.classList.add('is-fresh');
-    this.turnUntil = tier >= 2 ? Date.now() + TURN_DELAY[tier] + 350 : 0;
+    const sr = flip.dataset.sr === '1';
+    const delay = sr ? SR_PAUSE_MS : TURN_DELAY[tier];
+    const room = flip.closest('.turn-room');
+    room?.classList.add('is-fresh');
+    if (sr) room?.classList.add('is-sr');
+    // The ★★★ beat is not skipped by a quick tap either
+    this.turnUntil = tier >= 2 ? Date.now() + TURN_DELAY[tier] + 350 : sr ? Date.now() + delay + 100 : 0;
     if (tier >= 2) sfx.play('cineCharge');
+    else if (sr) sfx.play('packShake');
     window.setTimeout(() => {
       if (!flip.isConnected) return;
       sfx.play(tier === 3 ? 'revealMythic' : tier === 2 ? 'summonSR' : tier === 1 ? 'summonRare' : 'cardFlip');
       if (tier >= 2) sfx.play('cineBoom');
       burstAt(flip, tier);
-    }, TURN_DELAY[tier]);
+    }, delay);
   }
 
   /**
@@ -5587,32 +5577,22 @@ export class AppShell {
     if (performance.now() - this.revealClosedAt < 1200) return;
     const spec = this.getCurrentGemBannerSpec();
     // The kind used opens next time too (saved with the pull itself)
-    this.save.lastGemBanner = { kind: this.gemBannerKind, el: this.gemBannerEl, pickup: this.gemPickupUrId };
+    this.save.lastGemBanner = { kind: this.gemBannerKind, el: this.gemBannerEl };
     const res = executeGemSummon(this.save, spec, count);
     if (!res.ok || !res.cards) {
       this.toastMsg = res.reason ?? '소환에 실패했습니다.';
       this.render();
       return;
     }
-    const coverId =
-      spec.kind === 'pickup' && spec.pickupUrId
-        ? spec.pickupUrId
-        : spec.kind === 'element' && spec.element
-          ? PACK_COVER[spec.element]
-          : 'l_valkyrie';
-    const packName =
-      spec.kind === 'pickup'
-        ? `${getCard(spec.pickupUrId ?? 'f_dragon').name} 소환`
-        : spec.kind === 'element' && spec.element
-          ? `${ELEMENTS[spec.element].name} 소환`
-          : '상시 소환';
+    const coverId = spec.kind === 'element' && spec.element ? PACK_COVER[spec.element] : 'l_valkyrie';
+    const packName = spec.kind === 'element' && spec.element ? `${ELEMENTS[spec.element].name} 소환` : '상시 소환';
     sfx.play('packShake');
     this.toastMsg = '';
     this.packReveal = {
       packId: `gem_${spec.kind}_${count}`,
       packName,
       packEl: spec.element,
-      isRoyal: count === 10 || spec.kind === 'pickup',
+      isRoyal: count === 10,
       coverId,
       cards: res.cards.slice().sort((a, b) => revealRank(a) - revealRank(b)),
       sureId: count === 10 ? res.cards[9] : undefined,
@@ -6248,25 +6228,6 @@ export class AppShell {
       };
     });
 
-    // Standard banner: an element icon is a shortcut to that element's summon
-    this.root.querySelectorAll<HTMLElement>('[data-gem-hop]').forEach(btn => {
-      btn.onclick = () => {
-        sfx.play('click');
-        this.gemBannerKind = 'element';
-        this.gemBannerEl = btn.dataset.gemHop as Exclude<ElementType, 'neutral'>;
-        this.toastMsg = '';
-        this.render();
-      };
-    });
-
-    this.root.querySelectorAll<HTMLElement>('[data-gem-pickup]').forEach(btn => {
-      btn.onclick = () => {
-        sfx.play('click');
-        this.gemPickupUrId = btn.dataset.gemPickup!;
-        this.toastMsg = '';
-        this.render();
-      };
-    });
 
     this.root.querySelectorAll<HTMLElement>('[data-slash-pouch]').forEach(pouch => {
       pouch.onclick = () => this.triggerPackSlash();
@@ -7693,14 +7654,12 @@ export class AppShell {
           if (!replay || Date.now() < this.replayReadyAt) return;
           this.gemBannerKind = replay.spec.kind;
           if (replay.spec.element) this.gemBannerEl = replay.spec.element;
-          if (replay.spec.pickupUrId) this.gemPickupUrId = replay.spec.pickupUrId;
           this.launchGemSummon(1);
         } else if (act === 'replayGemSummon') {
           const replay = this.packReveal?.gemReplay;
           if (!replay || Date.now() < this.replayReadyAt) return;
           this.gemBannerKind = replay.spec.kind;
           if (replay.spec.element) this.gemBannerEl = replay.spec.element;
-          if (replay.spec.pickupUrId) this.gemPickupUrId = replay.spec.pickupUrId;
           this.launchGemSummon(replay.count);
         } else if (act === 'autoPickRandomCraft') {
           this.bulkCraftAsk = false;

@@ -7664,3 +7664,38 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .cf-screen .cf-rodds:is(.is-wait, .is-gift) { padding-right: 8px; }
 .cf-screen .cf-rodds:is(.is-wait, .is-gift) .cf-odds-link, .cf-screen:not(.st-screen).is-compact .cf-rodds .cf-odds-link { position: static; transform: none; flex: none; min-width: 44px; }
 .cf-screen:not(.st-screen).is-compact .cf-rodds { display: flex; align-items: center; gap: 6px; }
+
+/* ==========================================================================
+   SUMMON, 12/24: ★★★ beat, the dock pops in bright when it can be pressed, softer dark and no white
+   ========================================================================== */
+/* ★★★: the back glows blue and trembles a little, then the card turns (below the ★★★★ show) */
+.turn-room.is-fresh.is-sr { --hold: .75s; }
+.turn-room.is-fresh .op-flip.is-sr { animation: opTremble .14s linear .12s 3; }
+.turn-room.is-fresh .op-flip.is-sr .op-back { box-shadow: 0 0 26px 6px #6fb6ff; animation: opBackOut .16s var(--d) ease-in both, srBackGlow .5s ease-out both; }
+@keyframes srBackGlow { from { box-shadow: 0 0 0 0 rgba(111, 182, 255, 0); } }
+.turn-room.is-fresh .op-flip.is-sr .tcg { animation-name: opSlamSoft; animation-duration: .38s; }
+@keyframes opSlamSoft { 0% { transform: rotateY(-90deg) scale(1.22); filter: brightness(1.7); } 100% { transform: none; } }
+/* The buttons appear at once, fully bright, the moment a tap can go through (no half-dark fade) */
+.turn-room.is-fresh .hp-dock { animation: opDockLate 1ms calc(var(--d, 0ms) + var(--hold, .1s) + .2s) both; }
+.turn-room.is-fresh:is(.t2, .t3) .hp-dock { animation-delay: calc(var(--hold) + .35s); }
+/* The big reveal dims the room, never to black, and only briefly */
+@keyframes opVeil { 0% { opacity: 0; } 25%, 60% { opacity: .62; } 100% { opacity: 0; } }
+/* The summon film: its hush before the gold break dims instead of blacking out, and it ends on a tinted glow, not white */
+.cine.is-dark .cine-dim { opacity: .6; }
+.cine-flash.is-on { background: rgb(var(--glow)); animation: cineEndGlow .26s ease-in forwards; }
+@keyframes cineEndGlow { to { opacity: .45; } }
+/* Ten-card results on upright phones: four columns, the best card two columns wide and two rows tall,
+   the rest without their name line (the face and its detail still name it), so all ten fit above the buttons */
+@media (orientation: portrait) {
+  .sum-room .sum-grid.sum-grid.n10 { --cw: min(92px, calc((100vw - 76px) / 4)); --sw: var(--cw); grid-template-columns: repeat(4, var(--cw)); grid-auto-flow: row dense; gap: 10px 8px; padding-top: 12px; }
+  .sum-room .sum-grid.sum-grid.n10 > :first-child { --sw: calc(var(--cw) * 2 + 8px); grid-column: span 2; grid-row: span 2; justify-self: center; align-self: start; }
+  .sum-room .sum-grid.sum-grid.n10 > :not(:first-child) small { display: none; }
+  .sum-room .sum-grid.sum-grid.n10 > :not(:first-child) .sum-own { margin-top: 3px; font-size: 10.5px; }
+}
+/* Short landscape: seven columns, the best card 2×2, no name lines, so both rows of ten sit above the buttons */
+@media (orientation: landscape) and (max-height: 500px) {
+  .sum-room .sum-grid.sum-grid.n10 { --cw: min(78px, calc((100dvh - 200px) / 3.5)); --sw: var(--cw); grid-template-columns: repeat(7, var(--cw)); grid-auto-flow: row dense; gap: 8px 10px; padding-top: 8px; }
+  .sum-room .sum-grid.sum-grid.n10 > :first-child { --sw: calc(var(--cw) * 2 + 10px); grid-column: span 2; grid-row: span 2; justify-self: center; }
+  .sum-room .sum-grid.sum-grid.n10 > * small { display: none; }
+  .sum-room .sum-grid.sum-grid.n10 > :not(:first-child) .sum-own { margin-top: 2px; font-size: 10px; }
+}

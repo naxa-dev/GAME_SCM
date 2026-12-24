@@ -7,7 +7,7 @@ import {
   executeGemSummon,
   GEM_COST_TEN,
   getGemSummonOddsDisclosure,
-  PICKUP_UR_BOSSES,
+  normalizeLoadedSave,
   UR_PITY_LIMIT,
 } from '../src/state/storage';
 
@@ -49,13 +49,24 @@ describe('summon: what the screen shows is what happens', () => {
     const banners = [
       { kind: 'standard' as const },
       ...(['fire', 'water', 'forest', 'light', 'dark'] as const).map(element => ({ kind: 'element' as const, element })),
-      ...PICKUP_UR_BOSSES.map(p => ({ kind: 'pickup' as const, pickupUrId: p.cardId })),
     ];
     for (const spec of banners) {
       const { rows } = getGemSummonOddsDisclosure(spec);
       expect(rows.reduce((n, r) => n + units(r.normalPct), 0)).toBe(1_000_000);
       expect(rows.reduce((n, r) => n + units(r.tenSlotPct), 0)).toBe(1_000_000);
     }
+  });
+
+  // User decision 17: the boss pickup summon is gone; a record that last used it opens on 상시 and still loads
+  it('an old record whose last summon was the boss pickup loads and opens on 상시, pity kept', () => {
+    const old = JSON.parse(JSON.stringify(createDefaultSave()));
+    old.lastGemBanner = { kind: 'pickup', el: 'fire', pickup: 'f_dragon' };
+    old.pityUrCount = 37;
+    const save = normalizeLoadedSave(old);
+    expect(save.lastGemBanner).toEqual({ kind: 'standard', el: 'fire' });
+    expect(save.pityUrCount).toBe(37);
+    const kept = normalizeLoadedSave({ ...old, lastGemBanner: { kind: 'element', el: 'water' } });
+    expect(kept.lastGemBanner).toEqual({ kind: 'element', el: 'water' });
   });
 
   it('an element summon gives only cards of that element (no neutral ones)', () => {
@@ -102,7 +113,7 @@ describe('summon: what the screen shows is what happens', () => {
     const save = createDefaultSave();
     save.freeTenPullAvailable = false;
     const rng = seeded(42);
-    const specs = [{ kind: 'standard' as const }, { kind: 'element' as const, element: 'fire' as const }, { kind: 'pickup' as const, pickupUrId: PICKUP_UR_BOSSES[0].cardId }];
+    const specs = [{ kind: 'standard' as const }, { kind: 'element' as const, element: 'fire' as const }, { kind: 'element' as const, element: 'dark' as const }];
     let gap = 0;
     let worst = 0;
     for (let n = 0; n < 3000; n++) {

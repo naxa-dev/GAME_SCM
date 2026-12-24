@@ -34,7 +34,6 @@ import {
   isCardDiscovered,
   normalizeLoadedSave,
   openCardPack,
-  PICKUP_UR_BOSSES,
   resetSaveData,
   syncMissionPeriods,
   toggleCardLock,
@@ -54,19 +53,16 @@ function passFail(rng: () => number): () => number {
 }
 
 describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Combat Engine Edge Cases', () => {
-  it('guarantees exact 100.0000% sum on all 11 Gem Summon banners (Korean Game Industry Act compliance)', () => {
+  // The boss pickup banners were removed (user decision 17): 상시 + five element banners remain
+  it('guarantees exact 100.0000% sum on all 6 Gem Summon banners (Korean Game Industry Act compliance)', () => {
     const specs: GemBannerSpec[] = [
       { kind: 'standard' },
       ...(['fire', 'water', 'forest', 'light', 'dark'] as const).map(element => ({
         kind: 'element' as const,
         element,
       })),
-      ...PICKUP_UR_BOSSES.map(p => ({
-        kind: 'pickup' as const,
-        pickupUrId: p.cardId,
-      })),
     ];
-    expect(specs.length).toBe(15);
+    expect(specs.length).toBe(6);
 
     for (const spec of specs) {
       const disc = getGemSummonOddsDisclosure(spec);

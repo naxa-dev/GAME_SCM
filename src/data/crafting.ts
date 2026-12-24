@@ -183,7 +183,7 @@ export function getCardSourceGuide(cardId: string): CardSourceGuide {
   const elName = ELEMENTS[c.el].name;
   const guideText =
     c.rarity === 'UR'
-      ? `보석 소환(일반·${elName}·픽업)이나 5장 조합에서 얻을 수 있어요`
+      ? `보석 소환(상시·${elName})이나 5장 조합에서 얻을 수 있어요`
       : c.el === 'neutral'
         ? '보석 소환, 5장 조합, 모든 지역 전투 전리품에서 얻을 수 있어요'
         : `보석 소환, 5장 조합, ${elName} 지역 전투 전리품에서 얻을 수 있어요`;

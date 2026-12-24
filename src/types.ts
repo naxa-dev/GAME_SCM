@@ -620,8 +620,8 @@ export interface SaveData {
   gems?: number;
   freeTenPullAvailable?: boolean;
   pityUrCount?: number;
-  /** The summon kind last used, so the summon screen opens on it */
-  lastGemBanner?: { kind: 'standard' | 'element' | 'pickup'; el?: ElementType; pickup?: string };
+  /** The summon kind last used, so the summon screen opens on it (the boss 'pickup' kind was removed: old records open on 상시) */
+  lastGemBanner?: { kind: 'standard' | 'element'; el?: ElementType };
   packPitySr?: Record<string, number>;
   collection: Record<string, number>;
   discoveredCards?: string[];

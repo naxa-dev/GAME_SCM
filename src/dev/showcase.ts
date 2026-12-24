@@ -380,7 +380,7 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
 
   let tab: 'cards' | 'motions' | 'icons' = initialTab === 'motions' ? 'motions' : initialTab === 'icons' ? 'icons' : 'cards';
   let testSoulMana = 6;
-  let testShopPick: 'standard' | 'element' | 'pickup' | 'gold' = 'pickup';
+  let testShopPick: 'standard' | 'element' | 'gold' = 'standard';
   let scope: 'new60' | 'legacy60' | 'all120' = 'new60';
   let elFilter = 'all';
   let kwFilter = 'all';
@@ -654,7 +654,6 @@ export async function openGallery(root: HTMLElement, initialTab = 'cards') {
                 ${([
                   ['standard', '일반', 'star'],
                   ['element', '속성', 'elem'],
-                  ['pickup', '보스', 'boss'],
                   ['gold', '카드팩', 'deck'],
                 ] as const).map(([id, label, art]) => `
                   <button type="button" class="${testShopPick === id ? 'on' : ''}" data-test-shop="${id}">

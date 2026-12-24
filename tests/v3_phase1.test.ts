@@ -266,14 +266,16 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
 
     // 60-pull UR Pity: at pity 59, next single pull guarantees UR and resets pity to 0!
     save.pityUrCount = UR_PITY_LIMIT - 1;
-    const pityPull = executeGemSummon(save, { kind: 'pickup', pickupUrId: 'f_dragon' }, 1, { rng: () => 0.2 });
+    // (the boss pickup banner was removed, user decision 17: the pity now checked on a fire element summon)
+    const pityPull = executeGemSummon(save, { kind: 'element', element: 'fire' }, 1, { rng: () => 0.2 });
     expect(pityPull.ok).toBe(true);
     expect(pityPull.pityTriggered).toBe(true);
-    expect(getCard(pityPull.cards![0]).id.startsWith('f_dragon')).toBe(true);
+    expect(getCard(pityPull.cards![0]).rarity).toBe('UR');
+    expect(getCard(pityPull.cards![0]).el).toBe('fire');
     expect(save.pityUrCount).toBe(0);
 
     // Legal probability disclosure sums cleanly to ~100%
-    const odds = getGemSummonOddsDisclosure({ kind: 'pickup', pickupUrId: 'f_dragon' });
+    const odds = getGemSummonOddsDisclosure({ kind: 'element', element: 'fire' });
     const sumNormal = odds.rows.reduce((s, r) => s + parseFloat(r.normalPct), 0);
     expect(sumNormal).toBeCloseTo(100, 1);
 
