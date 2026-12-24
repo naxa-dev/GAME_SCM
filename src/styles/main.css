@@ -7489,3 +7489,68 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 @media (orientation: portrait) { .screen.dkb.is-info .dk-box { display: none; } }
 /* Box card line under each card stays one line */
 .screen.dkb .dk-grid .dk-cell > small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ===== Deck list sheet ("덱 2/4 ▾") ===== */
+.dkb .dk-decks .dk-list-btn { min-height: var(--tap); padding: 0 14px; white-space: nowrap; font-weight: 800; }
+.dkb .dk-decks .dk-list-btn b { color: #ffd98a; }
+.dkb .dk-decks .dk-list-btn i { font-style: normal; margin-left: 4px; color: #c3c8d9; }
+.dk-list-modal { position: fixed; inset: 0; z-index: 980; display: grid; align-items: end; justify-items: center; background: rgba(4, 5, 10, .72); }
+.dk-list-card { width: min(520px, 100%); max-height: 86dvh; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px; padding: 14px 14px max(14px, env(safe-area-inset-bottom)); border-radius: 18px 18px 0 0; background: #10111c; box-shadow: inset 0 1px 0 rgba(243, 205, 120, .45), 0 -10px 30px rgba(0, 0, 0, .6); }
+@media (orientation: landscape) and (max-height: 500px), (min-width: 860px) { .dk-list-modal { align-items: center; } .dk-list-card { border-radius: 18px; max-height: 92dvh; } }
+.dk-list-card header { display: flex; align-items: center; justify-content: space-between; }
+.dk-list-card header h3 { margin: 0; color: #fff; font: 800 18px/1.2 var(--font-ui); }
+.dk-list-card header h3 small { margin-left: 6px; color: #9aa1b8; font-size: 13px; font-weight: 700; }
+.dk-list-card header .hp-link { min-height: 44px; padding: 0 10px; }
+.dk-list-rows { display: grid; gap: 6px; overflow-y: auto; overscroll-behavior: contain; }
+.dk-list-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 60px; padding: 6px 12px 6px 6px; border: 0; border-radius: 12px; background: rgba(255, 255, 255, .05); color: #e6e9f3; text-align: left; cursor: pointer; }
+.dk-list-row .face { width: 44px; height: 44px; }
+.dk-list-row.on { background: rgba(58, 44, 14, .9); box-shadow: inset 0 0 0 1.5px #f2cf7c; }
+.dk-list-row span { min-width: 0; display: grid; gap: 2px; }
+.dk-list-row b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 800 15px/1.25 var(--font-ui); color: #fff; }
+.dk-list-row small { color: #b9bfd3; font: 600 12.5px/1.25 var(--font-ui); }
+.dk-list-row em { color: #ffd98a; font: 800 12px/1 var(--font-ui); font-style: normal; white-space: nowrap; }
+.dk-list-foot, .dk-list-new > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.dk-list-foot button, .dk-list-new button { min-height: 48px; }
+.dk-list-new p { margin: 0 0 8px; color: #e6e9f3; font: 700 14px/1.3 var(--font-ui); }
+.dk-list-new > div { grid-template-columns: 1fr 1fr 1fr; }
+.dk-list-new > div .hp-link { grid-column: 1 / -1; }
+/* Deck foot: one arrangement in every mode, [mode or cancel] [출전] [추천], so 출전 never moves */
+@media (orientation: portrait) {
+  .screen.dkb .dk-foot { grid-template-columns: 104px minmax(0, 1fr) 96px !important; }
+  .screen.dkb .dk-foot > * { grid-row: 1 !important; grid-column: auto !important; min-height: 50px; min-width: 0 !important; }
+  .screen.dkb .dk-foot > .hp-go { min-height: 50px !important; }
+}
+@media (orientation: portrait) and (max-width: 380px) {
+  .screen.dkb .dk-foot { grid-template-columns: 86px minmax(0, 1fr) 78px !important; gap: 6px; }
+  .screen.dkb .dk-foot > :is(.hm-duel, .hp-go) { padding-inline: 6px; font-size: 13.5px; }
+}
+/* Short landscape: 덱만 보기 is there too, and it spreads the deck list over the whole width (the card box steps aside);
+   the swap wait does the same, so the card to take out is found without scrolling */
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen.dkb .dk-foot .dk-pick-done, .screen.dkb .dk-foot .dk-pick-open, .screen.dkb .dk-foot .dk-swap-cancel { display: inline-flex !important; align-items: center; justify-content: center; }
+  .screen.dkb.is-view .dk-box { display: none !important; }
+  .screen.dkb.is-view .dk-mine { grid-column: 1 / -1 !important; width: auto !important; max-width: none !important; }
+  .screen.dkb.is-view .dk-tray { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-auto-rows: auto; align-content: start; overflow-y: auto !important; }
+  .screen.dkb .dk-stat .dk-rule { display: none; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen.dkb.is-view .dk-mine .dk-tray.dk-tray { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; height: auto !important; max-height: none !important; flex: 1 1 auto; min-height: 0; -webkit-mask: none !important; mask: none !important; }
+  .screen.dkb.is-view .dk-mine { display: flex !important; flex-direction: column; min-height: 0; }
+  .screen.dkb.is-view > .dk-foot { grid-column: 1 / -1 !important; width: min(560px, 100%) !important; justify-self: center; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen.dkb.is-view .dk-mine .dk-tray.dk-tray { padding: 4px 4px 8px !important; flex: 1 1 0 !important; }
+  .screen.dkb.is-view > .dk-foot { grid-template-columns: 1fr 1.5fr 1fr !important; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .screen.dkb.is-view { grid-template-rows: minmax(0, 1fr) auto !important; }
+  .screen.dkb.is-view .dk-mine { align-self: stretch !important; height: auto !important; max-height: none !important; grid-row: 1 !important; overflow: hidden; }
+  .screen.dkb.is-view > .dk-foot { grid-row: 2 !important; }
+}
+/* Home on large screens: the play column sits in the middle of the height (no empty top right), the hero stands larger
+   in the middle of its half, and the bottom menu keeps a readable width */
+@media (min-width: 1024px) and (min-height: 600px) and (orientation: landscape) {
+  .home-screen .hm-play { align-self: center !important; }
+  .home-screen .hm-hero { scale: 1.32; transform-origin: 50% 100%; }
+  .home-screen .hm-nav { width: min(860px, 100%) !important; justify-self: center; }
+}

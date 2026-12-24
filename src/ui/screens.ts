@@ -564,6 +564,8 @@ export class AppShell {
     this.deckBefore = before;
   }
   private deckInfoOpen = false;
+  /** The deck list sheet ("덱 2/4 ▾"): pick a deck, make one, rename or delete */
+  private deckListOpen = false;
   /** Phones held upright: the deck strip and the box of owned cards together (the default),
    *  or, after 덱 크게 보기, the whole deck as a wall of cards */
   private deckPicking = true;
@@ -1140,6 +1142,7 @@ export class AppShell {
     if (next !== 'craft' && !this.backToCraft) this.craftLog = { ok: 0, fail: 0 };
     this.deckBefore = null;
     this.deckInfoOpen = false;
+    this.deckListOpen = false;
     this.deckLastAdded = null;
     this.deckFilled = [];
     this.pendingSwapCardId = null;
@@ -2542,6 +2545,43 @@ export class AppShell {
           </div>`;
   }
 
+  /** Deck list sheet: every deck with its hero and count, the one in use marked; make a new one, rename or delete */
+  private renderDeckListModal(): string {
+    const n = this.save.decks.length;
+    const rows = this.save.decks
+      .map((d, i) => {
+        const m = MASTERS[d.masterId];
+        const on = i === this.save.activeDeckIdx;
+        const ok = validateDeck(d.cards, this.save.collection).ok;
+        return `<button class="dk-list-row ${on ? 'on' : ''}" data-deck-slot="${i}" aria-pressed="${on}" aria-label="${escapeAttr(d.name)}, ${m.name.split(' ').pop()}, ${d.cards.length}장${on ? ', 지금 덱' : ''}">
+          ${renderFaceHtml(m.motif, m.el)}
+          <span><b>${escapeAttr(d.name)}</b><small>${m.name.split(' ').pop()} · ${d.cards.length} / ${MAX_DECK_SIZE}장${ok ? '' : ' · 출전 못 함'}</small></span>
+          ${on ? '<em>지금 덱</em>' : ''}
+        </button>`;
+      })
+      .join('');
+    const full = n >= MAX_DECK_SLOTS;
+    return `
+      <div class="modal-backdrop dk-list-modal" role="dialog" aria-modal="true" aria-label="덱 목록" data-close-decklist="bg">
+        <div class="dk-list-card" data-modal-body>
+          <header><h3>덱 목록 <small>${n} / ${MAX_DECK_SLOTS}</small></h3><button class="hp-link" data-close-decklist="1">닫기</button></header>
+          <div class="dk-list-rows">${rows}</div>
+          ${
+            this.deckNewAsk
+              ? `<div class="dk-list-new" role="group" aria-label="새 덱 만들기"><p>새 덱을 어떻게 시작할까요?</p><div>
+                  <button class="hp-go" data-act="newDeck" data-new-kind="auto">추천 카드로</button>
+                  <button class="hm-duel" data-act="newDeck" data-new-kind="copy">지금 덱 복사</button>
+                  <button class="hm-duel" data-act="newDeck" data-new-kind="empty">빈 덱</button>
+                  <button class="hp-link" data-act="cancelNewDeck">취소</button></div></div>`
+              : `<div class="dk-list-foot">
+                  <button class="hm-duel" data-act="addNewDeck" ${full ? 'disabled' : ''}>${full ? `덱은 ${MAX_DECK_SLOTS}개까지` : '+ 새 덱 만들기'}</button>
+                  <button class="hm-duel" data-act="renameFromList">${n > 1 ? '이름 바꾸기 · 삭제' : '이름 바꾸기'}</button>
+                </div>`
+          }
+        </div>
+      </div>`;
+  }
+
   private renderDeck(): string {
     const deck = getActiveDeck(this.save);
     // "넣을 수 있는 것만" was turned on to fill empty places: once the deck is full it would only hide the box, so it lets go
@@ -2762,7 +2802,7 @@ export class AppShell {
             </div>`;
 
     return `
-      <div class="screen deck-screen dkb el-${activeMaster.el} ${swapIn ? 'is-swapping' : ''} ${this.deckInfoOpen ? 'is-info' : ''} ${canUpgrade ? 'can-up' : ''} ${this.deckPicking ? 'is-pick' : 'is-view'}">
+      <div class="screen deck-screen dkb el-${activeMaster.el} ${swapIn ? 'is-swapping' : ''} ${this.deckInfoOpen ? 'is-info' : ''} ${canUpgrade ? 'can-up' : ''} ${this.deckPicking && !swapIn ? 'is-pick' : 'is-view'}">
         <div class="hp-scene" style="--tall:url('${ASSET}scenes/${activeMaster.el}_tall.png');--wide:url('${ASSET}scenes/${activeMaster.el}_wide.png')" aria-hidden="true"></div>
 
         <section class="dk-mine" aria-label="내 덱">
@@ -2775,22 +2815,9 @@ export class AppShell {
 
           <div class="dk-title">
             <button class="dk-chip" data-act="toggleDeckInfo" aria-expanded="${this.deckInfoOpen}" aria-label="${activeMaster.name}, 주인공 바꾸기">${renderFaceHtml(activeMaster.motif, activeMaster.el)}<span><b>${activeMaster.name.split(' ').pop()}<i class="dk-caret" aria-hidden="true">${this.deckInfoOpen ? '▴' : '▾'}</i></b><em>Lv.${masterLv}</em>${isCatchUpHero(this.save, deck.masterId) ? '<em class="hp-catchup">2.5배</em>' : ''}</span></button>
-            <div class="dk-decks" role="group" aria-label="덱 고르기 (${this.save.decks.length}/${MAX_DECK_SLOTS})">
-              ${this.save.decks
-                .map((d, i) => {
-                  const on = i === this.save.activeDeckIdx;
-                  return `<button aria-pressed="${on}" aria-label="덱 ${i + 1}, ${escapeAttr(d.name)}" title="${escapeAttr(d.name)}" class="${on ? 'on' : ''}" data-deck-slot="${i}"><span>${escapeAttr(d.name)}</span></button>`;
-                })
-                .join('')}
-              ${
-                this.save.decks.length === 1
-                  ? `<button class="dk-add-slot ${this.deckNewAsk ? 'on' : ''}" data-act="addNewDeck" aria-expanded="${this.deckNewAsk}" aria-label="새 덱 만들기 (현재 ${this.save.decks.length}/${MAX_DECK_SLOTS})">+ 새 덱</button>`
-                  : this.save.decks.length >= MAX_DECK_SLOTS
-                    ? `<button class="dk-add-slot is-max" disabled aria-label="덱은 ${MAX_DECK_SLOTS}개까지 만들 수 있어요">${MAX_DECK_SLOTS}/${MAX_DECK_SLOTS}</button>`
-                    : ''
-              }
+            <div class="dk-decks" role="group" aria-label="덱 고르기">
+              <button class="on dk-list-btn" data-act="openDeckList" aria-haspopup="dialog" aria-expanded="${this.deckListOpen}" aria-label="덱 목록 열기, ${this.save.decks.length}개 중 ${this.save.activeDeckIdx + 1}번째 덱">덱 <b>${this.save.activeDeckIdx + 1}</b>/${this.save.decks.length} <i aria-hidden="true">▾</i></button>
             </div>
-            ${this.save.decks.length > 1 && this.save.decks.length < MAX_DECK_SLOTS ? `<button class="dk-add-slot dk-add-out ${this.deckNewAsk ? 'on' : ''}" data-act="addNewDeck" aria-expanded="${this.deckNewAsk}" aria-label="새 덱 만들기 (현재 ${this.save.decks.length}/${MAX_DECK_SLOTS})">+</button>` : ''}
             <h2><button class="dk-name" data-act="toggleRenameDeck" aria-label="${escapeAttr(deck.name)}, 덱 이름 바꾸기${this.save.decks.length > 1 ? '·삭제' : ''}">${escapeAttr(deck.name)}</button> <button class="hp-link dk-rename" data-act="toggleRenameDeck" tabindex="-1" aria-hidden="true"><img class="px-ui-ic" src="./assets/ui/icons/pencil.png" width="14" height="14" alt="" draggable="false" />${this.save.decks.length > 1 ? ' 이름 · 삭제' : ' 이름 변경'}</button></h2>
             <div class="dk-stat">
               <p class="dk-count ${check.ok ? '' : 'is-bad'}"><b>${deck.cards.length}</b> / ${MAX_DECK_SIZE}장<small>${short > 0 ? `<em>${short}장 더 넣어 주세요</em>` : ''}</small></p>
@@ -2799,17 +2826,6 @@ export class AppShell {
             </div>
           </div>
 
-          ${
-            this.deckNewAsk
-              ? `<div class="dk-rename-bar dk-new-bar" role="group" aria-label="새 덱 만들기">
-                  <span class="dk-bar-k" aria-hidden="true">새 덱</span>
-                  <button data-act="newDeck" data-new-kind="auto">추천 카드로</button>
-                  <button data-act="newDeck" data-new-kind="copy">지금 덱 복사</button>
-                  <button data-act="newDeck" data-new-kind="empty">빈 덱</button>
-                  <button class="dk-bar-cancel" data-act="cancelNewDeck">취소</button>
-                </div>`
-              : ''
-          }
           ${
             this.deckRenaming
               ? `<div class="dk-rename-bar">
@@ -2887,13 +2903,15 @@ export class AppShell {
 
         <div class="dk-foot hm-go">
           ${
-            this.deckPicking
+            swapIn
+              ? `<button class="hm-duel dk-swap-cancel" data-act="cancelQuickSwap">바꾸기 취소</button>`
+              : this.deckPicking
               ? `<button class="hm-duel dk-pick-done" data-act="toggleDeckPick" aria-label="덱만 보기, 덱 카드 ${deck.cards.length}장 전체">덱만 보기</button>`
               : `<button class="hm-duel dk-pick-open" data-act="toggleDeckPick" aria-label="가진 카드 보기, 카드 넣기">카드 넣기</button>`
           }
           ${
             check.ok
-              ? `<button class="hp-go ${justDone ? 'is-done' : ''}" ${this.deckReturn && this.deckReturn.screen !== 'shop' ? 'data-act="deckDeployBack"' : 'data-nav="stages" data-continue-road="1" aria-label="이 덱으로 출전, 다음 관문 안내 열기"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.screen === 'shop' ? '이 덱으로 출전' : this.deckReturn?.screen === 'home' ? (this.deckReturn.open === 'tower' ? '탑으로 출전' : '촛불로 출전') : this.deckReturn?.stageId ? '관문으로 출전' : this.deckReturn?.regionId ? '지역으로 출전' : this.deckReturn ? '지도로 출전' : '이 덱으로 출전'}</span></button>
+              ? `<button class="hp-go ${justDone ? 'is-done' : ''}" ${this.deckReturn && this.deckReturn.screen !== 'shop' ? 'data-act="deckDeployBack"' : 'data-nav="stages" data-continue-road="1" aria-label="이 덱으로 출전, 다음 관문 안내 열기"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.screen === 'shop' ? '이 덱으로 출전' : this.deckReturn?.screen === 'home' ? (this.deckReturn.open === 'tower' ? '탑으로 출전' : '촛불로 출전') : this.deckReturn?.stageId ? '이 덱으로 관문에' : this.deckReturn?.regionId ? '이 덱으로 지역에' : this.deckReturn ? '이 덱으로 지도에' : '이 덱으로 출전'}</span></button>
           <button class="hm-duel ${autoAsking ? 'is-ask' : ''}" data-act="autoDeck">${autoAsking ? '한 번 더 눌러 확정' : '추천 덱'}</button>`
               : `<button class="hp-go is-locked" data-act="deckLockedWhy" aria-disabled="true" aria-label="이 덱으로 출전, 잠김: ${short > 0 ? `${short}장 부족` : escapeAttr(check.reason ?? '')}"><span>${pxIcon('lock', 12)} 이 덱으로 출전</span>${short > 0 ? `<small>${deck.cards.length} / ${MIN_DECK_SIZE}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? '' : `<small>${lockedWhyShort}</small>`}</button>
           <button class="hm-duel is-gold" data-act="autoDeck">${short > 0 ? `빈 자리 채우기<small>${short}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? `Lv.1 생물 채우기<small>${MIN_LV1_CREATURES - lv1Creatures}장</small>` : '추천 덱'}</button>`
@@ -5165,6 +5183,7 @@ export class AppShell {
       ${this.oddsModalOpen ? this.renderOddsModal() : ''}
       ${this.saveRoomOpen ? this.renderSettings() : ''}
       ${this.craftReveal ? this.renderCraftRevealModal() : ''}
+      ${this.screen === 'deck' && this.deckListOpen ? this.renderDeckListModal() : ''}
       ${this.mysteryModalCard ? renderMysteryCardModalHtml(getCard(this.mysteryModalCard.id), this.mysteryModalCard.codexNo, isRegionUnlocked(this.save, REGION_OF_EL[getCard(this.mysteryModalCard.id).el], false).unlocked, { shop: this.gateNote('shop'), craft: this.gateNote('craft') }) : ''}
       ${
         this.modalCardId
@@ -5857,6 +5876,7 @@ export class AppShell {
       btn.onclick = () => {
         sfx.play('click');
         this.save.activeDeckIdx = Number(btn.dataset.deckSlot);
+        this.deckListOpen = false;
         // A pending delete or rebuild belongs to the deck it was asked on, never the next one
         this.deckDeleteAsk = false;
         this.deckNewAsk = false;
@@ -6437,6 +6457,18 @@ export class AppShell {
         this.missionModalOpen = false;
         this.toastMsg = '';
         this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-close-decklist]').forEach(el => {
+      el.onclick = e => {
+        // The backdrop closes the sheet only when the tap lands outside the card
+        if (el.dataset.closeDecklist === 'bg' && (e.target as HTMLElement).closest('[data-modal-body]')) return;
+        sfx.play('click');
+        this.deckListOpen = false;
+        this.deckNewAsk = false;
+        this.render();
+        this.root.querySelector<HTMLElement>('.dk-list-btn')?.focus();
       };
     });
 
@@ -7286,6 +7318,22 @@ export class AppShell {
             this.toastMsg = `${equipGate.reqText}`;
             this.render();
           }
+        } else if (act === 'openDeckList') {
+          sfx.play('click');
+          this.deckListOpen = true;
+          this.deckNewAsk = false;
+          this.deckRenaming = false;
+          this.deckDeleteAsk = false;
+          this.render();
+          this.root.querySelector<HTMLElement>('.dk-list-row.on')?.focus();
+        } else if (act === 'renameFromList') {
+          sfx.play('click');
+          this.deckListOpen = false;
+          this.deckNewAsk = false;
+          this.deckRenaming = true;
+          this.deckDeleteAsk = false;
+          this.render();
+          this.root.querySelector<HTMLInputElement>('#deck-rename-input')?.focus();
         } else if (act === 'addNewDeck') {
           sfx.play('click');
           this.deckNewAsk = !this.deckNewAsk;
@@ -7310,6 +7358,7 @@ export class AppShell {
                 : addDeckSlot(this.save);
           // The new deck becomes the active one: nothing asked on the old deck may carry over
           this.deckNewAsk = false;
+          this.deckListOpen = false;
           this.deckDeleteAsk = false;
           this.deckAutoAsk = false;
           this.deckRenaming = false;
