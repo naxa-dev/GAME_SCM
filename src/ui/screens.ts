@@ -207,6 +207,7 @@ import {
   keepBeforeImport,
   dropBeforeImport,
   BOSS_UR_CARDS,
+  elementBannerSideCards,
   recordMissionStat,
   recordStageStars,
   renameDeck,
@@ -3019,13 +3020,6 @@ export class AppShell {
     const menu = `<div class="sm-tiles" role="group" aria-label="소환 종류">${this.goldTab ? tiles.replace(/ class="on"/g, ' class=""').replace(/aria-pressed="true"/g, 'aria-pressed="false"') : tiles}${goldTile}</div>`;
     if (this.goldTab) return this.renderGoldSummon(menu, note);
 
-    const stage = (ids: string[], at: number, attr: string, art: (id: string) => string, front: string, names: (id: string) => string) => {
-      const side = (d: number) => {
-        const id = ids[(at + d + ids.length) % ids.length];
-        return `<button class="${d < 0 ? 'is-prev' : 'is-next'}" ${attr}="${id}" aria-label="${names(id)}">${art(id)}</button>`;
-      };
-      return `<div class="sm-fan" data-fan="1">${side(-1)}${side(1)}${front}</div>`;
-    };
     const pips = (ids: string[], on: string, attr: string, icon: (id: string) => string, names: (id: string) => string) =>
       `<div class="sm-pips" role="group" aria-label="속성 고르기">${ids.map(id => `<button class="${id === on ? 'on' : ''}" ${attr}="${id}" aria-pressed="${id === on}" aria-label="${names(id)}" title="${names(id)}">${icon(id)}</button>`).join('')}</div>`;
 
@@ -3040,10 +3034,9 @@ export class AppShell {
     const card = (id: string, g: Grade) => renderCardFace(getCard(withGrade(id, g)));
     const front = `<button class="is-front" data-inspect-card="${withGrade(coverId, 5)}" aria-label="${cover.name} 자세히, 전설 홀로 모습">${card(coverId, 5)}<span class="sm-sample">전설 홀로 모습</span></button>`;
     const els = Object.keys(ELEMENT_COVER) as Exclude<ElementType, 'neutral'>[];
-    const fan =
-      tab === 'element'
-        ? stage(els, els.indexOf(this.gemBannerEl), 'data-gem-el', e => card(ELEMENT_COVER[e as Exclude<ElementType, 'neutral'>], 4), front, e => `${ELEMENTS[e as ElementType].name} 소환`)
-        : `<div class="sm-fan"><span class="is-prev">${card('f_dragon', 4)}</span><span class="is-next">${card('d_demon', 4)}</span>${front}</div>`;
+    // Beside the cover only cards this summon can give: for an element, two more of that element (the pips switch elements)
+    const sides = tab === 'element' ? elementBannerSideCards(this.gemBannerEl, coverId) : ['f_dragon', 'd_demon'];
+    const fan = `<div class="sm-fan"${tab === 'element' ? ' data-fan="1"' : ''}><span class="is-prev">${card(sides[0], 4)}</span><span class="is-next">${card(sides[1], 4)}</span>${front}</div>`;
     // 상시 has no element row: picking an element is what the 속성 tab is for
     const dots = tab === 'element' ? pips(els, this.gemBannerEl, 'data-gem-el', e => pxElementIcon(e as ElementType, 20), e => ELEMENTS[e as ElementType].name) : '';
     // Short of gems: one button to where gems come from. The store while its free gems are left, else the stages
@@ -3068,7 +3061,7 @@ export class AppShell {
         <h2 class="cr-name">${title}</h2>
         <p class="cr-desc" aria-live="polite">${note || desc}</p>
         <div class="sm-pity">
-          <p><span aria-label="별 4개">★★★★</span> <b>${left}번</b> 안에 확정 <span class="sm-common">· 모든 소환 공통</span></p>
+          <p>${left <= 1 ? '<b>다음 소환</b>에서 <span aria-label="별 4개">★★★★</span> 확정' : `<span aria-label="별 4개">★★★★</span> <b>${left}번</b> 안에 확정`} <span class="sm-common">· 모든 소환 공통</span></p>
           <button class="hp-link" data-act="openOddsModal">확률 보기</button>
           <i style="--v:${((UR_PITY_LIMIT - left) / UR_PITY_LIMIT) * 100}%"></i>
         </div>
@@ -3843,6 +3836,7 @@ export class AppShell {
             })
             .join('')}
         </div>
+        <p class="sum-more" aria-hidden="true">▼ 아래에 더 있어요</p>
         <div class="hp-dock">
           <div class="hm-go">
             <button class="hp-go" data-close-pack="1">확인</button>
@@ -5356,6 +5350,18 @@ export class AppShell {
     });
     this.bindEvents();
     this.turnCard();
+    // Results grid taller than the screen: a line under it says there is more, until it is scrolled to the end
+    const sumGrid = this.root.querySelector<HTMLElement>('.sum-room .sum-grid');
+    if (sumGrid) {
+      const room = sumGrid.closest('.sum-room');
+      // A card still cut off at the grid's foot, not just its bottom padding
+      const more = () => {
+        const foot = sumGrid.getBoundingClientRect().bottom;
+        room?.classList.toggle('has-more', [...sumGrid.children].some(c => c.getBoundingClientRect().bottom > foot + 2));
+      };
+      more();
+      sumGrid.addEventListener('scroll', more, { passive: true });
+    }
   }
 
   /** Turns a newly shown card face up, with light and sound to match how good it is. */
@@ -6345,7 +6351,10 @@ export class AppShell {
         const dx = e.changedTouches[0].clientX - x;
         if (Math.abs(dx) < 40) return;
         e.preventDefault();
-        fan.querySelector<HTMLElement>(dx < 0 ? '.is-next' : '.is-prev')?.click();
+        // A swipe steps to the next or previous element in the pip row
+        const pips = [...this.root.querySelectorAll<HTMLElement>('.sm-pips [data-gem-el]')];
+        const at = pips.findIndex(b => b.classList.contains('on'));
+        if (at >= 0) pips[(at + (dx < 0 ? 1 : -1) + pips.length) % pips.length]?.click();
       });
     });
 

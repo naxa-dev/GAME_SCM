@@ -1019,6 +1019,16 @@ export function buildGemBannerPool(spec: GemBannerSpec) {
   });
 }
 
+/**
+ * The two cards beside an element summon's cover: only cards that summon can give (same element, never the cover),
+ * ★★★★ first, topped up with ★★★ when the element has fewer than three ★★★★
+ */
+export function elementBannerSideCards(element: Exclude<ElementType, 'neutral'>, coverId: string): [string, string] {
+  const pool = buildGemBannerPool({ kind: 'element', element }).filter(c => c.id !== coverId);
+  const pick = [...pool.filter(c => c.rarity === 'UR'), ...pool.filter(c => c.rarity === 'SR')].map(c => c.id);
+  return [pick[0], pick[1] ?? pick[0]];
+}
+
 function rollFoilGrade(odds: readonly [number, number, number, number, number], rng: () => number): Grade {
   let r = rng();
   let highestNonZero: Grade = 1;
