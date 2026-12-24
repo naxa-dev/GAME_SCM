@@ -286,6 +286,9 @@ const homeIcon = (name: 'deck' | 'craft' | 'summon' | 'store' | 'codex' | 'missi
   `<img class="hm-ic" src="./assets/ui/icons/${name}.png" alt="" draggable="false" />`;
 /** Set after the first add or remove on the deck screen; until then the tap hint stays up on phones */
 const DECK_HINT_KEY = 'card_road_deck_hint_seen';
+/** Chained-lock pictures (73e6732): a card-sized one over a locked card, a square one in a locked rival's box */
+const LOCK_CARD = '<img class="lock-x-card" src="./assets/ui/lock_x_card.png" alt="" draggable="false" aria-hidden="true" />';
+const LOCK_BOX = '<img class="lock-x" src="./assets/ui/lock_x.png" width="64" height="64" alt="" draggable="false" aria-hidden="true" />';
 /** Short words for the "받을 보상" line, so three or four waiting things all fit by name */
 const WAITING_SHORT: Record<string, string> = { '출석·미션': '출석', '별 상자': '상자', '무료 소환': '소환', '도감 보상': '도감' };
 const HOME_NAV_ICON = { deck: 'deck', craft: 'craft', shop: 'summon', store: 'store', collection: 'codex' } as const;
@@ -2539,7 +2542,7 @@ export class AppShell {
           <div class="du-mode" role="group" aria-label="덱 고르기"><button class="${randomMode ? '' : 'on'}" data-duel-mode="mine" aria-pressed="${!randomMode}">내 덱</button><button class="${randomMode ? 'on' : ''}" data-duel-mode="random" aria-pressed="${randomMode}">랜덤 덱</button></div>
           <div class="du-foes" role="group" aria-label="상대 고르기">${SKIRMISH_RIVALS.map((st, i) =>
             skirmishRivalLock(this.save, st)
-              ? `<button class="hp-face is-locked" data-pick-rival="locked" data-lock-why="${skirmishRivalLock(this.save, st)}" aria-disabled="true" aria-label="잠긴 상대, ${skirmishRivalLock(this.save, st)}"><span class="face du-lockface">${pxIcon('lock', 16)}<small aria-hidden="true">${ELEMENTS[st.el].name}</small></span></button>`
+              ? `<button class="hp-face is-locked" data-pick-rival="locked" data-lock-why="${skirmishRivalLock(this.save, st)}" aria-disabled="true" aria-label="잠긴 상대, ${skirmishRivalLock(this.save, st)}"><span class="face du-lockface">${LOCK_BOX}</span><small class="du-lockel" aria-hidden="true">${ELEMENTS[st.el].name}</small></button>`
               : `<button class="hp-face el-${st.el} ${st === foe ? 'on' : ''}" data-pick-rival="${i}" aria-pressed="${st === foe}" aria-label="${st.name}, ${ELEMENTS[st.el].name} 속성">${renderFaceHtml(MASTERS[st.masterId].motif, st.el, st.guardian ?? st.sprite)}</button>`
           ).join('')}</div>
           <div class="du-levels" role="group" aria-label="난이도">${(Object.keys(levels) as (keyof typeof levels)[])
@@ -3329,7 +3332,7 @@ export class AppShell {
         const spare = getSpareCount(this.save, pick.id);
         const owned = this.save.collection[pick.id] ?? 0;
         const asking = this.sellAsk === pick.id;
-        altar = `${buyer}<button class="${locked ? 'st-locked' : ''}" data-inspect-card="${pick.id}" aria-label="${pick.name}${locked ? ', 잠금' : ''} 자세히">${renderCardFace(pick)}${locked ? `<i class="st-lockmark" aria-hidden="true">${pxIcon('lock', 15)}</i>` : ''}</button>
+        altar = `${buyer}<button class="${locked ? 'st-locked' : ''}" data-inspect-card="${pick.id}" aria-label="${pick.name}${locked ? ', 잠금' : ''} 자세히">${renderCardFace(pick)}${locked ? LOCK_CARD : ''}</button>
           <p class="cf-note st-pick"><b class="st-name">${pick.name}</b><span class="g${gradeOf(pick.id)}">${rarityStarsLabel(pick.rarity)} · ${GRADE_NAMES[gradeOf(pick.id)]}</span>${locked ? `${pxIcon('lock', 12)} 잠근 카드는 팔지 않아요` : `<span class="st-nw">팔 수 있는 <b class="st-n">${spare}장</b></span> · <span class="st-nw">가진 ${owned}장</span>${owned <= 1 ? ' <span class="st-nw st-last">마지막 한 장</span>' : ''}`}<br /><span class="st-nw">한 장에 ${pxIcon('gold', 12)} ${getCardSellPrice(pick.id)}골드</span> <button class="hp-link st-lock-btn" data-toggle-lock="${pick.id}">${locked ? '잠금 풀기' : '잠그기'}</button></p>`;
         foot = locked
           ? `<button class="hp-go" data-toggle-lock="${pick.id}">${pxIcon('lock', 15)} 잠금 풀기</button>`
@@ -3351,7 +3354,7 @@ export class AppShell {
         .map(c => {
           const locked = isCardLocked(this.save, c.id);
           const n = getSpareCount(this.save, c.id);
-          return `<button class="dk-cell is-have ${c.id === pick?.id ? 'is-picked' : ''} ${locked ? 'is-out is-locked' : ''}" data-sell-pick="${c.id}" data-hold-card="${c.id}" aria-pressed="${c.id === pick?.id}" aria-label="${c.name}${locked ? ', 잠금' : `, 팔 수 있는 카드 ${n}장, 한 장에 ${getCardSellPrice(c.id)}골드`}">${renderCardFace(c)}<small>${locked ? `${pxIcon('lock', 11)} 잠금` : `<span>${pxIcon('gold', 11)}${getCardSellPrice(c.id)}골드</span><span>${n}장</span>`}</small></button>`;
+          return `<button class="dk-cell is-have ${c.id === pick?.id ? 'is-picked' : ''} ${locked ? 'is-out is-locked' : ''}" data-sell-pick="${c.id}" data-hold-card="${c.id}" aria-pressed="${c.id === pick?.id}" aria-label="${c.name}${locked ? ', 잠금' : `, 팔 수 있는 카드 ${n}장, 한 장에 ${getCardSellPrice(c.id)}골드`}">${renderCardFace(c)}${locked ? LOCK_CARD : ''}<small>${locked ? `${pxIcon('lock', 11)} 잠금` : `<span>${pxIcon('gold', 11)}${getCardSellPrice(c.id)}골드</span><span>${n}장</span>`}</small></button>`;
         })
         .join('');
       const filtered = this.elFilter !== 'all' || this.rarityFilter !== 'all' || this.typeFilter !== 'all' || this.tribeFilter !== 'all' || this.gradeFilter !== 'all' || Boolean(this.deckSearchQuery.trim());
@@ -4015,7 +4018,7 @@ export class AppShell {
         const g = gradeOf(c.id);
         // Locked cards stay in view, dimmed, so the player can find them again
         if (isCardLocked(this.save, c.id) && getSpareCount(this.save, c.id) > 0) {
-          return `<button class="dk-cell is-have is-locked g${g}" data-rc-locked="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} ${GRADE_NAMES[g]}, 잠긴 카드. 길게 눌러 잠금을 풀 수 있어요">${renderCardFace(c)}${cornerStatsHtml(c)}<i class="cf-lock" aria-hidden="true">잠김</i><small><span class="g${g}">${GRADE_NAMES[g]}</span></small></button>`;
+          return `<button class="dk-cell is-have is-locked g${g}" data-rc-locked="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} ${GRADE_NAMES[g]}, 잠긴 카드. 길게 눌러 잠금을 풀 수 있어요">${renderCardFace(c)}${cornerStatsHtml(c)}${LOCK_CARD}<small><span class="g${g}">${GRADE_NAMES[g]}</span></small></button>`;
         }
         const spare = getUnlockedSpareCount(this.save, c.id);
         if (spare <= 0) {

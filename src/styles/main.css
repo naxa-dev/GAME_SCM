@@ -7904,3 +7904,18 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .cine.is-dark .cine-tint { opacity: .9 !important; }
 /* 전설 홀로 모습 sits wholly under the front card, none of it behind the card */
 .sm-fan .is-front .sm-sample { top: calc(100% + 4px) !important; bottom: auto !important; z-index: 8; }
+
+/* ==========================================================================
+   LOCK PICTURES, 12/24 (lock_x.png 128², lock_x_card.png 144×180)
+   ========================================================================== */
+/* A locked card: the chained lock over the whole card, its own proportions, centred; the card under it at 0.6 */
+:is(.dk-cell, .st-locked) { position: relative; }
+:is(.dk-cell.is-locked, .st-locked) > .lock-x-card { position: absolute; left: 0; top: 0; z-index: 9; width: var(--tw, 100%); aspect-ratio: 108 / 148; height: auto; object-fit: contain; image-rendering: pixelated; pointer-events: none; }
+:is(.cf-screen, .st-screen) .dk-cell.is-locked { opacity: 1 !important; filter: none !important; }
+:is(.cf-screen, .st-screen) .dk-cell.is-locked .tcg, .st-screen .st-locked .tcg { filter: brightness(.6) !important; opacity: 1 !important; }
+/* A locked rival: the square chained lock at half size (64px) in the box, its chain ends cut at the box's edge;
+   the element name right under the box */
+.duel-room .du-foes .du-lockface { position: relative; overflow: hidden; padding: 0 !important; align-content: center !important; }
+.duel-room .du-foes .du-lockface > .lock-x { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; max-width: none; transform: translate(-50%, -50%); image-rendering: pixelated; pointer-events: none; }
+.duel-room .du-foes .hp-face.is-locked { display: grid; justify-items: center; align-content: start; gap: 2px; }
+.duel-room .du-foes .hp-face.is-locked > .du-lockel { display: block; color: #cfd4e6; font: 700 11px/1.15 var(--font-ui); white-space: nowrap; }
