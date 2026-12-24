@@ -885,7 +885,7 @@ export class AppShell {
           e.preventDefault();
           this.deckPicking = true;
           this.render();
-          this.root.querySelector<HTMLElement>('.dk-pick-done')?.focus();
+          this.root.querySelector<HTMLElement>('.dk-all')?.focus({ preventScroll: true });
         } else if (this.screen === 'deck' && this.deckInfoOpen) {
           // The hero panel closes like a layer, focus back on the hero chip
           e.preventDefault();
@@ -2899,6 +2899,7 @@ export class AppShell {
               </button>`
               )
               .join('')}
+            ${this.deckPicking && !swapIn && deckEntries.length ? `<button class="dk-all" data-act="toggleDeckPick" aria-label="덱 전체 보기, ${deckEntries.length}종 ${deck.cards.length}장"><b>전체 보기</b><small>${deckEntries.length}종 ${deck.cards.length}장</small></button>` : ''}
           </div>
         </section>
 
@@ -2915,7 +2916,7 @@ export class AppShell {
             swapIn
               ? `<button class="hm-duel dk-swap-cancel" data-act="cancelQuickSwap">바꾸기 취소</button>`
               : this.deckPicking
-              ? `<button class="hm-duel dk-pick-done" data-act="toggleDeckPick" aria-label="덱만 보기, 덱 카드 ${deck.cards.length}장 전체">덱만 보기</button>`
+              ? '' // 덱만 보기 lives at the end of the deck strip now (전체 보기), always in sight
               : `<button class="hm-duel dk-pick-open" data-act="toggleDeckPick" aria-label="가진 카드 보기, 카드 넣기">카드 넣기</button>`
           }
           ${
@@ -8121,7 +8122,7 @@ export class AppShell {
           this.deckAutoAsk = false;
           this.deckDeleteAsk = false;
           this.render();
-          this.root.querySelector<HTMLElement>(this.deckPicking ? '.dk-pick-done' : '.dk-pick-open')?.focus();
+          this.root.querySelector<HTMLElement>(this.deckPicking ? '.dk-all' : '.dk-pick-open')?.focus({ preventScroll: true });
         } else if (act === 'deckFromSummon') {
           sfx.play('click');
           this.packReveal = null;
@@ -8229,7 +8230,7 @@ export class AppShell {
           const was = this.pendingSwapCardId;
           this.pendingSwapCardId = null;
           this.render();
-          this.root.querySelector<HTMLElement>(was ? `[data-deck-add="${was}"]` : '.dk-pick-done')?.focus();
+          this.root.querySelector<HTMLElement>(was ? `[data-deck-add="${was}"]` : '.dk-all')?.focus({ preventScroll: true });
         } else if (act === 'upgradeDeckGrades') {
           const deck = getActiveDeck(this.save);
           const { cards, upgradedCount } = upgradeDeckToBestGrades(deck.cards, this.save.collection);
