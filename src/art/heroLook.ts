@@ -49,18 +49,25 @@ export function isHero(id: string): id is HeroId {
  * Loaded once before the first screen, so every picture can be built without waiting. Uses the load
  * event because decode() can hang while the page is hidden. A missing file leaves the standard picture.
  */
-export async function loadHeroAtlases(): Promise<void> {
+/** progress: called with how much is in, 0..1, as each picture lands */
+export async function loadHeroAtlases(progress?: (done: number) => void): Promise<void> {
   const moving = (Object.keys(HERO_MOVES) as HeroId[]).map(id => `${id}_moves` as const);
   const wins = HEROES.map(id => `${id}_win` as const);
-  const all = [...HEROES, 'floor' as const, ...moving, ...wins].map(
+  const ids = [...HEROES, 'floor' as const, ...moving, ...wins];
+  let landed = 0;
+  const step = (done: () => void) => {
+    progress?.(++landed / ids.length);
+    done();
+  };
+  const all = ids.map(
     id =>
       new Promise<void>(done => {
         const img = new Image();
         img.onload = () => {
           atlas.set(id, img);
-          done();
+          step(done);
         };
-        img.onerror = () => done();
+        img.onerror = () => step(done);
         img.src = `./assets/gear/${id}.png`;
       })
   );

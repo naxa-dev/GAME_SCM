@@ -8,6 +8,7 @@ import { initCrashlytics } from './state/crashlytics';
 import { loadHeroAtlases } from './art/heroLook';
 import { installCardTilt } from './ui/cardTilt';
 import { AppShell } from './ui/screens';
+import { runTitleScreen } from './ui/titleScreen';
 
 void initCrashlytics();
 
@@ -23,6 +24,12 @@ if (root && gallery) {
   void loadHeroAtlases().then(() => import('./dev/showcase')).then(m => m.openStage(root, gate, query.get('hero') ?? 'kain', query.has('hard')));
 } else if (root && boss) {
   void import('./dev/showcase').then(m => m.openShowcase(root, boss));
-} else if (root) {
+} else if (root && query.get('title') === '0') {
+  // ?title=0 goes straight to the game, for screen checks run by a script
   void loadHeroAtlases().then(() => new AppShell(root));
+} else if (root) {
+  void runTitleScreen(loadHeroAtlases).then(title => {
+    new AppShell(root);
+    title.close();
+  });
 }
