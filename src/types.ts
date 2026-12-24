@@ -696,4 +696,7 @@ export interface SaveData {
   /** Settings: also play hand cards by tapping the card, then a tile (dragging always works) */
   tapToPlace?: boolean;
   ratingPromptHandled?: boolean;
+  /** First-craft gift (user decision 16): 'given' once the five 떠돌이 용병 were handed over and the sure craft
+   *  is still to come; 'used' after that craft, or when the record had already crafted (no gift). Once per record. */
+  firstCraftGift?: 'given' | 'used';
 }

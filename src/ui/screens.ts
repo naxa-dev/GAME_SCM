@@ -62,6 +62,8 @@ import {
   RANDOM_CRAFT_GOLD_COST,
   executeBulkSellDuplicates,
   executeRandomCraft3,
+  CRAFT_GIFT_CARD,
+  grantFirstCraftGift,
   getCardSellPrice,
   getCollectionProgress,
   getMilestoneProgressValue,
@@ -250,6 +252,7 @@ import {
 import { AD_REWARD_GEMS, dailyAdsClockBack, DAILY_AD_LIMITS, speedBoostLeftMs, todayDateKey } from '../state/platformServices';
 import { adOutcomeNote, adPrivacyOptionsNeeded, playRewardedAd, playRewardedAdFor, showAdPrivacyOptions } from '../state/ads';
 import { burstAt, loadFilms, playFilm, type ShowTier, TURN_DELAY } from './cinema';
+import { type CraftShowKind, playCraftShow } from './craftShow';
 import { VnPlayer } from './vnPlayer';
 
 /** Representative monster & backdrop card shown on the front of each sealed foil booster pack. */
@@ -568,6 +571,8 @@ export class AppShell {
   private deckInfoOpen = false;
   /** The deck list sheet ("덱 2/4 ▾"): pick a deck, make one, rename or delete */
   private deckListOpen = false;
+  /** The first-craft gift was just handed over: its note shows on the craft screen until closed */
+  private craftGiftNote = false;
   /** Kinds of card the deck box shows under the current filter, for the filter's "N종 보기" button */
   private deckShownKinds = 0;
   /** Phones held upright: the deck strip and the box of owned cards together (the default),
@@ -1077,8 +1082,12 @@ export class AppShell {
     this.screen = next;
     if (next === 'shop' || next === 'store') loadFilms('summon', 'legend');
     if (next === 'craft') {
-      loadFilms('craft', 'legend');
       this.craftNew.clear();
+      // First visit to crafting: five 떠돌이 용병 once per record, for a sure first craft (user decision 16)
+      if (grantFirstCraftGift(this.save)) {
+        this.craftGiftNote = true;
+        this.craftNew.add(CRAFT_GIFT_CARD);
+      }
     }
     if (next === 'stages') {
       const road = this.roadRegion();
@@ -3892,7 +3901,7 @@ export class AppShell {
     const title = `${CRAFT_SIZE}장 조합`;
     // What a craft can do, in one line: no guarantee, it can fail
     const lowIn = (n ? Math.min(...this.randomCraftSlots.map(gradeOf)) : 1) as Grade;
-    const failNow = craftFailPct(n === CRAFT_SIZE ? pv.minGrade : lowIn);
+    const failNow = pv.giftSure ? 0 : craftFailPct(n === CRAFT_SIZE ? pv.minGrade : lowIn);
     const top = pv.odds.length ? pv.odds[pv.odds.length - 1].grade : 1;
     const floor = pv.odds.length ? pv.odds[0].grade : 1;
     const sure = Boolean(pv.allSameBase && pv.fixedBaseId);
@@ -3916,7 +3925,7 @@ export class AppShell {
         sure
           ? renderCardFace(getCard(withGrade(pv.fixedBaseId!, pv.odds[0]?.grade ?? 1)))
           : '<img src="./assets/cards/back.png" alt="" draggable="false" />'
-      }${sure ? '<em class="cf-up">성공하면 UP</em>' : '<b>?</b>'}${
+      }${sure ? `<em class="cf-up">${pv.giftSure ? '꼭 UP' : '성공하면 UP'}</em>` : '<b>?</b>'}${
         n === CRAFT_SIZE && pv.odds.length && !sure ? `<small class="cf-range" aria-hidden="true">${GRADE_NAMES[floor]}${top > floor ? `~${GRADE_NAMES[top]}` : ''}</small>` : ''
       }</span>`;
 
@@ -3925,27 +3934,34 @@ export class AppShell {
     const precious = n === CRAFT_SIZE ? this.preciousCraftPicks() : [];
     // A craft that fails one time in five or more asks twice too
     const failHigh = n === CRAFT_SIZE && failNow >= 15;
-    // Until all three are in, show the plain odds; the padded preview would mislead
-    // 1-2 cards in: what three of that lowest grade would do, so the line moves as cards go in
-    const partial = craftOddsTable().find(r => r.minGrade === lowIn)!;
-    // One card, one or two copies in: show what its own three would do, the grade-up this screen is for
-    // An empty altar shows the same-card odds too: the hint and the fill button both start from three of one card
-    const oneKind =
-      n < CRAFT_SIZE &&
-      (n === 0 || (this.randomCraftSlots.every(id => baseId(id) === baseId(this.randomCraftSlots[0])) && getUnlockedSpareCount(this.save, this.randomCraftSlots[0]) >= CRAFT_SIZE)) &&
-      lowIn < 5;
-    const shown = n === CRAFT_SIZE ? displayCraftOdds(pv.odds, failNow) : { grades: oneKind ? partial.same : partial.oneGrade, fail: partial.fail };
+    // Odds only once all five are in: before that any number would be a guess (same-card odds read wrong for a mix)
+    const shown = displayCraftOdds(pv.odds, failNow);
     const riskyGrade = (risky.length ? Math.max(...risky.map(gradeOf)) : 1) as Grade;
     const short = n === CRAFT_SIZE ? Math.max(0, pv.goldCost - this.save.gold) : 0;
     // Before any card goes in, say it if even the cheapest craft is out of reach
     const shortBase = n < CRAFT_SIZE && this.save.gold < RANDOM_CRAFT_GOLD_COST[1];
 
     // The odds sit right under the card that comes out, with the price
-    const oddsCol = `<div class="cf-rodds ${risky.length ? 'is-risky' : ''} ${n && n < CRAFT_SIZE ? 'is-guess' : ''}" role="group" aria-label="${n === CRAFT_SIZE ? '이번 조합 결과 확률' : oneKind ? `같은 카드 ${CRAFT_SIZE}장일 때의 확률` : `${GRADE_NAMES[lowIn]} ${CRAFT_SIZE}장일 때의 확률`}">
+    // 모두 빼기 rides in the odds row too, shown only on the slim altar (list scrolled), where the status line is hidden
+    const oddsLink = `<button class="cf-odds-link" data-act="openCraftOdds" aria-label="조합 확률표 보기">확률표</button>${n ? '<button class="cf-odds-link cf-odds-clear" data-act="clearRandomCraft" aria-label="제단의 재료 모두 빼기">모두 빼기</button>' : ''}`;
+    const oddsCol =
+      n < CRAFT_SIZE
+        ? `<div class="cf-rodds is-wait" role="group" aria-label="조합 확률">
+        <span class="cf-rwait">${n ? `${CRAFT_SIZE - n}장 더 넣으면 확률이 나와요` : `카드 ${CRAFT_SIZE}장을 넣어 주세요`}</span>
+        <em class="${shortBase ? 'is-short' : ''}">${pxIcon('gold', 12)}${RANDOM_CRAFT_GOLD_COST[lowIn]}~</em>
+        ${oddsLink}
+      </div>`
+        : pv.giftSure
+          ? `<div class="cf-rodds is-gift" role="group" aria-label="첫 조합은 꼭 성공해요, 100%, 골드 없이">
+        <span class="cf-rwait">첫 조합은 꼭 성공해요 <b>(100%)</b></span>
+        <em>${pxIcon('gold', 12)}0</em>
+        ${oddsLink}
+      </div>`
+          : `<div class="cf-rodds ${risky.length ? 'is-risky' : ''}" role="group" aria-label="이번 조합 결과 확률">
         ${shown.grades.map(o => `<i class="g${o.grade}"><s aria-hidden="true"></s>${GRADE_NAMES[o.grade]}<b>${o.pct}%</b></i>`).join('')}
         <i class="is-fail"><s aria-hidden="true"></s>실패<b>${shown.fail}%</b></i>
-        <em class="${short || shortBase ? 'is-short' : ''}">${pxIcon('gold', 12)}${n === CRAFT_SIZE ? pv.goldCost : `${RANDOM_CRAFT_GOLD_COST[lowIn]}~`}</em>
-        <button class="cf-odds-link" data-act="openCraftOdds" aria-label="조합 확률표 보기">확률표</button>
+        <em class="${short ? 'is-short' : ''}">${pxIcon('gold', 12)}${pv.goldCost}</em>
+        ${oddsLink}
       </div>`;
     // One warning, said long on the status line and short on the slim bar
     const warn: { long: string; short: string } | null = short
@@ -3964,6 +3980,8 @@ export class AppShell {
       warn?.long ||
       (n === CRAFT_SIZE && !pv.canExecute
         ? (pv.reason ?? '')
+        : n === CRAFT_SIZE && pv.giftSure
+          ? `<b class="cf-bonus">첫 조합은 꼭 성공해요 (100%)</b>선물받은 ${getCard(CRAFT_GIFT_CARD).name} ${CRAFT_SIZE}장으로, 골드 없이 등급이 한 단계 올라요`
         : n === CRAFT_SIZE
           ? `${pv.bonuses.length ? `<b class="cf-bonus">${pv.bonuses.join(' · ')}</b>` : ''}실패하면 재료 ${CRAFT_SIZE}장 중 ${CRAFT_FAIL_RETURN}장이 돌아오고 골드는 써요`
           : n === 0
@@ -3978,7 +3996,10 @@ export class AppShell {
     const listed = all.filter(
       c => fits(c) && (getUnlockedSpareCount(this.save, c.id) > 0 || (isCardLocked(this.save, c.id) && getSpareCount(this.save, c.id) > 0) || inDecks(c.id) > 0)
     );
-    const ordered = this.craftSort === 'spare' ? [...listed].sort((a, b) => getUnlockedSpareCount(this.save, b.id) - getUnlockedSpareCount(this.save, a.id)) : listed;
+    const sorted = this.craftSort === 'spare' ? [...listed].sort((a, b) => getUnlockedSpareCount(this.save, b.id) - getUnlockedSpareCount(this.save, a.id)) : listed;
+    // Cards that can go up a grade right now (five or more spare, below 전설) lead the list, in the same order
+    const canUp = (c: CardDef) => gradeOf(c.id) < 5 && getUnlockedSpareCount(this.save, c.id) >= CRAFT_SIZE;
+    const ordered = [...sorted.filter(canUp), ...sorted.filter(c => !canUp(c))];
     const cells = ordered
       .slice(0, this.gridCap)
       .map(c => {
@@ -4031,7 +4052,7 @@ export class AppShell {
           ${oddsCol}
           ${log ? `<p class="cf-log">이번에 ${log}번 조합 · 성공 ${this.craftLog.ok}${this.craftLog.fail ? ` · 실패 ${this.craftLog.fail}` : ''}</p>` : ''}
           <p class="dk-status ${status || n ? '' : 'is-empty'} ${!said && !warn ? 'is-hint' : ''}">${status}${n ? ` <button class="cf-link cf-clear" data-act="clearRandomCraft" aria-label="제단의 재료 모두 빼기">모두 빼기</button>` : ''}</p>
-          ${n === CRAFT_SIZE ? `<p class="cf-mini ${warn ? 'is-warn' : ''}" aria-hidden="true">${warn ? warn.short : `실패 ${shown.fail}%`}</p>` : ''}
+          ${n === CRAFT_SIZE ? `<p class="cf-mini ${warn ? 'is-warn' : ''}" aria-hidden="true">${warn ? warn.short : pv.giftSure ? '꼭 성공 (100%)' : `실패 ${shown.fail}%`}</p>` : ''}
         </section>
         <section class="dk-box" aria-label="카드 고르기">
           ${this.renderDeckFilter(false)}
@@ -4041,7 +4062,23 @@ export class AppShell {
       </div>
       ${this.bulkCraftAsk ? this.renderBulkCraftSheet() : ''}
       ${this.craftOddsOpen ? this.renderCraftOddsSheet() : ''}
+      ${this.craftGiftNote ? this.renderCraftGiftNote() : ''}
     `;
+  }
+
+  /** The first-craft gift's note: what came, what it does, then [제단에 넣기] or [닫기]. Never forced. */
+  private renderCraftGiftNote(): string {
+    const c = getCard(CRAFT_GIFT_CARD);
+    return `
+      <div class="modal-backdrop cf-gift" role="dialog" aria-modal="true" aria-label="첫 조합 선물" data-close-gift="bg">
+        <div class="cf-gift-card" data-modal-body>
+          <p class="cf-gift-kicker">첫 조합 선물</p>
+          <div class="cf-gift-cards" aria-hidden="true">${Array.from({ length: CRAFT_SIZE }, () => `<span>${renderCardFace(c)}</span>`).join('')}</div>
+          <h3>${c.name} ${CRAFT_SIZE}장을 받았어요</h3>
+          <p>같은 카드 ${CRAFT_SIZE}장을 조합하면 등급이 올라요. 이 ${CRAFT_SIZE}장으로 하는 첫 조합은 <b>꼭 성공해요 (100%)</b> · 골드도 들지 않아요.</p>
+          <div class="hm-go"><button class="hp-go" data-act="placeCraftGift">제단에 넣기</button><button class="hm-duel" data-close-gift="1">닫기</button></div>
+        </div>
+      </div>`;
   }
 
   /** '한 번에 조합': every set it would craft, what each may fail at, the gold, then [조합] or [취소].
@@ -5522,18 +5559,18 @@ export class AppShell {
     );
   }
 
-  /** The cards on the altar are drawn together, the film plays, then the result is shown. */
-  private playCraft(cardId: string, reveal: NonNullable<AppShell['craftReveal']>) {
-    if (!reveal.noMerge) this.root.querySelector('.cf-altar')?.classList.add('is-merging');
+  /** The five cards on the altar fly together in a short show drawn in code, then the result is shown. */
+  private playCraft(cardId: string, reveal: NonNullable<AppShell['craftReveal']>, kind: CraftShowKind) {
     // No second craft while the cards are still flying together
     this.root.querySelector('.cf-screen')?.setAttribute('inert', '');
-    sfx.play('sacrifice');
-    window.setTimeout(() => {
-      playFilm('craft', reveal.down ? 0 : showTier(cardId), () => {
-        this.craftReveal = reveal;
-        this.render();
-      });
-    }, 460);
+    const from = [...this.root.querySelectorAll<HTMLElement>('.cf-altar [data-rc-unslot]')];
+    const faces = from.length ? [] : Array.from({ length: CRAFT_SIZE }, () => renderCardFace(getCard(cardId)));
+    playCraftShow({ from, faces, to: this.root.querySelector<HTMLElement>('.cf-altar .cf-result'), kind, grade: gradeOf(cardId) }, () => {
+      this.craftReveal = reveal;
+      this.render();
+    });
+    // The altar's own cards step aside while their copies fly
+    from.forEach(el => (el.style.visibility = 'hidden'));
   }
 
   /** Scrolls the region road to the next gate, or to the guardian once every gate is cleared. */
@@ -6470,6 +6507,15 @@ export class AppShell {
         sfx.play('click');
         this.missionModalOpen = false;
         this.toastMsg = '';
+        this.render();
+      };
+    });
+
+    this.root.querySelectorAll<HTMLElement>('[data-close-gift]').forEach(el => {
+      el.onclick = e => {
+        if (el.dataset.closeGift === 'bg' && (e.target as HTMLElement).closest('[data-modal-body]')) return;
+        sfx.play('click');
+        this.craftGiftNote = false;
         this.render();
       };
     });
@@ -7773,7 +7819,7 @@ export class AppShell {
             extra: made.length + back.length > 1 ? made : undefined,
             failedBack: made.length + back.length > 1 ? back : undefined,
             noMerge: true,
-          });
+          }, made.length ? 'up' : 'fail');
         } else if (act === 'toggleBulkSkip') {
           const id = btn.dataset.bulkId!;
           sfx.play('click');
@@ -7781,6 +7827,16 @@ export class AppShell {
           else this.bulkCraftSkip.add(id);
           this.render();
           this.root.querySelector<HTMLElement>(`[data-bulk-id="${id}"]`)?.focus();
+        } else if (act === 'placeCraftGift') {
+          // The gift's five go on the altar, ready for the sure craft (still the player's tap to craft)
+          sfx.play('click');
+          this.craftGiftNote = false;
+          this.craftAsk = false;
+          if (getUnlockedSpareCount(this.save, CRAFT_GIFT_CARD) >= CRAFT_SIZE) {
+            this.randomCraftSlots = Array.from({ length: CRAFT_SIZE }, () => CRAFT_GIFT_CARD);
+            this.toastMsg = '';
+          } else this.toastMsg = `남는 ${getCard(CRAFT_GIFT_CARD).name}${josa(getCard(CRAFT_GIFT_CARD).name, '이', '가').slice(getCard(CRAFT_GIFT_CARD).name.length)} ${CRAFT_SIZE}장보다 적어요`;
+          this.render();
         } else if (act === 'clearRandomCraft') {
           sfx.play('click');
           this.bulkCraftAsk = false;
@@ -7814,6 +7870,7 @@ export class AppShell {
           }
           this.craftAsk = false;
           const bestIn = Math.max(...this.randomCraftSlots.map(gradeOf));
+          const lowestIn = Math.min(...this.randomCraftSlots.map(gradeOf));
           const res = executeRandomCraft3(this.save, this.randomCraftSlots);
           if (res.ok && res.failed && res.returnedCardId) {
             // Failed: nothing came out, three of the inputs came back
@@ -7832,7 +7889,7 @@ export class AppShell {
               cardId: res.returnedCardId,
               newlyDiscovered: false,
               summary: `재료 ${CRAFT_SIZE}장 · ${pv.goldCost}골드 사용 · 재료 ${backIds.length}장은 돌아왔어요`,
-            });
+            }, 'fail');
             return;
           }
           if (!res.ok || !res.outputCardId) {
@@ -7856,7 +7913,7 @@ export class AppShell {
             cardId: res.outputCardId,
             newlyDiscovered: unlockedNew,
             summary: `재료 ${CRAFT_SIZE}장 · ${pv.goldCost}골드 사용${g < bestIn ? ` · ${GRADE_NAMES[bestIn as Grade]} 재료보다 낮게 나왔어요` : ''}`,
-          });
+          }, g - lowestIn >= 2 ? 'up2' : g > lowestIn ? 'up' : 'same');
         } else if (act === 'execBulkSell') {
           if (!this.bulkAsk) {
             sfx.play('click');

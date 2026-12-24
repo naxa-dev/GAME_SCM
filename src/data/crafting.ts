@@ -250,6 +250,34 @@ export interface RandomCraftPreview {
   odds: { grade: Grade; pct: number }[];
   /** What this set of five fixes about the outcome (one element, faction or tribe), in a line each */
   bonuses: string[];
+  /** The first-craft gift's sure craft: five gift cards, no fail, one grade up, no gold (user decision 16) */
+  giftSure?: boolean;
+}
+
+// =========================================================================
+// FIRST-CRAFT GIFT (user decision 16, 2026-12-24)
+// When crafting first opens, the record gets five 떠돌이 용병 (일반, ★) once. Crafting those five is a sure
+// one-grade-up with no gold, shown as 100% and rolled as 100%. Every other craft keeps its odds and price.
+// =========================================================================
+export const CRAFT_GIFT_CARD = 'n_merc';
+
+/** Hands over the five gift cards once per record. A record that has already crafted gets no gift. */
+export function grantFirstCraftGift(save: SaveData): boolean {
+  if (save.firstCraftGift) return false;
+  if ((save.missions?.stats.crafts ?? 0) > 0) {
+    save.firstCraftGift = 'used';
+    persistSave(save);
+    return false;
+  }
+  save.firstCraftGift = 'given';
+  grantCardsToSave(save, Array.from({ length: CRAFT_SIZE }, () => CRAFT_GIFT_CARD));
+  persistSave(save);
+  return true;
+}
+
+/** The five on the altar are the gift's five and the sure craft is still to come */
+export function isFirstCraftGiftSet(save: SaveData, slotCardIds: string[]): boolean {
+  return save.firstCraftGift === 'given' && slotCardIds.length === CRAFT_SIZE && slotCardIds.every(id => id === CRAFT_GIFT_CARD);
 }
 
 function buildCraftGradeOdds(params: {
@@ -463,6 +491,29 @@ export function previewRandomCraft3(save: SaveData, selectedCardIds: string[]): 
     };
   }
 
+  // The gift's sure craft: one grade up at 100%, no gold
+  if (isFirstCraftGiftSet(save, slotCardIds)) {
+    return {
+      validCount: true,
+      canExecute: true,
+      minGrade,
+      allSameGrade,
+      allLegend,
+      allSameBase,
+      fixedBaseId: bases[0],
+      allSameElement,
+      fixedElement: allSameElement ? els[0] : undefined,
+      allSameFaction,
+      fixedFaction,
+      allSameTribe,
+      fixedTribe,
+      goldCost: 0,
+      odds: [{ grade: (minGrade + 1) as Grade, pct: 100 }],
+      bonuses: ['첫 조합은 꼭 성공해요 (100%)'],
+      giftSure: true,
+    };
+  }
+
   const canExecute = save.gold >= goldCost;
   return {
     validCount: true,
@@ -601,9 +652,11 @@ export function executeRandomCraft3(
     else save.collection[id] = cur - 1;
   }
   save.gold -= prev.goldCost;
+  // The gift's sure craft happens once: from here on every craft keeps its odds
+  if (prev.giftSure) save.firstCraftGift = 'used';
 
-  // Failure first: three of the five inputs come back, nothing else
-  if (rng() * 100 < craftFailPct(prev.minGrade)) {
+  // Failure first: three of the five inputs come back, nothing else (never on the gift's sure craft)
+  if (!prev.giftSure && rng() * 100 < craftFailPct(prev.minGrade)) {
     const left = slotCardIds.slice();
     const back: string[] = [];
     for (let k = 0; k < CRAFT_FAIL_RETURN && left.length; k++) {

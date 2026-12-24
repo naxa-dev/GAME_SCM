@@ -3,7 +3,7 @@
  * the cutscene or story scene on top, else the top layer's close button, else the next step out.
  */
 // Inside a layer, its pending question (the gear room's second tap) comes after its close button in the page, so it is pressed first
-const LAYERS = ['close-modal', 'close-craft-reveal', 'close-pack', 'close-odds', 'close-equip', 'cancel-equip-ask', 'close-briefing', 'close-mission', 'close-decklist']
+const LAYERS = ['close-modal', 'close-craft-reveal', 'close-pack', 'close-odds', 'close-equip', 'cancel-equip-ask', 'close-briefing', 'close-mission', 'close-decklist', 'close-gift']
   // Only the plain close (value 1): a layer may hold other buttons with the same attribute,
   // like the craft result's "다음 재료 채우기", which back must never press
   .map(name => `button[data-${name}="1"]`)

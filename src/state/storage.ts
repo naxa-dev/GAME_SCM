@@ -390,6 +390,7 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     defaultBattleSpeed: parsed.defaultBattleSpeed === 2 ? 2 : 1,
     tapToPlace: parsed.tapToPlace === true,
     ratingPromptHandled: Boolean(parsed.ratingPromptHandled),
+    firstCraftGift: parsed.firstCraftGift === 'given' || parsed.firstCraftGift === 'used' ? parsed.firstCraftGift : undefined,
   };
   syncMissionPeriods(merged);
   stampSaveChecksum(merged);

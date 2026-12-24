@@ -7621,3 +7621,46 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .screen.dkb.is-view .dk-mine .dk-tray.dk-tray { display: grid !important; grid-template-columns: repeat(6, minmax(0, 1fr)) !important; grid-auto-rows: auto; align-content: start; overflow-y: auto !important; height: auto !important; max-height: none !important; flex: 1 1 0 !important; min-height: 0; padding: 4px 4px 8px !important; -webkit-mask: none !important; mask: none !important; }
   .screen.dkb.is-view > .dk-foot { grid-column: 1 / -1 !important; grid-row: 2 !important; width: min(640px, 100%) !important; justify-self: center; grid-template-columns: 1fr 1.5fr 1fr !important; }
 }
+
+/* ==========================================================================
+   CRAFT, 12/24: odds wait for five cards, the gift note, picked cards stay bright, the code-drawn show
+   ========================================================================== */
+.cf-screen .cf-rodds.is-wait, .cf-screen .cf-rodds.is-gift { display: flex; align-items: center; gap: 8px; }
+.cf-screen .cf-rodds .cf-rwait { flex: 1 1 auto; min-width: 0; color: #dfe3f0; font: 700 13px/1.3 var(--font-ui); text-align: left; }
+.cf-screen .cf-rodds.is-gift .cf-rwait { color: #ffe08a; }
+.cf-screen .cf-rodds.is-gift .cf-rwait b { color: #fff; }
+/* On the altar = picked, not unusable: bright, gold frame, the count on its corner (deck cards stay dim with 덱) */
+.cf-screen .dk-cell.is-picked, .cf-screen .dk-cell.is-out { opacity: 1 !important; filter: none !important; }
+.cf-screen .dk-cell.is-picked .tcg, .cf-screen .dk-cell.is-out .tcg { filter: none !important; opacity: 1 !important; box-shadow: 0 0 0 2px #f3cd78, 0 0 12px rgba(243, 205, 120, .45); border-radius: 8px; }
+.cf-screen .dk-cell.is-out small { color: #ffd98a; }
+/* The first-craft gift note */
+.cf-gift { position: fixed; inset: 0; z-index: 960; display: grid; place-items: center; padding: 16px; background: rgba(4, 5, 10, .74); }
+.cf-gift-card { width: min(420px, 100%); display: grid; gap: 10px; padding: 18px 16px 16px; border-radius: 18px; background: #10111c; box-shadow: inset 0 0 0 1.5px rgba(243, 205, 120, .55), 0 12px 32px rgba(0, 0, 0, .6); color: #e6e9f3; text-align: center; }
+.cf-gift-kicker { margin: 0; color: #ffd98a; font: 800 13px/1 var(--font-ui); letter-spacing: .04em; }
+.cf-gift-card h3 { margin: 0; color: #fff; font: 800 19px/1.3 var(--font-ui); }
+.cf-gift-card > p:not(.cf-gift-kicker) { margin: 0; color: #c9cede; font: 500 14px/1.5 var(--font-ui); word-break: keep-all; }
+.cf-gift-card > p b { color: #ffe08a; }
+.cf-gift-cards { display: flex; justify-content: center; gap: 0; padding: 4px 0; }
+.cf-gift-cards > span { width: 58px; margin-inline: -6px; rotate: calc((var(--i, 0) - 2) * 6deg); }
+.cf-gift-cards > span:nth-child(1) { --i: 0; } .cf-gift-cards > span:nth-child(2) { --i: 1; } .cf-gift-cards > span:nth-child(3) { --i: 2; }
+.cf-gift-cards > span:nth-child(4) { --i: 3; } .cf-gift-cards > span:nth-child(5) { --i: 4; }
+.cf-gift-cards .tcg { width: 100%; }
+.cf-gift-card .hm-go { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; }
+.cf-gift-card .hm-go > button { min-height: 48px; }
+/* The craft show: no film, no white; the screen dims a little and the five cards meet at the result slot */
+.cine.cf-show { background: rgba(4, 5, 10, .62); box-shadow: none; animation: cineIn .15s ease-out; }
+.cine.cf-show::after { display: none; }
+.cf-show .cf-fly { position: fixed; z-index: 2; pointer-events: none; will-change: transform; }
+.cf-show .cf-fly .tcg { width: 100%; height: 100%; }
+.cf-show .cf-core, .cf-show .cf-ring { position: fixed; z-index: 1; width: 150px; height: 150px; border-radius: 50%; pointer-events: none; opacity: 0; transform: translate(-50%, -50%); }
+.cf-show .cf-core { background: radial-gradient(circle, color-mix(in srgb, var(--cf-glow) 85%, transparent) 0%, color-mix(in srgb, var(--cf-glow) 30%, transparent) 45%, transparent 70%); }
+.cf-show .cf-ring { box-shadow: 0 0 0 4px var(--cf-glow), 0 0 24px var(--cf-glow), inset 0 0 18px var(--cf-glow); }
+.cf-show.is-up2 .cf-core { width: 190px; height: 190px; }
+/* The slim altar (list scrolled) keeps 확률표 and 모두 빼기 within reach while 조합하기 floats below */
+.cf-screen:not(.st-screen).is-compact .cf-rodds .cf-odds-link.cf-odds-link { display: inline-flex; }
+.cf-screen .cf-rodds .cf-odds-clear { display: none; }
+.cf-screen:not(.st-screen).is-compact .cf-rodds .cf-odds-clear { display: inline-flex; }
+/* In the waiting/gift rows and on the slim altar the links sit in the row's flow, side by side, not stacked at its end */
+.cf-screen .cf-rodds:is(.is-wait, .is-gift) { padding-right: 8px; }
+.cf-screen .cf-rodds:is(.is-wait, .is-gift) .cf-odds-link, .cf-screen:not(.st-screen).is-compact .cf-rodds .cf-odds-link { position: static; transform: none; flex: none; min-width: 44px; }
+.cf-screen:not(.st-screen).is-compact .cf-rodds { display: flex; align-items: center; gap: 6px; }
