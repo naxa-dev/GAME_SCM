@@ -1956,7 +1956,7 @@ export class AppShell {
 
         <section class="hm-play" aria-label="전투 시작">
           ${this.toastMsg ? `<p class="hm-toast" role="status">${this.toastMsg.replace(/[🔒⚡]\s*/gu, '')}</p>` : ''}
-          ${waiting.length >= 1 && this.save.clearedStages.length ? `<button class="hm-waiting" data-act="openFirstReward" aria-label="받을 보상 ${waiting.length}개: ${waiting.join(', ')}. ${waiting[0]}부터 열기"><img class="px-ui-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /><span>받을 보상 <b>${waiting.length}</b>개</span><small>${waiting.length > 1 ? `${waiting[0]}부터` : waiting[0]}</small><b aria-hidden="true">›</b></button>` : ''}
+          ${waiting.length >= 1 && this.save.clearedStages.length ? `<button class="hm-waiting" data-act="openFirstReward" aria-label="받을 보상 ${waiting.length}개: ${waiting.join(', ')}. ${waiting[0]}부터 열기"><img class="px-ui-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /><span>받을 보상 <b>${waiting.length}</b>개</span><small>${waiting.length > 1 ? `${waiting[0]} 외 ${waiting.length - 1}` : waiting[0]}</small><b aria-hidden="true">›</b></button>` : ''}
           <p class="hm-where">${
             isOnboardingFullyUnlocked(this.save)
               ? `<button class="hm-at hm-map" data-nav="stages" aria-label="지도 열기, ${hard ? '검은 촛불, ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}">${hard ? '검은 촛불 · ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}<b aria-hidden="true">지도 ›</b></button>`
@@ -2536,6 +2536,8 @@ export class AppShell {
 
   private renderDeck(): string {
     const deck = getActiveDeck(this.save);
+    // "넣을 수 있는 것만" was turned on to fill empty places: once the deck is full it would only hide the box, so it lets go
+    if (this.deckAddableOnly && deck.cards.length >= MAX_DECK_SIZE) this.deckAddableOnly = false;
     const activeMaster = MASTERS[deck.masterId];
     const masterLv = heroLevel(this.save, deck.masterId);
     const styleBOpen = isStyleBUnlocked(this.save, deck.masterId);
@@ -2698,7 +2700,7 @@ export class AppShell {
       return `
         <button class="dk-cell ${used ? 'in-deck' : ''} ${room ? '' : 'is-full'} ${swapIn && ids.includes(swapIn) ? 'is-waiting' : ''}" data-deck-add="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} (${RARITY_STAR_COUNTS[c.rarity]}성, ${gradesOwned}), ${used ? `덱에 ${used}장, ` : ''}${room ? (full ? '덱이 가득 참, 누르면 바꿔 넣기' : `${room}장 더 넣을 수 있음`) : blockWhy(c.id).short}, 길게 누르면 자세히">
           ${renderCardMiniHtml(c.id)}
-          <small>${room && full ? (used ? `덱 <b>${used}</b>장 <span class="dk-swapnote" aria-hidden="true">⇄</span>` : `<span class="dk-swapnote">⇄ 바꿔 넣기</span>`) : room || used ? `덱 <b>${used}</b>장${room ? ` · ${room}장 더` : ''}` : `<span class="dk-max">${blockWhy(c.id).short}</span>`}</small>
+          <small>${room && full ? (used ? `<b>${used}</b>장 넣음` : `<span class="dk-swapnote">눌러서 바꿔 넣기</span>`) : room || used ? (used ? `<b>${used}</b>장 넣음${room ? ` · ${room}장 더` : ''}` : `${room}장까지 넣을 수 있음`) : `<span class="dk-max">${blockWhy(c.id).short}</span>`}</small>
         </button>`;
     };
 
@@ -2766,7 +2768,6 @@ export class AppShell {
           <div class="dk-title">
             <button class="dk-chip" data-act="toggleDeckInfo" aria-expanded="${this.deckInfoOpen}" aria-label="${activeMaster.name}, 주인공 바꾸기">${renderFaceHtml(activeMaster.motif, activeMaster.el)}<span><b>${activeMaster.name.split(' ').pop()}<i class="dk-caret" aria-hidden="true">${this.deckInfoOpen ? '▴' : '▾'}</i></b><em>Lv.${masterLv}</em>${isCatchUpHero(this.save, deck.masterId) ? '<em class="hp-catchup">2.5배</em>' : ''}</span></button>
             <div class="dk-decks" role="group" aria-label="덱 고르기 (${this.save.decks.length}/${MAX_DECK_SLOTS})">
-              ${this.save.decks.length > 1 && this.save.decks.length < MAX_DECK_SLOTS ? `<button class="dk-add-slot is-lead ${this.deckNewAsk ? 'on' : ''}" data-act="addNewDeck" aria-expanded="${this.deckNewAsk}" aria-label="새 덱 만들기 (현재 ${this.save.decks.length}/${MAX_DECK_SLOTS})">+</button>` : ''}
               ${this.save.decks
                 .map((d, i) => {
                   const on = i === this.save.activeDeckIdx;
@@ -2781,6 +2782,7 @@ export class AppShell {
                     : ''
               }
             </div>
+            ${this.save.decks.length > 1 && this.save.decks.length < MAX_DECK_SLOTS ? `<button class="dk-add-slot dk-add-out ${this.deckNewAsk ? 'on' : ''}" data-act="addNewDeck" aria-expanded="${this.deckNewAsk}" aria-label="새 덱 만들기 (현재 ${this.save.decks.length}/${MAX_DECK_SLOTS})">+</button>` : ''}
             <h2><button class="dk-name" data-act="toggleRenameDeck" aria-label="${escapeAttr(deck.name)}, 덱 이름 바꾸기${this.save.decks.length > 1 ? '·삭제' : ''}">${escapeAttr(deck.name)}</button> <button class="hp-link dk-rename" data-act="toggleRenameDeck" tabindex="-1" aria-hidden="true"><img class="px-ui-ic" src="./assets/ui/icons/pencil.png" width="14" height="14" alt="" draggable="false" />${this.save.decks.length > 1 ? ' 이름 · 삭제' : ' 이름 변경'}</button></h2>
             <div class="dk-stat">
               <p class="dk-count ${check.ok ? '' : 'is-bad'}"><b>${deck.cards.length}</b> / ${MAX_DECK_SIZE}장<small>${short > 0 ? `<em>${short}장 더 넣어 주세요</em>` : ''}</small></p>
