@@ -6606,10 +6606,6 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 /* Daily candle: what the row of candles means, in words */
 .daily-room .dc-pips-key { margin: -2px 0 6px; color: #b9bfd3; font: 600 12px/1.35 var(--font-ui); text-align: center; }
 @media (orientation: landscape) and (max-height: 500px) { .daily-room .dc-pips-key { display: none; } }
-/* Craft result: the grade step, then what it adds */
-.turn-room .cf-gain { color: #e6e9f4; font-weight: 700; }
-.turn-room .cf-gain span { color: #9aa1b8; }
-.turn-room .cf-gain b { color: var(--rar, #ffd873); }
 /* Codex: an empty slot still says how rare the missing card is */
 .bk-slot.is-empty span { grid-template-rows: 1fr auto; padding-bottom: 8%; }
 .bk-slot.is-empty span .bk-stars { align-self: end; color: rgba(255, 217, 138, .7); font: 700 12px/1 var(--font-ui); font-style: normal; letter-spacing: 1px; }
@@ -8070,4 +8066,25 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .gear-room .hp-dock > .gr-fill-chip ~ .gr-note { position: absolute; left: 4px; bottom: 14px; }
   .gear-room .hp-dock > .gr-fill-chip { margin: 0 0 0 auto; }
   .duel-room .du-odds summary { justify-content: flex-start; }
+}
+
+/* Craft result, a grade up: the card before stands beside the card after, and the changed numbers read old to new (12/24) */
+.has-was .hp-figure { gap: 12px; }
+.cf-was { position: relative; z-index: 1; display: grid; justify-items: center; gap: 6px; margin: 0; color: #b9bfd3; font: 700 13px/1 var(--font-ui); }
+.card-room.has-was .cf-was .tcg { --tw: min(104px, 27vw, 17vh) !important; width: var(--tw); filter: saturate(.55) brightness(.72); animation: none; }
+.cf-was-arrow { position: relative; z-index: 1; flex: none; width: 26px; height: 22px; background: #ffd873; clip-path: polygon(0 34%, 52% 34%, 52% 0, 100% 50%, 52% 100%, 52% 66%, 0 66%); }
+.turn-room.has-was .hp-figure .op-flip .tcg { --tw: min(188px, 48vw, 30vh); }
+.cf-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 2px 0 8px; padding: 0; list-style: none; }
+.cf-steps li { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 8px; background: rgba(12, 14, 28, .72); color: #9aa1b8; font: 700 14px/1 var(--font-ui); font-variant-numeric: tabular-nums; }
+.cf-steps b { color: var(--rar, #ffd873); font-size: 18px; font-weight: 800; }
+.turn-room.has-was.is-fresh :is(.cf-was, .cf-was-arrow) { animation: opLate .3s calc(var(--hold, .1s) + .2s) ease-out both; }
+@media (orientation: landscape) and (max-height: 500px) { .cf-steps { justify-content: flex-start; margin-bottom: 4px; } .cf-steps li { padding: 4px 8px; } }
+/* The small card's words cover its lower half, so its creature stands above the name */
+.cf-was .tcg-popout { bottom: 48%; --max-pop-w: .92; --max-pop-h: .66; }
+.cf-was { flex: none; }
+/* Gate briefing: room for the cheer line without pushing the odds link out of sight */
+@media (orientation: portrait) and (min-height: 760px) { .brief-room .cr-notes { max-height: 30vh; } }
+/* Sideways defeat: the revive offer takes its own line instead of folding into four */
+@media (orientation: landscape) and (max-height: 500px) {
+  .scm-battle .bt-result .hp-dock > .bt-ad-btn.is-revive { flex: 1 0 100%; min-height: 40px; white-space: nowrap; }
 }

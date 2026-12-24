@@ -89,6 +89,8 @@ export interface WorldStageDef extends StageDef {
   bossRewardGems?: number;
   /** The deck before the star curve trimmed it (black candle and the tower start from this one) */
   fullDeck?: string[];
+  /** The hero skill the black candle's rival uses, where the normal gate's is gentler */
+  fullMasterId?: MasterDef['id'];
 }
 
 /** Each land guardian's own boss card: the first ★★★★ the player meets, kept whatever the star cap */
@@ -394,7 +396,8 @@ const BORDER_STAGES: WorldStageDef[] = [
     name: '순찰 사수 린',
     sprite: 'archer',
     title: '국경 마을 · 제2관문',
-    masterId: 'sera',
+    masterId: 'kain',
+    fullMasterId: 'sera',
     el: 'forest',
     hp: 15,
     difficulty: 'easy',
@@ -403,7 +406,8 @@ const BORDER_STAGES: WorldStageDef[] = [
     archetype: '원거리 견제 · 위치 기동',
     rewardGold: 90,
     firstClearGold: 140,
-    deck: borderDeck({ 1: 'g_archer', 2: 'g_archer', 5: 'g_shroom', 7: 'g_shroom', 14: 'g_warden', 17: 'g_bloom', 18: 'g_trap_thorn', 23: 'g_land' }),
+    // Nothing that grows every turn and no healing skill: with them this gate stalled for ten turns and more (12/24)
+    deck: borderDeck({ 1: 'g_archer', 2: 'g_archer', 5: 'g_wolf', 7: 'g_wolf', 9: 'n_scroll', 14: 'n_merc', 16: 'n_elixir', 17: 'g_bloom', 18: 'g_trap_thorn', 23: 'n_trap_ambush' }),
     fullDeck: BASE_ELEMENT_DECKS.forest.map(id => (id === 'g_treant' ? 'g_archer' : id)),
     star3Rule: { kind: 'maxAllyDeaths', count: 2, label: '내 생물을 2마리까지만 잃기' },
   },
@@ -417,7 +421,8 @@ const BORDER_STAGES: WorldStageDef[] = [
     name: '성소 수습생 이안',
     sprite: 'cleric',
     title: '국경 마을 · 제3관문',
-    masterId: 'sera',
+    masterId: 'roan',
+    fullMasterId: 'sera',
     el: 'light',
     hp: 17,
     difficulty: 'easy',
@@ -426,7 +431,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     archetype: '성광 치유 · 보호막 기초',
     rewardGold: 100,
     firstClearGold: 160,
-    deck: borderDeck({ 1: 'l_cleric', 2: 'l_cleric', 5: 'l_wisp', 9: 'l_guard', 14: 'l_paladin', 16: 'l_pegasus', 17: 'l_ray', 19: 'l_trap_sanctuary', 23: 'l_land' }),
+    deck: borderDeck({ 1: 'l_cleric', 2: 'n_scout', 5: 'l_wisp', 9: 'n_scroll', 14: 'n_merc', 16: 'l_ray', 17: 'l_ray', 18: 'n_elixir', 23: 'n_trap_ambush' }),
     fullDeck: BASE_ELEMENT_DECKS.light.map(id => (id === 'l_seraph' ? 'l_paladin' : id)),
     star3Rule: { kind: 'useMasterSkill', label: '주인공 기술 쓰고 이기기' },
   },
@@ -977,11 +982,16 @@ function upgradeHardModeDeck(deck: string[], base: WorldStageDef): string[] {
 }
 
 /**
- * Extra player health in the normal border from the first try: it is the tutorial, and since 12/24 nobody starts with gear.
- * With it the clumsiest player (all easy AI) still wins 74 to 91 % of first tries (docs/BALANCE.md).
+ * Extra player health from the first try. The normal border is the tutorial, and since 12/24 nobody starts with gear: +8.
+ * It then fades over gates 1 to 3 of a land (+6, +4, +2) until the first guardian falls, so leaving the border is no cliff.
+ * `guardians` is the gate's tier (getGateTier). Numbers in docs/BALANCE.md.
  */
-export function tutorialHealth(stageId: string, hard: boolean): number {
-  return !hard && stageId.startsWith('border_') ? 8 : 0;
+export function tutorialHealth(stageId: string, hard: boolean, guardians: number): number {
+  if (hard) return 0;
+  const [land, no] = stageId.split('_');
+  if (land === 'border') return 8;
+  if (guardians > 0 || !(ELEMENTAL_BOSS_STAGE_IDS as readonly string[]).includes(`${land}_15`)) return 0;
+  return [6, 4, 2][Number(no) - 1] ?? 0;
 }
 
 /** Black-candle health by gate, on top of the usual raise (2026-12-24 balance pass, docs/BALANCE.md). */
@@ -1025,7 +1035,13 @@ export function getStageFor(
         ? { ...gate, preVnId: 'twins_friend_pre', quote: '성좌신왕 앞에 서려면 더 강해져야 해. 봐주지 않을 거야!' }
         : gate;
   }
-  if (!hardMode) return base;
+  if (!hardMode) {
+    // The first land's opening gates are still played gently, like the border: the jump in the rival's play was
+    // the cliff (12/24, docs/BALANCE.md). An easy rival fields 고급 cards at most, as everywhere (GRADE_BAND)
+    return tiers && base.stageNo <= 3 && getGateTier(save, stageId) === 0
+      ? { ...base, difficulty: 'easy', deck: bandDeck(base.deck, 'easy', base.stageNo, false, cardCost) }
+      : base;
+  }
 
   const hardStage: WorldStageDef = {
     ...base,
@@ -1035,6 +1051,7 @@ export function getStageFor(
     rewardGold: Math.round(base.rewardGold * 1.5),
     firstClearGold: Math.round(base.firstClearGold * 1.5),
     deck: upgradeHardModeDeck(base.fullDeck ?? base.deck, base),
+    masterId: base.fullMasterId ?? base.masterId,
   };
   // The second run tells its own story: the first run's scenes (and their first-meeting lines) stay behind
   const prefix = stageId.split('_')[0];

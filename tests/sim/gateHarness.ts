@@ -172,7 +172,7 @@ function startOpts(b: Battle): StartOpts {
       twist: st.twist, terrain: st.terrain,
       // screens.ts:1427 ws?.nodeKind === 'boss' || guardian || tower guardian
       isBossStage: st.nodeKind === 'boss' || Boolean(st.guardian),
-      courage: (b.courage ?? 0) + tutorialHealth(st.id, b.hard), stageId: st.id,
+      courage: (b.courage ?? 0) + tutorialHealth(st.id, b.hard, b.tier), stageId: st.id,
     };
   }
   if (b.kind === 'tower') {

@@ -653,6 +653,8 @@ export class AppShell {
     failedBack?: string[];
     summary?: string;
     down?: boolean;
+    /** Five of one card went up a grade: the card as it was, shown beside the new one */
+    wasId?: string;
     /** No cards fly together on the altar (한 번에 조합 never used the altar) */
     noMerge?: boolean;
     /** An ad pull: how many more are left today, for "광고 보고 1번 더" */
@@ -1433,6 +1435,12 @@ export class AppShell {
     return todayDateKey() > (this.save.duelCardDay ?? '');
   }
 
+  /** The border village's cheer: extra health at the tutorial gates, fading over the first land */
+  private cheerHealth(stageId: string): number {
+    const hard = this.isHardWorld();
+    return tutorialHealth(stageId, hard, getGateTier(this.save, stageId, hard));
+  }
+
   /** Losing the same gate again and again makes the next try a little easier */
   private courage(stageId: string): number {
     const key = `${this.isHardWorld() ? 'hard:' : ''}${stageId}`;
@@ -1502,7 +1510,7 @@ export class AppShell {
       ? getMasterStyle(this.save, hero, hero === deck.masterId ? this.save.activeDeckIdx : undefined)
       : 'A';
     const playerEquip = resolveMasterEquipBonus(this.save, hero);
-    if (ws) playerEquip.bonusHp += this.courage(ws.id) + tutorialHealth(ws.id, this.isHardWorld());
+    if (ws) playerEquip.bonusHp += this.courage(ws.id) + this.cheerHealth(ws.id);
     const ensurePendingLootGranted = () => this.grantPendingLoot();
 
     this.screen = 'battle';
@@ -2392,7 +2400,7 @@ export class AppShell {
           <h2 class="cr-name">${st.name}</h2>
           <p class="cr-desc">${st.quote}</p>
           <div class="cr-notes">
-            ${tutorialHealth(st.id, this.isHardWorld()) ? `<p class="br-twist">국경 마을의 응원으로 체력 +${tutorialHealth(st.id, this.isHardWorld())}</p>` : ''}
+            ${this.cheerHealth(st.id) ? `<p class="br-twist">국경 마을의 응원으로 체력 +${this.cheerHealth(st.id)}</p>` : ''}
             ${this.courage(st.id) ? `<p class="br-twist">다시 도전하는 용기로 체력 +${this.courage(st.id)}</p>` : ''}
             ${st.twist ? `<p class="br-twist">${st.twist.text}</p>` : ''}
             <ul class="br-goals">${goals.map((text, i) => `<li class="${got[i] ? 'on' : ''}">${pxIcon('star', 13)} ${text}${got[i] ? '<span class="sr-only"> (받음)</span>' : ''}</li>`).join('')}</ul>
@@ -5210,11 +5218,21 @@ export class AppShell {
 
   private renderCraftRevealModal(): string {
     if (!this.craftReveal) return '';
-    const { kicker, title, subtitle, cardId, newlyDiscovered, extra, failedBack, summary, down } = this.craftReveal;
+    const { kicker, title, subtitle, cardId, newlyDiscovered, extra, failedBack, summary, down, wasId } = this.craftReveal;
     const many = (extra?.length ?? 0) + (failedBack?.length ?? 0) > 1;
     const c = getCard(cardId);
     const g = gradeOf(c.id);
-    const gains = gradeGains(getCard(baseId(c.id)), c);
+    const was = wasId ? getCard(wasId) : null;
+    // Attack and health read old to new; whatever else the grade adds follows in words
+    const steps = was
+      ? [
+          `${GRADE_NAMES[gradeOf(was.id)]} <i aria-hidden="true">→</i><span class="sr-only">에서</span> <b>${GRADE_NAMES[g]}</b>`,
+          ...([['공격력', was.atk, c.atk], ['체력', was.hp, c.hp]] as const)
+            .filter(([, a, b]) => a !== b)
+            .map(([label, a, b]) => `${label} ${a} <i aria-hidden="true">→</i><span class="sr-only">에서</span> <b>${b}</b>`),
+          ...gradeGains(was, c).filter(x => !/^(공격력|체력) /.test(x)),
+        ]
+      : [];
     // Many cards: the best stands large in the middle, the strip below holds the rest (one copy of the best taken out)
     const rest = (() => {
       const list = (extra ?? []).slice();
@@ -5223,13 +5241,14 @@ export class AppShell {
       return list;
     })();
     return `
-      <div class="modal-backdrop hero-pick card-room open-room turn-room el-${c.el} g${g} t${down ? 0 : showTier(c.id)} ${down ? 'is-down' : ''} ${many ? 'is-many' : ''}" style="--d:${TURN_DELAY[down ? 0 : showTier(c.id)]}ms" role="dialog" aria-modal="true" aria-label="${title}">
+      <div class="modal-backdrop hero-pick card-room open-room turn-room el-${c.el} g${g} t${down ? 0 : showTier(c.id)} ${down ? 'is-down' : ''} ${many ? 'is-many' : ''} ${was ? 'has-was' : ''}" style="--d:${TURN_DELAY[down ? 0 : showTier(c.id)]}ms" role="dialog" aria-modal="true" aria-label="${title}">
         <div class="hp-scene" style="--tall:url('${ASSET}scenes/${c.el}_tall.png');--wide:url('${ASSET}scenes/${c.el}_wide.png')" aria-hidden="true"></div>
         <i class="op-veil" aria-hidden="true"></i>
         <div class="hp-top">${!many && this.screen === 'craft' ? `<button class="hp-link cf-more" data-inspect-card="${c.id}">자세히</button>` : ''}</div>
         <div class="hp-figure">
           ${showTier(c.id) >= 2 && !down ? '<i class="op-rays" aria-hidden="true"></i>' : ''}
           <i class="hp-light"></i>
+          ${was ? `<div class="cf-was" aria-hidden="true">${renderCardFace(was)}<span>${GRADE_NAMES[gradeOf(was.id)]}</span></div><i class="cf-was-arrow" aria-hidden="true"></i>` : ''}
           ${renderTurningCard(c.id, 'craft', Boolean(newlyDiscovered))}
           <span class="hp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
         </div>
@@ -5248,7 +5267,7 @@ export class AppShell {
                   .join('')}${(failedBack ?? [])
                   .map((id, k) => `<button class="is-fail" data-inspect-card="${id}" style="--i:${(extra?.length ?? 0) + k}" aria-label="실패, ${getCard(id).name} 1장 돌아옴">${renderDeckCardHtml(getCard(id), 1)}<em>실패</em><small>${getCard(id).name}<i>돌아옴</i></small></button>`)
                   .join('')}</div>${summary ? `<p class="cf-sum">${summary}</p>` : ''}${newlyDiscovered ? '<p class="cf-sum">도감에 새로 기록한 카드가 있어요</p>' : ''}`
-              : `<div class="cr-notes">${summary ? `<p class="cf-sum">${summary}</p>` : ''}${newlyDiscovered ? '<p>도감에 새로 기록했어요</p>' : ''}${!down && g > 1 ? `<p class="cf-gain"><span>${GRADE_NAMES[(g - 1) as Grade]}</span> → <b>${GRADE_NAMES[g]}</b>${gains.length ? ` · ${gains.join(', ')}` : ''}</p>` : ''}</div>`
+              : `<div class="cr-notes">${steps.length ? `<ul class="cf-steps">${steps.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${summary ? `<p class="cf-sum">${summary}</p>` : ''}${newlyDiscovered ? '<p>도감에 새로 기록했어요</p>' : ''}</div>`
           }
         </div>
         <div class="hp-dock">
@@ -8008,6 +8027,9 @@ export class AppShell {
           this.craftAsk = false;
           const bestIn = Math.max(...this.randomCraftSlots.map(gradeOf));
           const lowestIn = Math.min(...this.randomCraftSlots.map(gradeOf));
+          const firstIn = this.randomCraftSlots[0];
+          const allSame = this.randomCraftSlots.every(id => id === firstIn);
+          const paid = pv.goldCost ? `${pv.goldCost}골드 사용` : '골드 무료';
           const res = executeRandomCraft3(this.save, this.randomCraftSlots);
           if (res.ok && res.failed && res.returnedCardId) {
             // Failed: nothing came out, three of the inputs came back
@@ -8025,7 +8047,7 @@ export class AppShell {
               subtitle: `${names}을 돌려받았어요`,
               cardId: res.returnedCardId,
               newlyDiscovered: false,
-              summary: `재료 ${CRAFT_SIZE}장 · ${pv.goldCost}골드 사용 · 재료 ${backIds.length}장은 돌아왔어요`,
+              summary: `재료 ${CRAFT_SIZE}장 · ${paid} · 재료 ${backIds.length}장은 돌아왔어요`,
             }, 'fail');
             return;
           }
@@ -8049,7 +8071,8 @@ export class AppShell {
             subtitle: `${c.name} (${GRADE_NAMES[g]})`,
             cardId: res.outputCardId,
             newlyDiscovered: unlockedNew,
-            summary: `재료 ${CRAFT_SIZE}장 · ${pv.goldCost}골드 사용${g < bestIn ? ` · ${GRADE_NAMES[bestIn as Grade]} 재료보다 낮게 나왔어요` : ''}`,
+            wasId: allSame && baseId(firstIn) === baseId(c.id) && g > gradeOf(firstIn) ? firstIn : undefined,
+            summary: `재료 ${CRAFT_SIZE}장 · ${paid}${g < bestIn ? ` · ${GRADE_NAMES[bestIn as Grade]} 재료보다 낮게 나왔어요` : ''}`,
           }, g - lowestIn >= 2 ? 'up2' : g > lowestIn ? 'up' : 'same');
         } else if (act === 'execBulkSell') {
           if (!this.bulkAsk) {

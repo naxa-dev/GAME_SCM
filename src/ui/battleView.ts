@@ -298,6 +298,10 @@ export class BattleController {
   private lootTurned = false;
   private playerSpellsCast = 0;
   private playerAllyDeaths = 0;
+  /** Times an empty deck cost the player health, and times a boss blow landed on the hero's tile (for the defeat advice) */
+  private playerDeckOuts = 0;
+  private bossHitsOnMe = 0;
+  private lossTipFor: { turn: number; text: string } | null = null;
   private playerMasterSkillUsed = false;
   private playerSkillUses = 0;
   private playerUltUsed = false;
@@ -3704,6 +3708,7 @@ export class BattleController {
         }
 
         case 'deckOut': {
+          if (ev.side === 0) this.playerDeckOuts++;
           const mSlot = this.state.p[ev.side].masterSlot;
           this.triggerShake('sm');
           this.showTacticalCallout(ev.side, mSlot, `카드가 없어요 -${ev.amount}`, 'undead');
@@ -3746,6 +3751,7 @@ export class BattleController {
         }
 
         case 'bossStrike': {
+          if (ev.slots.includes(this.state.p[0].masterSlot)) this.bossHitsOnMe++;
           this.sayNow(`${ev.name}!`);
           // The move is named as the boss winds up, not after the blow. Low on a phone: the boss above and the struck tiles stay in view
           // Starts after a "상대 차례" band still on screen, so the two never overlap
@@ -5163,21 +5169,38 @@ export class BattleController {
 
   /** One piece of advice drawn from how this fight was lost */
   private lossTip(): string {
-    // Every tip that fits this loss, then the first one not shown last time, so advice changes
-    const left = this.state.p[1].hp;
-    const m = MASTERS[this.state.p[0].masterId];
-    const tips: string[] = [];
+    // Kept for this defeat: the result screen can be drawn more than once
+    if (this.lossTipFor?.turn === this.state.turnNo) return this.lossTipFor.text;
+    const text = this.pickLossTip();
+    this.lossTipFor = { turn: this.state.turnNo, text };
+    return text;
+  }
+
+  private pickLossTip(): string {
+    const [me, foe] = this.state.p;
+    const m = MASTERS[me.masterId];
+    const hand = me.hand.map(id => getCard(id));
+    const units = [me, foe].map(p => p.board.filter(c => c && c.hp > 0).length);
     // Said plainly, not as a nudge next to the revive ad (balance stage 6, 13+ review)
-    if (left <= 6) tips.push(`상대 체력이 ${left} 남았어요. 다시 싸우면 이길 수 있어요`);
-    if (this.cfg.isBossStage) tips.push('빨간 칸은 다음 차례에 공격이 떨어지는 곳이에요. 주인공과 생물을 미리 옮겨 보세요');
-    if (!this.playerHighTierSummoned) tips.push('바칠 생물이 없으면 소울을 더 내고 큰 생물을 빈 칸에 부를 수 있어요');
-    if (!this.state.p[0].ultUsed) tips.push(`이름 아래 주황 막대가 차면 오른쪽 아래 별 버튼 '${m.ultName}'${josa(m.ultName, '을', '를').slice(m.ultName.length)} 눌러 결전 기술을 쓸 수 있어요`);
-    const activeSkillName = this.state.p[0].masterStyle === 'B' ? m.styleBName : m.skillName;
-    if (!this.playerMasterSkillUsed) tips.push(`소울이 남으면 주인공 기술 '${activeSkillName}'도 써 보세요`);
-    if (this.playerAllyDeaths >= 5) tips.push('내 생물이 많이 쓰러졌어요. 튼튼한 생물을 앞줄에 세워 보세요');
-    tips.push('상성이 좋은 상대를 노리면 1.5배로 때려요. 카드 오른쪽 위 속성을 보세요');
+    if (foe.hp <= 6) return `상대 체력이 ${foe.hp} 남았어요. 다시 싸우면 이길 수 있어요`;
+
+    // What really went wrong, the most telling first: each line is only here when it happened in this fight
+    const why: string[] = [];
+    if (this.playerDeckOuts > 0) why.push('카드를 다 써서 체력이 깎였어요. 상대 주인공을 더 일찍 노려 보세요');
+    if (this.bossHitsOnMe >= 2) why.push('보스의 큰 공격을 여러 번 맞았어요. 빨간 칸에서 주인공을 미리 옮겨 보세요');
+    if (units[1] >= 3 && units[1] >= units[0] + 2) why.push(`상대 생물이 ${units[1]}마리나 남았어요. 주인공보다 상대 생물을 먼저 쓰러뜨려 보세요`);
+    if (!me.ultUsed && ultimateProgress(me) >= 1) why.push(`결전 기술 '${m.ultName}'${josa(m.ultName, '을', '를').slice(m.ultName.length)} 못 썼어요. 오른쪽 아래 별 버튼이에요`);
+    if (hand.filter(c => c.type === 'trap').length >= 2) why.push('함정이 손에 남았어요. 상대 차례가 오기 전에 미리 놓아 보세요');
+    if (!this.playerHighTierSummoned && hand.some(c => (c.tier ?? 1) >= 2)) why.push('큰 생물을 못 불렀어요. 바칠 생물이 없으면 소울을 더 내고 빈 칸에 부를 수 있어요');
+    if (this.playerAllyDeaths >= 5) why.push('내 생물이 많이 쓰러졌어요. 튼튼한 생물을 앞줄에 세워 보세요');
+    if (getRoundNo(this.state.turnNo) <= 6) why.push('초반에 밀렸어요. 처음 손패에서 비싼 카드를 싼 생물로 바꿔 보세요');
+    if (!this.playerMasterSkillUsed) why.push(`소울이 남으면 주인공 기술 '${me.masterStyle === 'B' ? m.styleBName : m.skillName}'도 써 보세요`);
+
+    const spare = ['상성이 좋은 상대를 노리면 1.5배로 때려요. 카드 오른쪽 위 속성을 보세요'];
     // Only once the deck screen is open (it opens after gate 2 of the border village)
-    if (this.deckScreenOpen()) tips.push('덱 화면의 자동 완성으로 더 강한 카드를 넣어 보세요');
+    if (this.deckScreenOpen()) spare.push('덱 화면의 자동 완성으로 더 강한 카드를 넣어 보세요');
+    // The next true cause rather than the same line twice; general advice only when no cause was seen
+    const tips = why.length ? why : spare;
     const last = localStorage.getItem('card_road_last_tip') ?? '';
     const pick = tips.find(t => t !== last) ?? tips[0];
     localStorage.setItem('card_road_last_tip', pick);
