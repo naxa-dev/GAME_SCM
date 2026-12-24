@@ -346,3 +346,215 @@ Also verify round 1 and 2 changes still work: turn pill, dimmed unaffordable car
 
 Report (concise): 1) score table start -> end (category averages, overall, per state); 2) changes; 3) anything still under 9 and why; 4) gameplay bugs noticed; 5) test/build results.
 ```
+
+## 아트 카탈로그 평가 (2026-12-24)
+`art_catalog/` 폴더마다 평가자 3명이 다른 관점으로 봤어요: A 그림 품질(도트 밀도·외곽선·색 단계·잘림·찌꺼기), B 통일감(그림체·크기·색감·빛 방향), C 게임 화면 가독성과 개성(실제 크기에서 알아보는지, 속성·역할이 보이는지). 폴더 점수는 세 관점 평균이에요(10 = 최고 수준 상용 도트 게임, 7 = 쓸 만하지만 경쟁작보다 뒤짐). 항목마다 그 항목만 보고 그릴 수 있게 영어 프롬프트(코드 블록)와 한국어 요약을 붙였어요. 고친 그림은 `art_catalog/`의 같은 파일에 덮어쓰고 `npm run art:apply`로 게임에 반영해요.
+
+### 01_주인공 — 6.7점
+그림 품질 6.4 · 통일감 6.8 · 가독성·개성 7.0
+- 그림 품질: 클로에·에린·로안의 스탠딩과 모션 시트는 20색 안팎의 깔끔한 하드 픽셀이고 칸 정렬(160x96, 발밑 y=88)도 안정적이다. 반면 카인·녹스·세라는 축소한 그림 같은 200~800색의 자글자글한 노이즈 질감에, 외곽선도 #080911이 아닌 #16101E를 쓴다. 특히 세라는 외곽선이 37% 끊겨 실루엣이 흐려진다. 결전기술 컷인 6장은 1,100~1,700색의 노이즈 디더링이 있고, 외곽선 안쪽에 보라색 테두리 띠가 한 겹 더 붙어 있어 도트 규격에서 벗어난다. 참고로 전투유닛_및_미러전/heroes_360x552_normal_rival.png는 README에 없는 남는 파일이다.
+- 통일감: 주인공 6인의 2등신 스탠딩·기본 모션·컷인은 머리 비율, 키(54~56px), 금색 장식선, 어두운 외곽선이 대체로 맞아 한 팀으로 보인다. 그런데 미러전 상대 시트(*_alt_moves.png) 6개는 모두 분홍·보라 필터를 통째로 씌운 모양이라 직접 칠한 그림과 따로 논다. 같은 상대의 정지 그림(*_alt.png)이나 라이벌 시트의 색 바꾸기(파랑·주황·보라·빨강)와도 색이 어긋나고, 카인(화염)과 에린(대지)은 속성 색까지 사라진다. 그 밖에 세라와 로안은 컷인 옷이 SD 그림과 다르고, 카인·세라·녹스는 클로에·에린·로안보다 색 수가 10~20배 많아 음영 결이 거칠고 외곽선 색도 #080911이 아닌 (22,16,30)으로 갈린다.
+- 가독성·개성: 스탠딩·컷인은 6명 모두 머리색·소품·주색이 뚜렷해 속성과 역할이 잘 읽히고 서로 헷갈리지 않는다(클로에·세라만 긴 연한 머리+지팡이로 조금 닮음). 그러나 실제 전투 화면 약 60px 크기에서는 카인·녹스의 어두운 몸과 로안의 회색 몸이 어두운 돌바닥에 묻혀 하반신과 무기가 사라지고, 미러전 상대 색이 속성 색을 바꿔 버려(카인 파랑=냉기, 에린 주황=화염, 클로에 보라=어둠, 세라 파랑=냉기) 속성을 잘못 읽게 만든다. 참고: heroes_360x552_normal_rival.png는 README에 없고 런타임에도 쓰이지 않는 파일이다.
+
+**1. 세라 전투 모션: 노이즈 질감과 끊긴 외곽선, 뭉개진 빛줄기** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/01_주인공/전투모션_기본몸체/sera_moves.png`
+- 문제: 482색의 자글자글한 점묘 질감이라 전투 칸에서 몸과 옷 경계가 뭉개지고, 외곽선이 #16101E인 데다 군데군데 끊겨 있다. 공격 칸(3줄 1~4칸)의 성광 빛줄기는 찌꺼기 픽셀이 흩어진 얼룩처럼 보인다. 같은 문제가 전투유닛_및_미러전/sera_alt_moves.png에도 있다.
+- 함께 본 지적 — 통일감: 2·3줄의 금빛 공격(칸 2~5)이 외곽선 없는 얼룩진 덩어리다. 색이 482개로 클로에(21색)의 각진 얼음 조각, 에린의 덩굴과 질감이 다르고, 몸 음영도 다른 주인공보다 자글자글하다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96, 29프레임 사용(마지막 줄 5칸). 1줄 대기 8, 2줄 시전 8, 3줄 공격 4 + 피격 4, 4줄 쓰러짐 5, 기준점 발밑 가운데, 칸 안 x≈80·y=88
+- 맞출 파일: `art_catalog/01_주인공/전투모션_기본몸체/chloe_moves.png`, `art_catalog/01_주인공/전투모션_기본몸체/erin_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the battle motion sheet of Sera, a chibi (2-head-tall) holy priestess with long pale-blonde hair, a golden spiked halo, a sun-shaped golden staff and a black-and-gold robe with a cream front panel, facing right. Sheet 1280x384 px, 8 columns x 4 rows, each cell 160x96 px, 29 frames used: row 1 = 8 idle breathing frames; row 2 = 8 casting frames (staff raised, small light sparks); row 3 = 4 attack frames firing a clean holy light beam to the right (solid 3-4 tone gold/white shapes, no scattered specks, beam must stay inside the cell) then 4 hurt frames; row 4 = 5 knockdown frames ending lying flat; last 3 cells empty. Character body about 47x56 px, feet bottom-centre at x=80, y=88 in every cell. Use a small palette of about 20 colours like chloe_moves.png and erin_moves.png, with flat clustered shading instead of noisy speckles, unbroken outline around the whole silhouette, light from the top-left. Replace sera_moves.png (and use the same frames for sera_alt_moves.png with the rival palette). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 세라 모션 시트(1280x384, 160x96 칸 8x4, 29프레임)를 약 20색, 덩어리 음영, 끊김 없는 #080911 1px 외곽선으로 다시 그린다. 빛줄기는 깔끔한 금·흰 3~4단계 형태로 칸 안에 넣고, 발밑은 (80,88)에 맞춘다. sera_alt_moves도 같은 프레임에 라이벌 색만 바꾼다.
+
+**2. 세라 스탠딩·전투 기본 시트: 노이즈 질감, 외곽선 37% 끊김** (급함, 지적: 그림 품질)
+- 파일: `art_catalog/01_주인공/스탠딩/sera.png`
+- 문제: 401색(전투 시트는 802색)의 노이즈 점묘라 머리카락·드레스·지팡이가 한 덩어리로 뭉개진다. 가장자리 픽셀의 63%만 외곽선이라 회색 배경에서 실루엣이 흐려진다. 전투유닛_및_미러전/sera.png와 sera_alt.png의 세 번째 칸은 공격 자세가 아니라 대기 자세를 거의 그대로 옮긴 것이다.
+- 크기 47x56 (전투 기본 시트 360x92), 배치 스탠딩 한 장 47x56 / 전투 기본 시트 3칸x1줄, 칸 120x92 (대기, 대기2, 공격), 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/01_주인공/스탠딩/chloe.png`, `art_catalog/01_주인공/스탠딩/erin.png`, `art_catalog/01_주인공/전투유닛_및_미러전/chloe.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw Sera, a chibi (2-head-tall) holy priestess: long pale-blonde hair, blue eyes, golden spiked halo above the head, sun-shaped golden staff in her right hand, small golden lamp in her left hand, black-and-gold robe with a cream front panel, facing right in a 3/4 view. (1) Standing sprite 47x56 px, feet bottom-centre. (2) Battle base sheet 360x92 px, 3 cells of 120x92 px in one row: idle, idle breath, attack pose firing a short holy light burst to the right; feet bottom-centre of each cell on the same baseline. Use about 20 colours like chloe.png and erin.png, flat clustered shading instead of speckle noise, a fully closed outline around the silhouette (hair, halo and staff included), light from the top-left. Replace art_catalog/01_주인공/스탠딩/sera.png and art_catalog/01_주인공/전투유닛_및_미러전/sera.png (sera_alt.png = same drawing with the rival palette). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 세라 스탠딩(47x56)과 전투 기본 시트(360x92, 120x92 칸 3개)를 약 20색, 덩어리 음영, 닫힌 #080911 외곽선으로 다시 그린다. 세 번째 칸은 진짜 공격 자세로 바꾼다.
+
+**3. 카인 미러전 모션: 분홍 필터 덧칠로 화염 색과 정지 그림 색이 둘 다 사라짐** (급함, 지적: 통일감)
+- 파일: `art_catalog/01_주인공/전투유닛_및_미러전/kain_alt_moves.png`
+- 문제: 32칸 전체에 분홍·보라 단색 필터를 씌워 검·스카프·눈이 탁한 자홍으로 뭉개졌다. 같은 상대의 정지 그림 kain_alt.png는 파랑으로 다시 칠해져 있어 전투 중 상대 색이 서로 다르다. 다른 주인공 시트처럼 직접 칠한 그림으로도 보이지 않는다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96, 32프레임(kain_moves.png와 같은 배치·같은 포즈), 기준점 발밑 가운데, 칸 안 x≈79, 발바닥 y=88
+- 맞출 파일: `art_catalog/01_주인공/전투유닛_및_미러전/kain_alt.png`, `art_catalog/01_주인공/전투모션_기본몸체/kain_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Rival-colour version of the fire swordsman hero, chibi 2-head-tall, facing right. Redraw file kain_alt_moves.png as a 1280x384 sheet, 8 columns x 4 rows, 160x96 cells, 32 frames with exactly the same poses, timing, positions and silhouettes as kain_moves.png (idle, skill, attack, hit and fall frames). Anchor: feet bottom-centre, about x=79, sole on y=88 in every cell. Do NOT tint the whole image; do a hand palette swap that matches kain_alt.png: scarf, sword blade and eye glow in a cool cobalt-blue ramp (4-5 steps from deep navy to pale ice blue), armour trim keeps gold, black hair and dark armour keep their original values, skin stays natural. Light from the upper left, same shading layout as the original sheet. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): kain_moves.png와 포즈·배치(160x96 칸, 8x4)는 그대로 두고, 필터 대신 kain_alt.png처럼 스카프·검·눈만 코발트 파랑 4~5단계로 직접 바꿔 칠한다. 금장식·검은 머리·피부는 그대로 둔다.
+
+**4. 에린 미러전 모션: 보라 필터로 대지 속성 초록이 사라지고 정지 그림(주황)과 어긋남** (급함, 지적: 통일감)
+- 파일: `art_catalog/01_주인공/전투유닛_및_미러전/erin_alt_moves.png`
+- 문제: 초록 망토와 덩굴이 회보라로 덮여 대지 속성이 안 보이고, 머리카락까지 자주색으로 바뀌었다. erin_alt.png와 라이벌 시트는 붉은 주황으로 다시 칠해져 있어 색 계획이 둘로 갈린다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96, 32프레임(erin_moves.png와 같은 배치), 기준점 발밑 가운데, 칸 안 x≈79, 발바닥 y=88
+- 맞출 파일: `art_catalog/01_주인공/전투유닛_및_미러전/erin_alt.png`, `art_catalog/01_주인공/전투유닛_및_미러전/heroes_360x552_normal_rival.png`, `art_catalog/01_주인공/전투모션_기본몸체/erin_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Rival-colour version of the forest beast-tamer heroine with a wooden staff, chibi 2-head-tall, facing right. Redraw file erin_alt_moves.png as a 1280x384 sheet, 8 columns x 4 rows, 160x96 cells, 32 frames with exactly the same poses, positions and silhouettes as erin_moves.png, including the vine-whip attack frames. Anchor: feet bottom-centre, about x=79, sole on y=88. No global tint: hand palette swap matching erin_alt.png - green cloak, tunic and vines become a rust-red to burnt-orange ramp (4-5 steps), the staff gem becomes amber-orange, brown hair, green eyes, skin and leather keep their original colours. Light from the upper left. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): erin_moves.png 포즈 그대로 두고, erin_alt.png처럼 초록 옷·덩굴만 녹 빨강~주황 4~5단계로 바꾼다. 갈색 머리·초록 눈·피부는 그대로 둔다.
+
+**5. 클로에 미러전 모션: 머리·피부까지 분홍으로 물듦** (급함, 지적: 통일감)
+- 파일: `art_catalog/01_주인공/전투유닛_및_미러전/chloe_alt_moves.png`
+- 문제: 필터 때문에 흰 머리와 피부까지 연분홍으로 변해 인물이 다른 사람처럼 보인다. chloe_alt.png 정지 그림은 머리·피부를 그대로 두고 로브와 수정만 보라로 바꿨다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96, 32프레임(chloe_moves.png와 같은 배치), 기준점 발밑 가운데, 칸 안 x≈79, 발바닥 y=88
+- 맞출 파일: `art_catalog/01_주인공/전투유닛_및_미러전/chloe_alt.png`, `art_catalog/01_주인공/전투모션_기본몸체/chloe_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Rival-colour version of the frost mage heroine with long silver-white hair and an ice-crystal staff, chibi 2-head-tall, facing right. Redraw file chloe_alt_moves.png as a 1280x384 sheet, 8 columns x 4 rows, 160x96 cells, 32 frames with exactly the same poses, positions and effects as chloe_moves.png. Anchor: feet bottom-centre, about x=79, sole on y=88. No global tint: hand palette swap matching chloe_alt.png - navy robe becomes deep violet to lilac (4-5 steps), ice crystals, magic circle and ice shards become magenta-violet crystals, silver-white hair, blue eyes and skin keep their original colours. Light from the upper left. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): chloe_moves.png 포즈 그대로 두고, chloe_alt.png처럼 로브는 보라, 수정·얼음 조각은 자홍 수정으로만 바꾼다. 머리·눈·피부는 원래 색을 유지한다.
+
+**6. 로안 미러전 모션: 보라 필터, 정지 그림(흰 코트+빨강 망토)과 다름** (급함, 지적: 통일감)
+- 파일: `art_catalog/01_주인공/전투유닛_및_미러전/roan_alt_moves.png`
+- 문제: 회색 코트와 머리가 모두 보라로 물들어 무속성다운 무채색이 사라졌다. roan_alt.png는 밝은 회백 코트에 빨간 안감, 은색 동전으로 칠해져 있어 서로 맞지 않는다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96, 32프레임(roan_moves.png와 같은 배치), 기준점 발밑 가운데, 칸 안 x≈79, 발바닥 y=88
+- 맞출 파일: `art_catalog/01_주인공/전투유닛_및_미러전/roan_alt.png`, `art_catalog/01_주인공/전투유닛_및_미러전/roan_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Rival-colour version of the grey-haired tactician hero with a rapier and floating coins, chibi 2-head-tall, facing right. Redraw file roan_alt_moves.png as a 1280x384 sheet, 8 columns x 4 rows, 160x96 cells, 32 frames with exactly the same poses, positions and coin-shot effects as roan_moves.png. Anchor: feet bottom-centre, about x=79, sole on y=88. No global tint: hand palette swap matching roan_alt.png - coat becomes pale ash-white (4-5 grey steps), cape lining becomes crimson red, gold coins and coin shots become silver-white, grey hair, amber eyes and skin keep their original colours. Light from the upper left. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): roan_moves.png 포즈 그대로 두고, roan_alt.png처럼 코트는 회백, 망토 안감은 진홍, 동전은 은색으로 바꾼다. 머리·눈·피부는 그대로 둔다.
+
+**7. 카인 전투 몸체: 어두운 갑옷이 바닥에 묻혀 하반신이 사라짐** (급함, 지적: 그림 품질, 가독성·개성)
+- 파일: `art_catalog/01_주인공/전투모션_기본몸체/kain_moves.png`
+- 문제: 실제 전투 화면(약 60px)에서 검은 갑옷·바지·부츠가 어두운 돌바닥과 명도가 같아 하반신 실루엣이 사라지고, 상징인 불꽃 검이 장비 날개 뒤에 가려져 '화염 검사'라는 역할이 빨간 머플러로만 읽힌다.
+- 함께 본 지적 — 그림 품질: 240색(전투 기본 시트는 480색)의 축소 노이즈로 갑옷과 망토가 자글자글하고, 외곽선이 #080911이 아닌 #16101E라 클로에·에린 옆에 서면 선 굵기와 밀도가 달라 보인다. 스탠딩/kain.png(57x54)와 전투유닛_및_미러전/kain.png·kain_alt.png·kain_alt_moves.png도 같은 상태이고, 기본 시트 세 번째 칸은 공격 자세가 아니다.
+- 크기 1280x384, 배치 한 장 / 8칸x4줄, 칸 160x96 (32프레임, 기존 프레임 순서 그대로), 기준점 발밑 가운데(칸 아래쪽 받침 위치 유지)
+- 맞출 파일: `art_catalog/01_주인공/스탠딩/kain.png`, `art_catalog/01_주인공/전투유닛_및_미러전/kain.png`, `art_catalog/01_주인공/전투모션_기본몸체/chloe_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the 32-frame battle body sheet of Kain, a chibi 2-head-tall fire swordsman (black spiky hair, red eyes, red scarf, dark armour, glowing red-orange greatsword), three-quarter front view facing right. Keep every pose, frame order and foot position of the current kain_moves.png, but fix readability on a dark stone battle floor: lift the armour, trousers and boots by one to two value steps (dark charcoal-brown instead of near-black), add a warm ember-orange rim light along the right and top edges of shoulders, gauntlets, knees and boots, add small glowing ember cracks on the greaves, and hold the flaming sword in front of the body or out to the side in idle frames so it is never hidden behind the back (equipment wings are layered behind the body in game). The sword must be the brightest shape in every frame. Sheet 1280x384, 8 columns x 4 rows, cell 160x96, character about 48x56 inside each cell, anchor bottom-centre at the same feet line as now. Match chloe_moves.png in scale and outline weight. Replace kain_moves.png (gear) and update units/kain.png to use the same body. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 카인 32프레임 시트를 포즈·순서 유지하고 다시 그림: 갑옷·바지·부츠 명도 1~2단계 올리기, 어깨·무릎·부츠 오른쪽 위에 주황 잔불 테두리 빛, 정강이에 불씨 균열, 대기 프레임에서 불꽃 검을 몸 앞/옆에 두어 날개에 안 가리게. 검이 매 프레임 가장 밝게.
+
+**8. 로안 전투 몸체: 회색 몸이 회색 바닥과 섞여 개성이 안 보임** (급함, 지적: 그림 품질, 가독성·개성)
+- 파일: `art_catalog/01_주인공/전투모션_기본몸체/roan_moves.png`
+- 문제: 무속성 전술가라 채도가 낮은 것은 맞지만, 회색 코트·회색 머리가 회색 돌바닥과 같은 명도라 실루엣이 녹고, 가는 세검은 1px이라 전투 크기에서 거의 안 보인다. 금색 카드 세 장만 남아 역할(전술가)이 약하게 읽힌다.
+- 함께 본 지적 — 그림 품질: 20색으로 깔끔하지만 외곽선이 규격색 #080911이 아니라 #16101E라 클로에·에린보다 선이 살짝 옅고 보라빛이 돈다. 스탠딩/roan.png와 전투유닛_및_미러전/roan.png·roan_alt.png·roan_alt_moves.png도 같다.
+- 크기 1280x384, 배치 한 장 / 8칸x4줄, 칸 160x96, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/01_주인공/스탠딩/roan.png`, `art_catalog/01_주인공/결전기술_컷인/ult_roan.png`, `art_catalog/01_주인공/전투모션_기본몸체/kain_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the 32-frame battle body sheet of Roan, a chibi 2-head-tall neutral tactician (silver-grey swept hair, amber eyes, long military coat, slim sabre in one hand, three floating golden tactic cards in the other), three-quarter front view facing right. Keep all poses, frame order and feet positions of the current roan_moves.png, but make him readable on grey stone: use a clear two-value split — a deep slate-navy coat with bright ivory-white lapels, cravat and coat lining, gold buttons and epaulettes; keep hair light silver so the head pops; draw the sabre blade 2px wide with a white highlight edge; make the three tactic cards larger (about 5x7 px each) in bright gold with a dark inner symbol so they read as cards, not coins. No elemental colour (no fire red, ice blue, holy gold glow, dark purple, or earth green as the main hue). Sheet 1280x384, 8 columns x 4 rows, cell 160x96, character about 48x56, anchor bottom-centre on the current feet line. Match ult_roan.png coat design and kain_moves.png scale. Replace roan_moves.png (gear) and units/roan.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 로안 32프레임 시트를 포즈 유지하고 다시 그림: 짙은 남회색 코트 + 밝은 상아색 깃·안감·스카프로 명도 대비, 머리는 밝은 은색, 세검 2px+흰 반사선, 금색 전술 카드를 5x7px로 키워 동전 아닌 카드로 보이게. 속성색은 주색으로 쓰지 않음. 컷인 코트 디자인과 맞춤.
+
+**9. 녹스 전투 모션·스탠딩: 노이즈 질감, 외곽선 색 불일치** (보통, 지적: 그림 품질, 가독성·개성)
+- 파일: `art_catalog/01_주인공/전투모션_기본몸체/nox_moves.png`
+- 문제: 267색(전투 기본 시트는 405색)의 노이즈 질감이라 보라·검정 로브가 어두운 얼룩으로 뭉치고, 외곽선이 #16101E라 다른 주인공과 맞지 않는다. 스탠딩/nox.png(55x54)와 전투유닛_및_미러전/nox.png·nox_alt.png·nox_alt_moves.png도 같고, 기본 시트 세 번째 칸은 공격 자세가 아니다.
+- 함께 본 지적 — 가독성·개성: 얼굴·금테·해골불은 잘 보이지만 짙은 보라 로브 하단이 어두운 바닥과 섞여 몸이 떠 보이고, 초승달 지팡이가 장비 날개와 겹쳐 '소환사' 실루엣이 흐려진다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96, 29프레임 사용, 기준점 발밑 가운데, 칸 안 x≈80·y=88
+- 맞출 파일: `art_catalog/01_주인공/전투모션_기본몸체/chloe_moves.png`, `art_catalog/01_주인공/전투모션_기본몸체/erin_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the battle motion sheet of Nox, a chibi (2-head-tall) dark summoner in a deep purple hooded robe with gold trim, pale skin and silver hair under the hood, a crescent-moon staff in the right hand and a small pink-violet skull wisp floating over the left palm, facing right. Sheet 1280x384 px, 8 columns x 4 rows, each cell 160x96 px, 29 frames: row 1 = 8 idle frames (wisp bobs); row 2 = 8 summoning frames; row 3 = 4 attack frames sending the skull wisp to the right + 4 hurt frames; row 4 = 5 knockdown frames ending lying flat; last 3 cells empty. Body about 55x54 px, feet bottom-centre at x=80, y=88. Use about 20-24 colours: robe purple in 4 distinct tones so folds read clearly against black, gold trim in 3 tones, flat clustered shading, no noise, light from the top-left. Replace nox_moves.png, and redraw art_catalog/01_주인공/스탠딩/nox.png (55x54) and art_catalog/01_주인공/전투유닛_및_미러전/nox.png (360x92, 3 cells 120x92: idle, idle breath, real attack pose) in the same palette. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 녹스 모션 시트, 스탠딩(55x54), 전투 기본 시트를 20~24색, 보라 4단계, #080911 외곽선으로 다시 그린다. 노이즈는 없애고 세 번째 칸은 진짜 공격 자세로 바꾼다.
+
+**10. 카인 결전기술 컷인: 노이즈 디더링, 보라색 테두리 띠** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/01_주인공/결전기술_컷인/ult_kain.png`
+- 문제: 1,679색의 픽셀 단위 노이즈로 머리카락과 갑옷이 지글거리고, #080911 외곽선 바로 안쪽에 자홍·보라색 띠(예: 100,10,90)가 한 겹 더 붙어 있다. 축소할 때 생긴 찌꺼기로 보인다. ult_nox.png와 ult_roan.png도 같은 보라 띠가 뚜렷하다(가장자리 픽셀의 2~4%).
+- 크기 320x200, 배치 한 장, 기준점 인물 상반신, 아래쪽 가장자리에 붙임
+- 맞출 파일: `art_catalog/01_주인공/결전기술_컷인/ult_sera.png`, `art_catalog/01_주인공/결전기술_컷인/ult_chloe.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the ultimate-skill cut-in of Kain, a young fire swordsman with spiky black hair, red eyes, a long red scarf blowing to the left, dark plate armour with gold trim, swinging a blazing red-orange greatsword diagonally up to the right, surrounded by flame tongues; upper body, 3/4 view facing right. Canvas 320x200 px, figure fills the left-centre, cut off at the bottom edge. Clean cel-style pixel shading with 4-5 tones per material (hair, skin, armour, scarf, sword, flame), clustered pixels with no per-pixel noise or dithering, and no coloured halo or purple fringe just inside the outline. Use a limited palette of about 48 colours. Replace ult_kain.png; apply the same clean-up (remove purple inner fringe, reduce noise) to ult_nox.png and ult_roan.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 카인 컷인(320x200)을 재질마다 4~5단계, 약 48색의 깔끔한 덩어리 음영으로 다시 그린다. 외곽선 안쪽의 보라 띠와 노이즈를 없애고, ult_nox·ult_roan도 같은 기준으로 정리한다.
+
+**11. 세라 미러전 모션: 분홍 필터로 성광 금빛이 탁해지고 정지 그림(파랑 장식)과 다름** (보통, 지적: 통일감)
+- 파일: `art_catalog/01_주인공/전투유닛_및_미러전/sera_alt_moves.png`
+- 문제: 금빛 후광과 빛 공격이 분홍으로 탁해졌고, 머리도 분홍빛이 돈다. sera_alt.png는 장식과 빛을 하늘색으로 바꿨기 때문에 두 그림이 어긋난다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96, 32프레임(sera_moves.png와 같은 배치), 기준점 발밑 가운데, 칸 안 x≈79, 발바닥 y=88
+- 맞출 파일: `art_catalog/01_주인공/전투유닛_및_미러전/sera_alt.png`, `art_catalog/01_주인공/전투모션_기본몸체/sera_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Rival-colour version of the holy-light priestess with a halo and a star-topped staff, chibi 2-head-tall, facing right. Redraw file sera_alt_moves.png as a 1280x384 sheet, 8 columns x 4 rows, 160x96 cells, 32 frames with exactly the same poses and positions as sera_moves.png. Anchor: feet bottom-centre, about x=79, sole on y=88. No global tint: hand palette swap matching sera_alt.png - gold trim, halo, staff star and the light-beam attack become a sky-blue to white-cyan ramp (4-5 steps), drawn as crisp shards and sparks rather than soft clouds; the black dress stays black, platinum hair, blue eyes and skin keep their original colours. Light from the upper left. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): sera_moves.png 포즈 그대로 두고, sera_alt.png처럼 금장식·후광·빛 공격만 하늘색 4~5단계로 바꾼다. 빛은 뭉게구름 말고 또렷한 조각으로 그린다. 검은 드레스·머리·피부는 그대로 둔다.
+
+**12. 세라 컷인: 흰·파랑 사제복이라 SD의 검정·금 드레스와 다른 옷** (보통, 지적: 통일감)
+- 파일: `art_catalog/01_주인공/결전기술_컷인/ult_sera.png`
+- 문제: 스탠딩·전투 SD의 세라는 검은 드레스에 금장식, 손에 금빛 등불을 든 모습이다. 컷인은 흰 로브에 파란 장식이고 등불도 없어 같은 인물로 바로 이어 보이지 않는다.
+- 크기 320x200, 배치 한 장(상반신 컷인), 기준점 아래 가장자리에 몸이 닿는 상반신, 얼굴은 가운데
+- 맞출 파일: `art_catalog/01_주인공/스탠딩/sera.png`, `art_catalog/01_주인공/결전기술_컷인/ult_kain.png`, `art_catalog/01_주인공/결전기술_컷인/ult_chloe.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Bust-up ultimate cut-in of the holy-light priestess: long platinum-blonde hair, blue eyes, golden spiked halo, holding the star-topped golden staff in one hand and a small golden oil lamp glowing in the other, wearing the same outfit as her chibi sprite sera.png - a black high-collared dress with ornate gold filigree trim and a cream inner panel. Three-quarter view facing right, calm determined expression, a few golden light sparks around her. Redraw file ult_sera.png at 320x200, figure cropped at the bottom edge, face near the centre, same framing, line weight, rim highlight and detail density as ult_kain.png and ult_chloe.png. Light from the upper left. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 컷인 옷을 SD와 같은 검정 드레스와 금 세공 장식으로 바꾸고, 별 지팡이와 금빛 등불을 들린다. 320x200 상반신으로, ult_kain·ult_chloe와 같은 구도와 선 굵기로 그린다.
+
+**13. 로안 컷인: 검정 군복과 카드 소품이 SD의 회색 코트와 금화와 다름** (보통, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/01_주인공/결전기술_컷인/ult_roan.png`
+- 문제: SD 로안은 회청색 롱코트에 금 단추, 파란 망토 안감 차림이고 금화를 띄운다. 컷인은 견장 달린 검정 군복에 카드를 띄우고 있어 옷 색과 상징 소품이 모두 다르다.
+- 함께 본 지적 — 가독성·개성: 컷인의 검은 제복·금 견장은 스탠딩·전투의 회청색 코트와 색이 달라 같은 인물로 바로 이어지지 않고, 검은색이 어둠 속성처럼 읽힌다. 세라 컷인도 파란 망토가 들어가 스탠딩의 흰·금 인상과 다소 어긋난다.
+- 크기 320x200, 배치 한 장(상반신 컷인), 기준점 아래 가장자리에 몸이 닿는 상반신, 얼굴은 가운데
+- 맞출 파일: `art_catalog/01_주인공/스탠딩/roan.png`, `art_catalog/01_주인공/결전기술_컷인/ult_kain.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Bust-up ultimate cut-in of the grey-haired tactician: swept silver-grey hair, amber eyes, holding a slim rapier diagonally, three gold coins floating beside his open hand, wearing the same outfit as his chibi sprite roan.png - a blue-grey long coat with gold buttons and gold trim, white cravat, dark blue cape lining. Three-quarter view facing right, cool confident expression. Redraw file ult_roan.png at 320x200, figure cropped at the bottom edge, face near the centre, same framing, line weight and detail density as ult_kain.png. Light from the upper left. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 컷인 옷을 SD와 같은 회청색 롱코트·금 단추·파란 안감으로 바꾸고, 카드 대신 금화 3개를 띄운다. 레이피어는 그대로 들린다.
+
+**14. 카인 미러전 색: 파란 검·머플러가 냉기 속성으로 읽힘** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/01_주인공/전투유닛_및_미러전/kain_alt.png`
+- 문제: 미러전 상대 카인이 파란 검·파란 머플러라 같은 화면에서 클로에(냉기)나 냉기 몬스터로 오인된다. 상대 색은 속성 색은 유지하고 다른 부분을 바꿔야 한다.
+- 크기 360x92, 배치 한 장 / 3칸x1줄, 칸 120x92 (같은 디자인의 _alt_moves는 1280x384, 8칸x4줄, 칸 160x96), 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/01_주인공/전투유닛_및_미러전/kain.png`, `art_catalog/01_주인공/전투유닛_및_미러전/nox_alt.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Recolour the rival (mirror match) version of Kain, the chibi fire swordsman, three-quarter front view facing right, same poses and pixel layout as kain.png. The rival must still read as FIRE: keep the greatsword glowing red-orange-yellow fire. Change the other parts instead: armour in pale bone-white and steel grey with gold edges, scarf in deep black-crimson with white tips, hair ash-white, eyes golden. Silhouette identical so both Kains are recognisable as the same hero, but the light armour clearly separates the rival from the player's dark Kain. No blue or purple anywhere. Sheet 360x92, 3 cells of 120x92, anchor bottom-centre; apply the same palette to kain_alt_moves.png (1280x384, 8x4 cells of 160x96). Replace kain_alt.png and kain_alt_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 미러전 카인: 불꽃 검 색은 유지, 갑옷을 흰 뼈색·강철 회색+금테, 머플러는 검붉은색+흰 끝, 머리 잿빛 흰색, 눈 금색. 파랑·보라 금지. _alt_moves에도 같은 색 적용.
+
+**15. 에린 미러전 색: 주황·빨강 망토가 화염 속성으로 읽힘** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/01_주인공/전투유닛_및_미러전/erin_alt.png`
+- 문제: 상대 에린이 주황·붉은 망토와 주황 덩굴 공격이라 화염 주인공·화염 몬스터와 헷갈린다. 대지 속성 색 범위 안에서 바꿔야 한다.
+- 크기 360x92, 배치 한 장 / 3칸x1줄, 칸 120x92 (_alt_moves 1280x384, 8칸x4줄, 칸 160x96), 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/01_주인공/전투유닛_및_미러전/erin.png`, `art_catalog/01_주인공/전투유닛_및_미러전/roan_alt.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Recolour the rival version of Erin, the chibi earth beast-tamer (long brown hair, hooded cloak, wooden vine staff with a gem), three-quarter front view facing right, same poses and pixel layout as erin.png. Keep it clearly EARTH: replace the current orange-red cloak with dark olive and deep moss green-black cloak, ochre-sand tunic, and an amber-yellow stone gem on the staff; vine attack effect in olive and amber, not orange flame colours. Hair dark chestnut. No red, no orange-red, no fire glow. Sheet 360x92, 3 cells of 120x92, anchor bottom-centre; apply the same palette to erin_alt_moves.png (1280x384, 8x4 cells of 160x96). Replace erin_alt.png and erin_alt_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 미러전 에린: 주황·빨강 대신 짙은 올리브·이끼색 망토, 황토색 상의, 호박색 보석과 올리브·호박색 덩굴 효과. 빨강·주황 금지. _alt_moves도 같게.
+
+**16. 클로에 미러전 색: 보라 로브·분홍 얼음이 어둠 속성으로 읽힘** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/01_주인공/전투유닛_및_미러전/chloe_alt.png`
+- 문제: 상대 클로에가 보라 로브와 분홍·자주 얼음 결정이라 녹스(어둠)의 보라와 겹쳐 속성이 어둠처럼 보인다.
+- 크기 360x92, 배치 한 장 / 3칸x1줄, 칸 120x92 (_alt_moves 1280x384, 8칸x4줄, 칸 160x96), 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/01_주인공/전투유닛_및_미러전/chloe.png`, `art_catalog/01_주인공/스탠딩/nox.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Recolour the rival version of Chloe, the chibi ice mage (long pale hair, fur-trimmed robe, ice crystal staff and floating crystal), three-quarter front view facing right, same poses and pixel layout as chloe.png. Keep it clearly ICE but distinct from the player's light-blue Chloe: deep navy and teal robe with white fur trim, silver accents, hair cool white with a slight teal shade, ice crystals and shard projectiles in bright cyan-white. No purple, magenta or pink anywhere (those belong to the dark element). Sheet 360x92, 3 cells of 120x92, anchor bottom-centre; apply the same palette to chloe_alt_moves.png (1280x384, 8x4 cells of 160x96). Replace chloe_alt.png and chloe_alt_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 미러전 클로에: 보라·분홍 대신 짙은 남색·청록 로브+흰 털, 은색 장식, 시안·흰색 얼음 결정과 투사체. 보라·자홍 금지. _alt_moves도 같게.
+
+**17. 클로에 공격 프레임: 얼음 화살이 칸 오른쪽 끝에 닿음** (여유, 지적: 그림 품질)
+- 파일: `art_catalog/01_주인공/전투모션_기본몸체/chloe_moves.png`
+- 문제: 3줄 3·4번째 칸(공격)의 얼음 화살 끝이 x=159, 즉 칸 경계에 닿아 있어 잘린 것으로 보이고, 이웃 칸과 붙어 보일 위험이 있다. 전투유닛_및_미러전/chloe_moves.png와 chloe_alt_moves.png도 같다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96, 문제 칸: 3줄 3·4번째, 기준점 발밑 가운데, 칸 안 x≈80·y=88
+- 맞출 파일: `art_catalog/01_주인공/전투모션_기본몸체/erin_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Fix two attack frames of Chloe, a chibi (2-head-tall) ice mage with long pale-blue hair, a navy-and-white robe and a crystal staff, facing right and firing ice shards to the right. In chloe_moves.png (1280x384 px, 8 columns x 4 rows, cells 160x96), redraw row 3 cells 3 and 4 so the ice shards end at least 3 px before the right cell edge (x <= 156 inside the cell), keeping the body, palette and feet position (bottom-centre x=80, y=88) identical to the neighbouring frames. Apply the same fix to art_catalog/01_주인공/전투유닛_및_미러전/chloe_moves.png and chloe_alt_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 클로에 모션 3줄 3·4번째 칸의 얼음 화살을 칸 오른쪽 끝에서 3px 이상 안쪽으로 줄인다. 몸과 발밑 위치는 그대로 둔다.
+
+**18. 세라 미러전 색: 파란 지팡이·장식이 냉기로 읽힘** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/01_주인공/전투유닛_및_미러전/sera_alt.png`
+- 문제: 상대 세라의 지팡이 별과 장식이 파랑으로 바뀌어 성광(금빛) 속성이 약해지고 클로에 쪽 냉기 색과 겹친다.
+- 크기 360x92, 배치 한 장 / 3칸x1줄, 칸 120x92 (_alt_moves 1280x384, 8칸x4줄, 칸 160x96), 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/01_주인공/전투유닛_및_미러전/sera.png`, `art_catalog/01_주인공/전투유닛_및_미러전/chloe.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Recolour the rival version of Sera, the chibi holy priestess (long pale blonde hair, golden halo, white robe, star-headed golden staff, golden lamp), three-quarter front view facing right, same poses and pixel layout as sera.png. Keep it clearly HOLY: halo, staff star and lamp stay bright warm gold. Change the robe to white with deep crimson-rose sashes and trim, hair warm rose-gold. No blue or cyan anywhere. Sheet 360x92, 3 cells of 120x92, anchor bottom-centre; apply the same palette to sera_alt_moves.png (1280x384, 8x4 cells of 160x96). Replace sera_alt.png and sera_alt_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 미러전 세라: 후광·지팡이 별·등불은 금색 유지, 로브는 흰색+진한 장밋빛 띠, 머리 장밋빛 금발. 파랑·청록 금지. _alt_moves도 같게.
