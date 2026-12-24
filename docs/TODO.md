@@ -1296,3 +1296,200 @@ Standing sprite of a frost siren (mermaid singer), replacing siren.png. 43x54 px
 Field card illustration 'eternal ice plain': a frozen lake framed by tall ice spires on both sides, distant snowy mountains, starry night sky with a faint cyan-to-pale-blue aurora (no green, no purple), ice cliff edge in the foreground. Portrait 144x180 px, full-bleed, same composition as the current w_land.png. Draw it at a 2x2 px pixel grid (effective 72x90 art, each art pixel an exact 2x2 block) like g_land.png and d_land.png, with simplified large shapes. Cold palette only: navy, steel blue, cyan, ice white, 4-5 steps per hue. Light from the upper left. Replace file: art_catalog/05_냉기/마법_함정_지형/w_land.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 지금 구도(양옆 얼음 첨탑, 얼어붙은 호수, 먼 설산) 그대로, 오로라는 녹색·보라 대신 청록~옅은 파랑. 144x180, 2x2px 격자로 큰 덩어리 위주 단순화. 남색·강철빛 파랑·청록·얼음 흰색만.
+
+### 06_성광 — 7.4점
+그림 품질 7.6 · 통일감 7.3 · 가독성·개성 7.4
+- 그림 품질: 생물 스탠딩 11개와 전투 시트 22개는 품질이 매우 좋다. 외곽선은 100% #080911 1px이고, 반투명·안티에일리어싱이 없으며, 찌꺼기 픽셀도 없고, 160x96 칸 8x4(29칸 사용) 안에서 잘리거나 어긋난 곳이 없다. 문제는 마법/함정/지형 카드 9장 중 5장(l_trap_mirror, l_ray, l_trap_revive, l_bless, l_land)이다. 작은 그림을 확대한 것처럼 2~4px 크기가 들쭉날쭉한 모자이크 덩어리로 되어 있어(가로 같은 색 연속 평균 2.7~4.7px, 반면 l_formation·l_trap_sanctuary 등 정상 4장은 1.5~1.8px), 같은 폴더 안에서 도트 밀도가 확연히 다르다. 생물 중에서는 발키리의 몸통·장비 디테일이 지저분해 형태가 뭉개지는 점이 아쉽다.
+- 통일감: 생물 스탠딩·전투 시트는 크기(43~67px), 1px #080911 외곽선, 왼쪽 위 빛, 흰색+금색 팔레트가 다른 속성 폴더와 잘 맞는다. 가장 큰 어긋남은 마법/함정/지형 카드 9장의 도트 밀도가 둘로 갈린 것이다: bless·land·ray·trap_mirror·trap_revive는 2x2 큰 도트(72x90 격자)인데 formation·judgement·land_citadel·trap_sanctuary는 1px 잔노이즈 그림이라 나란히 놓으면 다른 게임 그림처럼 보인다. 그 밖에 근위창병·시종·천마기병의 공격 이펙트와 시종 몸 색이 냉기처럼 푸른 빛이고, 빛의 위습만 생물이 아닌 물건(등불)이라 다른 속성 위습들과 결이 다르다.
+- 가독성·개성: 흰색·금색·후광으로 성광 속성은 확실히 드러나고, 캐릭터 하나하나의 그림 수준과 무기 실루엣(대포·창·검방패·활)도 좋다. 다만 같은 성광 무대(베이지·금색 바닥)에서는 금색·흰색 몸통이 바닥에 묻혀 그리핀·천마가 특히 안 보이고, 날개 달린 금발·흰 날개 유닛(발키리·집행동자·천마·그리핀)과 회색 기사 셋(성기사·근위창병·방패 시종)이 전투 칸 크기에서 서로 헷갈린다. 마법 카드는 분위기가 좋지만 심판의 섬광과 천벌의 성광포가 둘 다 하늘에서 내리꽂는 세로 빛기둥이라 구별이 어렵다.
+
+**1. 성광의 거울: 확대 모자이크, 도트 밀도가 폴더에서 가장 거칠다** (급함, 지적: 그림 품질)
+- 파일: `art_catalog/06_성광/마법_함정_지형/l_trap_mirror.png`
+- 문제: 그림 전체가 3~5px 크기가 제각각인 블록으로 되어 있어 1px 도트 그림으로 보이지 않는다(가로 같은 색 연속 평균 4.7px). 거울 틀 장식이 갈색 노이즈 덩어리로 뭉개졌고, 거울면의 섬광도 형태 없는 얼룩이다. 정상 카드 l_formation·l_trap_sanctuary와 나란히 놓으면 바로 차이가 난다.
+- 크기 144x180, 배치 한 장 (카드 일러스트, 화면 가득 채움), 기준점 화면 가득 채움 (중심 구도)
+- 맞출 파일: `art_catalog/06_성광/마법_함정_지형/l_trap_sanctuary.png`, `art_catalog/06_성광/마법_함정_지형/l_formation.png`, `art_catalog/05_냉기/마법_함정_지형/w_trap_counter.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw card illustration l_trap_mirror.png (trap card 'Mirror of Holy Light'), 144x180 px, single image, full-bleed scene filling the whole canvas edge to edge with an opaque dark background (deep navy-black dark-fantasy chapel interior, faint gothic arches). Centre: an upright oval hand mirror/standing mirror with an ornate gold baroque frame drawn with clear readable scrollwork (gold in 4-5 steps from dark ochre to pale highlight), the silver glass surface catching an incoming beam of holy light from the upper right and reflecting it back as a sharp white-gold ray toward the lower left, small 4-point star sparkles. Light from the upper left on the frame. Every pixel must sit on a true 1px grid at native 144x180 resolution - same pixel density as l_trap_sanctuary.png and l_formation.png (fine 1px detail, no 2-4px blocks, no upscaled mosaic, no dithering noise). Keep the gold/ivory/silver light palette and dark background contrast. Replace art_catalog/06_성광/마법_함정_지형/l_trap_mirror.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. (Exception for this card: the scene background is opaque and fills the frame.)
+```
+- 같은 내용 (한국어): 144x180 카드 한 장, 화면 가득 채움. 어두운 예배당 배경에 금빛 바로크 틀의 타원 거울이 오른쪽 위에서 들어온 성광을 왼쪽 아래로 되쏘는 장면. l_trap_sanctuary·l_formation과 같은 1px 원본 해상도 밀도로, 확대 모자이크·노이즈 없이 다시 그리기.
+
+**2. 심판의 섬광: 번개 줄기가 노이즈 모자이크로 뭉개짐** (급함, 지적: 그림 품질, 가독성·개성)
+- 파일: `art_catalog/06_성광/마법_함정_지형/l_ray.png`
+- 문제: 2~4px 블록이 불규칙하게 섞인 확대 모자이크다(평균 3.6px). 번개 줄기 주변이 금색·회색 점 노이즈로 뒤덮여 줄기 외곽이 흐릿하고, 하늘 소용돌이도 얼룩처럼 보인다. 그라데이션을 거칠게 줄인 듯한 색 번짐이 남아 있다.
+- 함께 본 지적 — 가독성·개성: 하늘에서 바닥으로 떨어지는 세로 빛줄기 구도가 l_judgement(천벌의 성광포)와 같아서 손패 크기에서 두 마법을 헷갈린다. 단일 대상 섬광이라는 차이가 그림에 없다.
+- 크기 144x180, 배치 한 장 (카드 일러스트, 화면 가득 채움), 기준점 화면 가득 채움 (위에서 아래로 내리꽂는 세로 구도)
+- 맞출 파일: `art_catalog/06_성광/마법_함정_지형/l_judgement.png`, `art_catalog/06_성광/마법_함정_지형/l_formation.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw card illustration l_ray.png (spell card 'Flash of Judgement'), 144x180 px, single image, full-bleed scene filling the whole canvas with an opaque background. A single jagged bolt of white-gold holy lightning strikes straight down from a dark spiralling storm cloud at the top centre into cracked stone flagstones at the bottom, bursting into a crisp star-shaped impact flash with a few clean branching sparks and small stone chips. The bolt has a hard white core, then pale gold, then gold, then dark ochre edge (stepped bands, not soft glow); the storm cloud uses 4-5 flat steps of slate blue-grey on navy-black. Keep the area around the bolt clean - no speckle noise. Native 1px pixel grid at 144x180, same density and crispness as l_judgement.png and l_formation.png (no 2-4px blocks, no upscaled mosaic). Replace art_catalog/06_성광/마법_함정_지형/l_ray.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. (Exception for this card: the scene background is opaque and fills the frame.)
+```
+- 같은 내용 (한국어): 144x180 카드 한 장. 위쪽 먹구름 소용돌이에서 흰-금색 번개 한 줄기가 아래 갈라진 돌바닥에 내리꽂혀 별 모양 섬광이 터지는 장면. 번개는 흰 심-연금-금-짙은 황토의 계단식 띠로 그리고, 주변 점 노이즈는 없애기. l_judgement와 같은 1px 밀도로.
+
+**3. 기적의 은총: 거친 블록, 날개와 빛무리가 하얗게 날아감** (급함, 지적: 그림 품질)
+- 파일: `art_catalog/06_성광/마법_함정_지형/l_trap_revive.png`
+- 문제: 평균 3.3px 블록의 확대 모자이크다. 날개 깃털과 중앙 빛구슬이 밝은 색 덩어리로 뭉개져 하얗게 날아갔고, 십자가 아래 어두운 띠 경계도 계단처럼 깨진다. 정상 카드들의 섬세한 1px 선과 어울리지 않는다.
+- 크기 144x180, 배치 한 장 (카드 일러스트, 화면 가득 채움), 기준점 화면 가득 채움 (중심 대칭 구도)
+- 맞출 파일: `art_catalog/06_성광/마법_함정_지형/l_trap_sanctuary.png`, `art_catalog/06_성광/마법_함정_지형/l_formation.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw card illustration l_trap_revive.png (trap card 'Grace of Miracles'), 144x180 px, single image, full-bleed scene filling the whole canvas with an opaque dark background (dim chapel altar, near-black brown). Symmetrical composition: a pair of large outspread angel wings in the upper half with individually readable feathers (ivory and pale gold, 4-5 steps, darker ochre feather edges so they do not blow out to white), a small radiant orb of light between them, and below it an ornate golden cross standing on a stone altar, with a few drifting white feathers. Light source is the orb plus upper-left fill. Keep highlights to small areas so the image is not washed out. Native 1px pixel grid at 144x180, same fine density as l_trap_sanctuary.png and l_formation.png (no 2-4px blocks, no upscaled mosaic). Replace art_catalog/06_성광/마법_함정_지형/l_trap_revive.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. (Exception for this card: the scene background is opaque and fills the frame.)
+```
+- 같은 내용 (한국어): 144x180 카드 한 장, 좌우 대칭. 위쪽에 깃털이 하나하나 보이는 큰 천사 날개와 그 사이 빛구슬, 아래에 돌 제단 위 금빛 십자가. 날개는 상아-연금 4~5단계에 황토 테두리로 하얗게 날아가지 않게. 1px 원본 밀도로 다시 그리기.
+
+**4. 백은 성벽 연병장: 1px 잔도트 + 혼자 밝은 낮 장면** (급함, 지적: 통일감)
+- 파일: `art_catalog/06_성광/마법_함정_지형/l_land_citadel.png`
+- 문제: 같은 폴더 카드 절반(l_bless, l_land, l_trap_revive 등)은 2x2 큰 도트인데 이 그림은 1px 잔도트라 밀도가 다르다. 또 다른 성광 카드는 모두 어두운 배경에 금빛이 빛나는 구도인데 이 장만 밝은 낮 하늘이라 지형 카드 l_land와 짝이 맞지 않는다.
+- 크기 144x180 (72x90 격자를 2배 확대), 배치 한 장, 기준점 전체 화면(카드 일러스트, 가장자리까지 채움)
+- 맞출 파일: `art_catalog/06_성광/마법_함정_지형/l_land.png`, `art_catalog/06_성광/마법_함정_지형/l_bless.png`, `art_catalog/06_성광/마법_함정_지형/l_trap_revive.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Full-bleed card illustration for a holy-light terrain card 'silver citadel parade ground': a white-stone fortress with gold-trimmed towers and gold banners seen from the parade yard, at dusk/night under a dark slate sky, warm golden light spilling from gates and windows and a few soft light shafts from upper left, dark stone foreground so the gold glow reads as the focal point. Canvas 144x180 px, but draw on a 72x90 logical grid and upscale 2x nearest-neighbour so every pixel is a clean 2x2 block, same pixel density and same dark-background + gold-glow palette (cream #FFFDEB, gold #FFE278 / #E6A832, slate shadows) as l_land.png, l_bless.png and l_trap_revive.png. Replace file l_land_citadel.png. Opaque scene filling the whole card. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 백은 성채 연병장을 해질녘/밤 어두운 하늘로 다시 그리고, 72x90 격자를 2배 확대한 2x2 도트로 l_land·l_bless와 밀도·색감을 맞춘다. 144x180, 카드 전면.
+
+**5. 백은의 십자진: 1px 잔노이즈 — 2x2 도트 형제 카드와 밀도 불일치** (급함, 지적: 통일감)
+- 파일: `art_catalog/06_성광/마법_함정_지형/l_formation.png`
+- 문제: 바닥과 빛줄기가 1px 노이즈로 채워져 있어 바로 옆 l_bless·l_ray의 큰 도트와 섞이면 해상도가 다른 그림처럼 보인다. 빛 번짐도 잔점으로 흩어져 성광 카드 특유의 굵은 금빛 덩어리감이 약하다.
+- 크기 144x180 (72x90 격자를 2배 확대), 배치 한 장, 기준점 전체 화면(카드 일러스트)
+- 맞출 파일: `art_catalog/06_성광/마법_함정_지형/l_bless.png`, `art_catalog/06_성광/마법_함정_지형/l_trap_revive.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Full-bleed card illustration for a holy-light spell 'silver cross formation': four small silver kite shields with gold crests standing at the corners of a glowing gold X-shaped sigil on a dark cathedral stone floor, vertical pillars of light rising from each shield, a few white feathers drifting, dark gothic arches behind. Light from upper left plus the sigil glow. Canvas 144x180 px drawn on a 72x90 logical grid and upscaled 2x nearest-neighbour (clean 2x2 pixel blocks), with large readable shapes instead of 1px noise; same density and palette as l_bless.png and l_trap_revive.png. Replace file l_formation.png. Opaque scene filling the whole card. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 방패 4개와 금빛 X자 진을 72x90 격자(2배 확대) 큰 도트로 다시 그려 잔노이즈를 없애고 l_bless와 밀도를 맞춘다.
+
+**6. 성광 그리핀: 금색 몸이 성광 무대 바닥에 묻힘** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/06_성광/생물_스탠딩/griffin.png`
+- 문제: 성광 무대(베이지·금색 타일) 전투 화면에서 그리핀의 밝은 금색 몸통과 크림색 날개가 바닥과 명도가 거의 같아 윤곽만 겨우 보인다. 몸 전체가 중간~밝은 톤뿐이라 어두운 덩어리가 없다.
+- 크기 59x56, 배치 한 장 (스탠딩). 같은 디자인으로 생물_전투모션/griffin.png(3칸x1줄, 칸 120x92)와 griffin_moves.png(8칸x4줄, 칸 160x96)도 맞춰 다시 그려야 함, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/06_성광/생물_스탠딩/paladin.png`, `art_catalog/06_성광/생물_스탠딩/valkyrie.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Holy-light griffin creature sprite, side view facing right, standing on all fours with wings half raised, 59x56 px, single frame, anchor at bottom centre between the feet. Redraw griffin.png so it stays readable on a pale beige-and-gold temple floor: lion body in deep bronze and burnt ochre with dark brown shadow undersides (belly, inner legs, tail tuft), eagle head and chest in warm white with a clearly darker grey-brown shadow band under the beak and neck, wing primaries tipped in dark bronze so the wing edge contrasts against light ground, small sky-blue eye and a thin gold halo-like crest feather as the single bright accent. Keep at least 30 percent of the silhouette in the two darkest tones. Light from upper left. Match the proportions and outline weight of paladin.png and valkyrie.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 오른쪽 보는 그리핀 59x56, 발밑 가운데. 사자 몸은 짙은 청동·황토, 배·다리 안쪽은 진한 갈색 그림자, 날개 끝도 진하게 해 밝은 바닥 위에서 윤곽이 서게. 포인트는 하늘색 눈과 금빛 볏 하나. 전투 시트 두 장도 같은 색으로.
+
+**7. 천마 성창기병: 흰 말·흰 날개·은색 기수가 한 덩어리로 뭉개짐** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/06_성광/생물_스탠딩/pegasus_light.png`
+- 문제: 흰 말, 흰 날개, 은색 갑옷 기수가 모두 밝은 톤이라 전투 칸에서 기수와 말이 구분되지 않고, 밝은 성광 바닥 위에서는 실루엣이 녹아 버린다. 기병(돌격 역할)이라는 인상도 약하다.
+- 크기 67x60, 배치 한 장 (스탠딩). 같은 디자인으로 생물_전투모션/pegasus_light.png(3칸x1줄, 칸 120x92)와 pegasus_light_moves.png(8칸x4줄, 칸 160x96)도 맞춰야 함, 기준점 발밑 가운데(앞발·뒷발 사이)
+- 맞출 파일: `art_catalog/06_성광/생물_스탠딩/paladin.png`, `art_catalog/06_성광/생물_스탠딩/lancer_light.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Winged pegasus lancer cavalry sprite, side view facing right, pegasus mid-gallop with front leg raised, armoured rider leaning forward with a long lance pointed forward-right, 67x60 px, single frame, anchor at bottom centre between the hooves. Redraw pegasus_light.png to separate rider from mount: pegasus coat warm white with cool blue-grey shadows and a dark slate mane and tail, wings white with blue-grey under-feathers; rider in polished silver armour with a deep royal-blue tabard and a gold trim, blue plume on the helmet, lance shaft dark brown with a bright gold tip so the forward thrust reads first. Add a dark saddle cloth line between rider and horse. Light from upper left. Keep the horse-plus-rider silhouette wedge-shaped toward the right to read as a charging unit. Match proportions and palette of paladin.png and lancer_light.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 오른쪽 보는 돌격 중 천마 기병 67x60. 말은 흰색+청회색 그림자, 갈기·꼬리는 짙은 청회색, 기수는 은갑옷+짙은 파란 겉옷, 창대는 진갈색·창끝은 금색. 안장 천으로 말과 기수를 가르고 오른쪽으로 뾰족한 돌격 실루엣.
+
+**8. 기사단의 서약: 거친 블록, 검과 방패 윤곽이 뭉툭함** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/06_성광/마법_함정_지형/l_bless.png`
+- 문제: 평균 3.1px 블록의 확대 모자이크라, 검날과 방패 문장 테두리가 2~3px 계단처럼 깨지고 배경 스테인드글라스는 보라색 얼룩이 됐다. 주제(검+방패)는 잘 읽히지만 도트 밀도가 정상 카드의 절반 수준이다.
+- 크기 144x180, 배치 한 장 (카드 일러스트, 화면 가득 채움), 기준점 화면 가득 채움 (대각선 구도)
+- 맞출 파일: `art_catalog/06_성광/마법_함정_지형/l_formation.png`, `art_catalog/06_성광/마법_함정_지형/l_land_citadel.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw card illustration l_bless.png (spell card 'Oath of the Order'), 144x180 px, single image, full-bleed scene filling the whole canvas with an opaque background: dark gothic chapel interior with a large rose stained-glass window behind (muted violet and amber glass panes with clear 1px leading lines, not a blurry smear). Foreground: a golden longsword laid diagonally from lower left to upper right, crossed behind a silver-and-gold kite shield bearing a winged sword emblem; a few small 4-point sparkles. Light from the upper left: blade and shield rim get crisp pale-gold highlights. Native 1px pixel grid at 144x180, same fine density as l_formation.png and l_land_citadel.png (straight 1px blade edges, no 2-3px stair blocks, no upscaled mosaic). Replace art_catalog/06_성광/마법_함정_지형/l_bless.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. (Exception for this card: the scene background is opaque and fills the frame.)
+```
+- 같은 내용 (한국어): 144x180 카드 한 장. 어두운 고딕 예배당, 뒤에 1px 납선이 보이는 장미창. 앞에 왼쪽 아래→오른쪽 위 대각선 금빛 장검과 날개 달린 검 문장의 은금 방패. 왼쪽 위 빛. l_formation 수준의 1px 밀도로.
+
+**9. 성스러운 신전: 거친 블록, 어둡고 탁해 구조가 안 보임** (보통, 지적: 그림 품질, 가독성·개성)
+- 파일: `art_catalog/06_성광/마법_함정_지형/l_land.png`
+- 문제: 평균 2.7px 블록의 확대 모자이크이고, 기둥과 아치가 갈색 계열 얼룩으로 섞여 건축 구조가 잘 안 보인다. 같은 지형 카드 l_land_citadel이 1px로 또렷한 것과 대비된다.
+- 함께 본 지적 — 가독성·개성: 빈 신전 내부가 전체적으로 어둡고 중심 대상이 없어 손패 카드 크기(약 50px 폭)에서 무슨 그림인지 알기 어렵고, 성광 속성의 밝은 인상도 약하다. 함정 l_trap_sanctuary와 배경 아치도 비슷하다.
+- 크기 144x180, 배치 한 장 (카드 일러스트, 화면 가득 채움), 기준점 화면 가득 채움 (정면 원근 구도)
+- 맞출 파일: `art_catalog/06_성광/마법_함정_지형/l_land_citadel.png`, `art_catalog/06_성광/마법_함정_지형/l_trap_sanctuary.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw card illustration l_land.png (field card 'Holy Temple'), 144x180 px, single image, full-bleed scene filling the whole canvas with an opaque background. Front-facing one-point perspective of a gothic temple nave: rows of ribbed stone columns and pointed arches receding toward three tall lancet windows at the back glowing warm gold, light shafts falling onto a plain stone altar in the centre, polished floor tiles with soft stepped reflections. Stone in 4-5 flat steps of cool grey-brown, light in pale gold; columns and arch ribs must read as clear separate shapes with 1px edges. Native 1px pixel grid at 144x180, same fine density and clarity as l_land_citadel.png (no 2-3px blocks, no upscaled mosaic, no muddy smears). Replace art_catalog/06_성광/마법_함정_지형/l_land.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. (Exception for this card: the scene background is opaque and fills the frame.)
+```
+- 같은 내용 (한국어): 144x180 카드 한 장. 정면 소실점 구도의 고딕 신전 회랑으로, 늑골 기둥과 뾰족 아치가 안쪽 금빛 창 세 개로 이어지고 가운데 돌 제단에 빛줄기가 떨어지는 장면. 기둥·아치는 1px 경계로 또렷하게. l_land_citadel과 같은 밀도로.
+
+**10. 성역의 결계진: 1px 잔도트 — 함정 카드 3장 중 혼자 밀도가 다름** (보통, 지적: 통일감)
+- 파일: `art_catalog/06_성광/마법_함정_지형/l_trap_sanctuary.png`
+- 문제: 같은 함정 줄의 l_trap_mirror·l_trap_revive는 2x2 큰 도트인데 이 장만 1px 잔도트 육각 결계라 세 장을 나란히 보면 혼자 선이 가늘고 흐릿해 보인다.
+- 크기 144x180 (72x90 격자를 2배 확대), 배치 한 장, 기준점 전체 화면(카드 일러스트)
+- 맞출 파일: `art_catalog/06_성광/마법_함정_지형/l_trap_revive.png`, `art_catalog/06_성광/마법_함정_지형/l_trap_mirror.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Full-bleed card illustration for a holy-light trap 'sanctuary barrier': a glowing golden hexagon-lattice dome sitting on a rune circle in a dark cathedral crypt, short gold sparks bursting from its rim, dark stone arches behind, warm glow lighting the floor. Canvas 144x180 px drawn on a 72x90 logical grid and upscaled 2x nearest-neighbour (clean 2x2 blocks), hexagon lines 1 logical pixel thick so they read boldly; same density and dark-background + gold palette as l_trap_revive.png and l_trap_mirror.png. Replace file l_trap_sanctuary.png. Opaque scene filling the whole card. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 육각 결계 돔을 72x90 격자(2배 확대)로 다시 그려 l_trap_revive·l_trap_mirror와 도트 굵기를 맞춘다.
+
+**11. 천벌의 성광포: 1px 잔도트 — 마법 카드 줄과 밀도 불일치** (보통, 지적: 통일감)
+- 파일: `art_catalog/06_성광/마법_함정_지형/l_judgement.png`
+- 문제: 구도와 색은 좋지만 구름·성벽·파편이 1px 잔도트라 같은 마법 카드 l_bless·l_ray(2x2 도트)와 해상도가 달라 보인다.
+- 크기 144x180 (72x90 격자를 2배 확대), 배치 한 장, 기준점 전체 화면(카드 일러스트)
+- 맞출 파일: `art_catalog/06_성광/마법_함정_지형/l_ray.png`, `art_catalog/06_성광/마법_함정_지형/l_bless.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Full-bleed card illustration for a holy-light spell 'judgement cannon': a huge golden halo ring with radial spikes in a stormy dark sky firing one thick vertical beam of white-gold light straight down onto a dark castle wall, stone debris and gold sparks exploding outward at the impact. Keep the current composition but redraw it on a 72x90 logical grid upscaled 2x nearest-neighbour (clean 2x2 blocks) so clouds, wall and debris use large readable shapes; same density and palette as l_ray.png and l_bless.png. Canvas 144x180 px. Replace file l_judgement.png. Opaque scene filling the whole card. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 현재 구도(하늘의 금빛 고리 → 성벽 직격 광선)를 유지하고 72x90 격자(2배 확대) 큰 도트로 다시 그려 l_ray·l_bless와 맞춘다.
+
+**12. 근위창병·시종·천마기병 공격 이펙트가 냉기색(푸른 흰빛)** (보통, 지적: 통일감)
+- 파일: `art_catalog/06_성광/생물_전투모션/lancer_light.png`
+- 문제: lancer_light·squire_light·pegasus_light의 공격 프레임 이펙트가 #9CB2D6/#E0ECFF 푸른 흰빛이라 냉기 속성 이펙트처럼 보인다. 같은 폴더 paladin·valkyrie·wisp는 금색(#FFE278/#E6A832) 이펙트라 폴더 안에서도 갈린다.
+- 크기 360x92 (기본 시트), 1280x384 (_moves), 배치 기본: 3칸x1줄, 칸 120x92 (3번째 칸이 공격+이펙트) / _moves: 8칸x4줄, 칸 160x96, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/06_성광/생물_전투모션/paladin.png`, `art_catalog/06_성광/생물_전투모션/paladin_moves.png`, `art_catalog/06_성광/생물_전투모션/valkyrie.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Recolour only the attack effect pixels (slash crescents and lance-thrust streaks) in the battle sheets of three holy-light units, keeping the character pixels, poses and frame positions exactly as they are. Units face right. Replace the icy blue-white effect tones (#9CB2D6, #E0ECFF, #FFFFFF) with the folder's gold light ramp used in paladin.png: #FFFDEB core, #FFE278 mid, #E6A832 edge, darkest #9A6A1E, keeping the same shapes and 1px #080911 outline. Files to fix: lancer_light.png and squire_light.png and pegasus_light.png (360x92, 3 frames in 1 row, 120x92 per frame, effect in frame 3) and their _moves.png sheets (1280x384, 8 columns x 4 rows, 160x96 per frame), anchor at feet centre. Match paladin.png / paladin_moves.png and valkyrie.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 근위창병·시종·천마기병 기본 시트와 _moves 시트의 공격 이펙트만 푸른 흰빛 → 성기사와 같은 금빛 단계로 바꾼다. 캐릭터 도트와 칸 위치는 그대로.
+
+**13. 백은 방패 시종: 몸 색이 회청색 강철 + 남색 천으로 성광 팔레트에서 벗어남** (보통, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/06_성광/생물_스탠딩/squire_light.png`
+- 문제: 다른 성광 유닛은 흰색·크림·금색이 주색인데 시종은 회청색 갑옷과 남색 천이 대부분이고 금색이 거의 없어 냉기 쪽 유닛처럼 읽힌다. 같은 계열 lancer_light도 푸른 깃털이 있지만 몸통은 금 장식이 있어 시종만 튄다.
+- 함께 본 지적 — 가독성·개성: 회색 철모, 은갑옷, 파란 포인트, 방패라서 근위창병(lancer_light)과 색 구성이 같고 성기사(paladin)와도 '방패 든 기사'로 겹친다. 전투 칸에서는 세 기사 중 누가 시종인지 알아보기 어렵다.
+- 크기 45x55, 배치 한 장 (전투 시트 squire_light.png 360x92 3칸, squire_light_moves.png 1280x384 8칸x4줄 칸 160x96도 같은 색으로), 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/06_성광/생물_스탠딩/paladin.png`, `art_catalog/06_성광/생물_스탠딩/archer_light.png`, `art_catalog/06_성광/생물_스탠딩/lancer_light.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Young squire in a round steel helmet holding a large kite shield and a short sword, chibi proportions with a visible face, facing right in 3/4 view, same pose and silhouette as the current squire_light.png. Recolour to the holy-light faction palette: armour in silver-white steel (#F3F1E7 to #8C8A96) instead of blue-grey, gold trim on helmet rim, shield border and belt (#FFE278 / #E6A832), cream tabard with a small gold cross instead of navy cloth; keep only a tiny blue accent if needed. Light from upper left. Size 45x55 px, anchor at feet centre, transparent background. Apply the same recolour to squire_light.png battle sheet (360x92, 3 frames of 120x92) and squire_light_moves.png (1280x384, 8x4 frames of 160x96). Match paladin.png, archer_light.png. Replace file squire_light.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 시종의 회청색 갑옷·남색 천을 은백색 갑옷 + 금 장식 + 크림색 겉옷으로 바꿔 성광 팔레트에 맞춘다. 45x55, 전투 시트 2개도 같은 색으로.
+
+**14. 성광의 집행동자: 발키리와 실루엣·색이 거의 같음** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/06_성광/생물_스탠딩/wisp_cherub.png`
+- 문제: 금발, 흰 날개 두 쌍, 금색 무기, 날개 덩어리 실루엣이 발키리(valkyrie.png)와 거의 같아서 전투 칸에서 둘을 헷갈린다. 아기 천사라는 작고 둥근 인상과 활 사수 역할이 잘 안 보인다.
+- 크기 58x56, 배치 한 장 (스탠딩). 같은 디자인으로 생물_전투모션/wisp_cherub.png(3칸x1줄, 칸 120x92)와 wisp_cherub_moves.png(8칸x4줄, 칸 160x96)도 맞춰야 함, 기준점 발밑 가운데(떠 있는 몸 아래 그림자 기준)
+- 맞출 파일: `art_catalog/06_성광/생물_스탠딩/wisp.png`, `art_catalog/06_성광/생물_스탠딩/valkyrie.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Small cherub archer spirit sprite, side view facing right, floating, drawing a short golden bow with a glowing arrow nocked, 58x56 px canvas but the body occupies only about 36x40 px so it reads clearly smaller than valkyrie.png, single frame, anchor at bottom centre under the floating body. Redraw wisp_cherub.png with chubby round toddler proportions (head about half of body height), short curly pale-gold hair, a single pair of small round wings (not two pairs), soft rose-white tunic with a pale pink sash, bright gold halo; the bow arc and arrow must stick out to the right as the clearest shape. Avoid long hair, armour or spears so it never resembles valkyrie.png. Light from upper left. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 오른쪽 보는 아기 천사 궁수. 캔버스 58x56이지만 몸은 36x40 정도로 작게, 머리가 몸의 절반인 통통한 비율, 짧은 곱슬머리, 작은 날개 한 쌍, 장밋빛 흰 옷. 활과 화살이 오른쪽으로 튀어나와 가장 먼저 보이게. 긴 머리·갑옷·창 금지(발키리와 구분).
+
+**15. 빛의 위습: 날개 달린 등불이라 생물보다 물건으로 보임** (보통, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/06_성광/생물_스탠딩/wisp.png`
+- 문제: 후광+날개+등불 구성이라 전투 칸에서 소환된 정령보다 아이템이나 장식처럼 읽힌다. 신전의 수녀(cleric)가 든 등불과도 같은 모양이라 둘이 연결돼 보인다.
+- 함께 본 지적 — 통일감: 화염·냉기·어둠 위습은 모두 얼굴이 있는 정령 생물인데 성광 위습만 날개 달린 등불(물건)이다. 등불 모티프는 cleric과 07_어둠 wisp_undead도 들고 있어 겹친다.
+- 크기 51x48, 배치 한 장 (스탠딩). 같은 디자인으로 생물_전투모션/wisp.png(3칸x1줄, 칸 120x92)와 wisp_moves.png(8칸x4줄, 칸 160x96)도 맞춰야 함, 기준점 발밑 가운데(떠 있는 몸 아래 그림자 기준)
+- 맞출 파일: `art_catalog/06_성광/생물_스탠딩/wisp_cherub.png`, `art_catalog/06_성광/생물_스탠딩/cleric.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Light wisp spirit creature sprite, floating, facing right, 51x48 px, single frame, anchor at bottom centre under the floating body. Redraw wisp.png as a living spirit, not an object: a round glowing core orb about 18 px across in white with warm gold rings, two simple dark eyes and a tiny mouth so it has a face, a flame-like tail trailing to the lower left, two small feather wings and a thin gold halo above. Keep a dark bronze outer rim on the orb so it holds against a pale floor. No lantern frame, no cage, no handle, so it does not resemble the lantern held by cleric.png. Light from upper left. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 떠 있는 빛 정령 51x48, 오른쪽 봄. 등불 대신 지름 18px쯤의 빛나는 구슬 몸에 눈·입으로 얼굴, 왼쪽 아래로 불꽃 꼬리, 작은 날개와 후광. 구슬 가장자리는 짙은 청동으로 밝은 바닥 대비. 등불 틀·손잡이 금지(수녀 등불과 구분).
+
+**16. 전장의 발키리: 몸통·장비 디테일이 노이즈처럼 지저분함** (여유, 지적: 그림 품질)
+- 파일: `art_catalog/06_성광/생물_스탠딩/valkyrie.png`
+- 문제: 외곽선과 팔레트 규칙은 지키지만, 가슴·허리·다리 쪽에 금·갈·은색 1px 점이 어지럽게 흩어져 갑옷 형태가 뭉개진다. 창 두 자루와 날개가 겹쳐 실루엣이 복잡하다. 같은 폴더의 paladin·squire_light처럼 큰 면과 분명한 명암 덩어리가 부족하다.
+- 크기 65x59, 배치 한 장 (스탠딩). 전투 시트 valkyrie.png(3칸 120x92)와 valkyrie_moves.png(8칸x4줄, 칸 160x96, 29칸 사용)도 같은 디자인으로 맞춰야 함, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/06_성광/생물_스탠딩/paladin.png`, `art_catalog/06_성광/생물_스탠딩/squire_light.png`, `art_catalog/06_성광/생물_스탠딩/wisp_cherub.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Clean up the standing sprite valkyrie.png ('Valkyrie of the Battlefield'), chibi proportions like paladin.png, facing right in 3/4 view, canvas 65x59 px, anchor at bottom centre under the feet. Long blonde hair, winged silver helm, small white wings behind the shoulders, silver breastplate over a brown-gold skirt, holding one golden spear diagonally (drop the second crossing spear or tuck it behind so the silhouette reads clearly). Simplify the torso and legs into large readable armour plates with 4-5 clear tone steps (silver: dark grey to white; gold: dark ochre to pale yellow; cloth: dark brown to tan), light from the upper left, no scattered single-pixel speckles. Keep the same colours and identity as the current file. After approval, apply the same design to the battle sheets valkyrie.png (3 frames of 120x92) and valkyrie_moves.png (8 columns x 4 rows of 160x96 cells, 29 used, feet on y=87-88). Replace art_catalog/06_성광/생물_스탠딩/valkyrie.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 65x59 발키리 스탠딩, 오른쪽 3/4 시점, 발밑 가운데 기준. 금발·날개 투구·작은 흰 날개·은 흉갑·갈금 치마·금창 한 자루. 몸통과 다리를 큰 갑옷 면으로 정리해 흩어진 1px 점을 없애고, 왼쪽 위 빛으로 4~5단계 명암. 확정 후 전투 시트 두 장도 같게.
+
+**17. 심판의 성좌 집정관: 주변 떠다니는 작은 금색 화살이 잡티처럼 보임** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/06_성광/생물_스탠딩/mage_light.png`
+- 문제: 몸 주변에 흩어진 작은 금색 화살·단검 조각들이 전투 칸 크기에서 점 찌꺼기처럼 보이고, 흰머리·흰 로브 얼굴이 수녀·성기사와 비슷해 '심판관' 개성이 약하다.
+- 크기 58x56, 배치 한 장 (스탠딩). 같은 디자인으로 생물_전투모션/mage_light.png(3칸x1줄, 칸 120x92)와 mage_light_moves.png(8칸x4줄, 칸 160x96)도 맞춰야 함, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/06_성광/생물_스탠딩/paladin.png`, `art_catalog/06_성광/생물_스탠딩/cleric.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Holy archon judge mage sprite, side view facing right, standing, raising a tall golden staff topped with a balance-scale emblem, 58x56 px, single frame, anchor at bottom centre between the feet. Redraw mage_light.png with a clean silhouette: replace the many tiny floating arrows with one large floating ring of three bright gold sword-shaped runes behind the shoulders (each at least 3 px wide), tall mitre-like white-and-gold hood with a dark navy inner lining, stern older face, long white robe with deep gold trim and a dark navy underlayer so the figure has a dark core. Light from upper left. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 오른쪽 보는 심판관 마법사 58x56. 흩어진 작은 화살 대신 어깨 뒤에 큰 금색 검 모양 룬 3개 고리(각 3px 이상), 저울 장식 지팡이, 높은 흰·금 두건과 짙은 남색 안감, 엄한 얼굴. 남색 속옷으로 몸 중심을 어둡게.
