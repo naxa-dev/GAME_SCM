@@ -74,4 +74,28 @@ Effect sprite sheet: a war banner rising behind the grey tactician hero Roan and
 ```
 - 같은 내용 (한국어): 로안 기술·결전: 로안 뒤에서 은색 장대와 남색·은색 군기가 솟아 펄럭임(글자 없는 갈매기 문양). 세라의 금빛 기둥과 구분되는 은·남색. 6프레임 가로 한 줄, 칸 40×72(시트 240×72), 기준점 아래 가운데. 순서: 장대 끝 나타남 → 반쯤 솟음 → 다 솟고 깃발 말림 → 확 펼침 → 오른쪽으로 펄럭 → 되돌아오며 끝이 반짝. 파일 roan_banner.png.
 
+### 6. 칠흑성좌의 신왕(보통판) 등장 초상 다시 그리기 (2026-12-24 6회차)
+- 어디: 최종 관문 star_5(보통 모드)를 열 때 나오는 보스 등장 장면(`showBossArrival`, 파일 `public/assets/boss/stag.png`).
+- 지금 문제: 등장 초상은 은빛 갑옷인데 전투 중 모습(`public/assets/units/stag_moves.png`, 검은 여섯 날개)과 디자인이 달라 같은 보스인지 헷갈립니다(1회차에 들어온 그림을 다시 고침). 띠 그림 `r6_e4/arrive_star5_390`.
+- 필요한 것: 정지 그림 1장, **258×260px**(지금 `boss/stag.png`와 같은 크기), 정면에서 약간 왼쪽을 봄, 기준점 발밑 가운데.
+- 파일 이름: `public/assets/boss/stag.png`. 같은 이름으로 덮어쓰면 코드 변경 없이 바로 쓰입니다.
+- 비슷한 기존 파일: `public/assets/units/stag_moves.png`(전투 중 디자인 기준), `public/assets/boss/stag_true.png`(일식신황 등장 초상, 같은 크기·구도)
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Single standing portrait of the final boss "God-King of the Obsidian Constellation" (normal mode, before his eclipse awakening): a tall winged humanoid king with six black feathered wings spread wide, dark obsidian armour with violet constellation lines, a crown of small soul candles, holding a long greatsword point-down. No antlers, no animal features. Same design, colours and wing shape as his battle sprite sheet public/assets/units/stag_moves.png, and the same framing, size and pose style as public/assets/boss/stag_true.png (his awakened form, which keeps the eclipse crown; this one has a plain candle crown). Facing front, turned slightly to the left. Canvas 258x260 px, anchor at the feet centre near the bottom edge. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. File name: stag.png (replaces the old portrait).
+```
+- 같은 내용 (한국어): 보통 모드 최종 보스 「칠흑성좌의 신왕」 등장 초상을 전투 중 모습과 같게 다시: 검은 여섯 날개, 보라 성좌 무늬의 흑요석 갑옷, 작은 영혼 촛불 왕관, 아래로 짚은 대검. 사슴 요소 없음. stag_moves.png 디자인, stag_true.png와 같은 구도·크기. 정면에서 약간 왼쪽, 258×260, 기준점 발밑 가운데. 파일 stag.png(교체).
+
+### 7. 성좌 대검 가로 베기 궤적 (최종 보스 「칠흑일식 참격」) (2026-12-24 6회차)
+- 어디: 최종 보스 기술 「칠흑일식 참격」(`eclipseCleave`, `src/ui/bossFx.ts` playFinalBossSkillVfx).
+- 지금 문제: 지금 칼빛(`eclipse_sweep.png`, 64×32)이 작아 '대검으로 줄 전체를 벤다'로 읽히지 않고 연필이나 화살처럼 보입니다. 띠 그림 `r6_e4/end_n_5/12.jpg`.
+- 필요한 것: **6프레임, 한 칸 192×64px**, 시트 1152×64, 왼쪽에서 오른쪽으로, 기준점 왼쪽 가운데.
+- 파일 이름: `public/assets/fx/eclipse_greatsword.png`. 넣으면 `src/ui/fxSprites.ts` 크기 표(192, 64)와 프레임 수 표(6)에 한 줄씩.
+- 비슷한 기존 파일: `public/assets/fx/eclipse_sweep.png`, `public/assets/fx/eclipse_slash.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Effect sprite sheet: the trail of a huge greatsword sweeping horizontally across a whole row of enemies, for the final boss skill "Obsidian Eclipse Cleave". A wide crescent arc of black-violet energy with a gold leading edge and a few star sparks, wide and heavy so it clearly reads as a giant blade, not an arrow. Colours from the eclipse palette (black violet, gold, pale cyan stars), matching public/assets/fx/eclipse_slash.png. 6 frames in one horizontal row, each cell 192x64 px, sheet 1152x64 px, moving left to right, anchor at the left middle of the cell. Frame order: 1 thin gold line appears on the left, 2 the arc widens and races to the middle, 3 full-width crescent at its thickest, 4 the leading edge reaches the right end with sparks, 5 the arc thins and breaks into star sparks, 6 last fading sparks. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. File name: eclipse_greatsword.png.
+```
+- 같은 내용 (한국어): 최종 보스 「칠흑일식 참격」: 줄 전체를 가로로 휩쓰는 거대한 대검 궤적. 검보라 초승달 + 금빛 날, 별 불티. 화살처럼 보이지 않게 넓고 무겁게. 6프레임 가로 한 줄, 칸 192×64(시트 1152×64), 왼→오, 기준점 왼쪽 가운데. 순서: 왼쪽 금선 → 넓어지며 가운데로 → 가장 두꺼운 초승달 → 오른쪽 끝에 닿으며 불티 → 가늘어져 흩어짐 → 사라짐. 파일 eclipse_greatsword.png.
+
 공격 방향에 대한 원칙: 공격 그림은 **자세만** 보여 주고, 불길·탄 같은 공격 효과는 코드가 캐릭터의 입(또는 무기 끝)에서 목표 칸으로 쏩니다. 그래서 목표 방향마다 따로 그린 공격 그림은 새로 요청하지 않습니다. 때리기 그림 안에 그려진 효과가 목표와 어긋나면, 그 그림은 숨기거나 짧게 보이고 코드 효과를 씁니다(바하무트는 세로 화면에서 준비 자세 + 코드 불길). 새 요청이 필요하면 아래 형식으로 적습니다: 어느 캐릭터·움직임(카드 이름, motif), 지금 문제(띠 그림), 필요한 것(프레임 수, 한 칸 px, 시트 배치, 방향, 기준점), 비슷한 기존 파일, 그림 프롬프트(영어 코드 블록 + 한국어 요약).
