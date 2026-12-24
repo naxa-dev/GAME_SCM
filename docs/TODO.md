@@ -951,3 +951,169 @@ Redraw the final-boss arena background, isometric top-down view of a dark blue s
 Align the phase-1 battle clip sheets of the final boss, the Sovereign of the Black Constellation (silver-haired armoured figure with six dark wings, a spiked golden halo and a starry greatsword, facing left as in stag_moves.png). Redraw stag_idle.png (1608x464, 8 columns x 4 rows of 201x116 cells, feet at bottom centre) so the figure has the same design details and the same on-screen pixel size as stag_moves.png: decide one rule for the blue candle flames on the wings and halo (present in phase 1, stronger in phase 2 stag_true_moves.png) and apply it to stag_moves.png too, and keep the figure height and pixel density identical to stag_moves.png when both are shown at their game size. Apply the same to stag_atk.png, stag_hurt.png, stag_rage.png, stag_fall.png and their _lv layers. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 신왕 1페이즈 클립(stag_idle 등, 칸 201x116)을 stag_moves와 같은 디자인·같은 화면 도트 크기로 맞춤. 날개·후광의 푸른 촛불 규칙을 하나로 정해(1페이즈 있음, 2페이즈 더 강함) stag_moves에도 적용. 왼쪽 방향, 발밑 가운데. atk·hurt·rage·fall과 _lv도 같이.
+
+### 04_화염 — 7.3점
+그림 품질 7.4 · 통일감 7.6 · 가독성·개성 7.0
+- 그림 품질: 생물 스탠딩 11장과 전투 시트 22장은 1px #080911 외곽선, 반투명 0, 찌꺼기 픽셀 0, 칸 넘침 0으로 깨끗하고 밀도도 다른 폴더와 같다. 문제는 카드 그림 9장 중 4장(f_fireball, f_meteor, f_land, f_trap_ember)이 2배로 키운 저해상도라 다른 카드보다 픽셀이 두 배 굵고 뭉개져 있으며, 왼쪽·위에 어두운 테두리 띠가 박혀 있다는 점이다. 또한 32프레임 시트의 쓰러짐 프레임은 서 있는 그림을 회전·압축해 만들어 외곽선이 끊기고 디테일이 뭉개져 있다.
+- 통일감: 생물 11종은 스탠딩·전투 기본 시트·32칸 모션이 같은 크기(바운딩 박스 일치)·같은 1px #080911 외곽선·같은 붉은 팔레트로 잘 묶여 있고, 냉기·성광·어둠·대지 폴더와 비교해도 그림체·머리 비율·밀도가 맞다. 가장 큰 어긋남은 마법/함정/지형 카드 9장 중 4장(파이어 볼·화염 폭풍·작열의 화산·복수의 불꽃)이 실제로는 2배 큰 픽셀(72x90 해상도를 키운 느낌)로 그려져, 같은 144x180 안에서 1px 밀도로 그린 연병장·마름쇠·지뢰·기폭인과 나란히 놓이면 해상도가 다른 그림처럼 보인다는 점이다. 생물 중에서는 염라 화포수만 갈색 가죽·고글의 스팀펑크 색감이라 붉은 화염 일행 속에서 혼자 다른 세계관처럼 떠 보인다.
+- 가독성·개성: 주황·빨강 계열과 불꽃 장식이 고르게 들어가 화염 속성은 한눈에 읽히고, 임프·불사조·잿불 정령·마법사·새끼용은 실루엣이 또렷하다. 하지만 전투 칸 크기에서 적염 늑대와 케르베로스가 거의 같은 덩어리로 보이고, 홍련의 기사·적염 창기병은 짙은 빨강이 용암 바닥에 묻히며, 화포수는 갈색이라 화염 소속이 안 보인다. 카드 그림은 파이어 볼과 화염 폭풍이 겹치고, 지뢰·기폭인·마름쇠는 작게 보면 무엇인지 알기 어렵다.
+
+**1. 파이어 볼 카드: 2배 확대 저해상도, 테두리 띠** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/04_화염/마법_함정_지형/f_fireball.png`
+- 문제: 가로 연속 길이가 2·4px 위주(평균 3.3)라 실제로는 72x90을 2배로 키운 그림이다. 같은 폴더 f_detonate·f_trap_caltrop보다 픽셀이 두 배 굵고 불꽃이 뭉개지며, 왼쪽 6px·위쪽 8px에 어두운 사각 띠가 박혀 있다.
+- 함께 본 지적 — 통일감: 2x2 같은 색 블록 비율이 73%로(연병장 20%, 마름쇠 25%) 사실상 72x90 그림을 키운 밀도다. 배경도 거의 비어 있고 테두리 처리가 뭉개져, 같은 화염 카드들 옆에서 저해상도 그림처럼 보인다.
+- 크기 144x180, 배치 한 장, 기준점 화면 가득(카드 일러스트), 불덩이 중심은 왼쪽 아래 1/3 지점
+- 맞출 파일: `art_catalog/04_화염/마법_함정_지형/f_detonate.png`, `art_catalog/04_화염/마법_함정_지형/f_trap_caltrop.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for a fire spell 'Fireball': one large blazing fireball flying from the upper right toward the lower left, a bright yellow-white core, orange and red flame tail streaming up-right, a few small embers and thin grey smoke wisps on a near-black night background. Full-bleed 144x180 px, true 1:1 pixel density (every pixel drawn individually, no 2x2 blocks), no inner border or frame band at any edge, light from the upper left. Replace f_fireball.png; match the detail density and palette of f_detonate.png and f_trap_caltrop.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 오른쪽 위에서 왼쪽 아래로 날아가는 큰 불덩이, 144x180 원래 밀도(2배 블록 금지), 가장자리 어두운 띠 제거, f_detonate·f_trap_caltrop 밀도와 색에 맞춤.
+
+**2. 화염 폭풍 카드: 2배 확대 저해상도, 뭉개진 운석** (급함, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/04_화염/마법_함정_지형/f_meteor.png`
+- 문제: f_fireball과 같은 2배 확대 그림이라 운석 두 개와 땅의 불기둥이 덩어리로 뭉개지고 바닥 폭발이 노란 얼룩처럼 보인다. 왼쪽 6px에 어두운 띠가 박혀 있다.
+- 함께 본 지적 — 통일감: 2x2 블록 비율 65%로 굵은 픽셀이며 불기둥 가장자리가 계단처럼 뭉개져 있다. 같은 폴더의 1px 밀도 카드(기폭인·지뢰)와 나란히 보면 해상도가 맞지 않는다.
+- 함께 본 지적 — 가독성·개성: 불덩이 두 개가 비스듬히 날아오는 구도라, 손패 크기에서 파이어 볼(불덩이 한 개)과 구분이 안 된다. 카드 이름은 '폭풍'인데 넓게 휩쓰는 느낌이 없다.
+- 크기 144x180, 배치 한 장, 기준점 화면 가득, 운석들은 위쪽 절반, 착탄 불꽃은 아래 1/4
+- 맞출 파일: `art_catalog/04_화염/마법_함정_지형/f_detonate.png`, `art_catalog/04_화염/마법_함정_지형/f_trap_caltrop.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for a fire spell 'Firestorm': three flaming meteors of different sizes falling diagonally from the upper right, each a dark cracked rock with a glowing orange rim and a long flame trail, striking a scorched dark ground at the bottom where tall flame pillars and scattered rock chunks burst upward; dark red smoky sky. Full-bleed 144x180 px, true 1:1 pixel density (no 2x2 blocks), clear readable rock shapes, no inner border band at any edge, light from the upper left. Replace f_meteor.png; match the detail density and palette of f_detonate.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 대각선으로 떨어지는 불타는 운석 3개와 아래 착탄 불기둥, 144x180 원래 밀도, 테두리 띠 없이, f_detonate에 맞춤.
+
+**3. 작열의 화산 지형 카드: 2배 확대 저해상도** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/04_화염/마법_함정_지형/f_land.png`
+- 문제: 2배 확대 그림이라 화산 경사면과 용암 줄기가 계단처럼 굵고, 연기·하늘이 얼룩진다. 바로 옆 f_land_arena(원래 밀도)와 나란히 보이면 해상도 차이가 확연하다. 왼쪽 6px·위쪽 띠도 있다.
+- 함께 본 지적 — 통일감: 2x2 블록 비율 68%로 굵은 픽셀이다. 같은 지형 카드인 적염의 연병장(20%)은 촘촘한 1px 밀도라 두 지형 카드가 한 세트로 보이지 않는다.
+- 크기 144x180, 배치 한 장, 기준점 화면 가득, 화산 꼭대기는 위에서 1/3 지점 가운데
+- 맞출 파일: `art_catalog/04_화염/마법_함정_지형/f_land_arena.png`, `art_catalog/04_화염/마법_함정_지형/f_trap_mine.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Terrain card illustration 'Scorching Volcano': a dark basalt volcano centred in the frame erupting from its peak, bright orange lava fountain and sparks at the top, glowing lava rivers running down cracked black slopes into a lava pool at the bottom, smoky dark red sky with ash clouds. Full-bleed 144x180 px, true 1:1 pixel density (no 2x2 blocks), crisp slope edges, no inner border band at any edge, light from the upper left. Replace f_land.png; match the detail density and palette of f_land_arena.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 가운데서 분화하는 검은 화산과 흘러내리는 용암, 144x180 원래 밀도, 테두리 띠 없이, f_land_arena에 맞춤.
+
+**4. 복수의 불꽃 함정 카드: 2배 확대, 투구 형태 뭉개짐** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/04_화염/마법_함정_지형/f_trap_ember.png`
+- 문제: 2배 확대 그림이라 가운데 투구가 회색 덩어리로 뭉개져 무엇인지 읽히지 않고, 불꽃 날개도 얼룩처럼 보인다. 왼쪽 6px 어두운 띠가 있다.
+- 함께 본 지적 — 통일감: 2x2 블록 비율 65%로 굵은 픽셀이라, 같은 함정 줄의 마름쇠(25%)·지뢰(31%) 카드와 나란히 놓이면 혼자 뭉개져 보인다. 투구 금속면도 단계가 적어 덩어리로 보인다.
+- 크기 144x180, 배치 한 장, 기준점 화면 가득, 투구는 아래쪽 가운데, 날개는 위쪽 2/3
+- 맞출 파일: `art_catalog/04_화염/마법_함정_지형/f_detonate.png`, `art_catalog/04_화염/마법_함정_지형/f_trap_mine.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Trap card illustration 'Vengeful Flame': a fallen dark steel knight helmet resting on a cracked stone floor at the bottom centre, a clear T-shaped visor slit glowing orange from inside, and a pair of large wings made of flame spreading up and outward behind it, embers drifting on a dark background. Full-bleed 144x180 px, true 1:1 pixel density (no 2x2 blocks), the helmet must read clearly as a helmet with steel highlights on its upper-left side, no inner border band at any edge, light from the upper left. Replace f_trap_ember.png; match the detail density and palette of f_detonate.png and f_trap_mine.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 바닥의 쓰러진 강철 투구(안에서 빛나는 T자 틈) 뒤로 펼쳐진 불꽃 날개, 144x180 원래 밀도, 투구 형태가 또렷하게, f_detonate·f_trap_mine에 맞춤.
+
+**5. 케르베로스: 적염 늑대와 구분이 안 됨** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/04_화염/생물_스탠딩/cerberus.png`
+- 문제: 회흑색 몸, 용암 균열, 불꽃 갈기, 불 꼬리까지 늑대와 같아 전투 칸(약 50px)에서 머리 셋이 한 덩어리로 뭉쳐 보인다. Lv.3 마수인데 Lv.2 늑대와 나란히 서면 어느 쪽인지 알 수 없다.
+- 크기 61x57, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/04_화염/생물_스탠딩/wolf.png`, `art_catalog/04_화염/생물_스탠딩/wyvern_fire.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Standing battle sprite of a three-headed hellhound (fire element, tier-3 beast), facing right in 3/4 side view, canvas 61x57 px, single frame, anchor at bottom centre between the feet. Make the three heads clearly separate at small size: one centre head raised high with open jaws, the two side heads splayed left and right at different heights, each with its own bright yellow-orange glowing eyes and mouth glow, with 1-2 px dark gaps between heads. Use a heavier, broader, more upright body than the wolf: thick front legs, spiked iron collar with chain links on each neck, molten-orange chest plate cracks. Body base colour deep charcoal with a purplish tint so it differs from the brown-grey wolf; flames rise as three separate crowns (one per head) instead of a continuous mane. Keep the tail as a single fire plume. Read test: at 50 px the silhouette must show three distinct heads. Match proportions and palette range of wolf.png and wyvern_fire.png; replaces cerberus.png (also update units/cerberus.png and cerberus_moves.png to the same design). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 오른쪽을 보는 61x57 머리 셋 마수. 가운데 머리는 높이, 양옆 머리는 벌려 서로 띄우고 머리마다 밝은 눈·입 빛. 늑대보다 넓고 꼿꼿한 몸, 목마다 쇠목걸이와 사슬, 보랏빛 도는 숯색 몸, 불꽃은 머리마다 따로. 전투 시트와 모션 시트도 같은 디자인으로.
+
+**6. 염라 화포수: 화염 소속이 안 보임** (급함, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/04_화염/생물_스탠딩/archer_fire.png`
+- 문제: 갈색 가죽·카키색 대포·회색 얼굴뿐이라 화염 진영에서 혼자 대지/기계 속성처럼 보인다. 불은 포구 끝 몇 픽셀뿐이라 전투 칸에서는 사라진다.
+- 함께 본 지적 — 통일감: 다른 화염 생물 10종은 진홍·주황·숯검정과 용암 발광으로 묶이는데 화포수만 갈색 가죽·황동 고글·회갈색 포신이라 화염 속성 느낌이 약하고 다른 세계관처럼 보인다. 대포 포구에도 불빛이 없어 붉은 강조가 거의 없다.
+- 크기 48x54, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/04_화염/생물_스탠딩/mage.png`, `art_catalog/04_화염/생물_스탠딩/knight.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Standing battle sprite of a fire-faction cannoneer, chibi human proportions like the other humanoid sprites, facing right, canvas 48x54 px, single frame, anchor at bottom centre between the feet. Keep the horned helmet with goggles and the shoulder-carried hand cannon, but recolour the outfit to crimson coat with dark iron armour pieces and brass trim, a warm skin-tone face (not grey). The cannon is black iron with glowing molten-orange vents along the barrel, a bright yellow-orange flame and ember sparks bursting from the muzzle (at least 6x6 px of bright flame), and a small glowing ember pouch or fuse on the belt. Fire colours must cover roughly a quarter of the sprite so it reads as fire element at 50 px. Match the outline weight and palette of mage.png and knight.png; replaces archer_fire.png (also update units/archer_fire.png and archer_fire_moves.png). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 오른쪽을 보는 48x54 화포수. 뿔 투구·고글·어깨 대포는 유지하고 옷을 진홍 코트+검은 쇠+황동으로, 얼굴은 살색. 대포에 용암빛 통풍구, 포구에서 큼직한 노란·주황 불꽃과 불티, 허리에 불씨 주머니. 불 색이 그림의 4분의 1쯤 되게.
+
+**7. 홍련의 기사: 짙은 빨강이 용암 바닥에 묻힘** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/04_화염/생물_스탠딩/knight.png`
+- 문제: 갑옷 전체가 어두운 적갈색이고 얼굴 가리개도 검어서, 화염 스테이지의 어두운 바닥·용암 틈 위에서 몸 윤곽이 사라지고 칼과 투구 불꽃만 보인다. 적염 창기병과도 색이 같아 둘이 헷갈린다.
+- 크기 62x58, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/04_화염/생물_스탠딩/lancer_fire.png`, `art_catalog/04_화염/생물_스탠딩/mage.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Standing battle sprite of a crimson-lotus fire knight, chibi armoured human, facing right, canvas 62x58 px, single frame, anchor at bottom centre between the feet. Make the armour read against a dark lava floor: bright polished steel-silver plates with crimson enamel panels and gold trim (lighter values on the top-left lit side), a bright orange flame plume on the helmet, and a glowing orange eye slit in the visor. Large kite shield with a gold flame emblem on a red field, held on the left; broad sword raised on the right with a heated orange edge. The knight must be clearly silver-and-red, unlike the all-red lancer_fire.png, and taller and bulkier than it. Match the outline and palette range of lancer_fire.png and mage.png; replaces knight.png (also update units/knight.png and knight_moves.png). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 오른쪽을 보는 62x58 기사. 어두운 바닥에서 보이게 은빛 판금+진홍 칠+금 장식, 투구에 밝은 불꽃 깃, 가리개 틈은 주황빛. 왼손 금빛 불꽃 문장 방패, 오른손 달궈진 칼. 온통 빨간 창기병과 달리 '은+빨강'으로, 더 크고 두툼하게.
+
+**8. 전투 시트 쓰러짐 프레임: 회전·압축으로 외곽선 끊김 (11장 공통)** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/04_화염/생물_전투모션/knight_moves.png`
+- 문제: 4번째 줄 2~5칸(쓰러짐)이 서 있는 그림을 기울이고 눌러 만든 것이라 외곽선이 끊기거나 두 줄로 겹치고 얼굴·갑옷 디테일이 뭉개진다(knight, mage에서 특히 심함). archer_fire, cerberus, imp, lancer_fire, mage, phoenix, whelp_fire, wisp_fire, wolf, wyvern_fire의 _moves.png도 같은 방식이라 모두 다시 그려야 한다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96, 29칸 사용(4번째 줄 5칸); 고칠 곳은 4번째 줄 2~5칸, 기준점 발밑 기준선 y=87(칸 안), 몸 중심 x≈65 (1~3번째 줄 기존 프레임과 같은 위치)
+- 맞출 파일: `art_catalog/04_화염/생물_전투모션/knight_moves.png (1~3번째 줄)`, `art_catalog/04_화염/생물_스탠딩/knight.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw only the 4-frame death fall of the fire knight (red-black plate armour, flaming plume on the helmet, kite shield, flaming sword), facing right: frame 1 staggering back with knees bending, frame 2 falling sideways at about 45 degrees, frame 3 hitting the ground, frame 4 lying flat on the ground with sword and shield beside the body and the plume flame dimmed. Each frame hand-drawn at full resolution, not rotated or squashed from the standing sprite, with a continuous single 1px outline and the same armour details and palette as the idle frames. Sheet knight_moves.png is 1280x384, 8 columns x 4 rows of 160x96 cells; replace only row 4, columns 2-5, keeping all other cells unchanged; ground line at y=87 inside each cell, body centred around x=65. Apply the same fix to the death frames of the other ten fire unit sheets (archer_fire, cerberus, imp, lancer_fire, mage, phoenix, whelp_fire, wisp_fire, wolf, wyvern_fire _moves.png), each matching its own idle frames. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 오른쪽을 보는 홍련의 기사 쓰러짐 4프레임(비틀→45도 기울기→땅에 닿음→누움)을 회전·압축 없이 새로 그림. 160x96 칸, 4번째 줄 2~5칸만 교체, 기준선 y=87. 다른 화염 유닛 10장의 쓰러짐 프레임도 같은 방식으로.
+
+**9. 작열의 지뢰 카드: 지뢰가 아니라 제단/분수로 보임** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/04_화염/마법_함정_지형/f_trap_mine.png`
+- 문제: 룬이 새겨진 둥근 돌단에서 불이 솟는 그림이라 지형 카드(적염의 연병장 바닥 원)나 의식 제단처럼 읽힌다. 손패 크기에서 '밟으면 터지는 것'이라는 함정 역할이 보이지 않는다.
+- 크기 144x180, 배치 한 장 (카드 그림), 기준점 없음 (꽉 찬 그림)
+- 맞출 파일: `art_catalog/04_화염/마법_함정_지형/f_trap_caltrop.png`, `art_catalog/04_화염/마법_함정_지형/f_fireball.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for a fire trap named 'blazing mine', 144x180 px, full-bleed scene, no frame. Close-up of a cracked stone floor with one round black-iron mine half-buried in the centre: dome shape with rivets, a glowing orange fire rune on its top, and thin red-hot cracks spreading from it through the floor tiles. An armoured boot is just stepping onto its edge from the top-left, and the first burst of orange light and sparks is escaping from under the plate, frozen a split second before the explosion. Dark cave background, strong contrast between the black mine, the bright rune and the grey floor. Must not look like an altar or fountain; the mine is a compact object about 50 px wide. Match the pixel density and floor style of f_trap_caltrop.png; replaces f_trap_mine.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 144x180 카드 그림. 갈라진 돌바닥에 반쯤 묻힌 검은 쇠 지뢰(지름 약 50px, 리벳, 위에 주황 불꽃 룬), 왼쪽 위에서 갑옷 발이 막 밟는 순간, 밑에서 빛과 불티가 새어 나옴. 제단·분수처럼 보이지 않게.
+
+**10. 염라의 기폭인 카드: 무엇을 하는 마법인지 안 읽힘** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/04_화염/마법_함정_지형/f_detonate.png`
+- 문제: 사슬에 묶인 회색 바위와 고리, 떠다니는 돌조각이 섞여 있어 작은 크기에서는 회색 덩어리로 보이고 '기폭(터뜨림)'이라는 동작이 전달되지 않는다.
+- 크기 144x180, 배치 한 장 (카드 그림), 기준점 없음 (꽉 찬 그림)
+- 맞출 파일: `art_catalog/04_화염/마법_함정_지형/f_fireball.png`, `art_catalog/04_화염/마법_함정_지형/f_charge_cmd.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for a fire spell named 'detonation seal', 144x180 px, full-bleed scene, no frame. Centre: a large glowing red-orange seal sigil (circle with flame-shaped runes, about 90 px wide) branded onto a dark armoured target's chest plate, seen close up; the sigil is cracking open and bright yellow light is bursting outward through the cracks in sharp rays, with armour fragments flying outward. Dark smoky background so the sigil is the brightest thing on the card. The idea to read at small size: a marked target about to explode. Avoid grey rocks and chains. Match the pixel density and palette of f_fireball.png and f_charge_cmd.png; replaces f_detonate.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 144x180 카드 그림. 어두운 갑옷 가슴판에 찍힌 지름 약 90px의 붉은 불꽃 인장이 갈라지며 노란 빛줄기가 터져 나오고 갑옷 조각이 튐. '표식이 찍혀 곧 터질 적'이 작게도 보이게. 회색 바위·사슬은 빼기.
+
+**11. 케르베로스·늑대 대기 동작: 발이 땅 아래로 2px 꺼짐** (여유, 지적: 그림 품질)
+- 파일: `art_catalog/04_화염/생물_전투모션/cerberus_moves.png`
+- 문제: 대기 프레임 3~5칸에서 숨 쉬는 대신 몸 전체가 아래로 내려가 발끝이 기준선 y=87 아래 88~89까지 내려간다. wolf_moves.png와 기본 시트 cerberus.png·wolf.png(2번째 칸 발밑 85, 다른 칸 83)도 같다. 전투 칸에서 발이 바닥에 박혀 보인다.
+- 크기 1280x384 (기본 시트 360x92), 배치 8칸x4줄, 칸 160x96; 기본 시트는 3칸x1줄, 칸 120x92, 기준점 발밑 가운데, 기준선 y=87 (기본 시트는 y=83)
+- 맞출 파일: `art_catalog/04_화염/생물_전투모션/knight_moves.png`, `art_catalog/04_화염/생물_전투모션/wolf_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the idle breathing loop of the three-headed fire hellhound (dark charcoal body with glowing lava cracks, flaming manes on all three heads, flame-tipped tail), facing right, as 8 frames in row 1 of cerberus_moves.png (1280x384 sheet, 8 columns x 4 rows of 160x96 cells). The paws must stay planted exactly on the ground line y=87 in every frame; show breathing only by raising and lowering the chest, shoulders and heads by 1-2 px and flickering the mane flames. Keep every other cell unchanged. Apply the same fix to wolf_moves.png (fire wolf, single head) and to frame 2 of the 3-frame base sheets cerberus.png and wolf.png (360x92, cells 120x92, ground line y=83). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 케르베로스 대기 8프레임을 발은 y=87에 고정하고 가슴·머리만 1~2px 오르내리게 다시 그림. wolf_moves와 기본 시트 cerberus·wolf 2번째 칸(y=83)도 같은 방식으로.
+
+**12. 염라 화포수 전투 시트: 스탠딩을 바꾸면 기본 시트·모션도 같이 맞춰야 함** (여유, 지적: 통일감)
+- 파일: `art_catalog/04_화염/생물_전투모션/archer_fire_moves.png`
+- 문제: 스탠딩·기본 시트·32칸 모션이 같은 그림을 공유하므로(바운딩 박스 48x54 일치), 스탠딩 색만 바꾸면 전투에서 다른 캐릭터가 된다. archer_fire.png(전투 기본 시트)와 함께 같은 팔레트로 다시 칠해야 한다.
+- 크기 1280x384 (기본 시트 archer_fire.png는 360x92), 배치 모션: 8칸x4줄, 칸 160x96, 29칸 사용(나머지 3칸 빈칸) / 기본 시트: 3칸x1줄, 칸 120x92, 기준점 발밑 가운데 (모션 칸 기준 대략 x=66, y=87)
+- 맞출 파일: `art_catalog/04_화염/생물_스탠딩/archer_fire.png`, `art_catalog/04_화염/생물_전투모션/knight_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Recolour and touch up the full battle sheets of the fire cannoneer to match its new fire-faction standing sprite archer_fire.png: archer_fire_moves.png is 1280x384 px, 8 columns x 4 rows of 160x96 px cells, 29 frames used (idle, walk, attack with muzzle flash and fireball shot, hit, knockdown), last 3 cells empty; archer_fire.png (base sheet) is 360x92 px, 3 cells of 120x92 px (idle, idle alt, attack). Keep every frame's pose, timing, position and 48x54 body bounding box exactly as now, anchor at bottom centre of the feet (around x=66, y=87 in each 160x96 cell), facing right. Apply the same crimson armour, charcoal cannon with glowing heat lines, ember muzzle and red helmet as the new standing sprite in every frame, and keep effect colours consistent with knight_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 화포수 스탠딩을 바꾼 뒤 모션 시트(8x4, 칸 160x96, 29칸)와 기본 시트(3칸, 칸 120x92)를 같은 팔레트로 다시 칠함. 자세·위치·크기·발밑 기준은 그대로.
+
+**13. 홍염 마름쇠 진 카드: 작게 보면 마름쇠가 바닥에 묻힘** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/04_화염/마법_함정_지형/f_trap_caltrop.png`
+- 문제: 회갈색 마름쇠가 같은 회갈색 돌바닥 위에 있어 손패 크기에서는 불꽃 두 개만 보이고 가시가 사라진다.
+- 크기 144x180, 배치 한 장 (카드 그림), 기준점 없음 (꽉 찬 그림)
+- 맞출 파일: `art_catalog/04_화염/마법_함정_지형/f_trap_mine.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for a fire trap named 'crimson caltrop field', 144x180 px, full-bleed scene, no frame. Same tiled stone floor viewpoint as now, but make the caltrops pop: four or five large four-pointed caltrops (about 30 px each) forged from red-hot iron, with bright orange-to-yellow glowing tips and dark iron cores, each casting a small orange glow pool on the floor. Darken the floor to cool dark grey so the hot caltrops are the brightest shapes; keep one or two small flame rune circles between them. Composition: caltrops spread diagonally from bottom-left to top-right. Match the pixel density of f_trap_mine.png; replaces f_trap_caltrop.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 144x180 카드 그림. 구도는 같게 두고 마름쇠를 약 30px로 크게, 끝이 주황·노랑으로 달아오른 쇠로. 바닥은 차가운 짙은 회색으로 낮춰 마름쇠가 가장 밝게. 대각선으로 4~5개 배치, 사이에 작은 불꽃 룬 원 1~2개.
+
+**14. 적염의 연병장 카드: 화염 지형 느낌이 약함** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/04_화염/마법_함정_지형/f_land_arena.png`
+- 문제: 갈색 석조 투기장이 대부분이라 작은 크기에서 다른 속성의 경기장 카드처럼 보인다. 불은 바닥 원과 횃불 몇 개뿐이다.
+- 크기 144x180, 배치 한 장 (카드 그림), 기준점 없음 (꽉 찬 그림)
+- 맞출 파일: `art_catalog/04_화염/마법_함정_지형/f_land.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for a fire land named 'crimson drill ground', 144x180 px, full-bleed scene, no frame. A circular training arena of black volcanic stone seen from the entrance: a glowing lava-filled ring channel around the sand floor, tall crimson war banners with flame emblems on the walls, braziers with large flames along the tiers, weapon racks with spears in the foreground, and a red-orange smoky sky with falling embers above the open roof. Fire colours (orange, red, yellow) should fill at least a third of the card so it reads as a fire land next to f_land.png. Match the pixel density and palette of f_land.png; replaces f_land_arena.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 144x180 카드 그림. 검은 화산석 원형 연병장, 모래 바닥을 두른 용암 고리, 불꽃 문장 진홍 깃발, 계단마다 큰 화로, 앞쪽 창 거치대, 붉은 연기 하늘과 불티. 불 색이 카드의 3분의 1 이상.
