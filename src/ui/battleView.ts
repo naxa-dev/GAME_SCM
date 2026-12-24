@@ -663,19 +663,61 @@ export class BattleController {
     });
   }
 
-  /** A rallying 결전 기술: a pillar of light rises on each ally in turn, then one big call over the hero */
+  /** Dust ring, warm golden embers and cyan soul shards at a defeated hero's feet (first frame of fall). */
+  private spawnHeroKoBurst(pos: { x: number; y: number }) {
+    if (!this.battleShell) return;
+    playFx(this.battleShell, 'hero_ko_burst', {
+      from: pos,
+      dur: this.pace(380, 620),
+      steps: 6,
+      keys: [
+        { y: 6, sx: 1.15, sy: 1.15, alpha: 1 },
+        { y: 6, sx: 1.35, sy: 1.35, alpha: 1, at: 0.55 },
+        { y: 6, sx: 1.45, sy: 1.4, alpha: 0 },
+      ],
+    });
+  }
+
+  /** Buried fire mine ("작열의 지뢰") exploding straight up under an attacker's feet. */
+  private spawnMineBurst(pos: { x: number; y: number }) {
+    if (!this.battleShell) return;
+    sfx.play('hitFire');
+    playFx(this.battleShell, 'mine_burst', {
+      from: pos,
+      dur: this.pace(340, 560),
+      steps: 6,
+      keys: [
+        { y: 6, sx: 1.15, sy: 1.15, alpha: 1 },
+        { y: 6, sx: 1.32, sy: 1.32, alpha: 1, at: 0.55 },
+        { y: 6, sx: 1.25, sy: 1.25, alpha: 0 },
+      ],
+    });
+  }
+
+  /** A rallying 결전 기술: a pillar of light (or Roan's silver-navy war banner) rises on each ally in turn */
   private async rallyPillars(side: 0 | 1, slots: number[], el: ElementType, call: string) {
+    const isBanner = el === 'neutral';
     slots.forEach((s, i) => {
       const ap = this.isoPos(side, s);
       this.vfx.spawnCastCircle(ap.x, ap.y, el);
-      playFx(this.battleShell, 'star_pillar', {
-        from: ap, dur: 620, delay: i * 50,
-        keys: [
-          { y: 6, up: 0, sx: 0.9, sy: 0.4 },
-          { y: 6, up: 1, sx: 1, sy: 1.15, at: 0.3 },
-          { y: 6, up: 1, sx: 0.9, sy: 1, at: 0.75 },
-          { y: 6, up: 1, sx: 0.5, sy: 0.6, alpha: 0 },
-        ],
+      playFx(this.battleShell, isBanner ? 'roan_banner' : 'star_pillar', {
+        from: ap,
+        dur: isBanner ? this.pace(400, 640) : 620,
+        delay: i * 50,
+        steps: isBanner ? 6 : 5,
+        keys: isBanner
+          ? [
+              { y: 2, sx: 1.05, sy: 1.05, alpha: 0.96 },
+              { y: 2, sx: 1.18, sy: 1.18, alpha: 1, at: 0.5 },
+              { y: 2, sx: 1.15, sy: 1.15, alpha: 0.95, at: 0.85 },
+              { y: 2, sx: 1.05, sy: 1.05, alpha: 0 },
+            ]
+          : [
+              { y: 6, up: 0, sx: 0.9, sy: 0.4 },
+              { y: 6, up: 1, sx: 1, sy: 1.15, at: 0.3 },
+              { y: 6, up: 1, sx: 0.9, sy: 1, at: 0.75 },
+              { y: 6, up: 1, sx: 0.5, sy: 0.6, alpha: 0 },
+            ],
       });
     });
     sfx.play('spell');
@@ -2090,6 +2132,10 @@ export class BattleController {
       this.sayNow(`${isMaster ? P.name : getCard(attacker!.cardId).name}의 공격!`);
       // A trap sprung by this attack turns face up first, so the reason is seen before the blow it changes
       await this.revealTrapFirst(events, opp);
+      if (events.some(e => e.kind === 'triggerTrap' && e.side === opp && baseId(e.cardId) === 'f_trap_mine')) {
+        this.spawnMineBurst(fromPos);
+        this.playBodyAnim(side, action.from, 'anim-hit');
+      }
 
       if (this.guardian && side === 1 && this.kingTurn !== before.turnNo) {
         // Looks only: he lowers his antlers and soul fire passes to the one about to strike
@@ -2513,7 +2559,20 @@ export class BattleController {
             this.playBodyAnim(action.target.side, action.target.slot, 'anim-hit');
             this.landHits(events, action.target.side, action.target.slot);
           } else {
-            // A rallying order: a gold circle under the ally, a lift of its body and a call that can be read
+            // A rallying order: Roan's silver-navy war banner rises behind him while the ally rallies
+            if (this.battleShell) {
+              playFx(this.battleShell, 'roan_banner', {
+                from: fromPos,
+                dur: this.pace(380, 620),
+                steps: 6,
+                keys: [
+                  { y: -2, sx: 1.08, sy: 1.08, alpha: 0.96 },
+                  { y: -2, sx: 1.2,  sy: 1.2,  alpha: 1, at: 0.5 },
+                  { y: -2, sx: 1.16, sy: 1.16, alpha: 0.95, at: 0.85 },
+                  { y: -2, sx: 1.06, sy: 1.06, alpha: 0 },
+                ],
+              });
+            }
             this.vfx.spawnCastCircle(toPos.x, toPos.y, 'light');
             this.vfx.spawnWardCrest(toPos.x, toPos.y, 'neutral');
             this.vfx.spawnHeal(toPos.x, toPos.y);
@@ -3157,6 +3216,13 @@ export class BattleController {
             sfx.play('trap');
             this.showTrapFlipReveal(ev.cardId, ev.side);
             this.vfx.spawnTrapBurst(trapPos.x, trapPos.y);
+            if (baseId(ev.cardId) === 'f_trap_mine') {
+              const idx = events.indexOf(ev);
+              const victim = events
+                .slice(idx + 1)
+                .find((e): e is Extract<GameEvent, { kind: 'dmg' }> => e.kind === 'dmg' && e.side !== ev.side);
+              if (victim) this.spawnMineBurst(this.isoPos(victim.side, victim.slot));
+            }
             this.triggerShake(true);
           }
           const trapMsg = ev.text.includes('발동') ? ev.text : `함정 발동! ${ev.text}`;
@@ -3576,18 +3642,21 @@ export class BattleController {
             this.domLayer.querySelector('.bt-alert.is-warn')?.remove();
             if (down === 1 && this.guardian) await this.beat(this.guardian.fall() / (this.fastMode ? 1 : NORMAL_PACE) + 250);
             else if (this.windTime(down, this.state.p[down].masterSlot)) {
+              const downAt = this.isoPos(down, this.state.p[down].masterSlot);
               this.setPose(down, this.state.p[down].masterSlot, 'fall');
               // A giant rival hero (a land guardian) also sinks and fades, so it never stays standing over its defeat
               const giant = down === 1 && Boolean(this.cfg.enemySprite && (SPRITE_HEIGHT[this.cfg.enemySprite] ?? 50) > 70);
+              if (!giant) this.spawnHeroKoBurst(downAt);
               // Every beaten hero sinks away in a burst of dust after the fall, instead of lying still before the result
               await this.beat(giant ? 380 : 340);
-              const downAt = this.isoPos(down, this.state.p[down].masterSlot);
               this.getCellEl(down, this.state.p[down].masterSlot)?.querySelector('.sd-unit')?.classList.add('is-ko');
-              this.spawnGiantDust(downAt);
+              if (giant) this.spawnGiantDust(downAt);
               this.vfx.spawnDeathDissolve(downAt.x, downAt.y, this.state.p[down].el, true);
               await this.beat(giant ? 520 : 300);
             } else {
               // Heroes without a fall motion sink and fade, so a beaten hero never stays standing
+              const downAt = this.isoPos(down, this.state.p[down].masterSlot);
+              this.spawnHeroKoBurst(downAt);
               this.getCellEl(down, this.state.p[down].masterSlot)?.querySelector('.sd-unit')?.classList.add('is-ko');
               await this.beat(800);
             }
