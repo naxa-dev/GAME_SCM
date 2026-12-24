@@ -231,6 +231,10 @@ export class BattleController {
   private busy = false;
   /** Size of the numbers now being shown (answer blows read a little smaller than the blow that drew them) */
   private floatScale = 1;
+  /** A boss warning kept on screen until its strike lands (the rules clear it as the strike's turn begins) */
+  private heldIntent: GameState['bossIntent'] = null;
+  /** Tiles whose figure has fallen and lies there until its dust plays ("side:slot") */
+  private fallen = new Set<string>();
   /** Momentary stand-in positions (a figure caught mid-dash), read by isoPos */
   private posOverride = new Map<string, { x: number; y: number }>();
   /** Weight of the blow now landing, set by the attack that lands it (Lv.2+ and heroes strike heavy); null: judge by damage */
@@ -854,7 +858,7 @@ export class BattleController {
     const kills = events.some(e => e.kind === 'death' && e.side === opp);
     if (action.type === 'attack' && (worst >= 4 || kills)) {
       this.camera(worst >= 6 ? 1.16 : 1.1, this.isoPos(opp, action.to), 130);
-      await this.beat(70);
+      await this.beat(kills ? 40 : 70);
     }
   }
 
@@ -862,7 +866,7 @@ export class BattleController {
   private async settleBlow(action: Action, before: GameState, events: GameEvent[]) {
     const opp: 0 | 1 = before.cur === 0 ? 1 : 0;
     if (this.finalBlow) {
-      await this.beat(this.fastMode ? 220 : 380);
+      await this.beat(this.fastMode ? 140 : 220);
       this.camera(1, undefined, 420);
       this.battleShell.classList.remove('is-final');
       this.finalBlow = false;
@@ -1595,7 +1599,7 @@ export class BattleController {
     // Damage I take grows slowly and stops at 48px, so it never outshouts the damage I deal
     if (amount) {
       // The weakness bonus only grows big blows, so a small "-2!" never outshouts the "-7" before it
-      const base = side === 0 ? Math.min(26 + amount * 3, 40) : Math.min(40 + amount * (cls === 'super' && amount >= 4 ? 8 : 6), 72);
+      const base = side === 0 && !this.finalBlow ? Math.min(26 + amount * 3, 40) : Math.min(40 + amount * (cls === 'super' && amount >= 4 ? 8 : 6), 72);
       pop.style.fontSize = `${Math.round(base * scale * this.floatScale * Math.max(0.9, Math.min(1.5, this.px / 2.1)))}px`;
     }
     // Numbers leave sooner at double speed, so they never hang over an empty tile
@@ -1630,7 +1634,9 @@ export class BattleController {
     const el = document.createElement('div');
     el.className = `tactical-callout tone-${tone}${big ? ' is-big' : ''}`;
     el.textContent = text;
-    el.style.left = `${at.x}%`;
+    // A long call near a screen edge is pulled in, so it is never cut
+    const edge = text.length > 6 ? 26 : 12;
+    el.style.left = `${Math.max(edge, Math.min(100 - edge, at.x))}%`;
     // Callouts sit at the figure's feet, so they never land on the damage number rising above its head
     el.style.top = `calc(${at.y}% + 10 * var(--u))`;
     this.floatLayer.appendChild(el);
@@ -2111,7 +2117,9 @@ export class BattleController {
       }
 
       if (bossScene(atkMotif)) {
-        const isDragonDownRange = atkMotif === 'dragon' && side === 1 && toPos.y - fromPos.y > 8;
+        // On a phone the drawn breath frames never quite point at the target: the dragon keeps its wind-up pose there and
+        // the coded breath from its mouth does the work (pose for the attack, effect from the mouth)
+        const isDragonDownRange = atkMotif === 'dragon' && side === 1 && toPos.y - fromPos.y > 8 && this.layoutMode !== 'portrait';
         const dragonPose: UnitPose = isDragonDownRange
           ? Math.abs(toPos.x - fromPos.x) <= 15
             ? 'atk-down-s'
@@ -2281,7 +2289,8 @@ export class BattleController {
 
         // 3. Contact slash, impact bursts & hit-stop
         this.setPose(side, action.from, 'strike');
-        const heavy = isMaster || (attacker?.tier ?? 1) >= 2 || Boolean(attacker && hasSkill(attacker, 'charge') && attacker.movedThisTurn);
+        const dealt = events.filter(e => e.kind === 'dmg' && e.side === opp && e.slot === action.to).reduce((m, e) => m + (e as { amount: number }).amount, 0);
+        const heavy = (isMaster && dealt >= 3) || (attacker?.tier ?? 1) >= 2 || Boolean(attacker && hasSkill(attacker, 'charge') && attacker.movedThisTurn);
         // A blow stopped by a shield shows the shield breaking, not a slash going through
         // A trap that cancels the blow (no damage reaches the target) reads as a block too
         const blocked =
@@ -2295,24 +2304,27 @@ export class BattleController {
         if (!blocked) this.vfx.spawnWeaponSwing(toPos.x, toPos.y, weaponStyleForMotif(atkMotif), atkEl, heavy, dx < 0 ? -1 : 1);
         if (!mirrored) {
           this.playBodyAnim(opp, action.to, 'anim-hit');
-          // Lv.2+ and heroes land heavy blows (speed lines, big shake) whatever the damage; Lv.1 stays light
-          this.blowWeight = big;
+          // Lv.2+ land heavy blows (speed lines, big shake) whatever the damage; Lv.1 stays light; a hero by its damage
+          this.blowWeight = isMaster ? null : big;
           this.landHits(events, opp, action.to);
-          // The answer blow lands while the two are still in contact, not after the attacker is home, and where the
-          // attacker stands now (in front of its target), not on the tile it left
-          this.posOverride.set(`${side}:${action.from}`, { x: fromPos.x + (toPos.x - fromPos.x) * reach, y: fromPos.y + (toPos.y - fromPos.y) * reach });
-          this.floatScale = 0.75;
-          this.landHits(events, side, action.from);
-          this.floatScale = 1;
-          this.posOverride.clear();
           this.blowWeight = null;
+          // The answer blow follows a beat later on the attacker's own tile, as it springs home, so its number never sits
+          // on top of the number it just dealt
+          window.setTimeout(() => {
+            if (this.destroyed) return;
+            this.floatScale = 0.75;
+            this.landHits(events, side, action.from);
+            this.floatScale = 1;
+          }, this.pace(60, 120));
         }
         if (!blocked) playFactionHit(this.vfx, faction, toPos, heavy, dx < 0 ? -1 : 1, this.fastMode);
         sfx.play(hitSoundFor(atkEl));
         if (faction === 'fallen') void this.vfx.spawnDetailedProjectile(toPos.x, toPos.y, fromPos.x, fromPos.y, 'drainOrb', 'dark', this.fastMode);
         if (faction === 'abyss') this.getCellEl(opp, action.to)?.querySelector('.sd-body')?.classList.add('washed');
         this.triggerShake(heavy ? 'heavy' : 'md');
-        await this.hitStop(heavy ? 90 : 45);
+        // A killing blow freezes a little less: the fall that follows carries the weight
+        const killing = events.some(e => e.kind === 'death' && e.side === opp);
+        await this.hitStop(heavy ? (killing ? 60 : 90) : 45);
         await this.delay(30);
 
         // 4. Agile arcing spring-vault return with mid-air lift
@@ -3384,7 +3396,8 @@ export class BattleController {
                 }
                 if (foeFalls.length >= 3 && this.battleShell) {
                   const front = this.isoPos(1, 1);
-                  const ko = this.overlay('bt-ko is-multi', this.pace(600, 1000), { x: front.x, y: front.y + 14 });
+                  const ko = this.overlay('bt-ko is-multi', this.pace(600, 1000), { x: front.x, y: front.y + 30 });
+                  ko.style.animationDelay = `${this.pace(80, 160)}ms`;
                   ko.textContent = `${foeFalls.length}체 격파!`;
                   if (this.fastMode) ko.style.animationDuration = '600ms';
                 }
@@ -3424,13 +3437,15 @@ export class BattleController {
               dustDone = true;
               const side = ev.side;
               const slot = ev.slot;
+              this.fallen.add(`${side}:${slot}`);
               window.setTimeout(() => {
                 if (this.destroyed) return;
+                this.fallen.delete(`${side}:${slot}`);
                 this.dying.delete(this.arrivalKey(side, slot));
                 if (!this.state.p[side].board[slot]) this.getCellEl(side, slot)?.querySelector('.sd-unit')?.remove();
                 else this.setPose(side, slot, 'idle');
                 this.vfx.spawnDeathDissolve(pos.x, pos.y, def.el, false);
-              }, this.pace(110, 320));
+              }, this.pace(100, 260));
             }
           }
           const giant = isBossUnit || (def.tier ?? 1) >= 3;
@@ -3526,6 +3541,7 @@ export class BattleController {
           const kingPos = this.isoPos(1, this.state.p[1].masterSlot);
           const targets = ev.slots.map(s => this.isoPos(0, s));
           await playFinalBossSkillVfx(this.vfx, ev.move, kingPos, targets, this.fastMode);
+          this.heldIntent = null;
           for (const s of ev.slots) {
             this.playBodyAnim(0, s, 'anim-hit');
           }
@@ -3570,11 +3586,22 @@ export class BattleController {
             const down = ev.winner === 0 ? 1 : 0;
             // The fight is over: the warned tiles of a boss move that will never come stop blinking
             this.state.bossIntent = null;
+            this.heldIntent = null;
             this.domLayer.querySelectorAll('.dia-danger').forEach(el => el.classList.remove('dia-danger'));
             this.domLayer.querySelectorAll('.warn-tag').forEach(el => el.remove());
             this.domLayer.querySelectorAll('.is-warned').forEach(el => el.classList.remove('is-warned'));
             this.domLayer.querySelector('.bt-alert.is-warn')?.remove();
-            if (down === 1 && this.guardian) await this.beat(this.guardian.fall() / (this.fastMode ? 1 : NORMAL_PACE) + 250);
+            if (down === 1 && this.guardian) {
+              const fallMs = this.guardian.fall() / (this.fastMode ? 1 : NORMAL_PACE);
+              await this.beat(Math.max(0, fallMs - 200));
+              // His last moment: he scatters into dust and soul sparks instead of only lying down like any boss
+              const kingAt = this.isoPos(1, this.state.p[1].masterSlot);
+              this.spawnGiantDust(kingAt);
+              this.vfx.spawnDeathDissolve(kingAt.x, kingAt.y - 6, 'dark', true);
+              playFactionHit(this.vfx, 'undead', kingAt, true, 1, this.fastMode);
+              this.triggerShake('heavy');
+              await this.beat(450);
+            }
             else if (this.windTime(down, this.state.p[down].masterSlot)) {
               this.setPose(down, this.state.p[down].masterSlot, 'fall');
               // A giant rival hero (a land guardian) also sinks and fades, so it never stays standing over its defeat
@@ -3832,6 +3859,7 @@ export class BattleController {
   }
 
   private hideArrivals(events: GameEvent[], before: GameState) {
+    this.heldIntent = events.some(e => e.kind === 'bossStrike') ? before.bossIntent ?? null : null;
     this.arriving.clear();
     this.dying.clear();
     // Statuses of figures already on the board stay as they were until the move's events have played
@@ -4450,7 +4478,8 @@ export class BattleController {
       }
     }
 
-    const warned = side === 0 && this.state.bossIntent?.slots.includes(slot);
+    // The warned tiles stay red until the blow lands, even after the rules have already moved past the warning
+    const warned = side === 0 && (this.state.bossIntent ?? this.heldIntent)?.slots.includes(slot);
     if (warned) {
       classes.push('is-warned');
       diamondCls += ' dia-danger';
@@ -5114,6 +5143,12 @@ export class BattleController {
       }
       ${this.renderSpeedAsk()}
     `;
+    // Figures already fallen (still shown while their dust plays) are redrawn lying down, never standing again
+    for (const key of this.fallen ?? []) {
+      const [fs, fl] = key.split(':').map(Number) as [0 | 1, number];
+      const fu = this.getCellEl(fs, fl)?.querySelector<HTMLElement>('.field-unit');
+      if (fu) fu.dataset.pose = 'down';
+    }
 
     // Say what changed: the guide line, then the turn's warning, once each
     const spoken = [this.domLayer.querySelector('.scm-yellow-msg')?.textContent, this.domLayer.querySelector('.bt-alert')?.textContent].filter(Boolean).join('. ');

@@ -2315,3 +2315,11 @@
 .boss-arrival .ba-figure { animation: arrivalFigure calc(var(--dur) * 1ms) cubic-bezier(0.22, 1, 0.36, 1) forwards, arrivalBreath 1.1s steps(2) calc(var(--dur) * 0.34ms) infinite; }
 @keyframes arrivalBreath { 50% { translate: 0 -2px; } }
 .scm-battle:not(.mode-portrait) .boss-arrival .ba-figure { height: 80%; }
+
+/* A fallen figure redrawn while its dust plays: the last fall frame, held */
+.field-unit.moves[data-pose='down'] { background-position: 57.143% 100%; animation: none; }
+
+/* The 결전 기술 call on a phone: larger and nearer the middle, like a great card's entrance */
+.mode-portrait .bt-ult-call { top: 26%; padding: 14px 12px 16px; }
+.mode-portrait .bt-ult-call b { font-size: clamp(36px, 11vmin, 64px); }
+.mode-portrait .bt-ult-call .ulc-art { height: 150%; }
