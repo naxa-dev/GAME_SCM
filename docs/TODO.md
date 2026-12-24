@@ -2482,3 +2482,202 @@ Redraw a 28x28 menu icon of a crowned dragon head in side profile facing right: 
 Redraw the 'upgrade' UI icon as a 16x16 single image, centered. Show a gold ring seen at a slight top-down angle (clear oval band with a transparent hole in the middle) with a single bright cyan gem on top, and a bold upward-pointing green-cyan chevron arrow overlapping the lower right of the ring to signal 'level up'. The hole of the ring must be fully transparent so it reads as a ring and not an eye. Gold palette and outline weight like reward_medal.png, cyan accent like plus_rune.png. Replace upgrade_ring.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 16x16, 살짝 위에서 본 금반지(가운데 구멍은 투명)+위쪽 하늘색 보석+오른쪽 아래에 겹친 위쪽 화살표(강화 표시). 눈알로 안 보이게 구멍을 비울 것. upgrade_ring.png 교체.
+
+### 14_카드_카드일러스트 — 6.5점
+그림 품질 5.8 · 통일감 7.0 · 가독성·개성 6.6
+- 그림 품질: 카드 배경 74장은 모두 144x180 불투명 전체 화면 그림인데, 65장은 72x90을 2배 키운 2x2 도트이고 9장(f_mage·f_vanguard·f_wyvern·f_cinder·l_cherub·l_guard·d_stag·w_wyrm·n_raider)은 1px 원본 해상도의 매끈한 그라데이션 그림이라 도트 밀도가 섞여 있다. 2x 쪽도 색 수를 줄이며 생긴 체크무늬 디더가 화면 전체에 깔려 탁하고, #080911 외곽선은 어디에도 없다(배경이라 큰 문제는 아님). 카드 뒷면·미발견·팩 12장은 58색 안쪽으로 깔끔하고 딱딱한 도트라 품질이 좋다. 참고: f_cerberus/f_imp/f_wolf, w_cannon/w_glacier/w_knight, l_paladin/l_squire/l_cleric처럼 거의 같은 구도의 변형본이 많다(통일감·개성 관점 몫).
+- 통일감: 속성별 색 구성(화염 적갈·냉기 남청·대지 녹색·성광 남색+금·어둠 청록/자홍)과 카드팩 8종의 퀼팅·금테 디자인은 한 세트로 잘 묶여 있다. 그러나 카드 배경 86장 중 77장은 2x2 픽셀 덩어리(실제 72x90)인데 9장(l_cherub, f_mage, d_stag, l_guard, w_wyrm, n_raider, f_vanguard, f_cinder, f_wyvern)은 1px 촘촘한 도트라 같은 속성 안에서도 그림체가 둘로 갈리고, l_cherub(대낮 크림색)·f_mage(회색 서재)는 색감까지 세트에서 벗어난다. 참고로 같은 구도를 거의 그대로 재사용한 배경이 많아(예: w_cannon/w_glacier/w_knight, g_drake/g_golem/g_lindwurm, f_phoenix/f_whelp) 통일감은 높지만 단조롭다.
+- 가독성·개성: 카드팩 8종·뒷면·미발견 그림은 속성 색과 문양(불꽃·나무·삼지창·사슴뿔 등)이 뚜렷해 작게 봐도 잘 구분되고, UR 보스 배경 10장도 개성이 강하다. 반면 생물 카드 배경은 같은 구도를 2~3장씩 돌려 쓰는 경우가 많고(냉기 성벽 3장, 대지 유적 3장, 어둠 묘지 3장, 성광 어두운 성당 3장 등), 크리처와 같은 색·같은 밝기의 배경이 가운데를 채워 실제 손패 크기(약 94x110)에서 크리처 윤곽이 배경에 녹는다. 성광 배경 절반이 어두운 남회색이라 어둠 카드와, 무속성 n_cannon은 화염 카드와 색으로 헷갈린다.
+
+**1. 화염 술사 배경: 도트 밀도 2배 + 매끈한 그림 + 화염 느낌 없음** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_mage.png`
+- 문제: 다른 카드 배경 65장은 72x90을 2배 키운 2x2 도트인데 이 그림만 144x180 원본 1px 해상도로, 부드러운 빛줄기·그라데이션이 섞인 사진 같은 그림이라 옆 카드와 나란히 두면 바로 튄다. 화면도 회색 대성당이라 화염 속성 색이 거의 없다.
+- 함께 본 지적 — 통일감: 화염 카드 배경은 모두 붉은 용암·잿빛 하늘인데 이 그림만 회색 고딕 서재에 흰 빛줄기라 속성 색이 안 맞고, 도트도 1px 촘촘한 방식이라 2x2 덩어리인 다른 화염 배경과 밀도가 다르다.
+- 크기 144x180, 배치 한 장, 기준점 해당 없음(전체 화면 배경)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_cerberus.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_knight.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card background for a fire-element battle mage: a dark volcanic sanctum interior, basalt pillars on both sides, a glowing orange-red rune circle on a cracked stone floor in the lower centre, two braziers, embers drifting, deep red-brown and charcoal palette with orange-yellow lava highlights, front-facing symmetrical view. Canvas: author at 72x90 px, then scale exactly 2x with nearest-neighbour to the final 144x180 px (every logical pixel must be a clean 2x2 block, same density as the other card backgrounds). Single image, no sheet. Keep the lower-centre third relatively calm and mid-dark because a creature sprite is drawn on top of it; light comes from the upper left. Use limited dithering only on small transition bands, never a full-frame checkerboard. Replace file: f_mage.png. Match: f_cerberus.png, f_knight.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 화염 술사용 화산 성소 배경을 72x90으로 그려 2배(2x2 도트)로 144x180에 맞춘다. 붉은 갈색·숯색 + 주황 용암 강조, 바닥 가운데 룬 원, 아래 가운데는 차분하게, 빛은 왼쪽 위. f_mage.png 교체.
+
+**2. 칠흑성좌 신왕(UR) 배경: 도트 밀도 2배·매끈한 그라데이션** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/d_stag.png`
+- 문제: 보스 UR 10장 중 이 그림만 1px 원본 해상도라 다른 보스 배경(2x2 도트)보다 디테일이 두 배 촘촘하고 일식 빛무리·별가루가 부드러운 그라데이션으로 그려져 있다. 가장 눈에 띄는 UR 카드라 우선 수정.
+- 함께 본 지적 — 통일감: 다른 보스 UR 배경 9장은 2x2 픽셀 덩어리인데 d_stag만 1px 단위로 세밀해, 보스 카드를 나란히 놓으면 이 카드만 해상도가 두 배인 다른 그림체로 보인다.
+- 크기 144x180, 배치 한 장, 기준점 해당 없음(전체 화면 배경)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/d_demon.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/l_sol.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+UR boss card background for a dark-element star-crowned stag king: a black eclipse with a thin pale-gold corona high in the centre, concentric faint star rings, gothic obsidian arches on both sides, a reflective dark marble floor with scattered star specks, near-black navy and violet palette with pale gold accents, front-facing symmetrical view. Render the corona as 3-4 hard colour bands, not a soft glow. Canvas: author at 72x90 px, then scale exactly 2x with nearest-neighbour to the final 144x180 px (every logical pixel must be a clean 2x2 block, same density as the other card backgrounds). Single image, no sheet. Keep the lower-centre third relatively calm and mid-dark because a creature sprite is drawn on top of it; light comes from the upper left. Use limited dithering only on small transition bands, never a full-frame checkerboard. Replace file: d_stag.png. Match: d_demon.png, l_sol.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 검은 일식과 금빛 테두리, 흑요석 아치, 반사 바닥을 72x90으로 그려 2배로 맞춘다. 빛무리는 3~4단 딱딱한 색띠로. d_stag.png 교체.
+
+**3. 성좌궁 근위창병·집행동자 배경: 도트 밀도 2배** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_guard.png`
+- 문제: l_guard.png와 l_cherub.png 두 장이 1px 원본 해상도의 매끈한 그림이라 다른 성광 배경 9장(2x2 도트, 디더 질감)과 밀도·질감이 다르다. 은하·대리석 반사·구름이 그라데이션으로 칠해져 있다.
+- 함께 본 지적 — 통일감: 은하가 보이는 성좌궁 홀 그림으로 색은 맞지만 1px 촘촘한 도트라 2x2 덩어리인 다른 성광 배경(l_archon, l_wisp 등) 옆에서 선명도가 확 달라 보인다.
+- 크기 144x180, 배치 한 장(같은 규칙으로 l_cherub.png도 다시 그림), 기준점 해당 없음(전체 화면 배경)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_archon.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_griffin.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Two light-element card backgrounds, drawn separately with identical rules. (1) l_guard.png: a celestial palace colonnade at night, navy-blue banners with gold trim hanging between pillars, a starry sky with a band of galaxy, polished blue marble floor with thin gold inlay lines. (2) l_cherub.png: a sunlit white-marble balcony above golden clouds, gilded arches on both sides, a distant cloud castle in the centre. Both front-facing and symmetrical, palette of navy, ivory and gold. Canvas: author at 72x90 px, then scale exactly 2x with nearest-neighbour to the final 144x180 px (every logical pixel must be a clean 2x2 block, same density as the other card backgrounds). Single image, no sheet. Keep the lower-centre third relatively calm and mid-dark because a creature sprite is drawn on top of it; light comes from the upper left. Use limited dithering only on small transition bands, never a full-frame checkerboard. Replace files: l_guard.png, l_cherub.png. Match: l_archon.png, l_griffin.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): l_guard(밤하늘 성좌궁 회랑)와 l_cherub(구름 위 흰 대리석 발코니)를 각각 72x90으로 그려 2배로 맞춘다. 남색·상아·금색. 두 파일 교체.
+
+**4. 성광의 집행동자 배경: 혼자 대낮처럼 밝고 도트가 촘촘함** (급함, 지적: 통일감)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_cherub.png`
+- 문제: 다른 카드 배경 77장은 2x2 픽셀 덩어리(실제 72x90 해상도)인데 이 그림은 1px 단위로 촘촘하고, 평균 밝기가 176으로 나머지(45~112)보다 훨씬 밝은 크림·흰색이라 성광 세트 안에서도 다른 게임 그림처럼 튄다.
+- 크기 144x180, 배치 한 장 (풀프레임 카드 배경), 기준점 캔버스 전체 (가운데 아래가 생물 서는 자리)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_pegasus.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_griffin.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_archon.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card background illustration for the holy-light creature 'cherub executor' (file to replace: l_cherub.png), front view, 144x180 px, single image. Scene: a marble sky balcony with gilded arches and balustrades looking out over a sea of clouds at dusk, a faint far-off celestial castle, warm gold light from behind the clouds, but kept in the dark fantasy holy palette of the other light cards: deep navy and violet sky, muted ivory stone, gold accents, overall mid-dark value (similar brightness to l_pegasus.png and l_griffin.png), never a bright white daytime scene. Paint it on a 72x90 pixel grid and scale it up exactly 2x with nearest-neighbour to 144x180, so every art pixel is a clean 2x2 block like the other 77 card backgrounds; no single-pixel detail. Empty centre stage area in the lower-middle for the creature sprite, symmetrical framing, soft light from the back-centre with a slight upper-left key. Match l_pegasus.png, l_griffin.png and l_archon.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): l_cherub 교체: 구름 위 대리석 발코니는 유지하되 남색·보라 하늘과 금빛 포인트로 어둡게(l_pegasus 밝기 수준). 72x90으로 그려 2배 확대한 2x2 도트 덩어리로 맞춤.
+
+**5. 빙하 골렘 배경: 골렘이 배경에 녹아 사라짐** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_glacier.png`
+- 문제: 얼음색 골렘이 같은 얼음색 눈 덮인 성벽 위에 놓여 손패 크기(약 94x110)에서 몸 윤곽이 배경과 섞인다. 게다가 w_cannon·w_knight와 거의 같은 성벽 그림이라 세 카드가 구분되지 않는다.
+- 크기 144x180, 배치 한 장(칸 없음), 세로 카드 배경, 기준점 가운데 아래(크리처가 서는 바닥)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_cannon.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_knight.png`, `art_catalog/05_냉기/생물_스탠딩/glacier.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card backdrop illustration, 144x180 px, single image (no sheet), portrait. A creature sprite is pasted on top at the lower-centre, so keep the centre-lower area (roughly x 30-114, y 60-160) as a calm, low-detail zone with few dither patterns and a clear value contrast against the creature; push detail and props to the edges and top. Same pixel density and perspective (eye-level, floor plane in the lower third) as the other backdrops in the folder. Subject: the backdrop for the card "glacier golem" (w_glacier). Scene: the inside of a deep glacier crevasse at night, two tall jagged ice walls framing the left and right edges, a narrow strip of dark starry sky at the top, a flat packed-snow floor in the lower third. Colour plan: the centre behind the creature must be DARK deep navy and slate (#10182a to #1e2c48 range) so a pale icy-blue golem reads clearly; keep bright cyan highlights only on the ice wall edges and a few falling snow pixels. No castle walls or battlements (those belong to w_cannon and w_knight). Light from the upper left. Match the colour family of w_cannon.png and w_knight.png but make the composition clearly different. Replace file: w_glacier.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 빙하 골렘 카드 배경을 새로 그린다. 밤의 빙하 틈새, 좌우 얼음벽, 위쪽 좁은 별하늘, 아래 눈바닥. 가운데는 어두운 남색으로 비워 연한 얼음 골렘이 또렷이 보이게 하고, 성벽은 넣지 않는다(w_cannon·w_knight와 구분).
+
+**6. 바위 수호자 배경: 회색 골렘이 회색 돌 유적에 묻힘** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_golem.png`
+- 문제: 회색 바위 골렘이 회색 돌 아치·돌바닥 위에 서서 손패에서 형체가 거의 안 보인다. g_drake·g_lindwurm과 같은 유적 그림이라 대지 카드 셋이 같은 배경을 나눠 쓴다.
+- 크기 144x180, 배치 한 장(칸 없음), 세로 카드 배경, 기준점 가운데 아래(크리처가 서는 바닥)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_drake.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_archer.png`, `art_catalog/08_대지/생물_스탠딩/golem.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card backdrop illustration, 144x180 px, single image (no sheet), portrait. A creature sprite is pasted on top at the lower-centre, so keep the centre-lower area (roughly x 30-114, y 60-160) as a calm, low-detail zone with few dither patterns and a clear value contrast against the creature; push detail and props to the edges and top. Same pixel density and perspective (eye-level, floor plane in the lower third) as the other backdrops in the folder. Subject: the backdrop for the card "rock guardian" (g_golem). Scene: a sunlit mountain quarry clearing inside the forest, a few big mossy boulders and broken standing stones at the far left and right edges, green canopy leaves at the top corners, packed earth floor in the lower third. Colour plan: the area behind the creature is a WARM bright olive-and-ochre haze (light yellow-green sky gap) so the grey stone golem stands out as a darker silhouette; avoid grey stone in the centre. No ruined arches or stone stairs (those belong to g_drake and g_lindwurm). Light from the upper left. Replace file: g_golem.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 바위 수호자 카드 배경. 숲속 채석장 공터, 좌우 끝에만 이끼 바위, 위 모서리에 잎. 가운데는 밝은 황록빛으로 비워 회색 골렘이 어두운 실루엣으로 보이게 한다. 아치·계단 유적은 쓰지 않는다.
+
+**7. 묘지 해골졸병 배경: 회색 해골이 회색 안개에 묻힘** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/d_bone_pawn.png`
+- 문제: 회색 해골병이 회색·청록 안개 묘지 위에 서서 손패 크기에서 뼈 윤곽이 배경과 섞인다. d_grave_hound·d_skeleton과 같은 묘지 그림이라 어둠 카드 셋이 구분되지 않는다.
+- 크기 144x180, 배치 한 장(칸 없음), 세로 카드 배경, 기준점 가운데 아래(크리처가 서는 바닥)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/d_skeleton.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/어둠/d_grave_hound.png`, `art_catalog/07_어둠/생물_스탠딩/skeleton_pawn.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card backdrop illustration, 144x180 px, single image (no sheet), portrait. A creature sprite is pasted on top at the lower-centre, so keep the centre-lower area (roughly x 30-114, y 60-160) as a calm, low-detail zone with few dither patterns and a clear value contrast against the creature; push detail and props to the edges and top. Same pixel density and perspective (eye-level, floor plane in the lower third) as the other backdrops in the folder. Subject: the backdrop for the card "graveyard bone pawn" (d_bone_pawn). Scene: an open burial pit at the bottom of a sunken crypt yard, crooked wooden grave markers and a broken shovel at the left and right edges, a low stone wall and one leaning dead tree at the top, a large pale sickly-green full moon partly hidden by clouds in the upper right. Floor: dark churned soil in the lower third. Colour plan: the centre behind the creature is very dark violet-black soil and shadow so the bone-white skeleton pops; keep the misty teal only in the sky band. No iron gate or tombstone row (those belong to d_skeleton and d_grave_hound). Light from the upper left. Replace file: d_bone_pawn.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 묘지 해골졸병 카드 배경. 가라앉은 묘역의 구덩이, 좌우 나무 묘표와 부서진 삽, 오른쪽 위 병든 초록 달. 가운데는 아주 어두운 흙색으로 비워 흰 뼈가 튀게 한다. 철문·묘비 줄은 쓰지 않는다.
+
+**8. 적염 창기병·와이번·잿불 정령 배경: 도트 밀도 2배** (보통, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_vanguard.png`
+- 문제: f_vanguard.png, f_wyvern.png, f_cinder.png 세 장이 1px 원본 해상도라 같은 화염 폴더의 f_cerberus·f_imp 등(2x2 도트)보다 훨씬 촘촘하고 연기·빛줄기에 부드러운 그라데이션이 섞여 있다.
+- 함께 본 지적 — 통일감: 화염 배경 11장 중 f_vanguard(성문 다리)·f_cinder(용암 동굴)·f_wyvern(뼈 아치)이 1px 촘촘한 도트이고 나머지 8장은 2x2 덩어리라, 같은 속성 카드끼리 그림체가 둘로 갈린다. 세 장 모두 같은 방식으로 다시 그려야 한다.
+- 크기 144x180, 배치 한 장(같은 규칙으로 f_wyvern.png, f_cinder.png도 다시 그림), 기준점 해당 없음(전체 화면 배경)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_cerberus.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/화염/f_knight.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Three fire-element card backgrounds, drawn separately with identical rules. (1) f_vanguard.png: a burning fortress gate with a raised portcullis glowing orange, braziers lining a stone causeway. (2) f_wyvern.png: a volcanic valley framed by giant curved bone ribs, a lava river and an erupting volcano far away. (3) f_cinder.png: a dark lava cave with glowing cracks and rising smoke. All front-facing, red-brown and charcoal palette with orange-yellow lava, smoke drawn as 3 flat grey tones. Canvas: author at 72x90 px, then scale exactly 2x with nearest-neighbour to the final 144x180 px (every logical pixel must be a clean 2x2 block, same density as the other card backgrounds). Single image, no sheet. Keep the lower-centre third relatively calm and mid-dark because a creature sprite is drawn on top of it; light comes from the upper left. Use limited dithering only on small transition bands, never a full-frame checkerboard. Replace files: f_vanguard.png, f_wyvern.png, f_cinder.png. Match: f_cerberus.png, f_knight.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 불타는 성문·뼈 협곡·용암 동굴 세 장을 72x90으로 그려 2배로 맞춘다. 연기는 회색 3단 평면. 세 파일 교체.
+
+**9. 해류 비룡·흑랑 유격기병 배경: 도트 밀도 2배** (보통, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_wyrm.png`
+- 문제: w_wyrm.png와 n_raider.png가 1px 원본 해상도의 매끈한 그림이라 각각 냉기·무속성 폴더의 다른 배경(2x2 도트)과 밀도가 다르다. 물속 빛줄기, 흙먼지 하늘이 그라데이션으로 칠해져 있다.
+- 함께 본 지적 — 통일감: 다른 냉기 배경은 어두운 남청색 바다·얼음인데 이 그림은 밝은 모래 해저에 청록 톤이 강하고 1px 도트라, 냉기 세트 안에서 색감과 밀도가 모두 따로 논다.
+- 크기 144x180, 배치 한 장(같은 규칙으로 무속성/n_raider.png도 다시 그림), 기준점 해당 없음(전체 화면 배경)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_crab.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/무속성/n_captain.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Two card backgrounds, drawn separately with identical rules. (1) w_wyrm.png (water/ice element): an underwater rocky canyon, teal light shafts from the surface drawn as 3 hard bands, pale coral on both sides, sandy floor in the lower centre, deep teal and navy palette. (2) n_raider.png (neutral element): a war camp road between sharpened wooden palisades, two burning braziers, tattered banners, dusty brown sky, cracked hexagonal flagstones. Both front-facing. Canvas: author at 72x90 px, then scale exactly 2x with nearest-neighbour to the final 144x180 px (every logical pixel must be a clean 2x2 block, same density as the other card backgrounds). Single image, no sheet. Keep the lower-centre third relatively calm and mid-dark because a creature sprite is drawn on top of it; light comes from the upper left. Use limited dithering only on small transition bands, never a full-frame checkerboard. Replace files: w_wyrm.png, n_raider.png. Match: w_crab.png, n_captain.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 물속 협곡(w_wyrm)과 목책 진영 길(n_raider)을 72x90으로 그려 2배로 맞춘다. 빛줄기는 3단 딱딱한 띠. 두 파일 교체.
+
+**10. 2x 배경 전반: 화면 전체를 덮는 체크무늬 디더로 탁함 (대표 w_kraken·w_undine)** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_kraken.png`
+- 문제: 2x2 도트 배경 65장 대부분이 색 수를 줄이면서 생긴 체크무늬 디더가 하늘·물·안개 전면에 깔려 있어 4배 확대하면 모래알처럼 지글거리고 형태가 흐릿하다. 특히 w_kraken·w_undine은 형태 없이 파란 디더 소용돌이뿐이라 가장 심하다.
+- 크기 144x180, 배치 한 장(같은 규칙으로 냉기/w_undine.png도 다시 그림), 기준점 해당 없음(전체 화면 배경)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_crab.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_acolyte.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Two water-element card backgrounds, drawn separately with identical rules. (1) w_kraken.png: a deep ocean trench seen from inside, a dark whirlpool spiralling above, rocky trench walls with clear shapes on both sides, a few bubbles, faint tentacle silhouettes in the far dark. (2) w_undine.png: a spiralling vortex of water around a calm circular pool on a stone ledge in the lower centre. Navy and teal palette in 5 flat tone steps; shapes defined by flat colour areas and clean edges, dithering only in narrow 2-3 pixel transition bands. Canvas: author at 72x90 px, then scale exactly 2x with nearest-neighbour to the final 144x180 px (every logical pixel must be a clean 2x2 block, same density as the other card backgrounds). Single image, no sheet. Keep the lower-centre third relatively calm and mid-dark because a creature sprite is drawn on top of it; light comes from the upper left. Use limited dithering only on small transition bands, never a full-frame checkerboard. Replace files: w_kraken.png, w_undine.png. Match: w_crab.png, w_acolyte.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 크라켄 해구·운디네 소용돌이를 평면 5단 색으로 형태가 보이게 다시 그린다. 디더는 좁은 경계에만. 72x90→2배. 두 파일 교체. 다른 2x 배경도 같은 기준으로 점검 필요.
+
+**11. 흑랑 유격기병 배경: 무속성 세트 중 혼자 1px 촘촘한 도트** (보통, 지적: 통일감)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/무속성/n_raider.png`
+- 문제: 말뚝 방책·화로가 있는 전쟁 야영지 그림으로 색감은 비슷하지만 1px 도트라 2x2 덩어리인 n_captain·n_merc와 나란히 보면 선명도가 다르다.
+- 크기 144x180, 배치 한 장 (풀프레임 카드 배경), 기준점 캔버스 전체 (가운데 아래가 생물 서는 자리)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/무속성/n_captain.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/무속성/n_merc.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card background illustration for the neutral creature 'black wolf raider' (file to replace: n_raider.png), front view, 144x180 px, single image. Scene: a war camp road at dusk, sharpened wooden palisades and torn banners on both sides, two burning braziers, a cracked dirt and flagstone path leading to the centre, dusty brown-grey smoke sky; muted brown, ash grey and ember orange palette. Paint it on a 72x90 pixel grid and scale it up exactly 2x with nearest-neighbour to 144x180, so every art pixel is a clean 2x2 block like the other 77 card backgrounds; no single-pixel detail. Empty centre stage area in the lower-middle for the creature sprite, symmetrical framing, soft light from the back-centre with a slight upper-left key. Match n_captain.png and n_merc.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): n_raider 교체: 방책 야영지 구도 유지, 72x90→2배 확대 2x2 도트로.
+
+**12. 백은 방패 시종 배경: 성광인데 어둡고, 회색 기사가 묻힘** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_squire.png`
+- 문제: 어두운 회색 성당 안이라 성광(밝음·금빛) 속성이 색으로 읽히지 않고 어둠 카드처럼 보인다. 은갑 시종이 같은 회색 바닥에 묻히고, l_cleric·l_paladin과 같은 그림이다.
+- 크기 144x180, 배치 한 장(칸 없음), 세로 카드 배경, 기준점 가운데 아래(크리처가 서는 바닥)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_cherub.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_griffin.png`, `art_catalog/06_성광/생물_스탠딩/squire_light.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card backdrop illustration, 144x180 px, single image (no sheet), portrait. A creature sprite is pasted on top at the lower-centre, so keep the centre-lower area (roughly x 30-114, y 60-160) as a calm, low-detail zone with few dither patterns and a clear value contrast against the creature; push detail and props to the edges and top. Same pixel density and perspective (eye-level, floor plane in the lower third) as the other backdrops in the folder. Subject: the backdrop for the card "silver shield squire" (l_squire). Scene: a bright morning training yard of a white-stone holy citadel, white marble columns with gold caps at the left and right edges, hanging cream banners with a simple gold sun emblem (no letters), pale blue sky with soft cream clouds at the top, a polished light sandstone floor in the lower third. Colour plan: overall bright cream, ivory and warm gold so the card reads as the holy-light element at a glance; behind the creature use a slightly darker warm sand tone (mid value) so the silver-armoured squire keeps a dark outline against it. Not a dark cathedral interior (that is l_cleric and l_paladin). Light from the upper left. Match the brightness of l_cherub.png. Replace file: l_squire.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 백은 방패 시종 카드 배경. 밝은 아침의 흰 돌 성채 훈련장, 좌우 금장식 대리석 기둥, 크림색 깃발, 하늘색 하늘. 전체를 밝은 크림·금빛으로 해 성광으로 보이게 하고, 가운데는 중간 밝기 모래색으로 은갑이 보이게 한다.
+
+**13. 빛의 위습 배경: 어둠 카드(초롱망령)와 헷갈림** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_wisp.png`
+- 문제: 어두운 남회색 아치 방에 작은 금빛 점만 있어 d_lantern_wraith·tok_soul(어두운 청록 아치)과 작게 보면 구별이 어렵고 성광으로 읽히지 않는다. l_archon과도 같은 그림이다.
+- 크기 144x180, 배치 한 장(칸 없음), 세로 카드 배경, 기준점 가운데(공중에 뜨는 크리처)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_cherub.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/성광/l_seraph.png`, `art_catalog/06_성광/생물_스탠딩/wisp.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card backdrop illustration, 144x180 px, single image (no sheet), portrait. A creature sprite is pasted on top at the lower-centre, so keep the centre-lower area (roughly x 30-114, y 60-160) as a calm, low-detail zone with few dither patterns and a clear value contrast against the creature; push detail and props to the edges and top. Same pixel density and perspective (eye-level, floor plane in the lower third) as the other backdrops in the folder. Subject: the backdrop for the card "wisp of light" (l_wisp). Scene: a quiet sunlit meadow chapel garden at dawn, a small white stone shrine arch far in the background at the centre-top, tall pale grass and white lilies at the left and right edges, many tiny warm-gold floating light motes, soft peach-and-cream sky. Floor: light grass path in the lower third. Colour plan: bright and warm overall (cream, pale gold, soft green); the centre where the floating winged lantern creature sits is a calm mid-value warm peach so its gold glow and dark outline both read. No dark stone interior, no teal or cyan (those belong to the dark element d_lantern_wraith and tok_soul). Light from the upper left. Replace file: l_wisp.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 빛의 위습 카드 배경. 새벽 햇살 정원 예배터, 뒤쪽 작은 흰 돌 아치, 좌우 흰 백합, 금빛 빛가루. 밝고 따뜻한 색으로 하고 청록·어두운 석실은 쓰지 않아 어둠 카드와 구분한다.
+
+**14. 고대 지룡 배경: 레어(★3) 카드인데 일반 카드와 같은 유적 배경** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_lindwurm.png`
+- 문제: ★3 Lv.3 카드인데 g_drake·g_golem과 같은 돌 유적 배경이라 특별함이 없고, 초록 용이 초록 이끼 배경에 섞여 머리·날개 윤곽이 손패에서 흐려진다.
+- 크기 144x180, 배치 한 장(칸 없음), 세로 카드 배경, 기준점 가운데 아래(크리처가 서는 바닥)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/보스_UR/g_treant.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/대지/g_drake.png`, `art_catalog/08_대지/생물_스탠딩/lindwurm.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card backdrop illustration, 144x180 px, single image (no sheet), portrait. A creature sprite is pasted on top at the lower-centre, so keep the centre-lower area (roughly x 30-114, y 60-160) as a calm, low-detail zone with few dither patterns and a clear value contrast against the creature; push detail and props to the edges and top. Same pixel density and perspective (eye-level, floor plane in the lower third) as the other backdrops in the folder. Subject: the backdrop for the card "ancient earth wyrm" (g_lindwurm). Scene: a vast underground root cavern, giant gnarled tree roots coming down from the ceiling and framing the left and right edges, glowing amber crystals embedded in the rock walls, a broken rocky ledge as the floor in the lower third. Colour plan: warm earthy brown and amber with deep umber shadow in the centre so the green-scaled wyrm reads clearly by hue contrast; keep greens only as small moss accents at the edges. Make it feel grander than the common earth backdrops (bigger scale, deeper space) but less ornate than the boss backdrop g_treant.png. No stone arches or stairs. Light from the upper left. Replace file: g_lindwurm.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 고대 지룡 카드 배경. 거대한 지하 뿌리 동굴, 천장에서 내려오는 뿌리, 벽의 호박빛 수정. 가운데는 짙은 갈색으로 해 초록 용이 색 대비로 보이게 한다. 일반 대지 배경보다 웅장하게, 보스 배경보단 수수하게.
+
+**15. 마공학 공성포병 배경: 무속성인데 화염 카드처럼 보임** (보통, 지적: 그림 품질, 가독성·개성)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/무속성/n_cannon.png`
+- 문제: 주황 연기와 횃불이 화면 대부분을 덮어 작게 보면 화염 카드 배경(f_cannoneer 등)과 같은 색이다. 무속성은 회색·갈색·청회색 쪽으로 가야 속성이 색으로 구분된다.
+- 함께 본 지적 — 그림 품질: 가운데부터 아래까지 베이지색 안개가 디더로 넓게 깔려 바닥과 하늘 경계가 사라지고, 그림 전체가 흐린 사진처럼 보인다. d_pact_imp.png도 가운데 보라 안개가 같은 문제.
+- 크기 144x180, 배치 한 장(칸 없음), 세로 카드 배경, 기준점 가운데 아래(크리처가 서는 바닥)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/무속성/n_captain.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/무속성/n_raider.png`, `art_catalog/09_무속성/생물_토큰_스탠딩/archer_neutral.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card backdrop illustration, 144x180 px, single image (no sheet), portrait. A creature sprite is pasted on top at the lower-centre, so keep the centre-lower area (roughly x 30-114, y 60-160) as a calm, low-detail zone with few dither patterns and a clear value contrast against the creature; push detail and props to the edges and top. Same pixel density and perspective (eye-level, floor plane in the lower third) as the other backdrops in the folder. Subject: the backdrop for the card "arcane-engineered siege gunner" (n_cannon). Scene: a siege workshop yard behind a fortress wall on an overcast day, wooden siege frames, stacked iron cannonballs and brass gears at the left and right edges, a grey stone curtain wall with one tower at the top, muddy cobblestone floor in the lower third. Colour plan: neutral palette only (slate blue-grey, weathered wood brown, dull brass), with at most one tiny lantern; no orange haze, no lava, no fire glow (orange belongs to the fire element). Keep the centre a calm mid grey-brown so the gunner sprite reads. Match the palette of n_captain.png and n_raider.png. Light from the upper left. Replace file: n_cannon.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 마공학 공성포병 카드 배경. 흐린 날 성벽 뒤 공성 작업장, 좌우 나무 틀·포탄·황동 톱니. 청회색·나무 갈색·탁한 황동만 쓰고 주황 연기·불빛은 빼 화염 카드와 구분한다.
+
+**16. 별의 카드팩(개봉됨): 캔버스·팩 크기·밀도가 pack_star와 다름** (여유, 지적: 통일감)
+- 파일: `art_catalog/14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_star_claimed.png`
+- 문제: 다른 카드팩은 모두 96x135 캔버스에 팩이 꽉 차는데 이것만 128x128 캔버스에 팩이 75x122로 작게 들어가 있고, 축소된 듯 무늬가 뭉개져 pack_star와 나란히 보면 같은 팩으로 안 보인다.
+- 크기 96x135 (현재 128x128), 배치 한 장, 기준점 아래 가운데
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_star.png`, `art_catalog/14_카드_카드일러스트/카드외형_뒷면_미발견_카드팩/pack_water.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Opened version of the star card pack (file to replace: pack_star_claimed.png), front view, upright, same proportions and pixel scale as pack_star.png: navy quilted pack body, gold filigree corners, gold compass ring with the centre star dimmed to a dull teal to show it is used, crimped silver seals top and bottom, the top seal torn open and curled to the right. Canvas 96x135 px like the other packs (if the 128x128 canvas must stay, place the pack at exactly the same 94x133 size as pack_star.png, bottom-centre aligned). Anchor: bottom centre. Match pack_star.png and pack_water.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): pack_star_claimed 교체: pack_star와 같은 크기·도트 밀도로, 윗봉인만 찢기고 가운데 별을 흐리게. 캔버스 96x135(또는 128x128 유지 시 팩 크기 94x133).
+
+**17. 물방울 슬라임 배경: 하늘색 슬라임이 청록 바닷속에 녹음** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_slime.png`
+- 문제: 하늘색 반투명 슬라임이 같은 청록 바닷속 배경 위라 손패에서 윤곽이 약하다. w_crab·w_pikeman과 같은 산호 바닷속 그림을 나눠 쓴다.
+- 크기 144x180, 배치 한 장(칸 없음), 세로 카드 배경, 기준점 가운데 아래(크리처가 서는 바닥)
+- 맞출 파일: `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_wyrm.png`, `art_catalog/14_카드_카드일러스트/생물_보스_카드배경_일러스트/냉기/w_crab.png`, `art_catalog/05_냉기/생물_스탠딩/slime.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card backdrop illustration, 144x180 px, single image (no sheet), portrait. A creature sprite is pasted on top at the lower-centre, so keep the centre-lower area (roughly x 30-114, y 60-160) as a calm, low-detail zone with few dither patterns and a clear value contrast against the creature; push detail and props to the edges and top. Same pixel density and perspective (eye-level, floor plane in the lower third) as the other backdrops in the folder. Subject: the backdrop for the card "water-drop slime" (w_slime). Scene: a frozen tide pool on a rocky shore at twilight, dark wet basalt rocks with small icicles at the left and right edges, a deep indigo sky with a few stars at the top, a flat dark ice sheet with faint cracks as the floor in the lower third. Colour plan: the centre behind the creature is dark indigo-black rock and ice so the light cyan translucent slime glows against it; keep cyan only as thin highlights on ice cracks. No underwater light rays or coral (those belong to w_crab and w_pikeman). Light from the upper left. Replace file: w_slime.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 물방울 슬라임 카드 배경. 황혼의 얼어붙은 바위 웅덩이, 좌우 젖은 검은 바위와 고드름, 위 남색 하늘. 가운데는 어두운 남흑색으로 해 하늘색 슬라임이 빛나 보이게 한다. 바닷속 빛줄기·산호는 쓰지 않는다.
