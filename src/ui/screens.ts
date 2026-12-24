@@ -1857,7 +1857,8 @@ export class AppShell {
     const storeDot =
       shopUnlocked && this.save.storeSeenDay !== todayDateKey() && getRemainingDailyAdCount(this.save, 'gems') + getRemainingDailyAdCount(this.save, 'freePull') > 0;
     // Everything waiting, in the order the "받을 보상" chip opens them
-    const waiting = [hasMissionDot && '미션', chestRegion && '별 상자', canSummon && '무료 소환', hasMilestoneDot && '도감 보상'].filter(Boolean) as string[];
+    // The mission dot also covers the attendance gift, which is the tab the line opens first: name it so
+    const waiting = [hasMissionDot && '출석·미션', chestRegion && '별 상자', canSummon && '무료 소환', hasMilestoneDot && '도감 보상'].filter(Boolean) as string[];
     // Each door keeps its own red dot, so the "받을 보상" line and the doors always agree
     const dot = (on: unknown) => Boolean(on);
 
