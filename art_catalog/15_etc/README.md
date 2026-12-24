@@ -1,6 +1,6 @@
 # 15_etc — 기타 (속성 전장/로비 시설 배경 · 보드 타일 · UI 패널/버튼 · 상점 상품 · NPC · 시네마틱 · BGM)
 
-총 **56개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
+총 **58개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
 
 | 카탈로그 내 경로 | 설명 (카드/캐릭터명) | 실제 런타임 경로 (`public/assets/`) |
 | :--- | :--- | :--- |
@@ -23,6 +23,8 @@
 | `상점_상품일러스트/shop_speed2x.png` | 상점 보석/골드/패스 상품 일러스트 (shop_speed2x) | `public/assets/ui/shop_speed2x.png` |
 | `시네마틱_영상/craft_tall.mp4` | 소환/전설/조합 연출 영상 (craft_tall) | `public/assets/cine/craft_tall.mp4` |
 | `시네마틱_영상/craft_wide.mp4` | 소환/전설/조합 연출 영상 (craft_wide) | `public/assets/cine/craft_wide.mp4` |
+| `시네마틱_영상/craft5_tall.mp4` | 소환/전설/조합 연출 영상 (craft5_tall) | `public/assets/cine/craft5_tall.mp4` |
+| `시네마틱_영상/craft5_wide.mp4` | 소환/전설/조합 연출 영상 (craft5_wide) | `public/assets/cine/craft5_wide.mp4` |
 | `시네마틱_영상/legend_tall.mp4` | 소환/전설/조합 연출 영상 (legend_tall) | `public/assets/cine/legend_tall.mp4` |
 | `시네마틱_영상/legend_wide.mp4` | 소환/전설/조합 연출 영상 (legend_wide) | `public/assets/cine/legend_wide.mp4` |
 | `시네마틱_영상/summon_tall.mp4` | 소환/전설/조합 연출 영상 (summon_tall) | `public/assets/cine/summon_tall.mp4` |

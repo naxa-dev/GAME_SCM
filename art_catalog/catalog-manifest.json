@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T02:44:20.952Z",
-  "totalFiles": 714,
+  "generatedAt": "2026-12-24T06:20:38.104Z",
+  "totalFiles": 716,
   "entries": [
     {
       "category": "01_주인공",
@@ -4740,6 +4740,20 @@
       "assetPath": "cine/craft_wide.mp4",
       "desc": "소환/전설/조합 연출 영상 (craft_wide)",
       "sha256": "3ac4a36b73eb6aebe5d071aa66204b4cb17d571e36f196768cc731acb4f3cb4e"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/시네마틱_영상/craft5_tall.mp4",
+      "assetPath": "cine/craft5_tall.mp4",
+      "desc": "소환/전설/조합 연출 영상 (craft5_tall)",
+      "sha256": "298b36846640dd96c6d6cb853ad1af95a558485a0b55a1f316d330ba0234dd03"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/시네마틱_영상/craft5_wide.mp4",
+      "assetPath": "cine/craft5_wide.mp4",
+      "desc": "소환/전설/조합 연출 영상 (craft5_wide)",
+      "sha256": "40e983dd3b68bf2c420b4ace3f4a8f9c5f47c47d6ca96383862bafa8ca89a882"
     },
     {
       "category": "15_etc",
