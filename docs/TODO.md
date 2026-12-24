@@ -1117,3 +1117,182 @@ Card illustration for a fire trap named 'crimson caltrop field', 144x180 px, ful
 Card illustration for a fire land named 'crimson drill ground', 144x180 px, full-bleed scene, no frame. A circular training arena of black volcanic stone seen from the entrance: a glowing lava-filled ring channel around the sand floor, tall crimson war banners with flame emblems on the walls, braziers with large flames along the tiers, weapon racks with spears in the foreground, and a red-orange smoky sky with falling embers above the open roof. Fire colours (orange, red, yellow) should fill at least a third of the card so it reads as a fire land next to f_land.png. Match the pixel density and palette of f_land.png; replaces f_land_arena.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 144x180 카드 그림. 검은 화산석 원형 연병장, 모래 바닥을 두른 용암 고리, 불꽃 문장 진홍 깃발, 계단마다 큰 화로, 앞쪽 창 거치대, 붉은 연기 하늘과 불티. 불 색이 카드의 3분의 1 이상.
+
+### 05_냉기 — 6.7점
+그림 품질 6.8 · 통일감 6.4 · 가독성·개성 7.0
+- 그림 품질: 생물 스탠딩·전투 시트는 품질이 좋다. 외곽 픽셀이 100% #080911 1px이고, 26색 팔레트와 픽셀 크기가 다른 속성 폴더와 같으며, 칸 어긋남이나 잘림도 없다. 반면 마법·함정·지형 카드 일러스트 9장은 같은 144x180인데도 화염 카드보다 훨씬 잘고 시끄럽다(평균 같은 색 연속 길이 1.4~1.8px, 화염은 2.0~3.3px). 큰 그림을 줄인 듯한 부드러운 빛 그라데이션, 테두리 비네팅, 덩어리 크기가 뒤섞인 뭉갠 픽셀이 섞여 있어 폴더 점수를 끌어내린다. 전투 모션의 사망 줄은 다시 그리지 않고 눌러 찌그러뜨린 프레임이라 형태가 뭉개진다.
+- 통일감: 생물 스탠딩·전투 시트 22장은 외곽선(#080911 1px, 100%)·크기(43~72px)·시트 규격(120x92 3칸, 160x96 8x4)이 화염 폴더와 완전히 맞고, 심해 산호 창병(lancer_aqua)만 산호빨강·베이지 방패로 냉기 팔레트에서 튑니다. 큰 문제는 마법·함정·지형 카드 9장입니다. 다른 속성 카드는 대부분 2px 도트 덩어리(2x2 일치율 0.65~1.0)로 그렸는데 냉기 카드는 전부 1px 고밀도(0.07~0.32)라 유화처럼 자글자글하고, 그 안에서도 역류의 파도는 채도가 두 배로 튀고 폭풍설은 회색으로 빠져 있어 폴더 안·폴더 사이 둘 다 통일감이 깨집니다.
+- 가독성·개성: 얼음 계열(골렘·슬라임·운디네·세이렌·비룡·크라켄)은 푸른 색과 실루엣으로 냉기 속성이 바로 읽히고 전투 칸 크기에서도 형태가 살아 있다. 하지만 같은 연하늘색이 너무 많아 방패게·골렘·슬라임이 붙어 서면 한 덩어리로 뭉치고, 심해 산호 창병은 빨간 산호 때문에 화염 유닛으로 보이며 빙해 수룡포는 검은 철 회색이 주색이라 냉기로 읽히지 않는다. 카드 그림은 대체로 좋지만 심해의 소용돌이와 심해의 해구가 작은 크기에서 거의 같은 그림으로 보인다.
+
+**1. 역류의 파도: 픽셀 덩어리 크기가 뒤섞여 뭉개짐** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/05_냉기/마법_함정_지형/w_riptide.png`
+- 문제: 파도 안에 2~3px 네모 덩어리와 1px 점이 무작위로 섞여 확대한 사진처럼 보이고, 파도 말림 형태와 하늘·수평선 경계가 번져 읽히지 않는다. 냉기 카드 9장 중 가장 저해상도처럼 보인다.
+- 함께 본 지적 — 통일감: 평균 채도 132로 다른 냉기 카드(41~86)의 두 배라 손패에서 혼자 형광 파랑으로 튑니다. 다른 카드는 어두운 배경 장면 위에 주제가 있는데 이 카드만 장면 없이 밝은 파도가 화면을 채웁니다.
+- 크기 144x180, 배치 한 장(카드 일러스트, 배경 꽉 참), 기준점 없음(카드 전체 채움, 파도 말림 중심은 가운데보다 살짝 오른쪽 위)
+- 맞출 파일: `art_catalog/04_화염/마법_함정_지형/f_meteor.png`, `art_catalog/05_냉기/마법_함정_지형/w_icebolt.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for a water/ice spell 'riptide wave', replacing w_riptide.png. 144x180 px, single image, full-bleed opaque background (no transparency on this card). A huge curling ocean wave rising from the lower left and breaking toward the upper right, with the curl's hollow slightly right of centre; dark night sea and a low horizon line inside the curl; white foam crest drawn as clean 2-3 px clusters; small spray droplets as single bright pixels. Light from the upper left: crest highlights on the left faces, deep navy shadow inside the curl. Palette: 5 blues (near-black navy, deep blue, mid blue, cyan, ice white) plus foam white; use consistent cluster sizes everywhere (no mix of large square blocks and single dots), clear readable silhouette of the wave at 72x90 thumbnail size. Match the pixel density and cluster size of f_meteor.png and w_icebolt.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): w_riptide 다시 그리기: 144x180 꽉 찬 카드. 왼쪽 아래에서 솟아 오른쪽 위로 부서지는 큰 파도, 말림 속에 밤바다와 수평선. 빛은 왼쪽 위. 파랑 5단계, 덩어리 크기를 고르게. f_meteor·w_icebolt와 픽셀 밀도를 맞춘다.
+
+**2. 빙결의 덫: 얼음 기둥과 마법진이 노이즈로 뭉개짐** (급함, 지적: 그림 품질)
+- 파일: `art_catalog/05_냉기/마법_함정_지형/w_trap_ice.png`
+- 문제: 양쪽 얼음 기둥과 바닥 마법진이 밝은 하늘색 점 노이즈와 크기가 섞인 덩어리로 칠해져 형태 경계가 없다. 같은 명도 하늘색이 화면을 뒤덮어 함정의 중심(마법진)이 안 읽힌다.
+- 크기 144x180, 배치 한 장(카드 일러스트, 배경 꽉 참), 기준점 없음(마법진 중심은 가로 가운데, 세로 약 2/3 지점)
+- 맞출 파일: `art_catalog/04_화염/마법_함정_지형/f_trap_mine.png`, `art_catalog/05_냉기/마법_함정_지형/w_icebolt.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for an ice trap 'freezing snare', replacing w_trap_ice.png. 144x180 px, single image, full-bleed opaque background. Dark ice cave interior; on the stone floor in the lower centre a glowing hexagram-shaped frost rune circle seen in slight perspective (centre at about x72, y120); jagged ice spikes erupting in a ring around the circle, taller at the left and right edges and curving inward like closing jaws. Light from the upper left plus the rune's own cyan glow; keep the background cave dark navy so the rune and spikes read clearly. Spikes drawn with crisp facets: 4-5 blue/cyan tones per spike, single-pixel white edge highlights only on the lit faces, no speckle noise, even cluster size across the image. Match the pixel density of f_trap_mine.png and w_icebolt.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): w_trap_ice 다시 그리기: 144x180. 어두운 얼음 동굴 바닥 가운데 아래에 빛나는 육각 서리 마법진, 둘레에서 얼음 가시가 턱처럼 안쪽으로 솟음. 배경은 어둡게 눌러 마법진이 보이게. 면이 또렷한 가시, 노이즈 없이.
+
+**3. 심해 산호 창병 스탠딩: 산호빨강·베이지가 냉기 팔레트에서 튐** (급함, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/05_냉기/생물_스탠딩/lancer_aqua.png`
+- 문제: 투구 지느러미·삼지창이 산호빨강, 방패가 베이지 소라라서 다른 냉기 유닛(청록·얼음빛) 사이에서 화염 유닛처럼 보입니다. 몸통 청록은 맞으니 강조색만 냉기 계열로 바꿔야 합니다.
+- 함께 본 지적 — 가독성·개성: 투구 볏과 삼지창이 선명한 빨강·주황이라 화염 진영(불꽃 송곳니 등) 옆에 서면 적·아군 속성이 헷갈린다. 냉기 폴더에서 유일하게 따뜻한 색이 주색이다.
+- 크기 62x56, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/05_냉기/생물_스탠딩/lancer.png`, `art_catalog/05_냉기/생물_스탠딩/kraken.png`, `art_catalog/05_냉기/생물_스탠딩/crab.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the standing sprite of a deep-sea coral pikeman (small armored fish-folk soldier) facing right, 62x56 px canvas, single frame, anchor at bottom centre between the feet. Keep the same pose, silhouette and proportions as the current lancer_aqua.png (round shell shield on the left arm, trident held forward to the right, finned helmet). Recolour every warm accent into the cold palette of this element: helmet fins, trident and coral spikes become pale ice-cyan to deep teal crystal coral (4-5 steps, highlight #d8f6ff side), the shell shield becomes a frosted blue-grey nautilus shell with ice-white rim, body armour stays dark teal. No red, orange, salmon or beige anywhere. Light from the upper left. Match colour family and value range of lancer.png, kraken.png and crab.png in the same folder. Replace file: art_catalog/05_냉기/생물_스탠딩/lancer_aqua.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 오른쪽을 보는 62x56 산호 창병, 발밑 가운데 기준. 포즈·실루엣은 그대로 두고 투구 지느러미·삼지창·산호는 얼음 청록 결정 산호로, 소라 방패는 서리 낀 청회색 소라로 바꾼다. 빨강·주황·베이지 금지, 왼쪽 위 빛, lancer·kraken·crab과 같은 색 계열.
+
+**4. 심해 산호 창병 전투 시트(32칸·기본 시트): 스탠딩과 같이 재채색 필요** (급함, 지적: 통일감)
+- 파일: `art_catalog/05_냉기/생물_전투모션/lancer_aqua_moves.png`
+- 문제: 스탠딩만 바꾸면 전투 화면의 산호빨강 창병과 어긋납니다. 32프레임 시트와 기본 시트(lancer_aqua.png 360x92)의 빨강·베이지 강조색을 똑같이 냉기 계열로 바꿔야 합니다. 찌르기 이펙트 창끝의 분홍빛도 얼음색으로 맞춥니다.
+- 크기 1280x384 (기본 시트 360x92), 배치 8칸x4줄, 칸 160x96, 29칸 사용(대기 8·대기2 8·공격 8·쓰러짐 5) / 기본 시트 3칸, 칸 120x92, 기준점 각 칸 발밑 가운데(기존 위치 그대로)
+- 맞출 파일: `art_catalog/05_냉기/생물_스탠딩/lancer_aqua.png`, `art_catalog/05_냉기/생물_전투모션/lancer_moves.png`, `art_catalog/05_냉기/생물_전투모션/kraken_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Recolour the battle sprite sheets of the deep-sea coral pikeman facing right, keeping every frame's pose, timing, position and anchor exactly as now. Sheet 1: lancer_aqua_moves.png, 1280x384 px, 8 columns x 4 rows, cell 160x96, 29 used cells (row 1 idle 8, row 2 idle-breath 8, row 3 trident thrust 8, row 4 knock-down 5), anchor at bottom centre of the feet in each cell. Sheet 2: lancer_aqua.png, 360x92 px, 3 cells of 120x92 (idle, idle alt, attack). Replace all red, salmon and beige accents with the cold palette used by the redrawn standing sprite lancer_aqua.png: ice-cyan to deep teal crystal coral on helmet fins and trident, frosted blue-grey shell shield, dark teal armour; the thrust effect cone becomes ice-white to cyan, no pink. Light from the upper left. Match lancer_moves.png and kraken_moves.png in the same folder. Replace files: art_catalog/05_냉기/생물_전투모션/lancer_aqua_moves.png and art_catalog/05_냉기/생물_전투모션/lancer_aqua.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 32칸 시트(160x96 칸, 8x4, 29칸 사용)와 기본 시트(120x92 3칸)의 포즈·위치는 그대로 두고 색만 새 스탠딩과 같은 냉기 계열로 바꾼다. 찌르기 이펙트도 분홍 대신 얼음 흰색~청록.
+
+**5. 빙해의 폭풍설 카드: 회색으로 빠지고 1px 노이즈가 가장 심함** (급함, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/05_냉기/마법_함정_지형/w_blizzard.png`
+- 문제: 채도 45로 거의 무채색 회색이라 냉기 카드 중 혼자 색이 빠져 보이고, 2x2 일치율 0.07로 가장 자글자글해 성벽·눈보라가 한 덩어리 노이즈로 뭉칩니다. 다른 속성 카드의 2px 덩어리 도트와 밀도가 전혀 다릅니다.
+- 함께 본 지적 — 그림 품질: 성벽 돌, 눈송이, 바람 줄기가 1px 단위로 너무 잘게 그려져 카드 크기에서 회색 노이즈로 뭉치고(색 연속 길이 1.4px, 폴더 최저), 바람 소용돌이는 부드러운 그라데이션이다. 네 변 2~3px가 점점 어두워지는 비네팅도 남아 있다.
+- 함께 본 지적 — 가독성·개성: 성벽·눈보라가 모두 회백색이라 대비가 낮아 손패 크기에서 무엇을 그린 카드인지 읽기 어렵고 냉기 파랑도 약하다.
+- 크기 144x180, 배치 한 장, 기준점 없음(카드 일러스트 전체)
+- 맞출 파일: `art_catalog/07_어둠/마법_함정_지형/d_destroy.png`, `art_catalog/04_화염/마법_함정_지형/f_meteor.png`, `art_catalog/05_냉기/마법_함정_지형/w_icebolt.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for an ice spell 'frozen-sea blizzard': a spiralling white-blue blizzard vortex sweeping across a snow-covered stone rampart, large ice crystals jutting from the wall in the lower area, dark blue night sky. Portrait 144x180 px, full-bleed, vortex centred slightly above the middle. Draw it at a 2x2 px pixel grid (effective 72x90 art, each art pixel an exact 2x2 block) like d_destroy.png and f_meteor.png, with large readable shapes and few tiny specks. Cold blue palette, not grey: navy shadows, steel-blue stone, cyan-white wind streaks, 4-5 steps per hue; saturation close to w_icebolt.png. Light from the upper left. Replace file: art_catalog/05_냉기/마법_함정_지형/w_blizzard.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 눈 덮인 성벽 위를 휩쓰는 흰·파랑 눈보라 소용돌이, 아래쪽 성벽에 큰 얼음 결정. 144x180, 2x2px 격자(실제 72x90)로 큰 덩어리 위주. 회색 대신 남색·강철빛 파랑·청록 흰색, w_icebolt 정도 채도.
+
+**6. 심해 산호 창병 전투 시트: 빨간 산호와 빨간 찌르기 이펙트** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/05_냉기/생물_전투모션/lancer_aqua.png`
+- 문제: 전투 기본 시트도 빨간 볏·삼지창에 공격 프레임 창끝 이펙트가 붉은색이라 전투 칸에서 화염 공격처럼 보인다. 스탠딩을 고치면 시트도 같이 맞춰야 한다(32프레임 시트 lancer_aqua_moves.png 도 같은 색 교체 필요).
+- 크기 360x92, 배치 3칸x1줄, 칸 120x92 (대기 2칸 + 공격 1칸), 기준점 칸마다 발밑 가운데, 기존 위치 유지
+- 맞출 파일: `art_catalog/05_냉기/생물_스탠딩/lancer_aqua.png`, `art_catalog/05_냉기/생물_전투모션/lancer.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Battle sprite sheet of the deep-sea coral pikeman facing right: 3 frames in one row, each frame 120x92 px, total 360x92. Frame 1 and 2 idle breathing (tiny 1px bob), frame 3 forward trident thrust with a short ice-shard streak in front of the prongs. Keep the exact positions, pose and size of the current lancer_aqua.png battle sheet, feet at the same bottom-centre point in every frame. Recolour: helmet coral crest and trident prongs pale cyan and frost-white, armour deep teal and navy, shell shield cold grey-blue, thrust effect icy white-blue instead of red. No red, orange or warm tones. Light from the upper left. Replace art_catalog/05_냉기/생물_전투모션/lancer_aqua.png and apply the same recolour to every frame of lancer_aqua_moves.png (8 columns x 4 rows, 160x96 per frame). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 전투 시트(3칸, 칸 120x92)와 32프레임 시트(8x4, 칸 160x96)의 빨간 볏·삼지창·찌르기 이펙트를 연청록·흰 얼음색으로 교체. 위치·동작은 그대로.
+
+**7. 빙갑 방패게: 빙하 골렘·슬라임과 같은 연하늘색이라 붙으면 구분 불가** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/05_냉기/생물_스탠딩/crab.png`
+- 문제: 몸 전체가 골렘과 같은 연하늘 얼음 결정 색이고 게 다리·집게·눈이 작아, 전투 칸에서 옆 칸 골렘과 하나의 얼음 덩어리로 뭉쳐 보인다. 게라는 정체와 '방패' 역할이 실루엣으로 안 읽힌다.
+- 크기 57x46, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/05_냉기/생물_스탠딩/glacier.png`, `art_catalog/05_냉기/생물_스탠딩/kraken.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Ice-shell shield crab, a low wide crab facing right in three-quarter view, holding a tall flat ice-crystal shield raised in front with its big right claw. Make the silhouette clearly crab-like: wide flat oval carapace, four visible jointed legs on each side, two raised eye stalks with bright cyan eyes, one oversized claw gripping the shield. Body shell in deep navy and dark teal with a frost rim along the top edge, so it contrasts with the pale ice golem; only the shield and the frost spikes on the back are pale ice-blue and white. Width-dominant shape, much lower and flatter than the golem. Canvas 57x46 px, single image, anchor at bottom centre under the legs, light from the upper left, match glacier.png and kraken.png in scale and outline. Replace art_catalog/05_냉기/생물_스탠딩/crab.png (then the battle sheets crab.png 3x120x92 and crab_moves.png 8x4 at 160x96 must follow the same design). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 방패게 몸통을 짙은 남색·청록 껍질로 바꾸고 방패와 등가시만 연하늘색으로. 다리 4쌍·눈자루·큰 집게가 보이는 낮고 넓은 게 실루엣으로 골렘과 확실히 구분.
+
+**8. 절대영도 쇄빙: 빛 번짐 그라데이션과 테두리 비네팅** (보통, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/05_냉기/마법_함정_지형/w_shatter.png`
+- 문제: 가운데 얼음 여인상과 폭발 빛이 부드러운 광채 그라데이션으로 번져 픽셀 그림보다 줄인 일러스트처럼 보이고, 잘게 흩어진 파편이 노이즈가 된다. 네 변, 특히 아래쪽 2~3px에 밝은 테두리와 비네팅이 남아 있다.
+- 함께 본 지적 — 통일감: 2x2 일치율 0.09로 매우 잘게 그려져 얼음 여신과 파편이 흰 노이즈로 번져 보입니다. 밝기도 냉기 카드 중 높은 편(113)이라 다른 속성 카드(밝기 50~70대) 옆에서 뿌옇게 뜹니다.
+- 크기 144x180, 배치 한 장(카드 일러스트, 배경 꽉 참), 기준점 없음(폭발 중심 약 x72, y80)
+- 맞출 파일: `art_catalog/04_화염/마법_함정_지형/f_detonate.png`, `art_catalog/05_냉기/마법_함정_지형/w_icebolt.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for an ice spell 'absolute-zero shatter', replacing w_shatter.png. 144x180 px, single image, full-bleed opaque background with no border line or vignette. Inside a dark blue ice cavern, a frozen female statue made of crystal stands at centre and bursts apart: a bright star-shaped core at her chest (about x72, y80) and 10-14 large faceted ice shards flying outward radially. Render the burst glow as 3 hard concentric steps (white core, pale cyan ring, mid blue ring) instead of a soft fade; shards as crisp diamonds with 3-4 tones each; cracked ice floor at the bottom. Light from the upper left plus the core glow. Keep shapes few and large so it reads at 72x90. Match the cluster size of f_detonate.png and w_icebolt.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): w_shatter 다시 그리기: 144x180, 테두리·비네팅 없이. 얼음 동굴 가운데 수정 여인상이 가슴의 별빛 중심에서 터지며 큰 얼음 파편이 방사형으로 튐. 광채는 부드러운 번짐 대신 3단계 딱딱한 고리로.
+
+**9. 심해의 소용돌이: 그라데이션 물결과 낮은 대비** (보통, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/05_냉기/마법_함정_지형/w_trap_undertow.png`
+- 문제: 물속 빛줄기와 소용돌이가 부드러운 그라데이션 붓질이라 도트 느낌이 없고(작은 색 차 비율 0.59, 폴더 최고), 전체 명도 차가 작아 카드 크기에서 소용돌이가 안 보인다.
+- 함께 본 지적 — 통일감: 소용돌이가 매끈한 곡선 번짐으로 그려져 도트 그림보다 축소한 일러스트처럼 보이고, 밝기 59로 냉기 카드 중 가장 어두워 함정 카드끼리(w_trap_ice 120) 톤 차이도 큽니다.
+- 함께 본 지적 — 가독성·개성: 둘 다 어두운 청록 수중 + 위에서 내리는 빛줄기 구성이라 손패 카드 크기에서 함정인지 지형인지 구분이 안 된다. 소용돌이 자체가 흐리고 대비가 낮다.
+- 크기 144x180, 배치 한 장(카드 일러스트, 배경 꽉 참), 기준점 없음(소용돌이 중심 약 x72, y115)
+- 맞출 파일: `art_catalog/04_화염/마법_함정_지형/f_trap_ember.png`, `art_catalog/05_냉기/마법_함정_지형/w_icebolt.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for a water trap 'abyssal undertow', replacing w_trap_undertow.png. 144x180 px, single image, full-bleed opaque background. Underwater view in a deep rocky trench: a strong spiral whirlpool in the lower half (centre about x72, y115) pulling downward into a black eye, drawn as 3-4 clearly separated spiral arms with stepped teal-to-white tones; dark rock silhouettes framing the left and right edges; a few light shafts from the surface at the top drawn as hard-edged stepped bands (2 tones), and sparse bubbles as small ring sprites. Increase value contrast: near-black navy background, bright cyan/white spiral highlights. Light from the upper left. Match the pixel density of f_trap_ember.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): w_trap_undertow 다시 그리기: 144x180. 깊은 해구 물속, 아래쪽 가운데 검은 눈으로 빨려드는 소용돌이(팔 3~4개, 단계색). 양옆 어두운 바위, 위에서 내려오는 빛줄기는 딱딱한 띠로. 명도 대비를 크게.
+
+**10. 해일 창기사 사망 줄: 눌러 찌그러뜨린 프레임이라 뭉개짐** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/05_냉기/생물_전투모션/lancer_moves.png`
+- 문제: 4번째 줄 사망 5칸이 쓰러지는 동작을 다시 그리지 않고 원본을 세로로 누르고 기울인 변형이라 갑옷·망토·얼굴이 점 덩어리로 뭉개지고 창만 똑바로 서 있다. glacier_moves, lancer_aqua_moves, mage_frost_moves, siren_moves, wisp_water_moves 사망 줄도 같은 방식이라 같이 손봐야 한다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96. 4번째 줄(y 288~383) 앞 5칸만 다시 그림, 나머지 칸 그대로, 기준점 발밑 기준선 칸 안 y=87(사망 마지막 칸은 y=88), 몸 중심 x≈62
+- 맞출 파일: `art_catalog/05_냉기/생물_전투모션/lancer_moves.png (1~3번째 줄)`, `art_catalog/05_냉기/생물_스탠딩/lancer.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw only the 5-frame death animation (row 4, cells 1-5) of lancer_moves.png, keeping all other cells unchanged. Sheet 1280x384, 8 columns x 4 rows, each cell 160x96; row 4 spans y 288-383. Character: the armoured tide knight with fin helmet, pale cape and trident from lancer.png, facing right, same size and palette as rows 1-3. Frames: 1 hit recoil leaning back; 2 knees buckle, trident tilting; 3 falling backward to the left, cape flaring; 4 lying on the ground on his back, trident dropped flat beside him; 5 same pose, settled (may add a few frost crystals forming over the body). Every frame is a real redraw of the pose, not a squashed or rotated copy: keep armour plates, helmet and cape shapes legible. Feet/contact line at y=87 within the cell (y=88 when lying), body centre around x=62. Apply the same method to the other cold units whose death rows are squashed (glacier_moves, lancer_aqua_moves, mage_frost_moves, siren_moves, wisp_water_moves). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): lancer_moves 4번째 줄 사망 5칸만 다시 그리기(칸 160x96). 맞고 젖힘 → 무릎 꺾임 → 뒤로 넘어짐 → 바닥에 누움, 창은 옆에 떨굼 → 정지. 누르거나 돌린 복사본 말고 자세를 새로 그림. 발밑 y=87, 중심 x≈62. 다른 냉기 유닛 사망 줄도 같은 방식으로.
+
+**11. 심해의 해구 지형 카드: 매끈한 1px 회화풍, 다른 지형 카드와 도트 크기 불일치** (보통, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/05_냉기/마법_함정_지형/w_land_trench.png`
+- 문제: 빛줄기·물빛이 부드러운 회화처럼 이어져(2x2 일치율 0.16) 2px 덩어리로 그린 다른 속성 지형 카드(g_land, d_land 등)와 붙여 놓으면 혼자 해상도가 높아 보입니다.
+- 함께 본 지적 — 그림 품질: 위에서 내려오는 빛줄기가 부드러운 그라데이션이고 기둥·산호·바닥 문양이 1px 단위로 잘아 줄인 일러스트처럼 보인다. 화염 지형 카드(f_land)와 픽셀 덩어리 크기가 맞지 않는다.
+- 크기 144x180, 배치 한 장, 기준점 없음(카드 일러스트 전체)
+- 맞출 파일: `art_catalog/08_대지/마법_함정_지형/g_land.png`, `art_catalog/07_어둠/마법_함정_지형/d_land.png`, `art_catalog/04_화염/마법_함정_지형/f_land.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Field card illustration 'deep-sea trench': sunken stone ruins with two broken arches on either side, a glowing cyan pit in the middle of a stone floor, light rays falling from the surface above, small corals and bubbles. Portrait 144x180 px, full-bleed, pit in the lower middle. Draw it at a 2x2 px pixel grid (effective 72x90 art, each art pixel an exact 2x2 block) like g_land.png, d_land.png and f_land.png; light rays drawn as 2-3 flat banded steps, not smooth fades. Palette deep navy to teal with cyan glow, 4-5 steps per hue. Light from the upper left surface. Replace file: art_catalog/05_냉기/마법_함정_지형/w_land_trench.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 양옆 부서진 아치가 있는 가라앉은 유적, 가운데 청록빛 구덩이, 위에서 빛줄기. 144x180, 2x2px 격자(g_land·d_land·f_land와 같게). 빛줄기는 매끈한 번짐 대신 2~3단 계단.
+
+**12. 빙해 수룡포: 검은 철 회색이 주색이라 냉기 속성으로 안 읽힘** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/05_냉기/생물_스탠딩/glacier_cannon.png`
+- 문제: 포신과 바퀴가 어두운 회색·검정이라 전투 칸에서는 어둠·대지 계열의 석상이나 기계로 보인다. 얼음 용 머리 부분이 작고 포신에 가려 냉기 정체가 약하다.
+- 크기 64x54, 배치 한 장, 기준점 바퀴 밑 가운데
+- 맞출 파일: `art_catalog/05_냉기/생물_스탠딩/wyrm_water.png`, `art_catalog/05_냉기/생물_스탠딩/glacier.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Glacier sea-dragon cannon, a wheeled siege cannon facing right whose muzzle is a roaring ice dragon head with a glowing cyan mouth. Keep the current layout of glacier_cannon.png, but make it read as frost: the barrel is wrapped in thick frosted ice plates and icicles hanging from the underside, iron parts become cold blue-steel instead of near-black grey, wheels have frost on the rims, the dragon head is larger (about one third of the width) in pale ice-blue and white with a bright cyan glow core. Overall colour balance at least 60 percent blue and white. Canvas 64x54 px, single image, anchor at bottom centre under the wheels, light from the upper left, match wyrm_water.png and glacier.png. Replace art_catalog/05_냉기/생물_스탠딩/glacier_cannon.png (battle sheets glacier_cannon.png and glacier_cannon_moves.png should follow). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 수룡포 포신을 서리 얼음판·고드름으로 덮고 검은 철을 차가운 청강색으로, 용 머리를 폭의 1/3 크기로 키워 파란·흰색이 60% 이상 되게.
+
+**13. 소용돌이 운디네: 서리 세이렌과 같은 연하늘 소녀 실루엣으로 헷갈림** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/05_냉기/생물_스탠딩/wisp_water.png`
+- 문제: 긴 머리 소녀 상반신 + 물결 하반신 구성과 색이 세이렌과 거의 같아 전투 칸 크기에서 둘을 구분하기 어렵다. '소용돌이' 정체성이 손의 작은 물방울에만 있다.
+- 크기 53x55, 배치 한 장, 기준점 물기둥 밑 가운데
+- 맞출 파일: `art_catalog/05_냉기/생물_스탠딩/siren.png`, `art_catalog/05_냉기/생물_스탠딩/slime.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Whirlpool undine, a water spirit facing right whose whole lower body is a tall spinning water vortex spiralling up from the ground, upper body a slim translucent-looking water maiden with hair that flows upward into the spiral like flames of water, both arms raised to hold a large ring of swirling water above one hand. Use deeper, more saturated aqua and turquoise with white foam streaks on the spiral to separate her from the pale ice-blue siren; no fish tail, no harp. Vertical tornado-like silhouette, taller than wide. Canvas 53x55 px, single image, anchor at bottom centre of the vortex, light from the upper left, match siren.png and slime.png in scale. Replace art_catalog/05_냉기/생물_스탠딩/wisp_water.png (battle sheets wisp_water.png and wisp_water_moves.png should follow). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 운디네 하반신을 위로 감아 오르는 물 소용돌이 기둥으로, 머리카락도 소용돌이로 이어지게. 세이렌보다 진한 청록색, 꼬리·하프 없이 세로 회오리 실루엣.
+
+**14. 서리 세이렌: 밝은색끼리 붙어 얼굴·머리·하프가 뭉개짐** (여유, 지적: 그림 품질)
+- 파일: `art_catalog/05_냉기/생물_스탠딩/siren.png`
+- 문제: 머리카락, 피부, 하프, 꼬리가 모두 밝은 하늘색 계열이라 내부 명도 차가 작고, 얼굴과 하프 주변에 1px 점이 흩어져 형태가 뭉개진다. 외곽선은 깨끗하다.
+- 크기 43x54, 배치 한 장, 기준점 발밑(꼬리 아래) 가운데
+- 맞출 파일: `art_catalog/05_냉기/생물_스탠딩/mage_frost.png`, `art_catalog/06_성광/생물_스탠딩/cleric.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Standing sprite of a frost siren (mermaid singer), replacing siren.png. 43x54 px, single image, facing right in three-quarter view, chibi proportions matching mage_frost.png. Long wavy pale ice-blue hair, small ice tiara, pale skin face with clear 2-pixel eyes, holding a small coral harp at chest height, teal scaled fish tail curling at the bottom with a little water splash; anchor at bottom centre. Separate the materials by value: hair mid-to-light blue (4 tones), skin warm off-white (3 tones), harp darker teal with a white string highlight, tail deep teal (4 tones). Remove stray single pixels around the face and harp. Light from the upper left. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): siren 스탠딩 다시 칠하기: 43x54, 오른쪽 3/4 시점, 발밑 가운데 기준. 머리(중간~밝은 파랑)·피부(따뜻한 흰색)·하프(진한 청록)·꼬리(깊은 청록)를 명도로 나누고 얼굴 주변 찌꺼기 점을 지운다. mage_frost와 비율을 맞춘다.
+
+**15. 영원의 빙원 지형 카드: 1px 고밀도 묘사, 오로라 녹색·보라가 속성색과 섞임** (여유, 지적: 통일감)
+- 파일: `art_catalog/05_냉기/마법_함정_지형/w_land.png`
+- 문제: 장면 구성은 좋지만 1px 단위 세밀 묘사(2x2 일치율 0.15)라 다른 속성 지형 카드의 2px 도트와 밀도가 다르고, 하늘의 녹색·보라 오로라가 대지·어둠 속성색처럼 읽힐 수 있습니다.
+- 크기 144x180, 배치 한 장, 기준점 없음(카드 일러스트 전체)
+- 맞출 파일: `art_catalog/08_대지/마법_함정_지형/g_land.png`, `art_catalog/07_어둠/마법_함정_지형/d_land.png`, `art_catalog/05_냉기/마법_함정_지형/w_icebolt.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Field card illustration 'eternal ice plain': a frozen lake framed by tall ice spires on both sides, distant snowy mountains, starry night sky with a faint cyan-to-pale-blue aurora (no green, no purple), ice cliff edge in the foreground. Portrait 144x180 px, full-bleed, same composition as the current w_land.png. Draw it at a 2x2 px pixel grid (effective 72x90 art, each art pixel an exact 2x2 block) like g_land.png and d_land.png, with simplified large shapes. Cold palette only: navy, steel blue, cyan, ice white, 4-5 steps per hue. Light from the upper left. Replace file: art_catalog/05_냉기/마법_함정_지형/w_land.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 지금 구도(양옆 얼음 첨탑, 얼어붙은 호수, 먼 설산) 그대로, 오로라는 녹색·보라 대신 청록~옅은 파랑. 144x180, 2x2px 격자로 큰 덩어리 위주 단순화. 남색·강철빛 파랑·청록·얼음 흰색만.
