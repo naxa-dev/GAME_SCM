@@ -276,6 +276,7 @@
 - **주인공 격파 효과 `hero_ko_burst.png`:** 6프레임, 64×64, 기준점 발밑 가운데. 그림 프롬프트와 자세한 내용은 `docs/MOTION_REQUESTS.md` '지금 남은 요청' 1번.
 - **지뢰 폭발 `mine_burst.png`(6프레임, 48×64), 독 포자 탄 `poison_spore.png`(4프레임, 16×16), 그림자 탄 `shadow_bolt.png`(4프레임, 24×16), 로안 깃발 `roan_banner.png`(6프레임, 40×72):** 그림 프롬프트는 `docs/MOTION_REQUESTS.md` '지금 남은 요청' 2~5번.
 - **신왕(보통판) 등장 초상 `boss/stag.png` 다시 그리기(258×260), 성좌 대검 가로 베기 `eclipse_greatsword.png`(6프레임, 192×64):** 그림 프롬프트는 `docs/MOTION_REQUESTS.md` '지금 남은 요청' 6~7번.
+- **포구 불꽃 `muzzle_blast.png`(4프레임, 32×32):** 그림 프롬프트는 `docs/MOTION_REQUESTS.md` '지금 남은 요청' 8번.
 
 ### 휴대폰 성능
 - **큰 연출마다 끊김(CPU 4배 느리게, 최악 167ms):** 신왕 그림은 한 번 칠한 장면을 48장까지 저장해 다시 쓰게 했어요(`stagGuardian.ts` `frameCache`). 그래도 보스 기술 턴의 최악 프레임은 그대로라, 원인은 기술 중 전체 `render()`(판 다시 그리기)로 보여요. 큰 기술 중에는 `render()`를 효과 끝난 뒤 한 번으로, 또는 바뀐 칸만 고치기.

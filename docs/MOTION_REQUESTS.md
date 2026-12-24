@@ -98,4 +98,16 @@ Effect sprite sheet: the trail of a huge greatsword sweeping horizontally across
 ```
 - 같은 내용 (한국어): 최종 보스 「칠흑일식 참격」: 줄 전체를 가로로 휩쓰는 거대한 대검 궤적. 검보라 초승달 + 금빛 날, 별 불티. 화살처럼 보이지 않게 넓고 무겁게. 6프레임 가로 한 줄, 칸 192×64(시트 1152×64), 왼→오, 기준점 왼쪽 가운데. 순서: 왼쪽 금선 → 넓어지며 가운데로 → 가장 두꺼운 초승달 → 오른쪽 끝에 닿으며 불티 → 가늘어져 흩어짐 → 사라짐. 파일 eclipse_greatsword.png.
 
+### 8. 포구 불꽃 (2026-12-24 7회차)
+- 어디: 뒷줄 포격 생물(「염라 화포수」 f_cannoneer, 「빙해 수룡포」 등)이 쏠 때(`pixelVfx.ts` spawnMuzzleBlast).
+- 지금 문제: 포구 불꽃이 코드로 그린 네모 덩어리라 쏘는 순간이 약합니다. 띠 그림 `r7_e1/` 포격 장면.
+- 필요한 것: **4프레임, 한 칸 32×32px**, 시트 128×32, 오른쪽을 봄, 기준점 왼쪽 가운데(포구).
+- 파일 이름: `public/assets/fx/muzzle_blast.png`. 넣으면 `src/ui/fxSprites.ts` 크기 표(32, 32)와 프레임 수 표(4)에 한 줄씩.
+- 비슷한 기존 파일: `public/assets/fx/blast.png`, `public/assets/fx/puff.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Effect sprite sheet: the muzzle blast of a small field cannon firing to the right (back-row artillery creatures in a card battle). A short cone of fire bursting out of the barrel mouth with a ring of grey smoke and a few sparks; neutral orange-yellow fire so the code can tint it by element. 4 frames in one horizontal row, each cell 32x32 px, sheet 128x32 px, facing right (the code flips it), anchor at the left middle of the cell (the barrel mouth). Frame order: 1 bright white-yellow flash at the mouth, 2 full cone of fire with sparks, 3 fire shrinks into a smoke ring, 4 thin smoke wisps fading. Match the colours of public/assets/fx/blast.png and public/assets/fx/puff.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. File name: muzzle_blast.png.
+```
+- 같은 내용 (한국어): 뒷줄 포격 생물이 쏠 때 포구에서 터지는 불꽃. 짧은 원뿔 불꽃 + 회색 연기 고리 + 불티, 오른쪽을 봄(코드가 뒤집음). 4프레임 가로 한 줄, 칸 32×32(시트 128×32), 기준점 왼쪽 가운데(포구). 순서: 포구의 밝은 섬광 → 불꽃 원뿔과 불티 → 연기 고리 → 옅은 연기. blast.png, puff.png 색. 파일 muzzle_blast.png.
+
 공격 방향에 대한 원칙: 공격 그림은 **자세만** 보여 주고, 불길·탄 같은 공격 효과는 코드가 캐릭터의 입(또는 무기 끝)에서 목표 칸으로 쏩니다. 그래서 목표 방향마다 따로 그린 공격 그림은 새로 요청하지 않습니다. 때리기 그림 안에 그려진 효과가 목표와 어긋나면, 그 그림은 숨기거나 짧게 보이고 코드 효과를 씁니다(바하무트는 세로 화면에서 준비 자세 + 코드 불길). 새 요청이 필요하면 아래 형식으로 적습니다: 어느 캐릭터·움직임(카드 이름, motif), 지금 문제(띠 그림), 필요한 것(프레임 수, 한 칸 px, 시트 배치, 방향, 기준점), 비슷한 기존 파일, 그림 프롬프트(영어 코드 블록 + 한국어 요약).
