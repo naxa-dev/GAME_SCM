@@ -52,7 +52,7 @@ import type {
 import { playBossAttack, playFactionHit, playFinalBossSkillVfx, type BossKind } from './bossFx';
 import { cardTypeLabel, gradeClass, renderCardDetailModalHtml, renderCardFace } from './cardHtml';
 import { josa, josaRo } from './josa';
-import { playFx, preloadFx } from './fxSprites';
+import { NORMAL_PACE, playFx, preloadFx } from './fxSprites';
 import { StagGuardian } from './stagGuardian';
 import { applyTwist, changeOpeningHand } from '../engine/setup';
 import type { GateTwist } from '../data/gates';
@@ -567,18 +567,23 @@ export class BattleController {
 
   /** A dramatic pause, kept at full length whatever the pace */
   private beat(ms: number): Promise<void> {
-    return new Promise(resolve => setTimeout(resolve, ms));
+    return new Promise(resolve => setTimeout(resolve, this.fastMode ? ms : ms * NORMAL_PACE));
+  }
+
+  /** A staged time: `fast` at double speed, `normal` stretched by the 1x pace otherwise */
+  private pace(fast: number, normal: number): number {
+    return this.fastMode ? fast : Math.round(normal * NORMAL_PACE);
   }
 
   /** Wind-ups and freezes: only double speed shortens them, so the rival's blows keep the same weight as mine */
   private motionDelay(ms: number): Promise<void> {
-    const k = this.fastMode ? 0.34 : 1;
+    const k = this.fastMode ? 0.34 : NORMAL_PACE;
     return new Promise(resolve => setTimeout(resolve, Math.max(16, Math.round(ms * k))));
   }
 
   private delay(ms: number): Promise<void> {
     // The rival's turn moves along a little quicker than the player's own, so waiting never drags
-    const k = this.fastMode ? 0.34 : this.state?.cur === 1 ? 0.7 : 1;
+    const k = this.fastMode ? 0.34 : (this.state?.cur === 1 ? 0.7 : 1) * NORMAL_PACE;
     return new Promise(resolve => setTimeout(resolve, Math.max(16, Math.round(ms * k))));
   }
 
@@ -598,7 +603,7 @@ export class BattleController {
 
   /** A name band; aimAt names the side being hit, so on a phone the band sits over the other side's half */
   private showCutin(text: string, variant: 'normal' | 'trap' | 'sac' = 'normal', duration = 1200, aimAt?: 0 | 1 | 'low') {
-    const ms = this.fastMode ? Math.round(duration * 0.55) : duration;
+    const ms = this.fastMode ? Math.round(duration * 0.55) : Math.round(duration * NORMAL_PACE);
     this.queueBanner(ms, () => {
       if (this.destroyed || !this.battleShell?.isConnected) return;
       const el = document.createElement('div');
@@ -631,7 +636,7 @@ export class BattleController {
     if (!this.battleShell) return;
     playFx(this.battleShell, 'giant_fall_dust', {
       from: pos,
-      dur: this.fastMode ? 300 : 480,
+      dur: this.pace(300, 480),
       steps: 4,
       keys: [
         { y: 6, sx: 1.25, sy: 1.25, alpha: 0.95 },
@@ -708,7 +713,7 @@ export class BattleController {
 
   /** Shadow first, then light, then the name. Shared by every boss. */
   private async showBossArrival(scene: string, file: string, name: string, line: string, elCls: string, ms: number, setBg = true): Promise<void> {
-    const dur = Math.round(this.fastMode ? ms * 0.46 : ms * 0.82);
+    const dur = Math.round(this.fastMode ? ms * 0.46 : ms * 0.82 * NORMAL_PACE);
     const suffix = this.layoutMode === 'portrait' ? 'tall' : 'wide';
     const el = document.createElement('div');
     el.className = `boss-arrival ${elCls}`;
@@ -1477,7 +1482,7 @@ export class BattleController {
     if (this.finalBlow) {
       if (this.battleShell.querySelector('.bt-lines.is-big')) return;
       const lost = side === 0;
-      const k = this.fastMode ? 0.6 : 1;
+      const k = this.fastMode ? 0.6 : NORMAL_PACE;
       if (!lost) this.overlay('bt-flash', 700 * k);
       this.overlay(`bt-lines is-big ${lost ? 'is-lose' : ''}`, 620 * k, at);
       if (!lost) {
@@ -1537,7 +1542,7 @@ export class BattleController {
   private showTurnBanner(isPlayer: boolean) {
     this.chain = 0;
     sfx.play(isPlayer ? 'turnMe' : 'turnFoe');
-    const ms = this.fastMode ? 420 : 640;
+    const ms = this.pace(420, 640);
     this.queueBanner(ms, () => {
       const el = document.createElement('div');
       el.className = `turn-banner ${isPlayer ? 'me' : 'opp'}`;
@@ -1569,7 +1574,7 @@ export class BattleController {
       pop.style.fontSize = `${Math.round(base * scale * Math.max(0.9, Math.min(1.5, this.px / 2.1)))}px`;
     }
     // Numbers leave sooner at double speed, so they never hang over an empty tile
-    const life = this.fastMode ? 680 : 1050;
+    const life = this.pace(680, 1050);
     if (this.fastMode) pop.style.animationDuration = `${life}ms`;
     this.floatLayer.appendChild(pop);
     setTimeout(() => {
@@ -1604,7 +1609,7 @@ export class BattleController {
     // Callouts sit at the figure's feet, so they never land on the damage number rising above its head
     el.style.top = `calc(${at.y}% + 10 * var(--u))`;
     this.floatLayer.appendChild(el);
-    const life = this.fastMode ? 660 : 1100;
+    const life = this.pace(660, 1100);
     if (this.fastMode) el.style.animationDuration = `${life}ms`;
     setTimeout(() => el.remove(), life);
   }
@@ -1628,7 +1633,7 @@ export class BattleController {
     if (!this.battleShell) return;
     playFx(this.battleShell, 'ward_dome', {
       from: pos,
-      dur: this.fastMode ? 280 : 480,
+      dur: this.pace(280, 480),
       steps: 4,
       keys: [
         { y: 6, sx: 1.18, sy: 1.18, alpha: 1 },
@@ -1664,7 +1669,7 @@ export class BattleController {
         this.getCellEl(side, ev.slot)?.querySelector('.shield-dome')?.classList.add('shatter');
         this.vfx.spawnShieldShatter(pos.x, pos.y);
         // The word comes a beat after the shards, so it is read over a clear figure
-        window.setTimeout(() => !this.destroyed && this.showFloat(side, ev.slot, wardWord, 'info block'), this.fastMode ? 60 : 120);
+        window.setTimeout(() => !this.destroyed && this.showFloat(side, ev.slot, wardWord, 'info block'), this.pace(60, 120));
       } else {
         const heavy = ev.amount >= 5 || Boolean(ev.superEff);
         // Several tiles hit at once: smaller numbers and light bursts, a little apart in time, so the row stays readable
@@ -1954,7 +1959,7 @@ export class BattleController {
       ghostBody.appendChild(cloneFu);
       if (bodyScale !== 1) ghostBody.style.scale = String(bodyScale);
       ghostBody.style.transform = `translate(${(dx * f).toFixed(1)}px, ${(dy * f).toFixed(1)}px)`;
-      ghostBody.style.animationDelay = `${idx * (this.fastMode ? 14 : 24)}ms`;
+      ghostBody.style.animationDelay = `${idx * (this.pace(14, 24))}ms`;
       atkCell.appendChild(ghostBody);
       window.setTimeout(() => ghostBody.remove(), 310);
     });
@@ -1972,8 +1977,8 @@ export class BattleController {
       const ox = k === 0 ? -7 : 8;
       playFx(this.battleShell, 'poison_bubble', {
         from: pos,
-        dur: this.fastMode ? 320 : 560,
-        delay: k * (this.fastMode ? 55 : 95),
+        dur: this.pace(320, 560),
+        delay: k * (this.pace(55, 95)),
         steps: 3,
         keys: [
           { x: ox, y: 2, sx: 1.15, sy: 1.15, alpha: 0.95 },
@@ -1999,7 +2004,7 @@ export class BattleController {
     if (this.battleShell) {
       playFx(this.battleShell, 'mirror_plate', {
         from: toPos,
-        dur: this.fastMode ? 320 : 540,
+        dur: this.pace(320, 540),
         steps: 5,
         keys: [
           { y: 6, sx: 1.15, sy: 1.15, alpha: 1 },
@@ -2027,7 +2032,7 @@ export class BattleController {
     // The Stag King fights for himself: slam, then soul fire on the target.
     if (this.guardian && side === 1 && (action.type === 'playSpell' || action.type === 'masterSkill' || (action.type === 'attack' && action.from === P.masterSlot))) {
       const wait = this.guardian.attack();
-      await new Promise(resolve => setTimeout(resolve, this.fastMode ? wait * 0.5 : wait));
+      await new Promise(resolve => setTimeout(resolve, this.fastMode ? wait * 0.5 : wait * NORMAL_PACE));
       const target =
         action.type === 'attack'
           ? { side: opp, slot: action.to }
@@ -2070,7 +2075,7 @@ export class BattleController {
         sfx.play('spell');
         for (let i = 0; i < 4; i++) {
           playFx(this.battleShell, 'soul_puff', {
-            from: king, to: fromPos, centred: true, dur: this.fastMode ? 180 : 340, delay: i * 50,
+            from: king, to: fromPos, centred: true, dur: this.pace(180, 340), delay: i * 50,
             keys: [{ go: 0, x: -36, y: -34, sx: 0.5, sy: 0.5 }, { go: 0.5, x: -30 + i * 8, y: -44, at: 0.5 }, { go: 1, y: -16, sx: 0.7, sy: 0.7 }],
           });
         }
@@ -2124,7 +2129,7 @@ export class BattleController {
         this.setPose(side, action.from, 'wind');
         if (bodyEl) {
           bodyEl.classList.add('striking');
-          bodyEl.style.transition = `transform ${this.fastMode ? 55 : 105}ms ease-out`;
+          bodyEl.style.transition = `transform ${this.pace(55, 105)}ms ease-out`;
           bodyEl.style.transform = `translate(${((-dir * 3) / artScale).toFixed(1)}px, ${(1 / artScale).toFixed(1)}px) scale(1.04, 0.95)`;
         }
         await this.delay(70 + this.windTime(side, action.from));
@@ -2133,7 +2138,7 @@ export class BattleController {
         this.setPose(side, action.from, 'strike');
         sfx.play('spell');
         if (bodyEl) {
-          bodyEl.style.transition = `transform ${this.fastMode ? 45 : 80}ms cubic-bezier(0.16, 1, 0.3, 1)`;
+          bodyEl.style.transition = `transform ${this.pace(45, 80)}ms cubic-bezier(0.16, 1, 0.3, 1)`;
           bodyEl.style.transform = `translate(${((-dir * 6) / artScale).toFixed(1)}px, ${(2 / artScale).toFixed(1)}px) scale(1.06, 0.92)`;
         }
         this.vfx.spawnMuzzleBlast(fromPos.x, fromPos.y, dir, atkEl);
@@ -2149,7 +2154,7 @@ export class BattleController {
         this.triggerShake('md');
         await this.hitStop(66);
         if (bodyEl) {
-          bodyEl.style.transition = `transform ${this.fastMode ? 60 : 120}ms ease-out`;
+          bodyEl.style.transition = `transform ${this.pace(60, 120)}ms ease-out`;
           bodyEl.style.transform = '';
         }
         await this.delay(50);
@@ -2165,14 +2170,14 @@ export class BattleController {
         const rScale = getEffectiveBodyScale(atkBody);
         const rDir = toPos.x >= fromPos.x ? 1 : -1;
         if (atkBody) {
-          atkBody.style.transition = `transform ${this.fastMode ? 55 : 100}ms ease-out`;
+          atkBody.style.transition = `transform ${this.pace(55, 100)}ms ease-out`;
           atkBody.style.transform = `translate(${((-rDir * 3) / rScale).toFixed(1)}px, ${(1 / rScale).toFixed(1)}px) scale(1.04, 0.95)`;
         }
         sfx.play('spell');
         await this.delay(140 + this.windTime(side, action.from));
         this.setPose(side, action.from, 'strike');
         if (atkBody) {
-          atkBody.style.transition = `transform ${this.fastMode ? 45 : 85}ms cubic-bezier(0.16, 1, 0.3, 1)`;
+          atkBody.style.transition = `transform ${this.pace(45, 85)}ms cubic-bezier(0.16, 1, 0.3, 1)`;
           atkBody.style.transform = `translate(${((-rDir * 7) / rScale).toFixed(1)}px, ${(1 / rScale).toFixed(1)}px) scale(0.97, 1.03)`;
         }
         const cardBase = attacker ? baseId(attacker.cardId) : '';
@@ -2202,7 +2207,7 @@ export class BattleController {
         }
         await this.hitStop(55);
         if (atkBody) {
-          atkBody.style.transition = `transform ${this.fastMode ? 55 : 110}ms ease-out`;
+          atkBody.style.transition = `transform ${this.pace(55, 110)}ms ease-out`;
           atkBody.style.transform = '';
         }
         this.setPose(side, action.from, 'idle');
@@ -2234,7 +2239,7 @@ export class BattleController {
         // 1. Anticipation crouch
         bodyEl.classList.add('striking');
         this.setPose(side, action.from, 'wind');
-        bodyEl.style.transition = `transform ${this.fastMode ? 55 : 105}ms cubic-bezier(0.32, 0, 0.67, 0)`;
+        bodyEl.style.transition = `transform ${this.pace(55, 105)}ms cubic-bezier(0.32, 0, 0.67, 0)`;
         bodyEl.style.transform = `translate(${(-dx * (big ? 0.15 : 0.11)).toFixed(1)}px, ${(-dy * (big ? 0.15 : 0.11) + crouchDip).toFixed(1)}px) ${big ? 'scale(1.09, 0.9)' : 'scale(1.06, 0.93)'}`;
         await this.motionDelay((big ? 120 : 100) + this.windTime(side, action.from));
 
@@ -2244,7 +2249,7 @@ export class BattleController {
         sfx.play('move');
         const lungeMs = isMaster ? 120 : big ? 115 : 90;
         // The wait matches the dash exactly, so the number never comes up before the attacker arrives
-        bodyEl.style.transition = `transform ${this.fastMode ? Math.round(lungeMs * 0.34) : lungeMs}ms cubic-bezier(0.16, 1, 0.3, 1)`;
+        bodyEl.style.transition = `transform ${this.fastMode ? Math.round(lungeMs * 0.34) : Math.round(lungeMs * NORMAL_PACE)}ms cubic-bezier(0.16, 1, 0.3, 1)`;
         bodyEl.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) scale(1.03, 0.97)`;
         await this.motionDelay(lungeMs);
 
@@ -2281,7 +2286,7 @@ export class BattleController {
 
         // 4. Agile arcing spring-vault return with mid-air lift
         this.setPose(side, action.from, 'idle');
-        const retMs = this.fastMode ? 60 : 120;
+        const retMs = this.pace(60, 120);
         const liftY = Math.max(10, Math.round(11 * (this.px / 2))) / bodyScale;
         bodyEl.style.transition = 'none';
         bodyEl.style.transform = '';
@@ -2422,7 +2427,7 @@ export class BattleController {
               to: toPos,
               centred: true,
               flip: flipSlash,
-              dur: this.fastMode ? 240 : 420,
+              dur: this.pace(240, 420),
               steps: 6,
               keys: [
                 { go: 0.32, y: -16, sx: 0.85, sy: 0.85, alpha: 0.95 },
@@ -2522,7 +2527,7 @@ export class BattleController {
       sfx.play('summonUR');
       this.sayNow(`${m.ultName}!`);
       if (this.battleShell) {
-        const call = this.overlay(`bt-ult-call hero-${P.masterId} ${side === 1 ? 'is-foe' : ''}`, this.fastMode ? 760 : 1250);
+        const call = this.overlay(`bt-ult-call hero-${P.masterId} ${side === 1 ? 'is-foe' : ''}`, this.pace(760, 1250));
         call.innerHTML = `<img class="ulc-art" src="./assets/sprites/ult_${P.masterId}.png" alt="" draggable="false" /><small>${P.name} · 결전 기술</small><b>${m.ultName}</b>`;
         this.battleShell.classList.add('ult-dim');
         this.triggerShake('md');
@@ -2542,7 +2547,7 @@ export class BattleController {
         if (this.battleShell) {
           playFx(this.battleShell, 'kain_issen', {
             from: colBottom,
-            dur: this.fastMode ? 280 : 460,
+            dur: this.pace(280, 460),
             steps: 6,
             keys: [
               { y: 12, sx: 1.35, sy: 1.25, alpha: 1 },
@@ -2565,7 +2570,7 @@ export class BattleController {
         // A pillar of light comes down on Sera herself (a beam from a point to the same point drew a stray stroke)
         if (this.battleShell) {
           playFx(this.battleShell, 'star_pillar', {
-            from: fromPos, dur: this.fastMode ? 360 : 620,
+            from: fromPos, dur: this.pace(360, 620),
             keys: [
               { y: 6, up: 0, sx: 1.1, sy: 0.4 },
               { y: 6, up: 1, sx: 1.25, sy: 1.35, at: 0.3 },
@@ -2638,7 +2643,7 @@ export class BattleController {
           playFx(this.battleShell, 'great_wave', {
             from: { x: 24, y: waveY },
             to: { x: 76, y: waveY },
-            dur: this.fastMode ? 360 : 600,
+            dur: this.pace(360, 600),
             steps: 8,
             keys: [
               { go: 0, sx: 1.25, sy: 1.25, alpha: 0.95 },
@@ -2718,7 +2723,7 @@ export class BattleController {
         this.vfx.spawnMoveFootsteps(toPos.x, toPos.y, fromPos.x, fromPos.y, toEl);
       }
 
-      const dur = this.fastMode ? 85 : 165;
+      const dur = this.pace(85, 165);
       const liftY = Math.max(9, Math.round(11 * (this.px / 2)));
 
       const hopBody = (body: HTMLElement, rawVx: number, rawVy: number, rawArcLift: number): Promise<unknown> => {
@@ -2790,7 +2795,7 @@ export class BattleController {
     layer.appendChild(cardEl);
     this.battleShell.appendChild(layer);
 
-    const flightMs = this.fastMode ? 80 : 160;
+    const flightMs = this.pace(80, 160);
     sfx.play('move');
     // Step 1: Arc flight onto the isometric tile & slam flat into floor perspective!
     requestAnimationFrame(() => {
@@ -2829,7 +2834,7 @@ export class BattleController {
     pillar.style.top = `${endY}px`;
     layer.appendChild(pillar);
 
-    const burstMs = this.fastMode ? 75 : 140;
+    const burstMs = this.pace(75, 140);
     cardEl.style.transition = `transform ${burstMs}ms ease-out, opacity ${burstMs}ms ease-out, filter ${burstMs}ms ease-out`;
     cardEl.style.transform = 'perspective(640px) rotateX(58deg) rotateZ(-26deg) scale(1.18) translateZ(26px)';
     cardEl.style.filter = 'brightness(3.5)';
@@ -2889,7 +2894,7 @@ export class BattleController {
     layer.appendChild(cardEl);
     this.battleShell.appendChild(layer);
 
-    const ms = this.fastMode ? 80 : 145;
+    const ms = this.pace(80, 145);
     requestAnimationFrame(() => {
       cardEl.style.transition = `all ${ms}ms cubic-bezier(0.22, 1, 0.36, 1)`;
       cardEl.style.left = `${endX}px`;
@@ -2910,7 +2915,7 @@ export class BattleController {
     seal.style.top = `${endY + (mode === 'spell' ? 26 : 0)}px`;
     layer.appendChild(seal);
 
-    const fadeMs = this.fastMode ? 65 : 115;
+    const fadeMs = this.pace(65, 115);
     cardEl.style.transition = `all ${fadeMs}ms ease-out`;
     cardEl.style.opacity = '0';
     cardEl.style.transform += mode === 'trap' ? ' scale(0.5)' : ' scale(1.22)';
@@ -3340,7 +3345,7 @@ export class BattleController {
                 }
                 if (foeFalls.length >= 3 && this.battleShell) {
                   const mid = this.isoPos(1, 1);
-                  const ko = this.overlay('bt-ko is-multi', this.fastMode ? 600 : 1000, mid);
+                  const ko = this.overlay('bt-ko is-multi', this.pace(600, 1000), mid);
                   ko.textContent = `${foeFalls.length}체 격파!`;
                   if (this.fastMode) ko.style.animationDuration = '600ms';
                 }
@@ -3462,7 +3467,7 @@ export class BattleController {
           if (this.guardian) {
             // The full swing plays before the blow lands
             const releaseMs = this.guardian.attack();
-            await this.beat(this.fastMode ? releaseMs * 0.45 : releaseMs);
+            await this.beat(this.fastMode ? releaseMs * 0.45 : releaseMs / NORMAL_PACE);
           }
           sfx.play('superHit');
           this.triggerShake('heavy');
@@ -3484,7 +3489,7 @@ export class BattleController {
           // The change of shape comes first, then the band, so eyes are on the boss when it transforms
           const growMs = this.guardian?.rage() ?? 0;
           // Let the change of shape finish before the band comes up
-          if (this.guardian) await this.beat(this.fastMode ? growMs * 0.6 : growMs + 150);
+          if (this.guardian) await this.beat(this.fastMode ? growMs * 0.6 : growMs / NORMAL_PACE + 150);
           this.showBossPhase2Cutin(ev.bossName, ev.text);
           this.message = `${josa(ev.bossName, '이', '가')} 분노했어요!`;
           this.pushLog(`[2페이즈 각성] ${ev.bossName}: ${ev.text}`);
@@ -3506,7 +3511,7 @@ export class BattleController {
             this.domLayer.querySelectorAll('.warn-tag').forEach(el => el.remove());
             this.domLayer.querySelectorAll('.is-warned').forEach(el => el.classList.remove('is-warned'));
             this.domLayer.querySelector('.bt-alert.is-warn')?.remove();
-            if (down === 1 && this.guardian) await this.beat(this.guardian.fall() + 250);
+            if (down === 1 && this.guardian) await this.beat(this.guardian.fall() / (this.fastMode ? 1 : NORMAL_PACE) + 250);
             else if (this.windTime(down, this.state.p[down].masterSlot)) {
               this.setPose(down, this.state.p[down].masterSlot, 'fall');
               // A giant rival hero (a land guardian) also sinks and fades, so it never stays standing over its defeat

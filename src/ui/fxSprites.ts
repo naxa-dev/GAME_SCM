@@ -109,3 +109,9 @@ export function playFx(host: HTMLElement, name: FxName, o: FxOptions) {
 export function preloadFx() {
   for (const name of Object.keys(SIZE)) new Image().src = `./assets/fx/${name}.png`;
 }
+
+/**
+ * Normal (1x) battle pace: every staged wait and effect at 1x runs this many times as long as it used to
+ * (user decision 15: 1x a little slower, 2x unchanged, so double speed is worth buying). Player input stays instant.
+ */
+export const NORMAL_PACE = 1.25;

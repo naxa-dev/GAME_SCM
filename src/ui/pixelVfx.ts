@@ -1,5 +1,5 @@
 import { baseId } from '../data/grades';
-import { playFx } from './fxSprites';
+import { NORMAL_PACE, playFx } from './fxSprites';
 import type { ArtMotif, ElementType } from '../types';
 
 export type WeaponStyle = 'sword' | 'claw' | 'lance' | 'scythe' | 'slam';
@@ -643,7 +643,7 @@ export class PixelVfxLayer {
     extraTargets?: { x: number; y: number }[]
   ): Promise<void> {
     const pal = EL_COLORS[el];
-    const durScale = fast ? 0.55 : 1;
+    const durScale = fast ? 0.55 : NORMAL_PACE;
 
     // Special instant-sky / ground styles
     if (style === 'holyBeam') {
@@ -857,7 +857,7 @@ export class PixelVfxLayer {
   public spawnSacrificeOrbs(sacOrigins: { x: number; y: number }[], dstX: number, dstY: number, fast = false): Promise<void> {
     if (sacOrigins.length === 0) return Promise.resolve();
     const dst = this.toVirtual(dstX, dstY);
-    const dur = (fast ? 0.2 : 0.34);
+    const dur = fast ? 0.2 : 0.34 * NORMAL_PACE;
     return new Promise(resolve => {
       let total = 0;
       let done = 0;

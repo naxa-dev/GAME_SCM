@@ -1,6 +1,6 @@
 import type { Faction } from '../art/factions';
 import type { BossMove } from '../types';
-import { playFx } from './fxSprites';
+import { NORMAL_PACE, playFx } from './fxSprites';
 import type { PixelVfxLayer } from './pixelVfx';
 
 /** Signature attacks of the bosses, drawn on the pixel effect canvas. Visual only. */
@@ -27,7 +27,7 @@ const rnd = (n: number) => {
 
 /** Plays the attack and resolves when it lands, so the hit reaction can start. */
 export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to: Pt, fast: boolean): Promise<void> {
-  const speed = fast ? 0.55 : 1;
+  const speed = fast ? 0.55 : NORMAL_PACE;
   const a = vfx.toCanvas(from.x, from.y);
   const b = vfx.toCanvas(to.x, to.y);
   const dir = Math.sign(b.x - a.x) || 1;
@@ -413,7 +413,7 @@ export function playFactionHit(vfx: PixelVfxLayer, faction: Faction, at: Pt, hea
   const c = vfx.toCanvas(at.x, at.y);
   const s = vfx.artScale * (heavy ? 1.35 : 1);
   const y0 = c.y - 16 * s;
-  const speed = fast ? 0.6 : 1;
+  const speed = fast ? 0.6 : NORMAL_PACE;
   const z = heavy ? 1.05 : 0.8;
   const host = vfx.host;
 
@@ -446,7 +446,7 @@ export function playFactionHit(vfx: PixelVfxLayer, faction: Faction, at: Pt, hea
     return;
   }
   // The fallen (dark) slash fades out much sooner, so its violet bars never linger over the number
-  void vfx.addEffect((faction === 'fallen' ? (heavy ? 320 : 260) : heavy ? 620 : 480) * (fast ? 0.6 : 1), 0, (ctx, t) => {
+  void vfx.addEffect((faction === 'fallen' ? (heavy ? 320 : 260) : heavy ? 620 : 480) * (fast ? 0.6 : NORMAL_PACE), 0, (ctx, t) => {
     const fade = Math.max(0, 1 - t);
     const px = (col: string, x: number, y: number, w: number, h = w) => {
       ctx.fillStyle = col;
@@ -491,7 +491,7 @@ export function playFinalBossSkillVfx(
   targets: Pt[],
   fast: boolean
 ): Promise<void> {
-  const speed = fast ? 0.55 : 1;
+  const speed = fast ? 0.55 : NORMAL_PACE;
   const host = vfx.host;
   const s = vfx.artScale;
   const pts = targets.length ? targets : [from];
