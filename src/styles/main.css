@@ -7526,3 +7526,6 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .gear-room .gr-res-body p { font-size: 13px !important; line-height: 1.35 !important; }
   .gear-room .gr-res-body small { font-size: 12px !important; line-height: 1.32 !important; }
 }
+/* Home: every locked door says when it opens; the next one to open is the brightest */
+.home-screen .hm-nav em small.hm-gate { display: block; white-space: nowrap; }
+.home-screen .hm-nav em small.hm-gate.is-next { color: #ffd98a; }

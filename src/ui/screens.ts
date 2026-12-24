@@ -1982,7 +1982,7 @@ export class AppShell {
             .map(
               ([nav, label, open, dot]) => `
           <button class="${open ? '' : 'is-locked'}" data-nav="${nav}"${open ? '' : ` aria-disabled="true" aria-label="${label}, ${gateOf(nav)} 열림"`}>
-            <span>${homeIcon(HOME_NAV_ICON[nav])}${dot ? '<i class="hm-dot" aria-hidden="true"></i>' : nav === 'collection' && codexNew ? `<i class="hm-new" aria-hidden="true">${codexNew > 99 ? '99+' : codexNew}</i>` : ''}${lock(open)}</span><em>${label}${open || gateOf(nav) !== nearGate ? '' : `<small class="hm-gate" aria-hidden="true">${gateOf(nav)}</small>`}${open ? (dot ? said(nav === 'store' ? '오늘 무료 보상 있음' : nav === 'shop' ? '무료 10회 소환 있음' : '받을 보상 있음') : nav === 'collection' && codexNew ? said(`새 카드 ${codexNew}장`) : '') : ''}</em>
+            <span>${homeIcon(HOME_NAV_ICON[nav])}${dot ? '<i class="hm-dot" aria-hidden="true"></i>' : nav === 'collection' && codexNew ? `<i class="hm-new" aria-hidden="true">${codexNew > 99 ? '99+' : codexNew}</i>` : ''}${lock(open)}</span><em>${label}${open || !gateOf(nav) ? '' : `<small class="hm-gate ${gateOf(nav) === nearGate ? 'is-next' : ''}" aria-hidden="true">${gateOf(nav)}</small>`}${open ? (dot ? said(nav === 'store' ? '오늘 무료 보상 있음' : nav === 'shop' ? '무료 10회 소환 있음' : '받을 보상 있음') : nav === 'collection' && codexNew ? said(`새 카드 ${codexNew}장`) : '') : ''}</em>
           </button>`
             )
             .join('')}
@@ -2763,7 +2763,7 @@ export class AppShell {
             <h2><button class="dk-name" data-act="toggleRenameDeck" aria-label="${escapeAttr(deck.name)}, 덱 이름 바꾸기${this.save.decks.length > 1 ? '·삭제' : ''}">${escapeAttr(deck.name)}</button> <button class="hp-link dk-rename" data-act="toggleRenameDeck" tabindex="-1" aria-hidden="true"><img class="px-ui-ic" src="./assets/ui/icons/pencil.png" width="14" height="14" alt="" draggable="false" />${this.save.decks.length > 1 ? ' 이름 · 삭제' : ' 이름 변경'}</button></h2>
             <div class="dk-stat">
               <p class="dk-count ${check.ok ? '' : 'is-bad'}"><b>${deck.cards.length}</b> / ${MAX_DECK_SIZE}장<small>${short > 0 ? `<em>${short}장 더 넣어 주세요</em>` : ''}</small></p>
-              <p class="dk-rule">같은 카드 ${MAX_COPIES}장까지 · Lv.1 생물 <b class="${lv1Creatures < MIN_LV1_CREATURES ? 'is-bad' : ''}">${lv1Creatures}</b>/${MIN_LV1_CREATURES}장 이상</p>
+              <p class="dk-rule">같은 카드 ${MAX_COPIES}장까지 · Lv.1 생물 <b class="${lv1Creatures < MIN_LV1_CREATURES ? 'is-bad' : ''}">${lv1Creatures}</b>장 (${MIN_LV1_CREATURES}장 이상 필요)</p>
               ${miniCurve}
             </div>
           </div>
@@ -3226,7 +3226,7 @@ export class AppShell {
       cells = wares
         .map(
           w =>
-            `<div class="dk-cell is-have st-gift ${w.left > 0 ? '' : 'is-done'}" role="group" aria-label="${w.name}, ${w.left > 0 ? w.tag : clockBack ? '기기 날짜 확인 필요' : '오늘 받음'}">${art(w)}<small><b>${w.reward}</b><span>${w.left > 0 ? w.tag : clockBack ? '기기 날짜 확인 필요' : '오늘 받았어요'}</span>${w.ad === 'freePull' ? '<button class="hp-link st-odds" data-act="openOddsAd">확률 보기</button>' : '<span class="hp-link st-odds" style="visibility:hidden" aria-hidden="true">확률 보기</span>'}</small><button class="${w.left > 0 ? 'hp-go' : 'hm-duel'} st-claim" data-claim-ad="${w.ad}" ${w.left > 0 && !this.adBusy ? '' : 'disabled'} ${this.adBusy ? 'aria-busy="true"' : ''} aria-label="${w.left > 0 ? (this.adBusy ? '광고 불러오는 중' : w.go) : clockBack ? `${w.name}, 날짜를 맞추면 열려요` : `${w.name}, 자정에 다시 열려요`}">${w.left > 0 ? (this.adBusy ? '잠시만요' : '광고 보고 받기') : clockBack ? '날짜를 맞추면 열려요' : '자정에 다시'}</button></div>`
+            `<div class="dk-cell is-have st-gift ${w.left > 0 ? '' : 'is-done'}" role="group" aria-label="${w.name}, ${w.left > 0 ? w.tag : clockBack ? '기기 날짜 확인 필요' : '오늘 받음'}">${art(w)}<small><b>${w.reward}</b><span>${w.left > 0 ? w.tag : clockBack ? '기기 날짜 확인 필요' : '오늘 받았어요'}</span>${w.ad === 'freePull' ? '<button class="hp-link st-odds" data-act="openOddsAd">확률 보기</button>' : '<span class="hp-link st-odds" style="visibility:hidden" aria-hidden="true">확률 보기</span>'}</small><button class="${w.left > 0 && w === wares.find(x => x.left > 0) ? 'hp-go' : 'hm-duel'} st-claim" data-claim-ad="${w.ad}" ${w.left > 0 && !this.adBusy ? '' : 'disabled'} ${this.adBusy ? 'aria-busy="true"' : ''} aria-label="${w.left > 0 ? (this.adBusy ? '광고 불러오는 중' : w.go) : clockBack ? `${w.name}, 날짜를 맞추면 열려요` : `${w.name}, 자정에 다시 열려요`}">${w.left > 0 ? (this.adBusy ? '잠시만요' : '광고 보고 받기') : clockBack ? '날짜를 맞추면 열려요' : '자정에 다시'}</button></div>`
         )
         .join('');
       // Nothing left today and cards to sell: point there
@@ -4667,7 +4667,7 @@ export class AppShell {
             ? `<div class="gr-res-body"><strong>✦ ${next.setBonusTitle}</strong><p>${next.setBonusDesc}</p></div>`
             : `<div class="gr-res-body is-empty">
                 <strong>세트 효과 없음</strong>
-                <p>같은 속성 2·3부위, 또는 세 부위를 모두 다른 속성으로 맞추면 세트 효과가 생겨요</p>
+                <p>장비 옆 속성 무늬가 같은 것을 2부위 이상 입거나, 세 부위를 모두 다른 무늬로 입으면 세트 효과가 생겨요</p>
                 ${setElInfo?.twoSetDesc ? `<small>${setElInfo.name} · 2세트: ${setElInfo.twoSetDesc} · 3세트: ${setElInfo.threeSetDesc}</small>` : ''}
               </div>`
         }
