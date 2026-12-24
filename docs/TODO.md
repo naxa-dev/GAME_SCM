@@ -696,3 +696,243 @@ Redraw the full battle motion sheet for 'Luke', a wandering mercenary: grey hood
 Edit the standing sprite of Morgan, the necromancer (dark element): long black hair, pale skin, violet eyes, dark violet gown, facing right, 55x56 px canvas, feet at bottom centre. Keep the body exactly as it is and change only the staff: a bone staff topped with a clearly readable skull about 7x7 px, with a soul flame above it in violet and sickly green-white (no light blue), so the staff reads as death magic, not ice. Apply the same staff change to every frame of the battle sheets morgan.png (360x92, 3 cells of 120x92) and morgan_moves.png (1280x384, 8 columns x 4 rows, cells 160x96), keeping all poses and feet positions. Light from top left. Replace files: art_catalog/02_라이벌_소환사/스탠딩/morgan.png, art_catalog/02_라이벌_소환사/전투모션/morgan.png, art_catalog/02_라이벌_소환사/전투모션/morgan_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 모건 스탠딩 55x56은 몸은 그대로 두고 지팡이만 고친다: 7x7px 정도로 보이는 해골+보라·연녹색 영혼 불꽃(하늘색 금지). 전투 시트 두 장의 지팡이도 똑같이.
+
+### 03_보스 — 6.3점
+그림 품질 6.3 · 통일감 6.2 · 가독성·개성 6.3
+- 그림 품질: 외곽선 색(#080911)·투명 처리는 거의 모든 스프라이트에서 깨끗하고 반투명 픽셀도 없지만, 보스마다 도트 밀도가 섞여 있습니다(신왕 계열은 1px 정밀, 솔·미카엘·마왕·수르트는 2px 덩어리, 팝아웃 9장은 2배 확대). 포효 예고 시트 5종의 흐린 발광, 일식신황 2페이즈의 눈 없는 얼굴, 일부 시트의 두꺼운 외곽선·잘림·회전 깨짐이 상용 수준과의 차이를 만듭니다.
+- 통일감: 외곽선 색(#080911)과 26색 안팎의 팔레트 규칙은 모든 보스가 지키지만, 도트 밀도가 둘로 갈린다. 바하무트·레비아탄·펜리르·세계수·신왕은 1px 도트인데 솔·미카엘·스카디·수르트·루시퍼는 절반 해상도를 2배로 키운 2px 덩어리라 같은 전장에 서면 그림체가 달라 보인다. 여기에 모션 시트 대부분에 부위 자른 자국이 남았고(루시퍼만 깨끗), 세계수 세로 배경만 구도가 달라 보스 세트 전체의 통일감이 경쟁작보다 확실히 떨어진다.
+- 가독성·개성: 10대 보스는 색과 실루엣으로 속성(화염 빨강·냉기 파랑·성광 금·어둠 보라/남색·대지 초록)이 잘 드러나고, 전용 전장 배경과 팝아웃 일러스트도 개성이 강하다. 그러나 전투 시트(units/*.png, *_moves.png)의 절반 이상에 조각 이음매의 검은 사각 선이 남아 있고 고대 세계수는 네모 구멍까지 있어 실제 전투 화면에서 바로 눈에 띈다. 같은 성광 보스 미카엘·솔(둘 다 금색 큰 검), 어둠 보스 신왕·루시퍼(어두운 날개 검사)가 겹쳐 보이고, 신왕은 남색 전장 바닥에 묻힌다.
+
+**1. 보스 포효 예고 시트 5종: 부드러운 발광 그라데이션이 섞임** (급함, 지적: 그림 품질)
+- 파일: `art_catalog/03_보스/전투모션/dragon_call.png`
+- 문제: dragon_call·leviathan_call·seraph_call·treant_call·demon_call은 배·눈의 발광이 흐린 그라데이션으로 칠해져 색이 900~1700개(다른 시트는 30개 안팎)이고 외곽선도 2~3px로 두꺼워집니다. 같은 보스의 _moves 시트와 나란히 재생되면 이 프레임만 뿌옇게 튀어 보입니다.
+- 크기 1440x155, 배치 6칸x1줄, 칸 240x155, 기준점 발밑 가운데(칸 아래쪽 가운데, _moves 시트와 같은 위치)
+- 맞출 파일: `art_catalog/03_보스/전투모션/dragon_moves.png`, `art_catalog/03_보스/스탠딩_초상화/dragon.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the roar/warning sheet of the giant fire dragon boss (dark-red scaled dragon, bat wings, burning tail tip) facing left-front in three-quarter view: 6 frames in one row, each cell 240x155 px, total 1440x155, character anchored at bottom-centre of each cell exactly where it stands in dragon_moves.png. Frames: idle, inhale, chest glows, roar with jaw open, glow fades, return to idle. Show the chest and eye glow only as flat stepped colour bands (3 bright steps of orange to pale yellow inside the 1px outline), never as soft airbrush light. Keep palette within about 32 colours, same as dragon_moves.png. Fix file dragon_call.png; apply the same rule to leviathan_call.png, seraph_call.png, treant_call.png and demon_call.png using each boss's own _moves sheet as the reference. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 화염룡 포효 시트(6칸, 칸 240x155, 발밑 가운데)를 dragon_moves와 같은 32색 안팎으로 다시 그림. 배·눈 발광은 흐린 빛이 아니라 3단 계단색으로. 다른 4개 _call 시트도 같은 규칙.
+
+**2. 거대 팝아웃 일러 9종: 124px 그림을 2배로 키운 계단 도트** (급함, 지적: 그림 품질)
+- 파일: `art_catalog/03_보스/거대일러_팝아웃/surt.png`
+- 문제: stag·stag_true를 뺀 9장(demon·dragon·fenrir·leviathan·seraph·skadi·sol·surt·treant)은 스탠딩 124px 그림을 2배로 늘린 것이라 한 점이 2x2 덩어리이고 외곽선이 4~6px로 보입니다. 같은 화면에 나오는 stag/stag_true는 같은 크기에서 1px 진짜 디테일이라 밀도 차이가 확연합니다.
+- 크기 240x232, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/03_보스/거대일러_팝아웃/stag_true.png`, `art_catalog/03_보스/스탠딩_초상화/surt.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the large pop-out illustration of the ash war-lord boss: a hulking horned black-iron armoured knight with glowing lava cracks, tattered red cape, raising a flaming great-sword, three-quarter view facing left-front, full body, 240x232 px single image, feet at bottom-centre. Draw it natively at this size with true 1px detail (no 2x pixel clusters, no enlarged stair-step edges), same pixel density and level of detail as stag_true.png; keep design and colours of the small standing sprite surt.png. Lava cracks as stepped orange-yellow bands. Fix file surt.png in the pop-out folder; the same native-resolution redraw applies to demon, dragon, fenrir, leviathan, seraph, skadi, sol and treant pop-outs at their current sizes. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 수르트 팝아웃(240x232, 발밑 가운데)을 2배 확대가 아니라 그 크기에서 1px 디테일로 새로 그림. 밀도는 stag_true에 맞춤. 나머지 8장도 같은 방식.
+
+**3. 일식신황 2페이즈 시트: 얼굴에 눈·입이 없음** (급함, 지적: 그림 품질)
+- 파일: `art_catalog/03_보스/촛불사슴왕_2페이즈_각성/stag_true_moves.png`
+- 문제: 29프레임 전부에서 얼굴이 살색 덩어리로만 칠해져 눈·눈썹·입이 없습니다. 팝아웃 stag_true.png와 1페이즈 stag_moves에는 금빛 눈이 있어 최종 보스가 마네킹처럼 보입니다.
+- 크기 2208x768, 배치 8칸x4줄(마지막 줄 5칸 사용), 칸 276x192, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/03_보스/거대일러_팝아웃/stag_true.png`, `art_catalog/03_보스/전투모션/stag_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Fix the face on every frame of the final boss awakened-phase battle sheet: a pale-skinned figure with long white hair, black-and-gold crown and halo with blue candle flames, six violet star-speckled wings, dark armour and a huge crystal sword, three-quarter view facing left-front. Sheet 2208x768, 8 columns x 4 rows, cell 276x192, feet at bottom-centre; keep all poses, timing and positions unchanged. Add a readable face in each frame: two narrow golden eyes with dark 1px upper lids, small brows, a 1-2px mouth, matching the eyes of stag_true.png; in the falling/KO frames of row 4 keep the face visible at its rotated angle. Fix file stag_true_moves.png and the matching layer stag_true_moves_lv.png positions. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 일식신황 2페이즈 시트(칸 276x192, 8x4) 모든 프레임에 금빛 눈·눈썹·입을 그려 넣음. 포즈와 위치는 그대로, stag_true 팝아웃의 눈에 맞춤.
+
+**4. 태양성검 대단장 솔: 2px 덩어리 도트라 다른 보스·유닛보다 도트가 두 배 굵음** (급함, 지적: 통일감)
+- 파일: `art_catalog/03_보스/스탠딩_초상화/sol.png`
+- 문제: 이 그림은 사실상 절반 해상도 그림을 2배로 키운 상태다(2x2 같은 색 덩어리 약 0.67). 그래서 외곽선도 2px로 보이고, 같은 화면에 서는 바하무트·레비아탄·펜리르·세계수·신왕(1px 도트)과 일반 유닛보다 도트가 거칠어 한 게임 그림으로 안 보인다. 같은 그림에서 나온 전투모션/sol.png, sol_moves.png, 거대일러_팝아웃/sol.png도 같은 문제다.
+- 크기 128x116, 배치 한 장(스탠딩). 다시 그린 뒤 같은 디자인으로 전투모션/sol.png(552x150, 184x150 3칸 1줄), sol_moves.png(1920x620, 240x155 8칸x4줄), 거대일러_팝아웃/sol.png(2배 확대본)도 다시 뽑아야 함, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/03_보스/스탠딩_초상화/dragon.png`, `art_catalog/03_보스/스탠딩_초상화/leviathan.png`, `art_catalog/03_보스/스탠딩_초상화/stag.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the boss standing sprite sol at native 1px pixel density on a 128x116 px canvas, three-quarter view facing right, feet at bottom centre. A golden-armoured holy knight commander with a crowned helm, long golden greatsword held to the right, red cape behind. Keep the current design, pose and palette of art_catalog/03_보스/스탠딩_초상화/sol.png, but every pixel must be a single 1x1 pixel: no 2x2 doubled blocks, outline exactly 1px. Match the detail density, cluster size and top-left light of dragon.png, leviathan.png and stag.png in the same folder (about 120 px tall figure with fine 1px detail). File to replace: art_catalog/03_보스/스탠딩_초상화/sol.png. After approval the same design is used to rebuild sol.png (552x150, 3 cells of 184x150 in one row), sol_moves.png (1920x620, 8 columns x 4 rows of 240x155 cells, feet bottom centre in each cell) and the 2x pop-out illustration. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 태양성검 대단장 솔 스탠딩(128x116)을 디자인·자세·색은 그대로 두고 1px 도트 밀도로 다시 그림. 오른쪽 3/4 방향, 발밑 가운데, 외곽선 1px, 왼쪽 위 빛. dragon·leviathan·stag와 같은 밀도. 이후 전투 시트·모션 시트·팝아웃도 같은 디자인으로 다시 뽑음. 금빛 갑옷·왕관 투구·오른쪽으로 든 대검·붉은 망토.
+
+**5. 대천사 미카엘: 2px 덩어리 도트라 다른 보스·유닛보다 도트가 두 배 굵음** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/03_보스/스탠딩_초상화/seraph.png`
+- 문제: 이 그림은 사실상 절반 해상도 그림을 2배로 키운 상태다(2x2 같은 색 덩어리 약 0.69). 그래서 외곽선도 2px로 보이고, 같은 화면에 서는 바하무트·레비아탄·펜리르·세계수·신왕(1px 도트)과 일반 유닛보다 도트가 거칠어 한 게임 그림으로 안 보인다. 같은 그림에서 나온 전투모션/seraph.png, seraph_moves.png, 거대일러_팝아웃/seraph.png도 같은 문제다.
+- 함께 본 지적 — 그림 품질: 두건 아래 갑옷·다리·검이 2px 크기 잡티처럼 섞여 형태가 읽히지 않고, 같은 금색 계열이 6~7단으로 흩어져 있습니다. 같은 그림이 팝아웃과 전투 시트에도 그대로 쓰입니다(솔 스탠딩도 비슷한 잡티).
+- 크기 122x118, 배치 한 장(스탠딩). 다시 그린 뒤 같은 디자인으로 전투모션/seraph.png(552x150, 184x150 3칸 1줄), seraph_moves.png(1920x620, 240x155 8칸x4줄), 거대일러_팝아웃/seraph.png(2배 확대본)도 다시 뽑아야 함, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/03_보스/스탠딩_초상화/dragon.png`, `art_catalog/03_보스/스탠딩_초상화/leviathan.png`, `art_catalog/03_보스/스탠딩_초상화/stag.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the boss standing sprite seraph at native 1px pixel density on a 122x118 px canvas, three-quarter view facing right, feet at bottom centre. A hooded archangel in gold armour with glowing eyes in a dark hood, two large cream wings, a golden halo and a radiant sword held low. Give the pale wings a clear 1px #080911 outline and 4-5 tone steps so they do not dissolve into the light background. Keep the current design, pose and palette of art_catalog/03_보스/스탠딩_초상화/seraph.png, but every pixel must be a single 1x1 pixel: no 2x2 doubled blocks, outline exactly 1px. Match the detail density, cluster size and top-left light of dragon.png, leviathan.png and stag.png in the same folder (about 120 px tall figure with fine 1px detail). File to replace: art_catalog/03_보스/스탠딩_초상화/seraph.png. After approval the same design is used to rebuild seraph.png (552x150, 3 cells of 184x150 in one row), seraph_moves.png (1920x620, 8 columns x 4 rows of 240x155 cells, feet bottom centre in each cell) and the 2x pop-out illustration. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 대천사 미카엘 스탠딩(122x118)을 디자인·자세·색은 그대로 두고 1px 도트 밀도로 다시 그림. 오른쪽 3/4 방향, 발밑 가운데, 외곽선 1px, 왼쪽 위 빛. dragon·leviathan·stag와 같은 밀도. 이후 전투 시트·모션 시트·팝아웃도 같은 디자인으로 다시 뽑음. 후드 대천사, 크림색 날개 둘, 금빛 후광, 빛나는 검. 날개 외곽선을 1px로 분명히.
+
+**6. 빙해의 여제 스카디: 2px 덩어리 도트라 다른 보스·유닛보다 도트가 두 배 굵음** (급함, 지적: 통일감)
+- 파일: `art_catalog/03_보스/스탠딩_초상화/skadi.png`
+- 문제: 이 그림은 사실상 절반 해상도 그림을 2배로 키운 상태다(2x2 같은 색 덩어리 약 0.70). 그래서 외곽선도 2px로 보이고, 같은 화면에 서는 바하무트·레비아탄·펜리르·세계수·신왕(1px 도트)과 일반 유닛보다 도트가 거칠어 한 게임 그림으로 안 보인다. 같은 그림에서 나온 전투모션/skadi.png, skadi_moves.png, 거대일러_팝아웃/skadi.png도 같은 문제다.
+- 크기 128x116, 배치 한 장(스탠딩). 다시 그린 뒤 같은 디자인으로 전투모션/skadi.png(552x150, 184x150 3칸 1줄), skadi_moves.png(1920x620, 240x155 8칸x4줄), 거대일러_팝아웃/skadi.png(2배 확대본)도 다시 뽑아야 함, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/03_보스/스탠딩_초상화/dragon.png`, `art_catalog/03_보스/스탠딩_초상화/leviathan.png`, `art_catalog/03_보스/스탠딩_초상화/stag.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the boss standing sprite skadi at native 1px pixel density on a 128x116 px canvas, three-quarter view facing right, feet at bottom centre. An ice empress with long pale-blue hair, a crystal ice crown, a flowing blue gown and a long ice spear held diagonally. Keep the current design, pose and palette of art_catalog/03_보스/스탠딩_초상화/skadi.png, but every pixel must be a single 1x1 pixel: no 2x2 doubled blocks, outline exactly 1px. Match the detail density, cluster size and top-left light of dragon.png, leviathan.png and stag.png in the same folder (about 120 px tall figure with fine 1px detail). File to replace: art_catalog/03_보스/스탠딩_초상화/skadi.png. After approval the same design is used to rebuild skadi.png (552x150, 3 cells of 184x150 in one row), skadi_moves.png (1920x620, 8 columns x 4 rows of 240x155 cells, feet bottom centre in each cell) and the 2x pop-out illustration. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 빙해의 여제 스카디 스탠딩(128x116)을 디자인·자세·색은 그대로 두고 1px 도트 밀도로 다시 그림. 오른쪽 3/4 방향, 발밑 가운데, 외곽선 1px, 왼쪽 위 빛. dragon·leviathan·stag와 같은 밀도. 이후 전투 시트·모션 시트·팝아웃도 같은 디자인으로 다시 뽑음. 얼음 왕관·긴 은청색 머리·푸른 드레스·대각선 얼음창.
+
+**7. 보스 모션 시트 대부분에 부위 자른 자국(검은 사각 선)이 남음 — 세계수는 몸통 한 조각이 빠짐** (급함, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/03_보스/전투모션/treant_moves.png`
+- 문제: 모션용으로 몸을 부위별로 자른 경계가 1px 검은 직선·사각형으로 몸 위에 그대로 남아 있다. 세계수(treant, treant_1, treant_3 및 _moves)는 사각 선과 함께 왼쪽 수관 한 덩어리가 비어 있고, 바하무트(dragon, _2, _3)·펜리르·레비아탄·미카엘·솔·수르트·스카디도 몸을 가로지르는 선이 있다. 마왕 루시퍼 시트만 깨끗해서 보스끼리 마감이 다르고, 실제 전장 화면(약 2배 표시)에서 스카디 치마 위 사각 선이 보인다.
+- 함께 본 지적 — 가독성·개성: 용 머리·몸통 부분이 직사각형 조각으로 붙어 있어 1px 검은 사각 테두리가 그대로 보이고, 잎 아래에 투명한 네모 구멍이 뚫려 있다. 실제 전투 화면(아군 배치)에서도 사각 선이 또렷이 보여 보스가 '깨진 그림'처럼 읽힌다. 같은 문제가 treant.png, treant_1(_moves).png, treant_3(_moves).png에도 있고 treant_call.png는 구멍만 있다.
+- 크기 1920x620 (칸 240x155), 전투 시트 552x150 (칸 184x150), 배치 _moves: 8칸x4줄, 칸 240x155 / 전투 시트: 3칸x1줄, 칸 184x150. 같은 문제 파일: treant.png, treant_1.png, treant_3.png, treant_1_moves.png, treant_3_moves.png, dragon*.png, fenrir*.png, leviathan*.png, seraph*.png, sol*.png, surt*.png, skadi*.png, 기준점 각 칸 발밑 가운데(기존 시트와 같은 위치)
+- 맞출 파일: `art_catalog/03_보스/전투모션/demon_moves.png`, `art_catalog/03_보스/스탠딩_초상화/treant.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Clean up the 32-frame boss motion sheet treant_moves.png (1920x620, 8 columns x 4 rows, each cell 240x155, the Ancient World Tree boss facing right, feet at bottom centre of every cell, same positions as now). Remove every straight 1px black seam line and rectangle left where the body was cut into parts for animation, and fill the missing block of leaf canopy on the left side so the tree crown matches the full silhouette of standing sprite treant.png. Inner shapes must be joined with normal shading, not outlines; only the outer silhouette keeps the outline. Apply the same clean-up to treant.png, treant_1.png, treant_3.png (552x150, 3 cells of 184x150), treant_1_moves.png and treant_3_moves.png, then to the dragon, fenrir, leviathan, seraph, sol, surt and skadi sheets, using demon_moves.png as the reference for a seam-free finish. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 보스 모션 시트에서 부위를 자른 1px 검은 직선·사각형을 모두 지우고, 세계수 왼쪽 수관 빈 조각을 스탠딩 treant.png처럼 채움. 칸 크기·발 위치는 그대로. 안쪽 경계는 명암으로 잇고 바깥 실루엣만 외곽선. 세계수 시트부터, 이어서 바하무트·펜리르·레비아탄·미카엘·솔·수르트·스카디. 기준은 깨끗한 demon_moves.png.
+
+**8. 대천사 미카엘 전투 시트: 갑옷 위에 사각 이음선** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/03_보스/전투모션/seraph_moves.png`
+- 문제: 가슴·다리 부분에 1px 검은 사각 선(조각 이음매)이 보여, 금색 몸이 상자 조각처럼 갈라져 보인다. 금빛 톱니 바닥(b_seraph) 위에서는 이음선 때문에 실루엣이 더 흐려진다. seraph.png(3칸)도 같다.
+- 크기 1920x620, 배치 8칸x4줄, 칸 240x155 (같은 문제: seraph.png 3칸 184x150), 기준점 발밑 가운데(칸 아래 가운데)
+- 맞출 파일: `art_catalog/03_보스/거대일러_팝아웃/seraph.png`, `art_catalog/03_보스/스탠딩_초상화/seraph.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the Archangel boss battle sheet (seraph_moves.png): a hooded faceless angel knight in gold armour with two glowing eyes in a dark hood, a golden halo, four cream-white wings and a big golden sword held low, facing right. Paint the body as one seamless sprite: no rectangular seam lines across the chest, legs or wings. Keep a dark hood opening and a slightly darker gold on the armour so the figure stays readable on a gold-patterned floor. Size 1920x620, 8 columns x 4 rows, cell 240x155, anchor bottom-centre. Row 1-2 idle hover with wing flaps, row 3 attack: 4 frames with a golden crescent slash to the right then 4 recovery, row 4 hurt and fall forward with the halo dropping. Match boss/seraph.png. Also deliver seraph.png (3 cells 184x150) with the same seamless body. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 미카엘 전투 시트를 이음선 없이 한 몸으로 다시 그림. 1920x620, 8칸x4줄(240x155), 발밑 가운데. 어두운 후드와 진한 금빛 그림자로 금색 바닥 위에서도 보이게. seraph.png도 같이.
+
+**9. 빙해의 여제 스카디 전투 시트: 치마 부분 사각 선** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/03_보스/전투모션/skadi_moves.png`
+- 문제: 치마·창 손잡이 높이에 가로 검은 선과 네모 이음매가 있어 실제 화면에서 몸이 위아래로 잘린 것처럼 보인다. skadi.png(3칸)도 같다.
+- 크기 1920x620, 배치 8칸x4줄, 칸 240x155 (같은 문제: skadi.png 3칸 184x150), 기준점 발밑 가운데(칸 아래 가운데)
+- 맞출 파일: `art_catalog/03_보스/거대일러_팝아웃/skadi.png`, `art_catalog/03_보스/스탠딩_초상화/skadi.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the Frozen Sea Empress boss battle sheet (skadi_moves.png): an ice queen with long pale-blue hair, a tall ice-crystal crown, a flowing frost gown and a long ice spear held diagonally, facing right. One seamless sprite: no horizontal seam lines or rectangular joins across the gown or spear. Make her read as a giant boss: wider gown silhouette and taller crown, with a few floating ice shards around her. Size 1920x620, 8 columns x 4 rows, cell 240x155, anchor bottom-centre. Rows 1-2 idle with hair and gown sway, row 3 attack: 4 frames throwing a volley of ice needles to the right then 4 recovery, row 4 hurt and kneel down. Match boss/skadi.png. Also deliver skadi.png (3 cells 184x150). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 스카디 전투 시트를 이음선 없이 다시 그림, 치마 실루엣과 왕관을 키워 거대 보스답게. 1920x620, 8칸x4줄(240x155), 발밑 가운데, 얼음 바늘 공격. skadi.png도 같이.
+
+**10. 태양성검 대단장 솔 전투 시트: 망토·다리에 사각 선, 일반 기사처럼 보임** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/03_보스/전투모션/sol_moves.png`
+- 문제: 망토와 다리 쪽에 사각 이음선이 보인다. 또 같은 성광 보스 미카엘과 색(금색)·무기(큰 금검)가 겹치고, 체형이 일반 기사 유닛과 같아 거대 보스로 읽히지 않는다. sol.png(3칸)도 같다.
+- 크기 1920x620, 배치 8칸x4줄, 칸 240x155 (같은 문제: sol.png 3칸 184x150), 기준점 발밑 가운데(칸 아래 가운데)
+- 맞출 파일: `art_catalog/03_보스/거대일러_팝아웃/sol.png`, `art_catalog/03_보스/전투모션/seraph_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the Sun-Blade Grand Commander boss battle sheet (sol_moves.png): a towering paladin commander in white-and-gold plate with a sun-disc crown, a red cape, and a huge sun greatsword with a radiant sun emblem at the guard, facing right. One seamless sprite: no rectangular seam lines on the cape or legs. Set him apart from the hooded gold angel boss: bare determined face, broad shoulders with sun-ray pauldrons, a large sun disc behind his back, white armour as the main colour and gold only as trim, red cape as the second key colour. Size 1920x620, 8 columns x 4 rows, cell 240x155, anchor bottom-centre. Rows 1-2 idle with cape sway, row 3 attack: 4 frames with a sun-fire crescent slash to the right then 4 recovery, row 4 hurt and fall onto his back. Match boss/sol.png. Also deliver sol.png (3 cells 184x150). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 솔 전투 시트를 이음선 없이 다시 그리고, 흰 갑옷+금 테두리+빨간 망토+등 뒤 태양 원반으로 미카엘(금색 후드 천사)과 구분. 1920x620, 8칸x4줄(240x155), 발밑 가운데. sol.png도 같이.
+
+**11. 화염룡 아래 브레스 시트: 4px 검은 테두리, 불기둥이 칸 아래에서 잘림** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/03_보스/전투모션/dragon_atk_down_s.png`
+- 문제: 외곽선 두께가 중앙값 4px로 다른 화염룡 시트(1px)의 몇 배이고, 6·7번째 칸의 불기둥이 칸 아래 끝에 닿아 잘립니다. 불길도 부드럽게 칠해져 색이 306개입니다.
+- 크기 1920x155, 배치 8칸x1줄, 칸 240x155, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/03_보스/전투모션/dragon_atk_down.png`, `art_catalog/03_보스/전투모션/dragon_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the downward fire-breath sheet of the giant fire dragon boss, three-quarter view facing left-front, 8 frames in one row, cell 240x155, total 1920x155, feet at bottom-centre identical to dragon_atk_down.png. Frames: idle, rear head back, mouth glows, breath starts, column of fire pours straight down, peak, fire thins, recover. Use the same 1px dark outline as dragon_atk_down.png (no thick black halo). Keep the whole fire column and its splash inside each cell with at least 4 px empty margin at the bottom; draw the flame as flat stepped bands (dark red, orange, yellow, pale yellow core). Fix file dragon_atk_down_s.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 화염룡 아래 브레스 시트(8칸, 칸 240x155)를 1px 외곽선으로 다시 그리고 불기둥이 칸 아래 4px 안쪽에서 끝나게. 불은 계단 4색.
+
+**12. 마왕 루시퍼 시트: 쓰러짐 프레임이 회전으로 깨지고 아래가 잘림, 떠다니는 조각** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/03_보스/전투모션/demon_moves.png`
+- 문제: 4줄째 쓰러짐 프레임(3~8칸)은 그림을 돌려 만든 탓에 외곽선이 끊기고 계단이 지저분하며 몸 아래가 일자로 잘려 있습니다. 2줄째와 demon.png 2번째 칸에는 몸에서 떨어진 날개·꼬리 조각이 흩어져 있습니다.
+- 크기 1920x620, 배치 8칸x4줄, 칸 240x155, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/03_보스/스탠딩_초상화/demon.png`, `art_catalog/03_보스/전투모션/demon.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw row 4 (columns 3-8, the knock-down sequence) and clean row 2 of the dark demon-lord boss sheet: pale-faced horned demon with purple glowing eyes and chest gem, large tattered purple bat wings, black armour and a long dark sword, three-quarter view facing left-front. Sheet 1920x620, 8 columns x 4 rows, cell 240x155, feet at bottom-centre. Knock-down: stagger, knees buckle, fall onto side, lie on the ground with wings folded, drawn by hand in each pose (not rotated copies), complete body fully inside the cell with clean continuous 1px outline. Remove all detached floating wing/tail fragments in row 2 and in frame 2 of demon.png. Fix file demon_moves.png (and demon.png frame 2). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 마왕 시트 4줄째 쓰러짐(3~8칸)을 돌리지 말고 포즈별로 손으로 다시 그려 몸 전체가 칸 안에, 외곽선 끊김 없이. 2줄째와 demon.png 2칸의 떠다니는 조각 제거.
+
+**13. 수르트 스탠딩·전투 시트: 외곽선 2~3px로 두꺼움** (보통, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/03_보스/스탠딩_초상화/surt.png`
+- 문제: 외곽선 중앙값이 3px(전투 시트 2px)로 다른 보스(1px)보다 두꺼워 검은 덩어리처럼 보이고, 갑옷 안쪽도 검정이 넓게 번져 있습니다.
+- 함께 본 지적 — 통일감: 이 그림은 사실상 절반 해상도 그림을 2배로 키운 상태다(2x2 같은 색 덩어리 약 0.66). 그래서 외곽선도 2px로 보이고, 같은 화면에 서는 바하무트·레비아탄·펜리르·세계수·신왕(1px 도트)과 일반 유닛보다 도트가 거칠어 한 게임 그림으로 안 보인다. 같은 그림에서 나온 전투모션/surt.png, surt_moves.png, 거대일러_팝아웃/surt.png도 같은 문제다.
+- 크기 120x116, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/03_보스/스탠딩_초상화/dragon.png`, `art_catalog/03_보스/전투모션/surt_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the standing sprite of the ash war-lord boss: hulking horned black-iron armoured knight with glowing orange lava cracks and visor slits, tattered red cape, flaming great-sword raised over the right shoulder, three-quarter view facing left-front, 120x116 px, feet at bottom-centre. Outline exactly 1px everywhere; separate armour plates with mid-grey tones (4-5 grey steps lit from top-left) instead of filled black areas. Then apply the same 1px outline thickness to surt_moves.png (8x4 cells of 240x155) and surt.png battle sheet (3 cells of 184x150) without changing poses. Fix file surt.png (standing). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 수르트 스탠딩(120x116)을 1px 외곽선으로 다시 그리고 갑옷은 검정 대신 회색 4~5단으로 구분. 전투 시트도 같은 두께로.
+
+**14. 마왕 루시퍼: 2px 덩어리 도트라 다른 보스·유닛보다 도트가 두 배 굵음** (보통, 지적: 통일감)
+- 파일: `art_catalog/03_보스/스탠딩_초상화/demon.png`
+- 문제: 이 그림은 사실상 절반 해상도 그림을 2배로 키운 상태다(2x2 같은 색 덩어리 약 0.70). 그래서 외곽선도 2px로 보이고, 같은 화면에 서는 바하무트·레비아탄·펜리르·세계수·신왕(1px 도트)과 일반 유닛보다 도트가 거칠어 한 게임 그림으로 안 보인다. 같은 그림에서 나온 전투모션/demon.png, demon_moves.png, 거대일러_팝아웃/demon.png도 같은 문제다.
+- 크기 124x116, 배치 한 장(스탠딩). 다시 그린 뒤 같은 디자인으로 전투모션/demon.png(552x150, 184x150 3칸 1줄), demon_moves.png(1920x620, 240x155 8칸x4줄), 거대일러_팝아웃/demon.png(2배 확대본)도 다시 뽑아야 함, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/03_보스/스탠딩_초상화/dragon.png`, `art_catalog/03_보스/스탠딩_초상화/leviathan.png`, `art_catalog/03_보스/스탠딩_초상화/stag.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the boss standing sprite demon at native 1px pixel density on a 124x116 px canvas, three-quarter view facing right, feet at bottom centre. A pale demon lord with curved horns, purple glowing eyes and chest gem, dark purple bat wings and a long dark sword held low to the right. Keep the current design, pose and palette of art_catalog/03_보스/스탠딩_초상화/demon.png, but every pixel must be a single 1x1 pixel: no 2x2 doubled blocks, outline exactly 1px. Match the detail density, cluster size and top-left light of dragon.png, leviathan.png and stag.png in the same folder (about 120 px tall figure with fine 1px detail). File to replace: art_catalog/03_보스/스탠딩_초상화/demon.png. After approval the same design is used to rebuild demon.png (552x150, 3 cells of 184x150 in one row), demon_moves.png (1920x620, 8 columns x 4 rows of 240x155 cells, feet bottom centre in each cell) and the 2x pop-out illustration. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 마왕 루시퍼 스탠딩(124x116)을 디자인·자세·색은 그대로 두고 1px 도트 밀도로 다시 그림. 오른쪽 3/4 방향, 발밑 가운데, 외곽선 1px, 왼쪽 위 빛. dragon·leviathan·stag와 같은 밀도. 이후 전투 시트·모션 시트·팝아웃도 같은 디자인으로 다시 뽑음. 흰 얼굴·굽은 뿔·보라 눈과 가슴 보석·박쥐 날개·아래로 든 검.
+
+**15. 세계수 세로 전장배경만 위에서 내려다본 구도라 다른 보스 전장과 원근이 다름** (보통, 지적: 통일감)
+- 파일: `art_catalog/03_보스/보스전용_전장배경/b_treant_tall.png`
+- 문제: 다른 보스 전장(b_demon·b_dragon·b_leviathan·b_seraph·b_stag, 그리고 b_treant_wide)은 모두 비스듬한 등각 구도에 마름모 바닥 판이 있는데, b_treant_tall만 바로 위에서 본 숲속 빈터라 전장 칸 마름모가 바닥 위에 떠 보인다. 같은 보스의 가로판(b_treant_wide)과도 구도가 다르다.
+- 크기 240x430, 배치 한 장, 기준점 화면 전체(바닥 마름모 판이 가운데)
+- 맞출 파일: `art_catalog/03_보스/보스전용_전장배경/b_treant_wide.png`, `art_catalog/03_보스/보스전용_전장배경/b_demon_tall.png`, `art_catalog/03_보스/보스전용_전장배경/b_stag_tall.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Repaint the portrait boss battlefield background b_treant_tall.png at 240x430 px in the same isometric three-quarter top-down angle as b_demon_tall.png and b_stag_tall.png: one large diamond-shaped floor platform in the centre for the battle grid, a raised edge on the near sides and a back wall area at the top. Theme: an ancient forest hollow around the World Tree, mossy earth and stone floor, giant gnarled roots curling around the edges of the platform, small glowing orange mushrooms, dim green-brown dark-fantasy palette matching b_treant_wide.png. Keep the floor centre calm and low in contrast so units stay readable; light comes from the top left. Opaque background (no transparency) for this scene only; otherwise hard pixels only, no blur, no anti-aliasing, no gradients, no text. Pixel art matching the existing game sprites: 1px pure outline in #080911 on large props, 4-5 tone steps per colour.
+```
+- 같은 내용 (한국어): b_treant_tall(240x430)을 b_demon_tall·b_stag_tall과 같은 등각 비스듬 구도로 다시 그림. 가운데 큰 마름모 바닥 판, 가장자리에 거대한 뿌리와 빛나는 주황 버섯, b_treant_wide와 같은 어두운 초록·갈색. 바닥 가운데는 대비를 낮춰 유닛이 잘 보이게, 빛은 왼쪽 위. 배경이므로 불투명.
+
+**16. 염제 바하무트 전투 시트(1~3단계): 몸통에 사각 이음선** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/03_보스/전투모션/dragon_moves.png`
+- 문제: 날개 밑과 다리 위에 직선 검은 이음선이 지나간다. 용암 무늬 때문에 덜 눈에 띄지만 확대 연출 때 보인다. dragon.png, dragon_2/3(+moves), dragon_atk_down(_s).png 모두 같다.
+- 크기 1920x620, 배치 8칸x4줄, 칸 240x155 (같은 문제: dragon/dragon_2/dragon_3.png 3칸 184x150, dragon_atk_down(_s).png 8칸 240x155), 기준점 발밑 가운데(칸 아래 가운데)
+- 맞출 파일: `art_catalog/03_보스/거대일러_팝아웃/dragon.png`, `art_catalog/03_보스/전투모션/dragon_call.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the Flame Emperor dragon boss battle sheet (dragon_moves.png): a hulking upright black-scaled dragon with glowing lava cracks across the chest, red bat wings, curved horns and a burning tail tip, facing right. One seamless sprite: no straight seam lines under the wing or across the thighs. Size 1920x620, 8 columns x 4 rows, cell 240x155, anchor bottom-centre. Rows 1-2 idle breathing with lava glow pulsing, row 3 attack: 4 frames breathing a fire jet to the right then 4 recovery, row 4 hurt and collapse to the ground. Match dragon_call.png, which is already seamless. Also deliver the same seamless body for dragon.png, dragon_2 and dragon_3 (+ _moves; brighter lava each stage) and dragon_atk_down / dragon_atk_down_s (8 cells 240x155). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 바하무트 전투 시트(1~3단계, 공격 하강 포함)를 이음선 없이 다시 그림. 이미 깨끗한 dragon_call.png에 맞춤. 1920x620, 8칸x4줄(240x155), 발밑 가운데.
+
+**17. 펜리르 전투 시트: 목 위로 세로 검은 선** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/03_보스/전투모션/fenrir_moves.png`
+- 문제: 목 사슬 자리에 위에서 아래로 곧은 검은 세로선이 지나가 늑대 몸이 둘로 나뉘어 보인다. fenrir.png(3칸)도 같다.
+- 크기 1920x620, 배치 8칸x4줄, 칸 240x155 (같은 문제: fenrir.png 3칸 184x150), 기준점 발밑 가운데(칸 아래 가운데)
+- 맞출 파일: `art_catalog/03_보스/거대일러_팝아웃/fenrir.png`, `art_catalog/03_보스/스탠딩_초상화/fenrir.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the Primordial Devourer wolf boss battle sheet (fenrir_moves.png): a massive grey-green dire wolf with glowing green crystal spikes along its back, green eyes, snarling fangs and broken iron chains on its neck and legs, facing right. One seamless sprite: no straight vertical seam line through the neck; the chain must be drawn as links, not a line. Size 1920x620, 8 columns x 4 rows, cell 240x155, anchor bottom-centre. Rows 1-2 idle growl and breathing, row 3 attack: 4 frames with a green crescent bite slash to the right then 4 recovery, row 4 hurt and slump down. Match boss/fenrir.png. Also deliver fenrir.png (3 cells 184x150). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 펜리르 전투 시트를 목 세로선 없이 다시 그림(사슬은 고리로). 1920x620, 8칸x4줄(240x155), 발밑 가운데. fenrir.png도 같이.
+
+**18. 레비아탄 전투 시트: 배에 가로 이음선** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/03_보스/전투모션/leviathan_moves.png`
+- 문제: 배 높이에 가로 검은 직선이 일부 칸에 보인다. 다른 보스보다 약하지만 같은 종류 결함이다. leviathan.png(3칸)도 확인 필요.
+- 크기 1920x620, 배치 8칸x4줄, 칸 240x155, 기준점 발밑 가운데(칸 아래 가운데)
+- 맞출 파일: `art_catalog/03_보스/거대일러_팝아웃/leviathan.png`, `art_catalog/03_보스/전투모션/leviathan_call.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the Abyss Dragon boss battle sheet (leviathan_moves.png): a coiled blue sea serpent-dragon with fin crests, pale belly scales, golden horns and long whiskers, facing right. One seamless sprite: no horizontal seam line across the belly. Size 1920x620, 8 columns x 4 rows, cell 240x155, anchor bottom-centre. Rows 1-2 idle coil sway, row 3 attack: 4 frames breathing an ice-blue jet to the right then 4 recovery, row 4 hurt and sink into a coil. Match leviathan_call.png, which is already seamless. Also check and fix leviathan.png (3 cells 184x150). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 레비아탄 전투 시트의 배 가로선 제거. leviathan_call.png에 맞춤. 1920x620, 8칸x4줄(240x155), 발밑 가운데.
+
+**19. 칠흑성좌의 신왕: 어두운 바탕에서 뭉개지고 1·2페이즈 구분 약함** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/03_보스/전투모션/stag_moves.png`
+- 문제: 남색·검정 갑옷과 검은 날개가 보스 전장(b_stag)의 남색 바닥, 다른 어두운 숲 바닥에 묻혀 실루엣이 덩어리로 보이고, 얼굴에 눈이 없어 표정이 안 읽힌다. 2페이즈(stag_true_moves)는 보라색으로 바뀐 것 말고 형태 차이가 적고, 같은 어둠 보스 루시퍼(보라 날개+은발 검사)와도 겹친다.
+- 크기 2208x768, 배치 8칸x4줄, 칸 276x192, 기준점 발밑 가운데(칸 아래 가운데)
+- 맞출 파일: `art_catalog/03_보스/촛불사슴왕_2페이즈_각성/stag_true_moves.png`, `art_catalog/03_보스/거대일러_팝아웃/stag.png`, `art_catalog/03_보스/보스전용_전장배경/b_stag_tall.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Revise the final boss phase-1 battle sheet (stag_moves.png): the Black-Constellation God-King, a silver-haired armoured sovereign with six dark feathered wings, a black-gold crown of small blue candle flames and a long starry greatsword, facing left. Improve readability on a dark navy floor: add a thin rim of pale cold-blue highlight along the wing edges and shoulders, brighter gold trim, and two small glowing ice-blue eyes on the face; keep the candle flames on the crown clearly visible. Add one phase-1 shape cue that phase 2 does not have, such as folded lower wings and a closed visor-crown, so phase 2 (stag_true_moves.png: wings fully spread, purple starfield wings, larger crown) reads as a clear transformation. Keep it distinct from the purple bat-winged demon lord boss: feathered wings, blue flames and gold, no purple. Size 2208x768, 8 columns x 4 rows, cell 276x192, anchor bottom-centre, same frame timing and poses as the current sheet (rows 1-2 idle, row 3 attack with crescent slash to the left, row 4 fall). Also update stag_moves_lv layers if used. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 신왕 1페이즈 시트: 날개·어깨에 차가운 파란 테두리 빛, 금 장식 밝게, 얼굴에 파란 눈 2개 추가. 접힌 날개·닫힌 왕관으로 2페이즈(날개 펼침·보라)와 모양 차이를 냄. 루시퍼와 구분(깃털 날개·파란 불꽃·보라 금지). 2208x768, 8칸x4줄(276x192), 발밑 가운데, 기존 동작 유지.
+
+**20. 신왕 전장 배경: 바닥 고리가 매끈한 도형, 바닥은 잡티 텍스처** (여유, 지적: 그림 품질)
+- 파일: `art_catalog/03_보스/보스전용_전장배경/b_stag_wide.png`
+- 문제: 바닥의 금색 원 3개가 도트가 아니라 깔끔한 기계 도형처럼 붙어 있고, 바닥은 잡티가 많아 색이 155개(다른 배경 48개)입니다. tall 판도 같습니다.
+- 크기 420x240, 배치 한 장(tall 판 240x430도 같이), 기준점 해당 없음
+- 맞출 파일: `art_catalog/03_보스/보스전용_전장배경/b_demon_wide.png`, `art_catalog/03_보스/보스전용_전장배경/b_seraph_wide.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the final-boss arena background, isometric top-down view of a dark blue stone hall with arched walls, rows of small blue candle flames along the edges and pale wax drips, a ritual floor sigil of three concentric gold rings in the centre. 420x240 px wide version (also produce the 240x430 tall version with the same layout). Draw the rings as hand-placed pixel ellipses with 2-3 gold tones and small worn breaks, integrated into the floor tiles; tile texture with clean 3-4 blue steps and sparse cracks, no noisy speckle, palette near 48 colours like b_demon_wide.png. Fix files b_stag_wide.png and b_stag_tall.png. Keep outlines only where objects need them. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 신왕 전장 배경(420x240, tall 240x430)의 금색 고리를 도트로 손그림처럼, 바닥 잡티를 줄여 48색 안팎으로.
+
+**21. 칠흑성좌의 신왕: 1페이즈 클립·카드 모션·2페이즈 시트끼리 크기와 디자인이 어긋남** (여유, 지적: 통일감)
+- 파일: `art_catalog/03_보스/촛불사슴왕_1페이즈_전투클립/stag_idle.png`
+- 문제: 1페이즈 전투 클립(stag_idle 등, 칸 201x116)은 인물이 약 90px로 작고 날개에 푸른 촛불이 달려 있는데, 카드 유닛 모션 stag_moves(칸 276x192, 약 130px)에는 촛불이 없고, 2페이즈 stag_true_moves(약 150px)는 다시 촛불이 있다. 칸 크기가 달라 같은 화면 크기로 보이면 도트 굵기도 서로 달라 같은 캐릭터가 세 가지 그림체로 보인다.
+- 크기 1608x464 (칸 201x116, 8칸x4줄), 배치 stag_idle 8칸x4줄, 칸 201x116. 같은 클립: stag_atk(8x5), stag_hurt(8x1), stag_rage(8x2), stag_fall(8x2) 및 각 _lv, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/03_보스/전투모션/stag_moves.png`, `art_catalog/03_보스/촛불사슴왕_2페이즈_각성/stag_true_moves.png`, `art_catalog/03_보스/스탠딩_초상화/stag.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Align the phase-1 battle clip sheets of the final boss, the Sovereign of the Black Constellation (silver-haired armoured figure with six dark wings, a spiked golden halo and a starry greatsword, facing left as in stag_moves.png). Redraw stag_idle.png (1608x464, 8 columns x 4 rows of 201x116 cells, feet at bottom centre) so the figure has the same design details and the same on-screen pixel size as stag_moves.png: decide one rule for the blue candle flames on the wings and halo (present in phase 1, stronger in phase 2 stag_true_moves.png) and apply it to stag_moves.png too, and keep the figure height and pixel density identical to stag_moves.png when both are shown at their game size. Apply the same to stag_atk.png, stag_hurt.png, stag_rage.png, stag_fall.png and their _lv layers. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 신왕 1페이즈 클립(stag_idle 등, 칸 201x116)을 stag_moves와 같은 디자인·같은 화면 도트 크기로 맞춤. 날개·후광의 푸른 촛불 규칙을 하나로 정해(1페이즈 있음, 2페이즈 더 강함) stag_moves에도 적용. 왼쪽 방향, 발밑 가운데. atk·hurt·rage·fall과 _lv도 같이.
