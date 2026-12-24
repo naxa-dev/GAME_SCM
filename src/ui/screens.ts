@@ -87,6 +87,7 @@ import {
   DEFAULT_MASTER_EQUIP,
   EQUIP_ITEMS,
   EQUIP_SET_RESONANCES,
+  lostSetLines,
   EQUIP_SLOT_LABELS,
   EQUIP_TIER_NAMES,
   equipLookTiers,
@@ -4353,7 +4354,7 @@ export class AppShell {
         const from = cardSourceShort(c);
         const regionCard = c.rarity !== 'UR' && baseId(c.id) !== 'd_stag';
         const fromOpen = regionCard && isRegionUnlocked(this.save, REGION_OF_EL[c.el], false).unlocked;
-        return `<button class="bk-slot is-empty" data-inspect-mystery="${c.id}" data-codex-no="${no}" aria-label="${tag}, 아직 못 찾은 ${rarityStarsLabel(c.rarity)} 카드, ${from}에서 나와요"><span>?<em class="bk-stars" aria-hidden="true">${'★'.repeat(RARITY_STAR_COUNTS[c.rarity])}</em></span><small><i class="bk-n">${tag}</i>${this.codexFilter === 'missing' ? `<b class="bk-from ${fromOpen ? 'is-open' : ''}">${from}</b>` : ''}</small></button>`;
+        return `<button class="bk-slot is-empty" data-inspect-mystery="${c.id}" data-codex-no="${no}" aria-label="${tag}, 아직 못 찾은 ${rarityStarsLabel(c.rarity)} 카드, ${from}에서 나와요"><span>${c.type === 'creature' ? `<i class="bk-sil" aria-hidden="true">${renderCharacterSpriteHtml(c.motif, false, true)}</i>` : '?'}<em class="bk-stars" aria-hidden="true">${'★'.repeat(RARITY_STAR_COUNTS[c.rarity])}</em></span><small><i class="bk-n">${tag}</i>${this.codexFilter === 'missing' ? `<b class="bk-from ${fromOpen ? 'is-open' : ''}">${from}</b>` : ''}</small></button>`;
       }
       const total = GRADES.reduce((n, g) => n + (this.save.collection[withGrade(c.id, g)] ?? 0), 0);
       const locked = GRADES.some(g => isCardLocked(this.save, withGrade(c.id, g)));
@@ -4749,8 +4750,9 @@ export class AppShell {
     // The set effect: what is on now, and what it becomes with this piece
     const setName = (b: MasterEquipBonus) => b.setBonusTitle ?? '세트 효과 없음';
     const setChanged = (now.setBonusTitle ?? '') !== (next.setBonusTitle ?? '');
-    // Any set that goes away is a loss to show, even when another set of the same size comes in
-    const setLost = setChanged && Boolean(now.setBonusTitle);
+    // Only the lines that really go away count as lost (a 3-set dropping to its 2-set keeps the 2-set line)
+    const lostLines = setChanged ? lostSetLines(now, next) : [];
+    const setLost = lostLines.length > 0;
     const setTone = !setChanged ? '' : (next.setCount ?? 0) > (now.setCount ?? 0) ? 'up' : (next.setCount ?? 0) < (now.setCount ?? 0) || !next.setBonusTitle ? 'down' : 'side';
     const setElInfo = def ? EQUIP_SET_RESONANCES[def.el] : null;
     const resonancePanel = `
@@ -4765,7 +4767,7 @@ export class AppShell {
                 ${setElInfo?.twoSetDesc ? `<small>${setElInfo.name} · 2세트: ${setElInfo.twoSetDesc} · 3세트: ${setElInfo.threeSetDesc}</small>` : ''}
               </div>`
         }
-        ${setChanged && setLost && now.setBonusDesc ? `<p class="gr-res-lose">잃는 효과: ${now.setBonusDesc}</p>` : ''}
+        ${setLost ? `<p class="gr-res-lose">잃는 효과: ${lostLines.join(' · ')}</p>` : ''}
       </div>`;
 
     const lockIc = pxIcon('lock', 11);
@@ -4802,7 +4804,19 @@ export class AppShell {
             <i class="gr-el" aria-hidden="true">${pxElementIcon(it.el, 12)}</i>
             <span>${art ? `<img src="${art.url}" alt="" draggable="false" />` : pxElementIcon(it.el, 20)}</span>
             <em>${it.name.split(' ').slice(-2).join(' ')}</em>
-            ${it.bonusHp || it.bonusAtk ? `<b class="gr-stat" aria-hidden="true">${[it.bonusHp ? `체력 +${it.bonusHp}` : '', it.bonusAtk ? `공격 +${it.bonusAtk}` : ''].filter(Boolean).join(' · ')}</b>` : ''}
+            ${(() => {
+              // Pieces with no number on health or attack still get one short line for what they do
+              const line = it.bonusHp || it.bonusAtk
+                ? [it.bonusHp ? `체력 +${it.bonusHp}` : '', it.bonusAtk ? `공격 +${it.bonusAtk}` : ''].filter(Boolean).join(' · ')
+                : it.skillHitBurn
+                  ? `기술에 화상 ${it.skillHitBurn}`
+                  : it.armorDamageReduct
+                    ? `첫 피해 -${it.armorDamageReduct}`
+                    : it.firstSummonShield
+                      ? '첫 소환 보호막'
+                      : '';
+              return line ? `<b class="gr-stat" aria-hidden="true">${line}</b>` : '';
+            })()}
             <small>${state}</small>
           </button>`;
         })
@@ -5109,8 +5123,15 @@ export class AppShell {
     const c = getCard(cardId);
     const g = gradeOf(c.id);
     const gains = gradeGains(getCard(baseId(c.id)), c);
+    // Many cards: the best stands large in the middle, the strip below holds the rest (one copy of the best taken out)
+    const rest = (() => {
+      const list = (extra ?? []).slice();
+      const at = list.indexOf(cardId);
+      if (at >= 0) list.splice(at, 1);
+      return list;
+    })();
     return `
-      <div class="modal-backdrop hero-pick card-room open-room turn-room el-${c.el} g${g} t${down ? 0 : showTier(c.id)} ${down ? 'is-down' : ''}" style="--d:${TURN_DELAY[down ? 0 : showTier(c.id)]}ms" role="dialog" aria-modal="true" aria-label="${title}">
+      <div class="modal-backdrop hero-pick card-room open-room turn-room el-${c.el} g${g} t${down ? 0 : showTier(c.id)} ${down ? 'is-down' : ''} ${many ? 'is-many' : ''}" style="--d:${TURN_DELAY[down ? 0 : showTier(c.id)]}ms" role="dialog" aria-modal="true" aria-label="${title}">
         <div class="hp-scene" style="--tall:url('${ASSET}scenes/${c.el}_tall.png');--wide:url('${ASSET}scenes/${c.el}_wide.png')" aria-hidden="true"></div>
         <i class="op-veil" aria-hidden="true"></i>
         <div class="hp-top">${!many && this.screen === 'craft' ? `<button class="hp-link cf-more" data-inspect-card="${c.id}">자세히</button>` : ''}</div>
@@ -5126,10 +5147,10 @@ export class AppShell {
           <p class="cr-desc">${subtitle}</p>
           ${
             many
-              ? `<div class="cr-strip" aria-label="받은 카드, 눌러서 자세히">${[...new Set(extra ?? [])]
+              ? `<div class="cr-strip" aria-label="함께 받은 카드, 눌러서 자세히">${[...new Set(rest)]
                   .map((id, k) => {
                     // Only the very same card and grade merge; different grades stay separate
-                    const n = (extra ?? []).filter(x => x === id).length;
+                    const n = rest.filter(x => x === id).length;
                     return `<button data-inspect-card="${id}" style="--i:${k}" aria-label="${getCard(id).name}${n > 1 ? ` ${n}장` : ''} 자세히">${renderDeckCardHtml(getCard(id), 1)}${n > 1 ? `<em>×${n}</em>` : ''}<small>${getCard(id).name}<i>${GRADE_NAMES[gradeOf(id)]}</i></small></button>`;
                   })
                   .join('')}${(failedBack ?? [])
@@ -6551,6 +6572,15 @@ export class AppShell {
       persistSave(this.save);
     };
     const goldShort = (need: number) => `골드가 ${(need - this.save.gold).toLocaleString()} 모자라요 · 관문과 자유 대전에서 이기면 모여요`;
+    // When a piece makes (or grows) a set, the note names the set and what it now adds
+    const gearMid = () => this.equipMasterId ?? getActiveDeck(this.save).masterId;
+    const setNote = (before: MasterEquipBonus, after: MasterEquipBonus) => {
+      if (after.setBonusTitle && after.setBonusTitle !== before.setBonusTitle) {
+        const gained = lostSetLines(after, before);
+        return ` · ✦ ${after.setBonusTitle}: ${gained.length ? gained.join(' · ') : after.setBonusDesc ?? ''}`;
+      }
+      return before.setBonusTitle && !after.setBonusTitle ? ` · ${before.setBonusTitle} 효과가 꺼졌어요` : '';
+    };
 
     // A tap on a piece: owned ones go on at once (free, and back with one more tap), others are shown on the hero first
     this.root.querySelectorAll<HTMLElement>('[data-try-gear]').forEach(btn => {
@@ -6566,11 +6596,11 @@ export class AppShell {
           const before = getMasterEquippedIds(this.save, mid);
           if (before[def.slot] !== id) {
             const wasEmpty = !before[def.slot];
-            const setBefore = resolveMasterEquipBonus(this.save, mid).setBonusTitle ?? '세트 효과 없음';
+            const setBefore = resolveMasterEquipBonus(this.save, mid);
             wear(def.slot, id);
-            const setAfter = resolveMasterEquipBonus(this.save, mid).setBonusTitle ?? '세트 효과 없음';
+            const setAfter = resolveMasterEquipBonus(this.save, mid);
             sfx.play('move');
-            this.toastMsg = `${josa(def.name, '을', '를')} 입었어요${setBefore !== setAfter ? ` · 세트: ${setBefore} → ${setAfter}` : ''}`;
+            this.toastMsg = `${josa(def.name, '을', '를')} 입었어요${setNote(setBefore, setAfter)}`;
             // Filling an empty slot moves on to the next empty one
             if (wasEmpty) {
               const nowWorn = getMasterEquippedIds(this.save, mid);
@@ -6627,8 +6657,9 @@ export class AppShell {
         this.save.unlockedEquip = Array.from(new Set([...(this.save.unlockedEquip ?? []), def.id]));
         this.equipTry = null;
         this.equipUpAsk = null;
+        const setBefore = resolveMasterEquipBonus(this.save, gearMid());
         wear(def.slot, def.id);
-        this.toastMsg = `${josa(def.name, '을', '를')} 사서 입었어요`;
+        this.toastMsg = `${josa(def.name, '을', '를')} 사서 입었어요${setNote(setBefore, resolveMasterEquipBonus(this.save, gearMid()))}`;
         sfx.play('move');
         this.render();
       };
@@ -7298,8 +7329,9 @@ export class AppShell {
             kicker: `${hard ? '검은 촛불 · ' : ''}${lands.join(' · ')}`,
             title: got.length > 1 ? `별 상자 ${got.length}개를 열었어요` : titles.length ? `칭호 '${titles[0]}'` : '별 상자를 열었어요',
             subtitle: `보석 ${gems}개, ${gold.toLocaleString()}골드${got.length > 1 ? `, 카드 ${cards.length}장` : `, ${getCard(cards[0]).name} (${GRADE_NAMES[gradeOf(cards[0])]})`}`,
-            cardId: cards[0],
-            extra: got.length > 1 ? cards : undefined,
+            // The best card stands large; the strip holds the rest, best first
+            cardId: cards.slice().sort((a, b) => revealRank(b) - revealRank(a))[0],
+            extra: got.length > 1 ? cards.slice().sort((a, b) => revealRank(b) - revealRank(a)) : undefined,
             summary: got.length > 1 && titles.length ? `칭호 ${titles.map(t => `'${t}'`).join(', ')}도 받았어요` : undefined,
           };
           this.render();
@@ -8173,8 +8205,8 @@ export class AppShell {
             setHeroLooks(this.save);
             persistSave(this.save);
             sfx.play('move');
-            const set = resolveMasterEquipBonus(this.save, mid).setBonusTitle;
-            this.toastMsg = `입었어요: ${put.join(', ')}${set ? ` · ${set}` : ''}`;
+            const set = resolveMasterEquipBonus(this.save, mid);
+            this.toastMsg = `${put.length}부위를 입었어요${set.setBonusTitle ? ` · ✦ ${set.setBonusTitle}: ${set.setBonusDesc ?? ''}` : ''}`;
           }
           this.equipTry = null;
           this.render();

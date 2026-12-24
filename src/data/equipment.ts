@@ -521,3 +521,13 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
 
   return out;
 }
+
+/**
+ * The set lines that really go away when the worn set changes from `now` to `next`: a 3-set dropping to the
+ * same element's 2-set keeps the 2-set line, so only the 3-set line is lost.
+ */
+export function lostSetLines(now: Pick<MasterEquipBonus, 'setBonusDesc'>, next: Pick<MasterEquipBonus, 'setBonusDesc'>): string[] {
+  const lines = (d?: string) => (d ? d.split(' · ').map(s => s.trim()).filter(Boolean) : []);
+  const kept = new Set(lines(next.setBonusDesc));
+  return lines(now.setBonusDesc).filter(l => !kept.has(l));
+}

@@ -322,7 +322,12 @@ export function renderMysteryCardHtml(c: CardDef, codexNo: number, opts?: { hide
           <div class="tcg-art-wrap mystery-art" style="${theme.artStyle}">
             <div class="mys-rune-ring" style="top:34%;width:52%;${theme.ringStyle}" aria-hidden="true"></div>
             ${theme.innerRingHtml}
-            <div class="mys-qmark" style="margin-top:-18px;${theme.qmarkStyle}" aria-hidden="true">?</div>
+            ${
+              // A creature not found yet shows as its own black silhouette (name and powers stay hidden); other kinds keep the ?
+              c.type === 'creature'
+                ? `<div class="mys-sil" aria-hidden="true">${renderCharacterSpriteHtml(c.motif, false, true)}</div>`
+                : `<div class="mys-qmark" style="margin-top:-18px;${theme.qmarkStyle}" aria-hidden="true">?</div>`
+            }
             <span class="mys-no" style="margin-top:8px;padding:1px 6px;border-radius:999px;background:rgba(8,10,20,0.84);border:1px solid rgba(255,255,255,0.14);line-height:1.1;${theme.noStyle}">${noTxt}</span>
           </div>
         </div>
