@@ -7964,3 +7964,12 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
    not under the row's label */
 .dk-more.is-deck > div:has(> em) { position: relative; padding-left: 46px !important; }
 .dk-more.is-deck > div > em { position: absolute; left: 0; top: 22px; transform: translateY(-50%); width: 42px !important; }
+/* Free gifts: centred only while it fits; taller than its room it starts at the top, so the reset timer never rides up
+   over the merchant's line (360×640) or off the screen (landscape) */
+.st-screen.is-buy .dk-box { justify-content: safe center !important; }
+.st-screen.is-buy .dk-box > .st-reset { flex: none; margin-top: 2px !important; margin-bottom: 6px !important; }
+@media (orientation: portrait) and (max-height: 700px) {
+  .st-screen.is-buy .dk-cell.st-gift small { margin-top: 4px !important; gap: 0 !important; }
+  .st-screen.is-buy .st-gift .st-claim { margin-top: 4px !important; }
+  .st-screen.is-buy .st-gift .st-odds { min-height: 30px; }
+}
