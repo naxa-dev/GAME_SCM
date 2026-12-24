@@ -1,6 +1,7 @@
 import { baseId } from '../data/grades';
 import type { ArtMotif, CardDef, ElementType } from '../types';
 import { heroFace, heroPicture, heroMoveSheet, heroMovesIsWide, heroSheet, isHero } from './heroLook';
+import { STANDS_AT } from './moves';
 import { SPRITE_HEIGHT } from './spriteSizes';
 
 /** Every creature and master has its own sprite, drawn to docs/STYLE_GUIDE.md. */
@@ -133,8 +134,10 @@ export function renderFieldUnitHtml(motif: ArtMotif, facingLeft: boolean, opts?:
   const needsFlip = isStagUnit ? !facingLeft : facingLeft;
   const bossCls = BOSS_MOTIFS[motif] ? ` boss boss-${motif}` : isStagUnit ? ' boss boss-stag' : '';
   const cls = `field-unit${needsFlip ? ' flip' : ''}${bossCls}`;
+  // Puts the drawn feet on the middle of the tile (the ring), whichever way the figure faces
+  const stand = `--stand:${-(STANDS_AT[baseKey] ?? 0) * (needsFlip ? -1 : 1)};`;
   if (baseKey in MOVING_BOSSES)
-    return `<div class="${cls} moves" data-pose="idle" style="background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
+    return `<div class="${cls} moves" data-pose="idle" style="${stand}background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
   const moving = opts?.ownHero && isHero(file) ? heroMoveSheet(file) : null;
   const wideHero = Boolean(moving && heroMovesIsWide(file));
   const own = moving ?? (opts?.ownHero && isHero(file) ? heroSheet(file) : null);
@@ -143,7 +146,7 @@ export function renderFieldUnitHtml(motif: ArtMotif, facingLeft: boolean, opts?:
   if (opts?.rivalColors && isHero(baseKey))
     return `<div class="${cls} moves moves-160" data-pose="idle" style="background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
   if (!opts?.rivalColors && MOVING_UNITS_160.has(baseKey))
-    return `<div class="${cls} moves moves-160" data-pose="idle" style="background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
+    return `<div class="${cls} moves moves-160" data-pose="idle" style="${stand}background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
   return `<div class="${cls}" data-pose="idle" style="background-image:url('./assets/units/${file}.png')"></div><div class="unit-hit"></div>`;
 }
 

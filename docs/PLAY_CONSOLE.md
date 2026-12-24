@@ -48,7 +48,7 @@ cd D:\groot\2026\AI\SCM_GAME; npm run android:release
 ```
 결과 파일: `android/app/build/outputs/bundle/release/app-release.aab`
 - 이 명령이 `npm run build` → `npx cap sync android` → `bundleRelease`를 차례로 해요(옛 빌드 파일 갱신 포함).
-- 버전: `versionCode 3`, `versionName "0.3.0"`. 다시 올릴 때마다 `versionCode`를 1씩 올려야 해요(`android/app/build.gradle`).
+- 버전: `versionCode 4`, `versionName "0.3.1"`. 다시 올릴 때마다 `versionCode`를 1씩 올려야 해요(`android/app/build.gradle`).
 
 ## 4. Play Console 입력 순서와 답
 

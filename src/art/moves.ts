@@ -28,3 +28,24 @@ export const HERO_MOVES: Partial<Record<MasterDef['id'], { heads: ([number, numb
     heads: [[0, 0], [0, 0], [0, -1], [0, -1], [0, -1], [0, -1], [0, 0], [0, 0], [0, 0], [0, -1], [0, -1], [0, -3], [0, -1], [4, 1], [2, 0], [0, 0], [5, 0], [7, 1], [6, 1], [4, 0], [-5, 0], [-11, 2], [-9, 2], [-4, 0], [-6, 5], [-11, 8], [-15, 13], null, null],
   },
 };
+
+/**
+ * How far each creature stands from the middle of its tile in its own motion sheet, in art pixels, as drawn
+ * (facing right; minus = towards its back). Heroes are drawn on the middle; creatures, rivals and giants are not,
+ * so the battlefield moves them back by this much. Measured from the feet and the body of the first standing frame; a sword on the ground does not count
+ * (tests/unit_feet.test.ts keeps it true to the pictures).
+ */
+export const STANDS_AT: Record<string, number> = {
+  archer_fire: -16, archer_light: -18, archer: -17, archer_neutral: -19, assassin: -16, bat: -14, beast: -15,
+  bone_soul: -16, captain: -20, cerberus: -14, cleric: -16, crab: -13, demon: -5, draco: -29,
+  dragon: -15, drake_forest: -14, fenrir: -9, gawain: -26, glacier_cannon: -18, glacier: -15, golem: -14,
+  golem_neutral: -16, griffin: -16, griffin_neutral: -21, imp_dark: -10, imp: -12, knight: -20, knight_undead: -18,
+  kraken: -16, lancer_aqua: -21, lancer_fire: -18, lancer_light: -20, lancer: -18, lancer_neutral: -22, leon: -22,
+  leviathan: -8, lindwurm: -14, mage_frost: -14, mage_light: -18, mage: -15, mantis_forest: -18, mercenary: -22,
+  morgan: -22, mushroom: -16, paladin_forest: -20, paladin: -18, panther_forest: -12, pegasus_light: -18, phoenix: -14,
+  reaper: -15, sellsword: -24, seraph: -10, siren: -13, skadi: -11, skeleton: -18, skeleton_pawn: -18,
+  slime: -12, sol: -18, sprout: -14, squire_light: -14, surt: -13, token: -16, treant: -12,
+  twins: -22, valkyrie: -17, vampire: -18, vampire_usurer: -18, vine_beast: -13, whelp_fire: -10, wisp_cherub: -14,
+  wisp_fire: -12, wisp: -14, wisp_undead: -19, wisp_water: -16, wolf_forest: -13, wolf: -10, wolf_undead: -14,
+  wyrm_water: -18, wyvern_fire: -12,
+};

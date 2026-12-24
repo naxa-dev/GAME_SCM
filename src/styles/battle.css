@@ -174,8 +174,8 @@
   will-change: transform;
   pointer-events: none;
 }
-.me-cell .is-boss .sd-body  { translate: calc(-12 * var(--u)) 0; }
-.opp-cell .is-boss .sd-body { translate: calc(10 * var(--u)) 0; }
+/* Giants stand in the middle of their ring like everyone else; only the Stag King of the last fight keeps his step to the right */
+.opp-cell .is-boss.is-stag.is-master .sd-body { translate: calc(10 * var(--u)) 0; }
 .is-boss .sd-body {
   width: calc(202 * var(--u));
   height: calc(165 * var(--u));
@@ -220,8 +220,7 @@
   cursor: pointer;
 }
 .is-boss .unit-hit { width: calc(32 * var(--u)); height: calc(20 * var(--u)); bottom: calc(11 * var(--u)); margin-left: calc(-16 * var(--u)); }
-.me-cell .is-boss .unit-hit  { margin-left: calc(-4 * var(--u)); }
-.opp-cell .is-boss .unit-hit { margin-left: calc(-26 * var(--u)); }
+.opp-cell .is-boss.is-stag.is-master .unit-hit { margin-left: calc(-26 * var(--u)); }
 .iso-stage.targeting .iso-cell.tgt-hit { z-index: calc(var(--z, 50) + 240) !important; }
 .iso-stage.targeting .iso-cell.tgt-hit .sd-body { z-index: calc(var(--z, 50) + 245) !important; }
 .iso-stage.targeting .me-cell:not(.tgt-hit) .unit-hit,
@@ -974,8 +973,8 @@
 
 
 
-.mode-portrait .me-cell[data-slot='0'] .is-boss .sd-body,
-.mode-portrait .me-cell[data-slot='3'] .is-boss .sd-body { translate: calc(20 * var(--u)) 0; }
+/* Far left on an upright phone: a small step in, so a giant's body is not cut off */
+.mode-portrait .me-cell[data-slot='3'] .is-boss .sd-body { translate: calc(6 * var(--u)) 0; }
 .mode-portrait .boss-arrival .ba-figure { width: 100%; height: auto; bottom: 20%; }
 .mode-portrait .scm-overhead { padding: 2px 6px; font-size: 12px; }
 .mode-portrait .scm-overhead .oh-name { font-size: 11px; }
@@ -1793,7 +1792,7 @@
 .field-unit.moves:is([data-pose='atk-down'], [data-pose='atk-down-s']) { background-size: 800% 100%; background-position: 0 0; animation: moveAtkDown .52s step-end both; }
 .field-unit.moves[data-pose='call'] { background-size: 600% 100%; background-position: 0 0; animation: moveCall .5s step-end both; }
 /* Boss cells are 240x155: 28 wider on each side and 5 taller than the still picture, so spread wings fit */
-.field-unit.boss.moves { left: calc(-28 * var(--u)); right: calc(-28 * var(--u)); top: calc(-5 * var(--u)); }
+.field-unit.boss.moves { left: calc((-28 + var(--stand, 0)) * var(--u)); right: calc((-28 - var(--stand, 0)) * var(--u)); top: calc(-5 * var(--u)); }
 /* Stag King moves sheet (276x192 cells, feet at 138,188) */
 .field-unit.boss-stag.moves,
 .field-unit.boss.boss-stag.moves {
@@ -1804,13 +1803,13 @@
 }
 /* 160x96 creature/rival/sera/nox motion sheets aligned onto 120x92 unit cell (feet 78,88 -> 60,84) */
 .field-unit.moves-160 {
-  left: calc(-18 * var(--u));
-  right: calc(-22 * var(--u));
+  left: calc((-18 + var(--stand, 0)) * var(--u));
+  right: calc((-22 - var(--stand, 0)) * var(--u));
   top: calc(-4 * var(--u));
 }
 .field-unit.moves-160.flip {
-  left: calc(-22 * var(--u));
-  right: calc(-18 * var(--u));
+  left: calc((-22 + var(--stand, 0)) * var(--u));
+  right: calc((-18 - var(--stand, 0)) * var(--u));
 }
 .field-unit.boss.moves[data-pose='idle'] { animation-duration: 2.1s; }
 .field-unit.boss.moves[data-pose='fall'] { animation-duration: 1s; }

@@ -413,7 +413,7 @@ const SPENDS = '[data-claim-reg-chest], [data-unlock-equip], [data-upgrade-equip
 
 /** Menus that open during the first land */
 const NEW_DOORS = [['deck', '덱'], ['equip', '장비'], ['shop', '소환과 상점'], ['missions', '미션'], ['craft', '조합'], ['skirmish', '자유 대전']] as const;
-const APP_VERSION = '0.3.0';
+const APP_VERSION = '0.3.1';
 const SUPPORT_EMAIL = 'sounghan94@gmail.com';
 /** The full privacy policy online, the same page as the store listing; empty until it is published */
 const PRIVACY_URL = 'https://naxa-dev.github.io/privacy.html';
