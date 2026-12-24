@@ -2681,3 +2681,201 @@ Opened version of the star card pack (file to replace: pack_star_claimed.png), f
 Card backdrop illustration, 144x180 px, single image (no sheet), portrait. A creature sprite is pasted on top at the lower-centre, so keep the centre-lower area (roughly x 30-114, y 60-160) as a calm, low-detail zone with few dither patterns and a clear value contrast against the creature; push detail and props to the edges and top. Same pixel density and perspective (eye-level, floor plane in the lower third) as the other backdrops in the folder. Subject: the backdrop for the card "water-drop slime" (w_slime). Scene: a frozen tide pool on a rocky shore at twilight, dark wet basalt rocks with small icicles at the left and right edges, a deep indigo sky with a few stars at the top, a flat dark ice sheet with faint cracks as the floor in the lower third. Colour plan: the centre behind the creature is dark indigo-black rock and ice so the light cyan translucent slime glows against it; keep cyan only as thin highlights on ice cracks. No underwater light rays or coral (those belong to w_crab and w_pikeman). Light from the upper left. Replace file: w_slime.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
 ```
 - 같은 내용 (한국어): 물방울 슬라임 카드 배경. 황혼의 얼어붙은 바위 웅덩이, 좌우 젖은 검은 바위와 고드름, 위 남색 하늘. 가운데는 어두운 남흑색으로 해 하늘색 슬라임이 빛나 보이게 한다. 바닷속 빛줄기·산호는 쓰지 않는다.
+
+### 15_etc — 6.7점
+그림 품질 6.6 · 통일감 7.0 · 가독성·개성 6.6
+- 그림 품질: UI 패널·버튼·벽돌·타일과 상인 NPC, 4개 속성 전장(dark·fire·forest·light, 각 48색)은 딱딱한 도트와 #080911 외곽선이 잘 지켜졌다. 반면 상점 상품 9개 중 6개(gem1~3·gift·gold·pass)는 64px에 색 380~820개, 외곽선 #120E1C의 얼룩진 질감이라 깔끔한 3개(noads·speed2x·gift_claimed)와 한 화면에서 그림 품질이 갈린다. 배경 중 altar·drill·guild·neutral·store·water는 색 500~1200개에 부드러운 빛 번짐·그라데이션이 섞여 있고(특히 water·altar), neutral은 자글자글한 노이즈, guild 배너에 글자 같은 무늬, guild_tall 왼쪽 위 검은 빈 공간, 상인 아랫도리 망토 얼룩, 보드 타일 안쪽 반투명 단계(12단계)도 작은 흠이다.
+- 통일감: 속성 전장(어둠·화염·숲·성광)과 로비 시설(제단·길드·상점·소환·훈련장)은 같은 쿼터뷰 시점, 어두운 다크 판타지 톤, 따뜻한 촛불 광원으로 대체로 잘 맞고, UI 버튼·패널·상인 NPC도 #080911 외곽선으로 한 세트처럼 보인다. 그러나 냉기(water) 전장은 파란 필터를 씌운 듯한 단색·흐린 그림이라 세트에서 확 튀고, 무속성(neutral) 전장도 픽셀이 뭉개져 다른 전장보다 부드럽다. 상점 상품은 64px 6종(외곽선 없음·색 400~800개)과 128px 3종(64px를 2배 확대·#080911 외곽선·38색)으로 두 그림체가 섞여 있다.
+- 가독성·개성: 속성 전장 배경은 화염(용암)·냉기(푸른 얼음)·성광(흰 대리석+금)·대지(숲 폐허)가 한눈에 갈려 개성은 좋지만, 실제 전투 화면(390x844, 배경 약 1.96배 확대)에서는 바닥 무늬가 너무 시끄럽고 밝아 6칸 보드 칸(tile_me/tile_foe)이 거의 보이지 않으며, 성광 전장에서는 흰·금색 유닛과 금색 아군 칸이 바닥에 묻힌다. 어둠 전장은 청회색+청록 도깨비불이라 냉기 쪽으로 읽히고, 무속성 전장은 보라 카펫 때문에 어둠처럼 보여 속성 구분이 흐리다. 상점 아이콘은 보석 주머니/골드 주머니/2배속은 잘 읽히나 광고 제거·패스 아이콘은 뜻이 바로 안 들어온다.
+
+**1. 선물 상자: 받기 전·후 그림체가 다름** (급함, 지적: 그림 품질)
+- 파일: `art_catalog/15_etc/상점_상품일러스트/shop_gift.png`
+- 문제: shop_gift.png는 색 476개짜리 뿌연 질감에 외곽선 #120E1C인데, 받은 뒤 그림 shop_gift_claimed.png는 색 38개·#080911 외곽선의 깔끔한 도트라 누르면 그림체가 바뀌어 보인다.
+- 크기 64x64, 배치 한 장, 기준점 바닥 가운데(물건 밑면이 아래쪽 4px 여백 위)
+- 맞출 파일: `art_catalog/15_etc/상점_상품일러스트/shop_noads.png`, `art_catalog/15_etc/상점_상품일러스트/shop_speed2x.png`, `art_catalog/15_etc/상점_상품일러스트/shop_gift_claimed.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the shop product icon 'shop_gift.png': a closed navy-purple gift box tied with a gold ribbon and a big bow on top, same box shape, ribbon colours and proportions as the opened box in shop_gift_claimed.png, seen from a slight three-quarter top-down angle facing the viewer, lit from the upper left. Canvas 64x64 px, single image, object centred with its base resting about 4 px above the bottom edge, about 4 px margin on every side. Use a small palette of about 30-40 colours total, flat colour clusters, no noise or speckle texture inside shapes. Match the clean pixel density, outline and gold/navy palette of shop_noads.png, shop_speed2x.png and shop_gift_claimed.png (those are 64 px art stored at 2x; this file stays 64x64). Replace file art_catalog/15_etc/상점_상품일러스트/shop_gift.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 닫힌 남보라 선물 상자+금색 리본, 64x64. 열린 상자 shop_gift_claimed.png와 상자 모양·색·도트 밀도를 맞춰 다시 그림. 색 30~40개, 얼룩 질감 없이.
+
+**2. 보석 상자(대): 색 818개 얼룩, 외곽선 색 틀림** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/15_etc/상점_상품일러스트/shop_gem3.png`
+- 문제: 64px 안에 색이 818개라 금장식과 보석 표면이 자글자글한 얼룩으로 보이고, 외곽선이 #080911이 아닌 #120E1C다. 같은 화면의 광고 제거·2배속 상품과 나란히 놓이면 흐린 그림처럼 튄다.
+- 함께 본 지적 — 통일감: shop_gem1·gem2·gem3은 #080911 외곽선이 없고 색이 560~820개라 부드러운 그라데이션 느낌인데, 같은 상점 화면의 shop_noads·shop_speed2x·shop_gift_claimed는 38색에 #080911 외곽선을 쓴 딱딱한 도트라 나란히 놓이면 그림체가 갈린다.
+- 크기 64x64, 배치 한 장, 기준점 바닥 가운데(물건 밑면이 아래쪽 4px 여백 위)
+- 맞출 파일: `art_catalog/15_etc/상점_상품일러스트/shop_noads.png`, `art_catalog/15_etc/상점_상품일러스트/shop_speed2x.png`, `art_catalog/15_etc/상점_상품일러스트/shop_gift_claimed.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the shop product icon 'shop_gem3.png': a large ornate open treasure chest, dark wood with heavy gold trim, overflowing with blue, cyan and violet crystal gems, two or three tiny 1-2 px white sparkles above, seen from a slight three-quarter top-down angle facing the viewer, lit from the upper left. Canvas 64x64 px, single image, object centred with its base resting about 4 px above the bottom edge, about 4 px margin on every side. Use a small palette of about 30-40 colours total, flat colour clusters, no noise or speckle texture inside shapes. Match the clean pixel density, outline and gold/navy palette of shop_noads.png, shop_speed2x.png and shop_gift_claimed.png (those are 64 px art stored at 2x; this file stays 64x64). Replace file art_catalog/15_etc/상점_상품일러스트/shop_gem3.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 큰 금장식 보물상자 가득 파랑·하늘·보라 보석, 64x64. 색 30~40개, 외곽선 #080911, shop_noads.png 수준으로 깔끔하게.
+
+**3. 냉기 전장: 파란 단색 필터처럼 보여 다른 전장과 그림체가 다름** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/15_etc/전장_및_로비시설_배경/water_wide.png`
+- 문제: 화면 전체가 파란색 한 계열이고 픽셀이 흐릿하게 뭉개져, 선명한 도트 덩어리와 따뜻한 횃불 포인트가 있는 화염·어둠·숲 전장과 같은 세트로 보이지 않는다. 벽·바닥 돌의 외곽선과 명암 단계도 거의 없다. water_tall.png도 똑같이 고쳐야 한다.
+- 함께 본 지적 — 그림 품질: water_wide/tall은 색 800개 가까이, 바닥 전체가 파란 그라데이션으로 덮이고 분수 빛이 부드럽게 번져 다른 전장(fire·dark·forest·light, 각 48색)의 딱딱한 도트와 다르다. water_tall.png도 같이 고쳐야 한다.
+- 크기 420x240 (세로판 water_tall.png는 240x430), 배치 한 장, 기준점 화면 전체(쿼터뷰 바닥 마름모가 가운데)
+- 맞출 파일: `art_catalog/15_etc/전장_및_로비시설_배경/fire_wide.png`, `art_catalog/15_etc/전장_및_로비시설_배경/dark_wide.png`, `art_catalog/15_etc/전장_및_로비시설_배경/forest_wide.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Frost element battle arena background, isometric three-quarter top-down view, same camera angle and floor diamond placement as fire_wide.png and dark_wide.png: a square stone arena floor in the centre, frozen ruined stone walls with icicles on the back-left and back-right edges, cracked ice sheets and frost-covered flagstones, two small glowing ice crystal clusters, a frozen fountain in the back corner. Palette: deep navy and slate stone in 4-5 clear steps, pale ice-cyan highlights, plus small warm amber torch or brazier accents at the corners so it shares the warm-cold contrast of the other arenas. Light from the upper left. Crisp readable pixel clusters with dark stone edge lines, same pixel density as fire_wide.png (one art pixel = one image pixel). Size 420x240; also make a vertical version 240x430 with the same content recomposed (water_tall.png). Replace water_wide.png and water_tall.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 냉기 전장 420x240(세로 240x430도). 화염·어둠 전장과 같은 쿼터뷰 시점, 얼어붙은 폐허 벽·고드름·얼음 바닥·얼음 결정, 남색·청회색 4~5단계 + 얼음빛 하이라이트, 모서리에 따뜻한 화로 포인트, 왼쪽 위 빛, 흐림 없이 선명한 도트.
+
+**4. 보드 칸 타일: 전투 화면에서 칸이 거의 안 보임** (급함, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/15_etc/전장타일_UI패널_버튼/tile_me.png`
+- 문제: 1px 얇은 테두리에 어두운 반투명 속이라, 게임이 투명도 0.24로 깔면 화염·대지·성광 바닥 무늬에 완전히 묻혀 어디에 카드를 놓는지 알 수 없다. 금색 아군 칸은 성광 전장의 금 무늬와 같은 색이라 특히 사라진다(tile_foe 청록도 같은 문제).
+- 함께 본 지적 — 통일감: tile_me에 반투명 픽셀이 900개 넘게 있어(tile_foe도 같은 구조), 불투명 픽셀만 쓰는 버튼·패널·상인 스프라이트와 처리 방식이 다르고 전장 배경 위에서 경계가 흐려 보인다.
+- 크기 68x34, 배치 한 장 (tile_foe.png도 같은 크기로 같이 다시 그림), 기준점 마름모 가운데
+- 맞출 파일: `art_catalog/15_etc/전장타일_UI패널_버튼/tile_foe.png`, `art_catalog/15_etc/전장_및_로비시설_배경/light_tall.png`, `art_catalog/15_etc/전장_및_로비시설_배경/fire_tall.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the isometric board slot tile tile_me.png (ally side) and its twin tile_foe.png (enemy side), each 68x34 px, a 2:1 isometric diamond centred on the canvas, anchor at the diamond centre. The tile must stay readable when the game draws it at low opacity over very busy, bright floors (lava grid, mossy stone, white marble with gold inlay). Use a 2px-wide bright rim (outer 1px #080911 dark outline, inner 1px light rim), solid L-shaped corner brackets 6px long at all four corners, and a fill that is a flat mid-dark value (not transparent dots) so it darkens whatever floor is under it. Ally tile: warm amber-orange rim (avoid pale gold so it does not vanish on gold-inlaid floors) with a small centre rune dot. Enemy tile: crimson-magenta rim with the same structure, so ally and enemy differ by hue AND by a centre mark (ally: small circle, enemy: small x). Match the line style of the existing tile_foe.png and tile_me.png; replace both files. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 68x34 마름모 칸을 테두리 2px, 네 귀퉁이 꺾쇠, 불투명한 중간 어두운 속으로 다시 그림. 아군은 호박색(옅은 금 금지)+가운데 원, 적은 진홍색+가운데 x로 색과 모양 둘 다로 구분. tile_foe.png도 함께 교체.
+
+**5. 성광 전장: 바닥이 너무 밝고 금 무늬가 보드 한가운데를 덮음** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/15_etc/전장_및_로비시설_배경/light_tall.png`
+- 문제: 크림색 대리석과 굵은 금색 태양 만다라가 주인공 칸 바로 밑에 있어, 흰·금색 성광 유닛(근위병 등)과 금색 스탯 글씨·아군 칸이 바닥과 같은 색으로 묻힌다. 확대되면 금 선이 계단처럼 지글거려 더 시끄럽다.
+- 크기 240x430 (light_wide.png 420x240도 같은 디자인으로), 배치 한 장, 기준점 없음(화면 꽉 채움)
+- 맞출 파일: `art_catalog/15_etc/전장_및_로비시설_배경/water_tall.png`, `art_catalog/15_etc/전장_및_로비시설_배경/fire_tall.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the holy-light element battle arena background light_tall.png (240x430 px, portrait) and its landscape companion light_wide.png (420x240 px) with the same design. Elevated isometric view of a heavenly marble cathedral courtyard floating above clouds, stained-glass arches and angel statues along the top and side edges, light from the upper left. The central play area (the middle 70% of the floor, where a 2x3 grid of units stands on each side) must be calm and mid-value: warm grey-beige marble slabs in 2-3 close tones, low contrast, no strong inlay lines, so white-and-gold characters and pale gold UI read clearly on top. Move the gold sun mandala and gold inlay to the outer border of the floor and to the walls only, thin and muted. Keep the overall image noticeably brighter and warmer than the other arenas so it still reads as the holy-light stage, but keep the floor darker than pure white. Match the perspective, pixel density and wall height of water_tall.png and fire_tall.png; replace light_tall.png and light_wide.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 성광 전장 바닥 가운데를 차분한 회베이지 대리석(낮은 대비)으로 바꾸고, 금 만다라·금 무늬는 가장자리와 벽으로 옮겨 가늘게. 전체는 여전히 가장 밝고 따뜻하게 유지하되 바닥은 순백보다 어둡게. wide도 같은 디자인.
+
+**6. 보석 상자(중): 얼룩 질감, 외곽선 색 틀림** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/15_etc/상점_상품일러스트/shop_gem2.png`
+- 문제: 색 663개, 외곽선 #120E1C. 나무결과 보석이 노이즈처럼 보여 작게 보이면 뭉개진다.
+- 크기 64x64, 배치 한 장, 기준점 바닥 가운데(물건 밑면이 아래쪽 4px 여백 위)
+- 맞출 파일: `art_catalog/15_etc/상점_상품일러스트/shop_noads.png`, `art_catalog/15_etc/상점_상품일러스트/shop_speed2x.png`, `art_catalog/15_etc/상점_상품일러스트/shop_gift_claimed.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the shop product icon 'shop_gem2.png': a medium open wooden treasure chest with iron bands, half filled with blue and violet crystal gems, smaller and plainer than the large gold chest of shop_gem3, seen from a slight three-quarter top-down angle facing the viewer, lit from the upper left. Canvas 64x64 px, single image, object centred with its base resting about 4 px above the bottom edge, about 4 px margin on every side. Use a small palette of about 30-40 colours total, flat colour clusters, no noise or speckle texture inside shapes. Match the clean pixel density, outline and gold/navy palette of shop_noads.png, shop_speed2x.png and shop_gift_claimed.png (those are 64 px art stored at 2x; this file stays 64x64). Replace file art_catalog/15_etc/상점_상품일러스트/shop_gem2.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 중간 보물상자(철띠 나무)+보석 반쯤, 64x64. gem3보다 작고 소박하게. 색 30~40개, 외곽선 #080911.
+
+**7. 보석 주머니(소): 얼룩 질감, 외곽선 색 틀림** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/15_etc/상점_상품일러스트/shop_gem1.png`
+- 문제: 색 564개, 외곽선 #120E1C. 주머니 천 안이 자글자글해 덩어리감이 약하다.
+- 크기 64x64, 배치 한 장, 기준점 바닥 가운데(물건 밑면이 아래쪽 4px 여백 위)
+- 맞출 파일: `art_catalog/15_etc/상점_상품일러스트/shop_noads.png`, `art_catalog/15_etc/상점_상품일러스트/shop_speed2x.png`, `art_catalog/15_etc/상점_상품일러스트/shop_gift_claimed.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the shop product icon 'shop_gem1.png': a small navy cloth pouch tied with a gold cord, its open top showing a few blue and violet crystal gems, seen from a slight three-quarter top-down angle facing the viewer, lit from the upper left. Canvas 64x64 px, single image, object centred with its base resting about 4 px above the bottom edge, about 4 px margin on every side. Use a small palette of about 30-40 colours total, flat colour clusters, no noise or speckle texture inside shapes. Match the clean pixel density, outline and gold/navy palette of shop_noads.png, shop_speed2x.png and shop_gift_claimed.png (those are 64 px art stored at 2x; this file stays 64x64). Replace file art_catalog/15_etc/상점_상품일러스트/shop_gem1.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 남색 천 주머니+금색 끈, 위로 보석 몇 개, 64x64. 색 30~40개, 외곽선 #080911.
+
+**8. 금화 자루: 얼룩 질감, 외곽선 색 틀림** (보통, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/15_etc/상점_상품일러스트/shop_gold.png`
+- 문제: 색 383개, 외곽선 #120E1C. 금화 더미가 노란 노이즈로 보여 동전 하나하나가 안 읽힌다.
+- 함께 본 지적 — 통일감: shop_gold·shop_gift·shop_pass도 #080911 외곽선 없이 380~610색을 써서, 바로 옆의 열린 선물 상자(shop_gift_claimed, 38색·검정 외곽선)와 닫힌 선물 상자(shop_gift)가 서로 다른 그림처럼 보인다.
+- 크기 64x64, 배치 한 장, 기준점 바닥 가운데(물건 밑면이 아래쪽 4px 여백 위)
+- 맞출 파일: `art_catalog/15_etc/상점_상품일러스트/shop_noads.png`, `art_catalog/15_etc/상점_상품일러스트/shop_speed2x.png`, `art_catalog/15_etc/상점_상품일러스트/shop_gift_claimed.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the shop product icon 'shop_gold.png': a bulging brown burlap sack with a stamped gold crown emblem, its open top heaped with clearly readable gold coins (each coin a 3-4 px ellipse with one highlight pixel), seen from a slight three-quarter top-down angle facing the viewer, lit from the upper left. Canvas 64x64 px, single image, object centred with its base resting about 4 px above the bottom edge, about 4 px margin on every side. Use a small palette of about 30-40 colours total, flat colour clusters, no noise or speckle texture inside shapes. Match the clean pixel density, outline and gold/navy palette of shop_noads.png, shop_speed2x.png and shop_gift_claimed.png (those are 64 px art stored at 2x; this file stays 64x64). Replace file art_catalog/15_etc/상점_상품일러스트/shop_gold.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 왕관 문양 갈색 자루 위로 금화 더미, 64x64. 동전마다 3~4px 타원+하이라이트 1점. 색 30~40개, 외곽선 #080911.
+
+**9. 시즌 패스 문장: 얼룩 질감, 외곽선 색 틀림** (보통, 지적: 그림 품질, 가독성·개성)
+- 파일: `art_catalog/15_etc/상점_상품일러스트/shop_pass.png`
+- 문제: 색 612개, 외곽선 #120E1C. 금 장식 별 모양이 흐릿해 가운데 보석 외에는 형태가 잘 안 잡힌다.
+- 함께 본 지적 — 가독성·개성: 64x64 안에서 보석 박힌 나침반 별 모양만 작게 있어 보석 상품이나 장식처럼 보이고, 기간 패스/정기 상품이라는 뜻이 없다. 다른 상점 아이콘보다 덩어리도 작아 목록에서 약하다.
+- 크기 64x64, 배치 한 장, 기준점 바닥 가운데(물건 밑면이 아래쪽 4px 여백 위)
+- 맞출 파일: `art_catalog/15_etc/상점_상품일러스트/shop_noads.png`, `art_catalog/15_etc/상점_상품일러스트/shop_speed2x.png`, `art_catalog/15_etc/상점_상품일러스트/shop_gift_claimed.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the shop product icon 'shop_pass.png': an eight-pointed gold star medallion with a navy disc in the middle holding a single large faceted blue crystal, thin gold filigree ring, seen from a slight three-quarter top-down angle facing the viewer, lit from the upper left. Canvas 64x64 px, single image, object centred with its base resting about 4 px above the bottom edge, about 4 px margin on every side. Use a small palette of about 30-40 colours total, flat colour clusters, no noise or speckle texture inside shapes. Match the clean pixel density, outline and gold/navy palette of shop_noads.png, shop_speed2x.png and shop_gift_claimed.png (those are 64 px art stored at 2x; this file stays 64x64). Replace file art_catalog/15_etc/상점_상품일러스트/shop_pass.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 8각 금색 별 메달+가운데 남색 원판과 큰 파란 보석, 64x64. 색 30~40개, 외곽선 #080911.
+
+**10. 무속성 전장: 픽셀이 뭉개져 다른 전장보다 흐릿함** (보통, 지적: 통일감)
+- 파일: `art_catalog/15_etc/전장_및_로비시설_배경/neutral_wide.png`
+- 문제: 같은 색 픽셀이 이어지는 비율이 가장 낮을 만큼(0.14~0.17) 자잘한 잡티 질감이 많아 페인팅처럼 부드럽게 보이고, 보라 카펫과 회색 벽이 탁하게 섞여 선명한 화염·어둠 전장과 밀도가 맞지 않는다. neutral_tall.png도 같이 고친다.
+- 크기 420x240 (세로판 neutral_tall.png는 240x430), 배치 한 장, 기준점 화면 전체(쿼터뷰 바닥 마름모가 가운데)
+- 맞출 파일: `art_catalog/15_etc/전장_및_로비시설_배경/dark_wide.png`, `art_catalog/15_etc/전장_및_로비시설_배경/fire_wide.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Neutral (non-elemental) battle arena background, isometric three-quarter top-down view with the same camera angle as dark_wide.png: a grey stone gothic hall with arched doorways on the back walls, a large muted violet carpet with a simple gold border covering the square arena floor, a few candles on the wall ledges, stone stairs at the front edge. Palette: cool grey stone and dusty violet, 4-5 clean tone steps each, small warm candle accents. Light from the upper left. Large clean pixel clusters, flat tone areas, no noisy speckle texture, same pixel density as dark_wide.png. Size 420x240, plus a vertical 240x430 recomposition (neutral_tall.png). Replace neutral_wide.png and neutral_tall.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 무속성 전장 420x240(세로 240x430도). 어둠 전장과 같은 시점의 회색 고딕 홀 + 금테 보라 카펫, 잡티 질감 없이 큰 색 덩어리 4~5단계, 왼쪽 위 빛, 촛불 포인트.
+
+**11. 화염 전장: 바닥 용암 금이 가짜 격자처럼 보여 보드 칸과 충돌** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/15_etc/전장_및_로비시설_배경/fire_tall.png`
+- 문제: 보드 전체에 밝은 주황 용암 선이 바둑판처럼 그려져 있어 실제 6칸 보드와 어긋난 두 번째 격자로 읽히고, 화염 유닛·불 이펙트가 같은 주황 선에 섞인다.
+- 크기 240x430 (fire_wide.png 420x240도 같은 디자인으로), 배치 한 장, 기준점 없음(화면 꽉 채움)
+- 맞출 파일: `art_catalog/15_etc/전장_및_로비시설_배경/water_tall.png`, `art_catalog/15_etc/전장_및_로비시설_배경/light_tall.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the fire element battle arena background fire_tall.png (240x430 px, portrait) and its landscape companion fire_wide.png (420x240 px) with the same design. Elevated isometric view of a basalt fortress platform over a lava moat, burning braziers on the corners, light from the upper left plus warm under-glow from the lava. Keep the bright lava only in the moat around the platform edge and in a few short cracks near the rim; the central floor (middle 70%, where a 2x3 grid of units stands on each side) is dark charcoal basalt slabs in 3 close tones with faint dull-red seams, no bright orange lines crossing it, so it never looks like a second grid and fire creatures stand out. Keep strong red-orange framing so the stage still reads instantly as fire. Match the perspective, pixel density and wall height of water_tall.png; replace fire_tall.png and fire_wide.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 용암은 가장자리 해자와 테두리 근처 짧은 금에만 두고, 가운데 바닥은 어두운 현무암에 탁한 붉은 이음매만. 바닥을 가로지르는 밝은 주황 격자선 제거. 테두리는 강한 주황으로 화염 느낌 유지.
+
+**12. 어둠 전장: 청회색+청록 불꽃이라 냉기 전장처럼 보임** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/15_etc/전장_및_로비시설_배경/dark_tall.png`
+- 문제: 푸른 회색 돌과 청록 도깨비불이 주된 색이라 냉기(water) 전장과 색 계열이 겹치고, 어둠 속성 색(보라·검정)은 바닥의 가는 보라 금 몇 줄뿐이다. 작은 화면에서 어둠/냉기 전장이 헷갈린다.
+- 크기 240x430 (dark_wide.png 420x240도 같은 디자인으로), 배치 한 장, 기준점 없음(화면 꽉 채움)
+- 맞출 파일: `art_catalog/15_etc/전장_및_로비시설_배경/water_tall.png`, `art_catalog/15_etc/전장_및_로비시설_배경/neutral_tall.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the dark element battle arena background dark_tall.png (240x430 px, portrait) and its landscape companion dark_wide.png (420x240 px) with the same design. Elevated isometric view of a cursed graveyard courtyard: wrought-iron fences, gravestones and a ruined crypt gate along the top and side edges, light from the upper left but very dim. Palette must be clearly violet-black, not blue: near-black plum stone, deep purple shadows, and soul-fire candles and wisps in magenta-violet (no cyan or teal anywhere), so it can never be confused with the icy blue water arena. The central floor (middle 70%, where a 2x3 grid of units stands on each side) is low-contrast dark plum slabs in 3 close tones, with only a few faint violet cracks near the edges, slightly lighter than the walls so dark-coloured units keep a readable silhouette. Match the perspective, pixel density and wall height of water_tall.png; replace dark_tall.png and dark_wide.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 어둠 전장을 청회색이 아닌 보라-검정 계열로. 묘지·철책·지하묘 문은 유지, 도깨비불은 자홍·보라(청록 금지). 가운데 바닥은 벽보다 살짝 밝은 짙은 자두색으로 낮은 대비, 어두운 유닛 실루엣이 보이게.
+
+**13. 대지 전장: 바닥 전체가 잔무늬라 녹갈색 대지 유닛이 묻힘** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/15_etc/전장_및_로비시설_배경/forest_tall.png`
+- 문제: 이끼 낀 돌바닥이 화면 전체에 자글자글한 녹·갈 반점이라, 같은 녹갈색인 대지 유닛(수인·나무 정령 등)과 아군 소환수의 실루엣이 바닥에 섞이고 칸도 안 보인다.
+- 크기 240x430 (forest_wide.png 420x240도 같은 디자인으로), 배치 한 장, 기준점 없음(화면 꽉 채움)
+- 맞출 파일: `art_catalog/15_etc/전장_및_로비시설_배경/water_tall.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the earth element battle arena background forest_tall.png (240x430 px, portrait) and its landscape companion forest_wide.png (420x240 px) with the same design. Elevated isometric view of an overgrown ruined stone courtyard in a deep forest: crumbling walls, tree roots, ferns, a few glowing mushrooms along the top and side edges, dappled light from the upper left. Keep heavy moss, leaves and saturated greens on the walls and outer rim only. The central floor (middle 70%, where a 2x3 grid of units stands on each side) is large, clean sandy-grey flagstones in 3 close tones with only thin moss lines in the seams, no speckle noise, and slightly desaturated so green and brown earth creatures pop against it. Match the perspective, pixel density and wall height of water_tall.png; replace forest_tall.png and forest_wide.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 숲 폐허는 유지하되 짙은 이끼·잎·진한 녹색은 벽과 테두리에만. 가운데 바닥은 큼직하고 깨끗한 모래회색 판석(이음매에만 가는 이끼, 잔점 금지), 살짝 탁하게 해서 녹갈 유닛이 튀게.
+
+**14. 제단 배경: 촛불 빛이 부드러운 그라데이션** (여유, 지적: 그림 품질)
+- 파일: `art_catalog/15_etc/전장_및_로비시설_배경/altar_wide.png`
+- 문제: altar_wide/tall은 색 1000개 안팎, 촛불 네 개 둘레 빛이 부드럽게 번지는 그라데이션이라 도트가 아니라 칠한 그림처럼 보인다. altar_tall.png도 같이 고쳐야 한다(가로·세로판 구도도 서로 다름).
+- 크기 420x240 (세로판 altar_tall.png 240x430), 배치 한 장(가로판·세로판 두 파일), 기준점 없음(화면 가득)
+- 맞출 파일: `art_catalog/15_etc/전장_및_로비시설_배경/summon_wide.png`, `art_catalog/15_etc/전장_및_로비시설_배경/dark_wide.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the altar lobby background: an isometric violet stone chamber with potion and book shelves on the back walls, a round raised stone altar in the centre carved with a rune ring, four lit candle bowls set on the altar, a few loose candles on the floor, lit from the upper left plus warm candle light. Keep the same layout in both versions (the wide and tall files must show the same altar with four candle bowls). Limit to about 64-128 colours; draw candle light as 2-3 flat stepped rings of colour, no smooth radial glow. Deliver altar_wide.png at 420x240 and altar_tall.png at 240x430. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 보라 석실 제단(룬 원형 제단+촛불 그릇 4개, 선반), 가로·세로판 같은 구도. 64~128색, 촛불 빛은 2~3단 평면 고리로. 420x240·240x430 두 장.
+
+**15. 성광 전장: 밝기가 너무 높아 다크 판타지 세트에서 튐** (여유, 지적: 통일감)
+- 파일: `art_catalog/15_etc/전장_및_로비시설_배경/light_wide.png`
+- 문제: 크림색 바닥과 하늘 구름이 화면 대부분이라 평균 밝기가 다른 전장보다 훨씬 높고, 테두리 어둠이 없어 캐릭터 스프라이트의 밝은 부분이 묻힐 수 있다. 성광 속성다움은 유지하되 가장자리를 어둡게 눌러 세트 명도 범위 안으로 들여야 한다. light_tall.png도 같이.
+- 크기 420x240 (세로판 light_tall.png는 240x430), 배치 한 장, 기준점 화면 전체(쿼터뷰 바닥 마름모가 가운데)
+- 맞출 파일: `art_catalog/15_etc/전장_및_로비시설_배경/fire_wide.png`, `art_catalog/15_etc/전장_및_로비시설_배경/dark_wide.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Holy light element battle arena background, isometric three-quarter top-down view, same camera and floor diamond as fire_wide.png: a white marble sky temple floor with a gold sun-star inlay in the centre, gothic arched windows on the back walls, balustrade on the front edge, clouds visible beyond. Keep it radiant but lower the overall value: warm ivory floor mid-tones instead of near-white, stone walls in shaded grey-beige, dusk-gold sky, and darker stepped shading toward all four screen edges so the frame matches the darker arenas and characters stay readable on top. Light from the upper left. Same pixel density as fire_wide.png. Size 420x240, plus a vertical 240x430 recomposition (light_tall.png). Replace light_wide.png and light_tall.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 성광 전장 420x240(세로 240x430도). 구성은 유지하고 바닥을 상아색 중간톤으로, 벽은 그늘진 회베이지, 하늘은 황혼 금빛, 화면 네 가장자리를 단계적으로 어둡게 해 다른 전장 명도에 맞춘다.
+
+**16. 무속성 전장: 보라 카펫 때문에 어둠 전장처럼 보임** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/15_etc/전장_및_로비시설_배경/neutral_tall.png`
+- 문제: 회색 고딕 홀에 큰 보라색 카펫이 깔려 있어 어둠 속성 색으로 읽힌다. 무속성은 특정 속성 색이 없는 중립 톤이어야 다른 전장과 구분된다.
+- 크기 240x430 (neutral_wide.png 420x240도 같은 디자인으로), 배치 한 장, 기준점 없음(화면 꽉 채움)
+- 맞출 파일: `art_catalog/15_etc/전장_및_로비시설_배경/water_tall.png`, `art_catalog/15_etc/전장_및_로비시설_배경/dark_tall.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the neutral (no element) battle arena background neutral_tall.png (240x430 px, portrait) and its landscape companion neutral_wide.png (420x240 px) with the same design. Elevated isometric view of a grey gothic stone hall with arched doorways and hanging banners along the top and side edges, a few warm candle sconces, light from the upper left. Replace the purple carpet with a worn rust-brown and bone-white woven rug or plain warm-grey flagstones, so the stage carries no element colour (no purple, no blue, no green, no orange glow, no gold inlay). The central floor (middle 70%, where a 2x3 grid of units stands on each side) is mid-grey stone in 3 close tones, low contrast. Match the perspective, pixel density and wall height of water_tall.png; replace neutral_tall.png and neutral_wide.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 보라 카펫을 녹슨 갈색·뼈색 깔개 또는 따뜻한 회색 판석으로 바꿔 속성 색(보라·파랑·초록·주황·금)을 빼고 중립 톤으로. 가운데 바닥은 낮은 대비 중간 회색.
+
+**17. 광고 제거 아이콘: 지워진 것이 광고인지 알 수 없음** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/15_etc/상점_상품일러스트/shop_noads.png`
+- 문제: 방패 위에 빗금 친 회색 사각형이라 '창문/화면 금지'나 방어구처럼 보이고, 광고 제거라는 뜻이 바로 오지 않는다. 출시 때 파는 핵심 상품이라 한눈에 읽혀야 한다.
+- 크기 128x128, 배치 한 장, 기준점 가운데
+- 맞출 파일: `art_catalog/15_etc/상점_상품일러스트/shop_speed2x.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the shop product icon shop_noads.png (128x128 px, centred, anchor at centre) for the 'remove ads' purchase. Keep the ornate gold medallion frame language of shop_speed2x.png (gold filigree ring, small wings or crown accent, deep navy inner disc) so the two premium products look like a pair. Inside the disc draw a small pixel video-screen shape with a bold play triangle in the middle, clearly recognisable as a video ad, covered by a thick diagonal crimson prohibition slash with a round crimson ring, the slash 6-8 px wide so it reads at 48 px display size. High contrast between screen (light grey-white) and navy disc. Light from the upper left. Match shop_speed2x.png in size, outline weight and gold palette; replace shop_noads.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 2배속 아이콘과 짝이 되는 금 메달 테두리+남색 원판 안에, 재생 삼각형이 있는 영상 화면을 그리고 굵은 진홍 금지 원+빗금(6~8px)을 덮음. 48px로 줄여도 '광고 없음'으로 읽히게.
