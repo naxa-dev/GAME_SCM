@@ -35,7 +35,7 @@ type Gear = { head: string; armor: string; weapon: string };
 /** Save-dependent knobs are explicit fields. */
 export type Battle =
   /** Any world gate. tier = guardians already beaten (only the five elemental lands use it), hard = 검은 촛불 world,
-   *  courage = health from losing streaks (screens.ts courage(): min(3,n)*6; 0 on a first try). */
+   *  courage = health from losing streaks (screens.ts courage(): min(5,n)*6; 0 on a first try). */
   | { kind: 'world'; stageId: string; tier: number; hard: boolean; courage?: number }
   | { kind: 'tower'; floor: number }
   /** day = 'YYYY-MM-DD'. tier/open/heroesUnlocked feed dailyCandleFor's save reads. */

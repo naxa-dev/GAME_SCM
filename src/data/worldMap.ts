@@ -389,8 +389,8 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 제2관문',
     masterId: 'sera',
     el: 'forest',
-    hp: 24,
-    difficulty: 'normal',
+    hp: 22,
+    difficulty: 'easy',
     manaBonus: 0,
     quote: '활은 앞줄을 넘어와요. 차례마다 한 번, 자리를 공짜로 옮겨 보세요!',
     archetype: '원거리 견제 · 위치 기동',
@@ -412,7 +412,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     masterId: 'sera',
     el: 'light',
     hp: 28,
-    difficulty: 'normal',
+    difficulty: 'easy',
     manaBonus: 0,
     quote: '주인공 기술과 마법을 써 보세요!',
     archetype: '성광 치유 · 보호막 기초',
@@ -434,7 +434,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     masterId: 'kain',
     el: 'fire',
     hp: 30,
-    difficulty: 'normal',
+    difficulty: 'easy',
     manaBonus: 0,
     quote: '약한 생물을 바치고 Lv.2 기사를 불러 보세요!',
     archetype: '제물 강림 · 기사단 시너지',
@@ -456,7 +456,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     masterId: 'kain',
     el: 'neutral',
     hp: 20,
-    difficulty: 'hard',
+    difficulty: 'normal',
     manaBonus: 0,
     quote: '성좌신왕의 촛불 안개를 헤치고 나아갈 자격이 있는지, 내 검으로 시험하겠다!',
     archetype: '중립 지휘관 · 전열 진형 돌파',
@@ -515,7 +515,7 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     archetype: '심연 즉사 · 영혼 수확',
     rewardGold: 230,
     firstClearGold: 340,
-    deck: scaleEnemyDeck(gateDeck('dark', 'trick'), 3),
+    deck: gateDeck('dark', 'trick').map((id, i) => (i % 4 === 0 ? withGrade(id, 2) : id)),
     star3Rule: { kind: 'maxAllyDeaths', count: 3, label: '내 생물을 3마리까지만 잃기' },
   },
   {
@@ -552,9 +552,9 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     title: '영혼의 성좌 · 왕좌 앞뜰',
     masterId: 'kain',
     el: 'fire',
-    hp: 42,
+    hp: 46,
     difficulty: 'hard',
-    manaBonus: 1,
+    manaBonus: 0,
     quote: '천 년 전 패배한 영웅들의 잔향이 왕좌를 지키고 있다!',
     archetype: '고등급 제물 올스타',
     rewardGold: 280,
@@ -575,8 +575,8 @@ const CONSTELLATION_STAGES: WorldStageDef[] = [
     title: '영혼의 성좌 · 최종 결전',
     masterId: 'nox',
     el: 'dark',
-    hp: 34,
-    difficulty: 'hard',
+    hp: 40,
+    difficulty: 'normal',
     manaBonus: 0,
     quote: '여섯 날개의 성좌와 일식 왕관의 촛불은 천 년간 거둬들인 소환사들의 영혼이다. 칠흑의 왕좌 앞에 무릎 꿇어라!',
     archetype: '천년의 봉인 군주 · 칠흑성좌의 신왕',
@@ -944,7 +944,7 @@ const HARD_TIER_STEP = [0, 0, 1, 1, 2];
 function upgradeHardModeDeck(deck: string[], base: WorldStageDef): string[] {
   const { nodeKind, stageNo, regionId } = base;
   const border = regionId === 'reg_border';
-  const bump = nodeKind === 'normal' ? (!border && stageNo <= 4 ? 2 : 1) : nodeKind === 'boss' ? (border ? 2 : 1) : stageNo === 5 ? 1 : 2;
+  const bump = HARD_GRADE_UP[base.id] ?? (nodeKind === 'normal' ? (!border && stageNo <= 4 ? 2 : 1) : nodeKind === 'boss' ? (border ? 2 : 1) : stageNo === 5 ? 1 : 2);
   const rarityRank: Record<string, number> = { UR: 4, SR: 3, R: 2, N: 1 };
   let aceIdx = 0;
   let bestScore = -1;
@@ -964,6 +964,20 @@ function upgradeHardModeDeck(deck: string[], base: WorldStageDef): string[] {
     const next = Math.max(cur, Math.min(cap, cur + bump)) as Grade;
     return withGrade(cid, next);
   });
+}
+
+/** Black-candle health by gate, on top of the usual raise (2026-12-24 balance pass, docs/BALANCE.md). */
+const HARD_HP_ADJ: Record<string, number> = { border_2: 1.5, border_4: 1.4, border_5: 1.3, star_1: 0.95, star_2: 0.64, star_3: 0.8, star_4: 0.68, star_5: 0.7 };
+/** Gates whose usual grade raise made a wall for some heroes (forest_15: 클로에 10 %) */
+const HARD_GRADE_UP: Record<string, number> = { border_2: 0, border_4: 1, forest_15: 0, star_1: 1 };
+
+/**
+ * The black candle plays the normal AI with 25 % more health: the hard AI punished 클로에, 녹스 and 세라 far more than the
+ * other heroes. No extra soul either (one was worth about 30 %p).
+ */
+function hardGateHp(base: WorldStageDef): number {
+  const boss = base.nodeKind === 'boss';
+  return Math.round((base.hp * (boss ? 1.15 : 1.28) + (boss ? 4 : 2)) * 1.25 * (HARD_HP_ADJ[base.id] ?? 1));
 }
 
 /** The gate as this player meets it (supports Normal Mode and Hard Mode '검은 촛불'). */
@@ -997,9 +1011,8 @@ export function getStageFor(
 
   const hardStage: WorldStageDef = {
     ...base,
-    // Balance stage 3: bosses ×1.15 health (was ×1.28) and no extra soul (one soul was worth about 30 %p)
-    hp: Math.round(base.hp * (base.nodeKind === 'boss' ? 1.15 : 1.28)) + (base.nodeKind === 'boss' ? 4 : 2),
-    difficulty: 'hard',
+    hp: hardGateHp(base),
+    difficulty: 'normal',
     manaBonus: base.manaBonus,
     rewardGold: Math.round(base.rewardGold * 1.5),
     firstClearGold: Math.round(base.firstClearGold * 1.5),
@@ -1020,6 +1033,11 @@ export function getStageFor(
     hardStage.postVnId = 'hard_ending_true';
   }
   return hardStage;
+}
+
+/** Gold for winning a gate that was already cleared */
+export function replayGold(stage: { rewardGold: number }): number {
+  return Math.max(40, Math.round(stage.rewardGold * 0.6));
 }
 
 export function getNextWorldStageInRegion(stageId: string): WorldStageDef | undefined {

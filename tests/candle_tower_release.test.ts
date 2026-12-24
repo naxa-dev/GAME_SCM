@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { candleWinDay, canRelightDailyCandle, nextStreakGift, winDailyCandle } from '../src/data/daily';
 import { SKIRMISH_LEVELS } from '../src/data/skirmish';
-import { ALL_WORLD_STAGES as WORLD_STAGES } from '../src/data/worldMap';
+import { ALL_WORLD_STAGES as WORLD_STAGES, replayGold } from '../src/data/worldMap';
 import { createDefaultSave } from '../src/state/storage';
 
 describe('daily candle: midnight, clock and streak words', () => {
@@ -39,7 +39,7 @@ describe('daily candle: midnight, clock and streak words', () => {
 
 describe('free duel pays like a replayed gate, never more than the best one', () => {
   it('hard pays no more than the richest replay', () => {
-    const bestReplay = Math.max(...WORLD_STAGES.map(st => Math.max(25, Math.round(st.rewardGold * 0.6))));
+    const bestReplay = Math.max(...WORLD_STAGES.map(st => replayGold(st)));
     expect(SKIRMISH_LEVELS.hard.gold).toBeLessThanOrEqual(bestReplay);
     expect(SKIRMISH_LEVELS.easy.gold).toBeLessThan(SKIRMISH_LEVELS.normal.gold);
   });

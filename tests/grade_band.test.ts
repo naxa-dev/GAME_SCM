@@ -29,7 +29,9 @@ describe('card grade bands by difficulty', () => {
     expect(top(boss.deck)).toBeGreaterThan(top(first.deck));
     expect(boss.deck.some(id => gradeOf(id) === 5)).toBe(false);
     const hardBorder = getStageFor({ clearedStages: [...border, 'star_5'] } as any, 'border_5', true)!;
-    expect(hardBorder.difficulty).toBe('hard');
+    // 2026-12-24 balance pass: the black candle plays the normal AI with more health (docs/BALANCE.md)
+    expect(hardBorder.difficulty).toBe('normal');
+    expect(hardBorder.hp).toBeGreaterThan(getStageFor({ clearedStages: border } as any, 'border_5', false)!.hp);
     expect(hardBorder.deck.some(id => gradeOf(id) === 5)).toBe(true);
     expect(hardLifts(27)).toBeGreaterThan(0);
   });
