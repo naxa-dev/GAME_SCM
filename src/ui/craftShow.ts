@@ -15,6 +15,12 @@ import type { Grade } from '../data/grades';
 export type CraftShowKind = 'up' | 'up2' | 'same' | 'fail';
 
 const GRADE_GLOW: Record<Grade, string> = { 1: '#cfd5e6', 2: '#7fe08a', 3: '#6fb6ff', 4: '#c58cff', 5: '#ffd873' };
+/** The same colours as r,g,b for the film's tint layer */
+const GRADE_TINT: Record<Grade, string> = { 1: '207,213,230', 2: '127,224,138', 3: '111,182,255', 4: '197,140,255', 5: '255,216,115' };
+/** Warm candle gold, the tint every craft film plays in */
+const FILM_GOLD = '255,190,105';
+const SAME_TINT = '150,175,215';
+const FAIL_TINT = '140,143,158';
 
 /** Measured on the frames: the orb is whole from 2.13 s; the white burst starts at 2.62 s. The film stops at 2.4 s. */
 const FILM_STOP_S = 2.4;
@@ -60,7 +66,10 @@ export function playCraftShow(opts: { kind: CraftShowKind; grade: Grade }, done:
   const box = document.createElement('div');
   box.className = `cine cf-show is-${kind}`;
   box.style.setProperty('--cf-glow', kind === 'fail' ? '#8b8f9e' : kind === 'same' ? '#9fb0cf' : GRADE_GLOW[grade]);
-  box.innerHTML = '<span>누르면 건너뛰기</span>';
+  // The films are greyscale and take their colour from the tint layer (as the summon film does): warm candle gold for
+  // every craft while it plays, so nothing is told before the orb; the outcome's colour only once it stops
+  box.style.setProperty('--glow', FILM_GOLD);
+  box.innerHTML = '<i class="cine-tint"></i><span>누르면 건너뛰기</span>';
   const v = film(w);
   v.className = 'cf-film';
   box.insertBefore(v, box.firstChild);
@@ -94,6 +103,8 @@ export function playCraftShow(opts: { kind: CraftShowKind; grade: Grade }, done:
   const outcome = () => {
     if (over) return;
     v.pause();
+    // The orb takes the outcome's colour (the tint layer eases over)
+    box.style.setProperty('--glow', kind === 'fail' ? FAIL_TINT : kind === 'same' ? SAME_TINT : GRADE_TINT[grade]);
     const [cx, cy] = orbPoint();
     const core = document.createElement('i');
     core.className = 'cf-core';
@@ -105,7 +116,7 @@ export function playCraftShow(opts: { kind: CraftShowKind; grade: Grade }, done:
       // The orb's light drains to grey and goes out; the film frame dims with it
       v.animate([{ filter: 'none' }, { filter: 'grayscale(1) brightness(.45)' }], { duration: 650, easing: 'ease-in', fill: 'forwards' });
       core.animate([{ opacity: 0.7, transform: 'translate(-50%, -50%) scale(1)' }, { opacity: 0, transform: 'translate(-50%, -50%) scale(.3)' }], { duration: 650, easing: 'ease-in', fill: 'forwards' });
-      later(800, finish);
+      later(680, finish);
       return;
     }
     sfx.play(kind === 'up2' ? 'summonSR' : kind === 'up' ? 'summonRare' : 'cardFlip');
@@ -133,7 +144,8 @@ export function playCraftShow(opts: { kind: CraftShowKind; grade: Grade }, done:
       { duration: 760, easing: 'ease-out', fill: 'forwards' }
     );
     if (kind === 'up2') box.animate([{ transform: 'none' }, { transform: 'translate(-5px, 3px)' }, { transform: 'translate(4px, -3px)' }, { transform: 'none' }], { duration: 260, delay: 60 });
-    later(kind === 'same' ? 650 : 820, finish);
+    // The result follows soon after the rings spread (about 0.3 s less than before)
+    later(kind === 'same' ? 380 : 520, finish);
   };
 
   // Stop on the orb: watch every frame, pause before the white burst (a frame-callback where the browser has one)

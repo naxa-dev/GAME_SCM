@@ -7897,3 +7897,10 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 }
 /* Rival lines (the stag's long one) break evenly, no single syllable left alone */
 .duel-room .hp-copy :is(.hp-role, .cr-desc) { text-wrap: balance; }
+/* Craft film tint: the colour layer sits over the film, under the rings and the skip label; it eases between colours */
+.cine.cf-show .cine-tint { z-index: 1; transition: background .35s ease-out; }
+.cine.cf-show > span { z-index: 3; }
+/* Summon film: the hush before the gold keeps its colour (purple dimming), never a grey picture */
+.cine.is-dark .cine-tint { opacity: .9 !important; }
+/* 전설 홀로 모습 sits wholly under the front card, none of it behind the card */
+.sm-fan .is-front .sm-sample { top: calc(100% + 4px) !important; bottom: auto !important; z-index: 8; }
