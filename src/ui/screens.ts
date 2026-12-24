@@ -1860,8 +1860,8 @@ export class AppShell {
       shopUnlocked && this.save.storeSeenDay !== todayDateKey() && getRemainingDailyAdCount(this.save, 'gems') + getRemainingDailyAdCount(this.save, 'freePull') > 0;
     // Everything waiting, in the order the "받을 보상" chip opens them
     // The mission dot also covers the attendance gift, which is the tab the line opens first: name it so
-    // Every red dot on the doors is in this line too (the store's free gifts last), so the count always matches the dots
-    const waiting = [hasMissionDot && '출석·미션', chestRegion && '별 상자', canSummon && '무료 소환', hasMilestoneDot && this.save.clearedStages.length > 0 && '도감 보상', storeDot && '무료 선물'].filter(Boolean) as string[];
+    // Everything that waits to be taken is in this line; the store's ad gifts are not (they need an ad) and keep their own dot
+    const waiting = [hasMissionDot && '출석·미션', chestRegion && '별 상자', canSummon && '무료 소환', hasMilestoneDot && this.save.clearedStages.length > 0 && '도감 보상'].filter(Boolean) as string[];
     // DECIDED (2026-12-24, after evaluators flip-flopped twice): the "받을 보상" line holds every waiting thing, so while it
     // shows it is the one call to act and the doors keep no dots. Do not bring the door dots back next to the line;
     // judge instead whether the line alone tells what can be taken.
@@ -1892,7 +1892,8 @@ export class AppShell {
       const full = n.toLocaleString();
       if (n < 10000) return `<span>${full}</span>`;
       const man = n / 10000;
-      const short = n >= 1e8 ? `${Math.floor(n / 1e7) / 10}억` : `${man >= 10 ? Math.floor(man) : Math.floor(man * 10) / 10}만`;
+      // One decimal up to 100만 (128,450 reads 12.8만, not 12만)
+      const short = n >= 1e8 ? `${Math.floor(n / 1e7) / 10}억` : `${man >= 100 ? Math.floor(man) : Math.floor(man * 10) / 10}만`;
       return `<span class="hm-n-full">${full}</span><span class="hm-n-short" aria-hidden="true">${short}</span>`;
     };
     const coin = (icon: 'gem' | 'gold', n: number, say: string) =>
@@ -1939,7 +1940,7 @@ export class AppShell {
           <span class="hp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
           <div class="hm-side">
             <button data-act="openMissionModal" aria-label="미션${missionsLeft ? `, 오늘 ${missionsLeft}개 남음` : ''}${hasMissionDot ? ', 받을 보상 있음' : ''}">
-              <span>${homeIcon('mission')}${dot(hasMissionDot) ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}</span>미션${missionsLeft ? `<small aria-hidden="true">오늘 ${missionsLeft}개</small>` : ''}
+              <span>${homeIcon('mission')}${dot(hasMissionDot) ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}</span>미션${missionsLeft ? `<small aria-hidden="true">${missionsLeft}개 남음</small>` : ''}
             </button>
             <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal"${equipUnlocked ? '' : ` aria-disabled="true" aria-label="장비, ${gateOf('equip')} 열림"`}>
               <span>${homeIcon('dress')}${lock(equipUnlocked)}</span>장비
@@ -1956,7 +1957,7 @@ export class AppShell {
 
         <section class="hm-play" aria-label="전투 시작">
           ${this.toastMsg ? `<p class="hm-toast" role="status">${this.toastMsg.replace(/[🔒⚡]\s*/gu, '')}</p>` : ''}
-          ${waiting.length >= 1 && this.save.clearedStages.length ? `<button class="hm-waiting" data-act="openFirstReward" aria-label="받을 보상 ${waiting.length}개: ${waiting.join(', ')}. ${waiting[0]}부터 열기"><img class="px-ui-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /><span>받을 보상 <b>${waiting.length}</b>개</span><small>${waiting.length > 1 ? `${waiting[0]} 외 ${waiting.length - 1}` : waiting[0]}</small><b aria-hidden="true">›</b></button>` : ''}
+          ${waiting.length >= 1 && this.save.clearedStages.length ? `<button class="hm-waiting" data-act="openFirstReward" aria-label="받을 보상 ${waiting.length}개: ${waiting.join(', ')}. ${waiting[0]}부터 열기"><img class="px-ui-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /><span>받을 보상 <b>${waiting.length}</b>개</span><small>${waiting.length > 2 ? `${waiting.slice(0, 2).join(' · ')} 외 ${waiting.length - 2}` : waiting.join(' · ')}</small><b aria-hidden="true">›</b></button>` : ''}
           <p class="hm-where">${
             isOnboardingFullyUnlocked(this.save)
               ? `<button class="hm-at hm-map" data-nav="stages" aria-label="지도 열기, ${hard ? '검은 촛불, ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}">${hard ? '검은 촛불 · ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}<b aria-hidden="true">지도 ›</b></button>`
@@ -1992,7 +1993,8 @@ export class AppShell {
               ['deck', '덱', deckUnlocked, false],
               ['craft', '조합', craftUnlocked, false],
               ['shop', '소환', shopUnlocked, dot(canSummon)],
-              ['store', '상점', shopUnlocked, dot(storeDot)],
+              // The store's ad gifts are not something waiting to be taken, so they stay off the line and keep their own dot
+              ['store', '상점', shopUnlocked, storeDot],
               // Before the first gate the codex reward would pull a new player away from the story start
               ['collection', '도감', true, dot(hasMilestoneDot && this.save.clearedStages.length > 0)],
             ] as const
