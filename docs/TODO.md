@@ -2264,3 +2264,221 @@ Redraw four crown cells in a hero gear atlas 672x576 of 96x96 cells, 7 columns x
 Redraw row 2 (advanced-tier back wings, y=192..287) of a hero gear atlas 672x576 made of 96x96 cells, 7 columns x 6 rows; six cells, columns = neutral, fire, ice, earth, holy, dark. Keep each element's colours and the base wing shape of the basic row 0 in the same column, but make the advanced tier clearly richer at 1x: span about 74x27 px (between basic ~64x23 and legendary ~84x30), one extra outer row of longer feathers or spikes, a 2px polished silver trim band along the wing root and leading edge, and one small white sparkle pixel cluster on each wing. It must sit visibly between basic (plain) and legendary (gold trim, gems) in a three-step upgrade. Wings are front-facing and symmetric about the spine at cell x=46, y~52, behind a chibi hero. Light from the upper left. Files to replace: row 2 in kain.png, sera.png, nox.png, roan.png, erin.png, chloe.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 고급 날개 줄 6칸을 다시 그린다. 속성 색과 기본 모양은 유지하되 약 74x27로 키우고, 바깥 깃(가시) 한 줄 추가, 날개 뿌리·앞변에 2px 은 테두리, 날개마다 흰 반짝임 점. 기본(맨) → 고급(은) → 전설(금·보석)이 1배 크기에서 한눈에 구분되게.
+
+### 12_아이콘 — 7.1점
+그림 품질 6.6 · 통일감 7.3 · 가독성·개성 7.4
+- 그림 품질: 스킬·스탯·속성 20px 아이콘과 14~16px 화면 UI 아이콘은 1px 외곽선, 4~5단계 음영, 반투명 픽셀 0개로 깔끔하다. 다만 외곽선이 순수 #080911이 아니라 갈색·보라 등 색이 섞인 어두운 색인 파일이 많고, key·repeat·pencil 등 몇 개는 외곽선이 조금 끊긴다. 가장 큰 문제는 보스 두상 9종이다. 26~30색 잡점이 깔린, 큰 그림을 줄인 것 같은 그림이라 형태가 안 읽힌다. summon_altar는 2배로 키운 도트라 픽셀 밀도가 다르다.
+- 통일감: 스킬·스탯 20px 세트와 화면 UI 14/16px 세트는 각각 안에서는 잘 맞는다. 외곽선은 거의 검정이고 빛은 왼쪽 위에서 오며 색은 6~13색이다. UI 세트는 금색+남색 두 가지 색으로 묶여 있고, 진영 문장 7종도 같은 틀을 쓴다. 가장 크게 어긋나는 것은 보스 두상 32px 아이콘이다. dragon·fenrir·treant·leviathan은 스탠딩 초상화를 줄인 듯 26~30색 잡음 질감이어서, 깔끔한 평면 도트인 다른 아이콘과 같은 세트의 demon·skadi·sol과도 따로 논다. 같은 물건(gear·lock·gem·gold·star·sword)이 두 가지 그림체로 두 벌씩 있다. 코드가 20px 스킬 아이콘을 10~15px로 정수배가 아닌 비율로 줄여 14px UI 아이콘 옆에 놓기 때문에, 화면에서 픽셀 크기가 서로 달라 보인다(코드 쪽 문제이므로 기록만 함).
+- 가독성·개성: 스킬·스탯 아이콘 대부분(검·하트·방패·해골·화염·눈꽃·달·해)은 전투 화면 12px 크기에서도 모양과 색으로 바로 읽히고, 속성 아이콘 6종도 색이 겹치지 않아 구분이 된다. 다만 원거리(활)는 원 안에 사선 하나로 보여 정체를 알 수 없고, 빈 마나는 어두운 바탕에 묻히며, 투구 계열(armor·helm·chivalry)과 파란 계열(freeze·mana·gem), 금색 방사형(move·light·star)이 작은 크기에서 서로 헷갈린다. 보스 두상 아이콘은 질감 노이즈가 많아 32px에서 실루엣이 흐리고, 같은 화염 계열인 드래곤과 수르트가 비슷하게 보인다.
+
+**1. 펜리르 보스 두상: 노이즈 덩어리라 늑대로 안 읽힘** (급함, 지적: 그림 품질)
+- 파일: `art_catalog/12_아이콘/화면_UI_아이콘/boss_fenrir.png`
+- 문제: 큰 그림을 줄인 듯한 회색·초록 잡점이 28색으로 흩어져 있어 주둥이·귀·눈 형태가 없다. 다른 아이콘의 깔끔한 덩어리 도트와 전혀 다르다.
+- 크기 32x32, 배치 한 장, 기준점 가운데 (두상이 32x32 안에 1px 여백으로 들어감)
+- 맞출 파일: `art_catalog/12_아이콘/소울젬_메뉴아이콘/menu_boss.png`, `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/skull.png`, `art_catalog/12_아이콘/화면_UI_아이콘/boss_demon.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the boss selection head icon 'boss_fenrir.png': a giant frost-grey wolf head with snarling muzzle, two pointed ears, glowing green eyes and a few green rune marks, three-quarter view facing left, 32x32 px single image, head centred with 1px transparent margin on every side, built from clear large shapes (max 3 materials, each with 4-5 tones, light from top-left), readable eyes as 2-3 px bright pixels, no single-pixel noise or speckle texture, total palette 16 colours or fewer. Match the clean shape language of menu_boss.png and skull.png and the size of the other boss_*.png icons. Replace boss_fenrir.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 펜리르 늑대 두상을 32x32로 다시: 왼쪽 3/4 방향, 회색 털 4~5단계 + 초록 눈·룬, 잡점 없이 큰 덩어리, 16색 이하, 1px #080911 외곽선.
+
+**2. 트렌트 보스 두상: 이끼·나무 잡점뿐, 얼굴 없음** (급함, 지적: 그림 품질)
+- 파일: `art_catalog/12_아이콘/화면_UI_아이콘/boss_treant.png`
+- 문제: 초록·갈색 점이 30색으로 뒤섞여 얼굴이 안 보이고 왼쪽 위가 네모로 잘린 듯한 윤곽이다. 아이콘 크기에서 그냥 얼룩으로 보인다.
+- 크기 32x32, 배치 한 장, 기준점 가운데 (두상이 32x32 안에 1px 여백으로 들어감)
+- 맞출 파일: `art_catalog/12_아이콘/소울젬_메뉴아이콘/menu_boss.png`, `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/skull.png`, `art_catalog/12_아이콘/화면_UI_아이콘/boss_demon.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the boss selection head icon 'boss_treant.png': an ancient tree-spirit face of brown bark with deep eye hollows glowing amber, a crown of leafy branches and moss patches, three-quarter view facing left, 32x32 px single image, head centred with 1px transparent margin on every side, built from clear large shapes (max 3 materials, each with 4-5 tones, light from top-left), readable eyes as 2-3 px bright pixels, no single-pixel noise or speckle texture, total palette 16 colours or fewer. Match the clean shape language of menu_boss.png and skull.png and the size of the other boss_*.png icons. Replace boss_treant.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 트렌트 두상을 32x32로 다시: 갈색 나무껍질 얼굴, 호박색 눈, 머리 위 잎 가지, 이끼 몇 덩어리. 네모 잘림 없이 둥근 실루엣, 16색 이하.
+
+**3. 드래곤 보스 두상: 붉은·검은 잡점으로 형태 붕괴** (급함, 지적: 그림 품질)
+- 파일: `art_catalog/12_아이콘/화면_UI_아이콘/boss_dragon.png`
+- 문제: 30색 잡점이 흩어져 뿔·주둥이·눈이 구분되지 않는다. 줄인 그림 티가 강하다.
+- 크기 32x32, 배치 한 장, 기준점 가운데 (두상이 32x32 안에 1px 여백으로 들어감)
+- 맞출 파일: `art_catalog/12_아이콘/소울젬_메뉴아이콘/menu_boss.png`, `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/skull.png`, `art_catalog/12_아이콘/화면_UI_아이콘/boss_demon.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the boss selection head icon 'boss_dragon.png': a fire dragon head with two swept-back horns, dark charcoal scales, molten orange cracks, an open jaw and one glowing yellow eye, three-quarter view facing left, 32x32 px single image, head centred with 1px transparent margin on every side, built from clear large shapes (max 3 materials, each with 4-5 tones, light from top-left), readable eyes as 2-3 px bright pixels, no single-pixel noise or speckle texture, total palette 16 colours or fewer. Match the clean shape language of menu_boss.png and skull.png and the size of the other boss_*.png icons. Replace boss_dragon.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 드래곤 두상을 32x32로 다시: 숯색 비늘 + 주황 용암 균열, 뒤로 뻗은 뿔 2개, 벌린 입, 노란 눈. 잡점 없이 정리, 16색 이하.
+
+**4. 리바이어던 보스 두상: 파란 잡점, 머리 형태 없음** (급함, 지적: 그림 품질)
+- 파일: `art_catalog/12_아이콘/화면_UI_아이콘/boss_leviathan.png`
+- 문제: 파랑·청록 점이 30색으로 섞여 뿔과 머리 윤곽이 안 읽힌다.
+- 크기 32x32, 배치 한 장, 기준점 가운데 (두상이 32x32 안에 1px 여백으로 들어감)
+- 맞출 파일: `art_catalog/12_아이콘/소울젬_메뉴아이콘/menu_boss.png`, `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/skull.png`, `art_catalog/12_아이콘/화면_UI_아이콘/boss_demon.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the boss selection head icon 'boss_leviathan.png': a sea-serpent head with deep-blue scales, cyan fin crests, two tan horns, a long snout and a glowing cyan eye, three-quarter view facing left, 32x32 px single image, head centred with 1px transparent margin on every side, built from clear large shapes (max 3 materials, each with 4-5 tones, light from top-left), readable eyes as 2-3 px bright pixels, no single-pixel noise or speckle texture, total palette 16 colours or fewer. Match the clean shape language of menu_boss.png and skull.png and the size of the other boss_*.png icons. Replace boss_leviathan.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 리바이어던 두상을 32x32로 다시: 짙은 파란 비늘, 청록 지느러미 볏, 황갈색 뿔 2개, 긴 주둥이, 청록 눈. 16색 이하.
+
+**5. 수르트 보스 두상: 어두운 잡점과 흐린 주황선** (급함, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/12_아이콘/화면_UI_아이콘/boss_surt.png`
+- 문제: 검은 갑옷 위 잡점과 끊긴 주황 테두리 때문에 투구·얼굴 경계가 흐리다.
+- 함께 본 지적 — 통일감: #21181b~#5a4a49 같은 비슷한 어두운 갈색 26색이 섞여 투구 형태가 흐릿하다. 깔끔한 demon·skadi와 비교하면 질감 밀도가 다르다.
+- 함께 본 지적 — 가독성·개성: 검은 바위에 주황 균열 무늬가 얼굴 전체에 흩어져 32px에서 눈·뿔·입이 구분되지 않고, 같은 검정+주황 색인 boss_dragon과 나란히 놓으면 어느 쪽인지 알기 어렵다.
+- 크기 32x32, 배치 한 장, 기준점 가운데 (두상이 32x32 안에 1px 여백으로 들어감)
+- 맞출 파일: `art_catalog/12_아이콘/소울젬_메뉴아이콘/menu_boss.png`, `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/skull.png`, `art_catalog/12_아이콘/화면_UI_아이콘/boss_demon.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the boss selection head icon 'boss_surt.png': a fire-giant head in a black horned helmet with a glowing orange visor slit, ember cracks on the metal and a burning beard, three-quarter view facing left, 32x32 px single image, head centred with 1px transparent margin on every side, built from clear large shapes (max 3 materials, each with 4-5 tones, light from top-left), readable eyes as 2-3 px bright pixels, no single-pixel noise or speckle texture, total palette 16 colours or fewer. Match the clean shape language of menu_boss.png and skull.png and the size of the other boss_*.png icons. Replace boss_surt.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 수르트 두상을 32x32로 다시: 검은 뿔 투구, 주황으로 빛나는 눈구멍, 금속의 불씨 균열, 불타는 수염. 16색 이하.
+
+**6. 보스 두상 아이콘 4종: 초상화를 줄인 듯한 잡음 질감이 세트와 어긋남** (급함, 지적: 통일감)
+- 파일: `art_catalog/12_아이콘/화면_UI_아이콘/boss_dragon.png, boss_fenrir.png, boss_treant.png, boss_leviathan.png`
+- 문제: 26~30색에 한두 픽셀짜리 얼룩이 가득해 형태가 뭉개진다. 평면 단계 명암인 boss_demon·boss_skadi·boss_sol은 물론 폴더 전체의 깔끔한 아이콘체와도 다른 그림체로 보인다. 소환 화면에서 9개가 나란히 놓이므로 바로 눈에 띈다.
+- 크기 32x32, 배치 한 장씩 4개 파일, 기준점 두상 가운데, 아래쪽 1px 여백
+- 맞출 파일: `art_catalog/12_아이콘/화면_UI_아이콘/boss_demon.png`, `art_catalog/12_아이콘/화면_UI_아이콘/boss_skadi.png`, `art_catalog/12_아이콘/화면_UI_아이콘/boss_sol.png`, `art_catalog/03_보스/스탠딩_초상화/dragon.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw four 32x32 boss head-bust icons as separate files: boss_dragon.png (horned fire dragon, dark charcoal scales with glowing orange lava cracks, orange eye), boss_fenrir.png (giant grey wolf head with bared fangs, toxic green crystal spikes on the mane, green eye), boss_treant.png (ancient tree-giant face of brown bark with mossy green crown and glowing amber eyes), boss_leviathan.png (sea serpent head with deep blue scales, teal fins and pale belly). Each head faces three-quarter to the left, fills the canvas with the chin sitting 1px above the bottom edge, and has a thin partial arc of its element colour behind the head, like boss_demon.png and boss_skadi.png. Use large, readable shapes: no more than 12 colours per icon, flat 4-step shading bands per material, light coming from the upper left, and no single-pixel speckle texture. Character design follows the matching standing portraits in art_catalog/03_보스/스탠딩_초상화 (dragon.png, fenrir.png, leviathan.png, treant), simplified for icon size. Replace art_catalog/12_아이콘/화면_UI_아이콘/boss_dragon.png, boss_fenrir.png, boss_treant.png, boss_leviathan.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 보스 두상 4종(용·펜리르·트렌트·리바이어던)을 32x32로 다시 그린다. 왼쪽을 보는 3/4 각도, 뒤에 속성색 호, 12색 이하, 평면 4단 명암, 왼쪽 위 빛, 점 잡음 없이. demon·skadi 아이콘과 같은 정도로 깔끔하게.
+
+**7. 원거리(활): 원 안에 사선 하나로 보여 활로 읽히지 않음** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/ranged.png`
+- 문제: 실제 전투 화면(스카디 옆 약 12px)에서 금색 원에 사선이 그어진 '금지' 표시처럼 보여 원거리 능력인지 알 수 없다. 활 시위와 화살촉이 보이지 않는다.
+- 크기 20x20, 배치 한 장, 기준점 가운데
+- 맞출 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/sword.png`, `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/pierce.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the 'ranged' keyword icon as a 20x20 single image, centered. Show a wooden recurve bow drawn vertically on the left half (warm brown wood with gold tips, a clear thin light-grey bowstring) and one arrow nocked horizontally pointing right, with a bright steel arrowhead that pokes out past the right edge of the bow and small red fletching on the left. The bow must read as a 'D' shape, not a ring: leave a clear transparent gap between bow and string. Keep strong contrast so it reads at 12px on a dark teal battle floor. Same size, lighting (top-left light) and palette weight as sword.png and pierce.png. Replace ranged.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 20x20, 세로로 세운 활(갈색 나무+금색 끝, 밝은 시위)과 오른쪽을 향한 화살(쇠촉이 활 밖으로 튀어나옴, 빨간 깃). 활과 시위 사이를 비워 고리 모양이 아니라 D자로 읽히게. sword·pierce와 같은 크기감. ranged.png 교체.
+
+**8. 빈 마나: 어두운 바탕에 거의 안 보임** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/manaEmpty.png`
+- 문제: 짙은 남색·검정만으로 칠해져 게임의 어두운 UI 바탕과 명도가 같아 형태가 사라진다. 빈 칸이 몇 개인지 세기 어렵다.
+- 크기 20x20, 배치 한 장, 기준점 가운데
+- 맞출 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/mana.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the 'empty mana' icon as a 20x20 single image, centered, with exactly the same crystal silhouette and pixel footprint as mana.png. Make it an empty glass crystal: a mid slate-blue-grey rim (light grey-blue highlight on the top-left edge, darker blue-grey on the bottom-right) around a hollow dark interior, plus one small pale highlight pixel cluster top-left. The rim must be clearly brighter than a #1a1826 dark background so the empty slot is countable at 10-12px, while staying obviously dimmer and less saturated than the full blue mana.png. Replace manaEmpty.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): mana.png와 똑같은 크리스털 외형으로, 속이 빈 유리 크리스털. 테두리를 중간 밝기 회청색으로 올려 어두운 바탕에서 칸이 보이게 하되, 꽉 찬 파란 마나보다는 확실히 어둡고 탁하게. manaEmpty.png 교체.
+
+**9. 설정 톱니바퀴(메뉴): 외곽선 끊김·갈색 외곽선** (보통, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/12_아이콘/소울젬_메뉴아이콘/gear.png`
+- 문제: 왼쪽 위 밝은 픽셀이 외곽선 없이 투명과 바로 맞닿고 외곽선이 갈색(#140C06)이다. 톱니 크기와 간격도 들쭉날쭉하다.
+- 함께 본 지적 — 통일감: 홈·전투 화면의 설정 버튼에 쓰이는데 금색 단색에 갈색 외곽선(#140c06)이다. 같은 화면의 다른 UI 아이콘과 icons/gear.png는 모두 금색 테두리+남색 속+검정 외곽선 체계라 혼자 따로 놀아 보인다.
+- 크기 26x26, 배치 한 장, 기준점 가운데
+- 맞출 파일: `art_catalog/12_아이콘/화면_UI_아이콘/gear.png`, `art_catalog/12_아이콘/소울젬_메뉴아이콘/bell.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the settings gear menu icon: a gold cog with 8 evenly spaced square teeth and a round hole in the middle, front view, 26x26 px single image, centred with 1px transparent margin, symmetric teeth, gold in 4-5 tones lit from top-left, closed outline all the way round. Match the gold palette of bell.png and the shape of 화면_UI_아이콘/gear.png. Replace 소울젬_메뉴아이콘/gear.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 26x26 금색 톱니바퀴를 다시: 톱니 8개 균등, 가운데 구멍, 외곽선을 빈틈없이 #080911로, bell.png 금색 팔레트.
+
+**10. 소환 제단: 2배 확대 도트라 픽셀 밀도가 다름** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/12_아이콘/소울젬_메뉴아이콘/summon_altar.png`
+- 문제: 128x128 캔버스에 64px 그림을 2배로 키워 넣어 다른 아이콘보다 픽셀이 두 배 굵다. 색도 면마다 1~2단계뿐이라 평평하다.
+- 크기 128x128, 배치 한 장, 기준점 받침 아래 가운데
+- 맞출 파일: `art_catalog/12_아이콘/소울젬_메뉴아이콘/menu_star.png`, `art_catalog/12_아이콘/화면_UI_아이콘/summon.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the summon altar: a round dark-navy stone altar with a gold rim, a glowing cyan magic circle on its top, four tall candles at the rim, and a gold-framed card floating above the centre with a cyan star, slight top-down front view, 128x128 px canvas drawn at native 1:1 pixel density (no 2x upscaling), artwork about 96x100 px, anchored bottom-centre with transparent margins, 4-5 tones per material lit from top-left. Match the palette of menu_star.png and summon.png. Replace summon_altar.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 소환 제단을 128x128에 1:1 픽셀 밀도로 다시(2배 확대 금지): 남색 돌 제단 + 금 테두리, 청록 마법진, 양초 4개, 위에 뜬 카드. 재질마다 4~5단계.
+
+**11. 솔 보스 두상: 황금 머리장식이 잡점으로 뭉개짐** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/12_아이콘/화면_UI_아이콘/boss_sol.png`
+- 문제: 얼굴은 보이지만 왕관·머리카락 부분이 27색 잡점이라 흐리게 보인다. boss_skadi·boss_demon·boss_seraph도 같은 문제가 약하게 있다.
+- 크기 32x32, 배치 한 장, 기준점 가운데 (두상이 32x32 안에 1px 여백으로 들어감)
+- 맞출 파일: `art_catalog/12_아이콘/소울젬_메뉴아이콘/menu_boss.png`, `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/skull.png`, `art_catalog/12_아이콘/화면_UI_아이콘/boss_demon.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the boss selection head icon 'boss_sol.png': a sun-goddess head with warm blonde hair, a radiant gold sun crown with clear spikes, calm amber eyes, three-quarter view facing left, 32x32 px single image, head centred with 1px transparent margin on every side, built from clear large shapes (max 3 materials, each with 4-5 tones, light from top-left), readable eyes as 2-3 px bright pixels, no single-pixel noise or speckle texture, total palette 16 colours or fewer. Match the clean shape language of menu_boss.png and skull.png and the size of the other boss_*.png icons. Replace boss_sol.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 솔 두상을 32x32로 다시: 금발, 뾰족한 태양 왕관, 호박색 눈. 머리장식 잡점 제거, 16색 이하. (skadi·demon·seraph도 같은 방식으로 정리 권장)
+
+**12. clock: 20px 세트에서 혼자 16x16** (보통, 지적: 통일감)
+- 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/clock.png`
+- 문제: 스킬·스탯 아이콘 42종 가운데 clock만 16x16이다. 같은 칸에 놓이면 작게 보이거나 다른 배율로 늘어나 픽셀 크기가 달라진다.
+- 크기 20x20 (현재 16x16), 배치 한 장, 기준점 가운데, 위쪽 붙임(다른 20px 아이콘처럼 0~2px 여백)
+- 맞출 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/turnEnd.png`, `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/crown.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw a 20x20 pocket-watch icon for the skill and stat icon set: a round gold watch case with a small crown loop on top, a deep navy face with two cream clock hands pointing to about four o'clock, viewed straight on and filling the canvas like the other 20x20 icons (content from the top edge down to about y=18). Gold uses 4 steps with light from the upper left, matching turnEnd.png and crown.png. Replace art_catalog/12_아이콘/스킬_스탯_속성_아이콘/clock.png at 20x20. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 회중시계 아이콘을 20x20으로 다시 그린다. 금색 케이스, 남색 판, 크림색 바늘, 다른 20px 아이콘과 같은 꽉 찬 배치.
+
+**13. 갑옷: 뿔 달린 동물 얼굴처럼 보이고 투구 아이콘들과 겹침** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/armor.png`
+- 문제: 회색 가슴판에 금색 어깨 장식이 위로 솟아 작은 크기에서 뿔 달린 머리처럼 읽힌다. helm·chivalry와 같은 회색 금속 덩어리라 전투 화면에서 셋을 구분하기 어렵다.
+- 크기 20x20, 배치 한 장, 기준점 가운데
+- 맞출 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/shield.png`, `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/helm.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the 'armor' keyword icon as a 20x20 single image, centered, front view. Show a clear torso-shaped steel breastplate: wide flat shoulder pauldrons that point sideways (not upward), a tapered waist, a visible neck opening at the top, a vertical centre ridge, and two horizontal riveted plate bands across the belly. Use cool steel grey with a warm bronze trim on the edges so it differs in colour from the all-grey helm.png. The silhouette must read as a chest piece, wider than tall at the top, with no shapes that could look like horns or a face. Same lighting (top-left) and size weight as shield.png. Replace armor.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 20x20 정면 가슴판. 어깨는 옆으로 넓게(위로 솟지 않게), 목 구멍·가운데 능선·배 쪽 가로 판 2줄. 강철 회색+청동 테두리로 helm과 색을 다르게. 뿔이나 얼굴처럼 보이는 모양 금지. armor.png 교체.
+
+**14. 투구: chivalry(기사도)와 거의 같은 그림** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/helm.png`
+- 문제: helm과 chivalry 모두 정면 회색 투구에 금색 T자 바이저라, 빨간 깃털 유무만 다르다. 12px에서는 깃털이 점 하나라 두 능력을 구분할 수 없다.
+- 크기 20x20, 배치 한 장, 기준점 가운데
+- 맞출 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/chivalry.png`, `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/armor.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the 'helm' keyword icon as a 20x20 single image, centered, shown in three-quarter side view facing right (chivalry.png stays front view, so the two must differ in silhouette). Draw a rounded open-face steel cap helmet with a long nose guard and a wide flared neck guard at the back, dark steel blue-grey metal with one bright highlight band on the top-left of the dome, and a single row of bronze rivets along the rim. No plume, no T-shaped visor, no gold crossbar, so it cannot be confused with chivalry.png. Keep the same size weight and top-left lighting as armor.png. Replace helm.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 20x20, 오른쪽을 보는 3/4 측면 투구(코 가리개+뒤로 벌어진 목 가리개), 짙은 청회색 강철에 청동 리벳 한 줄. 깃털·T자 바이저·금색 가로대 없음으로 정면 투구인 chivalry와 실루엣부터 다르게. helm.png 교체.
+
+**15. 빙결: 파란 덩어리로 보여 마나·보석과 헷갈림** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/freeze.png`
+- 문제: 뾰족한 하늘색 결정 덩어리가 작은 크기에서는 둥근 파란 얼룩이 되어 mana(파란 물방울 결정)·gem(파란 보석)과 색·크기가 겹친다. '얼어서 못 움직임' 상태라는 뜻이 보이지 않는다.
+- 크기 20x20, 배치 한 장, 기준점 가운데
+- 맞출 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/water.png`, `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/frostbite.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the 'freeze' status icon as a 20x20 single image, centered. Show a square block of ice (slightly tilted cube with visible flat top face and two side faces) with a small dark silhouette of a trapped sword or claw visible inside it, so it reads as 'something locked in ice'. Use very pale icy white-cyan for the top face, light cyan for the left face, deeper teal-blue for the right face, plus 2-3 white glint pixels on the top-left corner and a few short crack lines. The block must have hard straight edges and a squared silhouette, clearly different from the round blue drop of mana.png and the faceted diamond of gem.png. Match palette with water.png and frostbite.png. Replace freeze.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 20x20, 비스듬한 네모 얼음 덩어리 안에 검·발톱 실루엣이 갇힌 모습. 윗면 흰하늘색, 옆면 하늘색/짙은 청록, 왼쪽 위 반짝임과 금 몇 줄. 각진 네모 실루엣으로 둥근 mana·마름모 gem과 확실히 다르게. freeze.png 교체.
+
+**16. 이동: 금색 십자 화살이 성광(해)·별과 비슷** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/move.png`
+- 문제: 금색 네 방향 화살이 가운데 빨간 점과 함께 퍼져 있어 작은 크기에서 light(해)와 star, revive 같은 금색 방사형 아이콘과 겹친다. 이동 능력인지 바로 알기 어렵다.
+- 크기 20x20, 배치 한 장, 기준점 가운데
+- 맞출 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/swift.png`, `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/light.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the 'move' keyword icon as a 20x20 single image, centered, side view facing right. Show a leather boot (warm brown with a darker sole and a lighter top-left highlight) stepping forward, with two or three short horizontal pale-cyan speed lines trailing behind it on the left and one small cyan arrow pointing right in front of the toe. Avoid gold and avoid any radial or four-way symmetric shape, so it cannot be mistaken for light.png (golden sun) or star.png. Keep size weight and top-left lighting consistent with swift.png. Replace move.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 20x20, 오른쪽으로 내딛는 갈색 가죽 장화 + 뒤쪽 하늘색 속도선 + 앞쪽 작은 하늘색 화살표. 금색과 사방 대칭 모양을 피해 해(light)·별과 헷갈리지 않게. move.png 교체.
+
+**17. 자물쇠 두 벌: 스킬 lock(금 몸통)과 UI lock(남색 몸통)의 색이 반대** (여유, 지적: 통일감)
+- 파일: `art_catalog/12_아이콘/스킬_스탯_속성_아이콘/lock.png`
+- 문제: pxIcon('lock') 쪽 20px은 금 몸통에 남색 열쇠구멍이고, 화면 UI의 14px lock은 남색 몸통에 금 고리다. 같은 '잠김'이 화면마다 다른 그림으로 나온다.
+- 크기 20x20, 배치 한 장, 기준점 가운데, 위쪽 붙임
+- 맞출 파일: `art_catalog/12_아이콘/화면_UI_아이콘/lock.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw a 20x20 padlock icon: a navy blue lock body (4 steps, #212d4f to #5d76ad) with a gold rim and a gold keyhole, under a gold shackle arch (4 gold steps), front view, filling the canvas from the top edge down to about y=18. It must read as the same object as the 14x14 lock.png in the screen UI icon set, only larger. Light from the upper left. Replace art_catalog/12_아이콘/스킬_스탯_속성_아이콘/lock.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 20px 자물쇠를 UI 14px lock과 같은 남색 몸통+금 고리 색 배치로 다시 그린다.
+
+**18. 보스 픽업 메뉴 아이콘: 남색 용이 붉은 화염 용 보스와 색이 안 맞음** (여유, 지적: 통일감)
+- 파일: `art_catalog/12_아이콘/소울젬_메뉴아이콘/menu_boss.png`
+- 문제: 보스 픽업 고룡을 나타내는데 몸이 남색이다. boss_dragon 아이콘과 보스 초상화의 용은 검붉은 용암색이라 같은 보스로 이어지지 않는다.
+- 크기 28x28, 배치 한 장, 기준점 가운데
+- 맞출 파일: `art_catalog/03_보스/스탠딩_초상화/dragon.png`, `art_catalog/12_아이콘/소울젬_메뉴아이콘/menu_deck.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw a 28x28 menu icon of a crowned dragon head in side profile facing right: dark charcoal-red scales with orange lava cracks, an orange eye, short horns, and a small gold crown on top, with a gold collar band at the neck base like the gold trim on menu_deck.png. Light from the upper left. The dragon must match the fire dragon boss in art_catalog/03_보스/스탠딩_초상화/dragon.png. Replace art_catalog/12_아이콘/소울젬_메뉴아이콘/menu_boss.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 보스 메뉴 아이콘의 용을 남색에서 검붉은 용암 용으로 바꿔 보스 초상화와 맞춘다. 금 왕관과 목 장식은 그대로.
+
+**19. 강화 반지: 눈알이나 모자로 보여 뜻을 알 수 없음** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/12_아이콘/화면_UI_아이콘/upgrade_ring.png`
+- 문제: 금색 테 안에 어두운 반원이 있어 16px에서 눈·모자·종처럼 보이고 '강화'라는 뜻이 전혀 전달되지 않는다.
+- 크기 16x16, 배치 한 장, 기준점 가운데
+- 맞출 파일: `art_catalog/12_아이콘/화면_UI_아이콘/plus_rune.png`, `art_catalog/12_아이콘/화면_UI_아이콘/reward_medal.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the 'upgrade' UI icon as a 16x16 single image, centered. Show a gold ring seen at a slight top-down angle (clear oval band with a transparent hole in the middle) with a single bright cyan gem on top, and a bold upward-pointing green-cyan chevron arrow overlapping the lower right of the ring to signal 'level up'. The hole of the ring must be fully transparent so it reads as a ring and not an eye. Gold palette and outline weight like reward_medal.png, cyan accent like plus_rune.png. Replace upgrade_ring.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 16x16, 살짝 위에서 본 금반지(가운데 구멍은 투명)+위쪽 하늘색 보석+오른쪽 아래에 겹친 위쪽 화살표(강화 표시). 눈알로 안 보이게 구멍을 비울 것. upgrade_ring.png 교체.
