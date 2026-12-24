@@ -3655,7 +3655,7 @@ export class AppShell {
       title = '만든 사람';
       body = `<div class="se-text">
         <p><b class="se-h">카드 로드: 촛불의 봉인 (CARD ROAD) · v${APP_VERSION}</b></p>
-        <p><b class="se-h">기획 · 시스템 · 픽셀 아트 디렉션</b> Team Naxa (CARD ROAD Studio)</p>
+        <p><b class="se-h">기획 · 시스템 · 픽셀 아트 디렉션</b> Team Naxa (CARD ROAD Studio) with Sokury</p>
         <p><b class="se-h">사운드 · 연출</b> WebAudio Tactical Synth &amp; HD-2D Sanctum BGM</p>
         <p><b class="se-h">오픈소스 글꼴 (SIL Open Font License 1.1)</b> Pretendard, Noto Serif KR, Cinzel, Song Myung, UnifrakturMaguntia</p>
         <p><b class="se-h">함께해 주신 소환사 여러분께</b> 여섯 동료와 함께 촛불의 봉인을 지켜 주셔서 고마워요!</p>
