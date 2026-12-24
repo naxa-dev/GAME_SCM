@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T06:34:25.032Z",
+  "generatedAt": "2026-12-24T06:43:52.526Z",
   "totalFiles": 718,
   "entries": [
     {
@@ -4928,14 +4928,14 @@
       "catalogPath": "15_etc/전장_및_로비시설_배경/title_tall.png",
       "assetPath": "scenes/title_tall.png",
       "desc": "전장 및 로비 시설 배경 씬 (title_tall)",
-      "sha256": "c8c7769f71a8bae90b4d5cf06d9946f183d1fa43eb4a966518f93dd44d87a013"
+      "sha256": "00e9faefb6ebf8d2129d50fe7bc088e1436ffc1633864b8142bdaa48db41331a"
     },
     {
       "category": "15_etc",
       "catalogPath": "15_etc/전장_및_로비시설_배경/title_wide.png",
       "assetPath": "scenes/title_wide.png",
       "desc": "전장 및 로비 시설 배경 씬 (title_wide)",
-      "sha256": "fe38b005ff2334b2f844545a8086ac0089c196daf0f1f33dc3bc4f8bb6c2be47"
+      "sha256": "c9ea2b80d3b059a39893afa9eca665caa15ddb35449644d5919a0c2b6a0324cb"
     },
     {
       "category": "15_etc",

@@ -66,10 +66,10 @@
 /* Sideways: the name and candles on the left colonnade, the 6 heroes & God-King on the right */
 @media (orientation: landscape) {
   .title-screen { background-image: var(--wide); background-position: 68% center; }
-  .title-screen::before { background: linear-gradient(90deg, rgba(5, 6, 11, .82) 0%, rgba(5, 6, 11, .46) 34%, transparent 52%); }
-  .tt-name { top: 17vh; right: 54%; }
+  .title-screen::before { background: linear-gradient(90deg, rgba(5, 6, 11, .66) 0%, rgba(5, 6, 11, .32) 30%, transparent 48%); }
+  .tt-name { top: 15vh; right: 56%; }
   .tt-name b { font-size: 58px; }
-  .tt-foot { right: 54%; bottom: max(10vh, calc(env(safe-area-inset-bottom) + 16px)); }
+  .tt-foot { right: 56%; bottom: max(8vh, calc(env(safe-area-inset-bottom) + 16px)); }
   .tt-candles { margin-bottom: 12px; }
 }
 @media (min-width: 700px) and (min-height: 640px) {
