@@ -2443,6 +2443,7 @@
 }
 
 .bt-result .bt-exit-top { display: none; }
+.bt-result .bt-star-hint { display: none; }
 @media (orientation: landscape) and (max-height: 380px) { .scm-battle .modal-backdrop.card-room.bt-result.bt-result .bt-loot { --loot-w: 60px; }
   /* The reward-ad button stays at two lines: smaller type, tighter sides; the two buttons beside it give up some padding */
   .scm-battle .bt-result .hp-dock > :is(.bt-ad-btn, .bt-ad-done) { padding: 3px 6px; font-size: 11.5px; line-height: 1.15; }
@@ -2458,6 +2459,14 @@
   .bt-result .hp-copy > * { flex: 1 1 100%; }
   .bt-result .hp-copy > :is(.hp-name, .bt-stars, .bt-gain) { flex: 0 0 auto; width: auto; margin: 0 !important; }
   .scm-battle .bt-result .hp-copy > .hp-name.hp-name { flex-basis: auto; }
+  /* Stars to win keep their hints without pushing the stars apart: the per-star captions step aside and the goals
+     still open are shown once, as one line under the stars */
+  .scm-battle .bt-result .bt-stars { gap: 6px; }
+  .scm-battle .bt-result .bt-stars li { width: 40px; min-width: 40px; }
+  .scm-battle .bt-result .bt-stars li small { display: none; }
+  .scm-battle .bt-result .hp-copy > .bt-star-hint { display: block; margin: 0 !important; color: rgba(255, 255, 255, .72); font: 600 11.5px/1.25 var(--font-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* That hint line costs height: the reward cards give it back so the grade labels stay clear of the buttons */
+  .scm-battle .modal-backdrop.card-room.bt-result:has(.bt-stars li:not(.on)) .bt-loot { --loot-w: min(74px, 19vh); }
   .scm-battle .modal-backdrop.card-room.bt-result { padding-bottom: 0; }
   .bt-result .hp-dock { display: flex; flex-wrap: wrap; align-content: safe flex-end; align-items: stretch; gap: 8px; padding-bottom: 14px; }
   .bt-result .hp-dock > * { flex: 1 1 100%; margin: 0; }
@@ -2472,3 +2481,4 @@
   .bt-result .bt-exit-top { display: inline-flex; }
   .bt-result:has(.bt-exit-top) .hm-go > .hm-duel[data-act='exit'] { display: none; }
 }
+@media (orientation: landscape) and (max-height: 380px) { .scm-battle .modal-backdrop.card-room.bt-result:has(.bt-stars li:not(.on)) .bt-loot { --loot-w: 50px; } }

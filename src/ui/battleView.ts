@@ -5255,7 +5255,7 @@ export class BattleController {
 
     const stars =
       won && rs?.starsEarned && rs.starLabels
-        ? `<ul class="bt-stars">${rs.starsEarned.map((ok, i) => `<li class="${ok ? 'on' : ''}">${pxIcon('star', 34)}<small>${rs.starLabels![i]}</small></li>`).join('')}</ul>`
+        ? `<ul class="bt-stars">${rs.starsEarned.map((ok, i) => `<li class="${ok ? 'on' : ''}">${pxIcon('star', 34)}<small>${rs.starLabels![i]}</small></li>`).join('')}</ul>${rs.starsEarned.some(ok => !ok) ? `<p class="bt-star-hint">${rs.starLabels.filter((_, i) => !rs.starsEarned![i]).join(' · ')}</p>` : ''}`
         : '';
     const gains = [
       rs && rs.rewardGold > 0 ? `${pxIcon('gold', 15)} <b>${rs.rewardGold}</b>골드` : '',
