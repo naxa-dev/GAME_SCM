@@ -325,7 +325,11 @@ export class StagGuardian {
     this.ctx.clearRect(0, 0, FRAME_W, FRAME_H);
     this.ctx.drawImage(clip.art, sx, sy, FRAME_W, FRAME_H, 0, 0, FRAME_W, FRAME_H);
     const out = CANDLES - lit;
-    if (out <= 0) return;
+    if (out <= 0) {
+      // Kept too: drawing from the big sheet every frame made phones unpack it again and again
+      this.remember(key, this.ctx.getImageData(0, 0, FRAME_W, FRAME_H));
+      return;
+    }
 
     this.levelCtx.clearRect(0, 0, FRAME_W, FRAME_H);
     this.levelCtx.drawImage(clip.levels, sx, sy, FRAME_W, FRAME_H, 0, 0, FRAME_W, FRAME_H);
