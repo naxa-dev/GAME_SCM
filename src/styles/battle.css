@@ -1173,6 +1173,10 @@
 .bt-gain { display: flex; justify-content: center; gap: 16px; color: #d3d7e5; font: 600 15.5px/1.6 var(--font-ui); }
 .bt-gain b { color: #fff; font-size: 20px; font-variant-numeric: tabular-nums; }
 .bt-pick { margin: 0; color: #fff; font: 700 16px/1.3 var(--font-ui); text-align: center; }
+/* [12/24] The pick line keeps one height whether it holds a plain line or a card name with its 자세히 button, so nothing above moves */
+.bt-pick { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; white-space: nowrap; overflow: hidden; }
+.bt-pick .bt-pick-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.bt-pick .bt-loot-look { flex: none; margin-left: 0; }
 .bt-loot { display: flex; justify-content: center; gap: 18px; padding-top: 10px; }
 .bt-loot button { padding: 0; border: 0; background: none; transition: transform .15s, opacity .2s; }
 .bt-loot button:hover:not(:disabled) { transform: translateY(-5px); }
@@ -1267,7 +1271,7 @@
 }
 @media (orientation: landscape) {
   .bt-stars, .bt-gain, .bt-loot { justify-content: flex-start; }
-  .bt-pick { text-align: left; }
+  .bt-pick { text-align: left; justify-content: flex-start; }
 }
 @media (orientation: landscape) and (min-height: 600px) {
   .scm-battle .modal-backdrop.bt-result { --n: 7; }

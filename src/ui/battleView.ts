@@ -9,7 +9,8 @@ import { bgm } from '../audio/bgm';
 import { hitSoundFor, sfx } from '../audio/sfx';
 import { getCard, MASTERS, SKILLS, TRIBES } from '../data/cards';
 import { baseId, GRADE_NAMES, gradeOf } from '../data/grades';
-import { TERRAIN_DEFS } from '../data/worldMap';
+import { getFeatureUnlockStatus, TERRAIN_DEFS } from '../data/worldMap';
+import { loadSave } from '../state/storage';
 import {
   applyAction,
   canSlotAttack,
@@ -291,6 +292,8 @@ export class BattleController {
   private pickedLootIdx = -1;
   /** The reward card tapped once: a second tap keeps it */
   private lootAskIdx = -1;
+  /** The turn on which the tutorial first pointed at a strong-element hit (kept up for that whole turn) */
+  private tutoElementTurn = -1;
   /** The reward cards have finished turning over */
   private lootTurned = false;
   private playerSpellsCast = 0;
@@ -1409,8 +1412,7 @@ export class BattleController {
           sfx.play('click');
           if (def.type === 'creature') {
             const tier = def.tier ?? 1;
-            const soul = tier >= 2 && this.canSoulSummon(id, tier) ? ` 빈 칸은 소울 +${soulSummonExtra(tier)}` : '';
-            this.message = tier === 1 ? '초록 칸에 놓거나 눌러 소환하세요' : `제물 칸에 놓거나 눌러 소환하세요.${soul}`;
+            this.message = tier === 1 ? '초록 칸에 놓거나 눌러 소환하세요' : this.highTierLine(id, tier, true);
           } else if (def.type === 'spell' && getSpellTargets(this.state, 0, id)[0] !== null) {
             this.message = `[${def.name}] 대상 위에 놓아요`;
           } else {
@@ -3206,6 +3208,12 @@ export class BattleController {
   /** A reward card is still waiting to be picked: point at the cards instead of leaving */
   private askLootPick(): boolean {
     if (this.pickedRewardCardId || !this.rewardSummary?.rewardChoices?.length || this.state.winner !== 0) return false;
+    // A card already tapped once is the one wanted: leaving takes it, instead of asking again
+    const asked = this.rewardSummary.rewardChoices[this.lootAskIdx];
+    if (this.lootAskIdx >= 0 && asked) {
+      this.claimLootCard(asked, this.lootAskIdx);
+      return false;
+    }
     sfx.play('click');
     const row = this.domLayer.querySelector<HTMLElement>('.bt-loot');
     const line = this.domLayer.querySelector<HTMLElement>('.bt-pick');
@@ -3923,7 +3931,67 @@ export class BattleController {
   }
 
   /** A move, guarded: an error in its animation unlocks the board instead of freezing the fight, then is reported */
+  /** Tutorial lessons already learned in gates 1-2 (kept across both gates, so a done move is never asked again) */
+  private tutoDone(): Record<string, boolean> {
+    try {
+      return JSON.parse(localStorage.getItem('card_road_tuto_done') ?? '{}') as Record<string, boolean>;
+    } catch {
+      return {};
+    }
+  }
+
+  private markTuto(key: string) {
+    if (!this.cfg.tutorialGuideStage) return;
+    const done = this.tutoDone();
+    if (done[key]) return;
+    done[key] = true;
+    try {
+      localStorage.setItem('card_road_tuto_done', JSON.stringify(done));
+    } catch {
+      /* storage full or blocked: the hint may simply come once more */
+    }
+  }
+
+  private noteTutorialAction(action: Action) {
+    if (!this.cfg.tutorialGuideStage) return;
+    if (action.type === 'attack') {
+      if (predictAttack(this.state, 0, action.from, action.to).superEff) this.markTuto('element');
+      this.markTuto('attack');
+    } else if (action.type === 'playCreature') {
+      this.markTuto('summon');
+      const tier = getCard(this.state.p[0].hand[action.handIdx] ?? '').tier ?? 1;
+      if (tier >= 2) this.markTuto('sac');
+    } else if (action.type === 'move') this.markTuto('move');
+    else if (action.type === 'masterSkill') this.markTuto('skill');
+    else if (action.type === 'masterUltimate') this.markTuto('ult');
+    else if (action.type === 'endTurn') this.markTuto('end');
+  }
+
+  /** Any of my fighters can hit a rival it is strong against (1.5x) right now */
+  private canStrongHit(): boolean {
+    return [0, 1, 2, 3, 4, 5].some(
+      s => canSlotAttack(this.state, 0, s) && getAttackTargets(this.state, 0, s).some(t => predictAttack(this.state, 0, s, t).superEff),
+    );
+  }
+
+  /** What picking a Lv.2/Lv.3 creature says: the sacrifice rule once in the tutorial, and the soul way when no one can be offered */
+  private highTierLine(id: string, tier: number, dragging: boolean): string {
+    const extra = soulSummonExtra(tier);
+    const soulOk = this.canSoulSummon(id, tier);
+    const hasOwn = this.state.p[0].board.some(Boolean);
+    let intro = '';
+    if (this.cfg.tutorialGuideStage && tier === 2 && !this.tutoDone().lv2Told) {
+      this.markTuto('lv2Told');
+      intro = 'Lv.2는 내 생물 하나를 바쳐서 불러요. ';
+    }
+    if (!hasOwn && soulOk) return `${intro}바칠 생물이 없으면 소울을 ${extra} 더 내고 빈 칸에 불러요`;
+    const soul = soulOk ? ` 빈 칸은 소울 +${extra}` : '';
+    if (tier === 2) return `${intro}${dragging ? '제물 칸에 놓거나 눌러 소환하세요.' : '제물로 바칠 내 생물 위로 끌어 놓아요.'}${soul}`;
+    return dragging ? `제물 칸에 놓거나 눌러 소환하세요.${soul}` : `제물 위로 끌어 놓아요. 생물 셋이 필요해요(Lv.2는 둘로 쳐요).${soul}`;
+  }
+
   private async executePlayerAction(action: Action) {
+    this.noteTutorialAction(action);
     try {
       await this.runPlayerAction(action);
     } catch (err) {
@@ -4292,9 +4360,7 @@ export class BattleController {
       this.message = this.unplayableReason(handIdx);
       if (def.type === 'land' && this.isSameOwnedLand(id) && getEffectiveCardCost(this.state, 0, id) <= this.state.p[0].mana) this.showCutin('이미 같은 땅이에요', 'normal', 950);
     } else if (def.type === 'creature') {
-      const soul = (def.tier ?? 1) >= 2 && this.canSoulSummon(id, def.tier ?? 1) ? ` 빈 칸은 소울 +${soulSummonExtra(def.tier ?? 1)}` : '';
-      if (def.tier === 2) this.message = `제물로 바칠 내 생물 위로 끌어 놓아요.${soul}`;
-      else if (def.tier === 3) this.message = `제물 위로 끌어 놓아요. 생물 셋이 필요해요(Lv.2는 둘로 쳐요).${soul}`;
+      if ((def.tier ?? 1) >= 2) this.message = this.highTierLine(id, def.tier ?? 1, false);
       else this.message = '초록 칸으로 끌어 놓거나 초록 칸을 누르면 소환돼요';
     } else if (def.type === 'trap') {
       this.message = tapToPlace ? '전장 위로 끌어 놓거나 함정 놓기를 누르세요' : '전장 위로 끌어 놓으면 함정을 놓아요';
@@ -5085,6 +5151,16 @@ export class BattleController {
     `;
   }
 
+  private deckScreenOpen(): boolean {
+    const sid = this.cfg.stage?.id;
+    if (sid !== 'border_1' && sid !== 'border_2') return true;
+    try {
+      return getFeatureUnlockStatus(loadSave(), 'deck').unlocked;
+    } catch {
+      return false;
+    }
+  }
+
   /** One piece of advice drawn from how this fight was lost */
   private lossTip(): string {
     // Every tip that fits this loss, then the first one not shown last time, so advice changes
@@ -5100,7 +5176,8 @@ export class BattleController {
     if (!this.playerMasterSkillUsed) tips.push(`소울이 남으면 주인공 기술 '${activeSkillName}'도 써 보세요`);
     if (this.playerAllyDeaths >= 5) tips.push('내 생물이 많이 쓰러졌어요. 튼튼한 생물을 앞줄에 세워 보세요');
     tips.push('상성이 좋은 상대를 노리면 1.5배로 때려요. 카드 오른쪽 위 속성을 보세요');
-    tips.push('덱 화면의 자동 완성으로 더 강한 카드를 넣어 보세요');
+    // Only once the deck screen is open (it opens after gate 2 of the border village)
+    if (this.deckScreenOpen()) tips.push('덱 화면의 자동 완성으로 더 강한 카드를 넣어 보세요');
     const last = localStorage.getItem('card_road_last_tip') ?? '';
     const pick = tips.find(t => t !== last) ?? tips[0];
     localStorage.setItem('card_road_last_tip', pick);
@@ -5159,7 +5236,7 @@ export class BattleController {
             picked
               ? `${josa(getCard(picked).name, '을', '를')} 가졌어요`
               : this.lootAskIdx >= 0 && rs.rewardChoices[this.lootAskIdx]
-                ? `${getCard(rs.rewardChoices[this.lootAskIdx]).name} · 한 번 더 누르면 가져요 <button class="bt-loot-look" data-inspect-card="${rs.rewardChoices[this.lootAskIdx]}">자세히</button>`
+                ? `<span class="bt-pick-t">${getCard(rs.rewardChoices[this.lootAskIdx]).name} · 한 번 더 누르면 가져요</span> <button class="bt-loot-look" data-inspect-card="${rs.rewardChoices[this.lootAskIdx]}">자세히</button>`
                 : rs.pityTriggered
                   ? '희귀 등급 이상이 꼭 있어요! 가질 카드 한 장을 골라요'
                   : '가질 카드 한 장을 골라요'
@@ -5270,18 +5347,34 @@ export class BattleController {
         return c.type === 'creature' && (c.tier ?? 1) === 1 && this.isCardPlayableNow(idx);
       });
       const heroCanAtk = canSlotAttack(this.state, 0, P0.masterSlot);
-      const handLeft = P0.hand.some((_, idx) => this.isCardPlayableNow(idx));
-      const hint = !hasBoardUnit && hasPlayableLv1
-        ? '아래 생물 카드를 초록 칸으로 끌어 놓아요 (카드를 누르고 칸을 눌러도 돼요)'
-        : canAnyUnitAtk || heroCanAtk
-          ? '밝은 캐릭터를 적에게 끌어 놓으면 공격해요'
-          : this.cfg.tutorialGuideStage === 2 && !P0.moveUsed && hasBoardUnit
-            ? '내 생물이 선 칸을 누르면 앞줄과 뒷줄을 옮길 수 있어요'
-            : handLeft
-              ? '카드를 더 낼 수 있어요. 끌어서 내 보세요'
-              : canSkill
-                ? '소울이 남았어요. 주인공 기술을 쓰거나 끝내기를 누르세요'
-                : '다 했으면 빛나는 끝내기 버튼을 누르세요';
+      const done = this.tutoDone();
+      const canUltNow = getUltimateTargets(this.state, 0).length > 0;
+      const hasLv2 = P0.hand.some((cid, idx) => (getCard(cid).tier ?? 1) === 2 && this.isCardPlayableNow(idx));
+      const strong = this.canStrongHit();
+      if (strong && !done.elementTold) {
+        this.tutoElementTurn = this.state.turnNo;
+        this.markTuto('elementTold');
+      }
+      const spentNow = !P0.hand.some((_, k) => this.isCardPlayableNow(k)) && ![0, 1, 2, 3, 4, 5].some(k => canSlotAttack(this.state, 0, k));
+      // One line at a time, only for what has not been tried yet in gates 1-2 (a done move is never asked again)
+      const hint =
+        !done.summon && !hasBoardUnit && hasPlayableLv1
+          ? '아래 생물 카드를 초록 칸으로 끌어 놓아요 (카드를 누르고 칸을 눌러도 돼요)'
+          : !done.attack && (canAnyUnitAtk || heroCanAtk)
+            ? '밝은 캐릭터를 적에게 끌어 놓으면 공격해요'
+            : strong && this.tutoElementTurn === this.state.turnNo && !done.element
+              ? '속성 상성이 좋은 적을 치면 1.5배로 때려요. 카드 오른쪽 위 속성을 보세요'
+              : !done.sac && hasLv2 && hasBoardUnit
+                ? 'Lv.2 카드는 내 생물 하나를 바쳐서 불러요. 카드를 내 생물 위로 끌어 놓아요'
+                : !done.move && !P0.moveUsed && hasBoardUnit && this.cfg.tutorialGuideStage === 2
+                  ? '내 생물이 선 칸을 누르면 앞줄과 뒷줄을 옮길 수 있어요'
+                  : !done.ult && canUltNow
+                    ? '주황 막대가 찼어요. 결전 기술을 뒤집어 보세요'
+                    : !done.skill && canSkill && this.cfg.tutorialGuideStage === 2
+                      ? '소울이 남았어요. 주인공 기술을 써 보세요'
+                      : !done.end && spentNow
+                        ? '다 했으면 빛나는 끝내기 버튼을 누르세요'
+                        : '';
       tutoBannerHtml = hint;
     }
     const canUlt = !this.busy && this.state.cur === 0 && getUltimateTargets(this.state, 0).length > 0;
@@ -5337,7 +5430,7 @@ export class BattleController {
       </div>
       <button class="bt-gear" data-act="openBattleMenu" aria-label="전투 메뉴" title="전투 메뉴">${GEAR_SVG}</button>
       <div class="bt-mid">
-        <p class="scm-yellow-msg ${this.sel.kind === 'none' && tutoBannerHtml ? 'is-guide' : ''}" role="status">${this.endAsk || this.state.winner !== null ? this.message : this.sel.kind === 'none' && tutoBannerHtml ? tutoBannerHtml : this.sel.kind === 'none' && canEnd ? (this.state.bossIntent ? '' : this.idleHint()) : this.message}</p>
+        <p class="scm-yellow-msg ${this.sel.kind === 'none' && tutoBannerHtml ? 'is-guide' : ''}" role="status">${this.endAsk || this.state.winner !== null ? this.message : this.sel.kind === 'none' && tutoBannerHtml ? tutoBannerHtml : this.sel.kind === 'none' && canEnd ? (this.state.bossIntent || this.cfg.tutorialGuideStage ? '' : this.idleHint()) : this.message}</p>
         ${this.state.bossIntent && this.state.winner === null && this.sel.kind === 'none' ? `<p class="bt-alert is-warn">${BOSS_MOVE_TEXT[this.state.bossIntent.kind].name}: ${this.state.bossIntent.text}</p>` : view.chance && this.sel.kind === 'none' ? '<p class="bt-alert is-chance">지금 이길 수 있어요!</p>' : view.danger && this.state.cur === 0 && this.sel.kind === 'none' ? '<p class="bt-alert">위험! 다음 공격에 질 수 있어요</p>' : ''}
         ${landCard || tribePillsHtml || terrainDef ? `<p class="bt-state">${terrainDef ? `<button data-act="terrainInfo" title="${terrainDef.fullDesc}">${pxElementIcon(terrainDef.el, 13)} ${terrainDef.name}</button>` : ''}${landCard ? `<button data-inspect-card="${landCard.id}">${pxElementIcon(landCard.el, 13)} ${landCard.name}</button>` : ''}${tribePillsHtml}</p>` : ''}
       </div>
