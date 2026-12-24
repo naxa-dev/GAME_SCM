@@ -190,7 +190,7 @@ export function loadFilms(...names: string[]) {
  * Plays the cutscene over everything, then calls done once. A tap skips it.
  * Timers, not video events, drive the timeline: a film that fails to load only leaves the effects.
  */
-export function playFilm(kind: 'summon' | 'craft', tier: ShowTier, done: () => void) {
+export function playFilm(kind: 'summon' | 'craft' | 'craft5', tier: ShowTier, done: () => void) {
   if (calm()) {
     done();
     return;
@@ -203,7 +203,7 @@ export function playFilm(kind: 'summon' | 'craft', tier: ShowTier, done: () => v
   box.setAttribute('aria-label', kind === 'summon' ? '소환하는 중' : '조합하는 중');
   box.innerHTML = '<i class="cine-dim"></i><i class="cine-tint"></i><i class="cine-flash"></i><span>누르면 건너뛰기</span>';
   // Where the star circle, or the cards above the altar, sit in the films
-  const layer = new SparkLayer(kind === 'craft' ? 0.37 : wide() ? 0.66 : 0.67);
+  const layer = new SparkLayer(kind === 'summon' ? (wide() ? 0.66 : 0.67) : 0.37);
   box.insertBefore(layer.el, box.firstChild);
   document.body.appendChild(box);
 
