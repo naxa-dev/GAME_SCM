@@ -7889,3 +7889,11 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .gear-room .gr-items[aria-label^="발밑"] span { aspect-ratio: 1; }
 .gear-room .gr-items[aria-label^="발밑"] img { object-fit: fill !important; }
 .gear-room .gr-slots [data-eq-slot="weapon"] img { aspect-ratio: 1; height: auto; object-fit: fill; }
+/* 자유 대전, short landscape: 싸우기 and its reward line fit the 44px button with room above and below */
+@media (orientation: landscape) and (max-height: 500px) {
+  .duel-room .hm-go .hp-go[data-act="startSkirmish"] { font-size: 15.5px; line-height: 1.1; gap: 1px; padding-block: 3px; }
+  .duel-room .hm-go .hp-go[data-act="startSkirmish"] .du-win { font-size: 11px; line-height: 1.15; }
+  .duel-room .hm-go .hp-go[data-act="startSkirmish"] .du-win .px-icon { width: 12px !important; height: 12px !important; }
+}
+/* Rival lines (the stag's long one) break evenly, no single syllable left alone */
+.duel-room .hp-copy :is(.hp-role, .cr-desc) { text-wrap: balance; }

@@ -1534,7 +1534,8 @@ export class AppShell {
       speedOpen: () => speedBoostLeftMs(this.save) > 0,
       nextLabel: opts.tower ? (() => { const up = towerFloor(opts.tower.floor + 1); return `다음 층 (${up.floor}층 · ${up.isGuardian ? '수호자' : up.ruleName})`; })() : undefined,
       // After a loss the deck room is one tap away, as the loss tip suggests
-      onFixDeck: getFeatureUnlockStatus(this.save, 'deck').unlocked
+      // A random deck cannot be fixed: no 덱 고치기 then (the result screen keeps its plain 나가기)
+      onFixDeck: getFeatureUnlockStatus(this.save, 'deck').unlocked && !opts.playerDeckOverride
         ? () => {
             // Back from the deck lands where the loss was: this gate's briefing, or the rival list of 자유 대전
             this.deckReturnNext = ws
@@ -1736,7 +1737,8 @@ export class AppShell {
                 bossJoinCardId = stagRes.cardId;
                 stagEndingLine = battleHard
                   ? '✦ 진 엔딩 달성: 전설 칠흑성좌의 신왕이 동료 카드로 합류했어요!'
-                  : '✦ 엔딩 달성: 칠흑성좌의 신왕이 합류하고 월드맵에 검은 촛불(어려움) 모드가 열렸어요!';
+                  : // Two short lines so the win screen keeps room for the hero (the gear is added to the second line)
+                    '✦ 엔딩! 칠흑성좌의 신왕이 합류했어요<br />검은 촛불(어려움) 열림';
               }
             }
 
@@ -1825,7 +1827,9 @@ export class AppShell {
           // A free duel is practice: even the stag there gives plain experience
           const big = Boolean(opts.tower || (ws && ws.nodeKind !== 'normal') || (opts.guardian && !opts.skirmish));
           const grow = grantHeroXp(this.save, hero, fin.won, big);
-          if (grow) out.unlocked = [out.unlocked, grow].filter(Boolean).join('<br />');
+          // The ending win keeps its lines few (the hero must still fit): the level-up rides on the last line, in short
+          const ending = Boolean(out.unlocked?.includes('✦ 엔딩!'));
+          if (grow) out.unlocked = ending ? `${out.unlocked} · ${grow.split('!')[0]}!` : [out.unlocked, grow].filter(Boolean).join('<br />');
           persistSave(this.save);
         }
         return out;
@@ -5352,6 +5356,14 @@ export class AppShell {
     });
     this.bindEvents();
     this.turnCard();
+    // 자유 대전 rival row (one scrolling row on short phones): the chosen rival stays in view after the redraw
+    const foeRow = this.root.querySelector<HTMLElement>('.duel-room .du-foes');
+    const foeOn = foeRow?.querySelector<HTMLElement>('.hp-face.on');
+    if (foeRow && foeOn && foeRow.scrollWidth > foeRow.clientWidth) {
+      const row = foeRow.getBoundingClientRect();
+      const it = foeOn.getBoundingClientRect();
+      foeRow.scrollLeft += it.left - row.left - (row.width - it.width) / 2;
+    }
     // Gear room note: once it has faded it leaves the page (and the message is cleared), so the description and the
     // set panel it covered come back; a timer does the same where animations are off (reduced motion)
     const gearNote = this.root.querySelector<HTMLElement>('.gear-room .gr-toast:not(.is-ask)');
