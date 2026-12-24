@@ -7529,3 +7529,29 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 /* Home: every locked door says when it opens; the next one to open is the brightest */
 .home-screen .hm-nav em small.hm-gate { display: block; white-space: nowrap; }
 .home-screen .hm-nav em small.hm-gate.is-next { color: #ffd98a; }
+/* Free duel round 2: a locked rival names its element, and the deck tabs take a full fingertip */
+.du-foes .du-lockface { grid-template-rows: auto auto; align-content: center; gap: 1px; }
+.du-foes .du-lockface small { color: #9aa1b8; font: 700 10.5px/1 var(--font-ui); white-space: nowrap; }
+.duel-room .du-mode button { min-height: 44px; }
+.duel-room .dc-toast { padding: 6px 10px; border-radius: 10px; background: rgba(60, 44, 12, .85); box-shadow: inset 0 0 0 1px rgba(255, 216, 115, .4); }
+.daily-room .dc-pips-key b { color: #ffd98a; }
+@media (orientation: landscape) and (max-height: 500px) { .daily-room .dc-pips-key { display: block; margin: 0 0 4px; font-size: 11px; } }
+/* First hero pick: tapping a locked hero answers in a lit note, not a grey line */
+.welcome-room .hp-note.is-said { padding: 7px 10px; border-radius: 10px; background: rgba(60, 44, 12, .88); box-shadow: inset 0 0 0 1px rgba(255, 216, 115, .45); color: #ffe7a3; font-weight: 700; }
+/* Gear room: a note in the copy area replaces the description under it instead of sitting on top of its lines */
+.gear-room .hp-copy:has(> .gr-toast) .gr-desc { visibility: hidden; }
+/* Gear pieces: what each one adds, before it is worn */
+.gear-room .gr-stat { display: block; color: #9fe0a9; font: 700 11px/1.2 var(--font-ui); white-space: nowrap; }
+.gear-room .gr-pieces em, .gear-room [data-try-gear] em { font-size: 12px; }
+/* Mission rows: one gold button on the board (모두 받기); a row's own claim is a gold-rimmed button */
+.ms-list li button[data-claim-mission] { background: rgba(58, 44, 14, .9); color: #ffe7a3; box-shadow: inset 0 0 0 1.5px #f2cf7c; }
+/* Rating ask: the hero who just won stands over the words */
+.rating-card .rating-art { position: relative; display: grid; place-items: end center; height: 120px; margin: -8px 0 6px; }
+.rating-card .rating-art .px-sprite, .rating-card .rating-art img { max-height: 112px; width: auto; image-rendering: pixelated; position: relative; }
+.rating-card .rating-art .hp-light { position: absolute; inset: 20% 20% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 210, 120, .35), transparent); }
+.rating-card .hm-duel small { display: block; font-size: 11.5px; font-weight: 600; opacity: .8; }
+/* Pull results: 새 카드 sits inside the card like 중복 and 새 등급, so nothing spills onto the row above */
+.sum-own.is-new { background: #c8372a !important; color: #fff !important; box-shadow: 0 0 0 1.5px #fff !important; }
+/* Codex reward line reads as one sentence at any width (flex split it into scattered words in a narrow column) */
+.cx-rsum { display: block; padding: 13px 12px; min-height: 0; }
+.cx-rsum b { white-space: nowrap; }

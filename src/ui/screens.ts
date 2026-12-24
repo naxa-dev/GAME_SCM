@@ -1448,6 +1448,8 @@ export class AppShell {
     const ensurePendingLootGranted = () => this.grantPendingLoot();
 
     this.screen = 'battle';
+    // A note from before the battle (like last battle's reward on launch) must not greet the player again afterwards
+    this.toastMsg = '';
     this.setPinchZoom(false);
     this.root.classList.add('in-battle');
     this.battle = new BattleController(this.root, {
@@ -1847,9 +1849,8 @@ export class AppShell {
       shopUnlocked && this.save.storeSeenDay !== todayDateKey() && getRemainingDailyAdCount(this.save, 'gems') + getRemainingDailyAdCount(this.save, 'freePull') > 0;
     // Everything waiting, in the order the "받을 보상" chip opens them
     const waiting = [hasMissionDot && '미션', chestRegion && '별 상자', canSummon && '무료 소환', hasMilestoneDot && '도감 보상'].filter(Boolean) as string[];
-    // While the "받을 보상" line lists them, those doors drop their own red dots: one call to act, not five
-    const bundled = waiting.length >= 2 && this.save.clearedStages.length > 0;
-    const dot = (on: unknown) => Boolean(on) && !bundled;
+    // Each door keeps its own red dot, so the "받을 보상" line and the doors always agree
+    const dot = (on: unknown) => Boolean(on);
 
     // Next recommended World Region / Stage summary for primary hero banner
     const activeRegion = this.roadRegion();
@@ -2291,7 +2292,7 @@ export class AppShell {
           <i class="hp-light"></i><i class="hp-shadow"></i>
           ${renderRivalFullSprite(st)}
           <dl class="gr-stats">
-            <div><dt>체력</dt><dd>${st.hp}</dd></div>
+            <div><dt>상대 체력</dt><dd>${st.hp}</dd></div>
             ${st.manaBonus > 0 ? `<div><dt>추가 소울</dt><dd>${st.manaBonus}</dd></div>` : ''}
           </dl>
         </div>
@@ -2411,7 +2412,7 @@ export class AppShell {
               .join('')}
           </div>
           <button class="hp-go" data-act="confirmStarterMaster">${josa(name, '과', '와')} 여정 시작하기</button>
-          <p class="hp-note" role="status">${this.lockedTap ? (HERO_UNLOCK_NOTE[this.lockedTap] ?? `${josa(MASTERS[this.lockedTap].name.split(' ').pop() ?? '', '은', '는')} 지역 수호자를 물리치면 합류해요`) : '잿빛 전술가 로안과 함께 출발해요. 다섯 지역 수호자를 이길 때마다 새 동료가 합류해요!'}</p>
+          <p class="hp-note ${this.lockedTap ? 'is-said' : ''}" role="status">${this.lockedTap ? (HERO_UNLOCK_NOTE[this.lockedTap] ?? `${josa(MASTERS[this.lockedTap].name.split(' ').pop() ?? '', '은', '는')} 지역 수호자를 물리치면 합류해요`) : '잿빛 전술가 로안과 함께 출발해요. 다섯 지역 수호자를 이길 때마다 새 동료가 합류해요!'}</p>
         </div>
       </div>
     `;
@@ -2449,7 +2450,7 @@ export class AppShell {
           <i class="hp-light"></i><i class="hp-shadow"></i>
           ${renderRivalFullSprite(foe)}
           <dl class="gr-stats">
-            <div><dt>체력</dt><dd>${hp}</dd></div>
+            <div><dt>상대 체력</dt><dd>${hp}</dd></div>
             <div><dt>속성</dt><dd>${ELEMENTS[foe.el].name}</dd></div>
             ${levels[this.skirmishDiff].manaBonus > 0 ? `<div><dt>추가 소울</dt><dd>${levels[this.skirmishDiff].manaBonus}</dd></div>` : ''}
           </dl>
@@ -2466,7 +2467,7 @@ export class AppShell {
           <div class="du-mode" role="group" aria-label="덱 고르기"><button class="${randomMode ? '' : 'on'}" data-duel-mode="mine" aria-pressed="${!randomMode}">내 덱</button><button class="${randomMode ? 'on' : ''}" data-duel-mode="random" aria-pressed="${randomMode}">랜덤 덱</button></div>
           <div class="du-foes" role="group" aria-label="상대 고르기">${SKIRMISH_RIVALS.map((st, i) =>
             skirmishRivalLock(this.save, st)
-              ? `<button class="hp-face is-locked" data-pick-rival="locked" data-lock-why="${skirmishRivalLock(this.save, st)}" aria-disabled="true" aria-label="잠긴 상대, ${skirmishRivalLock(this.save, st)}"><span class="face du-lockface">${pxIcon('lock', 16)}</span></button>`
+              ? `<button class="hp-face is-locked" data-pick-rival="locked" data-lock-why="${skirmishRivalLock(this.save, st)}" aria-disabled="true" aria-label="잠긴 상대, ${skirmishRivalLock(this.save, st)}"><span class="face du-lockface">${pxIcon('lock', 16)}<small aria-hidden="true">${ELEMENTS[st.el].name}</small></span></button>`
               : `<button class="hp-face el-${st.el} ${st === foe ? 'on' : ''}" data-pick-rival="${i}" aria-pressed="${st === foe}" aria-label="${st.name}, ${ELEMENTS[st.el].name} 속성">${renderFaceHtml(MASTERS[st.masterId].motif, st.el, st.guardian ?? st.sprite)}</button>`
           ).join('')}</div>
           <div class="du-levels" role="group" aria-label="난이도">${(Object.keys(levels) as (keyof typeof levels)[])
@@ -2953,7 +2954,7 @@ export class AppShell {
           ? `${elName} 속성 카드만 나와요`
           : `★★★★가 나오면 절반은 ${josa(boss.name, '이에요', '예요')}`;
     const card = (id: string, g: Grade) => renderCardFace(getCard(withGrade(id, g)));
-    const front = `<button class="is-front" data-inspect-card="${withGrade(coverId, 5)}" aria-label="${cover.name} 자세히, 전설 등급 모습">${card(coverId, 5)}<span class="sm-sample">전설 등급 모습</span></button>`;
+    const front = `<button class="is-front" data-inspect-card="${withGrade(coverId, 5)}" aria-label="${cover.name} 자세히, 전설 홀로 모습">${card(coverId, 5)}<span class="sm-sample">전설 홀로 모습</span></button>`;
     const els = Object.keys(ELEMENT_COVER) as Exclude<ElementType, 'neutral'>[];
     const bosses = PICKUP_UR_BOSSES.map(p => p.cardId);
     const elOf = (id: string) => getCard(id).el;
@@ -2976,9 +2977,11 @@ export class AppShell {
       const attr = storeGems ? 'data-nav="store" data-store-to="buy"' : 'data-nav="stages"';
       const where = storeGems ? '상점에서 무료 보석 받기' : '별 상자 · 오늘의 촛불에서 모아요';
       // The big button keeps saying 10회 소환, so the summon buttons never swap places
-      const label = small ? '보석 얻기' : `10회 소환 · ${need - gems}개 부족`;
-      const sub = small ? `${what} ${need} · ${need - gems}개 부족` : where;
-      return `<button class="${small ? 'hm-duel' : 'hp-go is-tall is-short'}" ${attr} aria-label="${what} 소환은 보석 ${need}개, ${need - gems}개 더 필요, ${where}">${label} ›<small>${sub}</small></button>`;
+      // While one summon is affordable, that button is the gold one and this door steps back to the plain style
+      const plain = small || gems >= GEM_COST_SINGLE;
+      const label = small ? '보석 얻기' : plain ? '10회 소환' : `10회 소환 · ${need - gems}개 부족`;
+      const sub = small ? `${what} ${need} · ${need - gems}개 부족` : plain ? `${need - gems}개 부족 · 보석 얻기` : where;
+      return `<button class="${plain ? 'hm-duel' : 'hp-go'} ${small ? '' : 'is-tall is-short'}" ${attr} aria-label="${what} 소환은 보석 ${need}개, ${need - gems}개 더 필요, ${where}">${label} ›<small>${sub}</small></button>`;
     };
     const body = `
       <div class="hp-figure">
@@ -3018,7 +3021,7 @@ export class AppShell {
                 }
           ${
             gems >= GEM_COST_SINGLE
-              ? `<button class="hm-duel" data-act="gemSummon1">1회 소환<small>${pxIcon('gem', 12)} ${GEM_COST_SINGLE} · ${Math.floor(gems / GEM_COST_SINGLE)}번 가능</small></button>`
+              ? `<button class="${gems < GEM_COST_TEN && !freeTen ? 'hp-go is-tall' : 'hm-duel'}" data-act="gemSummon1">1회 소환<small>${pxIcon('gem', 12)} ${GEM_COST_SINGLE} · ${Math.floor(gems / GEM_COST_SINGLE)}번 가능</small></button>`
               : gems < GEM_COST_TEN && !freeTen
                 ? `<button class="hm-duel" data-act="openOddsModal">확률 보기<small>천장 ${left}번 남음</small></button>`
                 : gemDoor(GEM_COST_SINGLE, true)
@@ -3257,7 +3260,7 @@ export class AppShell {
         altar = buyer;
       }
       if (list.length || bulk.totalCards) {
-        foot += `<button class="${pick ? 'hm-duel' : 'hp-go'}" data-act="execBulkSell" ${bulk.totalCards > 0 ? '' : 'disabled'}>한 번에 팔기<small>${bulk.totalCards ? `${bulk.totalCards}장 · ${bulk.totalGold.toLocaleString()}골드` : '팔 겹친 카드 없음'}</small></button>`;
+        foot += `<button class="${pick ? 'hm-duel' : 'hp-go'}" data-act="execBulkSell" ${bulk.totalCards > 0 ? '' : 'disabled'}>한 번에 팔기<small>${bulk.totalCards ? `${bulk.totalCards}장 · ${bulk.totalGold.toLocaleString()}골드` : `이름마다 ${MAX_COPIES}장 넘는 카드만 팔아요`}</small></button>`;
       } else {
         // Nothing to sell yet: one place to get cards, no repeated "nothing" lines
         foot = `<button class="hp-go" data-act="goGemShop">소환하러 가기</button><button class="hm-duel" data-nav="stages">관문으로</button>`;
@@ -3383,7 +3386,7 @@ export class AppShell {
           }</p>
           ${note ? `<p class="dc-toast" role="status">${note}</p>` : ''}
           <p class="dc-pips" role="img" aria-label="연속 ${streak}일, 3일째마다 고급 카드, 7일째 희귀 카드">${pips}</p>
-          <p class="dc-pips-key" aria-hidden="true">촛불 하나가 하루 · 테두리 촛불은 3일째 고급 카드, 7일째 희귀 카드</p>
+          <p class="dc-pips-key" aria-hidden="true"><b>${won ? `연속 ${streak}일째 밝힘` : `이기면 연속 ${streak + 1}일째`}</b> · 촛불 하나가 하루, 테두리 촛불은 3일째 고급·7일째 희귀 카드</p>
           <p class="cr-desc dc-gift" ${clockBack ? 'hidden' : ''}>${
             won
               ? `내일도 이기면 연속 ${streak + 1}일 · 보석 ${dailyGems(streak + 1)}개${/일째에/.test(gift) ? '' : `와 ${gift}`}`
@@ -3461,7 +3464,7 @@ export class AppShell {
           <i class="hp-light"></i><i class="hp-shadow"></i>
           <img class="px-sprite" src="./assets/sprites/${tf.stage.sprite}.png" alt="" draggable="false" style="--nh:${SPRITE_HEIGHT[tf.stage.sprite ?? ''] ?? 54};--sp-flip:-1" />
           <dl class="gr-stats">
-            <div><dt>체력</dt><dd>${tf.stage.hp}</dd></div>
+            <div><dt>상대 체력</dt><dd>${tf.stage.hp}</dd></div>
             <div><dt>속성</dt><dd>${ELEMENTS[tf.stage.el].name}</dd></div>
             ${tf.stage.manaBonus ? `<div><dt>추가 소울</dt><dd>${tf.stage.manaBonus}</dd></div>` : ''}
           </dl>
@@ -3756,7 +3759,7 @@ export class AppShell {
               // The sure slot is marked once, on the first card that matches it
               const sure = Boolean(pr.sureId) && id === pr.sureId && shown.indexOf(id) === k;
               const first = isFirstFind(shown, pr.newlyDiscovered, k);
-              return `<button class="g${g} t${showTier(id)}" data-inspect-card="${id}" style="--i:${k}" aria-label="${c.name}, ${rarityStarsLabel(c.rarity)}, ${GRADE_NAMES[g]} 등급${first ? ', 새 카드' : pr.newCards.includes(id) ? ', 새 등급' : ', 중복'}">${renderCardFace(c)}${first ? NEW_STAMP : pr.newCards.includes(id) ? '<em class="sum-own is-grade">새 등급</em>' : `<em class="sum-own">중복${this.save.collection[id] ? ` · 보유 ${this.save.collection[id]}` : ''}</em>`}${sure ? '<i class="sum-sure" aria-hidden="true">확정</i>' : ''}<small><b>${c.name}</b>${rarityStarsLabel(c.rarity)} · ${GRADE_NAMES[g]} 등급</small></button>`;
+              return `<button class="g${g} t${showTier(id)}" data-inspect-card="${id}" style="--i:${k}" aria-label="${c.name}, ${rarityStarsLabel(c.rarity)}, ${GRADE_NAMES[g]} 등급${first ? ', 새 카드' : pr.newCards.includes(id) ? ', 새 등급' : ', 중복'}">${renderCardFace(c)}${first ? '<em class="sum-own is-new">새 카드</em>' : pr.newCards.includes(id) ? '<em class="sum-own is-grade">새 등급</em>' : `<em class="sum-own">중복${this.save.collection[id] ? ` · 보유 ${this.save.collection[id]}` : ''}</em>`}${sure ? '<i class="sum-sure" aria-hidden="true">확정</i>' : ''}<small><b>${c.name}</b>${rarityStarsLabel(c.rarity)} · ${GRADE_NAMES[g]} 등급</small></button>`;
             })
             .join('')}
         </div>
@@ -3888,7 +3891,7 @@ export class AppShell {
       : shortBase
         ? { long: `<b class="is-warn">조합하려면 골드가 ${RANDOM_CRAFT_GOLD_COST[1]} 이상 필요해요</b>전투·미션 보상이나 <button class="cf-link" data-act="goSellCards">카드 팔기</button>로 모아요`, short: `골드 ${RANDOM_CRAFT_GOLD_COST[1]} 이상 필요` }
         : precious.length
-          ? { long: `<b class="is-warn">${josa(getCard(precious[0]).name, '은', '는')} 마지막 남은 카드예요 · 조합하면 손에서 사라져요</b>`, short: '마지막 남은 카드가 들어 있어요' }
+          ? { long: `<b class="is-warn">${josa(getCard(precious[0]).name, '은', '는')} 마지막 남은 카드예요 · 조합하면 손에서 사라져요</b>`, short: `마지막 남은 ${getCard(precious[0]).name}${josa(getCard(precious[0]).name, '이', '가').slice(getCard(precious[0]).name.length)} 들어 있어요` }
           : risky.length
             ? { long: `<b class="is-warn">${GRADE_NAMES[riskyGrade]} 재료가 더 낮은 등급으로 나올 수 있어요</b>`, short: `${GRADE_NAMES[riskyGrade]} 재료가 낮게 나올 수 있어요` }
             : failHigh
@@ -4058,7 +4061,7 @@ export class AppShell {
   /** Deck box: one filter button; sort, element and the other filters live in its panel */
   private renderDeckFilter(withSort = true): string {
     const open = this.deckFilterOpen;
-    const sorts = { cost: '비용순', rarity: '희귀도(★)순', grade: '등급순', name: '이름순' } as const;
+    const sorts = { cost: '비용순', rarity: '별(★)순', grade: '홀로 등급순', name: '이름순' } as const;
     const picked = [
       this.elFilter !== 'all' ? ELEMENTS[this.elFilter].name : '',
       this.rarityFilter !== 'all' ? rarityStarsLabel(this.rarityFilter) : '',
@@ -4090,8 +4093,8 @@ export class AppShell {
                   ${this.screen === 'store' ? `<div aria-label="정렬"><em>정렬</em>${chip(this.storeSort === 'book', 'data-store-sort="book"', '도감순')}${chip(this.storeSort === 'price', 'data-store-sort="price"', '비싼 순')}${chip(this.storeSort === 'spare', 'data-store-sort="spare"', '많은 순')}</div>` : ''}
                   ${withSort ? `<div aria-label="보기"><em>보기</em>${chip(!this.deckAddableOnly, 'data-act="toggleDeckAddable"', '모든 카드')}${chip(this.deckAddableOnly, 'data-act="toggleDeckAddable"', '넣을 수 있는 것만')}</div>` : ''}
                   <div aria-label="속성"><em>속성</em>${chip(this.elFilter === 'all', 'data-el-filter="all"', '전체')}${ELEMENT_ORDER.map(el => chip(this.elFilter === el, `data-el-filter="${el}"`, ELEMENTS[el].name, `el-${el}`)).join('')}</div>
-                  <div aria-label="등급"><em>등급</em>${chip(this.gradeFilter === 'all', 'data-grade-filter="all"', '전체')}${GRADES.map(g => chip(this.gradeFilter === g, `data-grade-filter="${g}"`, GRADE_NAMES[g], `g${g}`)).join('')}</div>
-                  <div aria-label="희귀도"><em>희귀도</em>${(['all', 'N', 'R', 'SR', 'UR'] as const).map(r => chip(this.rarityFilter === r, `data-rarity-filter="${r}"`, r === 'all' ? '전체' : rarityStarsLabel(r))).join('')}</div>
+                  <div aria-label="홀로 등급"><em>홀로 등급</em>${chip(this.gradeFilter === 'all', 'data-grade-filter="all"', '전체')}${GRADES.map(g => chip(this.gradeFilter === g, `data-grade-filter="${g}"`, GRADE_NAMES[g], `g${g}`)).join('')}</div>
+                  <div aria-label="별 (카드 체급)"><em>별</em>${(['all', 'N', 'R', 'SR', 'UR'] as const).map(r => chip(this.rarityFilter === r, `data-rarity-filter="${r}"`, r === 'all' ? '전체' : rarityStarsLabel(r))).join('')}</div>
                   <div aria-label="종류"><em>종류</em>${(['all', 'creature', 'spell', 'trap', 'land'] as const).map(t => chip(this.typeFilter === t, `data-type-filter="${t}"`, t === 'all' ? '전체' : TYPE_NAMES[t])).join('')}</div>
                   ${withSort && creaturesOnly ? `<div aria-label="생물 Lv"><em>생물 Lv</em>${(['all', 1, 2, 3] as const).map(t => chip(this.tierFilter === t, `data-tier-filter="${t}"`, t === 'all' ? '전체' : `Lv.${t}`)).join('')}</div>` : ''}
                   ${creaturesOnly ? `<div aria-label="종족"><em>종족</em>${chip(this.tribeFilter === 'all', 'data-tribe-filter="all"', '전체')}${(Object.keys(TRIBES) as Tribe[]).map(t => chip(this.tribeFilter === t, `data-tribe-filter="${t}"`, TRIBES[t].name)).join('')}</div>` : ''}
@@ -4708,6 +4711,7 @@ export class AppShell {
             <i class="gr-el" aria-hidden="true">${pxElementIcon(it.el, 12)}</i>
             <span>${art ? `<img src="${art.url}" alt="" draggable="false" />` : pxElementIcon(it.el, 20)}</span>
             <em>${it.name.split(' ').slice(-2).join(' ')}</em>
+            ${it.bonusHp || it.bonusAtk ? `<b class="gr-stat" aria-hidden="true">${[it.bonusHp ? `체력 +${it.bonusHp}` : '', it.bonusAtk ? `공격 +${it.bonusAtk}` : ''].filter(Boolean).join(' · ')}</b>` : ''}
             <small>${state}</small>
           </button>`;
         })
@@ -4839,7 +4843,7 @@ export class AppShell {
       const bossId = withGrade(this.day7BossChoice, 3);
       const cardOf = (d: (typeof ATTENDANCE_DAYS)[number]) => (d.day === 7 ? bossId : d.bonusCardId);
       const text = (d: (typeof ATTENDANCE_DAYS)[number]) =>
-        [cardOf(d) ? `${getCard(cardOf(d)!).name} (희귀 등급)` : '', d.gems ? `보석 ${d.gems}개` : '', d.gold ? `${d.gold}골드` : ''].filter(Boolean).join(', ');
+        [cardOf(d) ? `${d.day === 7 ? '고른 보스: ' : ''}${getCard(cardOf(d)!).name} (희귀 등급)` : '', d.gems ? `보석 ${d.gems}개` : '', d.gold ? `${d.gold}골드` : ''].filter(Boolean).join(', ');
       const art = (d: (typeof ATTENDANCE_DAYS)[number]) =>
         cardOf(d)
           ? renderCardFace(getCard(cardOf(d)!))
@@ -4865,8 +4869,10 @@ export class AppShell {
       // Today and this week, the lists that reset; the one-time list has its own heading below
       const dailies = shown.filter(m => m.category === 'daily');
       const weeklies = shown.filter(m => m.category === 'weekly' && !locked(m));
-      const dDone = dailies.filter(m => claimed.has(m.id)).length;
-      const wDone = weeklies.filter(m => claimed.has(m.id)).length;
+      // Done means done, claimed or still waiting to be claimed, so the bar never reads 0 with rewards ready
+      const done = (m: (typeof MISSION_DEFS)[number]) => claimed.has(m.id) || m.progressOf(this.save) >= m.target;
+      const dDone = dailies.filter(done).length;
+      const wDone = weeklies.filter(done).length;
       altar = `<dl class="rg-stats ms-stats"><div><dt>오늘</dt><dd><b>${dDone}</b> / ${dailies.length}</dd><i style="--v:${dailies.length ? (dDone / dailies.length) * 100 : 0}%"></i></div><div class="is-star"><dt>이번 주</dt><dd><b>${wDone}</b> / ${weeklies.length}</dd><i style="--v:${weeklies.length ? (wDone / weeklies.length) * 100 : 0}%"></i></div></dl>`;
       const anyGo = shown.some(m => m.category !== 'achievement' && !claimed.has(m.id) && !locked(m) && MISSION_GO[m.id]);
       status = note || (ready.length ? `받을 보상 ${ready.length}개가 있어요` : anyGo ? '가기를 누르면 바로 하러 가요' : '오늘 할 일은 다 했어요');
@@ -4994,11 +5000,12 @@ export class AppShell {
     return `
       <div class="modal-backdrop rating-modal-backdrop" role="dialog" aria-modal="true" aria-label="평점 남기기">
         <div class="rating-card">
+          <div class="rating-art" aria-hidden="true"><i class="hp-light"></i>${renderCharacterSpriteHtml(MASTERS[getActiveDeck(this.save).masterId].motif)}</div>
           <h3>첫 지역 수호자를 물리쳤어요!</h3>
           <p>카드 로드: 촛불의 봉인이 즐거우셨다면 스토어에 짧은 응원과 별점을 남겨 주세요. 다음 업데이트에 큰 힘이 돼요!</p>
           <div class="rating-actions">
             <button class="hp-go" data-act="acceptRating">평점 남기러 가기</button>
-            <button class="hm-duel" data-act="dismissRating">괜찮아요</button>
+            <button class="hm-duel" data-act="dismissRating">괜찮아요<small>다시 묻지 않아요</small></button>
           </div>
         </div>
       </div>`;
