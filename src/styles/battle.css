@@ -1645,7 +1645,7 @@
 @keyframes btSwap { to { box-shadow: 0 0 18px #ffb938; } }
 .bt-unlock { margin: 8px auto 0 !important; color: #ffe2a0; font: 700 16px/1.45 var(--font-ui); word-break: keep-all; }
 /* [12/24] The gear sentence starts its own line on an upright phone (two sentences never run together); a wide screen keeps it on the same line so the reward rows below keep their room */
-@media (orientation: portrait) { .bt-unlock .bt-unlock-gear { display: block; } }
+@media (orientation: portrait) { .bt-unlock .bt-unlock-gear { display: block; } .bt-unlock .bt-unlock-sep { display: none; } }
 .bt-vs em { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); z-index: 3; width: max-content; max-width: 90%; padding: 8px 18px; border-radius: 12px; background: rgba(7, 8, 15, .8); color: #ffe2a0; font: 700 16px/1.4 var(--font-ui); font-style: normal; }
 .sd-unit.is-rival:not(.is-stag) .sd-shadow::after { content: ''; position: absolute; left: 50%; top: 50%; width: 170%; aspect-ratio: 2.1; transform: translate(-50%, -50%); border: 3px solid #ff6a50; border-radius: 50%; opacity: .85; box-shadow: 0 0 10px rgba(255, 80, 50, .5), inset 0 0 10px rgba(255, 80, 50, .35); }
 /* A beaten hero leaves no aim ring (or shadow) on its empty tile: both go in 200ms, two steps */
@@ -2438,6 +2438,30 @@
 /* [12/24] Short wide screens: the result copy row grows with its lines instead of running into the card row below */
 @media (orientation: landscape) and (max-height: 599px) {
   .scm-battle .modal-backdrop.card-room.bt-result { grid-template-rows: auto auto minmax(0, 1fr) auto; }
-  .scm-battle .bt-result .bt-unlock { font-size: 13px; line-height: 1.35; }
+  .scm-battle .modal-backdrop.bt-result .bt-unlock { font-size: 13px; line-height: 1.35; }
   .bt-result .bt-pick { min-height: 32px; }
+}
+
+.bt-result .bt-exit-top { display: none; }
+@media (orientation: landscape) and (max-height: 380px) { .scm-battle .modal-backdrop.card-room.bt-result.bt-result .bt-loot { --loot-w: 70px; } }
+/* [12/24] Short wide screens fit the whole result without scrolling: '승리', the stars and the gains share one row,
+   the reward-ad button joins the button row, buttons keep a fixed 44px+ height (never stretched), 12px under them.
+   Lower still (when it cannot fit), the button row stays pinned to the bottom while the rest scrolls */
+@media (orientation: landscape) and (max-height: 599px) {
+  .bt-result .hp-copy { display: flex; flex-wrap: wrap; align-items: center; column-gap: 14px; row-gap: 2px; }
+  .bt-result .hp-copy > * { flex: 1 1 100%; }
+  .bt-result .hp-copy > :is(.hp-name, .bt-stars, .bt-gain) { flex: 0 0 auto; width: auto; margin: 0 !important; }
+  .scm-battle .bt-result .hp-copy > .hp-name.hp-name { flex-basis: auto; }
+  .bt-result .hp-dock { display: flex; flex-wrap: wrap; align-content: safe flex-end; align-items: stretch; gap: 8px; padding-bottom: 12px; }
+  .bt-result .hp-dock > * { flex: 1 1 100%; margin: 0; }
+  .bt-result .hp-dock > :is(.bt-ad-btn, .bt-ad-done) { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 4px 8px; font-size: 12.5px; line-height: 1.2; white-space: normal; }
+  .bt-result .hp-dock > .hm-go { flex: 2 1 0; min-width: 0; align-self: end; }
+  .bt-result .hp-dock > :is(.bt-ad-btn, .bt-ad-done, .hm-go) { position: sticky; bottom: 12px; z-index: 2; }
+  .bt-result .hp-dock .hm-go { display: flex; gap: 8px; }
+  .bt-result .hp-dock .hm-go > button { flex: 1 1 auto; min-height: 44px; height: auto; align-self: end; padding-inline: 14px; white-space: nowrap; }
+  .bt-result .hp-dock > .hm-go { flex: 0 1 auto; }
+  .scm-battle .modal-backdrop.card-room.bt-result .bt-loot { --loot-w: min(82px, 21vh); }
+  /* With three buttons, 나가기 becomes the small top link so the ad button and the two main buttons share one row */
+  .bt-result .bt-exit-top { display: inline-flex; }
+  .bt-result:has(.bt-exit-top) .hm-go > .hm-duel[data-act='exit'] { display: none; }
 }

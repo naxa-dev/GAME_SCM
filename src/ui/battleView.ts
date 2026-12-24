@@ -5199,6 +5199,12 @@ export class BattleController {
     if (!modal || !img) return;
     modal.style.removeProperty('--n');
     modal.classList.remove('is-tight', 'no-figure');
+    // When the result has to scroll (a very low wide screen), the backdrop picture covers the whole scrolled height
+    const scene = modal.querySelector<HTMLElement>(':scope > .hp-scene');
+    if (scene) {
+      scene.style.removeProperty('height');
+      if (modal.scrollHeight > modal.clientHeight + 1) scene.style.height = `${modal.scrollHeight}px`;
+    }
     const n = parseFloat(getComputedStyle(modal).getPropertyValue('--n')) || 4;
     const fig = img.closest<HTMLElement>('.hp-figure');
     // The figure box clips its drawing, so the head must stay under the box's own top edge (and inside the screen)
@@ -5262,7 +5268,7 @@ export class BattleController {
       joinName && !joinSaid
         ? `<p class="sm-sure">${josa(joinName, '이', '가')} 함께해요${rs?.unlockedEquipName ? `. 장비 '${rs.unlockedEquipName}'도 얻었어요` : ''}</p>`
         : '';
-    const unlockLine = rs?.unlocked ? `${rs.unlocked}${joinSaid && rs.unlockedEquipName ? ` <span class="bt-unlock-gear">장비 '${rs.unlockedEquipName}'도 얻었어요</span>` : ''}` : '';
+    const unlockLine = rs?.unlocked ? `${rs.unlocked}${joinSaid && rs.unlockedEquipName ? `<span class="bt-unlock-sep"> · </span><span class="bt-unlock-gear">장비 '${rs.unlockedEquipName}'도 얻었어요</span>` : ''}` : '';
     const picked = this.pickedRewardCardId;
     const loot =
       won && rs?.rewardChoices && rs.rewardChoices.length > 0
@@ -5303,7 +5309,7 @@ export class BattleController {
       <div class="modal-backdrop hero-pick card-room bt-result ${won ? 'won' : draw ? 'draw' : 'lost'} ${loot ? 'has-loot' : ''} el-${m.el} ${!won && !draw && (SPRITE_HEIGHT[foeFile] ?? 54) > 70 ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="${title}">
         <div class="hp-scene" style="--tall:url('${ASSET}scenes/${scene}_tall.png');--wide:url('${ASSET}scenes/${scene}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
-          ${fixDeck ? '<button class="hp-link" data-act="exit">나가기</button>' : '<span></span>'}
+          ${fixDeck ? '<button class="hp-link" data-act="exit">나가기</button>' : canNext && !onward ? '<button class="hp-link bt-exit-top" data-act="exit">나가기</button>' : '<span></span>'}
           ${this.cfg.onGoShop ? '<button class="hp-link" data-act="goShop">소환하러 가기</button>' : ''}
         </div>
         <div class="hp-figure">
