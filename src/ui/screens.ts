@@ -2542,13 +2542,16 @@ export class AppShell {
     // Summon passes a lower number while a reveal still owes its duplicate refund
     const gold = opts.gold ?? this.save.gold;
     const inStore = this.screen === 'store';
+    // One way of writing per purse: when either amount is long enough to shorten, both shorten (24,680 → 2.4만 beside 12.8만)
+    const longPurse = Math.max(gems, gold) >= 100000;
     const coin = (kind: 'gem' | 'gold', n: number, up = 0, cls = '') => {
+      const sh = n >= 100000 || (longPurse && n >= 10000);
       const name = kind === 'gem' ? '보석' : '골드';
       // Gems come from the store's gifts and gold from selling cards: each coin opens the tab that gives it
       const go = kind === 'gem' ? (inStore ? '무료 선물 보기' : '상점에서 무료 보석 받기') : inStore ? '카드 팔기 보기' : '카드 팔아 골드 받기';
       const tabTo = kind === 'gem' ? 'buy' : 'sell';
       const target = inStore ? `data-store-tab="${tabTo}"` : `data-nav="store" data-store-to="${tabTo}"`;
-      return `<button class="gr-gold ab-coin ${cls} ${up ? 'st-up' : ''}" ${target} aria-label="${name} ${n.toLocaleString()}, ${go}">${pxIcon(kind, 15)} <span class="ab-n-full ${n >= 100000 ? 'is-long' : ''}">${n.toLocaleString()}</span>${n >= 100000 ? `<span class="ab-n-short" aria-hidden="true">${n >= 1e8 ? `${Math.floor(n / 1e7) / 10}억` : `${Math.floor(n / 1000) / 10}만`}</span>` : ''}${up ? `<i class="st-plus" aria-hidden="true">+${up.toLocaleString()}</i>` : ''}</button>`;
+      return `<button class="gr-gold ab-coin ${cls} ${up ? 'st-up' : ''}" ${target} aria-label="${name} ${n.toLocaleString()}, ${go}">${pxIcon(kind, 15)} <span class="ab-n-full ${sh ? 'is-long' : ''}">${n.toLocaleString()}</span>${sh ? `<span class="ab-n-short" aria-hidden="true">${n >= 1e8 ? `${Math.floor(n / 1e7) / 10}억` : `${Math.floor(n / 1000) / 10}만`}</span>` : ''}${up ? `<i class="st-plus" aria-hidden="true">+${up.toLocaleString()}</i>` : ''}</button>`;
     };
     return `<div class="hp-top app-bar">
             ${
@@ -2938,7 +2941,7 @@ export class AppShell {
           }
           ${
             check.ok
-              ? `<button class="hp-go ${justDone ? 'is-done' : ''}"${footWait} ${this.deckReturn && this.deckReturn.screen !== 'shop' ? 'data-act="deckDeployBack"' : 'data-nav="stages" data-continue-road="1" aria-label="이 덱으로 출전, 다음 관문 안내 열기"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.screen === 'shop' ? '이 덱으로 출전' : this.deckReturn?.screen === 'home' ? (this.deckReturn.open === 'tower' ? '탑으로 출전' : '촛불로 출전') : this.deckReturn?.stageId ? '이 덱으로 관문에' : this.deckReturn?.regionId ? '이 덱으로 지역에' : this.deckReturn ? '이 덱으로 지도에' : '이 덱으로 출전'}</span></button>
+              ? `<button class="hp-go ${justDone ? 'is-done' : ''}"${footWait} ${this.deckReturn && this.deckReturn.screen !== 'shop' ? 'data-act="deckDeployBack"' : 'data-nav="stages" data-continue-road="1" aria-label="이 덱으로 출전, 다음 관문 안내 열기"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.screen === 'shop' ? '이 덱으로 출전' : this.deckReturn?.screen === 'home' ? (this.deckReturn.open === 'tower' ? '탑으로 출전' : '촛불로 출전') : this.deckReturn?.stageId ? '이 덱으로 관문에' : this.deckReturn?.regionId ? '이 덱으로 지역에' : this.deckReturn ? '이 덱으로 지도에' : this.deckPicking ? '이 덱으로 출전' : '출전'}</span></button>
           <button class="hm-duel ${autoAsking ? 'is-ask' : ''}"${footWait} data-act="autoDeck">${autoAsking ? '한 번 더 눌러 확정' : '추천 덱'}</button>`
               : `<button class="hp-go is-locked" data-act="deckLockedWhy" aria-disabled="true"${swapIn ? ' disabled' : ''} aria-label="이 덱으로 출전, 잠김: ${short > 0 ? `${short}장 부족` : escapeAttr(check.reason ?? '')}"><span>${pxIcon('lock', 12)} 이 덱으로 출전</span>${short > 0 ? `<small>${deck.cards.length} / ${MIN_DECK_SIZE}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? '' : `<small>${lockedWhyShort}</small>`}</button>
           <button class="hm-duel is-gold"${footWait} data-act="autoDeck">${short > 0 ? `빈 자리 채우기<small>${short}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? `Lv.1 생물 채우기<small>${MIN_LV1_CREATURES - lv1Creatures}장</small>` : '추천 덱'}</button>`

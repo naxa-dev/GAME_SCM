@@ -7699,3 +7699,30 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .sum-room .sum-grid.sum-grid.n10 > * small { display: none; }
   .sum-room .sum-grid.sum-grid.n10 > :not(:first-child) .sum-own { margin-top: 2px; font-size: 10px; }
 }
+
+/* ==========================================================================
+   HOME + DECK polish, 12/24 (round 2)
+   ========================================================================== */
+/* 전체 보기 sits flush on the strip's right edge; a fade to its left dims the cut card behind it */
+@media (orientation: portrait) {
+  .screen.dkb .dk-tray:has(> .dk-all) { padding-right: 0 !important; scroll-padding-right: 0; }
+  .screen.dkb .dk-tray > .dk-all.dk-all { box-shadow: inset 0 0 0 1.5px rgba(243, 205, 120, .6), -22px 0 18px -2px #0d0e18; }
+}
+/* ×2: the pill is as wide as its text */
+.screen.dkb .dk-tray > button .dk-x { width: max-content !important; min-width: 0 !important; margin-left: 0; padding: 1px 5px !important; text-align: center; line-height: 1.3; }
+/* Full deck view: the ×2 pill sits under the card (not over the stars); the cost-row badges shrink to stay inside small cards */
+.screen.dkb.is-view .dk-tray > button .dk-x { top: auto !important; bottom: -9px !important; left: 50% !important; right: auto !important; transform: translateX(-50%) !important; }
+.screen.dkb .dk-tray .tcg .tcg-top-right { gap: 1px; transform: scale(.8); transform-origin: 100% 0; }
+/* Deck box: the in-deck gold frame hugs the card, so neighbours' frames never overlap */
+.screen.dkb .dk-grid .dk-cell .tcg-box::before { inset: -2px; }
+/* The deck's purse keeps the same right margin as the lines under it */
+@media (orientation: portrait) {
+  .screen.dkb .app-bar .ab-purse { margin-right: 8px; }
+}
+/* The deck's header also holds 등급 올리기: its purse shortens up to 400px, so it keeps its right margin at 390 */
+@media (max-width: 400px) { .screen.dkb .ab-coin .ab-n-full.is-long { display: none; } .screen.dkb .ab-coin .ab-n-full.is-long + .ab-n-short { display: inline; } }
+/* Short phones (360×640): the side buttons tighten so 별 상자 ends above the 받을 보상 line */
+@media (orientation: portrait) and (max-height: 700px) {
+  .home-screen .hm-side { gap: 4px !important; top: 2px !important; }
+  .home-screen .hm-side button { min-height: 58px !important; padding-block: 3px !important; gap: 2px !important; }
+}
