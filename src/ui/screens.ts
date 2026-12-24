@@ -2469,7 +2469,7 @@ export class AppShell {
           <h2 class="cr-name">${foe.name}</h2>
           <p class="cr-desc">${foe.quote}</p>
           ${this.toastMsg ? `<p class="dc-toast" role="status">${this.toastMsg}</p>` : ''}
-          ${this.duelCardReady() ? `<p class="sm-sure">오늘 처음 이기면 카드도 한 장 받아요${this.duelCardOdds(foe.el)}</p>` : ''}
+          ${this.duelCardReady() ? `<details class="br-more du-odds"><summary>오늘 처음 이기면 카드도 한 장 받아요</summary><p>${this.duelCardOdds(foe.el).replace(/^ \(|\)$/g, '')}</p></details>` : ''}
           <p class="sm-sure">${paidLeft ? `오늘 골드를 받는 승리 ${paidLeft} / ${SKIRMISH_DAILY_REWARDS}번 남음` : '오늘 골드 보상은 다 받았어요 · 대전은 계속할 수 있어요'}</p>
         </div>
         <div class="hp-dock">
@@ -2690,7 +2690,7 @@ export class AppShell {
       return `
         <button class="dk-cell ${used ? 'in-deck' : ''} ${room ? '' : 'is-full'} ${swapIn && ids.includes(swapIn) ? 'is-waiting' : ''}" data-deck-add="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} (${RARITY_STAR_COUNTS[c.rarity]}성, ${gradesOwned}), ${used ? `덱에 ${used}장, ` : ''}${room ? (full ? '덱이 가득 참, 누르면 바꿔 넣기' : `${room}장 더 넣을 수 있음`) : blockWhy(c.id).short}, 길게 누르면 자세히">
           ${renderCardMiniHtml(c.id)}
-          <small>${room && full ? `<span class="dk-swapnote">⇄ 바꿔 넣기</span>` : room || used ? `덱 <b>${used}</b> / ${used + room}` : `<span class="dk-max">${blockWhy(c.id).short}</span>`}</small>
+          <small>${room && full ? `<span class="dk-swapnote">⇄ 바꿔 넣기</span>` : room || used ? `덱 <b>${used}</b>장${room ? ` · ${room}장 더` : ''}` : `<span class="dk-max">${blockWhy(c.id).short}</span>`}</small>
         </button>`;
     };
 
@@ -2930,7 +2930,7 @@ export class AppShell {
       )
       .join('');
     const goldOpen = isGoldSummonOpen(this.save);
-    const goldTile = `<button class="sm-gold-tile ${this.goldTab ? 'on' : ''}" data-shop-pick="gold" aria-pressed="${this.goldTab}" ${goldOpen ? '' : 'aria-disabled="true"'}><span>${pxIcon('gold', 30)}</span>골드</button>`;
+    const goldTile = `<button class="sm-gold-tile ${this.goldTab ? 'on' : ''}" data-shop-pick="gold" aria-pressed="${this.goldTab}" ${goldOpen ? '' : 'aria-disabled="true"'}><span>${pxIcon('gold', 30)}${goldOpen ? '' : pxIcon('lock', 10, 'hm-lock')}</span>골드</button>`;
     const menu = `<div class="sm-tiles" role="group" aria-label="소환 종류">${this.goldTab ? tiles.replace(/ class="on"/g, ' class=""').replace(/aria-pressed="true"/g, 'aria-pressed="false"') : tiles}${goldTile}</div>`;
     if (this.goldTab) return this.renderGoldSummon(menu, note);
 
@@ -4526,14 +4526,14 @@ export class AppShell {
         art: `<div class="ru-grades">${GRADES.map(g => `<span class="g${g}">${renderCardFace(getCard(withGrade('l_valkyrie', g)))}<b>${GRADE_NAMES[g]}</b></span>`).join('')}</div>`,
       },
       {
-        title: '주인공의 기술과 필살기',
+        title: '주인공의 기술과 결전 기술',
         text: '',
         art: (() => {
           const me = MASTERS[getActiveDeck(this.save).masterId];
           const nm = me.name.split(' ').pop() ?? me.name;
           return `<ul class="ru-tips">
           <li>${pxIcon('mana', 30)}<p><b>기술 · 차례마다 한 번</b>${josa(nm, '은', '는')} 소울 ${me.skillCost}로 「${me.skillName}」${josa(me.skillName, '을', '를').slice(me.skillName.length)} 써요. ${me.skillDesc}</p></li>
-          <li>${pxIcon('crown', 30)}<p><b>필살기 · 전투마다 한 번</b>카드를 내고, 공격하고, 맞을수록 게이지가 차요. 가득 차거나 체력이 절반 이하가 되면 「${me.ultName}」: ${me.ultDesc}</p></li>
+          <li>${pxIcon('crown', 30)}<p><b>결전 기술 · 전투마다 한 번</b>카드를 내고, 공격하고, 맞을수록 게이지가 차요. 가득 차거나 체력이 절반 이하가 되면 「${me.ultName}」: ${me.ultDesc}. 버튼을 한 번 눌러 고르고, 한 번 더 눌러야 써요</p></li>
           <li>${pxIcon('helm', 30)}<p><b>장비</b>모자·등 장식·발밑 문양을 끼우면 주인공이 강해져요. 홈의 장비에서 바꿔요.</p></li>
         </ul>`;
         })(),
@@ -4891,7 +4891,8 @@ export class AppShell {
           cat !== 'achievement' && shown.filter(m => m.category === cat && !locked(m)).length > 0 && shown.filter(m => m.category === cat && !locked(m)).every(m => claimed.has(m.id))
             ? `<li class="is-done ms-alldone"><div><b>${cat === 'daily' ? '오늘 미션' : '이번 주 미션'} ${shown.filter(m => m.category === cat && !locked(m)).length}개를 모두 받았어요 ✓</b><small>${cat === 'daily' ? '내일 새 미션이 와요' : '다음 주 새 미션이 와요'}${shown.some(m => m.category === cat && locked(m)) ? ' · 잠긴 미션은 관문을 깨면 열려요' : ''}</small></div></li>`
             : shown.filter(m => m.category === cat)
-          .sort((a, b) => Number(isReady(b)) - Number(isReady(a)) || Number(Boolean(locked(a))) - Number(Boolean(locked(b))) || Number(claimed.has(a.id)) - Number(claimed.has(b.id)))
+          // Ready to claim first, then still to do, then locked, and already claimed at the bottom
+          .sort((a, b) => Number(isReady(b)) - Number(isReady(a)) || Number(claimed.has(a.id)) - Number(claimed.has(b.id)) || Number(Boolean(locked(a))) - Number(Boolean(locked(b))))
           .map(m => {
             const cur = Math.min(m.progressOf(this.save), m.target);
             const done = claimed.has(m.id);

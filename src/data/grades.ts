@@ -270,7 +270,9 @@ export function gradeGains(base: CardDef, graded: CardDef): string[] {
   add('더하는 체력', base.spellFx?.hp, graded.spellFx?.hp);
   add('더하는 공격력', base.landFx?.allyAtkBonus, graded.landFx?.allyAtkBonus);
   add('더하는 체력', base.landFx?.allyHpBonus, graded.landFx?.allyHpBonus);
-  add('소울', base.cost, graded.cost);
+  // A cheaper card reads as a gain in words, not as a minus sign
+  if ((graded.cost ?? 0) < (base.cost ?? 0)) out.push(`내는 소울 ${base.cost - graded.cost} 줄어듦`);
+  else add('내는 소울', base.cost, graded.cost);
   const gained = (graded.skills ?? []).filter(s => !(base.skills ?? []).includes(s));
   if (gained.length) {
     const names: Record<string, string> = {

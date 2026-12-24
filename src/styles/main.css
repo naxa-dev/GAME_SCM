@@ -7575,3 +7575,26 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .bk-tabs [role="tab"] { min-width: 0; }
 .bk-tabs [role="tab"] small, .bk-tabs [role="tab"] em { font-size: 10px !important; letter-spacing: -.03em; white-space: nowrap; }
 .duel-room .du-foes .is-locked .face.du-lockface { opacity: .9 !important; filter: none !important; }
+/* Fold-out lines say they open: a marker and the link color (briefing odds, free duel card odds) */
+.br-more summary { list-style: none; color: #ffd98a !important; text-decoration: underline; text-underline-offset: 3px; }
+.br-more summary::-webkit-details-marker { display: none; }
+.br-more summary::before { content: '▸'; margin-right: 6px; text-decoration: none; display: inline-block; }
+.br-more[open] summary::before { content: '▾'; }
+.duel-room .du-odds { margin: 2px 0 0; }
+.duel-room .du-odds summary { min-height: 36px; justify-content: center; font-size: 13.5px; }
+.duel-room .du-odds p { margin: 0 0 4px; color: #c3c8d9; font-size: 12.5px; }
+/* Free duel: the purse row stays above the rival's head */
+.duel-room > .hp-top { position: relative; z-index: 6; }
+.duel-room .sm-purse { padding: 4px 10px; border-radius: 999px; background: rgba(7, 8, 15, .72); }
+/* Pull results: 새 카드 / 중복 / 확정 tags sit under the card by its name, clear of the art and the cost */
+.sum-grid .sum-own { position: static !important; translate: none !important; display: block; width: max-content; max-width: 100%; margin: 4px auto 0; top: auto !important; }
+.sum-grid .sum-sure { position: static !important; translate: none !important; display: block; width: max-content; margin: 2px auto 0; }
+/* Summon cover: the "전설 홀로 모습" tag sits above the card, not on its stats */
+.sm-sample { top: -12px !important; bottom: auto !important; }
+.sm-gold-tile > span { position: relative; }
+.sm-gold-tile .hm-lock { position: absolute; right: -6px; bottom: -4px; width: 14px; height: 14px; }
+.sm-gold-tile[aria-disabled="true"] > span { opacity: .6; }
+/* Gear room: while a buy asks for its second tap, the set panel under the note steps aside so nothing reads on top of it */
+.gear-room:has(.gr-toast.is-ask, .hp-copy > .gr-toast) .gr-resonance { visibility: hidden; }
+/* Short landscape: the top links still take a full fingertip */
+@media (orientation: landscape) and (max-height: 500px) { .hp-top > .hp-link, .hp-top .rg-back .hp-link { min-height: 44px; } }
