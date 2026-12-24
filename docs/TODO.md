@@ -1986,3 +1986,190 @@ Fix the attack frames of the neutral ash hawk battle sheets griffin_neutral.png 
 Edit only the attack effect frames of the grey hunting hawk 'griffin_neutral_moves.png' (1280x384, 8 columns x 4 rows, cells 160x96) and the third frame of 'griffin_neutral.png' (360x92, 3 cells of 120x92): keep the hawk body, pose, position and frame order exactly as they are, and recolour the three claw-slash streaks from light blue to plain white with silver-grey edges and a single ash-grey trailing pixel row, so the attack reads as colourless rather than ice. Hawk faces right, anchored bottom-centre of each cell. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 잿빛 사냥매 모션 시트(8x4, 칸 160x96)와 기본 시트 셋째 칸에서 매는 그대로 두고, 할퀴기 궤적 색만 하늘색에서 흰색+은회색 가장자리로 바꿈.
+
+### 11_스킬_전투이펙트 — 7.2점
+그림 품질 7.6 · 통일감 7.3 · 가독성·개성 6.8
+- 그림 품질: 42개 모두 1px #080911 외곽선과 딱딱한 픽셀이 지켜지고 시트 칸 폭도 코드(fxSprites.ts)와 정확히 맞아 기술적 완성도는 높다. 다만 eclipse_greatsword의 무지개 띠 그라데이션, great_wave의 평평한 큰 면, ward_dome의 체크 디더, ward/ice 오버레이의 반투명 알파, 몇몇 칸 가장자리 잘림(roan_banner·puff·shadow_bolt)이 완성도를 깎는다.
+- 통일감: 42개 중 대부분은 1px #080911 외곽선, 5~8색, 칸당 32~64px 덩어리로 같은 손맛이라 묶였을 때 잘 어울린다(blast/soul_blast, puff/soul_puff, wave/great_wave, burn_loop/poison_loop처럼 짝도 잘 맞음). 다만 eclipse_greatsword가 평평한 무지개 띠 그림이라 혼자 붕 뜨고, 보호막(ward.png 육각 그물 vs ward_dome.png 흰 유리)과 얼음(ice.png 반투명 vs ice_crystal_burst 불투명)이 같은 대상을 두 가지 그림체로 그리고 있다. ice_meteor의 바둑판 디더 꼬리와 대지 속박의 갈색 나무(roots/root) vs 초록 덩굴(root_vines/root_snare_burst/briar_mine) 갈림도 통일감을 깎는다.
+- 가독성·개성: 화염(blast·burn_loop·flame_slash·kain_issen)·대지(뿌리류)·물(wave·great_wave) 이펙트는 실루엣이 크고 색이 분명해 작은 전투 칸에서도 잘 읽힌다. 하지만 성광 빛기둥(star_pillar)은 보라, 어둠 혼불(soul_blast·soul_puff)은 하늘색, 무속성 충격파(nova_ring)는 보라라서 속성 색 규칙이 뒤섞이고, 혼불은 냉기 이펙트와 헷갈린다. 빙결·보호막 오버레이는 유닛 몸을 너무 가려 어떤 유닛이 걸렸는지 알아보기 어렵다.
+
+**1. 일식 대검 참격: 초승달이 무지개 띠 그라데이션** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/eclipse_greatsword.png`
+- 문제: 192x64 큰 칸에 보라·하늘·연보라·금색 띠가 바깥선과 평행하게 6~7겹 깔려 있어 사실상 계단식 그라데이션이다. 색 단계 4~5 규칙을 넘고 끝부분이 1px 실처럼 가늘어져 다른 이펙트보다 밀도가 떨어져 보인다.
+- 함께 본 지적 — 통일감: 보라·연보라·하늘·주황·노랑이 같은 굵기의 평평한 띠로 나란히 깔려 있고 외곽선이 끊겨 있어, 같은 일식 계열인 eclipse_slash·eclipse_sweep(초승달 덩어리에 1px 외곽선, 왼쪽 위 밝은 테두리)과 다른 게임 그림처럼 보인다. 1152px 시트 전체에서 가장 크게 보이는 그림이라 바로 눈에 띈다.
+- 크기 1152x64, 배치 6칸x1줄, 칸 192x64, 기준점 칸 가운데(왼쪽 끝이 손잡이 쪽, 오른쪽으로 휘두름)
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/eclipse_slash.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/eclipse_sweep.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/eclipse_sun.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the eclipse greatsword sweep effect: a huge crescent slash arc opening to the right (blade swings left to right), dark void core edged by a violet body and a thin gold rim, with 2-3 small star sparkles. 6-frame horizontal sheet, each cell 192x64, total 1152x64, effect centred in each cell: frame 1 small thin crescent appearing, frames 2-3 full-size arc, frame 4 arc starting to thin, frame 5 arc breaking into fragments, frame 6 a few fading sparkles. Use only one colour ramp per material: void (2 tones: #080911-adjacent near-black and deep purple), violet body (3 tones), gold rim (2 tones), no cyan stripe, no parallel rainbow bands. Keep the arc tips at least 3px thick before they end in a clean point. Match the palette and stroke weight of eclipse_slash.png, eclipse_sweep.png and eclipse_sun.png. File to replace: art_catalog/11_스킬_전투이펙트/전투이펙트_FX/eclipse_greatsword.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 일식 대검 6칸(칸 192x64) 다시 그림. 오른쪽으로 휘두르는 초승달, 검은 핵+보라 몸통 3단+금 테두리 2단만 쓰고 하늘색·무지개 띠 제거, 끝도 3px 이상 두께 유지. eclipse_slash/sweep/sun 색과 맞춤.
+
+**2. 보호막 오버레이: ward_dome과 전혀 다른 그림(육각 그물·회청색·매우 투명)** (급함, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/11_스킬_전투이펙트/상태이상_필드오버레이/ward.png`
+- 문제: ward.png는 알파 26~76짜리 회청색 육각 그물에 금 장식이 붙은 방패꼴인데, 같은 보호막을 나타내는 ward_dome.png는 흰 테두리 유리 반구에 하늘색 빛줄기다. 같은 전투에서 두 보호막이 다른 물건처럼 보이고, 알파가 너무 낮아 다른 이펙트의 또렷한 도트 느낌과도 어긋난다.
+- 함께 본 지적 — 그림 품질: 돔 픽셀 대부분(2206개 중 1946개)이 7가지 반투명 알파로 칠해져 있어 단단한 도트가 아니라 흐린 막처럼 보이고, 같은 보호막 이펙트 ward_dome.png와 표현 방식이 다르다.
+- 함께 본 지적 — 가독성·개성: 보호막 유닛 위에 56x62 돔이 벌집 무늬로 꽉 채워져(불투명도 0.76) 유닛이 흐려지고 어두워진다. 같은 보호막인 ward_dome(흰 유리 돔)과 모양도 달라 같은 효과로 읽히지 않는다.
+- 크기 56x62, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/ward_dome.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the standing ward overlay that sits over a unit on the battlefield: a tall glass shield dome, front view, 56x62 pixels, single image, anchored at bottom centre. Use the same look as frame 1 of ward_dome.png: a thick white and pale cyan rim, two or three pale cyan light streaks on the upper-left side (light from upper left), and an interior filled with a regular 1-pixel checker dither of pale cyan so the unit behind shows through, instead of a hexagon mesh. Interior pixels may use one fixed partial opacity (about 55%) like ward_dome.png; rim and outline fully opaque. Small flat oval base line at the bottom, no gold studs. Replace ward.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): ward.png를 ward_dome 1칸과 같은 흰·하늘색 유리 반구로 다시 그리기: 56x62 한 장, 발밑 가운데 기준. 육각 그물·금 장식 빼고 바둑판 디더 속(약 55% 한 단계 투명), 테두리는 불투명, 왼쪽 위 빛줄기.
+
+**3. 빛기둥(star_pillar): 성광인데 보라·하늘색이라 어둠으로 읽힘** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/star_pillar.png`
+- 문제: 세라의 '성광의 축복'과 성광 결전 기술(빛기둥 집결)에 쓰이는데, 기둥 몸통이 보라색(#b36bff 계열)이고 금색은 밑받침뿐이다. 성광 색(#ffd562 금색)이 아닌 어둠 색이 주인공이라 작은 전투 칸에서 '적의 어둠 마법'처럼 보인다.
+- 크기 44x76, 배치 한 장(단일 칸), 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/blast.png`, `art_catalog/11_스킬_전투이펙트/상태이상_필드오버레이/rays.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+A holy pillar of light rising straight up from the ground, seen from the front, 44x76 px, single frame. Core is a narrow white-hot beam (#ffffff to pale cream), wrapped in layered golden light (#ffd562 main, darker gold #c9962a and deep amber #694d10 for the shadow side), with a soft halo edge drawn as hard stepped pixels. Small four-point white and gold sparkles float at the sides, and a flat golden rune ring sits at the base. No purple, no violet, no cyan anywhere: it must read as the light element at a glance, even at 1x scale on a dark stone battlefield. Top-left light source. Anchor: bottom centre (the base ring touches the bottom edge). Replace file star_pillar.png; match the silhouette scale of blast.png and the gold palette of rays.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 44x76 한 장, 발밑 가운데 기준. 흰 심지 + 금색(#ffd562) 빛기둥, 금색 룬 고리 받침, 흰·금 반짝이. 보라·하늘색 완전히 빼서 한눈에 성광으로 보이게.
+
+**4. 혼불 폭발(soul_blast): 어둠 보스 기술인데 하늘색이라 냉기로 읽힘** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/soul_blast.png`
+- 문제: 흑일식 보스의 일식 베기·봉인, 수호자의 혼불에 쓰이는데 색이 하늘색·흰색·파랑이다. 냉기 속성(#4ec0ff)과 같은 색이라 플레이어가 '얼음 공격'으로 착각하고, 바로 옆의 ice_crystal_burst·splash와 구분되지 않는다.
+- 크기 37x64, 배치 한 장(단일 칸), 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/blast.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/shadow_bolt.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/eclipse_seal.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+A rising column of dark soul fire bursting up from the ground, front view, 37x64 px, single frame, same flame silhouette and proportions as blast.png (tall licking tongues, wide base). Palette is the dark element: violet #b36bff main, light lilac #e2c4ff highlights on the left edge, deep purple #3e1663 and near-black #140a22 shadow on the right, with a small pale lilac-white hot core at the base. A few tiny gold eclipse sparks (#ffd562) at the tips to tie it to the eclipse boss. No cyan, no sky blue, no white-blue gradient: it must never be mistaken for ice. Top-left light source. Anchor: bottom centre. Replace file soul_blast.png; match blast.png shape and shadow_bolt.png / eclipse_seal.png purple tones. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 37x64 한 장, 발밑 가운데. blast.png와 같은 불꽃 모양을 보라(#b36bff)·진보라(#3e1663)로, 끝에 작은 금 불티. 하늘색 금지 — 냉기와 안 헷갈리게.
+
+**5. 빙결 오버레이(ice): 얼음벽이 유닛을 통째로 가림** (급함, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/11_스킬_전투이펙트/상태이상_필드오버레이/ice.png`
+- 문제: 빙결된 유닛 위에 52x38 얼음 덩어리가 거의 불투명하게 덮여 실제 화면에서 어떤 유닛이 얼었는지 몸이 안 보인다(대지 유닛은 잎만 남음). 냉기 유닛 위에서는 같은 하늘색이라 섞여 버린다.
+- 함께 본 지적 — 통일감: ice.png는 알파 175~245가 섞인 흐린 회청색 얼음 벽이라, 바로 앞에 터지는 ice_crystal_burst.png(불투명, 진한 파랑~흰색 4단계, 또렷한 외곽선)와 같은 얼음으로 안 보인다. 빙결 상태가 터짐 이펙트보다 한 톤 바랜 느낌.
+- 함께 본 지적 — 그림 품질: 얼음 결정 1278픽셀 중 510개가 반투명 알파 5단계로 칠해져 다른 이펙트(모두 불투명 1단계)와 달리 흐릿하게 섞인다.
+- 크기 52x38, 배치 한 장(단일 칸), CSS로 유닛 발밑에 깔림(보스는 98x70로 늘어남), 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/ice_crystal_burst.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/root_vines.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+A frozen-status overlay that encases the lower body of a unit: a ring of jagged ice crystals around the feet, seen from a slight top-down isometric angle, 52x38 px, single frame. Crystals are tallest at the left and right edges (up to 34 px) and low in the middle front (about 12 px), so the unit's torso and face stay visible through the gap. Crystal faces use clear ice tones with strong contrast: white #ffffff rim highlights, pale #bfe9ff, mid #4ec0ff, deep #123e68 on the shadow side, and a thick dark navy outline so the ice stays readable on top of blue water units. Leave the interior mostly empty (transparent) with only a few thin frost streaks, no filled block. Top-left light source. Anchor: bottom centre, the crystal ring's base sits on the bottom edge like root_vines.png. Replace file ice.png; match ice_crystal_burst.png crystal style. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 52x38 한 장, 발밑 가운데. 꽉 찬 얼음벽 대신 발 둘레 얼음 고리 — 양옆은 높고 앞 가운데는 낮게 비워 몸·얼굴이 보이게. 진한 남색 외곽선으로 냉기 유닛 위에서도 구분.
+
+**6. 대해일: 큰 칸에 비해 면이 평평하고 물보라가 밋밋함** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/great_wave.png`
+- 문제: 칸이 192x96으로 폴더에서 가장 큰데 파도 몸통이 큰 평면 다각형 3~4색뿐이고 흰 물보라 꼭대기는 음영이 전혀 없어 덩어리로 뭉개진다. 바닥 거품 띠도 같은 모양이 반복돼 도장 찍은 느낌이다.
+- 크기 1536x96, 배치 8칸x1줄, 칸 192x96, 기준점 바닥 가운데
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/wave.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/splash.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the great tidal wave effect seen from the side, rolling from left to right. 8-frame horizontal sheet, each cell 192x96, total 1536x96, anchor bottom centre, wave base sitting on the bottom row: frames 1-3 the wave rises, frames 4-6 a tall curling crest breaks forward with spray droplets, frames 7-8 the wave freezes into faceted ice with sparkles. Give the water body 4-5 blue tones with readable inner curl shading and light from the upper left; give the white foam crest its own 3 tones (white, pale blue, mid blue shadow) with clumped foam lumps instead of a flat white shape; vary the foam strip along the base so no segment repeats. Match the colours and outline of wave.png and splash.png. File to replace: art_catalog/11_스킬_전투이펙트/전투이펙트_FX/great_wave.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 대해일 8칸(칸 192x96, 바닥 가운데) 다시 그림. 몸통 파란 4~5단, 흰 물보라에도 3단 음영, 바닥 거품은 반복 없이. 마지막 2칸은 얼음으로 굳음. wave/splash와 색 맞춤.
+
+**7. 보호막 돔: 체크 디더 채움과 흰 외곽선** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/ward_dome.png`
+- 문제: 1~3칸 돔 안쪽을 1px 체크무늬 디더로 채워 확대하면 지글거리고, 테두리가 흰색 두꺼운 띠라 검정 외곽선 비율이 21~25%에 그친다. 같은 보호막인 ward.png는 반투명 알파를 써서 방식도 서로 다르다.
+- 크기 192x48, 배치 4칸x1줄, 칸 48x48, 기준점 바닥 가운데
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/상태이상_필드오버레이/ward.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/mirror_plate.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the hero ward hemisphere effect: a glassy blue dome shield seen from the front. 4-frame horizontal sheet, each cell 48x48, total 192x48, anchor bottom centre: frame 1 intact dome flashing, frame 2 first crack lines, frame 3 heavy cracks, frame 4 the dome shattered into a ring of small glass shards. Draw the dome as a clean 1px #080911 outline, a 2px pale-blue rim, and a few vertical highlight streaks and one curved shine at the upper left; leave the interior mostly transparent instead of a checkerboard dither fill. Cracks are white with a 1px mid-blue edge. Match the blue palette of ward.png and the glass shading of mirror_plate.png. File to replace: art_catalog/11_스킬_전투이펙트/전투이펙트_FX/ward_dome.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 보호막 돔 4칸(칸 48x48, 바닥 가운데) 다시 그림. 검정 1px 외곽선+옅은 파랑 테두리, 속은 체크 디더 대신 비워 두고 하이라이트 줄 몇 개만. 금 가는 2칸, 마지막은 유리 파편. ward.png·mirror_plate와 맞춤.
+
+**8. 로안 깃발: 4·5칸 깃발 끝이 칸 오른쪽에 잘림** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/roan_banner.png`
+- 문제: 4·5번째 칸에서 펄럭이는 깃발 끝이 40px 칸 오른쪽 끝에 닿아 외곽선이 끊겨 있다. 재생할 때 깃발 끝이 한 줄씩 잘려 보인다.
+- 크기 240x72, 배치 6칸x1줄, 칸 40x72, 기준점 깃대 발밑(칸 왼쪽에서 약 9px, 바닥)
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/roan_banner.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the war banner rising effect: a steel spear pole with a dark navy flag bearing a white double-chevron emblem, flag waving to the right. 6-frame horizontal sheet, each cell 40x72, total 240x72, anchor at the pole foot on the bottom row, pole placed about 9px from the left edge of each cell: frame 1 spear tip emerging, frames 2-3 pole rising with flag unfurling, frames 4-6 flag fully waving. Keep at least 2px of empty margin between every flag tip and the right and top edges of each cell so no outline is cut; shorten or curl the flag tail if needed. Keep the existing navy and steel colours and emblem. File to replace: art_catalog/11_스킬_전투이펙트/전투이펙트_FX/roan_banner.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 로안 깃발 6칸(칸 40x72, 깃대 발밑) 다시 그림. 깃발 끝이 칸 오른쪽·위에서 2px 이상 떨어지게 해 외곽선이 잘리지 않게. 색·문양은 그대로.
+
+**9. 얼음 운석: 바둑판 디더 꼬리·흐린 광점이라 puff/soul_puff와 그림체 다름** (보통, 지적: 통일감)
+- 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/ice_meteor.png`
+- 문제: 꼬리가 1px 바둑판 디더로 풀어져 외곽선이 없고 머리의 흰 광점이 번진 원처럼 보여, 같은 투사체인 puff.png(불덩이)·soul_puff.png의 단단한 외곽선·덩어리 명암과 다르다.
+- 크기 192x48, 배치 6칸x1줄, 칸 32x48, 기준점 칸 가운데
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/puff.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/soul_puff.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/ice_crystal_burst.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the ice meteor projectile falling diagonally toward the lower left. Sheet 192x48, 6 frames in one row, each frame 32x48, anchored at the frame centre; the head sits in the lower-left of each frame and the tail rises to the upper right. The head is a faceted ice chunk about 14x14 px with a white highlight on its upper-left facet, mid and deep blue on the lower right; the tail is a solid tapering comet trail made of 3 stepped blue bands (light cyan near the head to deep blue at the tip), closed by the outline, plus 3-4 single-pixel frost specks around it that shift between frames to suggest flicker. No checker dither and no soft glow disc; build it with flat tone blocks like puff.png. Use the blue palette of ice_crystal_burst.png. Replace ice_meteor.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): ice_meteor.png 다시 그리기: 192x48, 32x48 6칸, 칸 가운데 기준, 왼쪽 아래로 낙하. 각진 얼음 머리(왼쪽 위 흰 면)+3단 파랑 꼬리를 외곽선으로 닫고, 디더·번진 광점 없이 puff처럼 단단한 덩어리. 서리 점만 칸마다 바뀜.
+
+**10. 무속성 충격파(nova_ring): 보라색이라 어둠으로 보임** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/nova_ring.png`
+- 문제: 무속성 주문 전체 충격파에 쓰이지만 보라·흰색 고리라 어둠 속성(#b36bff)과 똑같이 보인다. 무속성 색(#c5bfd9 회보라·은색)으로 구분되어야 한다.
+- 크기 384x48, 배치 4칸x1줄, 칸 96x48, 기준점 가운데(centred)
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/roan_banner.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/mirror_plate.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+A neutral-element shockwave ring expanding flat on the ground, seen from a top-down isometric angle (ellipse twice as wide as tall), sprite sheet of 4 frames in one row, each frame 96x48 px, total 384x48. Frame 1: small bright ring about 32x14. Frame 2: 56x24 thick ring. Frame 3: 78x34 ring starting to thin. Frame 4: 90x40 broken thin ring breaking into dashes. Palette is silver and pale grey-lilac only: white #ffffff leading edge, #e4e0ef, #c5bfd9 main, #8a849c and #3c374c on the inner shadow side. No saturated purple or violet, so it never reads as the dark element. Each ring centred in its frame. Anchor: centre of each frame. Replace file nova_ring.png; match the silver steel tones of roan_banner.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 96x48 4칸 한 줄(384x48), 가운데 기준. 바닥에 퍼지는 타원 고리, 점점 커지다 끊김. 은색·회보라(#c5bfd9)만 사용, 진한 보라 금지.
+
+**11. 혼불 탄(soul_puff): 하늘색 혜성이라 ice_meteor와 헷갈림** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/soul_puff.png`
+- 문제: 어둠 보스·수호자의 혼불 발사체인데 하늘색 머리에 파란 꼬리라 냉기 얼음 운석(ice_meteor)과 실루엣·색이 거의 같다. 적이 무슨 속성으로 치는지 읽히지 않는다.
+- 크기 26x28, 배치 한 장(단일 칸), 코드가 날아가는 방향으로 회전, 기준점 가운데(centred)
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/puff.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/shadow_bolt.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+A small flying soul-fire wisp projectile, 26x28 px, single frame, same layout as puff.png: round glowing head at the lower-left, tail streaming toward the upper-right. Head is a pale lilac-white core (#f3e6ff) inside a violet flame (#b36bff), tail breaks into two or three wavy ghostly flame tongues in deep purple #3e1663 with tiny dark sparks, so the shape reads as a ghost flame, not a comet. No cyan or sky blue. Top-left light source. Anchor: centre of the canvas (the code rotates it toward the target). Replace file soul_puff.png; match puff.png silhouette and shadow_bolt.png purple palette. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 26x28 한 장, 가운데 기준. puff.png 배치 그대로(머리 왼쪽 아래, 꼬리 오른쪽 위). 연보라 흰 심지 + 보라 불꽃 + 진보라 갈래 꼬리로 유령불처럼. 하늘색 금지.
+
+**12. 맹독 지속(poison_loop): 보라가 주색이라 어둠 저주처럼 보임** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/poison_loop.png`
+- 문제: 맹독 상태 아이콘·poison_bubble·poison_spore는 모두 초록인데 지속 이펙트만 보라 촉수가 주인공이고 초록은 점 몇 개뿐이다. 유닛 발밑에서 어둠 속성 저주나 어둠 유닛 오라로 오해된다.
+- 크기 160x44, 배치 4칸x1줄, 칸 40x44 (CSS로 42x46에 늘어남), 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/poison_bubble.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/poison_spore.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/burn_loop.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+A looping poison-status effect around a unit's feet, slight top-down isometric view, sprite sheet of 4 frames in one row, each frame 40x44 px, total 160x44. A bubbling toxic puddle (ellipse about 34x10 at the bottom) in toxic green (#b8ff6a highlight, #65d46e main, #2f8a3a, #123d1c shadow) with dark violet (#3e1663) only as thin rim accents. Above it, two or three green toxic vapour tendrils curl up to about 30 px high and green bubbles rise and pop; each frame shifts bubbles up by 3-4 px so the 4 frames loop smoothly. Green must cover most of the coloured pixels so it matches the green poison icon. Keep the middle open so the unit's body stays visible. Top-left light source. Anchor: bottom centre of each frame. Replace file poison_loop.png; match poison_bubble.png / poison_spore.png greens and the frame layout of burn_loop.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 40x44 4칸 한 줄(160x44), 발밑 가운데. 초록 독 웅덩이 + 초록 독기 촉수 + 올라가는 거품, 보라는 테두리 포인트만. 가운데는 비워 유닛이 보이게.
+
+**13. 지뢰 폭발: 5칸 모양이 뭉개지고 검은 찌꺼기 점** (여유, 지적: 그림 품질)
+- 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/mine_burst.png`
+- 문제: 5번째 칸 불덩이가 모래시계처럼 가운데가 잘록하게 갈라져 형태가 불분명하고, 불꽃 위에 #080911이 아닌 거의 검은 점들이 흩어져 찌꺼기 픽셀처럼 보인다.
+- 크기 288x64, 배치 6칸x1줄, 칸 48x64, 기준점 바닥 가운데
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/blast.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/giant_fall_dust.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the ground mine explosion effect. 6-frame horizontal sheet, each cell 48x64, total 288x64, anchor bottom centre: frame 1 a cracked dark mine plate glowing on the ground, frame 2 a small flame burst, frames 3-4 a tall fire column with rock debris, frame 5 the column breaking into a rising rounded fireball with clear outline (no pinched hourglass shape), frame 6 dark smoke puffs and a few embers. Debris rocks must be clean grey clusters of at least 2x2 pixels with the #080911 outline, never single near-black dots on top of the flame. Fire uses the same 5-tone orange ramp as blast.png; smoke matches giant_fall_dust.png. File to replace: art_catalog/11_스킬_전투이펙트/전투이펙트_FX/mine_burst.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 지뢰 폭발 6칸(칸 48x64, 바닥 가운데) 다시 그림. 5칸 불덩이를 둥글고 또렷하게, 파편은 2x2 이상 회색 돌로, 불 위 검은 점 제거. 불은 blast, 연기는 giant_fall_dust 색.
+
+**14. 불덩이 투사체: 꼬리가 칸 오른쪽에 잘림** (여유, 지적: 그림 품질)
+- 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/puff.png`
+- 문제: 26x28 칸의 오른쪽 위 꼬리 끝이 칸 경계에 닿아 외곽선이 끊겨 있다. 같은 모양의 soul_puff.png는 잘리지 않아 둘이 어긋난다.
+- 크기 26x28, 배치 한 장, 기준점 칸 가운데
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/soul_puff.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/blast.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the small fireball projectile flying toward the lower left: a round bright core (white-yellow) at the lower left with a flaming tail streaming to the upper right. Single image 26x28, centred. Keep at least 1px of empty margin on every side so the tail tip has a complete #080911 outline. Fire uses the 5-tone orange ramp of blast.png; shape and proportions match soul_puff.png. File to replace: art_catalog/11_스킬_전투이펙트/전투이펙트_FX/puff.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 불덩이 투사체 한 장(26x28) 다시 그림. 꼬리 끝까지 외곽선이 닫히게 사방 1px 여백. 색은 blast, 모양은 soul_puff와 맞춤.
+
+**15. 대지 뿌리: 갈색 마른 나무라 초록 덩굴 계열과 갈림** (여유, 지적: 통일감)
+- 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/roots.png`
+- 문제: 대지 속박 이펙트 중 roots.png·root.png는 짙은 갈색 나무 기둥에 초록 줄만 살짝 있고, root_vines.png·root_snare_burst.png·briar_mine.png는 밝은 연두 덩굴에 빨간 가시다. 같은 속성이 두 가지 재료로 보여 묶음감이 약하다. 크기가 가장 큰 roots.png부터 맞추면 효과가 크다.
+- 크기 68x74, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/root_snare_burst.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/root_vines.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/root.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the large earth-root eruption: five or six thick twisted roots bursting up out of a dirt mound and curling inward like grasping fingers, front view, 68x74 pixels, single image, anchored at bottom centre. Keep the current silhouette and size, but make the roots living green vines like root_snare_burst.png and root_vines.png: dark green shadow, mid green, light lime highlight on the upper-left side of each root (light from upper left), a few small red thorn pixels, and only the base mound and inner shadows in dark brown. Same line weight and density as root_snare_burst.png. Replace roots.png (root.png should follow the same palette afterwards). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): roots.png를 실루엣·크기 그대로 두고 초록 덩굴 색(짙은 초록~연두, 왼쪽 위 빛, 빨간 가시)으로 다시 그리기: 68x74 한 장, 발밑 가운데 기준. 갈색은 흙더미와 안쪽 그늘에만. 이후 root.png도 같은 색으로 맞춤.
+
+**16. 주인공 쓰러짐(hero_ko_burst): 회색 돌무더기라 giant_fall_dust와 구분 안 됨** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/hero_ko_burst.png`
+- 문제: 주인공이 쓰러지는 결정적 순간인데 회색 바위 덩어리와 작은 반짝이뿐이라 거대 몬스터 착지 먼지(giant_fall_dust)와 거의 같다. 패배·승리 순간이 화면에서 눈에 띄지 않는다.
+- 크기 384x64, 배치 6칸x1줄, 칸 64x64, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/mine_burst.png`, `art_catalog/11_스킬_전투이펙트/전투이펙트_FX/giant_fall_dust.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+A hero knockout burst on the ground, front view, sprite sheet of 6 frames in one row, each frame 64x64 px, total 384x64. Frame 1: a bright white-gold flash star (about 24 px) at the bottom centre. Frame 2: a tall white-gold light flare (up to 50 px high) with a ring of candle-flame sparks. Frame 3: the flare breaks into a crown of warm candle embers (#ffd562, #ff9a3d, #6d1b14) and a few white soul motes flying up and out. Frame 4: embers fall and fade, a thin smoke ring (#8a849c, #3c374c) spreads on the ground. Frame 5: scattered embers and smoke wisps. Frame 6: three or four last tiny embers. Keep it clearly different from grey dust: warm light and embers dominate, very little grey. Top-left light source. Anchor: bottom centre of each frame. Replace file hero_ko_burst.png; match the frame timing of mine_burst.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 64x64 6칸 한 줄(384x64), 발밑 가운데. 흰·금 섬광 → 촛불 불티 왕관과 흰 혼 입자 → 떨어지는 불티와 얇은 연기 고리 → 소멸. 회색 먼지와 확실히 다르게 따뜻한 빛 위주.
