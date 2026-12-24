@@ -581,32 +581,27 @@ export class PixelVfxLayer {
     this.spawnWardCrest(pctX, pctY, 'light');
   }
 
-  /** Crisp directional cannon muzzle flash + gunpowder smoke puffs for artillery attacks. */
+  /** Crisp directional cannon muzzle flash + gunpowder smoke ring (fx/muzzle_blast.png) for artillery attacks. */
   public spawnMuzzleBlast(pctX: number, pctY: number, dir: number, el: ElementType) {
     const { x, y } = this.toVirtual(pctX, pctY - 8);
     const pal = EL_COLORS[el];
     const d = dir >= 0 ? 1 : -1;
     const mx = x + d * 9;
     const my = y - 2;
-    this.rings.push({ x: mx, y: my, t: 0, dur: 0.24, maxR: 15, color: pal.hi });
-    this.effects.push({
-      start: performance.now(),
-      dur: 170,
-      draw: (ctx, t) => {
-        const reach = Math.round((1 - t * 0.3) * 14);
-        const spread = Math.max(1, Math.round((1 - t) * 6));
-        ctx.globalAlpha = Math.max(0, 1 - t);
-        // Directional pixel flare cone with obsidian rim
-        ctx.fillStyle = '#080911';
-        ctx.fillRect(mx - 2, my - spread - 1, d * (reach + 2), spread * 2 + 2);
-        ctx.fillStyle = pal.main;
-        ctx.fillRect(mx, my - spread, d * reach, spread * 2);
-        ctx.fillStyle = pal.hi;
-        ctx.fillRect(mx, my - Math.max(1, spread - 1), d * Math.round(reach * 0.72), Math.max(2, (spread - 1) * 2));
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(mx - 2, my - 2, 5, 5);
-      },
+    playFx(this.host, 'muzzle_blast', {
+      from: { x: pctX, y: pctY },
+      centred: true,
+      anchorLeft: true,
+      flip: d < 0,
+      dur: 280,
+      steps: 4,
+      keys: [
+        { x: d * 10, y: -12, sx: 1.2,  sy: 1.2,  alpha: 1 },
+        { x: d * 11, y: -12, sx: 1.38, sy: 1.38, alpha: 1, at: 0.5 },
+        { x: d * 13, y: -12, sx: 1.44, sy: 1.44, alpha: 0 },
+      ],
     });
+    this.rings.push({ x: mx, y: my, t: 0, dur: 0.24, maxR: 15, color: pal.hi });
     for (let i = 0; i < 11; i++) {
       const ang = (d > 0 ? -0.35 : Math.PI + 0.35) + (Math.random() - 0.5) * 0.85;
       const spd = 46 + Math.random() * 58;

@@ -1,6 +1,6 @@
 # 11_스킬_전투이펙트 — 스킬 및 전투 이펙트 (타격/폭발/속박/빙결/화상/맹독 VFX · 보호막 오버레이)
 
-총 **42개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
+총 **43개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
 
 | 카탈로그 내 경로 | 설명 (카드/캐릭터명) | 실제 런타임 경로 (`public/assets/`) |
 | :--- | :--- | :--- |
@@ -26,6 +26,7 @@
 | `전투이펙트_FX/kain_issen.png` | 전투 스킬/상태이상 이펙트 시트 (kain_issen) | `public/assets/fx/kain_issen.png` |
 | `전투이펙트_FX/mine_burst.png` | 전투 스킬/상태이상 이펙트 시트 (mine_burst) | `public/assets/fx/mine_burst.png` |
 | `전투이펙트_FX/mirror_plate.png` | 전투 스킬/상태이상 이펙트 시트 (mirror_plate) | `public/assets/fx/mirror_plate.png` |
+| `전투이펙트_FX/muzzle_blast.png` | 전투 스킬/상태이상 이펙트 시트 (muzzle_blast) | `public/assets/fx/muzzle_blast.png` |
 | `전투이펙트_FX/nova_ring.png` | 전투 스킬/상태이상 이펙트 시트 (nova_ring) | `public/assets/fx/nova_ring.png` |
 | `전투이펙트_FX/poison_arrow.png` | 전투 스킬/상태이상 이펙트 시트 (poison_arrow) | `public/assets/fx/poison_arrow.png` |
 | `전투이펙트_FX/poison_bubble.png` | 전투 스킬/상태이상 이펙트 시트 (poison_bubble) | `public/assets/fx/poison_bubble.png` |

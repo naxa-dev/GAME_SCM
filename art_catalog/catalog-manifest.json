@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T02:17:41.070Z",
-  "totalFiles": 707,
+  "generatedAt": "2026-12-24T02:44:20.952Z",
+  "totalFiles": 714,
   "entries": [
     {
       "category": "01_주인공",
@@ -127,6 +127,48 @@
       "assetPath": "gear/sera_moves.png",
       "desc": "성광의 사제 세라 (성광 주인공) — 32프레임 주인공 기본 몸체 모션 시트",
       "sha256": "5b6a064014f4dcff2c48cd66b7810f0e748c70545b46e1630235be3e55d01b8f"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투모션_승리포즈/chloe_win.png",
+      "assetPath": "gear/chloe_win.png",
+      "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) — 4프레임 주인공 승리 자세 시트 (640×96)",
+      "sha256": "a49546e2136ee427d983d53e0b4207261f47cf660f1330b2181128ac3c517b1c"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투모션_승리포즈/erin_win.png",
+      "assetPath": "gear/erin_win.png",
+      "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) — 4프레임 주인공 승리 자세 시트 (640×96)",
+      "sha256": "26a91a2e0aab1507ecfa09757054cb18c554cd71da5e44372cd231879d9406a7"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투모션_승리포즈/kain_win.png",
+      "assetPath": "gear/kain_win.png",
+      "desc": "적염의 검사 카인 (화염 주인공) — 4프레임 주인공 승리 자세 시트 (640×96)",
+      "sha256": "7b38c07345e0f2c2ae31e3fe7f788dac48bbbb874938a24e39e6afe8f2a31e65"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투모션_승리포즈/nox_win.png",
+      "assetPath": "gear/nox_win.png",
+      "desc": "심연의 소환사 녹스 (어둠 주인공) — 4프레임 주인공 승리 자세 시트 (640×96)",
+      "sha256": "03db76ca86567f6cbb71634c23c22876d4d90948c1e24bdb743b4fd9c154bbfc"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투모션_승리포즈/roan_win.png",
+      "assetPath": "gear/roan_win.png",
+      "desc": "잿빛 전술가 로안 (무속성 주인공) — 4프레임 주인공 승리 자세 시트 (640×96)",
+      "sha256": "3ca3004ab2ef4b016b5c48bdb2cd69647bc9af7a67775f2da166dbac9180d6a2"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투모션_승리포즈/sera_win.png",
+      "assetPath": "gear/sera_win.png",
+      "desc": "성광의 사제 세라 (성광 주인공) — 4프레임 주인공 승리 자세 시트 (640×96)",
+      "sha256": "d29cbf9454aca7b8f8cb35b9464b3d70452d3b319fa78d5b12a53614db45f027"
     },
     {
       "category": "01_주인공",
@@ -665,7 +707,7 @@
       "catalogPath": "03_보스/전투모션/dragon_2_moves.png",
       "assetPath": "units/dragon_2_moves.png",
       "desc": "염제 바하무트 (화염 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "f0872309a5523c7ed94507de737e9d985458233b607693b352f53cf58781a2b4"
+      "sha256": "f17479c53103d9ed12972ded533e105a29cdb9c1ba5e299c7d486bfcbffe415a"
     },
     {
       "category": "03_보스",
@@ -679,7 +721,7 @@
       "catalogPath": "03_보스/전투모션/dragon_3_moves.png",
       "assetPath": "units/dragon_3_moves.png",
       "desc": "염제 바하무트 (화염 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "843ab131e278084af80b4d4b1937b391cee83d69e9ecea4a6fc61f1a8d74b41a"
+      "sha256": "0b01d262bf7b7de9b6a06730577e345b77f635d38c14e36bb033d200ec97c003"
     },
     {
       "category": "03_보스",
@@ -714,7 +756,7 @@
       "catalogPath": "03_보스/전투모션/dragon_moves.png",
       "assetPath": "units/dragon_moves.png",
       "desc": "염제 바하무트 (화염 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "48ce78c29788a1ed391b8c1206a80ee8ab5b257cbd72455b9893d174c357d016"
+      "sha256": "ccd806157586f580fe68aeea06994da5492c85c998a7745504d895f1267597fb"
     },
     {
       "category": "03_보스",
@@ -2857,6 +2899,13 @@
       "assetPath": "fx/mirror_plate.png",
       "desc": "전투 스킬/상태이상 이펙트 시트 (mirror_plate)",
       "sha256": "071f09ac6690874170349c646d9dc1540c6d996edb9ed368e53fc3c9e281d319"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/muzzle_blast.png",
+      "assetPath": "fx/muzzle_blast.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (muzzle_blast)",
+      "sha256": "d2fa3e61c4c93c2a24350238dde94e8a7e5a7f05848a7f9b2a75a1351cdec990"
     },
     {
       "category": "11_스킬_전투이펙트",
