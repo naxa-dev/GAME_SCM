@@ -118,14 +118,14 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
     const src: Pt = upPhone ? { x: to.x - dir * 14, y: to.y + 10 } : from;
     const sa = upPhone ? vfx.toCanvas(src.x, src.y) : a;
     const mx = upPhone ? 0 : dir * (down ? 16 : 35);
-    const my = upPhone ? 0 : down ? -24 : -60;
+    const my = upPhone ? 0 : down ? -30 : -60;
     // The drawn fireball flies down-left; turn it towards the target in eighths
     const turn = Math.round(((Math.atan2(b.y - 14 * s - (sa.y + my * 2.2 * s), b.x - (sa.x + mx * 2.2 * s)) * 180) / Math.PI - 135) / 45) * 45;
     // On a phone the dragon keeps its wind-up pose (its drawn breath points sideways), so the coded breath is the whole
     // show: a longer, thicker stream of fire from the mouth to the target
     // Fewer, closer puffs on a phone: the same thick stream with fewer elements for a slow phone to draw
     // Several targets at once (a breath over a row): fewer puffs each, so a slow phone keeps its frame rate
-    const puffs = crowd >= 2 ? 8 : tall ? 12 : 11;
+    const puffs = crowd >= 2 ? 8 : tall ? 10 : 11;
     for (let i = 0; i < puffs; i++) {
       const size = (0.75 + rnd(i) * 0.5) * (tall ? 1.35 : 1);
       playFx(host, 'puff', {
@@ -133,7 +133,7 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
         keys: [
           { go: 0, x: mx, y: my, sx: 0.4, sy: 0.4 },
           { go: 0.5, x: mx / 2 + (rnd(i + 3) - 0.5) * 14, y: (my - 16) / 2 + (rnd(i + 5) - 0.5) * 14, sx: size, sy: size, at: 0.5 },
-          { go: 1, x: (rnd(i + 7) - 0.5) * 16, y: -16 + (rnd(i + 9) - 0.5) * 16, sx: size * 1.2, sy: size * 1.2 },
+          { go: 1, x: (rnd(i + 7) - 0.5) * 16, y: -16 + (rnd(i + 9) - 0.5) * 16, sx: size * 0.9, sy: size * 0.9, alpha: 0.4 },
         ],
       });
     }
@@ -732,7 +732,7 @@ export function playFinalBossSkillVfx(
   const kind = move ? kindFor[move] : undefined;
   // A dragon's breath on a phone leaves from its head, high above the spot it stands on
   const tallHost = vfx.host.clientHeight > vfx.host.clientWidth;
-  const origin = kind === 'dragon' && tallHost ? { x: from.x, y: from.y - 10 } : from;
+  const origin = kind === 'dragon' && tallHost ? { x: from.x - 5, y: from.y - 16 } : from;
   if (kind) return Promise.all(pts.map(pt => playBossAttack(vfx, kind, origin, pt, fast, pts.length))).then(() => undefined);
   for (const pt of pts) playFactionHit(vfx, fac, pt, true, 1, fast);
   return new Promise(resolve => setTimeout(resolve, 260 * speed));

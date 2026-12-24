@@ -909,7 +909,8 @@ export class BattleController {
     const kills = events.some(e => e.kind === 'death' && e.side === opp);
     if (action.type === 'attack' && (worst >= 4 || kills)) {
       this.camera(worst >= 6 ? 1.16 : 1.1, this.isoPos(opp, action.to), 130);
-      await this.beat(kills ? 40 : 70);
+      // A blow on a hero skips the breath: its hit already runs longer (hero panel, answer blow) and must stay under 0.9s
+      if (action.to !== before.p[opp].masterSlot) await this.beat(kills ? 40 : 70);
     }
   }
 
@@ -919,8 +920,12 @@ export class BattleController {
     if (this.finalBlow) {
       await this.beat(this.fastMode ? 140 : 220);
       this.camera(1, undefined, 420);
+      // The dark lifts over 180ms (three steps), and the win or fall pose starts only once the board is bright again
+      this.battleShell.classList.add('is-final-out');
       this.battleShell.classList.remove('is-final');
       this.finalBlow = false;
+      await this.beat(this.fastMode ? 120 : 150);
+      this.battleShell.classList.remove('is-final-out');
       return;
     }
     if (action.type === 'attack' && events.some(e => e.kind === 'dmg' && e.side === opp)) {
@@ -1571,8 +1576,9 @@ export class BattleController {
       return;
     }
     if (strong) {
-      // A heavy blow on my side draws speed lines too, a little shorter, so the rival's big hits do not look weaker
-      this.overlay('bt-lines', side === 1 ? 260 : 200, at);
+      // A heavy blow on my hero draws speed lines too, a little shorter; the rival taking one of my creatures does not
+      // (a common sight on its turn, so the whole screen is not lined for it)
+      if (side === 1 || slot === this.state.p[0].masterSlot) this.overlay('bt-lines', side === 1 ? 260 : 200, at);
       sfx.play('thump');
     }
     if (side === 0 && slot === this.state.p[0].masterSlot) {
@@ -1670,11 +1676,11 @@ export class BattleController {
     return pop;
   }
 
-  private spawnImpactFlash(side: 0 | 1, slot: number, heavy = false) {
+  private spawnImpactFlash(side: 0 | 1, slot: number, heavy = false, counter = false) {
     const at = this.isoPos(side, slot);
     const ring = document.createElement('div');
     const myHero = side === 0 && slot === this.state.p[0].masterSlot;
-    ring.className = `impact-flash-burst ${heavy ? 'heavy' : ''}${myHero ? ' on-hero' : ''}`;
+    ring.className = `impact-flash-burst ${heavy ? 'heavy' : ''}${myHero ? ' on-hero' : ''}${counter ? ' counter' : ''}`;
     ring.style.left = `${at.x}%`;
     ring.style.top = `calc(${at.y}% - ${myHero ? 24 : 14} * var(--u))`;
     this.floatLayer.appendChild(ring);
@@ -1764,7 +1770,9 @@ export class BattleController {
         // Several tiles hit at once: smaller numbers and light bursts, a little apart in time, so the row stays readable
         const spread = slot === undefined && events.filter(e => e.kind === 'dmg' && e.side === side).length >= 3;
         sfx.play(ev.superEff ? 'superHit' : 'hit');
-        this.spawnImpactFlash(side, ev.slot, !spread && (ev.amount >= 3 || Boolean(ev.superEff)));
+        // An answer blow (drawn smaller) never gets the heavy burst: its own small one, below the blow it answers
+        const answer = this.floatScale < 1;
+        this.spawnImpactFlash(side, ev.slot, !answer && !spread && (ev.amount >= 3 || Boolean(ev.superEff)), answer);
         const word = ev.superEff ? `-${ev.amount}!` : `-${ev.amount}`;
         const numCls = ev.superEff ? 'super' : 'dmg';
         if (spread) {
@@ -2411,7 +2419,9 @@ export class BattleController {
           this.playBodyAnim(opp, action.to, 'anim-hit');
           // Lv.3 lands heavy blows (speed lines) whatever the damage; Lv.2 only from 4 damage, so the common blow is not
           // dressed like the great ones; Lv.1 stays light; a hero by its damage
-          this.blowWeight = isMaster ? null : (attacker?.tier ?? 1) >= 3 ? true : big ? dealt >= 4 : false;
+          // Right after a sprung trap the blow lands without speed lines: the trap's burst already filled the screen
+          const trapSprung = events.some(e => e.kind === 'triggerTrap');
+          this.blowWeight = trapSprung ? false : isMaster ? null : (attacker?.tier ?? 1) >= 3 ? true : big ? dealt >= 4 : false;
           this.landHits(events, opp, action.to);
           this.blowWeight = null;
           // The answer blow follows a beat later on the attacker's own tile, as it springs home, so its number never sits
@@ -2424,7 +2434,7 @@ export class BattleController {
             this.landHits(events, side, action.from);
             this.blowWeight = null;
             this.floatScale = 1;
-          }, this.pace(90, 180));
+          }, this.pace(70, 140));
         }
         if (!blocked) playFactionHit(this.vfx, faction, toPos, heavy, dx < 0 ? -1 : 1, this.fastMode);
         sfx.play(hitSoundFor(atkEl));
@@ -2433,12 +2443,14 @@ export class BattleController {
         this.triggerShake(heavy ? 'heavy' : 'md');
         // A killing blow freezes a little less: the fall that follows carries the weight
         const killing = events.some(e => e.kind === 'death' && e.side === opp);
-        await this.hitStop(heavy ? (killing ? 60 : 90) : 45);
-        await this.delay(30);
+        // A blow on a hero freezes a little less and springs home a little sooner, so it ends within 0.9s
+        const onHero = action.to === OP.masterSlot;
+        await this.hitStop(heavy ? (killing || onHero ? 60 : 90) : 45);
+        if (!onHero) await this.delay(30);
 
         // 4. Agile arcing spring-vault return with mid-air lift
         this.setPose(side, action.from, 'idle');
-        const retMs = this.pace(60, 120);
+        const retMs = onHero ? this.pace(55, 100) : this.pace(60, 120);
         const liftY = Math.max(10, Math.round(11 * (this.px / 2))) / bodyScale;
         bodyEl.style.transition = 'none';
         bodyEl.style.transform = '';
@@ -2471,7 +2483,8 @@ export class BattleController {
       if (events.some(e => e.kind === 'castSpell' && !e.countered)) this.showCutin(def.name, 'normal', 520, action.target?.side ?? opp);
       await this.playCardCastRitual(side, action.handIdx, id, fromPos, 'spell');
       this.vfx.spawnCastCircle(fromPos.x, fromPos.y, def.el);
-      await this.masterCast(side, P.masterSlot);
+      // The card has just shown the spell: the caster's raised pose is held shorter (spell hit within 1s)
+      await this.masterCast(side, P.masterSlot, true);
       if (events.some(e => e.kind === 'castSpell' && e.countered)) {
         // The countering trap shows first, then the spell flies a third of the way and shatters in the air
         await this.revealTrapFirst(events, opp);
@@ -2718,16 +2731,20 @@ export class BattleController {
         const ultAgain = this.ultSeen.has(ultKey);
         this.ultSeen.add(ultKey);
         const call = this.overlay(`bt-ult-call hero-${P.masterId} ${side === 1 ? 'is-foe' : ''}`, this.pace(760, ultAgain ? 850 : 1250));
-        if (ultAgain && !this.fastMode) call.style.animationDuration = '850ms';
+        // On a wide screen the call is a thin band at the top: it is kept short, so the hero's own move is seen sooner
+        const wide = this.layoutMode !== 'portrait';
+        if (wide && !this.fastMode) call.style.animationDuration = '700ms';
+        else if (ultAgain && !this.fastMode) call.style.animationDuration = '850ms';
         call.innerHTML = `<img class="ulc-art" src="./assets/sprites/ult_${P.masterId}.png" alt="" draggable="false" /><small>${P.name} · 결전 기술</small><b>${m.ultName}</b>`;
         this.battleShell.classList.add('ult-dim');
         this.triggerShake('md');
-        await this.beat(this.fastMode ? 360 : ultAgain ? 450 : 700);
+        // The hero starts moving while the call fades (no blank beat between the two)
+        await this.beat(this.fastMode ? 360 : wide ? 440 : ultAgain ? 420 : 640);
         this.battleShell.classList.remove('ult-dim');
       }
       if (!this.finalBlow) this.camera(1.1, fromPos, 150);
       this.vfx.spawnCastCircle(fromPos.x, fromPos.y, m.el);
-      await this.masterCast(side, P.masterSlot);
+      await this.masterCast(side, P.masterSlot, true);
 
       if (P.masterId === 'kain') {
         const col = (action.target?.slot ?? OP.masterSlot) % 3;
@@ -3099,7 +3116,7 @@ export class BattleController {
     layer.appendChild(cardEl);
     this.battleShell.appendChild(layer);
 
-    const ms = this.pace(80, 145);
+    const ms = mode === 'spell' ? this.pace(70, 115) : this.pace(80, 145);
     requestAnimationFrame(() => {
       cardEl.style.transition = `all ${ms}ms cubic-bezier(0.22, 1, 0.36, 1)`;
       cardEl.style.left = `${endX}px`;
@@ -3201,10 +3218,10 @@ export class BattleController {
     return true;
   }
 
-  private async masterCast(side: 0 | 1, slot: number) {
+  private async masterCast(side: 0 | 1, slot: number, quick = false) {
     sfx.play('spell');
     this.setPose(side, slot, 'wind');
-    await this.delay(155 + this.windTime(side, slot));
+    await this.delay((quick ? 85 : 155) + this.windTime(side, slot));
     // A spellcaster does not swing a blade: it holds its raised-hands frame and lifts two pixels as the magic leaves
     const caster = slot === this.state.p[side].masterSlot && ['sera', 'nox', 'erin', 'chloe'].includes(this.state.p[side].masterId);
     if (caster) {
@@ -3237,6 +3254,8 @@ export class BattleController {
     const tickCount = new Map<number, number>();
     /** Figures already given their 격파! in this batch, so a figure removed mid-batch never gets a second one */
     const koCalled = new Set<string>();
+    /** Boon words already shown in this batch */
+    const buffWords = new Set<string>();
 
     for (const ev of events) {
       if (this.destroyed) return;
@@ -3458,7 +3477,8 @@ export class BattleController {
           playFactionHit(this.vfx, 'none', dmgPos, ev.amount >= 4, 1, this.fastMode);
           this.triggerShake(ev.amount >= 5 || ev.superEff ? 'heavy' : ev.amount >= 3 ? 'md' : 'sm');
           this.playBodyAnim(ev.side, ev.slot, 'anim-hit');
-          this.strikeFeel(ev.side, ev.slot, ev.amount, ev.amount >= 4);
+          // Damage that follows a sprung trap lands without speed lines: the trap's burst already filled the screen
+          this.strikeFeel(ev.side, ev.slot, ev.amount, ev.amount >= 4 && !events.some(e => e.kind === 'triggerTrap'));
           this.showFloat(ev.side, ev.slot, ev.superEff ? `-${ev.amount}!` : `-${ev.amount}`, ev.superEff ? 'super' : 'dmg', ev.amount);
           if (ev.superEff) this.showTacticalCallout(ev.side, ev.slot, '약점!', 'weak');
           break;
@@ -3549,7 +3569,16 @@ export class BattleController {
             } else if (txt === '기동 재충전') {
               this.showTacticalCallout(ev.side, ev.slot, '기동 재충전!', 'tactical');
             } else {
-              this.showFloat(ev.side, ev.slot, txt || '강화', 'info');
+              // The same boon on several figures at once (a 결전 rally): the words once, then only the numbers on the
+              // others, so the labels never pile up and get cut
+              const word = txt || '강화';
+              if (buffWords.has(word)) {
+                const nums = word.match(/^[+-]\d+(?:\s*\/\s*[+-]?\d+)?/)?.[0];
+                if (nums) this.showFloat(ev.side, ev.slot, nums, 'info');
+              } else {
+                buffWords.add(word);
+                this.showFloat(ev.side, ev.slot, word, 'info');
+              }
             }
           }
           break;
