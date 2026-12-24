@@ -130,7 +130,6 @@ import {
   getStageStarArray,
   getWorldRegion,
   getStageFor,
-  replayGold,
   hasClaimableRegionStarChest,
   isHardModeActive,
   isHardModeUnlocked,
@@ -1381,8 +1380,7 @@ export class AppShell {
   /** Losing the same gate again and again makes the next try a little easier */
   private courage(stageId: string): number {
     const key = `${this.isHardWorld() ? 'hard:' : ''}${stageId}`;
-    // Up to five losses in a row count (+30): the third was a ceiling a stuck new player hit (screen review 2026-12-24)
-    return this.lossRun.id === key ? Math.min(5, this.lossRun.n) * 6 : 0;
+    return this.lossRun.id === key ? Math.min(3, this.lossRun.n) * 6 : 0;
   }
 
   /** Reward cards left unturned: chance picks one. Returns its name. */
@@ -1647,8 +1645,8 @@ export class AppShell {
               : [];
             const lands = !battleHard && firstClear && ws.id === 'border_5' ? '다섯 지역이 열렸어요. 어디든 먼저 가도 돼요' : '';
             firstClearBonus = firstClear ? ws.firstClearGold : 0;
-            // Repeat clear farming dampener: replayGold (70%, at least 40)
-            const baseGold = firstClear ? ws.rewardGold : replayGold(ws);
+            // Repeat clear farming dampener: 60% base gold on repeat clears
+            const baseGold = firstClear ? ws.rewardGold : Math.max(25, Math.round(ws.rewardGold * 0.6));
             rewardGold = baseGold + firstClearBonus;
             this.save.gold += rewardGold;
 
@@ -1962,7 +1960,7 @@ export class AppShell {
               ? `<h2 class="hm-next">${hardNext ? '검은 촛불이 기다려요' : '다시 걷는 카드 로드'}</h2>`
               : `<div class="hm-foe">${nextWorldStage.sprite ? renderFaceHtml(m.motif, nextWorldStage.el, nextWorldStage.sprite) : ''}<div><p class="hm-kicker${nextWorldStage.nodeKind === 'boss' ? ' is-boss' : ''}">${nextWorldStage.nodeKind === 'boss' ? '지역 수호자' : nextWorldStage.nodeKind === 'elite' ? '강적' : '다음 상대'}</p><h2 class="hm-next${nextWorldStage.name.length > 8 ? ' is-long' : ''}">${nextWorldStage.name}</h2></div></div>`
           }
-          ${nextUnlock ? `<p class="hm-hint">${nextUnlock}</p>` : hardNext ? '<p class="hm-hint"><button data-nav="stages">보통 모드 월드맵 보기</button></p>' : ''}
+          ${nextUnlock && !this.toastMsg ? `<p class="hm-hint">${nextUnlock}</p>` : nextUnlock ? '' : hardNext ? '<p class="hm-hint"><button data-nav="stages">보통 모드 월드맵 보기</button></p>' : ''}
           <div class="hm-go ${skirmishUnlocked ? '' : 'is-solo'}">
             ${
               hardNext
@@ -2316,7 +2314,7 @@ export class AppShell {
             ${st.twist ? `<p class="br-twist">${st.twist.text}</p>` : ''}
             <ul class="br-goals">${goals.map((text, i) => `<li class="${got[i] ? 'on' : ''}">${pxIcon('star', 13)} ${text}${got[i] ? '<span class="sr-only"> (받음)</span>' : ''}</li>`).join('')}</ul>
             ${gift}
-            <p><b>보상</b> ${done ? replayGold(st) : st.rewardGold + st.firstClearGold}골드, 카드 후보 3장 중 1장</p>
+            <p><b>보상</b> ${done ? Math.max(25, Math.round(st.rewardGold * 0.6)) : st.rewardGold + st.firstClearGold}골드, 카드 후보 3장 중 1장</p>
             <p><b>상대 카드</b> ${foeCards}</p>
             <p><b>${ground.name}</b> ${ground.fullDesc}</p>
             <details class="br-more"><summary>보상 카드 등급 확률</summary><p>후보 3장마다 ${odds}${done || st.nodeKind === 'normal' ? '' : ', 처음 이기면 한 장은 한 등급 높게'}${done && st.nodeKind === 'boss' ? ' (다시 이기면 11~14관문과 같은 확률)' : ''}. ${stageRewardPity(hard).limit}번 안에 ${GRADE_NAMES[stageRewardPity(hard).grade]} 이상이 꼭 나와요 (지금 ${GRADE_NAMES[stageRewardPity(hard).grade]} 없이 ${(hard ? this.save.stageRewardPityHard : this.save.stageRewardPity) ?? 0}번)</p></details>

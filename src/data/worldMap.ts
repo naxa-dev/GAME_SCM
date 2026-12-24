@@ -389,8 +389,8 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 제2관문',
     masterId: 'sera',
     el: 'forest',
-    hp: 22,
-    difficulty: 'easy',
+    hp: 24,
+    difficulty: 'normal',
     manaBonus: 0,
     quote: '활은 앞줄을 넘어와요. 차례마다 한 번, 자리를 공짜로 옮겨 보세요!',
     archetype: '원거리 견제 · 위치 기동',
@@ -411,7 +411,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 제3관문',
     masterId: 'sera',
     el: 'light',
-    hp: 23,
+    hp: 28,
     difficulty: 'normal',
     manaBonus: 0,
     quote: '주인공 기술과 마법을 써 보세요!',
@@ -433,7 +433,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 제4관문',
     masterId: 'kain',
     el: 'fire',
-    hp: 24,
+    hp: 30,
     difficulty: 'normal',
     manaBonus: 0,
     quote: '약한 생물을 바치고 Lv.2 기사를 불러 보세요!',
@@ -455,8 +455,8 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 최종 시험',
     masterId: 'kain',
     el: 'neutral',
-    hp: 26,
-    difficulty: 'normal',
+    hp: 20,
+    difficulty: 'hard',
     manaBonus: 0,
     quote: '성좌신왕의 촛불 안개를 헤치고 나아갈 자격이 있는지, 내 검으로 시험하겠다!',
     archetype: '중립 지휘관 · 전열 진형 돌파',
@@ -964,11 +964,6 @@ function upgradeHardModeDeck(deck: string[], base: WorldStageDef): string[] {
     const next = Math.max(cur, Math.min(cap, cur + bump)) as Grade;
     return withGrade(cid, next);
   });
-}
-
-/** Gold for winning a gate already cleared (screen review 2026-12-24: 0.6× with a 25 floor read as no reward at all) */
-export function replayGold(st: { rewardGold: number }): number {
-  return Math.max(40, Math.round(st.rewardGold * 0.7));
 }
 
 /** The gate as this player meets it (supports Normal Mode and Hard Mode '검은 촛불'). */
