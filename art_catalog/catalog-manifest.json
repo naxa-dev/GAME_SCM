@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T03:54:43.393Z",
+  "generatedAt": "2026-12-24T02:44:20.952Z",
   "totalFiles": 714,
   "entries": [
     {
@@ -7,42 +7,42 @@
       "catalogPath": "01_주인공/결전기술_컷인/ult_chloe.png",
       "assetPath": "sprites/ult_chloe.png",
       "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) — 결전 기술 발동 상반신 컷인 (320×200)",
-      "sha256": "15f9de2aa7a35685a5d399e84dd345deb3bd4bceb149a663dd5c8fcddd5b3d93"
+      "sha256": "41b660edffe9c882d328513ef7b5135c7ce1334090a6de22fe69449cadae8718"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/결전기술_컷인/ult_erin.png",
       "assetPath": "sprites/ult_erin.png",
       "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) — 결전 기술 발동 상반신 컷인 (320×200)",
-      "sha256": "1d650babd519e9ed79dc386f53069931189d13814d4dcb7e917e12a0a1c87cd0"
+      "sha256": "59e92cfc877b083fff3be2b0c011d9f4ade17b2e9528389677c32f006f0db4d8"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/결전기술_컷인/ult_kain.png",
       "assetPath": "sprites/ult_kain.png",
       "desc": "적염의 검사 카인 (화염 주인공) — 결전 기술 발동 상반신 컷인 (320×200)",
-      "sha256": "dc57a4dab84b70e34748cba6a20bb1b254607f7412a8fc088f902ceed25d7476"
+      "sha256": "2e34a480f0bd761f1a1aed0e3a7e41e468b3707287e8f48a843a3c6353180caa"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/결전기술_컷인/ult_nox.png",
       "assetPath": "sprites/ult_nox.png",
       "desc": "심연의 소환사 녹스 (어둠 주인공) — 결전 기술 발동 상반신 컷인 (320×200)",
-      "sha256": "fc793d3203f40c9207f413aa41d98f0a5f37259dd8298ca0f096c4857a9368f7"
+      "sha256": "1227b864603f6147c76facfe9b96ee4d7992d943192380a26356ca0298e4408b"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/결전기술_컷인/ult_roan.png",
       "assetPath": "sprites/ult_roan.png",
       "desc": "잿빛 전술가 로안 (무속성 주인공) — 결전 기술 발동 상반신 컷인 (320×200)",
-      "sha256": "ad3aa203d97175faf79b630a4f13c6c64687a2427929204aa3579d91af9624a7"
+      "sha256": "632c2967cfecf11b231d149cbaaca772e7d7f842268d560dfb916410e7d06a18"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/결전기술_컷인/ult_sera.png",
       "assetPath": "sprites/ult_sera.png",
       "desc": "성광의 사제 세라 (성광 주인공) — 결전 기술 발동 상반신 컷인 (320×200)",
-      "sha256": "3f9e428e1ffe1482afe6bed77f4964d56940eab125e87795f8eaa5a0f8a619fc"
+      "sha256": "6575b5a72b383302033b8e04a63454dd96e64666f8b6ddb7bb4e371e66018aec"
     },
     {
       "category": "01_주인공",
@@ -63,70 +63,70 @@
       "catalogPath": "01_주인공/스탠딩/kain.png",
       "assetPath": "sprites/kain.png",
       "desc": "적염의 검사 카인 (화염 주인공) (스탠딩)",
-      "sha256": "27c0910c2c1b79e2dda303e2982391e5d6bb11eeb8f43ae7ec116fa27c8355dc"
+      "sha256": "a3ad3d4e5b1cd0baa8c807479887ec45eb1d67ea56e4ef8d0b31ea7dd42a1729"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/스탠딩/nox.png",
       "assetPath": "sprites/nox.png",
       "desc": "심연의 소환사 녹스 (어둠 주인공) (스탠딩)",
-      "sha256": "084722470ac1d0b07e66105e173da55ea53a62aee0f5f6a1496a8f814f7f7e17"
+      "sha256": "dafbf795b6a9187d5a08feb19c52e790669ea43caa4e3f1e3dc1fe18c3aa29aa"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/스탠딩/roan.png",
       "assetPath": "sprites/roan.png",
       "desc": "잿빛 전술가 로안 (무속성 주인공) (스탠딩)",
-      "sha256": "37b4b81f562ce4c7c6bc36c17ef7a4e4c82484d3d15d69557d2cd85f8f735f4b"
+      "sha256": "b2d2d12418bf5ba04a95a9866a4fc7a3563690e418359d9420c3b4a1af63c131"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/스탠딩/sera.png",
       "assetPath": "sprites/sera.png",
       "desc": "성광의 사제 세라 (성광 주인공) (스탠딩)",
-      "sha256": "3e48316f12f4c213efbf06863f673a198ee182d1884e01be46df4ef9f738609c"
+      "sha256": "ecd04474d87769c41f5f10c295f32d05321f97b269d7634ff1d0d1e211e9c3d3"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투모션_기본몸체/chloe_moves.png",
       "assetPath": "gear/chloe_moves.png",
       "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) — 32프레임 주인공 기본 몸체 모션 시트",
-      "sha256": "5ac3c5dbbcf36a27f246180b37bd52628b356fd48281b364e8dc81ac22c97b71"
+      "sha256": "e02867b46ebe9e27ce01b95ce25b2d41ca54c527facfbea7e48d188a14daceb3"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투모션_기본몸체/erin_moves.png",
       "assetPath": "gear/erin_moves.png",
       "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) — 32프레임 주인공 기본 몸체 모션 시트",
-      "sha256": "2d711bd1e3484f6075aad50e7149c16db704244f3a5f2f8395fe6dec016159e2"
+      "sha256": "838b471ec8c6379d080ad2715f9f258cb492ce849acab9ebb293c6fc933512b9"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투모션_기본몸체/kain_moves.png",
       "assetPath": "gear/kain_moves.png",
       "desc": "적염의 검사 카인 (화염 주인공) — 32프레임 주인공 기본 몸체 모션 시트",
-      "sha256": "270fa3470afc6373f3fefaad696d45f8a5d8349b08debe8d8c1f3ee883b55219"
+      "sha256": "7b7ac812f373ba7a2d55ed8ffba37afd059149b3c74c930dbb860d9ab7cbd19f"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투모션_기본몸체/nox_moves.png",
       "assetPath": "gear/nox_moves.png",
       "desc": "심연의 소환사 녹스 (어둠 주인공) — 32프레임 주인공 기본 몸체 모션 시트",
-      "sha256": "22b57640230a801369647dd95d3f8e06a65de127c45d5d741910a783d32a6ce6"
+      "sha256": "6f6a0160c6e3821c66fe71a3e6aa0d487dc2ae67bcf0360e0f5ae231c33ceacf"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투모션_기본몸체/roan_moves.png",
       "assetPath": "gear/roan_moves.png",
       "desc": "잿빛 전술가 로안 (무속성 주인공) — 32프레임 주인공 기본 몸체 모션 시트",
-      "sha256": "4202e3fbccc9c7a86b6af7ab515afbbeb83f06c296eba9de6fb5f2915183ebbc"
+      "sha256": "c5be2990d4035f7a848c75a21cd94739faf2e4d30d28c3c78d609e3c81c6a922"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투모션_기본몸체/sera_moves.png",
       "assetPath": "gear/sera_moves.png",
       "desc": "성광의 사제 세라 (성광 주인공) — 32프레임 주인공 기본 몸체 모션 시트",
-      "sha256": "395bfff8d7fd9e7f5d55ff7593e0436bcca6fc825328c3ea816b2922c7a045c9"
+      "sha256": "5b6a064014f4dcff2c48cd66b7810f0e748c70545b46e1630235be3e55d01b8f"
     },
     {
       "category": "01_주인공",
@@ -147,49 +147,49 @@
       "catalogPath": "01_주인공/전투모션_승리포즈/kain_win.png",
       "assetPath": "gear/kain_win.png",
       "desc": "적염의 검사 카인 (화염 주인공) — 4프레임 주인공 승리 자세 시트 (640×96)",
-      "sha256": "5658cd13a2f6b661f4888e288319fad621fc6bf40a5bc05158858bc5aab63b29"
+      "sha256": "7b38c07345e0f2c2ae31e3fe7f788dac48bbbb874938a24e39e6afe8f2a31e65"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투모션_승리포즈/nox_win.png",
       "assetPath": "gear/nox_win.png",
       "desc": "심연의 소환사 녹스 (어둠 주인공) — 4프레임 주인공 승리 자세 시트 (640×96)",
-      "sha256": "4ce3995088f1b5d6c2e819303c0426911424aa99b01e8acaf7cb71c3094c4717"
+      "sha256": "03db76ca86567f6cbb71634c23c22876d4d90948c1e24bdb743b4fd9c154bbfc"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투모션_승리포즈/roan_win.png",
       "assetPath": "gear/roan_win.png",
       "desc": "잿빛 전술가 로안 (무속성 주인공) — 4프레임 주인공 승리 자세 시트 (640×96)",
-      "sha256": "0637697dcb04b52b022e67e7fac48a0ff170f2ff89b914dd6d8b6fbe3ab575ce"
+      "sha256": "3ca3004ab2ef4b016b5c48bdb2cd69647bc9af7a67775f2da166dbac9180d6a2"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투모션_승리포즈/sera_win.png",
       "assetPath": "gear/sera_win.png",
       "desc": "성광의 사제 세라 (성광 주인공) — 4프레임 주인공 승리 자세 시트 (640×96)",
-      "sha256": "f7276eeca47fc594f2e55afe6ce0275d02a1a791880585df0688c7b582d28e5c"
+      "sha256": "d29cbf9454aca7b8f8cb35b9464b3d70452d3b319fa78d5b12a53614db45f027"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/chloe_alt_moves.png",
       "assetPath": "units/chloe_alt_moves.png",
       "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) (미러전 32프레임 모션)",
-      "sha256": "5d892d42d6880e31aef3d0cbdf53ce334d64c312e6e59cd8a3ef49f39fddbbd2"
+      "sha256": "32ac35f202db43178c342a4853ce13c10d5d0e76d17c82a3462aac95a422cc4a"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/chloe_alt.png",
       "assetPath": "units/chloe_alt.png",
       "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) (미러전 상대 색상)",
-      "sha256": "40d68265beb4c0e06615c88aa27bf91982f113e26b8fc9da4f77cceffce5fd25"
+      "sha256": "84715cd9952c80495b1db3a8dd040892db24e4efacb6e6b5828a1eb8dcdfe35c"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/chloe_moves.png",
       "assetPath": "units/chloe_moves.png",
       "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) (32프레임 모션)",
-      "sha256": "5ac3c5dbbcf36a27f246180b37bd52628b356fd48281b364e8dc81ac22c97b71"
+      "sha256": "e02867b46ebe9e27ce01b95ce25b2d41ca54c527facfbea7e48d188a14daceb3"
     },
     {
       "category": "01_주인공",
@@ -203,21 +203,21 @@
       "catalogPath": "01_주인공/전투유닛_및_미러전/erin_alt_moves.png",
       "assetPath": "units/erin_alt_moves.png",
       "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) (미러전 32프레임 모션)",
-      "sha256": "ac3aa66970e973d7eef1ee4a6a34a441317ebab9d000fb81c6701748254e1336"
+      "sha256": "fac28b3bd8ee8e9bd09ebab8afe78fe343212f3f2e252795740f884248ed5f1a"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/erin_alt.png",
       "assetPath": "units/erin_alt.png",
       "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) (미러전 상대 색상)",
-      "sha256": "4fadc2b11479d9cdf26b994e126b3a3de7ad0c30a21e22ff4d4b55893ba8459a"
+      "sha256": "5ad27b7506c433d592aa0b0f8e173c595ebee7c90cbb5c7b1c4f440c28ef7216"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/erin_moves.png",
       "assetPath": "units/erin_moves.png",
       "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) (32프레임 모션)",
-      "sha256": "2d711bd1e3484f6075aad50e7149c16db704244f3a5f2f8395fe6dec016159e2"
+      "sha256": "69acfda4ab8c5f8a69fb459b06a8d0fb21aa60172f7d4adb86f163e023fd2208"
     },
     {
       "category": "01_주인공",
@@ -231,217 +231,217 @@
       "catalogPath": "01_주인공/전투유닛_및_미러전/kain_alt_moves.png",
       "assetPath": "units/kain_alt_moves.png",
       "desc": "적염의 검사 카인 (화염 주인공) (미러전 32프레임 모션)",
-      "sha256": "33341ed5dbd9cdeaf41283c483c2f905b6ed976d6c0aef1527bc2f77031a947c"
+      "sha256": "08b3d04fa1e522f020826fcf53dba77e2c3e58a82ddbabc8396e0970891bdd3c"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/kain_alt.png",
       "assetPath": "units/kain_alt.png",
       "desc": "적염의 검사 카인 (화염 주인공) (미러전 상대 색상)",
-      "sha256": "7c832745253ac6d22f6a23c2a45741f1b879b101a188c11984cdfd94e4422ee1"
+      "sha256": "b0ac6931811fe149643c05d0ca14713b79d7a71b71002f030ea80c6464cf5801"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/kain.png",
       "assetPath": "units/kain.png",
       "desc": "적염의 검사 카인 (화염 주인공) (전투 기본 시트)",
-      "sha256": "14689fd78538d59d514551cc3d38675107709668006f52201124492432f20913"
+      "sha256": "872cb15d9bbd834b33ba11e3f47a8c38903c5b0cab1abeb2831aaba0bb781b6e"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/nox_alt_moves.png",
       "assetPath": "units/nox_alt_moves.png",
       "desc": "심연의 소환사 녹스 (어둠 주인공) (미러전 32프레임 모션)",
-      "sha256": "128aaf1d8a5442e665b4cbf4a68783296696ff88b49dfdbb1fbe00ba6006c927"
+      "sha256": "5cc0093acb010191e45da4506fe8f146411a1b779cb3bce89efe40b1d6422ff8"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/nox_alt.png",
       "assetPath": "units/nox_alt.png",
       "desc": "심연의 소환사 녹스 (어둠 주인공) (미러전 상대 색상)",
-      "sha256": "a983e40e553c8f2fbd198f649c7a6cf0426a10c6c0f82d3f79d77cfddc06da2a"
+      "sha256": "509d21be4fe226f12b78bb1cfe89dc97a1c8e30e73ba275fd55707d94c90ad5a"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/nox.png",
       "assetPath": "units/nox.png",
       "desc": "심연의 소환사 녹스 (어둠 주인공) (전투 기본 시트)",
-      "sha256": "0695f2e3d46a5e1654c25d95f70ec908b07972c2cb18e31030d73ed48f644a5b"
+      "sha256": "e5c99c3e10f041a6443635c1dc8f405cbfc83463524ff60d27d28e64257118eb"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/roan_alt_moves.png",
       "assetPath": "units/roan_alt_moves.png",
       "desc": "잿빛 전술가 로안 (무속성 주인공) (미러전 32프레임 모션)",
-      "sha256": "3a0e0fb53bf4403c17fc1266b2919510fe522e541e0115caa3547846cb5fb989"
+      "sha256": "0f73fc37b707cacf5af9f758849b3c3c5ada3a92e729c971d9276c7e23804e74"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/roan_alt.png",
       "assetPath": "units/roan_alt.png",
       "desc": "잿빛 전술가 로안 (무속성 주인공) (미러전 상대 색상)",
-      "sha256": "f6f517326012937c3e2136bc3cf4c0485cd01739701a860cb174315af6242bfc"
+      "sha256": "73bd565d6be184f2b371af3438a6b714fc8b71bb8cab11dd97c4df4c8c48b370"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/roan_moves.png",
       "assetPath": "units/roan_moves.png",
       "desc": "잿빛 전술가 로안 (무속성 주인공) (32프레임 모션)",
-      "sha256": "4202e3fbccc9c7a86b6af7ab515afbbeb83f06c296eba9de6fb5f2915183ebbc"
+      "sha256": "c5be2990d4035f7a848c75a21cd94739faf2e4d30d28c3c78d609e3c81c6a922"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/roan.png",
       "assetPath": "units/roan.png",
       "desc": "잿빛 전술가 로안 (무속성 주인공) (전투 기본 시트)",
-      "sha256": "c63bf30ef3bd56f9d61001d61194e1b661d890b88bce60485a90e14e93f105e9"
+      "sha256": "9c2d73118440aa62a04341c1d5a1685f0d372277dcb00f7e33fdc8b845fb1282"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/sera_alt_moves.png",
       "assetPath": "units/sera_alt_moves.png",
       "desc": "성광의 사제 세라 (성광 주인공) (미러전 32프레임 모션)",
-      "sha256": "820771e7c6be9f1215d4c7767b6e1de2fb02df661e3d9282f2ddb817472cb8a4"
+      "sha256": "c5e115f5eb8290796428ff1de2d7ad2610ff8f31ab6d6453c05b32baaf2b4c17"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/sera_alt.png",
       "assetPath": "units/sera_alt.png",
       "desc": "성광의 사제 세라 (성광 주인공) (미러전 상대 색상)",
-      "sha256": "53021c3f6e57702398e570f7a2495fa109a9ff3e03d3d528bfb531a3f9ee6a22"
+      "sha256": "8958235aec885d2991792cbb11fdf8d97b470d2f88d3edf667362c8a9f6608ce"
     },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/sera.png",
       "assetPath": "units/sera.png",
       "desc": "성광의 사제 세라 (성광 주인공) (전투 기본 시트)",
-      "sha256": "e484fb31e2454a4b9e03b8c223994666fc399bab1b70e94991d3127a492784b2"
+      "sha256": "ba84770d1f6c21fb87b7798467da1dc27935e4721b2a2cd040b6d5a24e3fa80d"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/스탠딩/draco.png",
       "assetPath": "sprites/draco.png",
       "desc": "적염의 패왕 드라코 (제6관문 용암 화구 라이벌 소환사) (스탠딩)",
-      "sha256": "633a493816a38017168df52f05e854ea8c51197d0a9eac0eab7bff707f33b7ba"
+      "sha256": "1ce9fd7a2d8d29b3a227234d12c4ee7fd8356b0b76e100d53a5e3013950c2d79"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/스탠딩/gawain.png",
       "assetPath": "sprites/gawain.png",
       "desc": "성기사단장 가웨인 (제4관문 백은의 대성당 라이벌 소환사) (스탠딩)",
-      "sha256": "8b6da87bfde8e4832906dd98ed7e97626d5f3ff7536e9b68463b06bf36c21fe0"
+      "sha256": "dce0133aeebf9b28b012b3d1d19d6c82ab7b42645cb34e5059111500c7af8ba9"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/스탠딩/leon.png",
       "assetPath": "sprites/leon.png",
       "desc": "견습 기사 레온 (제1관문 왕국 훈련장 라이벌 소환사) (스탠딩)",
-      "sha256": "7db500d93aa6cefda8ffcdd89865d9317679ec776cfc548d70901cc055c6b93c"
+      "sha256": "5970e984c69e067b7061a1f8f38c20fd5905f0b4ea34a383dda165809f5e7566"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/스탠딩/mercenary.png",
       "assetPath": "sprites/mercenary.png",
       "desc": "방랑 용병 루크 (국경 가도 정예 라이벌 소환사) (스탠딩)",
-      "sha256": "976ea6a9ea7f2c4a166ec8040db50615a7a8ee7482a75c787fec4a886c7165af"
+      "sha256": "929a83b7f3c43aa24be21336d482e902494bfa93c3cbde1eb3dce431b4023d88"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/스탠딩/morgan.png",
       "assetPath": "sprites/morgan.png",
       "desc": "사령술사 모건 (제5관문 망자의 계곡 라이벌 소환사) (스탠딩)",
-      "sha256": "d9672966cf8d28dddb9543e8369e942ffb7c4c19658d684fc2c6e8a06744754b"
+      "sha256": "39667f00be0eab25e3909c1d7fca3abf1a824abe2eacd3381cd6ba2446894f5e"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/스탠딩/twins.png",
       "assetPath": "sprites/twins.png",
       "desc": "성광과 심연의 쌍둥이 (제7관문 황혼의 회랑 라이벌 소환사) (스탠딩)",
-      "sha256": "9c90cd4c10f92e54d6ae6f2d5e1f0aabac683313f8c26ba2f5112346efc9d75e"
+      "sha256": "77d34cbcb72bcfb9b21d6100e99055ffb61cd9d8d957cf9882f60d94f7395752"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/전투모션/draco_moves.png",
       "assetPath": "units/draco_moves.png",
       "desc": "적염의 패왕 드라코 (제6관문 용암 화구 라이벌 소환사) (32프레임 모션)",
-      "sha256": "cc8d71e4d2928edaf7249ecb92d8b8abc27617d69904f046a6805467691fd398"
+      "sha256": "925238b0f67a38b142d75993e09e40c6e63ca41421da09185fcaa450640e033c"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/전투모션/draco.png",
       "assetPath": "units/draco.png",
       "desc": "적염의 패왕 드라코 (제6관문 용암 화구 라이벌 소환사) (전투 기본 시트)",
-      "sha256": "9c2d600f9460c2f73fb25770c48ca37ffa006141637bd9e601643e233dc7d405"
+      "sha256": "1f43abfbaf4b3a872b6c9d52eca55912854a7ff26eea6e1d403a8f2dc0a1ecc5"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/전투모션/gawain_moves.png",
       "assetPath": "units/gawain_moves.png",
       "desc": "성기사단장 가웨인 (제4관문 백은의 대성당 라이벌 소환사) (32프레임 모션)",
-      "sha256": "d7d54c3495a942143610cd87722466cb25a6d53172165bac82c8884b9a95b440"
+      "sha256": "77f165b68713bee22960a6916d294513218d33ba768e985317f7d827db1f15d2"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/전투모션/gawain.png",
       "assetPath": "units/gawain.png",
       "desc": "성기사단장 가웨인 (제4관문 백은의 대성당 라이벌 소환사) (전투 기본 시트)",
-      "sha256": "3faedc83ad9ac84ffde244b9f1016e285266a39e9a7abd2c40f053f5d32a6562"
+      "sha256": "bb728b8fbd91f659055a449af1a5f5184cc4cc6bcf3ea79d385e0acddae7a306"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/전투모션/leon_moves.png",
       "assetPath": "units/leon_moves.png",
       "desc": "견습 기사 레온 (제1관문 왕국 훈련장 라이벌 소환사) (32프레임 모션)",
-      "sha256": "b0e11562b2c40f345059031359f03c724563ab1cf6d92b85730660a9410abd37"
+      "sha256": "85166a42ff3da0bfff053eac5a4b561865c7ebc10c45ba0c4624562efaf996ad"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/전투모션/leon.png",
       "assetPath": "units/leon.png",
       "desc": "견습 기사 레온 (제1관문 왕국 훈련장 라이벌 소환사) (전투 기본 시트)",
-      "sha256": "1b0767e463380e8d17449a8cb2297f14f4ef184ca062da969675b996529bd007"
+      "sha256": "3f22e8076bdc0c047df4ffa027b3187b1040a01ec095890b01d05b6f1691e5c5"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/전투모션/mercenary_moves.png",
       "assetPath": "units/mercenary_moves.png",
       "desc": "방랑 용병 루크 (국경 가도 정예 라이벌 소환사) (32프레임 모션)",
-      "sha256": "9dc0442285c201ea3e5f595733dabfd15c228af58bdbb77967cea97f3d006aa9"
+      "sha256": "0ff0af8fc71563bb523aeec68d85e61bc1fe979d060032136f7283a7edbe7ab4"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/전투모션/mercenary.png",
       "assetPath": "units/mercenary.png",
       "desc": "방랑 용병 루크 (국경 가도 정예 라이벌 소환사) (전투 기본 시트)",
-      "sha256": "3ece3cdea3c8c663e07fe7783359e07701737980f562632c6ba3934c0ad125ef"
+      "sha256": "8be9f9d242e0bcca9ecfeefe0129257af54af3ab2713e065d09343bd04c8f39d"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/전투모션/morgan_moves.png",
       "assetPath": "units/morgan_moves.png",
       "desc": "사령술사 모건 (제5관문 망자의 계곡 라이벌 소환사) (32프레임 모션)",
-      "sha256": "1aa2fa3a2d21df8935b34a7a487bfb509bb2388500e2cef0e0ca95963002a776"
+      "sha256": "82ba5e508336cb3b1efcdb869f256cd277f7bf78431f425f0d6a6cff87c83782"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/전투모션/morgan.png",
       "assetPath": "units/morgan.png",
       "desc": "사령술사 모건 (제5관문 망자의 계곡 라이벌 소환사) (전투 기본 시트)",
-      "sha256": "dac7be192b24ed0d75caf0a2b2da0ebd6e077d8ae51c2f32744cca70f4f3f801"
+      "sha256": "0c66b60c5b656a13d684340a957243318ab6a154824639fc41da2d292f12867d"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/전투모션/twins_moves.png",
       "assetPath": "units/twins_moves.png",
       "desc": "성광과 심연의 쌍둥이 (제7관문 황혼의 회랑 라이벌 소환사) (32프레임 모션)",
-      "sha256": "a6ef5680cc617e65199e99b3cdac30c5fa0449c9352ce3facc3f7e4a335adbf8"
+      "sha256": "91b5489f9b61deb0b77ef29931f503b8b9d3c73fc526bd7462ba7ef86b7342df"
     },
     {
       "category": "02_라이벌_소환사",
       "catalogPath": "02_라이벌_소환사/전투모션/twins.png",
       "assetPath": "units/twins.png",
       "desc": "성광과 심연의 쌍둥이 (제7관문 황혼의 회랑 라이벌 소환사) (전투 기본 시트)",
-      "sha256": "20d0fa5a5ec29887cb198baeafc6d5179c66c0c4716d1f54460a000e9e3f0ee7"
+      "sha256": "82bcec9d824c222def345592c013e8ca5362aad57d4d0255b2a5556af4778079"
     },
     {
       "category": "03_보스",
