@@ -5191,6 +5191,22 @@ export class BattleController {
     return [this.cfg.twist?.text, rule ? `세 번째 별: ${rule.label}` : ''].filter(Boolean).map(x => `<span>${x}</span>`).join('');
   }
 
+  /** The winner (or the rival who won) on the result screen always shows whole: when the reward lines leave less room,
+   *  the drawing steps down one whole pixel size at a time until its head is inside the screen */
+  private fitResultFigure() {
+    const modal = this.domLayer.querySelector<HTMLElement>('.bt-result');
+    const img = modal?.querySelector<HTMLElement>('.hp-figure .px-sprite');
+    if (!modal || !img) return;
+    modal.style.removeProperty('--n');
+    const n = parseFloat(getComputedStyle(modal).getPropertyValue('--n')) || 4;
+    const box = img.getBoundingClientRect();
+    const top = Math.max(0, modal.getBoundingClientRect().top) + 4;
+    if (box.height <= 0 || box.top >= top) return;
+    const perStep = box.height / n;
+    const fit = Math.max(1, Math.floor((box.bottom - top) / perStep));
+    if (fit < n) modal.style.setProperty('--n', String(fit), 'important');
+  }
+
   private renderResultModal(): string {
     if (this.state.winner === null || !this.finishReported || this.busy) return '';
     this.battleShell.querySelectorAll('.cutin-banner, .turn-banner').forEach(el => el.remove());
@@ -5518,6 +5534,7 @@ export class BattleController {
     this.settleTags();
     this.drawAim();
     this.clampTooltipDock();
+    this.fitResultFigure();
     this.bindEvents();
     if (!this.opening) {
       this.prevHandSnapshot = P0.hand.slice();
