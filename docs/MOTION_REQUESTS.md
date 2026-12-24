@@ -26,5 +26,52 @@ Effect sprite sheet: the burst at the feet of a hero who has just been defeated 
 ```
 - 같은 내용 (한국어): 주인공(나·상대 공용)이 쓰러지는 순간 발밑에서 터지는 효과. 땅 위로 납작한 타원 먼지 고리 + 위로 오르는 금빛 불씨와 옅은 하늘색 영혼 조각. 6프레임 가로 한 줄, 칸 64×64(시트 384×64), 기준점 아래 가운데(발밑), 정면 대칭. 순서: 발밑 작은 밝은 먼지 → 고리 퍼지며 불씨 → 가장 넓은 고리, 불씨·영혼 상승 → 고리 옅어짐 → 흩어짐 → 거의 투명. giant_fall_dust.png, ward_dome.png와 같은 기준점·픽셀 크기. 파일 hero_ko_burst.png.
 
+### 2. 지뢰 폭발 (함정 「작열의 지뢰」) (2026-12-24 6회차)
+- 어디: 함정 카드 「작열의 지뢰」(f_trap_mine, motif trap_flame)가 발동해 공격자 발밑에서 불이 솟을 때.
+- 지금 문제: 지금은 일반 폭발 그림을 다시 써서 '땅에서 터지는 지뢰'로 읽히지 않습니다. 띠 그림 `r6_e3/12c_trap_mine_390x844_strip.png`.
+- 필요한 것: **6프레임, 한 칸 48×64px**, 시트 288×64(가로 한 줄), 기준점 아래 가운데(발밑), 아래에서 위로 솟음.
+- 파일 이름: `public/assets/fx/mine_burst.png`. 넣으면 `src/ui/fxSprites.ts` 크기 표(48, 64)와 프레임 수 표(6)에 한 줄씩.
+- 비슷한 기존 파일: `public/assets/fx/blast.png`(37×64), `public/assets/fx/flame_slash.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Effect sprite sheet: a buried fire mine exploding under an attacker's feet in a card battle (trap card "Blazing Mine"). First a cracked glowing plate on the ground, then a column of fire and rock bursting straight up. Orange, red and yellow fire with dark rock chips, matching the colours of public/assets/fx/blast.png. 6 frames in one horizontal row, each cell 48x64 px, sheet 288x64 px, anchor at the bottom centre (the attacker's feet), front view. Frame order: 1 small glowing crack on the ground, 2 ground plate lifts with sparks, 3 fire column bursts up to half height with rock chips, 4 full-height fire column, 5 column breaks into flames and falling chips, 6 smoke wisps and embers fading. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. File name: mine_burst.png.
+```
+- 같은 내용 (한국어): 함정 「작열의 지뢰」: 공격자 발밑의 지뢰가 터져 불기둥과 돌조각이 위로 솟음. 6프레임 가로 한 줄, 칸 48×64(시트 288×64), 기준점 아래 가운데. 순서: 땅의 빛나는 금 → 판이 들리며 불티 → 반 높이 불기둥 → 최고 높이 → 불꽃·돌조각 흩어짐 → 연기·불씨. blast.png 색. 파일 mine_burst.png.
+
+### 3. 독 포자 탄 (2026-12-24 6회차)
+- 어디: 독 포자를 쏘는 기술과 생물(카드 「가시 포자 씨앗」 g_briar_seed, 에린 기술·결전 기술, 숲 계열 원거리 생물).
+- 지금 문제: 지금은 코드로 그린 작은 네모라 포자로 보이지 않습니다(`pixelVfx.ts`의 poisonSpore 그리기). 띠 그림 `r6_e3/` 에린 기술 장면.
+- 필요한 것: **4프레임(굴러가며 회전), 한 칸 16×16px**, 시트 64×16, 기준점 가운데, 방향 없음.
+- 파일 이름: `public/assets/fx/poison_spore.png`. 넣으면 `src/ui/fxSprites.ts` 크기 표(16, 16)와 프레임 수 표(4)에 한 줄씩.
+- 비슷한 기존 파일: `public/assets/fx/poison_bubble.png`, `public/assets/fx/poison_arrow.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Projectile sprite sheet: a flying poison spore pod. A round lumpy spore ball with a green body, purple spots and a bumpy outline, leaving no trail (the code adds one). 4 frames in one horizontal row showing it tumbling (rotating a quarter turn each frame), each cell 16x16 px, sheet 64x16 px, anchor at the centre, no facing direction. Colours match public/assets/fx/poison_bubble.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. File name: poison_spore.png.
+```
+- 같은 내용 (한국어): 독 포자 탄: 초록 몸통에 보라 점, 울퉁불퉁한 둥근 포자. 4프레임 가로 한 줄(한 번에 1/4 바퀴 굴러감), 칸 16×16(시트 64×16), 기준점 가운데. poison_bubble.png 색. 파일 poison_spore.png.
+
+### 4. 그림자 탄 (2026-12-24 6회차)
+- 어디: 어둠 계열 탄(녹스 기술·결전 기술, 카드 「영혼 흡수」 d_drain 등의 shadowBolt).
+- 지금 문제: 지금은 코드로 그린 보라 네모라 무엇이 날아가는지 알기 어렵습니다(`pixelVfx.ts`의 shadowBolt 그리기). 띠 그림 `r6_e3/` 녹스 기술·결전 장면.
+- 필요한 것: **4프레임, 한 칸 24×16px**, 시트 96×16, 오른쪽을 봄(코드가 날아가는 방향으로 돌림), 기준점 머리 가운데.
+- 파일 이름: `public/assets/fx/shadow_bolt.png`. 넣으면 `src/ui/fxSprites.ts` 크기 표(24, 16)와 프레임 수 표(4)에 한 줄씩.
+- 비슷한 기존 파일: `public/assets/fx/soul_puff.png`, `public/assets/fx/soul_blast.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Projectile sprite sheet: a shadow bolt, a small violet will-o'-the-wisp with a skull-like head and a flickering flame tail, flying right (the code rotates it toward the target). Deep violet and magenta flame with a pale lilac core, matching public/assets/fx/soul_puff.png. 4 frames in one horizontal row with the tail flickering, each cell 24x16 px, sheet 96x16 px, anchor at the centre of the head (right side of the cell). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. File name: shadow_bolt.png.
+```
+- 같은 내용 (한국어): 그림자 탄: 해골 같은 머리에 꼬리 불꽃이 달린 작은 보라 도깨비불, 오른쪽을 봄. 4프레임 가로 한 줄(꼬리가 흔들림), 칸 24×16(시트 96×16), 기준점 머리 가운데. soul_puff.png 색. 파일 shadow_bolt.png.
+
+### 5. 로안 깃발 호령 (2026-12-24 6회차)
+- 어디: 주인공 로안(motif master_roan)의 기술과 결전 기술(아군 강화).
+- 지금 문제: 지금은 세라와 같은 빛기둥을 써서 두 주인공의 기술이 거의 똑같아 보입니다(로안 결전 5.5점). 띠 그림 `r6_e3/16_ult_roan_390x844_strip.png`.
+- 필요한 것: **6프레임, 한 칸 40×72px**, 시트 240×72, 기준점 아래 가운데(주인공 발밑), 위로 솟아 펄럭임.
+- 파일 이름: `public/assets/fx/roan_banner.png`. 넣으면 `src/ui/fxSprites.ts` 크기 표(40, 72)와 프레임 수 표(6)에 한 줄씩.
+- 비슷한 기존 파일: `public/assets/fx/star_pillar.png`(44×76, 세라 금빛 기둥과 구분할 것)
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Effect sprite sheet: a war banner rising behind the grey tactician hero Roan and snapping open as he rallies his troops. A tall silver pole with a navy-blue and silver pennant bearing a simple chevron emblem (no letters), seen from the front. Silver, steel grey and navy colours so it is clearly different from a gold pillar of light. 6 frames in one horizontal row, each cell 40x72 px, sheet 240x72 px, anchor at the bottom centre (the hero's feet). Frame order: 1 pole tip appears at the ground, 2 pole rises to half height, 3 pole at full height with the cloth furled, 4 banner snaps open, 5 banner waves to the right, 6 banner waves back with a small sparkle at the tip. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. File name: roan_banner.png.
+```
+- 같은 내용 (한국어): 로안 기술·결전: 로안 뒤에서 은색 장대와 남색·은색 군기가 솟아 펄럭임(글자 없는 갈매기 문양). 세라의 금빛 기둥과 구분되는 은·남색. 6프레임 가로 한 줄, 칸 40×72(시트 240×72), 기준점 아래 가운데. 순서: 장대 끝 나타남 → 반쯤 솟음 → 다 솟고 깃발 말림 → 확 펼침 → 오른쪽으로 펄럭 → 되돌아오며 끝이 반짝. 파일 roan_banner.png.
 
 공격 방향에 대한 원칙: 공격 그림은 **자세만** 보여 주고, 불길·탄 같은 공격 효과는 코드가 캐릭터의 입(또는 무기 끝)에서 목표 칸으로 쏩니다. 그래서 목표 방향마다 따로 그린 공격 그림은 새로 요청하지 않습니다. 때리기 그림 안에 그려진 효과가 목표와 어긋나면, 그 그림은 숨기거나 짧게 보이고 코드 효과를 씁니다(바하무트는 세로 화면에서 준비 자세 + 코드 불길). 새 요청이 필요하면 아래 형식으로 적습니다: 어느 캐릭터·움직임(카드 이름, motif), 지금 문제(띠 그림), 필요한 것(프레임 수, 한 칸 px, 시트 배치, 방향, 기준점), 비슷한 기존 파일, 그림 프롬프트(영어 코드 블록 + 한국어 요약).
