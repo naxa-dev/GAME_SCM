@@ -58,27 +58,44 @@
 @keyframes ttInvite { 50% { opacity: .45; } }
 
 @media (max-height: 700px) and (orientation: portrait) {
-  .tt-name { top: 2.8vh; }
-  .tt-name b { font-size: 52px; }
-  .tt-name small { font-size: 21px; }
+  .tt-name { top: 2vh; }
+  .tt-name i { font-size: 20px; }
+  .tt-name b { margin: 4px 0 5px; font-size: 44px; }
+  .tt-name small { font-size: 19px; }
   .tt-foot { bottom: 3vh; }
+}
+/* Phones taller than the picture (480x860): show its whole width so no hero is cut, standing on the bottom edge;
+   the name sits in the night sky left above it */
+@media (max-aspect-ratio: 48/86) {
+  .title-screen { --pic: calc(100vw * 86 / 48); background-size: 100% auto; background-position: center bottom; }
+  .title-screen::before {
+    background:
+      linear-gradient(180deg, #07080f calc(100% - var(--pic)), rgba(7, 8, 15, .4) calc(100% - var(--pic) + 50px), transparent calc(100% - var(--pic) + 110px)),
+      linear-gradient(180deg, transparent 78%, rgba(5, 6, 11, .8) 100%);
+  }
 }
 /* Sideways: the name and candles on the left colonnade, the 6 heroes & God-King on the right */
 @media (orientation: landscape) {
   .title-screen { background-image: var(--wide); background-position: 68% center; }
   .title-screen::before { background: linear-gradient(90deg, rgba(5, 6, 11, .66) 0%, rgba(5, 6, 11, .32) 30%, transparent 48%); }
-  .tt-name { top: 15vh; right: 56%; }
-  .tt-name b { font-size: 58px; }
-  .tt-foot { right: 56%; bottom: max(8vh, calc(env(safe-area-inset-bottom) + 16px)); }
+  .tt-name { top: 15vh; right: 60%; }
+  .tt-name b { font-size: 44px; }
+  .tt-foot { right: 60%; bottom: max(8vh, calc(env(safe-area-inset-bottom) + 16px)); }
   .tt-candles { margin-bottom: 12px; }
 }
 @media (min-width: 700px) and (min-height: 640px) {
-  .tt-name b { font-size: 88px; }
-  .tt-name i { font-size: 34px; }
-  .tt-name small { font-size: 34px; }
+  .tt-name b { font-size: 72px; }
+  .tt-name i { font-size: 30px; }
+  .tt-name small { font-size: 29px; }
   .tt-candles i { width: 27px; height: 48px; background-size: 27px 48px; }
   .tt-start { font-size: 23px; }
 }
+/* Upright tablets: the picture a little lower and the name higher, so the words end above the crown */
+@media (min-width: 700px) and (min-height: 640px) and (orientation: portrait) {
+  .title-screen { background-position: center 30%; }
+  .tt-name { top: max(1.6vh, calc(env(safe-area-inset-top) + 10px)); }
+}
+@media (min-width: 700px) and (min-height: 640px) and (orientation: landscape) { .tt-name, .tt-foot { right: 66%; } }
 @media (prefers-reduced-motion: reduce) {
   .title-screen.is-ready .tt-start { animation: none; }
 }
