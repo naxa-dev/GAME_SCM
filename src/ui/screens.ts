@@ -46,8 +46,10 @@ import {
 import { clearTowerFloor, isTowerOpen, nextTowerFloor, towerBest, towerFloor, towerReward, TOWER_TITLES, type TowerFloor } from '../data/tower';
 import {
   COLLECTIBLE_CARDS,
+  deckMainElement,
   ELEMENT_ORDER,
   ELEMENTS,
+  strongAgainst,
   getCard,
   MASTERS,
   RARITY_STAR_COUNTS,
@@ -107,6 +109,7 @@ import {
   resolveMasterEquipBonus,
 } from '../data/equipment';
 import type { MasterEquipBonus } from '../types';
+import { BILLING_READY, PACK_HEROES, PRODUCTS } from '../data/products';
 import { ALL_HEROES, HERO_SOON, HERO_UNLOCK_NOTE, HERO_UNLOCK_SHORT, isHeroOpen } from '../data/heroes';
 import { baseId, Grade, GRADE_NAMES, gradeGains, gradeOf, GRADES, withGrade } from '../data/grades';
 import {
@@ -297,6 +300,10 @@ const DECK_HINT_KEY = 'card_road_deck_hint_seen';
 /** Chained-lock pictures (73e6732): a card-sized one over a locked card, a square one in a locked rival's box */
 const LOCK_CARD = '<img class="lock-x-card" src="./assets/ui/lock_x_card.png" alt="" draggable="false" aria-hidden="true" />';
 const LOCK_BOX = '<img class="lock-x" src="./assets/ui/lock_x.png" width="64" height="64" alt="" draggable="false" aria-hidden="true" />';
+/** The three words on a card, said the same way in the deck, craft, store and summon sheets */
+const CARD_KEY =
+  '<p class="card-key"><b>별(★)</b>은 카드마다 정해진 체급, <b>홀로 등급</b>은 조합으로 올리는 등급이에요. <b>Lv.2</b>부터는 생물을 바쳐서 불러요.</p>';
+
 /** Short words for the "받을 보상" line, so three or four waiting things all fit by name */
 const WAITING_SHORT: Record<string, string> = { '출석·미션': '출석', '별 상자': '상자', '무료 소환': '소환', '도감 보상': '도감' };
 const HOME_NAV_ICON = { deck: 'deck', craft: 'craft', shop: 'summon', store: 'store', collection: 'codex' } as const;
@@ -662,7 +669,7 @@ export class AppShell {
   } | null = null;
 
   // Gem Summon Sanctum & Legal Odds Modal
-  private storeTab: 'buy' | 'sell' = 'buy';
+  private storeTab: 'buy' | 'goods' | 'sell' = 'buy';
   /** Purse as the store last drew it, so a new gem or gold count can pop */
   private stPurse: { gems: number; gold: number } | null = null;
   /** The single sale that the status line can still take back */
@@ -2362,6 +2369,9 @@ export class AppShell {
     const foeGrades = st.deck.map(gradeOf);
     const foeTop = Math.max(...foeGrades) as Grade;
     const foeHigh = foeGrades.filter(g => g >= 4).length;
+    // What the rival mostly fields, and what hits it for 1.5x
+    const foeEl = deckMainElement(st.deck);
+    const beats = foeEl && strongAgainst(foeEl);
     const foeLow = Math.min(...foeGrades) as Grade;
     const foeCards = `${GRADE_NAMES[foeLow]}${foeTop > foeLow ? `~${GRADE_NAMES[foeTop]}` : ''}${foeHigh ? `, 영웅 이상 ${foeHigh}장` : ''}`;
     const odds = getStageBandOdds(st, hard, getGateTier(this.save, st.id, hard), done)
@@ -2406,7 +2416,7 @@ export class AppShell {
             <ul class="br-goals">${goals.map((text, i) => `<li class="${got[i] ? 'on' : ''}">${pxIcon('star', 13)} ${text}${got[i] ? '<span class="sr-only"> (받음)</span>' : ''}</li>`).join('')}</ul>
             ${gift}
             <p><b>보상</b> ${done ? replayGold(st) : st.rewardGold + st.firstClearGold}골드, 카드 후보 3장 중 1장</p>
-            <p><b>상대 카드</b> ${foeCards}</p>
+            <p><b>상대 카드</b> ${foeCards}${foeEl && beats ? `, <span class="br-el">${pxElementIcon(foeEl, 14)} ${ELEMENTS[foeEl].name}</span> · <span class="br-el">${pxElementIcon(beats, 14)} ${josaRo(ELEMENTS[beats].name)} 치면 1.5배</span>` : ''}</p>
             <p><b>${ground.name}</b> ${ground.fullDesc}</p>
             <details class="br-more"><summary>보상 카드 등급 확률</summary><p>후보 3장마다 ${odds}${done || st.nodeKind === 'normal' ? '' : ', 처음 이기면 한 장은 한 등급 높게'}${done && st.nodeKind === 'boss' ? ' (다시 이기면 11~14관문과 같은 확률)' : ''}. ${stageRewardPity(hard).limit}번 안에 ${GRADE_NAMES[stageRewardPity(hard).grade]} 이상이 꼭 나와요 (지금 ${GRADE_NAMES[stageRewardPity(hard).grade]} 없이 ${(hard ? this.save.stageRewardPityHard : this.save.stageRewardPity) ?? 0}번)</p></details>
             ${st.nodeKind === 'boss' ? '<p><b>보스</b> 체력이 절반 아래로 떨어지면 분노해 고유 권능을 쓰고 호위를 불러요</p>' : ''}
@@ -3300,7 +3310,7 @@ export class AppShell {
     return `<div class="hm-go st-dock">${sell}</div>`;
   }
 
-  /** Store: the day's free gifts (ads) and selling cards for gold. Paid items come with billing. */
+  /** Store: the day's free gifts (ads), the paid products (data/products.ts) and selling cards for gold */
   private renderStore(): string {
     const note = this.toastMsg.replace(/^[^\p{L}\p{N}[「]+/u, '');
     const cost = (n: number) => `<span>${pxIcon('gold', 15)} ${n.toLocaleString()}</span>`;
@@ -3346,6 +3356,18 @@ export class AppShell {
       const toSummon = `<button class="hm-duel st-to-summon" data-act="goGemShop"><span>${pxIcon('gem', 15)} 소환하러 가기</span><small>보석 ${(this.save.gems ?? 0).toLocaleString()}개로 새 카드를 불러요</small></button>`;
       // Come from summon: its way back is the top link, so the foot offers selling instead
       foot = `${this.backToSummon ? '' : toSummon}${(!open || this.backToSummon) && sellable ? `<button class="hm-duel" data-store-tab="sell">카드 팔기<small>겹친 카드 ${sellable}장</small></button>` : ''}`;
+    } else if (this.storeTab === 'goods') {
+      // The three paid products. No price and no button until billing is in (BILLING_READY), so nothing here can mislead
+      altar = `<p class="cf-note st-host" role="status"><b>떠돌이 상인</b><span class="st-say">${BILLING_READY ? '<span>한 번 사면</span> <span>계속 쓸 수 있어요</span>' : '<span>아직 준비 중인 상품이에요.</span> <span>열리면 여기서 살 수 있어요</span>'}</span></p>`;
+      const allOpen = PACK_HEROES.every(id => isHeroOpen(this.save, id));
+      cells = PRODUCTS.map(p => {
+        const art = p.art
+          ? `<img src="./assets/ui/${p.art}.png" alt="" draggable="false" />`
+          : `<span class="pd-heroes">${PACK_HEROES.map(id => renderFaceHtml(MASTERS[id].motif, MASTERS[id].el, undefined, true)).join('')}</span>`;
+        const have = p.id === 'heroPack' && allOpen;
+        return `<article class="pd-row"><span class="pd-art" aria-hidden="true">${art}</span><div><h3>${p.name}</h3><p>${p.gives}</p><p class="pd-note">${p.note}</p></div><span class="pd-soon">${have ? '모두 합류했어요' : '준비 중'}</span></article>`;
+      }).join('');
+      foot = '<button class="hm-duel" data-store-tab="buy">무료 선물 보기</button>';
     } else {
       const list = this.storeSellList();
       // Nothing is picked on entering: the first tap is the player's choice, and the main button tidies duplicates
@@ -3418,7 +3440,7 @@ export class AppShell {
     const goldUp = this.stPurse && this.save.gold > this.stPurse.gold ? this.save.gold - this.stPurse.gold : 0;
     this.stPurse = { gems, gold: this.save.gold };
     const giftDot = gemsLeft + pullLeft > 0 && this.storeTab !== 'buy' ? '<i class="hm-dot" aria-hidden="true"></i>' : '';
-    const tab = (id: 'buy' | 'sell', label: string, dot = '') =>
+    const tab = (id: 'buy' | 'goods' | 'sell', label: string, dot = '') =>
       `<button role="tab" id="st-tab-${id}" aria-selected="${this.storeTab === id}" aria-controls="st-panel" tabindex="${this.storeTab === id ? 0 : -1}" class="${this.storeTab === id ? 'on' : ''}" data-store-tab="${id}">${label}${dot}</button>`;
     // 되돌리기 stays for the last sale while in the store, outside the announced line
     const undo =
@@ -3427,18 +3449,18 @@ export class AppShell {
         : '';
     const pill = clockBack ? '기기 날짜를 확인해 주세요' : storeResetLeft();
     return `
-      <div class="screen deck-screen cf-screen st-screen is-${this.storeTab} el-neutral">
+      <div class="screen deck-screen cf-screen st-screen is-${this.storeTab === 'goods' ? 'buy is-goods' : this.storeTab} el-neutral">
         <div class="hp-scene" style="--tall:url('${ASSET}scenes/store_tall.png');--wide:url('${ASSET}scenes/store_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="상점">
           ${this.appBar('상점', { gemUp, goldUp })}
-          <div class="dk-decks" role="tablist" aria-label="상점 메뉴">${tab('buy', '무료 선물', giftDot)}${tab('sell', '카드 팔기')}</div>
+          <div class="dk-decks" role="tablist" aria-label="상점 메뉴">${tab('buy', '무료 선물', giftDot)}${tab('goods', '상품')}${tab('sell', '카드 팔기')}</div>
           <div class="cf-altar is-sell"><img class="cf-seller" src="./assets/sprites/merchant.png" alt="떠돌이 상인" draggable="false" />${altar}</div>
           ${this.storeTab === 'sell' ? `<div class="st-status-row ${note || undo ? '' : 'is-idle'}"><p class="dk-status ${note ? 'is-said' : ''}" role="status">${status}</p>${undo}</div>` : ''}
         </section>
         <section class="dk-box" id="st-panel" role="tabpanel" aria-labelledby="st-tab-${this.storeTab}">
           ${this.storeTab === 'sell' && !noFilter ? this.renderDeckFilter(false) : ''}
           ${this.storeTab === 'buy' && (open < 2 || clockBack) ? `<p class="st-reset"><img class="px-ui-ic st-clock-ic" src="./assets/icons/clock.png" width="16" height="16" alt="" draggable="false" /><span data-st-reset>${pill}</span></p>` : ''}
-          <div class="dk-grid">${cells || `<p class="dk-none">${empty}</p>`}</div>
+          <div class="dk-grid ${this.storeTab === 'goods' ? 'pd-list' : ''}">${cells || `<p class="dk-none">${empty}</p>`}</div>
         </section>
         <div class="dk-foot hm-go">${foot}</div>
       </div>
@@ -3717,8 +3739,8 @@ export class AppShell {
         <div class="se-row-seg" role="group" aria-label="카드 내는 방법">
           <b>카드 내는 방법<small>${this.save.tapToPlace ? '카드를 누른 뒤 칸을 눌러도 내요' : '카드를 칸까지 끌어다 놓아 내요'}</small></b>
           <span class="se-seg">
-            <button class="${!this.save.tapToPlace ? 'on' : ''}" data-tap-place="0" aria-pressed="${!this.save.tapToPlace}">끌어서만</button>
-            <button class="${this.save.tapToPlace ? 'on' : ''}" data-tap-place="1" aria-pressed="${!!this.save.tapToPlace}">누르기도</button>
+            <button class="${!this.save.tapToPlace ? 'on' : ''}" data-tap-place="0" aria-pressed="${!this.save.tapToPlace}">끌기</button>
+            <button class="${this.save.tapToPlace ? 'on' : ''}" data-tap-place="1" aria-pressed="${!!this.save.tapToPlace}">끌기 + 누르기</button>
           </span>
         </div>
         ${!isOnboardingFullyUnlocked(this.save) ? row('skipOnboarding', '튜토리얼 건너뛰기', this.skipAsk ? '한 번 더 누르면 열림' : '모든 메뉴 열기') : ''}
@@ -4044,7 +4066,7 @@ export class AppShell {
         : n === CRAFT_SIZE && pv.giftSure
           ? `선물받은 ${getCard(CRAFT_GIFT_CARD).name} ${CRAFT_SIZE}장으로, 골드 없이 등급이 한 단계 올라요`
         : n === CRAFT_SIZE
-          ? `${pv.bonuses.length ? `<b class="cf-bonus">${pv.bonuses.join(' · ')}</b>` : ''}실패하면 재료 ${CRAFT_SIZE}장 중 ${CRAFT_FAIL_RETURN}장이 돌아오고 골드는 써요`
+          ? `${pv.bonuses.length ? `<b class="cf-bonus">${pv.bonuses.join(' · ')}</b>` : ''}${sure ? '' : '섞은 재료라 무작위로 나와요. '}실패하면 재료 ${CRAFT_SIZE}장 중 ${CRAFT_FAIL_RETURN}장이 돌아오고 골드는 써요`
           : n === 0
             ? noSpare
               ? '<b class="is-warn">덱에 든 카드는 재료로 쓸 수 없어요</b>소환이나 전투로 같은 카드를 더 모아 보세요'
@@ -4211,6 +4233,7 @@ export class AppShell {
         <div class="hp-top"><button class="hp-link od-x" data-act="closeCraftOdds" aria-label="조합 확률 닫기">닫기</button></div>
         <div class="od-body">
           <h2 class="cr-name">조합 확률</h2>
+          ${CARD_KEY}
           <p class="od-lead">재료 ${CRAFT_SIZE}장 중 <b>가장 낮은 등급</b>이 기준이에요. 실패하면 카드는 나오지 않고 재료 ${CRAFT_FAIL_RETURN}장이 돌아오며, 골드는 써요. 전설 ${CRAFT_SIZE}장은 성공하면 <b>다른</b> 전설 카드로 바뀌어요.</p>
           <div class="cf-odds-table"><table><thead><tr><th>기준</th><th>같은 카드</th><th>같은 등급</th><th>섞음</th><th>실패</th><th>골드</th></tr></thead><tbody>${rows}</tbody></table></div>
           <h3>나오는 카드의 ★</h3>
@@ -4253,6 +4276,7 @@ export class AppShell {
           ${
             open
               ? `<div class="dk-more is-deck">
+                  ${CARD_KEY}
                   ${withSort ? `<div aria-label="정렬"><em>정렬</em>${(Object.keys(sorts) as (keyof typeof sorts)[]).map(k => chip(this.deckSortBy === k, `data-deck-sort="${k}"`, sorts[k])).join('')}</div>` : ''}
                   ${this.screen === 'craft' ? `<div aria-label="정렬"><em>정렬</em>${chip(this.craftSort === 'book', 'data-craft-sort="book"', '도감순')}${chip(this.craftSort === 'spare', 'data-craft-sort="spare"', '남는 장 많은 순')}</div>` : ''}
                   ${this.screen === 'store' ? `<div aria-label="정렬"><em>정렬</em>${chip(this.storeSort === 'book', 'data-store-sort="book"', '도감순')}${chip(this.storeSort === 'price', 'data-store-sort="price"', '비싼 순')}${chip(this.storeSort === 'spare', 'data-store-sort="spare"', '많은 순')}</div>` : ''}
@@ -5153,6 +5177,7 @@ export class AppShell {
           <div class="od-rest">
           <h3>별(★) 확률</h3>
           ${table(['', '★', '★★', '★★★', '★★★★'], [['1~9번째', ...(['N', 'R', 'SR', 'UR'] as const).map(r => pctOf(GEM_RARITY_ODDS[r]))], ['10번째', ...(['N', 'R', 'SR', 'UR'] as const).map(r => pctOf(r === 'SR' || r === 'UR' ? GEM_TEN_GUARANTEE_ODDS[r] : 0))]])}
+          ${CARD_KEY}
           <h3>홀로 등급 확률</h3>
           <div class="od-holo">${table(['', ...GRADES.map(g => GRADE_NAMES[g])], [['1~9번째', ...GEM_FOIL_ODDS_NORMAL.map(pctOf)], ['10번째', ...GEM_FOIL_ODDS_TEN_SLOT.map(pctOf)]])}</div>
           <p>카드마다 확률은 소수 넷째 자리까지 보이고, 더하면 100%예요. 별과 홀로 등급은 따로 정해져요. 칠흑성좌의 신왕은 소환에서 나오지 않고 스토리 엔딩 보상으로 얻어요.</p>
@@ -5264,8 +5289,11 @@ export class AppShell {
                     const n = rest.filter(x => x === id).length;
                     return `<button data-inspect-card="${id}" style="--i:${k}" aria-label="${getCard(id).name}${n > 1 ? ` ${n}장` : ''} 자세히">${renderDeckCardHtml(getCard(id), 1)}${n > 1 ? `<em>×${n}</em>` : ''}<small>${getCard(id).name}<i>${GRADE_NAMES[gradeOf(id)]}</i></small></button>`;
                   })
-                  .join('')}${(failedBack ?? [])
-                  .map((id, k) => `<button class="is-fail" data-inspect-card="${id}" style="--i:${(extra?.length ?? 0) + k}" aria-label="실패, ${getCard(id).name} 1장 돌아옴">${renderDeckCardHtml(getCard(id), 1)}<em>실패</em><small>${getCard(id).name}<i>돌아옴</i></small></button>`)
+                  .join('')}${[...new Set(failedBack ?? [])]
+                  .map((id, k) => {
+                    const n = failedBack!.filter(x => x === id).length;
+                    return `<button class="is-fail" data-inspect-card="${id}" style="--i:${(extra?.length ?? 0) + k}" aria-label="실패, ${getCard(id).name} ${n}장 돌아옴">${renderDeckCardHtml(getCard(id), 1)}<em>실패</em><small>${getCard(id).name}<i>${n}장 돌아옴</i></small></button>`;
+                  })
                   .join('')}</div>${summary ? `<p class="cf-sum">${summary}</p>` : ''}${newlyDiscovered ? '<p class="cf-sum">도감에 새로 기록한 카드가 있어요</p>' : ''}`
               : `<div class="cr-notes">${steps.length ? `<ul class="cf-steps">${steps.map(x => `<li>${x}</li>`).join('')}</ul>` : ''}${summary ? `<p class="cf-sum">${summary}</p>` : ''}${newlyDiscovered ? '<p>도감에 새로 기록했어요</p>' : ''}</div>`
           }
@@ -6417,8 +6445,8 @@ export class AppShell {
       btn.onkeydown = e => {
         if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
         e.preventDefault();
-        const other = this.root.querySelector<HTMLElement>(`[role="tab"][data-store-tab="${btn.dataset.storeTab === 'buy' ? 'sell' : 'buy'}"]`);
-        other?.click();
+        const tabs = [...this.root.querySelectorAll<HTMLElement>('[role="tab"][data-store-tab]')];
+        tabs[(tabs.indexOf(btn) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]?.click();
         this.root.querySelector<HTMLElement>(`[role="tab"][data-store-tab="${this.storeTab}"]`)?.focus();
       };
     });
@@ -6426,7 +6454,7 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-store-tab]').forEach(btn => {
       btn.onclick = () => {
         sfx.play('click');
-        this.storeTab = btn.dataset.storeTab as 'buy' | 'sell';
+        this.storeTab = btn.dataset.storeTab as 'buy' | 'goods' | 'sell';
         this.sellAsk = '';
         this.bulkAsk = false;
         this.toastMsg = '';

@@ -25,6 +25,18 @@ export const ELEMENTS: Record<ElementType, { name: string; icon: string; color: 
   neutral: { name: '무속성', icon: '◈', color: '#c5bfd9', dark: '#3c374c' },
 };
 
+/** The element that hits `el` for 1.5x, if any */
+export function strongAgainst(el: ElementType): ElementType | null {
+  return ELEMENT_ORDER.find(e => elementMultiplier(e, el) > 1) ?? null;
+}
+
+/** The element most of a deck's creatures carry (at least half of them), or null for a mixed or neutral deck */
+export function deckMainElement(deck: string[]): ElementType | null {
+  const els = deck.map(getCard).filter(c => c.type === 'creature').map(c => c.el);
+  const top = ELEMENT_ORDER.find(e => e !== 'neutral' && els.filter(x => x === e).length * 2 >= els.length);
+  return els.length && top ? top : null;
+}
+
 export const ELEMENT_ORDER: ElementType[] = ['fire', 'water', 'forest', 'light', 'dark', 'neutral'];
 
 // 화염 > 대지 > 냉기 > 화염 / 성광 ↔ 어둠

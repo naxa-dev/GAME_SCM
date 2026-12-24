@@ -8088,3 +8088,38 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 @media (orientation: landscape) and (max-height: 500px) {
   .scm-battle .bt-result .hp-dock > .bt-ad-btn.is-revive { flex: 1 0 100%; min-height: 40px; white-space: nowrap; }
 }
+
+/* ===== [12/24] store products, element line, craft altar ===== */
+.br-el { white-space: nowrap; }
+.br-el .px-icon, .br-el svg, .br-el img { vertical-align: -2px; }
+/* Products: one row each — picture, what it does, then the button */
+.st-screen.is-goods .dk-grid.pd-list { display: flex !important; flex-direction: column; gap: 10px; width: 100%; max-width: 520px; margin-inline: auto; padding: 4px 0 12px; justify-content: safe center !important; flex: none; }
+.pd-row { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 6px 14px; padding: 12px; border-radius: 14px; background: rgba(12, 14, 28, .82); box-shadow: inset 0 0 0 1px rgba(255, 216, 115, .28); text-align: left; }
+.pd-art { display: grid; place-items: center; width: 76px; height: 76px; }
+.pd-art > img { width: 72px; height: 72px; image-rendering: pixelated; }
+.pd-heroes { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; }
+.pd-heroes .face { width: 24px; height: 24px; border-radius: 7px; }
+.pd-row h3 { margin: 0 0 4px; color: #fff; font: 800 17px/1.2 var(--font-ui); }
+.pd-row p { margin: 0; color: #e3e7f4; font: 600 13.5px/1.4 var(--font-ui); word-break: keep-all; }
+.pd-row p.pd-note { margin-top: 2px; color: #a4abc2; font-size: 12.5px; }
+.pd-row > button { grid-column: 1 / -1; width: 100%; min-height: 44px; margin: 0; }
+.pd-soon { grid-column: 1 / -1; justify-self: stretch; padding: 10px; border-radius: 10px; background: rgba(255, 255, 255, .07); color: #b9bfd3; font: 700 13.5px/1 var(--font-ui); text-align: center; }
+.st-screen .dk-decks[role="tablist"] button { white-space: nowrap; }
+@media (orientation: landscape), (max-height: 700px) {
+  .pd-row { grid-template-columns: 56px minmax(0, 1fr) auto; padding: 9px 12px; }
+  .pd-art { width: 56px; height: 56px; }
+  .pd-art > img { width: 54px; height: 54px; }
+  .pd-heroes .face { width: 17px; height: 17px; border-radius: 5px; }
+  .pd-row h3 { margin-bottom: 2px; font-size: 15.5px; }
+  .pd-row p { font-size: 12.5px; line-height: 1.35; }
+  .pd-row p.pd-note { font-size: 11.5px; }
+  .pd-row > :is(button, .pd-soon) { grid-column: auto; width: auto; padding: 10px 12px; font-size: 12.5px; white-space: nowrap; }
+}
+/* What the three card words mean, the same line in every filter and odds sheet */
+.card-key { margin: 0 0 10px; color: #a4abc2; font: 500 12.5px/1.5 var(--font-ui); word-break: keep-all; }
+.card-key b { color: #e6e9f4; font-weight: 700; }
+/* Altar: a placed card is chosen, not spent — bright, with a gold rim */
+.cf-altar [data-rc-unslot] .tcg { border-radius: 9px; box-shadow: 0 0 0 2px #f3cd78, 0 0 12px rgba(243, 205, 120, .4); }
+.cf-altar [data-rc-unslot] :is(.tcg-frame, .tcg-popout) { filter: brightness(1.3) saturate(1.1); }
+.cf-altar [data-rc-unslot] .tcg-popout { bottom: 6%; --max-pop-w: 1; --max-pop-h: .8; }
+.cf-altar [data-rc-unslot] .tcg { overflow: hidden; }

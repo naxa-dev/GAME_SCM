@@ -18,11 +18,11 @@ export const HERO_UNLOCK_STAGE: Partial<Record<HeroId, string>> = {
 };
 
 export const HERO_UNLOCK_SHORT: Partial<Record<HeroId, string>> = {
-  kain: '용암 화구 보스',
-  erin: '고대 수림 보스',
-  chloe: '만년설 요새 보스',
-  sera: '백은 대성당 보스',
-  nox: '망자의 계곡 보스',
+  kain: '용암 화구 깨면',
+  erin: '고대 수림 깨면',
+  chloe: '만년설 요새 깨면',
+  sera: '백은 대성당 깨면',
+  nox: '망자의 계곡 깨면',
 };
 
 export const HERO_UNLOCK_NOTE: Partial<Record<HeroId, string>> = {

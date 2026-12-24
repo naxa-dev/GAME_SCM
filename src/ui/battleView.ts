@@ -7,7 +7,7 @@ import { heroWinSheet } from '../art/heroLook';
 import { SPRITE_HEIGHT } from '../art/spriteSizes';
 import { bgm } from '../audio/bgm';
 import { hitSoundFor, sfx } from '../audio/sfx';
-import { getCard, MASTERS, SKILLS, TRIBES } from '../data/cards';
+import { ELEMENTS, getCard, MASTERS, SKILLS, TRIBES } from '../data/cards';
 import { baseId, GRADE_NAMES, gradeOf } from '../data/grades';
 import { getFeatureUnlockStatus, TERRAIN_DEFS } from '../data/worldMap';
 import { loadSave } from '../state/storage';
@@ -53,7 +53,7 @@ import type {
 } from '../types';
 import { playBossAttack, playFactionHit, playFinalBossSkillVfx, type BossKind } from './bossFx';
 import { cardTypeLabel, gradeClass, renderCardDetailModalHtml, renderCardFace } from './cardHtml';
-import { josa } from './josa';
+import { josa, josaRo } from './josa';
 import { NORMAL_PACE, playFx, preloadFx } from './fxSprites';
 import { StagGuardian } from './stagGuardian';
 import { applyTwist, changeOpeningHand } from '../engine/setup';
@@ -3947,7 +3947,8 @@ export class BattleController {
   }
 
   private markTuto(key: string) {
-    if (!this.cfg.tutorialGuideStage) return;
+    // The element lesson goes on past gates 1-2: their decks do not always give a strong hit to try
+    if (!this.cfg.tutorialGuideStage && key !== 'element') return;
     const done = this.tutoDone();
     if (done[key]) return;
     done[key] = true;
@@ -3959,9 +3960,9 @@ export class BattleController {
   }
 
   private noteTutorialAction(action: Action) {
+    if (action.type === 'attack' && predictAttack(this.state, 0, action.from, action.to).superEff) this.markTuto('element');
     if (!this.cfg.tutorialGuideStage) return;
     if (action.type === 'attack') {
-      if (predictAttack(this.state, 0, action.from, action.to).superEff) this.markTuto('element');
       this.markTuto('attack');
     } else if (action.type === 'playCreature') {
       this.markTuto('summon');
@@ -3975,9 +3976,31 @@ export class BattleController {
 
   /** Any of my fighters can hit a rival it is strong against (1.5x) right now */
   private canStrongHit(): boolean {
-    return [0, 1, 2, 3, 4, 5].some(
-      s => canSlotAttack(this.state, 0, s) && getAttackTargets(this.state, 0, s).some(t => predictAttack(this.state, 0, s, t).superEff),
-    );
+    return this.strongHit() !== null;
+  }
+
+  /** The first such hit: who strikes whom */
+  private strongHit(): { from: number; to: number } | null {
+    for (const from of [0, 1, 2, 3, 4, 5]) {
+      if (!canSlotAttack(this.state, 0, from)) continue;
+      const to = getAttackTargets(this.state, 0, from).find(t => predictAttack(this.state, 0, from, t).superEff);
+      if (to !== undefined) return { from, to };
+    }
+    return null;
+  }
+
+  /** The element rule told with the two fighters on the board ("불꽃 임프(화염)로 …"), so it can be tried at once */
+  private strongHitLine(): string {
+    const hit = this.strongHit();
+    if (!hit) return '';
+    const [a, b] = ([[0, hit.from], [1, hit.to]] as const).map(([side, slot]) => {
+      const P = this.state.p[side];
+      if (slot === P.masterSlot) return { name: MASTERS[P.masterId].name.split(' ').pop() ?? '', el: MASTERS[P.masterId].el };
+      const u = P.board[slot];
+      return { name: u ? getCard(u.cardId).name : '', el: u ? getCard(u.cardId).el : MASTERS[P.masterId].el };
+    });
+    const [ea, eb] = [ELEMENTS[a.el].name, ELEMENTS[b.el].name];
+    return `${ea}${josa(ea, '은', '는').slice(ea.length)} ${eb}에 강해요. ${a.name}${josaRo(a.name).slice(a.name.length)} ${b.name}${josa(b.name, '을', '를').slice(b.name.length)} 치면 1.5배예요`;
   }
 
   /** What picking a Lv.2/Lv.3 creature says: the sacrifice rule once in the tutorial, and the soul way when no one can be offered */
@@ -5066,7 +5089,7 @@ export class BattleController {
             <button data-act="menuLog"><b>지나온 일</b><span>${this.battleLog.length}개</span></button>
             <button data-act="speed"><b>전투 속도</b><span>${this.fastMode ? '2배속' : '1배속'}</span></button>
             ${this.cfg.sound ? `<button data-act="menuSound"><b>소리</b><span>${soundOn ? '켜짐' : '꺼짐'}</span></button>` : ''}
-            ${this.cfg.setTapToPlace ? `<button data-act="menuTapPlace"><b>카드 내는 방법</b><span>${tapToPlace ? '누르기도' : '끌어서만'}</span></button>` : ''}
+            ${this.cfg.setTapToPlace ? `<button data-act="menuTapPlace"><b>카드 내는 방법</b><span>${tapToPlace ? '끌기 + 누르기' : '끌기'}</span></button>` : ''}
           </div>
           <div class="hm-go"><button class="hp-go" data-act="closeBattleMenu">계속 싸우기</button><button class="hm-duel" data-act="askExit">나가기</button></div>
         </div>
@@ -5426,7 +5449,7 @@ export class BattleController {
           : !done.attack && (canAnyUnitAtk || heroCanAtk)
             ? '밝은 캐릭터를 적에게 끌어 놓으면 공격해요'
             : strong && this.tutoElementTurn === this.state.turnNo && !done.element
-              ? '속성 상성이 좋은 적을 치면 1.5배로 때려요. 카드 오른쪽 위 속성을 보세요'
+              ? this.strongHitLine()
               : !done.sac && hasLv2 && hasBoardUnit
                 ? 'Lv.2 카드는 내 생물 하나를 바쳐서 불러요. 카드를 내 생물 위로 끌어 놓아요'
                 : !done.move && !P0.moveUsed && hasBoardUnit && this.cfg.tutorialGuideStage === 2
@@ -5439,6 +5462,10 @@ export class BattleController {
                         ? '다 했으면 빛나는 끝내기 버튼을 누르세요'
                         : '';
       tutoBannerHtml = hint;
+    } else if (!this.cfg.tutorialGuideStage && this.state.winner === null && this.state.cur === 0 && !this.busy && !this.tutoDone().element && this.strongHit()) {
+      // Later fights: said on one turn a fight, until the player has landed such a hit once
+      if (this.tutoElementTurn < 0) this.tutoElementTurn = this.state.turnNo;
+      if (this.tutoElementTurn === this.state.turnNo) tutoBannerHtml = this.strongHitLine();
     }
     const canUlt = !this.busy && this.state.cur === 0 && getUltimateTargets(this.state, 0).length > 0;
     const canEnd = !this.busy && this.state.cur === 0 && this.state.winner === null;
