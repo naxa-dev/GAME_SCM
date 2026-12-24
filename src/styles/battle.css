@@ -2488,3 +2488,28 @@
   .scm-battle .modal-backdrop.card-room.bt-result:has(.bt-stars li:not(.on)) .hp-dock > .bt-pick { min-height: 24px; }
   .scm-battle .modal-backdrop.card-room.bt-result:has(.bt-stars li:not(.on)) .hp-copy { row-gap: 0; }
 }
+
+/* [12/24] Upright HUD: the soul and deck counts sit on a dark chip, so a tall rival drawn behind them never hides the numbers */
+.scm-battle.mode-portrait .bt-more { gap: 2px 4px; }
+.scm-battle.mode-portrait .bt-more > :is(span, button) { padding: 0 3px; border-radius: 8px; background: rgba(7, 8, 15, .7); }
+/* [12/24] Short upright screens (360x640): the board fills the space under the HUD, so the hint goes to a narrow
+   left column above the rival's left tiles instead of across the rival hero and its name plate */
+@media (max-height: 700px) and (orientation: portrait) {
+  .scm-battle.mode-portrait .bt-mid { top: calc(max(12px, env(safe-area-inset-top)) + 86px); padding: 0 8px; }
+  .scm-battle.mode-portrait .bt-mid > :is(.scm-yellow-msg, .bt-alert, .bt-state) { display: block; width: fit-content; max-width: 46%; margin-left: 0; margin-right: auto; text-align: left; }
+  .scm-battle.mode-portrait .bt-mid > .bt-state { display: flex; justify-content: flex-start; flex-wrap: wrap; }
+}
+/* [12/24] Sideways phone: the faces sit a little in from the screen corner, whole, and the cog goes under my face */
+.scm-battle.mode-mobile-landscape :is(.bt-me, .bt-foe) .face { width: 48px; height: 48px; margin-top: 6px; border-radius: 12px; }
+.scm-battle.mode-mobile-landscape .bt-me .face { margin-left: 6px; }
+.scm-battle.mode-mobile-landscape .bt-foe .face { margin-right: 6px; border-radius: 12px; }
+.scm-battle.mode-mobile-landscape .bt-gear { top: 60px; }
+/* [12/24] Upright hand, up to five cards: a tucked card's name and numbers fit the strip that stays in view.
+   The name may take two lines, and the health badge moves in from under the next card */
+.scm-battle.mode-portrait .scm-hand:not([data-count='6'], [data-count='7'], [data-count='8']) .peek-card:not(:last-child):not(.selected) .tcg-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; text-align: left; }
+.scm-battle.mode-portrait .scm-hand[data-count] .peek-card:not(:last-child):not(.selected) .tcg-bottom { right: calc(0px - var(--ov, 0px)); max-width: none; padding-left: 2px; padding-right: 2px; }
+.scm-battle.mode-portrait .scm-hand[data-count] .peek-card:not(:last-child):not(.selected) .tcg-stats { justify-content: flex-start; gap: 2px; }
+.scm-battle.mode-portrait .scm-hand[data-count] .peek-card:not(:last-child):not(.selected) .tcg-stats span { gap: 1px; }
+.scm-battle.mode-portrait .scm-hand[data-count] .peek-card:not(:last-child):not(.selected) .tcg-stats :is(.st-atk, .st-hp) { padding: 1.5px 2px; }
+/* [12/24] First hand: the HUD behind the choice stays far back, so the title never runs into the health numbers */
+.scm-battle:has(.bt-open) :is(.bt-me, .bt-foe, .bt-center, .bt-gear) { opacity: .12; }
