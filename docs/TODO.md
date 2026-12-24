@@ -558,3 +558,141 @@ Fix two attack frames of Chloe, a chibi (2-head-tall) ice mage with long pale-bl
 Recolour the rival version of Sera, the chibi holy priestess (long pale blonde hair, golden halo, white robe, star-headed golden staff, golden lamp), three-quarter front view facing right, same poses and pixel layout as sera.png. Keep it clearly HOLY: halo, staff star and lamp stay bright warm gold. Change the robe to white with deep crimson-rose sashes and trim, hair warm rose-gold. No blue or cyan anywhere. Sheet 360x92, 3 cells of 120x92, anchor bottom-centre; apply the same palette to sera_alt_moves.png (1280x384, 8x4 cells of 160x96). Replace sera_alt.png and sera_alt_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 미러전 세라: 후광·지팡이 별·등불은 금색 유지, 로브는 흰색+진한 장밋빛 띠, 머리 장밋빛 금발. 파랑·청록 금지. _alt_moves도 같게.
+
+### 02_라이벌_소환사 — 6.6점
+그림 품질 6.6 · 통일감 6.3 · 가독성·개성 7.0
+- 그림 품질: 18개 모두 반투명 픽셀 0, 바깥 테두리 100%가 #080911, 스탠딩과 전투 시트의 도트 크기도 같아서 기본 규격은 지킨다. 다만 몸 안쪽이 축소한 그림처럼 자글자글하다. 이웃 4칸 어디와도 색이 다른 외톨이 픽셀이 28~41%나 되고(보스 큰 그림은 0~1%), 갑옷·머리카락이 색 덩어리로 정리되지 않아 질감이 뭉개진다. 전투 모션 시트(_moves)의 쓰러짐 줄(4번째 줄)은 스탠딩 그림을 돌리고 눌러서 만들어 외곽선이 끊기고 얼굴이 찌그러지며, 무기는 몸과 따로 세워져 떠 있다.
+- 통일감: 스탠딩 6장은 서로 잘 맞는다. 외곽선은 6장 모두 1px #080911이고 색 수도 27~35색으로 비슷하며, 2등신 체형도 같아 같은 폴더 에린·클로에, 보스 팝아웃과도 어울린다. 크게 어긋나는 곳은 모션 시트다. 32프레임 시트 6장이 몸을 다시 그리지 않고 같은 그림을 조금씩 밀고 통째로 돌린 틀이라서, 자세를 직접 그린 주인공 시트(kain·erin_moves)와 나란히 서면 확 다르게 보인다. 그 밖에 가웨인은 사실적인 수염 얼굴이라 홀로 다른 그림체이고, 드라코·가웨인·쌍둥이(성녀 쪽)는 갑옷에 자잘한 점이 흩어져 깔끔한 에린보다 지저분해 보인다. 쌍둥이는 한 칸에 두 명을 넣어 한 사람 크기가 작아졌다.
+- 가독성·개성: 전투 화면(적 소환사가 약 2배로 크게 보임)에서 6명 모두 얼굴과 무기는 알아볼 수 있고, 루크(회색 후드·무속성)와 모건(보라·어둠)은 역할이 잘 읽힌다. 하지만 제6관문 드라코가 제1관문 레온과 같은 흰 머리·붉은 눈·붉은 스카프·불꽃 검이고, 무기는 주인공 카인의 불꽃 대검과 같아서 세 인물이 섞여 보인다. 가웨인은 갑옷이 황갈색 한 덩어리이고 망치가 무슨 물건인지 안 보여서 '백은·성광' 느낌이 약하다. 쌍둥이는 오빠가 누나 뒤에 가려지고 검은 옷이 어두운 회랑 배경에 묻힌다. 공격 이펙트도 6명이 같은 초승달 베기의 색만 바꾼 것이라 개성이 약하다.
+
+**1. 가웨인 스탠딩: 얼굴·갑옷 전체가 자글자글한 잡음 픽셀** (급함, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/02_라이벌_소환사/스탠딩/gawain.png`
+- 문제: 외톨이 픽셀이 41%로 폴더에서 가장 많다. 수염과 얼굴에 갈색 점이 흩뿌려져 있고, 은빛 갑옷은 금·회·갈색이 뒤섞여 판금 모양이 읽히지 않는다. 같은 그림이 전투모션/gawain.png와 gawain_moves.png의 모든 칸에 그대로 쓰여서(불투명 픽셀 1775개로 같음) 전투 화면에서도 똑같이 보인다.
+- 함께 본 지적 — 통일감: 다른 라이벌과 주인공은 모두 큰 눈에 단순한 얼굴인데, 가웨인만 콧대·광대·수염 결까지 그린 사실적인 서양 성인 얼굴이고 얼굴 비율도 크다. 망치 머리는 형태 없이 뭉개진 금색 덩어리이고, 갑옷에는 흰 점이 흩어져 있어 깔끔하지 않다.
+- 함께 본 지적 — 가독성·개성: 갑옷·머리·망토·망치가 모두 황갈색 계열이라 한 덩어리로 보이고, 망치 머리가 울퉁불퉁한 금색 덩어리라 무슨 무기인지 모른다. '백은의 대성당 성기사단장'인데 은빛·흰빛이 거의 없어 대지 속성처럼 보인다.
+- 크기 59x57, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/01_주인공/스탠딩/erin.png`, `art_catalog/02_라이벌_소환사/스탠딩/mercenary.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the standing sprite of a holy paladin commander: chibi proportions (big head, small body), broad-shouldered bearded man with short wavy golden hair and blue eyes, polished silver plate armour with gold trim, a brown cape behind him, holding a gold war hammer in his right hand angled up and outward. Three-quarter view facing right. Canvas 59x57 px, single image, feet centred at the bottom edge. Keep the same pose, silhouette, size and colours as the current gawain.png, but rebuild the shading in clean clusters: face skin in 3 tones with the beard as one solid shape in 3 golden-brown tones (no stray brown dots on the face), armour plates as readable shapes in a 4-tone silver ramp plus 3-tone gold trim, and hair locks as clear clumps. Light comes from the top left. No isolated single pixels except intentional highlights. Replace art_catalog/02_라이벌_소환사/스탠딩/gawain.png, then rebuild the frames in 전투모션/gawain.png and gawain_moves.png from the new art. Match erin.png and mercenary.png for density. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 가웨인 스탠딩(59x57, 오른쪽 보는 3/4 시점, 발밑 가운데)을 같은 포즈·색으로 다시 찍는다. 얼굴 잡점을 없애고 수염은 한 덩어리 3단계, 은갑옷은 4단계, 금장식은 3단계로 판 모양이 보이게 정리한다. 빛은 왼쪽 위. 다 그리면 전투 시트 두 장도 새 그림으로 다시 만든다.
+
+**2. 쌍둥이 스탠딩: 밝은 쪽은 잡음투성이, 어두운 쪽은 검은 덩어리** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/02_라이벌_소환사/스탠딩/twins.png`
+- 문제: 밝은 쌍둥이의 머리카락과 흰 갑옷에 갈색·금색 점이 흩어져 몸의 형태가 보이지 않는다. 어두운 쌍둥이는 검은 옷 안쪽에 단계가 없어 한 덩어리가 됐고, 두 사람이 겹치는 부분에 구분선이 없다. 전투모션/twins.png와 twins_moves.png에 같은 그림이 쓰인다.
+- 함께 본 지적 — 통일감: 66px 폭에 두 명을 끼워 넣어 머리와 몸이 다른 라이벌보다 작고, 두 사람이 겹쳐 하나의 덩어리로 보인다. 성녀 쪽 드레스는 흰·금 점 노이즈가 많아 같은 폴더의 다른 그림보다 지저분하다.
+- 크기 66x56, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/01_주인공/스탠딩/erin.png`, `art_catalog/02_라이벌_소환사/스탠딩/morgan.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the standing sprite of light-and-abyss twins standing shoulder to shoulder, chibi proportions. Left twin: a boy with black hair and violet eyes in a black coat with purple accents, one arm reaching forward. Right twin: a girl with long blonde hair, a small white-silver hair ornament, a white and gold dress-armour, holding a slim gold sword pointing up and right. Three-quarter view facing right. Canvas 66x56 px, single image, both pairs of feet on the bottom edge, group centred. Keep the current twins.png layout and colours, but: give the black coat a 4-step cool dark ramp (near-black, dark slate, slate, violet rim light) so folds and arms read; give the blonde hair and white armour clean clusters (hair 4 golden tones, armour 4 ivory-to-grey tones, gold trim 3 tones) with no scattered brown specks; draw a 1px #080911 line wherever the two figures overlap so they read as two bodies. Light from the top left. Replace art_catalog/02_라이벌_소환사/스탠딩/twins.png, then rebuild 전투모션/twins.png and twins_moves.png from it. Match the density of erin.png and morgan.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 쌍둥이 스탠딩(66x56, 오른쪽 보는 3/4 시점, 발밑 가운데)을 같은 배치로 다시 찍는다. 검은 옷은 4단계로 접힘이 보이게 하고, 금발과 흰 갑옷은 잡점 없이 덩어리로 정리한다. 두 사람이 겹치는 곳에 1px 외곽선을 넣는다. 전투 시트도 새로 만든다.
+
+**3. 레온 모션 시트: 자세를 다시 그리지 않은 틀이라 주인공 모션과 그림체가 어긋남** (급함, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/02_라이벌_소환사/전투모션/leon_moves.png`
+- 문제: 32프레임 내내 몸 그림이 같다. 위치만 1~2px씩 움직이고 공격은 초승달 이펙트만 덧붙였으며, 쓰러짐은 그림을 통째로 돌려 픽셀이 뭉개지고 검이 공중에 떠 있다. 에린·카인 모션은 찌르기·아픈 표정·바닥에 누운 그림을 따로 그렸기 때문에, 첫 관문 첫 전투부터 차이가 바로 보인다.
+- 함께 본 지적 — 그림 품질: 레온 4번째 줄 1~5칸도 스탠딩을 돌리고 눌러 만들어 외곽선이 계단처럼 깨지고 끊겼다. 누운 칸은 얼굴과 방패가 납작하고, 검은 몸과 따로 위로 서 있다. draco·mercenary·morgan·twins_moves.png도 같은 방식이라 똑같은 문제가 있다(이 항목을 본보기로 다섯 장 모두 고친다).
+- 함께 본 지적 — 가독성·개성: 레온의 공격 이펙트가 드라코와 같은 주황 불꽃 초승달이라, 드라코를 고치지 않으면 두 사람이 더 헷갈린다. 레온은 1관문 견습 기사이니 더 작고 단정한 불꽃 찌르기로 차이를 둔다. 기본 시트 leon.png 3번째 칸도 같이 바꾼다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96. 1줄 대기 8, 2줄 준비 동작 8, 3줄 공격 4 + 피격 4, 4줄 일어섬 1 + 쓰러짐 4(마지막 칸 = 누운 자세), 남는 3칸은 비워 둠, 기준점 발밑 가운데(칸 아래쪽 가운데, 지금 시트와 같은 높이)
+- 맞출 파일: `art_catalog/01_주인공/전투모션_기본몸체/erin_moves.png`, `art_catalog/01_주인공/전투모션_기본몸체/kain_moves.png`, `art_catalog/02_라이벌_소환사/스탠딩/leon.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the full battle motion sheet for 'Leon', a young apprentice knight: white spiky hair, red eyes, red scarf, silver plate armour, a round shield on his left arm and a short sword in his right hand. Chibi with about 2 heads of body height. He faces right. Sheet is 1280x384 px: 8 columns x 4 rows of 160x96 px cells, with the figure about 56 px tall. Every cell is anchored at bottom-centre with the feet on the same baseline as the current sheet. Row 1: 8-frame idle breathing loop (shoulders and scarf move, shield bobs). Row 2: 8-frame wind-up (shield up, sword pulled back over the shoulder, weight shifts onto the back foot). Row 3: frames 1-4 are a forward lunge slash, re-posed with the sword arm fully extended, a short white-orange swipe trail and the body leaning in; frames 5-8 are a hurt reaction (head snaps back, eyes squeezed shut, scarf flicks). Row 4: frame 1 recovers to idle, frames 2-5 fall backwards and end lying flat on the ground, with the sword dropped beside him. These must be newly drawn poses, not the standing sprite rotated. Leave the last 3 cells empty. Match the drawing style, head size and colour count of erin_moves.png and leon.png. Replaces leon_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 레온 32프레임 시트를 다시 그린다. 160x96 칸 8x4, 오른쪽을 보고 발밑 가운데 기준. 1줄 대기, 2줄 방패 들고 검 뒤로 빼기, 3줄 찌르기 4 + 피격 4, 4줄 일어섬 1 + 뒤로 쓰러져 눕기 4(검은 바닥에 떨굼). 그림을 돌리지 말고 자세마다 새로 그리며, erin_moves 그림체에 맞춘다.
+
+**4. 드라코 모션 시트: 같은 그림 반복 + 쓰러짐을 돌려서 만듦** (급함, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/02_라이벌_소환사/전투모션/draco_moves.png`
+- 문제: 레온 시트와 같은 틀이다. 32칸 몸 그림이 같고, 공격은 화염 초승달 이펙트만 붙였으며, 쓰러짐은 그림을 돌린 것이다. 2줄 3~5칸 머리 왼쪽에 떨어져 나온 점(찌꺼기 픽셀)이 있다. 마지막 관문 직전 라이벌인데 주인공 모션보다 확실히 덜 그려져 있다.
+- 함께 본 지적 — 가독성·개성: 전투 칸에서 몸통의 적흑 갑옷 무늬가 자잘한 점으로 뭉개져서 흰 머리와 검만 보이고, 레온의 전투 모습과 거의 같다. 스탠딩을 고치면 32칸 모션도 같은 디자인이어야 한다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96. 1줄 대기 8, 2줄 준비 동작 8, 3줄 공격 4 + 피격 4, 4줄 일어섬 1 + 쓰러짐 4, 남는 3칸은 비움, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/01_주인공/전투모션_기본몸체/kain_moves.png`, `art_catalog/02_라이벌_소환사/스탠딩/draco.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the full battle motion sheet for 'Draco', a fire-element rival warlord: white spiky hair, dark red curved horns, red eyes, black-and-crimson plate armour with molten orange cracks, a tattered red cape and a large glowing orange flame greatsword in his right hand. Chibi with about 2 heads of body height. He faces right. Sheet is 1280x384 px: 8 columns x 4 rows of 160x96 px cells, with the figure about 58 px tall. Anchor at bottom-centre on a shared baseline. Row 1: 8-frame idle (cape flutters, ember glow pulses along the blade). Row 2: 8-frame wind-up (greatsword raised high over the head with both hands, knees bent). Row 3: frames 1-4 are an overhead downward slam with the body re-posed, blade hitting the ground and a small burst of flame at the impact point; frames 5-8 are a hurt reaction (horned head jerks back, teeth clenched). Row 4: frame 1 recovers, frames 2-5 fall to one knee and then collapse face-down, with the sword lying on the ground. Every pose must be newly drawn, not rotated. Keep the armour planes clean with no isolated stray pixels. Leave the last 3 cells empty. Match the pose range of kain_moves.png and the design of draco.png. Replaces draco_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 드라코 32프레임 시트를 다시 그린다. 160x96 칸 8x4, 오른쪽을 보고 발밑 가운데 기준. 대검을 머리 위로 들어 내려찍고 바닥에 작은 불꽃이 터지게 한다. 피격 4칸, 무릎 꿇었다가 엎어지는 쓰러짐 4칸. 그림을 돌리지 말고 새로 그리며, 찌꺼기 점은 없앤다.
+
+**5. 드라코 스탠딩: 레온·카인과 헷갈림** (급함, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/02_라이벌_소환사/스탠딩/draco.png`
+- 문제: 흰 머리·붉은 눈·얼굴형이 레온과 같고, 뿔은 어두운 적갈색이라 용암 배경과 오른쪽 위 초상 칸에서 거의 안 보인다. 불꽃 대검은 주인공 카인의 무기와 같은 모양이다. 마지막 관문 직전 보스인데 1관문 견습 기사가 뿔만 단 것처럼 보인다.
+- 함께 본 지적 — 그림 품질: 목 아래 몸통과 망토가 진홍·흑갈·주황 점으로 뭉개져 갑옷의 판과 용암 균열이 구분되지 않는다. 흰 머리카락에도 회색 잡점이 흩어져 있다. 전투모션/draco.png와 draco_moves.png에 같은 그림이 쓰인다.
+- 함께 본 지적 — 통일감: 몸통과 망토가 빨강·주황·검정 점으로 흩뿌려져 있어 갑옷 면과 망토가 구분되지 않는다. 같은 폴더의 레온·모건, 주인공 에린은 면마다 4~5톤으로 정리되어 있어 드라코만 지저분해 보인다.
+- 크기 60x58, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/02_라이벌_소환사/스탠딩/leon.png`, `art_catalog/01_주인공/스탠딩/kain.png`, `art_catalog/02_라이벌_소환사/스탠딩/gawain.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the standing sprite of Draco, the crimson tyrant dragon-blood warlord, chibi proportions matching the other rival summoners, facing right, 60x58 px canvas, feet at bottom centre. Make his silhouette clearly different from the white-haired apprentice knight (leon.png) and the black-haired hero with the flaming greatsword (kain.png): spiky dark crimson-to-black hair (no white or silver hair), two large swept-back pale bone horns that rise above the head and read against dark and lava backgrounds, glowing gold slit eyes, a high dragon-scale collar, broad obsidian plate armour with a few thin glowing orange lava cracks (clean shapes, not noisy speckles), and a tattered cape shaped like folded dragon wings that widens the silhouette. Weapon: a heavy jagged obsidian cleaver-sword with a dragon-tooth edge and a molten core line, held low in the right hand, clearly a different shape from a straight flaming greatsword. Keep the main colour masses big and readable at 1x: black armour, crimson hair, bone horns, orange lava accents. Light from top left. Replace file: art_catalog/02_라이벌_소환사/스탠딩/draco.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 드라코 스탠딩 60x58, 오른쪽 보기, 발밑 가운데. 흰 머리 대신 진홍~검정 머리, 머리 위로 크게 솟은 밝은 뼈색 뿔, 금색 눈, 용날개 모양 망토, 깔끔한 용암 균열이 있는 흑요석 갑옷, 무기는 카인의 곧은 불꽃 대검과 다른 톱니 흑요석 대검으로 바꾼다.
+
+**6. 드라코 전투 기본 시트: 새 디자인 맞추기** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/02_라이벌_소환사/전투모션/draco.png`
+- 문제: 기본 시트 3칸도 지금 디자인(흰 머리·불꽃 대검)이라 스탠딩과 모션을 고치면 이것도 같이 바꿔야 한다.
+- 크기 360x92, 배치 3칸x1줄, 칸 120x92 (서기, 서기2, 공격+이펙트), 기준점 각 칸 발밑 가운데
+- 맞출 파일: `art_catalog/02_라이벌_소환사/스탠딩/draco.png`, `art_catalog/02_라이벌_소환사/전투모션/draco_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the basic battle sheet of Draco with the new design from the fixed draco.png standing sprite (dark crimson-to-black hair, large pale bone horns, gold eyes, obsidian armour with clean lava cracks, dragon-wing cape, jagged obsidian cleaver-sword). Facing right. Sheet 360x92, 3 cells in one row, each cell 120x92: cell 1 idle, cell 2 idle breathing variant, cell 3 attack with a downward cleave and a jagged lava crack with small flames in front, same as the attack frames of draco_moves.png. Feet at bottom centre of each cell, same spot as the current draco.png sheet. Light from top left. Replace file: art_catalog/02_라이벌_소환사/전투모션/draco.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 드라코 기본 시트 360x92(3칸, 칸 120x92)를 새 디자인으로. 1·2칸 서기, 3칸 내려찍기+용암 균열.
+
+**7. 가웨인 모션 쓰러짐 줄: 몸을 돌려 외곽선이 끊기고 망치만 꼿꼿이 떠 있음** (보통, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/02_라이벌_소환사/전투모션/gawain_moves.png`
+- 문제: 4번째 줄 1~5칸(쓰러짐)은 스탠딩 그림을 돌리고 세로로 눌러 만들었다. 외곽선에 구멍이 나고 계단처럼 깨졌으며, 누운 칸에서는 머리가 납작한 타원이 된다. 몸은 누웠는데 망치는 위로 선 채 몸과 떨어져 떠 있다.
+- 함께 본 지적 — 통일감: 몸 그림이 32칸 같고, 공격 칸에는 망치를 휘두르는 자세 없이 금색 초승달·십자 이펙트만 옆에 떠 있으며, 쓰러짐은 그림을 돌린 것이다. 2줄 3~5칸 몸 왼쪽에 떨어져 나온 점도 있다.
+- 함께 본 지적 — 가독성·개성: 전투 칸에서 황갈색 한 덩어리로 보이고 망치가 오리나 도끼처럼 보인다. 스탠딩 수정에 맞춰 모션도 바꿔야 한다. 기본 시트 gawain.png(360x92, 3칸 120x92)도 같이 바꾼다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96 / 고칠 곳은 4번째 줄 1~5칸(나머지 칸은 비어 있음), 기준점 발밑 가운데(칸 안 x≈62, y=86)
+- 맞출 파일: `art_catalog/02_라이벌_소환사/스탠딩/gawain.png`, `art_catalog/02_라이벌_소환사/전투모션/gawain.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Hand-draw a 5-frame knockdown animation for the chibi holy paladin commander (golden hair and beard, silver-gold plate armour, brown cape, gold war hammer), facing right, same scale and palette as gawain.png (about 59x57 px standing). Frame 1: staggers back, head thrown back, hammer slipping. Frame 2: falling backwards at about 45 degrees, hammer leaving his hand. Frame 3: hits the ground on his back, hammer landing beside him. Frames 4-5: lying flat on his back, eyes closed, cape spread, the hammer flat on the ground next to him (not standing upright), with a 1px breathing difference between frames 4 and 5. Draw each pose fresh at native resolution: no rotation or squash of the standing sprite, so the head keeps its round shape and the outline stays closed and 1px everywhere. Place the frames in row 4, columns 1-5 of the existing sheet (8 columns x 4 rows, 160x96 cells, 1280x384 total), with the body resting on the cell's ground line at y=86 and centred near x=62 in each cell; leave the other cells unchanged. File to fix: art_catalog/02_라이벌_소환사/전투모션/gawain_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 가웨인 쓰러짐 5칸(4번째 줄 1~5칸, 칸 160x96, 바닥 y=86)을 회전·찌그러뜨리기 없이 새로 그린다. 순서는 휘청임 → 45도로 넘어짐 → 바닥에 닿음 → 누움 2칸(숨쉬기 1px 차이). 망치는 손에서 떨어져 바닥에 눕힌다.
+
+**8. 쌍둥이 모션 시트: 두 명이 한 덩어리로 같이 밀리고 같이 돌아감** (보통, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/02_라이벌_소환사/전투모션/twins_moves.png`
+- 문제: 두 명을 한 장의 그림으로 묶어 함께 밀고 함께 돌렸다. 그래서 쓰러질 때 둘이 붙은 채로 기울어지고, 공격도 보라·금 초승달 이펙트만 붙는다. 두 사람이 따로 움직이지 않아 다른 시트보다 더 어색하다.
+- 함께 본 지적 — 가독성·개성: 누나가 앞에 서서 오빠 몸의 절반 이상을 가리고, 오빠의 검은 옷이 어두운 황혼 회랑 바닥에 묻혀 '두 명'이라는 게 잘 안 읽힌다. 성광+어둠 두 속성이 한 칸에 있다는 이 보스의 특징이 약해진다. 또 오빠의 검은 머리·보라 눈은 주인공 카인·녹스와 비슷하다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96. 1줄 대기 8, 2줄 준비 동작 8, 3줄 공격 4 + 피격 4, 4줄 일어섬 1 + 쓰러짐 4, 남는 3칸은 비움, 기준점 발밑 가운데(두 사람 사이)
+- 맞출 파일: `art_catalog/02_라이벌_소환사/스탠딩/twins.png`, `art_catalog/01_주인공/전투모션_기본몸체/erin_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the full battle motion sheet for 'the Twins of Radiance and Abyss': on the left, a dark-element boy in a black coat with a short dark blade; on the right, a light-element girl in a white-gold dress with a thin golden sword. Both are chibi with about 2 heads of body height and face right. Sheet is 1280x384 px: 8 columns x 4 rows of 160x96 px cells. Anchor at bottom-centre between the two on a shared baseline. Row 1: 8-frame idle, with the two breathing out of sync. Row 2: 8-frame wind-up (the boy crouches, the girl raises her sword). Row 3: frames 1-4 are a cross slash in which both step forward and swing in opposite directions, with one purple arc and one gold arc that cross; frames 5-8 are a hurt reaction where the two flinch separately. Row 4: frame 1 recovers, frames 2-5 show the boy dropping to his knees and the girl falling sideways, ending with both lying on the ground. Every pose is drawn separately for each twin, not rotated as one block. Leave the last 3 cells empty. Replaces twins_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 쌍둥이 32프레임 시트를 두 사람 각자 따로 움직이게 다시 그린다. 공격은 보라·금 궤적이 엇갈리는 교차 베기, 피격도 따로 움찔, 쓰러짐은 소년은 무릎 꿇고 소녀는 옆으로 넘어진다. 그림을 통째로 돌리지 않는다.
+
+**9. 레온 스탠딩: 은발·갑옷에 회색 잡점이 많음** (여유, 지적: 그림 품질)
+- 파일: `art_catalog/02_라이벌_소환사/스탠딩/leon.png`
+- 문제: 외톨이 픽셀이 33%다. 은발에 회색 점이 흩어져 머리 덩어리가 흐리게 보이고, 강철 갑옷과 방패도 명암이 점으로 쪼개져 있다. 전투 시트 두 장에 같은 그림이 쓰인다.
+- 크기 54x56, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/01_주인공/스탠딩/erin.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Clean up the standing sprite of a chibi apprentice knight: spiky silver-white hair, red eyes, a long red scarf trailing to the left, steel breastplate and greaves, a round steel shield on his left arm, a short sword raised in his right hand. Three-quarter view facing right. Canvas 54x56 px, single image, feet centred at the bottom edge. Keep the current leon.png pose, silhouette and colours, but regroup the shading into clean clusters: hair as clear spiky clumps in 4 tones (white, pale grey, mid grey, shadow) with no scattered dots, steel in a 4-tone cool grey ramp with one crisp highlight per plate, shield with a clear rim and boss, scarf in a 4-tone red ramp. Light from the top left. Replace art_catalog/02_라이벌_소환사/스탠딩/leon.png and rebuild 전투모션/leon.png and leon_moves.png from it. Match erin.png for density. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 레온 스탠딩(54x56, 오른쪽 보는 3/4 시점, 발밑 가운데)을 같은 포즈로 정리한다. 은발은 4단계 뾰족한 덩어리로, 강철은 4단계에 판마다 하이라이트 하나, 목도리는 빨강 4단계로 맞춘다. 전투 시트도 새로 만든다.
+
+**10. 루크 모션 시트: 같은 그림 반복 + 돌린 쓰러짐(모건 시트도 같음)** (여유, 지적: 통일감)
+- 파일: `art_catalog/02_라이벌_소환사/전투모션/mercenary_moves.png`
+- 문제: 다른 라이벌 시트와 같은 틀이다. 공격은 흰 X자 이펙트만 붙고 쓰러짐은 그림을 돌린 것이다. morgan_moves.png도 같은 방식(지팡이를 들지 않고 구슬만 날림 + 돌린 쓰러짐)이라 같은 기준으로 다시 그려야 한다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96. 1줄 대기 8, 2줄 준비 동작 8, 3줄 공격 4 + 피격 4, 4줄 일어섬 1 + 쓰러짐 4, 남는 3칸은 비움, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/02_라이벌_소환사/스탠딩/mercenary.png`, `art_catalog/01_주인공/전투모션_기본몸체/kain_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the full battle motion sheet for 'Luke', a wandering mercenary: grey hood and cloak, brown hair, brown leather armour and a curved short blade in each hand. Chibi with about 2 heads of body height. He faces right. Sheet is 1280x384 px: 8 columns x 4 rows of 160x96 px cells, with the figure about 55 px tall. Anchor at bottom-centre on a shared baseline. Row 1: 8-frame idle (cloak hem sways). Row 2: 8-frame wind-up (low crouch with both blades crossed in front of the chest). Row 3: frames 1-4 are a dashing double slash with the body re-posed and arms sweeping outward, plus two short white slash trails coming off the blades; frames 5-8 are a hurt reaction (hood flips back slightly, recoil). Row 4: frame 1 recovers, frames 2-5 stumble and fall onto his side, ending lying down with the blades dropped. Every pose must be newly drawn, not rotated. Leave the last 3 cells empty. Apply the same rule later to morgan_moves.png (staff raised to cast, then falling). Replaces mercenary_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 루크 32프레임 시트를 다시 그린다. 160x96 칸 8x4, 오른쪽을 보고 발밑 가운데 기준. 쌍검을 가슴 앞에 엇갈려 웅크렸다가 돌진 이중 베기, 피격, 옆으로 넘어져 눕는 쓰러짐. 그림을 돌리지 말고 새로 그린다. morgan_moves.png도 같은 기준으로 다시 그려야 한다.
+
+**11. 모건 스탠딩: 지팡이 불꽃이 파란색이라 냉기처럼 보임** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/02_라이벌_소환사/스탠딩/morgan.png`
+- 문제: 사령술사(어둠)인데 지팡이 끝 불꽃이 하늘색이라 작은 크기에서 냉기 속성처럼 보이고, 지팡이 해골도 너무 작아 안 보인다. 몸은 보라·검정으로 잘 읽히니 지팡이만 고친다. 전투 시트(morgan.png, morgan_moves.png)의 지팡이도 같게 맞춘다.
+- 크기 55x56, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/02_라이벌_소환사/전투모션/morgan.png`, `art_catalog/02_라이벌_소환사/전투모션/morgan_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Edit the standing sprite of Morgan, the necromancer (dark element): long black hair, pale skin, violet eyes, dark violet gown, facing right, 55x56 px canvas, feet at bottom centre. Keep the body exactly as it is and change only the staff: a bone staff topped with a clearly readable skull about 7x7 px, with a soul flame above it in violet and sickly green-white (no light blue), so the staff reads as death magic, not ice. Apply the same staff change to every frame of the battle sheets morgan.png (360x92, 3 cells of 120x92) and morgan_moves.png (1280x384, 8 columns x 4 rows, cells 160x96), keeping all poses and feet positions. Light from top left. Replace files: art_catalog/02_라이벌_소환사/스탠딩/morgan.png, art_catalog/02_라이벌_소환사/전투모션/morgan.png, art_catalog/02_라이벌_소환사/전투모션/morgan_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 모건 스탠딩 55x56은 몸은 그대로 두고 지팡이만 고친다: 7x7px 정도로 보이는 해골+보라·연녹색 영혼 불꽃(하늘색 금지). 전투 시트 두 장의 지팡이도 똑같이.
