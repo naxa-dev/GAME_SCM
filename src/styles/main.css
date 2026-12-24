@@ -7930,3 +7930,37 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .dkb .dk-fbar [data-act="toggleDeckFilter"] { flex: none !important; width: auto !important; min-width: max-content !important; }
   .dkb .dk-fbar .dk-find { min-width: 0; flex: 1 1 auto; }
 }
+
+/* ==========================================================================
+   STORE, 12/24
+   ========================================================================== */
+/* Free gifts on tall phones: the merchant and the two gifts a size up, the gift row centred in the room below, the
+   reward words larger (360×640 keeps its own sizes) */
+@media (orientation: portrait) and (min-height: 760px) and (max-width: 600px) {
+  .st-screen.is-buy .cf-seller { width: auto !important; height: 176px !important; margin-left: 12px !important; }
+  .st-screen.is-buy .dk-box { display: flex; flex-direction: column; justify-content: center; }
+  .st-screen.is-buy .dk-grid { grid-template-columns: repeat(2, minmax(0, 164px)) !important; column-gap: 18px !important; }
+  .st-screen.is-buy .st-gift .wr { width: 132px; height: 176px; }
+  .st-screen.is-buy .st-gift .wr > img:not(.is-px) { width: 72%; height: auto; max-height: 82%; object-fit: contain; }
+  .st-screen.is-buy .dk-cell small b { font-size: 17px; }
+  .st-screen.is-buy .st-gift small span { font-size: 13px !important; }
+  .st-screen.is-buy .st-gift .st-claim { min-height: 48px; font-size: 15px; }
+}
+@media (orientation: portrait) and (min-height: 760px) and (max-width: 600px) {
+  .st-screen.is-buy .dk-cell.st-gift small b { font-size: 17px !important; line-height: 1.25; }
+  .st-screen.is-buy .dk-cell.st-gift small { margin-top: 10px; }
+}
+/* Sell: the picked card's whole name (two lines at most), lines broken between words */
+.st-screen .st-pick .st-name { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; white-space: normal !important; text-overflow: clip; word-break: keep-all; }
+.st-screen .cf-note.st-hint, .st-screen .cf-note.st-pick { word-break: keep-all; overflow-wrap: anywhere; }
+/* "+5,676" (and "+100" gems) floats in the empty space just under its purse pill, never over the number */
+.st-screen .app-bar .ab-coin { position: relative; }
+.st-screen .app-bar .ab-coin .st-plus { top: calc(100% + 2px) !important; right: 0; left: auto; animation: stPlusDown 1.5s ease-out both !important; }
+@keyframes stPlusDown { 0% { opacity: 0; transform: translateY(-6px); } 18% { opacity: 1; transform: none; } 72% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(4px); } }
+/* Bulk-sell sheet: the list fades at its foot while more rows are below; the craft tip carries its way to crafting */
+.st-ask .st-ask-list { -webkit-mask: linear-gradient(180deg, #000 calc(100% - 22px), transparent); mask: linear-gradient(180deg, #000 calc(100% - 22px), transparent); padding-bottom: 14px; }
+.st-ask .st-ask-go { display: inline-flex; align-items: center; min-height: 36px; margin-left: 4px; padding: 0 6px; color: #ffd98a; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; }
+/* Filter sheet (store, deck, craft, codex): a wrapped second row of chips starts where the first row's chips start,
+   not under the row's label */
+.dk-more.is-deck > div:has(> em) { position: relative; padding-left: 46px !important; }
+.dk-more.is-deck > div > em { position: absolute; left: 0; top: 22px; transform: translateY(-50%); width: 42px !important; }

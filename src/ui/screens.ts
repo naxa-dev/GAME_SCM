@@ -3312,7 +3312,7 @@ export class AppShell {
       cells = wares
         .map(
           w =>
-            `<div class="dk-cell is-have st-gift ${w.left > 0 ? '' : 'is-done'}" role="group" aria-label="${w.name}, ${w.left > 0 ? w.tag : clockBack ? '기기 날짜 확인 필요' : '오늘 받음'}">${art(w)}<small><b>${w.reward}</b><span>${w.left > 0 ? w.tag : clockBack ? '기기 날짜 확인 필요' : '오늘 받았어요'}</span>${w.ad === 'freePull' ? '<button class="hp-link st-odds" data-act="openOddsAd">확률 보기</button>' : '<span class="hp-link st-odds" style="visibility:hidden" aria-hidden="true">확률 보기</span>'}</small><button class="${w.left > 0 && w === wares.find(x => x.left > 0) ? 'hp-go' : 'hm-duel'} st-claim" data-claim-ad="${w.ad}" ${w.left > 0 && !this.adBusy ? '' : 'disabled'} ${this.adBusy ? 'aria-busy="true"' : ''} aria-label="${w.left > 0 ? (this.adBusy ? '광고 불러오는 중' : w.go) : clockBack ? `${w.name}, 날짜를 맞추면 열려요` : `${w.name}, 자정에 다시 열려요`}">${w.left > 0 ? (this.adBusy ? '잠시만요' : '광고 보고 받기') : clockBack ? '날짜를 맞추면 열려요' : '자정에 다시'}</button></div>`
+            `<div class="dk-cell is-have st-gift ${w.left > 0 ? '' : 'is-done'}" role="group" aria-label="${w.name}, ${w.left > 0 ? w.tag : clockBack ? '기기 날짜 확인 필요' : '오늘 받음'}">${art(w)}<small><b>${w.reward}</b><span>${w.left > 0 ? w.tag : clockBack ? '기기 날짜 확인 필요' : '오늘 받았어요'}</span>${w.ad === 'freePull' ? '<button class="hp-link st-odds" data-act="openOddsAd">확률 보기</button>' : '<span class="hp-link st-odds" style="visibility:hidden" aria-hidden="true">확률 보기</span>'}</small><button class="${w.left > 0 ? 'hp-go' : 'hm-duel'} st-claim" data-claim-ad="${w.ad}" ${w.left > 0 && !this.adBusy ? '' : 'disabled'} ${this.adBusy ? 'aria-busy="true"' : ''} aria-label="${w.left > 0 ? (this.adBusy ? '광고 불러오는 중' : w.go) : clockBack ? `${w.name}, 날짜를 맞추면 열려요` : `${w.name}, 자정에 다시 열려요`}">${w.left > 0 ? (this.adBusy ? '잠시만요' : '광고 보고 받기') : clockBack ? '날짜를 맞추면 열려요' : '자정에 다시'}</button></div>`
         )
         .join('');
       // Nothing left today and cards to sell: point there
@@ -3333,7 +3333,7 @@ export class AppShell {
         const owned = this.save.collection[pick.id] ?? 0;
         const asking = this.sellAsk === pick.id;
         altar = `${buyer}<button class="${locked ? 'st-locked' : ''}" data-inspect-card="${pick.id}" aria-label="${pick.name}${locked ? ', 잠금' : ''} 자세히">${renderCardFace(pick)}${locked ? LOCK_CARD : ''}</button>
-          <p class="cf-note st-pick"><b class="st-name">${pick.name}</b><span class="g${gradeOf(pick.id)}">${rarityStarsLabel(pick.rarity)} · ${GRADE_NAMES[gradeOf(pick.id)]}</span>${locked ? `${pxIcon('lock', 12)} 잠근 카드는 팔지 않아요` : `<span class="st-nw">팔 수 있는 <b class="st-n">${spare}장</b></span> · <span class="st-nw">가진 ${owned}장</span>${owned <= 1 ? ' <span class="st-nw st-last">마지막 한 장</span>' : ''}`}<br /><span class="st-nw">한 장에 ${pxIcon('gold', 12)} ${getCardSellPrice(pick.id)}골드</span> <button class="hp-link st-lock-btn" data-toggle-lock="${pick.id}">${locked ? '잠금 풀기' : '잠그기'}</button></p>`;
+          <p class="cf-note st-pick"><b class="st-name">${pick.name}</b><span class="g${gradeOf(pick.id)}">${rarityStarsLabel(pick.rarity)} · ${GRADE_NAMES[gradeOf(pick.id)]}</span>${locked ? `${pxIcon('lock', 12)} 잠근 카드는 팔지 않아요` : `<span class="st-nw">팔 수 있는 <b class="st-n">${spare}장</b> · 가진 ${owned}장</span>${owned <= 1 ? ' <span class="st-nw st-last">마지막 한 장</span>' : ''}`}<br /> <span class="st-nw">한 장에 ${pxIcon('gold', 12)} ${getCardSellPrice(pick.id)}골드</span> <button class="hp-link st-lock-btn" data-toggle-lock="${pick.id}">${locked ? '잠금 풀기' : '잠그기'}</button></p>`;
         foot = locked
           ? `<button class="hp-go" data-toggle-lock="${pick.id}">${pxIcon('lock', 15)} 잠금 풀기</button>`
           : `<button class="hp-go ${asking ? 'is-ask' : ''}" data-sell-card="${pick.id}" ${spare > 0 ? '' : 'disabled'}>${asking ? '정말 팔까요?' : '1장 팔기'} ${cost(getCardSellPrice(pick.id))}</button>`;
@@ -3374,7 +3374,7 @@ export class AppShell {
             <div class="st-ask">
               <h3>같은 이름은 3장씩만 남기고 팔까요?</h3>
               <p><span>등급을 합쳐 이름마다 3장을, 높은 등급부터 남겨요.</span> <span>넘는 ${bulk.totalCards}장을 팔아요.</span> <span>덱에 넣은 카드, 잠근 카드,</span> <span>★★★★ 카드와 전설 등급은 늘 남겨요</span></p>
-              <p class="st-ask-craft">같은 카드 5장은 조합에서 합쳐 등급을 올릴 수도 있어요. 팔기 전에 조합을 먼저 해 보세요</p>
+              <p class="st-ask-craft">같은 카드 5장은 조합에서 합쳐 등급을 올릴 수도 있어요. 팔기 전에 조합을 먼저 해 보세요${getFeatureUnlockStatus(this.save, 'craft').unlocked ? ' <button class="hp-link st-ask-go" data-act="goCraftFromBulk">조합하러 가기 ›</button>' : ''}</p>
               <ul class="st-ask-list">${rows}</ul>
               <p class="st-ask-sum">받는 골드 <b>${pxIcon('gold', 15)} ${bulk.totalGold.toLocaleString()}</b></p>
               <div class="rating-actions">
@@ -7883,6 +7883,11 @@ export class AppShell {
             this.toastMsg = '';
           } else this.toastMsg = `남는 ${getCard(CRAFT_GIFT_CARD).name}${josa(getCard(CRAFT_GIFT_CARD).name, '이', '가').slice(getCard(CRAFT_GIFT_CARD).name.length)} ${CRAFT_SIZE}장보다 적어요`;
           this.render();
+        } else if (act === 'goCraftFromBulk') {
+          // From the bulk-sell sheet's craft tip: the sheet closes and crafting opens (its back comes to the store)
+          sfx.play('click');
+          this.bulkAsk = false;
+          this.navigate('craft');
         } else if (act === 'clearRandomCraft') {
           sfx.play('click');
           this.bulkCraftAsk = false;
@@ -7985,7 +7990,8 @@ export class AppShell {
           this.sellUndo = null;
           sfx.play('click');
           if (u && undoCardSale(this.save, u)) {
-            this.sellPick = u.items[0].id;
+            // A one-card sale brings that card back into view; a bulk sale's undo keeps the card that was picked
+            if (u.items.length === 1 || !this.sellPick) this.sellPick = u.items[0].id;
             this.stPurse = { gems: this.save.gems ?? 0, gold: this.save.gold };
             const n = u.items.reduce((a, it) => a + it.n, 0);
             this.toastMsg = u.items.length === 1 && n === 1 ? `${getCard(u.items[0].id).name} 1장을 되돌렸어요` : `${n}장을 되돌렸어요`;
