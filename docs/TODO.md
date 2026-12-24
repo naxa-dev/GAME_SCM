@@ -1493,3 +1493,172 @@ Clean up the standing sprite valkyrie.png ('Valkyrie of the Battlefield'), chibi
 Holy archon judge mage sprite, side view facing right, standing, raising a tall golden staff topped with a balance-scale emblem, 58x56 px, single frame, anchor at bottom centre between the feet. Redraw mage_light.png with a clean silhouette: replace the many tiny floating arrows with one large floating ring of three bright gold sword-shaped runes behind the shoulders (each at least 3 px wide), tall mitre-like white-and-gold hood with a dark navy inner lining, stern older face, long white robe with deep gold trim and a dark navy underlayer so the figure has a dark core. Light from upper left. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 오른쪽 보는 심판관 마법사 58x56. 흩어진 작은 화살 대신 어깨 뒤에 큰 금색 검 모양 룬 3개 고리(각 3px 이상), 저울 장식 지팡이, 높은 흰·금 두건과 짙은 남색 안감, 엄한 얼굴. 남색 속옷으로 몸 중심을 어둡게.
+
+### 07_어둠 — 7.2점
+그림 품질 7.4 · 통일감 6.8 · 가독성·개성 7.3
+- 그림 품질: 생물 스탠딩 13종과 전투 시트(3칸 120x92, 8칸x4줄 160x96)는 외곽선이 100% #080911 1px이고 반투명·흐림 픽셀이 없으며 칸 잘림도 없어 품질이 좋다(사망 프레임만 회전 때문에 살짝 거칠다). 문제는 마법·함정·지형 카드 9장이다. d_destroy·d_drain·d_land·d_trap_abyss·d_trap_curse 5장은 2x2 픽셀 덩어리(실제 72x90)로, 나머지 4장(1px 네이티브 144x180)과 다른 폴더 카드 대부분과 도트 밀도가 다르다. 또 d_drain과 d_trap_abyss는 명암 대비가 낮고 노이즈가 많아 형태가 뭉개진다.
+- 통일감: 생물 스탠딩·전투 시트는 크기(약 35~71px), 1px 외곽선, 치비 비율이 다른 속성 폴더와 잘 맞는다. 하지만 어둠 속성 색이 보라·진홍·청록·갈색으로 갈라져 있고, 특히 청록 빛(백골혼·송장 사냥개·처형기사·초롱망령·사신의 선고)이 냉기 폴더 색과 겹친다. 마법/함정/지형 카드 9장 중 5장은 2~3px 덩어리로 키운 거친 도트이고 4장은 1px 고운 도트라서 같은 세트로 보이지 않는다. 화염(빨강 하나)·성광(금·흰색 하나)처럼 한 가지 색으로 묶인 폴더보다 뚜렷하게 덜 정돈돼 보인다.
+- 가독성·개성: 뱀파이어·박쥐·처형기사·해골병처럼 실루엣이 뚜렷한 유닛은 전투 칸(약 50px)에서도 잘 읽히고, 카드 그림 9장도 손패 크기에서 주제가 대체로 보인다. 하지만 영혼 수확자와 초롱망령이 전장에서 거의 같은 그림으로 보이고, 암살자·그림자마는 어두운 바닥에 묻혀 보라 포인트만 남는다. 백골혼·송장 사냥개의 청록 불꽃은 냉기 유닛과 겹쳐 어둠 속성 색 정체성(보라·진홍)이 흐려진다.
+
+**1. 영혼 흡수 카드: 2x 덩어리 픽셀 + 손 형태가 뭉개짐** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/07_어둠/마법_함정_지형/d_drain.png`
+- 문제: 그림 전체가 2x2 픽셀 덩어리(실제 72x90)라 1px 카드들과 밀도가 다르다. 아래쪽 손이 어두운 보라 노이즈에 묻혀 무엇인지 알아보기 어렵고, 영혼 소용돌이와 배경의 명암 대비도 약하다.
+- 함께 본 지적 — 통일감: 2~3px 블록 도트라 같은 폴더의 고운 카드와 밀도가 다르다. 청록·분홍이 섞인 소용돌이는 어둠 속성 보라 계열에서 벗어난다.
+- 크기 144x180, 배치 한 장, 기준점 없음(카드 일러스트 전체 채움)
+- 맞출 파일: `art_catalog/07_어둠/마법_함정_지형/d_land_pact.png`, `art_catalog/07_어둠/마법_함정_지형/d_soul_offering.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration 'Soul Drain' for a dark-element spell, 144x180 px, single image, full-bleed (no frame, no border), drawn at native 1px pixel density (no 2x2 pixel doubling). Composition: a clawed undead hand in dark armour gauntlet rising from the lower third, palm up, pulling a spiralling stream of pale cyan and violet souls down from the upper area; two or three small ghost faces visible inside the spiral near the top. Strong value separation: the hand is mid-tone grey-violet with clear highlights from the upper left, the soul stream is the brightest element, the background is a deep near-black violet void with a few faint motes. Readable silhouette of the hand and the spiral at small card size. Match the palette and density of d_land_pact.png and d_soul_offering.png. Replace file d_drain.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 144x180 한 장, 1px 밀도로 다시. 아래에서 올라온 언데드 손바닥이 위쪽의 청록·보라 영혼 소용돌이(작은 유령 얼굴 2~3개)를 빨아들이는 구도. 손은 중간 톤+왼쪽 위 하이라이트, 영혼이 가장 밝게, 배경은 거의 검은 보라. d_land_pact·d_soul_offering 밀도·색에 맞춤.
+
+**2. 심연의 저주 함정 카드: 너무 어둡고 대비가 낮음 + 2x 밀도** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/07_어둠/마법_함정_지형/d_trap_abyss.png`
+- 문제: 2x2 픽셀 덩어리(실제 72x90)라 밀도가 다르고, 화면 대부분이 #0C0B15~#24162F 같은 비슷한 어두운 보라라 눈 주변 촉수·손이 배경과 구분되지 않는다. 가운데 눈 말고는 형태를 읽기 어렵다.
+- 함께 본 지적 — 통일감: 눈알과 촉수가 2~3px 블록으로 뭉개져 있어서 같은 폴더의 1px 카드와 나란히 놓으면 해상도가 낮은 그림처럼 보인다.
+- 크기 144x180, 배치 한 장, 기준점 없음(카드 일러스트 전체 채움)
+- 맞출 파일: `art_catalog/07_어둠/마법_함정_지형/d_trap_grave.png`, `art_catalog/07_어둠/마법_함정_지형/d_land_pact.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration 'Abyssal Curse' for a dark-element trap, 144x180 px, single image, full-bleed, drawn at native 1px pixel density (no 2x2 pixel doubling). Composition: a huge slit-pupiled magenta eye opening in the centre of a cracked black stone floor, seen slightly from above; six to eight shadow tentacles and clawed shadow hands reach out from the eye's rim toward the card edges. Clear value plan: the eye iris is the brightest area (magenta to pale pink highlight, catchlight upper left), tentacles are mid-dark violet with a one-pixel rim light on their upper-left edges so they separate from the floor, the floor is the darkest layer with visible crack lines. Keep at least three clearly different value bands so the shapes read at small size. Match the palette and density of d_trap_grave.png. Replace file d_trap_abyss.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 144x180 한 장, 1px 밀도. 금 간 검은 돌바닥 가운데 세로동공 자홍 눈, 테두리에서 그림자 촉수·손 6~8개가 뻗어 나옴. 눈이 가장 밝고, 촉수는 중간 어둠+왼쪽 위 1px 테두리광, 바닥이 가장 어둡게 — 명암 3단 이상 분리. d_trap_grave 밀도·색에 맞춤.
+
+**3. 사신의 선고 카드: 거친 도트 + 냉기처럼 보이는 청록색** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/07_어둠/마법_함정_지형/d_destroy.png`
+- 문제: 2~3px 덩어리로 키운 도트라 같은 폴더의 d_trap_grave·d_abyss_contract(1px 고운 도트)와 밀도가 다르다. 청록·하늘색이 화면을 채워서 냉기 카드(w_icebolt 등)와 헷갈린다.
+- 함께 본 지적 — 그림 품질: 그림은 깔끔하지만 전체가 2x2 픽셀 덩어리(실제 72x90)라 같은 폴더의 1px 카드(d_land_pact, d_soul_offering, d_trap_grave)와 나란히 보면 픽셀이 두 배로 커 보인다.
+- 크기 144x180, 배치 한 장, 기준점 없음(카드 일러스트 전체)
+- 맞출 파일: `art_catalog/07_어둠/마법_함정_지형/d_trap_grave.png`, `art_catalog/07_어둠/마법_함정_지형/d_abyss_contract.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw card illustration d_destroy.png, 144x180 px, single image filling the whole frame (no border). Subject: 'Reaper's Verdict' - a giant dark scythe slashing diagonally from upper right to lower left across a cracked hourglass with a grinning skull inside, sand turning to violet smoke. Palette: deep violet and near-black background, bone-white skull, crimson accent on the blade edge, soft violet glow; no cyan, no ice blue. Native 1px pixel density across the whole image (each art pixel = 1 image pixel, no upscaled 2x/3x blocks), same detail level and dark-purple mood as d_trap_grave.png and d_abyss_contract.png. Light from upper left. Replace d_destroy.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 사신의 선고 카드 144x180을 1px 고운 도트로 다시 그림. 큰 낫이 해골 모래시계를 베는 장면, 보라·검정 바탕에 뼈 흰색과 진홍 포인트, 청록은 빼기. d_trap_grave·d_abyss_contract와 밀도·분위기를 맞추고 빛은 왼쪽 위.
+
+**4. 저주의 족쇄 카드: 거친 도트, 형태가 뭉개짐** (급함, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/07_어둠/마법_함정_지형/d_trap_curse.png`
+- 문제: 마법진·사슬·해골 자물쇠가 2~3px 블록이라 흐릿하고, 1px 도트인 같은 폴더 카드들과 그림체가 따로 논다.
+- 함께 본 지적 — 그림 품질: 전체가 2x2 픽셀 덩어리(실제 72x90)라 1px 카드들보다 거칠고, 마법진 선이 2px 두께로 뭉툭하다.
+- 함께 본 지적 — 가독성·개성: 자홍 마법진 한가운데 해골이라 같은 자홍 톤의 d_trap_abyss(눈)와 손패 크기(약 48x60)에서 거의 같은 보라 원으로 보인다. 제목의 '족쇄'가 그림에서 잘 안 보인다.
+- 크기 144x180, 배치 한 장, 기준점 없음(카드 일러스트 전체)
+- 맞출 파일: `art_catalog/07_어둠/마법_함정_지형/d_trap_grave.png`, `art_catalog/07_어둠/마법_함정_지형/d_soul_offering.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw trap card illustration d_trap_curse.png, 144x180 px, single image filling the whole frame. Subject: 'Shackles of Curse' - a glowing violet rune circle on a dark stone floor, four heavy black iron chains crossing in an X and locked at the center by a skull-shaped padlock. Palette: near-black stone, dark iron grey, violet rune glow, bone-white skull. Native 1px pixel density everywhere (no upscaled blocks), crisp chain links, detail level matching d_trap_grave.png and d_soul_offering.png. Light from upper left. Replace d_trap_curse.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 저주의 족쇄 카드를 1px 도트로 다시 그림. 보라 마법진 위에서 X자로 교차한 사슬을 해골 자물쇠가 잠그는 장면. d_trap_grave·d_soul_offering과 밀도를 맞춤.
+
+**5. 묘지기 초롱망령: 영혼 수확자와 거의 같은 그림** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/07_어둠/생물_스탠딩/wisp_undead.png`
+- 문제: 후드 쓴 해골 얼굴·푸른 눈·검은 누더기 로브·지팡이까지 reaper와 같아서 전투 칸에 나란히 서면 둘을 구분할 수 없다. 초롱이라는 개성이 작은 소품에 머문다.
+- 크기 55x52 (스탠딩), 전투 기본 360x92, 전투 모션 1280x384, 배치 스탠딩 한 장 / 전투 기본 3칸x1줄, 칸 120x92 / 전투 모션 8칸x4줄, 칸 160x96, 기준점 발밑(꼬리 끝) 가운데
+- 맞출 파일: `art_catalog/07_어둠/생물_스탠딩/reaper.png`, `art_catalog/07_어둠/생물_스탠딩/token.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redesign the 'graveyard lantern wraith' creature so it no longer resembles the hooded skull reaper. Facing right (3/4 view), chibi proportions. Silhouette: a tall, narrow, hunched floating wraith with a long tattered tail instead of a robe hem, no visible skull; its head is a large iron grave lantern held in place of a face, with a pale violet-white ghost flame inside forming two eye holes. One long thin arm holds a second small hanging lantern on a chain. Palette: cold slate grey-blue cloth with violet shadows, lantern iron in dark bronze, flame pale violet with a white core (no cyan). The lantern glow must be the brightest spot of the sprite so it reads at 50px. Standing sprite 55x52 px, anchor bottom centre at tail tip. Also redraw battle base sheet 360x92 (3 frames of 120x92: idle, idle-bob, attack casting a violet flame bolt) and motion sheet 1280x384 (8 columns x 4 rows, 160x96 cells, same frame order and anchor as art_catalog/07_어둠/생물_전투모션/wisp_undead_moves.png). Match scale and outline of reaper.png and token.png. Replace: art_catalog/07_어둠/생물_스탠딩/wisp_undead.png, 생물_전투모션/wisp_undead.png, 생물_전투모션/wisp_undead_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 해골 얼굴을 없애고 머리 자체를 큰 묘지 초롱(보랏빛 흰 불꽃 눈구멍)으로 바꾼 길고 가는 떠다니는 망령. 로브 대신 찢긴 꼬리, 사슬 초롱 하나 더. 불꽃이 가장 밝은 점. 스탠딩 55x52, 전투 기본 3칸 120x92, 모션 8x4 160x96, 발밑 가운데.
+
+**6. 그림자 암살자: 어두운 바닥에 몸이 묻힘** (급함, 지적: 그림 품질, 가독성·개성)
+- 파일: `art_catalog/07_어둠/생물_스탠딩/assassin.png`
+- 문제: 몸 전체가 거의 검정에 가까운 남보라 한 덩어리라 전투 바닥 위에서는 보라 단검과 눈만 보이고 자세·실루엣이 사라진다. 다른 어둠 유닛보다 명도 대비가 가장 낮다.
+- 함께 본 지적 — 그림 품질: 외곽선·밀도는 정상이지만 몸통·다리 톤이 #080911 외곽선과 매우 가까운 검남색이라 팔다리 경계와 옷 주름이 거의 안 보인다(같은 시트 assassin.png, assassin_moves.png도 동일).
+- 크기 66x52 (스탠딩), 전투 기본 360x92, 전투 모션 1280x384, 배치 스탠딩 한 장 / 전투 기본 3칸x1줄, 칸 120x92 / 전투 모션 8칸x4줄, 칸 160x96, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/07_어둠/생물_스탠딩/vampire.png`, `art_catalog/07_어둠/생물_스탠딩/reaper.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the 'shadow assassin' creature with much stronger value contrast while keeping the same pose and design: crouched hooded ninja-like assassin, facing right (3/4 view), twin curved daggers trailing violet shadow flames. Raise the cloth to mid-dark grey-violet (not near-black) with clear lighter top-left highlights on hood, shoulders and knees; add a long bright violet-magenta scarf flowing behind as a readable silhouette accent; glowing violet eye slit; daggers with a pale steel edge plus violet glow. The figure must stay readable on a dark stone floor at 50px. Standing sprite 66x52 px, anchor bottom centre between feet. Apply the same palette change to battle base sheet 360x92 (3 frames of 120x92) and motion sheet 1280x384 (8 columns x 4 rows, 160x96 cells), keeping existing frame order and anchor of art_catalog/07_어둠/생물_전투모션/assassin_moves.png. Match scale of vampire.png and reaper.png. Replace: art_catalog/07_어둠/생물_스탠딩/assassin.png, 생물_전투모션/assassin.png, 생물_전투모션/assassin_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 자세·디자인은 그대로, 옷을 중간 어두운 회보라로 올리고 왼쪽 위 하이라이트를 분명히, 뒤로 휘날리는 밝은 보라 스카프를 추가해 어두운 바닥에서도 실루엣이 보이게. 스탠딩 66x52, 전투 시트 두 장도 같은 색으로.
+
+**7. 망자의 묘지 지형 카드: 2x 픽셀 덩어리로 밀도 불일치** (보통, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/07_어둠/마법_함정_지형/d_land.png`
+- 문제: 전체가 2x2 픽셀 덩어리(실제 72x90)라, 같은 지형 카드인 d_land_pact(1px)와 짝으로 보일 때 밀도 차이가 크게 드러난다.
+- 함께 본 지적 — 통일감: 약 2px 블록 도트라 같은 지형 카드 d_land_pact(1px)보다 거칠다. 달빛과 도깨비불이 청록이라 보라·진홍인 d_land_pact와 짝으로 보이지 않는다.
+- 크기 144x180, 배치 한 장, 기준점 없음(카드 일러스트 전체 채움)
+- 맞출 파일: `art_catalog/07_어둠/마법_함정_지형/d_land_pact.png`, `art_catalog/07_어둠/마법_함정_지형/d_land.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw terrain card illustration 'Graveyard of the Dead' for the dark element at 144x180 px, single image, full-bleed, native 1px pixel density (no 2x2 pixel doubling), keeping the current composition of d_land.png: a pale full moon in the upper left behind drifting grey-violet clouds, a broken iron cemetery fence across the middle, leaning tombstones and dead trees, two small cyan ghost-flames floating among the graves, a dirt path leading into the scene. Light comes from the moon at upper left; tombstones get highlights on their upper-left edges. Cool desaturated teal-violet palette, moon and ghost-flames are the brightest values. Match density and palette of d_land_pact.png. Replace file d_land.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 지금 구도(왼쪽 위 보름달, 부서진 철 울타리, 비석·마른 나무, 청록 도깨비불 2개, 흙길)를 유지해 144x180 1px 밀도로 다시. 달빛은 왼쪽 위에서. d_land_pact 밀도·색에 맞춤.
+
+**8. 백골혼: 몸 전체가 청록 불꽃이라 냉기 유닛처럼 보임** (보통, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/07_어둠/생물_스탠딩/bone_soul.png`
+- 문제: 어둠 생물 중 혼자 하늘색·청록 일색이라 냉기 폴더의 wisp_water와 같은 색군으로 읽힌다. 같은 토큰 계열인 token(보라 망령)과도 색이 맞지 않는다.
+- 함께 본 지적 — 가독성·개성: 몸 전체가 시안·하늘색 유령이라 냉기 폴더의 물 정령·슬라임과 같은 색 무리에 들어가 속성이 헷갈린다. 어둠 토큰인데 어둠 색(보라·진홍)이 하나도 없다.
+- 크기 35x46, 배치 한 장(스탠딩). 같은 디자인으로 생물_전투모션/bone_soul.png(360x92, 3칸, 칸 120x92)와 bone_soul_moves.png(1280x384, 8칸x4줄, 칸 160x96)도 다시 칠해야 함, 기준점 발밑(꼬리 끝) 가운데
+- 맞출 파일: `art_catalog/07_어둠/생물_스탠딩/token.png`, `art_catalog/07_어둠/생물_스탠딩/skeleton_pawn.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Recolor and redraw the standing sprite bone_soul.png (Bone Soul token), 35x46 px, single image, anchor at bottom centre (tail tip). Subject: a small floating skeleton spirit, front view slightly turned right, ribcage and skull visible, lower body trailing into a ghostly wisp. Keep the current silhouette and size. Change the glow from cyan to the dark-element palette: bone-white/ivory bones, violet ghost flame with crimson-violet core in the eye sockets, matching the violet spirit of token.png and the bone colour of skeleton_pawn.png. Light from upper left. Apply the same recolor to units/bone_soul.png (360x92, 3 frames of 120x92) and bone_soul_moves.png (1280x384, 8 columns x 4 rows, 160x96 cells, same anchors). Replace bone_soul.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 백골혼 35x46의 실루엣은 그대로 두고 청록 불꽃을 보라 영혼불(눈은 진홍빛 보라)로, 뼈는 상아색으로 바꿈. token·skeleton_pawn 색에 맞추고, 전투 시트 두 장도 같은 색으로 바꿈.
+
+**9. 송장 사냥개: 등에 난 하늘색 불꽃이 냉기 색** (보통, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/07_어둠/생물_스탠딩/wolf_undead.png`
+- 문제: 몸은 뼈색인데 등 갈기와 눈이 하늘색 불꽃이라 냉기 속성으로 오해된다. 전투 모션의 공격 이펙트도 청록이다.
+- 함께 본 지적 — 가독성·개성: 뼈 개 실루엣은 좋지만 갈기와 눈의 청록 불꽃이 가장 눈에 띄는 색이라 냉기 늑대처럼 읽힌다. 대지의 늑대(wolf_forest)·화염 늑대와 같은 동물 실루엣이라 색이 속성을 대신 말해 줘야 한다.
+- 크기 58x45, 배치 한 장(스탠딩). 생물_전투모션/wolf_undead.png(360x92, 3칸, 칸 120x92)와 wolf_undead_moves.png(1280x384, 8칸x4줄, 칸 160x96)도 같은 색으로, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/07_어둠/생물_스탠딩/reaper.png`, `art_catalog/07_어둠/생물_스탠딩/vampire_usurer.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Recolor the standing sprite wolf_undead.png (Grave Hound), 58x45 px, single image, facing right, anchor at bottom centre between the paws. Keep the current pose and silhouette: an emaciated undead hound with exposed ribs and spine. Replace the ice-blue mane flames and eye glow with violet soul-fire (dark violet base, bright lilac tips) and crimson-violet eyes; keep bones ivory and decayed flesh dark grey-brown. Make it read clearly as dark element, matching the violet accents of reaper.png and vampire_usurer.png. Light from upper left. Apply the same recolor to units/wolf_undead.png (360x92, 3 frames of 120x92) and wolf_undead_moves.png (1280x384, 8 columns x 4 rows, 160x96 cells), including the attack slash effect (violet instead of cyan). Replace wolf_undead.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 송장 사냥개의 하늘색 갈기 불꽃과 눈을 보라 영혼불·진홍빛 보라 눈으로 바꿈. 자세와 크기는 그대로 두고 전투 시트와 공격 이펙트도 보라로.
+
+**10. 처형기사·사신 공격 이펙트가 청록 초승달** (보통, 지적: 통일감)
+- 파일: `art_catalog/07_어둠/생물_전투모션/knight_undead_moves.png`
+- 문제: knight_undead와 reaper의 공격 칸 베기 이펙트가 밝은 청록 초승달이다. 같은 폴더의 skeleton·skeleton_pawn(보라)이나 bat·vampire(진홍)와 이펙트 색이 다르고, 냉기 공격처럼 보인다. 처형기사 눈빛도 청록이다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96 (+ knight_undead.png 360x92, 3칸, 칸 120x92). reaper_moves.png·reaper.png도 같은 수정, 기준점 발밑 가운데(기존 칸 기준점 유지)
+- 맞출 파일: `art_catalog/07_어둠/생물_전투모션/skeleton_moves.png`, `art_catalog/07_어둠/생물_전투모션/skeleton_pawn_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Recolor the battle sheets knight_undead_moves.png (1280x384, 8 columns x 4 rows, 160x96 cells) and knight_undead.png (360x92, 3 frames of 120x92) for the Bone Executioner Knight, facing right, anchor at bottom centre of each cell; keep every pose, frame position and timing unchanged. Change the cyan crescent slash effect to a violet crescent (dark violet edge, lilac core, small crimson spark), and the cyan eye/visor glow to violet, matching the slash colour already used in skeleton_moves.png and skeleton_pawn_moves.png. Apply the same slash recolor to reaper_moves.png and reaper.png (same sheet layouts). Light from upper left. Replace knight_undead_moves.png, knight_undead.png, reaper_moves.png, reaper.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 처형기사와 사신 전투 시트의 청록 초승달 베기와 처형기사의 청록 눈빛을 보라로 바꿈. 동작과 칸 배치는 그대로 두고, 해골병 시트의 보라 이펙트에 맞춤.
+
+**11. 혈계약 그림자마: 작고 어두워 뒷줄에서 거의 안 보임** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/07_어둠/생물_스탠딩/imp_dark.png`
+- 문제: 탁한 보라 몸이 바닥 색과 비슷하고 크기도 작아 뒷줄 칸에서는 두루마리만 보인다. 화염 임프와 같은 포즈·실루엣이라 색 말고는 구분점이 약하다.
+- 크기 46x48 (스탠딩), 전투 기본 360x92, 전투 모션 1280x384, 배치 스탠딩 한 장 / 전투 기본 3칸x1줄, 칸 120x92 / 전투 모션 8칸x4줄, 칸 160x96, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/04_화염/생물_스탠딩/imp.png`, `art_catalog/07_어둠/생물_스탠딩/bat.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the 'blood pact shadow imp' creature for readability, facing right (3/4 view), chibi. Make the silhouette distinct from the fire imp: long curled ram horns, a thin whip tail ending in a spade, tattered bat wings folded upward, and a long unrolled blood-red contract scroll trailing to the ground with a glowing crimson seal. Body in medium violet-grey with clear top-left highlights (lighter than the current dark purple), belly and wing membranes deep crimson, eyes and seal glowing bright red. Fill the canvas more so the imp reads at 45px in the back row. Standing sprite 46x48 px, anchor bottom centre between feet. Also redraw battle base sheet 360x92 (3 frames of 120x92: idle, idle-bob, attack flicking a red seal bolt) and motion sheet 1280x384 (8 columns x 4 rows, 160x96 cells), same frame order and anchor as art_catalog/07_어둠/생물_전투모션/imp_dark_moves.png. Match scale of bat.png and imp.png (fire). Replace: art_catalog/07_어둠/생물_스탠딩/imp_dark.png, 생물_전투모션/imp_dark.png, 생물_전투모션/imp_dark_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 화염 임프와 다르게 말린 숫양 뿔·가시 꼬리·위로 접은 박쥐 날개, 바닥까지 늘어진 핏빛 계약서와 빛나는 붉은 인장. 몸은 밝은 회보라, 날개막 진홍. 캔버스를 더 채움. 스탠딩 46x48, 전투 시트 두 장.
+
+**12. 피의 찬탈 카드: 잔 노이즈가 많아 중심이 흐림** (여유, 지적: 그림 품질)
+- 파일: `art_catalog/07_어둠/마법_함정_지형/d_abyss_contract.png`
+- 문제: 1px 밀도는 맞지만 두루마리·칼·사슬·보라 연기·핏방울이 모두 비슷한 크기의 잔 점으로 흩어져 있어 중심 물체(칼에 꿰인 계약서)가 바로 안 읽힌다. 점묘 노이즈가 많아 색 단계도 4~5단계보다 많아 보인다.
+- 크기 144x180, 배치 한 장, 기준점 없음(카드 일러스트 전체 채움)
+- 맞출 파일: `art_catalog/07_어둠/마법_함정_지형/d_land_pact.png`, `art_catalog/07_어둠/마법_함정_지형/d_soul_offering.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw card illustration 'Blood Usurpation' for a dark-element spell at 144x180 px, single image, full-bleed, native 1px pixel density. Composition: an unrolled parchment contract in the centre pierced vertically by an ornate gold dagger, a red wax-and-blood seal bursting where the blade enters, a small gold crown tilted at the upper right, one thick violet smoke ribbon and one red chain curving around the contract. Simplify: large clean shapes, clustered shading instead of scattered speckle noise, no more than 4-5 tone steps per colour, the blood seal and gold dagger as the brightest focal point, dark near-black violet background with only a few red sparks. Light from upper left. Match density and palette of d_land_pact.png. Replace file d_abyss_contract.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 144x180 1px. 가운데 계약서를 금 단검이 세로로 꿰뚫고 피 봉인이 터짐, 오른쪽 위 작은 금관, 보라 연기 띠 1개·붉은 사슬 1개. 흩뿌린 점 노이즈를 줄이고 큰 덩어리 명암, 색당 4~5단계, 단검·봉인이 초점. d_land_pact 밀도에 맞춤.
+
+**13. 망자의 진혼곡: 성광 카드처럼 보임** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/07_어둠/마법_함정_지형/d_soul_offering.png`
+- 문제: 아치형 성당 안 제단 위 펼친 책과 푸른 불꽃이라 성광 속성(성당·제단) 카드로 오인되기 쉽고, '망자'와 '진혼곡'의 느낌이 약하다.
+- 크기 144x180, 배치 한 장, 기준점 가운데
+- 맞출 파일: `art_catalog/07_어둠/마법_함정_지형/d_land.png`, `art_catalog/07_어둠/마법_함정_지형/d_drain.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for the dark-element spell 'Requiem of the Dead', 144x180 px portrait. A black stone crypt altar with an open bone-bound hymn book; rising from its pages, a spiral of pale violet ghost faces and souls singing upward, swirling into a violet-magenta vortex; tall black candles with violet flames on both sides; cracked tombstones in the dim background. Palette: deep violet, magenta and bone white with dark grey stone, no cyan and no warm gold, so it never reads as holy. Light from top-left. Main shape readable at 48x60. Match framing and detail density of d_land.png and d_drain.png. Replace: art_catalog/07_어둠/마법_함정_지형/d_soul_offering.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 검은 납골 제단 위 뼈 장정 찬송책에서 보랏빛 유령 얼굴들이 노래하며 소용돌이쳐 오름, 양옆 보라 불꽃 검은 초, 뒤에 무너진 묘비. 보라·자홍·뼈색, 시안·금색 금지. 144x180.
+
+**14. 심연의 영혼징수관: 평범한 인간 귀족처럼 보임** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/07_어둠/생물_스탠딩/vampire_usurer.png`
+- 문제: 전투 칸에서는 검은 머리 인간 귀족으로만 보여 어둠 속성·고위 유닛의 위압감이 약하고, 옆의 진홍 뱀파이어와 역할(징수관) 차이가 저울 소품에만 의존한다.
+- 크기 53x55 (스탠딩), 전투 기본 360x92, 전투 모션 1280x384, 배치 스탠딩 한 장 / 전투 기본 3칸x1줄, 칸 120x92 / 전투 모션 8칸x4줄, 칸 160x96, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/07_어둠/생물_스탠딩/vampire.png`, `art_catalog/07_어둠/생물_스탠딩/reaper.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the 'abyssal soul collector' creature with a stronger dark silhouette, facing right (3/4 view), chibi, same height as vampire.png. A pale-skinned vampire tax collector in a tall high-collared black-violet coat with gold trim, a tall stiff collar framing the face, glowing violet eyes, and a large golden balance scale held out whose pans hold small glowing violet soul flames; three small violet soul wisps orbit him; a long ledger chain hangs from his belt. Pale grey skin (not warm), dark violet hair slicked back with small horns. The scale and soul wisps must be the brightest accents. Standing sprite 53x55 px, anchor bottom centre between feet. Also redraw battle base sheet 360x92 (3 frames of 120x92) and motion sheet 1280x384 (8 columns x 4 rows, 160x96 cells), same frame order and anchor as art_catalog/07_어둠/생물_전투모션/vampire_usurer_moves.png. Replace: art_catalog/07_어둠/생물_스탠딩/vampire_usurer.png, 생물_전투모션/vampire_usurer.png, 생물_전투모션/vampire_usurer_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 창백한 피부·작은 뿔·보라 눈의 흡혈귀 징수관. 높은 깃의 흑보라 코트, 영혼불이 담긴 큰 황금 저울, 주위를 도는 보라 영혼 셋, 허리의 장부 사슬. 스탠딩 53x55, 전투 시트 두 장.
