@@ -2513,3 +2513,7 @@
 .scm-battle.mode-portrait .scm-hand[data-count] .peek-card:not(:last-child):not(.selected) .tcg-stats :is(.st-atk, .st-hp) { padding: 1.5px 2px; }
 /* [12/24] First hand: the HUD behind the choice stays far back, so the title never runs into the health numbers */
 .scm-battle:has(.bt-open) :is(.bt-me, .bt-foe, .bt-center, .bt-gear) { opacity: .12; }
+
+/* First hand: the words cover the lower half of these cards, so the creature stands above its name, whole (12/24) */
+.bt-open .tcg-popout { bottom: 48%; --max-pop-w: .92; --max-pop-h: .66; }
+.bt-open .tcg-pic { height: 60%; object-position: center 60%; }
