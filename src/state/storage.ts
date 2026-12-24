@@ -835,12 +835,20 @@ export function fillDeck(cards: string[], collection: Record<string, number>, pr
   return fitDeckSize(out, collection);
 }
 
+/** Same answer as validating buildAutoDeck(collection), by counting alone: the craft screen asks this dozens of times */
 export function canCollectionFormValidDeck(collection: Record<string, number>): boolean {
-  const auto = buildAutoDeck(collection);
-  return validateDeck(auto, collection).ok;
+  let usable = 0;
+  let lv1 = 0;
+  for (const c of COLLECTIBLE_CARDS) {
+    let owned = 0;
+    for (const g of GRADES) owned += Math.max(0, collection[withGrade(c.id, g)] ?? 0);
+    const copies = Math.min(MAX_COPIES, owned);
+    usable += copies;
+    if (c.type === 'creature' && (c.tier ?? 1) === 1) lv1 += copies;
+  }
+  return usable >= DECK_SIZE && lv1 >= MIN_LV1_CREATURES;
 }
 
-export const PACK_SR_PITY_LIMIT = 5;
 
 export function getPackCandidatePool(pack: PackDef) {
   return COLLECTIBLE_CARDS.filter(c => {
