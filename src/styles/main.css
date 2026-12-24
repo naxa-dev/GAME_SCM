@@ -7554,3 +7554,36 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .home-screen .hm-hero { scale: 1.32; transform-origin: 50% 100%; }
   .home-screen .hm-nav { width: min(860px, 100%) !important; justify-self: center; }
 }
+
+/* ==========================================================================
+   HOME + DECK, 12/24 fix pass
+   ========================================================================== */
+/* The hero's name never shortens: the title line under it gives way first.
+   (small takes no width of its own, so the column is as wide as the name and level) */
+.home-screen .hm-me > span { min-width: auto; }
+.home-screen .hm-me strong { min-width: max-content; }
+.home-screen .hm-me small { min-width: 0; }
+/* Narrow phones keep a small "+" on each purse, so it still reads as a way to the store */
+@media (orientation: portrait) and (max-width: 420px) {
+  .home-screen .hm-coin i { display: grid; width: 14px; height: 14px; margin-left: 1px; font-size: 11px; }
+  .home-screen .hm-coin { padding: 0 3px 0 6px !important; }
+}
+/* Swapping: the card on its way in, drawn small at the head of the line */
+.dkb .dk-status .dk-swap-art { position: relative; flex: none; width: 32px; height: 46px; overflow: hidden; border-radius: 4px; }
+.dkb .dk-status .dk-swap-art > * { position: absolute; left: 0; top: 0; width: 100px; transform: scale(.32); transform-origin: 0 0; pointer-events: none; }
+/* While a card waits to go in, 출전 and 추천 덱 wait too: drawn faint, not pressable */
+.screen.dkb .dk-foot button:disabled { opacity: .38; filter: saturate(.3); cursor: default; }
+/* The filter's foot is solid, so nothing shows through behind 모두 풀기 · N종 보기 */
+.screen.dkb .dk-more.is-deck .dk-more-foot { z-index: 5; background: #10111c; box-shadow: 0 -10px 12px -6px #10111c; }
+.screen.dkb .dk-more.is-deck > div > button { min-height: var(--tap); }
+/* The deck list scrolls: a fade at its foot says there is more below */
+.dk-list-rows { -webkit-mask: linear-gradient(180deg, #000 calc(100% - 18px), transparent); mask: linear-gradient(180deg, #000 calc(100% - 18px), transparent); padding-bottom: 14px; }
+@media (orientation: landscape) and (max-height: 500px) {
+  /* The first-visit hint is hidden here, so the deck tray keeps the room held for it */
+  .screen.dkb .dk-mine:has(> .dk-status.is-first) .dk-tray { margin-bottom: 0; }
+  /* The tray reaches down to the buttons, and its own foot space is a fade, not a blank band */
+  .screen.dkb:not(.is-view) .dk-tray { padding-bottom: 22px; }
+  .screen.dkb .dk-mine { padding-bottom: 6px; }
+}
+/* The swap line grows to hold the small card (phone rules hold the status to one 30px line) */
+.screen.dkb .dk-mine > .dk-status.is-swap:has(.dk-swap-art) { z-index: 3; height: auto; min-height: 50px; overflow: visible; }

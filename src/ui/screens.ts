@@ -280,6 +280,8 @@ const homeIcon = (name: 'deck' | 'craft' | 'summon' | 'store' | 'codex' | 'missi
   `<img class="hm-ic" src="./assets/ui/icons/${name}.png" alt="" draggable="false" />`;
 /** Set after the first add or remove on the deck screen; until then the tap hint stays up on phones */
 const DECK_HINT_KEY = 'card_road_deck_hint_seen';
+/** Short words for the "받을 보상" line, so three or four waiting things all fit by name */
+const WAITING_SHORT: Record<string, string> = { '출석·미션': '출석', '별 상자': '상자', '무료 소환': '소환', '도감 보상': '도감' };
 const HOME_NAV_ICON = { deck: 'deck', craft: 'craft', shop: 'summon', store: 'store', collection: 'codex' } as const;
 
 const LOBBY_ICONS = {
@@ -566,6 +568,8 @@ export class AppShell {
   private deckInfoOpen = false;
   /** The deck list sheet ("덱 2/4 ▾"): pick a deck, make one, rename or delete */
   private deckListOpen = false;
+  /** Kinds of card the deck box shows under the current filter, for the filter's "N종 보기" button */
+  private deckShownKinds = 0;
   /** Phones held upright: the deck strip and the box of owned cards together (the default),
    *  or, after 덱 크게 보기, the whole deck as a wall of cards */
   private deckPicking = true;
@@ -1966,7 +1970,7 @@ export class AppShell {
 
         <section class="hm-play" aria-label="전투 시작">
           ${this.toastMsg ? `<p class="hm-toast" role="status">${this.toastMsg.replace(/[🔒⚡]\s*/gu, '')}</p>` : ''}
-          ${waiting.length >= 1 && this.save.clearedStages.length ? `<button class="hm-waiting" data-act="openFirstReward" aria-label="받을 보상 ${waiting.length}개: ${waiting.join(', ')}. ${waiting[0]}부터 열기"><img class="px-ui-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /><span>받을 보상 <b>${waiting.length}</b>개</span><small>${waiting.length > 2 ? `${waiting.slice(0, 2).join(' · ')} 외 ${waiting.length - 2}` : waiting.join(' · ')}</small><b aria-hidden="true">›</b></button>` : ''}
+          ${waiting.length >= 1 && this.save.clearedStages.length ? `<button class="hm-waiting" data-act="openFirstReward" aria-label="받을 보상 ${waiting.length}개: ${waiting.join(', ')}. ${waiting[0]}부터 열기"><img class="px-ui-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /><span>받을 보상 <b>${waiting.length}</b>개</span><small>${waiting.length > 2 ? waiting.map(w => WAITING_SHORT[w] ?? w).join(' · ') : waiting.join(' · ')}</small><b aria-hidden="true">›</b></button>` : ''}
           <p class="hm-where">${
             isOnboardingFullyUnlocked(this.save)
               ? `<button class="hm-at hm-map" data-nav="stages" aria-label="지도 열기, ${hard ? '검은 촛불, ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}">${hard ? '검은 촛불 · ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}<b aria-hidden="true">지도 ›</b></button>`
@@ -2760,6 +2764,7 @@ export class AppShell {
       list.push(c);
       boxGroups.set(b, list);
     }
+    this.deckShownKinds = boxGroups.size;
     const boxCells = [...boxGroups.values()].map(cs => {
       const ids = cs.map(c => c.id).sort((a, b) => gradeOf(b) - gradeOf(a));
       const addId = ids.find(id => deckRoomFor(deck.cards, this.save.collection, id) > 0);
@@ -2775,10 +2780,14 @@ export class AppShell {
     if (this.deckBefore && this.deckUndoMsg === null) this.deckUndoMsg = this.toastMsg;
     if (!this.deckBefore) this.deckUndoMsg = null;
     const undoHere = Boolean(this.deckBefore) && this.toastMsg === this.deckUndoMsg;
+    // The card on its way in, drawn small beside the line, so swapping is not done by name alone
+    const swapArt = swapIn ? `<span class="dk-swap-art" aria-hidden="true">${renderCardMiniHtml(swapIn)}</span>` : '';
+    // While a card waits to go in, the deck is half-changed: 출전 and 추천 덱 wait too
+    const footWait = swapIn ? ' disabled aria-disabled="true"' : '';
     const status = swapIn
       ? deck.cards.length < MAX_DECK_SIZE
-        ? `<span class="dk-msg">${blockWhy(swapIn).long} · 덱의 <b>${getCard(swapIn).name}</b> 한 장을 골라 바꾸세요</span><button data-act="cancelQuickSwap">취소</button>`
-        : `<span class="dk-msg">덱이 가득 찼어요 · 뺄 카드를 누르면 <b>${josaRo(getCard(swapIn).name)}</b> 바꿔요</span><button data-act="cancelQuickSwap">취소</button>`
+        ? `${swapArt}<span class="dk-msg">${blockWhy(swapIn).long} · 덱의 <b>${getCard(swapIn).name}</b> 한 장을 골라 바꾸세요</span>`
+        : `${swapArt}<span class="dk-msg">뺄 카드를 누르면 <b>${josaRo(getCard(swapIn).name)}</b> 바꿔요</span>`
       : this.toastMsg
         ? `<span class="dk-msg">${this.toastMsg.replace(/^[^\p{L}\p{N}[「]+/u, '')}</span>${undoHere ? '<button data-act="undoDeck">되돌리기</button>' : this.deckDeleted && this.toastMsg === this.deckDeleted.msg ? '<button data-act="undoDeleteDeck">되돌리기</button>' : autoAsking ? '<button data-act="cancelAutoDeck">취소</button>' : warnNow && short > 0 ? '<button data-act="showDeckAddable">넣을 카드 보기</button>' : warnNow && lv1Creatures < MIN_LV1_CREATURES ? '<button data-act="showLv1">Lv.1 생물 보기</button>' : short <= 0 && lv1Creatures < MIN_LV1_CREATURES ? '<button data-act="showLv1">Lv.1 생물 보기</button>' : ''}`
         : check.ok
@@ -2845,7 +2854,7 @@ export class AppShell {
             </div>
           </div>
 
-          <p class="dk-status ${swapIn ? 'is-swap is-note' : warnNow ? 'is-bad is-warn' : this.toastMsg ? 'is-note' : check.ok ? '' : short <= 0 ? 'is-bad is-note' : 'is-bad'} ${!swapIn && !warnNow && (this.toastMsg || (firstVisit && check.ok)) ? 'is-note' : ''} ${firstVisit && check.ok && !this.toastMsg && !swapIn ? 'is-first' : ''}">${status}</p>
+          <div class="dk-status ${swapIn ? 'is-swap is-note' : warnNow ? 'is-bad is-warn' : this.toastMsg ? 'is-note' : check.ok ? '' : short <= 0 ? 'is-bad is-note' : 'is-bad'} ${!swapIn && !warnNow && (this.toastMsg || (firstVisit && check.ok)) ? 'is-note' : ''} ${firstVisit && check.ok && !this.toastMsg && !swapIn ? 'is-first' : ''}">${status}</div>
 
           ${
             this.deckInfoOpen
@@ -2911,10 +2920,10 @@ export class AppShell {
           }
           ${
             check.ok
-              ? `<button class="hp-go ${justDone ? 'is-done' : ''}" ${this.deckReturn && this.deckReturn.screen !== 'shop' ? 'data-act="deckDeployBack"' : 'data-nav="stages" data-continue-road="1" aria-label="이 덱으로 출전, 다음 관문 안내 열기"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.screen === 'shop' ? '이 덱으로 출전' : this.deckReturn?.screen === 'home' ? (this.deckReturn.open === 'tower' ? '탑으로 출전' : '촛불로 출전') : this.deckReturn?.stageId ? '이 덱으로 관문에' : this.deckReturn?.regionId ? '이 덱으로 지역에' : this.deckReturn ? '이 덱으로 지도에' : '이 덱으로 출전'}</span></button>
-          <button class="hm-duel ${autoAsking ? 'is-ask' : ''}" data-act="autoDeck">${autoAsking ? '한 번 더 눌러 확정' : '추천 덱'}</button>`
-              : `<button class="hp-go is-locked" data-act="deckLockedWhy" aria-disabled="true" aria-label="이 덱으로 출전, 잠김: ${short > 0 ? `${short}장 부족` : escapeAttr(check.reason ?? '')}"><span>${pxIcon('lock', 12)} 이 덱으로 출전</span>${short > 0 ? `<small>${deck.cards.length} / ${MIN_DECK_SIZE}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? '' : `<small>${lockedWhyShort}</small>`}</button>
-          <button class="hm-duel is-gold" data-act="autoDeck">${short > 0 ? `빈 자리 채우기<small>${short}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? `Lv.1 생물 채우기<small>${MIN_LV1_CREATURES - lv1Creatures}장</small>` : '추천 덱'}</button>`
+              ? `<button class="hp-go ${justDone ? 'is-done' : ''}"${footWait} ${this.deckReturn && this.deckReturn.screen !== 'shop' ? 'data-act="deckDeployBack"' : 'data-nav="stages" data-continue-road="1" aria-label="이 덱으로 출전, 다음 관문 안내 열기"'}><span>${pxIcon('sword', 18)}${this.deckReturn?.screen === 'skirmish' ? '자유 대전으로' : this.deckReturn?.screen === 'shop' ? '이 덱으로 출전' : this.deckReturn?.screen === 'home' ? (this.deckReturn.open === 'tower' ? '탑으로 출전' : '촛불로 출전') : this.deckReturn?.stageId ? '이 덱으로 관문에' : this.deckReturn?.regionId ? '이 덱으로 지역에' : this.deckReturn ? '이 덱으로 지도에' : '이 덱으로 출전'}</span></button>
+          <button class="hm-duel ${autoAsking ? 'is-ask' : ''}"${footWait} data-act="autoDeck">${autoAsking ? '한 번 더 눌러 확정' : '추천 덱'}</button>`
+              : `<button class="hp-go is-locked" data-act="deckLockedWhy" aria-disabled="true"${swapIn ? ' disabled' : ''} aria-label="이 덱으로 출전, 잠김: ${short > 0 ? `${short}장 부족` : escapeAttr(check.reason ?? '')}"><span>${pxIcon('lock', 12)} 이 덱으로 출전</span>${short > 0 ? `<small>${deck.cards.length} / ${MIN_DECK_SIZE}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? '' : `<small>${lockedWhyShort}</small>`}</button>
+          <button class="hm-duel is-gold"${footWait} data-act="autoDeck">${short > 0 ? `빈 자리 채우기<small>${short}장</small>` : lv1Creatures < MIN_LV1_CREATURES ? `Lv.1 생물 채우기<small>${MIN_LV1_CREATURES - lv1Creatures}장</small>` : '추천 덱'}</button>`
           }
         </div>
       </div>
@@ -4147,7 +4156,7 @@ export class AppShell {
                   <div aria-label="종류"><em>종류</em>${(['all', 'creature', 'spell', 'trap', 'land'] as const).map(t => chip(this.typeFilter === t, `data-type-filter="${t}"`, t === 'all' ? '전체' : TYPE_NAMES[t])).join('')}</div>
                   ${withSort && creaturesOnly ? `<div aria-label="생물 Lv"><em>생물 Lv</em>${(['all', 1, 2, 3] as const).map(t => chip(this.tierFilter === t, `data-tier-filter="${t}"`, t === 'all' ? '전체' : `Lv.${t}`)).join('')}</div>` : ''}
                   ${creaturesOnly ? `<div aria-label="종족"><em>종족</em>${chip(this.tribeFilter === 'all', 'data-tribe-filter="all"', '전체')}${(Object.keys(TRIBES) as Tribe[]).map(t => chip(this.tribeFilter === t, `data-tribe-filter="${t}"`, TRIBES[t].name)).join('')}</div>` : ''}
-                  <div class="dk-more-foot"><button class="hm-duel" data-act="resetDeckFilters">모두 풀기</button><button class="hm-duel dk-more-close" data-act="toggleDeckFilter">닫기</button></div>
+                  <div class="dk-more-foot"><button class="hm-duel" data-act="resetDeckFilters">모두 풀기</button><button class="hm-duel dk-more-close" data-act="toggleDeckFilter"${this.screen === 'deck' ? ` aria-label="닫고 카드 ${this.deckShownKinds}종 보기">${this.deckShownKinds}종 보기` : '>닫기'}</button></div>
                 </div>`
               : ''
           }`;

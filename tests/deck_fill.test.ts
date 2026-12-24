@@ -98,4 +98,14 @@ describe('deck fill and recommended deck', () => {
     addDeckSlot(save, { cards: [] });
     expect(save.decks.map(d => d.name)).toEqual(['덱 1', '덱 3', '덱 2']);
   });
+
+  it('a new deck is named by its place when the others carry names of their own', () => {
+    const save = createDefaultSave();
+    save.decks[0].name = '불꽃 덱';
+    addDeckSlot(save, { cards: [], name: '숲' });
+    addDeckSlot(save, { cards: [], name: '얼음' });
+    addDeckSlot(save, { cards: [] });
+    // Beside the "덱 4/4" button the fourth deck reads 덱 4, not 덱 2
+    expect(save.decks[3].name).toBe('덱 4');
+  });
 });
