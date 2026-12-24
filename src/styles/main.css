@@ -2207,14 +2207,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
 
 
-@keyframes pouchHoverWobble {
-  0%   { transform: translateY(0) rotate(0deg); }
-  28%  { transform: translateY(-4px) rotate(-1.6deg) scale(1.015); }
-  62%  { transform: translateY(-4px) rotate(1.3deg) scale(1.015); }
-  100% { transform: translateY(-4px) rotate(0deg) scale(1.015); }
-}
-
-
 /* Locked stages stay clearly readable (NO muddy opacity:0.45 blackout!) */
 
 
@@ -2283,76 +2275,9 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
 /* ---------- PTCGP-Style 3-Stage Interactive Slash Gacha Theater ---------- */
 
-@keyframes godraySpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-
 /* Floating Radiant Light Motes in Stage 1 & Stage 2 */
-@keyframes gachaMoteRise {
-  0%   { opacity: 0; transform: translateY(16px) scale(0.4); }
-  25%  { opacity: 0.92; transform: translateY(-48px) scale(1.1); }
-  80%  { opacity: 0.75; transform: translateY(-210px) scale(0.85); }
-  100% { opacity: 0; transform: translateY(-280px) scale(0.3); }
-}
-
-
-@keyframes sealedPouchTremble {
-  0%, 72%, 100% { transform: rotate(0deg) scale(1); }
-  78% { transform: rotate(-1.8deg) scale(1.02); }
-  84% { transform: rotate(1.8deg) scale(1.02); }
-  90% { transform: rotate(-1.2deg) scale(1.01); }
-  95% { transform: rotate(1.0deg) scale(1.01); }
-}
-
-@keyframes seamPulse { from { opacity: 0.52; transform: scaleX(0.88); } to { opacity: 1; transform: scaleX(1.08); } }
-
-
-
-
 /* Physical Rip-Off & Light Eruption when Slashing! */
-@keyframes capRipFly {
-  0%   { transform: translate(0, 0) rotate(0deg); opacity: 1; }
-  35%  { transform: translate(18px, -38px) rotate(16deg); opacity: 1; }
-  100% { transform: translate(86px, -110px) rotate(38deg); opacity: 0; }
-}
-@keyframes bagOpenDrop {
-  0%   { transform: scale(1); filter: brightness(1); }
-  45%  { transform: translateY(10px) scale(1.04); filter: brightness(2.2); }
-  100% { transform: translateY(24px) scale(0.94); opacity: 0.2; filter: brightness(3); }
-}
-@keyframes slashFlashBurst {
-  0%   { opacity: 0; transform: scale(0.25); }
-  35%  { opacity: 1; transform: scale(1.15); }
-  100% { opacity: 1; transform: scale(1.8); }
-}
-
-
 /* Stage 2: 1-by-1 Spotlight Reveal & Differential Grade Shockwaves */
-@keyframes spotHeroicShake {
-  0%, 100% { transform: none; }
-  20% { transform: translate(-7px, 4px); }
-  40% { transform: translate(7px, -4px); }
-  60% { transform: translate(-5px, -2px); }
-  80% { transform: translate(4px, 3px); }
-}
-
-
-@keyframes shockExpand {
-  0%   { opacity: 1; transform: translate(-50%, -50%) scale(0.25); }
-  70%  { opacity: 0.85; }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65); }
-}
-
-@keyframes mythicSupernova {
-  0%   { opacity: 0.96; filter: invert(1); }
-  28%  { opacity: 0.92; filter: none; }
-  100% { opacity: 0; }
-}
-@keyframes starBurstOut {
-  0%   { opacity: 1; transform: rotate(var(--ang)) translateY(0) scale(0.4); }
-  75%  { opacity: 1; }
-  100% { opacity: 0; transform: rotate(var(--ang)) translateY(-155px) scale(1.25); }
-}
-
-
 .spotlight-card-wrap {
   position: relative;
   z-index: 5;
@@ -2919,11 +2844,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 
 
 /* Speaker Lighting Focus vs Non-Speaker Dimming */
-
-@keyframes emberPulse {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(2px); }
-}
 
 /* =========================================================================
    FREE DUEL
@@ -4861,7 +4781,6 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 }
 /* DECK, release pass 11: stats on tray tiles too; tighter phone deck rows with the empty-slot row first;
    one-line box names on phones; first-visit pill hides the tools row while it shows; hero panel title. */
-@keyframes dkShowLate { to { visibility: visible; } }
 @media (orientation: landscape) and (max-height: 500px) {
   /* empty slots: one wide row at the top that says how many */
   /* the first-visit pill covers the tools row while it shows */
