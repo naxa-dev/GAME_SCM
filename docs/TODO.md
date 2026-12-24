@@ -365,6 +365,33 @@ Report (concise): 1) score table start -> end (category averages, overall, per s
 ## 아트 카탈로그 평가 (2026-12-24)
 `art_catalog/` 폴더마다 평가자 3명이 다른 관점으로 봤어요: A 그림 품질(도트 밀도·외곽선·색 단계·잘림·찌꺼기), B 통일감(그림체·크기·색감·빛 방향), C 게임 화면 가독성과 개성(실제 크기에서 알아보는지, 속성·역할이 보이는지). 폴더 점수는 세 관점 평균이에요(10 = 최고 수준 상용 도트 게임, 7 = 쓸 만하지만 경쟁작보다 뒤짐). 항목마다 그 항목만 보고 그릴 수 있게 영어 프롬프트(코드 블록)와 한국어 요약을 붙였어요. 고친 그림은 `art_catalog/`의 같은 파일에 덮어쓰고 `npm run art:apply`로 게임에 반영해요.
 
+**한눈에 보기:** 15개 폴더 평균 **6.9점**, 고칠 그림 **227개**(폴더마다 아래에 급한 순서로).
+
+| 폴더 | 점수 | 고칠 그림 |
+|---|---|---|
+| 01_주인공 | 6.7 | 18 |
+| 02_라이벌_소환사 | 6.6 | 11 |
+| 03_보스 | 6.3 | 21 |
+| 04_화염 | 7.3 | 14 |
+| 05_냉기 | 6.7 | 15 |
+| 06_성광 | 7.4 | 17 |
+| 07_어둠 | 7.2 | 14 |
+| 08_대지 | 7.0 | 17 |
+| 09_무속성 | 6.8 | 10 |
+| 10_장비 | 6.6 | 7 |
+| 11_스킬_전투이펙트 | 7.2 | 16 |
+| 12_아이콘 | 7.1 | 19 |
+| 13_지도 | 7.0 | 14 |
+| 14_카드_카드일러스트 | 6.5 | 17 |
+| 15_etc | 6.7 | 17 |
+
+**먼저 정할 것 (여러 폴더에 걸친 문제):**
+- **카드 그림 도트 굵기 기준:** 카드 일러스트가 72×90을 2배로 키운 굵은 도트(대부분)와 1px로 촘촘한 그림으로 갈려 있어요. 폴더마다 평가자가 '다수 쪽에 맞추라'고 써서, 어떤 폴더는 1px 카드를, 어떤 폴더는 2배 카드를 고치라고 했어요(04·05·06·07·08·14). 게임 전체 기준을 하나(예: 72×90 원본을 2배로)로 정한 뒤, 그 기준과 다른 카드만 고치세요. 프롬프트의 크기는 정한 기준으로 바꿔 쓰면 돼요.
+- **이어 붙인 자리의 검은 선(보스):** 보스 10마리 중 7마리의 전투 시트에 부위를 이어 붙인 1px 검은 사각 선이 남아 있어요(03_보스 1번대 항목). 다시 그리기 전에 가장 먼저 눈에 띄는 문제예요.
+- **쓰러짐 줄:** 주인공·라이벌·생물 모션 시트의 쓰러짐 줄 다수가 서 있는 그림을 돌리고 눌러 만든 것이라 외곽선이 끊겨 있어요(01·02·04·05·09).
+- **코드 쪽 메모(그림 아님):** 지역 바닥(240px)과 전장 배경이 화면에서 1.6~2배로 정수가 아니게 늘어나 도트 크기가 고르지 않아요(13·15). 스킬 아이콘 20px을 10~15px로 줄여 그리는 곳도 있어요(12). 이건 그림을 고치지 말고 표시 배율을 정수로 맞추는 코드 작업이에요.
+- **쓰이지 않는 파일:** `01_주인공/heroes_360x552_normal_rival.png`, `10_장비/gear_spritesheet_576x576.png`, `10_장비/wings_spritesheet_576x288.png`는 README에도 코드에도 없어요. 지워도 되는지 확인하세요.
+
 ### 01_주인공 — 6.7점
 그림 품질 6.4 · 통일감 6.8 · 가독성·개성 7.0
 - 그림 품질: 클로에·에린·로안의 스탠딩과 모션 시트는 20색 안팎의 깔끔한 하드 픽셀이고 칸 정렬(160x96, 발밑 y=88)도 안정적이다. 반면 카인·녹스·세라는 축소한 그림 같은 200~800색의 자글자글한 노이즈 질감에, 외곽선도 #080911이 아닌 #16101E를 쓴다. 특히 세라는 외곽선이 37% 끊겨 실루엣이 흐려진다. 결전기술 컷인 6장은 1,100~1,700색의 노이즈 디더링이 있고, 외곽선 안쪽에 보라색 테두리 띠가 한 겹 더 붙어 있어 도트 규격에서 벗어난다. 참고로 전투유닛_및_미러전/heroes_360x552_normal_rival.png는 README에 없는 남는 파일이다.
@@ -1987,6 +2014,97 @@ Edit only the attack effect frames of the grey hunting hawk 'griffin_neutral_mov
 ```
 - 같은 내용 (한국어): 잿빛 사냥매 모션 시트(8x4, 칸 160x96)와 기본 시트 셋째 칸에서 매는 그대로 두고, 할퀴기 궤적 색만 하늘색에서 흰색+은회색 가장자리로 바꿈.
 
+### 10_장비 — 6.6점
+그림 품질 6.3 · 통일감 7.3 · 가독성·개성 6.3
+- 그림 품질: 기본은 탄탄하다. 외곽선은 모두 1px #080911이고, 반투명·안티에일리어싱 픽셀은 0개이며, 96x96 칸(7칸x6줄)과 바닥 80x28 칸(6칸x3줄)도 어긋남 없이 정렬돼 있다. 문제는 날개와 왕관 안쪽이다. 안쪽 픽셀의 56~66%가 상하좌우 이웃과 색이 다른 '외톨이 점'이고, 한 칸에 37~53색을 쓴다. 손으로 찍은 덩어리가 아니라 축소한 그림처럼 자글자글하고, 기본 단계 왕관(특히 대지·어둠)과 어둠 날개는 형태가 뭉개진다. 반면 바닥 소환진은 외톨이 점이 4%뿐인 깔끔한 평면 도트라 밀도 차가 크고, 전설 단계 금테는 2단계 띠 같은 명암에 테두리 밖으로 튄 점까지 있다. 덧붙여 폴더 맨 위의 gear_spritesheet_576x576.png와 wings_spritesheet_576x288.png는 README에도 없고 코드 어디서도 쓰이지 않는 옛 미리보기 시트로 보인다.
+- 통일감: 날개와 왕관은 6속성 × 3단계 모두 같은 손맛(1px #080911 외곽선, 비슷한 디테일 밀도, 같은 크기 규칙)으로 맞춰져 있고, 6명 아틀라스는 같은 그림을 머리 위치에 맞춰 옮긴 것이라 영웅 사이 통일감도 좋다. 어긋나는 것은 바닥 소환진이다. 넓고 평평한 면에 색 단계가 적고, 1·2단계 테두리가 밝은 은백색이라 어두운 판타지 색감에서 혼자 튀고, 캐릭터보다 먼저 눈에 들어온다. 또 1단계 왕관끼리 단계 표현이 맞지 않는다(성광만 금색에 후광이 있어 전설처럼 보이고, 어둠·대지는 거의 검정·흙색이라 묻힌다). 참고로 gear_spritesheet_576x576.png·wings_spritesheet_576x288.png는 README에도 런타임에도 없는 미리보기용 시트라 평가에서 뺐다. 몸체 외곽선(#16101E)이 장비 외곽선(#080911)보다 조금 밝은 차이도 있지만 이건 01_주인공 쪽 문제다.
+- 가독성·개성: 왕관은 속성마다 실루엣(불꽃·얼음 가시·후광·뿔)이 달라 전투 크기에서도 잘 읽히고, 전설 단계 금 장식은 확실히 눈에 띈다. 그러나 날개는 6속성이 같은 깃털 모양을 색만 바꾼 것이라 개성이 약하고, 어둠 날개·왕관은 검은 판과 녹스 위에서 거의 사라지며, 바닥 소환진은 속성 색이 1px 선뿐이라 실제 화면에서 회색(전설은 금색) 원판으로만 보인다. 폴더 안 gear_spritesheet_576x576.png·wings_spritesheet_576x288.png는 README와 코드 어디에도 쓰이지 않는 미리보기 시트다.
+
+**1. 기본 단계 왕관 6종(2번째 줄): 너무 작고 뭉개져 형태가 안 읽힘** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/10_장비/날개_왕관_아틀라스/kain.png`
+- 문제: 2번째 줄(기본 왕관)은 약 24x13px 안에 잡음 같은 점이 가득해서, 대지(갈색·초록 덩어리)와 어둠(검보라 덩어리)은 왕관으로 보이지 않는다. 성광 왕관은 고리가 막대 위에 떠 있어 '램프'처럼 보인다. 나머지 5개 아틀라스(chloe·erin·nox·roan·sera)의 같은 줄도 똑같다.
+- 함께 본 지적 — 그림 품질: 어둠 날개(1·3·5번째 줄의 6번째 칸)는 안쪽 색이 외곽선 #080911과 거의 같은 검남색이라 깃털 형태가 사라지고 자글거리는 점만 남는다. 어두운 전투 배경 위에서는 실루엣까지 묻힌다. 6개 아틀라스가 모두 같다.
+- 함께 본 지적 — 그림 품질: 전설 날개는 한 칸에 53색을 쓰고, 안쪽 픽셀의 64%가 외톨이 점이다. 깃털 결 대신 잡음처럼 보이고, 어깨 쪽 금장식은 형태 없는 갈색 얼룩이 된다. 좌우 폭이 84px까지 커서 칸 가장자리와의 여백도 4px뿐이다.
+- 함께 본 지적 — 그림 품질: 기본 날개는 안쪽 픽셀의 66%가 외톨이 점이고 칸마다 37~45색을 쓴다. 대지 날개는 초록과 갈색 점이 섞여 이끼처럼 보이고, 무속성 날개는 회색 모래처럼 보인다. 바닥 소환진의 깔끔한 덩어리 도트와 나란히 놓으면 밀도 차가 바로 드러난다.
+- 함께 본 지적 — 그림 품질: 고급과 전설 왕관도 안쪽의 약 60%가 외톨이 점이라 금속 면이 모래처럼 보인다. 전설 단계의 무속성과 대지 왕관은 둘 다 흐린 금갈색 덩어리라 서로 구분이 안 되고, 대지 왕관은 고급 단계에서도 초록 점이 흩어져 곰팡이처럼 보인다.
+- 함께 본 지적 — 통일감: 2번째 줄(기본 왕관) 가운데 성광 왕관만 밝은 금색에 후광까지 달려 있어 3단계 전설 왕관과 겹쳐 보인다. 반대로 어둠 왕관은 거의 검정, 대지 왕관은 탁한 흙색이라 머리카락에 묻힌다. 같은 단계 안에서 밝기·크기·장식 수준이 들쭉날쭉해 단계 규칙이 무너진다. 6명 아틀라스 모두 같은 그림을 위치만 옮겨 넣었으므로 6개 파일을 함께 고쳐야 한다.
+- 함께 본 지적 — 통일감: 줄 0(기본)과 줄 2(고급) 날개는 크기가 몇 px 다를 뿐 깃 개수·모양이 거의 같아서, 단계가 올라도 보상감이 약하다. 3단계 전설은 금장식과 폭이 확실히 달라서 1→2단계만 단계 규칙이 약하다.
+- 크기 672x576 (칸 96x96, 왕관 그림 약 26x16), 배치 7칸x6줄, 칸 96x96. 고칠 곳: 2번째 줄(y 96~191)의 1~6칸, 순서 무속성·화염·냉기·대지·성광·어둠, 기준점 칸 기준 가로 가운데(x 47), 왕관 밑변 y 39. 7번째 칸 몸 그림의 머리 위에 얹히는 자리
+- 맞출 파일: `art_catalog/10_장비/날개_왕관_아틀라스/kain.png (3번째 줄 고급 왕관 / 6번째 줄 전설 왕관)`, `art_catalog/10_장비/날개_왕관_아틀라스/chloe.png`, `art_catalog/10_장비/날개_왕관_아틀라스/erin.png`, `art_catalog/10_장비/날개_왕관_아틀라스/nox.png`, `art_catalog/10_장비/날개_왕관_아틀라스/roan.png`, `art_catalog/10_장비/날개_왕관_아틀라스/sera.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the six basic-tier crowns (simple circlets, front view, slightly seen from above) in row 2 (y 96-191) of a 672x576 hero gear atlas made of 96x96 cells (7 columns x 6 rows). Order, columns 1-6: neutral grey iron circlet with three blunt points; fire circlet of dark bronze with three small orange flame tips; ice circlet of pale blue crystal spikes; earth circlet of brown wood twigs with two green leaf buds; light circlet of pale gold with a small round halo resting directly on the centre point (no stem); dark circlet of black iron with three curved horn spikes and a tiny violet gem. Each crown about 26x16 px, centred at x 47 of its cell, bottom edge on y 39, lit from the upper left. Draw the band and points as clear 2-3 px clusters with one highlight row and one shadow row, no single-pixel speckle, max 5 colours plus outline per crown. Keep every other cell untouched. Match the higher-tier crowns in rows 4 and 6 of kain.png so the three tiers read as a clear upgrade. Fix file: kain.png, then repeat the same crowns at each atlas's existing crown position in chloe.png, erin.png, nox.png, roan.png and sera.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 96x96 칸 아틀라스의 2번째 줄 기본 왕관 6개(무속성·화염·냉기·대지·성광·어둠)를 약 26x16px로 다시 그린다. 칸 가로 가운데, 밑변 y 39, 왼쪽 위 빛. 2~3px 덩어리로 찍고 왕관당 5색 이하, 외톨이 점은 쓰지 않는다. 성광 왕관 고리는 막대 없이 가운데 뾰족한 곳에 바로 얹는다. kain을 고친 뒤 나머지 5개 아틀라스에도 같은 자리로 넣는다.
+
+**2. 바닥 소환진: 평평하고 밝은 은백색 테두리가 날개·왕관·몸체 그림체와 어긋남** (급함, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/10_장비/바닥_소환진/floor.png`
+- 문제: 칸이 80x28인데 넓은 단색 면이 많고 색 단계가 적어서, 디테일이 촘촘한 날개·왕관·몸체 옆에 두면 혼자 단순한 벡터 그림처럼 보인다. 1단계 회청색·2단계 거의 흰색 테두리는 장면에서 가장 밝은 부분이 되어 '흑요석 룬 바닥'이라는 설정과도, 다크 판타지 색감과도 맞지 않고 캐릭터보다 먼저 눈에 띈다.
+- 함께 본 지적 — 가독성·개성: 속성은 가운데 검은 판 위 1px 룬 선으로만 나타나서, 실제 전투 크기에선 모두 회색(전설은 모두 금색) 타원으로 보인다. 무속성(흰 선)과 성광(연노랑 선), 고급 단계의 무속성·냉기(둘 다 흰빛)가 특히 구분되지 않는다.
+- 함께 본 지적 — 그림 품질: 세 단계 모두 테두리가 밝은 윗면과 어두운 아랫면, 이렇게 2개의 넓은 단색 띠로 반씩 나뉘어 있어 플라스틱처럼 납작하다(전설 금테는 #fff0a4 한 색이 넓게 깔림). 전설 단계는 외곽선 밖에 반짝이 한 점짜리가 떠 있어 찌꺼기 픽셀로 보인다. 날개·왕관(외톨이 점 60%대)과 렌더 방식이 정반대라 같은 캐릭터 밑에 놓이면 이질적이다.
+- 크기 480x84, 배치 6칸x3줄, 칸 80x28 (가로: 무속성·화염·냉기·대지·성광·어둠, 세로: 기본·고급·전설), 기준점 칸 가운데, 발 기준선은 칸 위에서 18px (게임에서 x-40, feet-18에 그림)
+- 맞출 파일: `art_catalog/10_장비/날개_왕관_아틀라스/kain.png`, `art_catalog/10_장비/날개_왕관_아틀라스/sera.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw floor.png: a summoning-circle floor emblem seen from a low three-quarter top view, a flat ellipse lying on the ground under a chibi hero. Sheet 480x84, 6 columns x 3 rows, each cell 80x28, ellipse centred in its cell, the hero's feet line is 18 px from the top of the cell. Columns left to right are elements neutral, fire, ice, earth, holy, dark; rows top to bottom are tiers basic, advanced, legendary. The base is dark obsidian stone (near-black blue-violet, 4-5 tone steps, top-left light: a thin cool rim highlight on the upper-left edge and a darker shade on the lower-right), never pale silver or white. Element colour lives only in the inner rune ring and glyph lines: neutral grey-white, fire orange-red, ice cyan-blue, earth green, holy warm gold, dark violet. Tier shown by the rim trim: basic = plain dark stone with a dim element-coloured rune ring; advanced = a thin cold-iron trim and brighter rune ring with small glyph marks; legendary = a narrow dull antique-gold trim (not a wide bright yellow band) plus a few tiny glowing rune sparks. Keep the brightest pixels inside the rune ring so the emblem never outshines the hero standing on it. Match the detail density, chipped stone texture and outline of the wings and crowns in kain.png and sera.png. Replaces art_catalog/10_장비/바닥_소환진/floor.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 480x84, 80x28 칸 6x3(속성 × 단계). 받침은 어두운 흑요석 돌(4~5단계, 왼쪽 위 빛)로, 은백색은 쓰지 않는다. 속성 색은 안쪽 룬 고리에만 넣는다. 단계는 테두리로 구분한다(기본: 맨돌, 고급: 얇은 무쇠, 전설: 좁고 탁한 고금색). 가장 밝은 픽셀은 룬 고리 안에만 두어 캐릭터보다 튀지 않게 하고, 날개·왕관과 같은 디테일 밀도로 그린다.
+
+**3. 어둠 날개·왕관: 검은 판과 어두운 주인공 위에서 사라짐** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/10_장비/날개_왕관_아틀라스/(6개 모두) kain.png 외 5장 — 어둠 칸(6번째 칸, x 480~575)`
+- 문제: 어둠 날개와 왕관이 거의 검은 남색 한 덩어리라 실제 전투 칸(어두운 돌판·용암 판)에서 윤곽이 안 보이고, 녹스(어두운 로브)에 끼우면 날개와 왕관이 아예 묻힌다. 기본 단계 어둠 왕관은 얼룩 몇 점으로만 보여 왕관인지 알 수 없다.
+- 크기 칸 96x96, 날개는 기본 약 64x23 / 고급 약 66x25 / 전설 약 84x30, 왕관은 기본 약 22x12 / 고급 27x15 / 전설 29x17, 배치 한 장 672x576 / 7칸x6줄, 칸 96x96. 줄 0·2·4 = 기본·고급·전설 날개, 줄 1·3·5 = 같은 단계 왕관. 칸 순서 무속성·화염·냉기·대지·성광·어둠, 7번째 칸(줄 0) = 몸. 고칠 칸: 6번째 칸(어둠)의 줄 0~5 여섯 칸, 기준점 몸 기준점 = 칸 안 x46, 발밑 y86. 날개 붙는 자리 = 등(칸 x46, y약 52), 왕관 아랫변 = y39에 맞춤(지금 자리 그대로)
+- 맞출 파일: `art_catalog/10_장비/날개_왕관_아틀라스/kain.png (같은 줄의 화염·냉기 칸 크기와 자리)`, `art_catalog/10_장비/날개_왕관_아틀라스/nox.png`, `art_catalog/10_장비/바닥_소환진/floor.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the DARK element column (6th column, cells x=480..575) of a hero gear atlas 672x576 made of 96x96 cells, 7 columns x 6 rows; rows 0/2/4 are back wings for tiers basic/advanced/legendary, rows 1/3/5 are crowns for the same tiers; keep every other cell untouched. Wings: a pair of spread demonic wings seen from the front, symmetric left and right of the spine at cell x=46, y~52, sizes basic ~64x23, advanced ~66x25, legendary ~84x30 px, same footprint as the fire and ice wings in the same rows. Give them a clearly different silhouette from feathered wings: bat-like membrane wings with 3-4 bony finger spars and ragged, torn trailing edges. Colour: deep violet-black body (#1a1030 to #3a2160) but with a bright violet rim light along the top edge and spars (#8a5cff, #c9a6ff highlight, light from the upper left) so the shape stays readable on a near-black stone floor; advanced tier adds a thin silver bone trim and 2-3 glowing violet runes on the membrane; legendary adds gold-trimmed spars, a glowing amethyst at each wing root and wisps of purple smoke at the tips. Crowns (sit on the head, bottom edge on cell y=39, centred on x=46): basic ~22x12 a jagged black iron circlet with three thorn spikes and ONE bright violet gem in the centre plus a 1px lilac highlight along the band; advanced ~27x15 five curved horn spikes with silver rim and violet gem; legendary ~29x17 tall horned crown, gold edging, large glowing amethyst and two smaller gems. Every dark piece must keep a lit edge of #8a5cff or lighter on at least its top outline. Files to replace: the dark column in kain.png, sera.png, nox.png, roan.png, erin.png, chloe.png (same pieces, same cell positions). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 어둠 칸 6개(날개 3단계·왕관 3단계)를 다시 그린다. 날개는 깃털 대신 박쥐형 막날개(뼈대 3~4개, 찢긴 끝)로 실루엣부터 다르게, 몸통은 검보라지만 윗변·뼈대에 밝은 보라 테두리 빛(#8a5cff~#c9a6ff)을 넣어 검은 판 위에서도 보이게. 고급은 은 뼈대·보라 룬, 전설은 금 뼈대·자수정·보라 연기. 왕관은 기본도 가운데 밝은 보라 보석 1개와 연보라 띠 하이라이트를 넣어 얼룩이 아니라 왕관으로 읽히게. 크기·자리는 지금과 같게, 6개 아틀라스 모두 적용.
+
+**4. 어둠 1·2단계 날개: 거의 검정이라 다른 속성 날개와 명도 규칙이 다름** (보통, 지적: 통일감)
+- 파일: `art_catalog/10_장비/날개_왕관_아틀라스/nox.png`
+- 문제: 1단계 어둠 날개(줄 0 칸 5)는 남색에 가까운 검정 덩어리라서 다른 5속성 기본 날개처럼 중간 톤과 하이라이트가 없다. 녹스의 어두운 로브·후드와 겹치면 실루엣이 사라지고, 같은 줄의 다른 날개보다 한 단계 덜 그린 것처럼 보인다. 2단계(줄 2 칸 5)도 어둡고, 3단계에서 갑자기 선명한 보라로 바뀐다.
+- 크기 672x576 중 줄 0·2의 칸 5 (각 96x96, 날개 폭 약 64~70px), 배치 7칸x6줄, 칸 96x96. 고칠 곳은 줄 0 칸 5(기본 어둠 날개), 줄 2 칸 5(고급 어둠 날개), 기준점 발밑 가운데(x46, y86) 기준 칸. 날개 위치·폭은 같은 줄 다른 속성 날개와 똑같이
+- 맞출 파일: `art_catalog/10_장비/날개_왕관_아틀라스/nox.png`, `art_catalog/10_장비/날개_왕관_아틀라스/kain.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the dark-element back wings for the basic tier (row 0, column 5) and the advanced tier (row 2, column 5) of the hero gear atlas, a 672x576 sheet of 96x96 cells, 7 columns x 6 rows, hero feet at x46, y86. A pair of small feathered wings seen from behind the hero, spreading left and right at shoulder height, exactly the same position, span and silhouette as the other elements' wings in the same row (basic about 64 px span, advanced about 70 px). Colour: a deep violet ramp, not near-black: darkest violet-black, dark violet, mid violet, muted lilac highlight on the upper-left feather edges (top-left light), so the value range matches the fire, ice and earth wings in the same row. Advanced tier adds a few slightly brighter violet feather tips and one small amethyst glint at the wing joint, still clearly simpler than the legendary dark wings in row 4. The wings must stay readable against a dark hooded robe. Fix the same cells in all six hero atlases (nox.png, kain.png, sera.png, roan.png, erin.png, chloe.png) at each one's existing offset. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 어둠 날개 기본(줄0 칸5)·고급(줄2 칸5)을 검정 덩어리에서 보라 4~5단계(검보라→보라→중간 보라→라일락 하이라이트, 왼쪽 위 빛)로 바꾼다. 다른 속성 날개와 명도 폭을 맞추고, 위치·폭·실루엣은 같은 줄과 똑같이 둔다. 고급에는 깃 끝과 자수정 반짝임을 조금 더한다. 6명 아틀라스 모두 고친다.
+
+**5. 날개: 6속성이 같은 깃털 모양을 색만 바꾼 것이라 개성이 약함** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/10_장비/날개_왕관_아틀라스/(6개 모두) kain.png 외 5장 — 화염·냉기·대지·성광 날개 칸(줄 0·2·4, 칸 2~5)`
+- 문제: 날개는 단계마다 실루엣이 완전히 같고 색만 다르다. 화염 날개에 불꽃이, 냉기 날개에 얼음 결정이, 대지 날개에 잎이 없어 색을 못 가리는 순간(작은 화면, 비슷한 색 배경) 속성이 안 읽히고, 꾸미기 상품으로서 갖고 싶은 개성이 부족하다(왕관은 속성마다 모양이 달라 잘 읽힘).
+- 크기 칸 96x96, 날개 기본 약 64x23 / 고급 약 70x25 / 전설 약 84x30, 배치 한 장 672x576 / 7칸x6줄, 칸 96x96. 줄 0·2·4 = 기본·고급·전설 날개, 줄 1·3·5 = 같은 단계 왕관. 칸 순서 무속성·화염·냉기·대지·성광·어둠, 7번째 칸(줄 0) = 몸. 고칠 칸: 줄 0·2·4의 2~5번째 칸(화염·냉기·대지·성광) 12칸, 기준점 등 가운데(칸 x46, y약 52) 좌우 대칭, 발밑 y86 기준은 그대로
+- 맞출 파일: `art_catalog/10_장비/날개_왕관_아틀라스/kain.png (같은 줄 무속성 날개 크기와 자리)`, `art_catalog/10_장비/날개_왕관_아틀라스/kain.png (왕관 줄의 속성별 모양: 불꽃·얼음 가시·후광)`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the back-wing cells for four elements in a hero gear atlas 672x576 of 96x96 cells, 7 columns x 6 rows: rows 0/2/4 = wings for tiers basic/advanced/legendary; columns 1..4 (x=96..479) = fire, ice, earth, holy. Leave the neutral column (feathered grey wings), the dark column, all crown rows and the body cell unchanged. Each wing pair is front-facing, symmetric about the spine at cell x=46, y~52, behind a chibi hero, with the same footprint as the neutral wings in the same row (basic ~64x23, advanced ~70x25, legendary ~84x30 px). Give each element its own silhouette so it reads even in greyscale: fire = wings made of layered flame tongues, tips flicking upward, red-orange-yellow with a bright yellow core near the root; ice = angular faceted crystal shards fanning out, pale cyan to white with hard blue facet shadows, no soft feathers; earth = overlapping broad leaves and vines with a few small flowers, leaf green with moss-brown stems; holy = long smooth swan feathers in warm white and gold with a thin gold halo arc behind them and 2-3 star sparkles. Light from the upper left. Advanced tier keeps the same shape with a silver trim band at the wing root; legendary adds a gold trim band, a gem of the element colour at each root and a larger, more elaborate outline. Files to replace: these 12 cells in kain.png, sera.png, nox.png, roan.png, erin.png, chloe.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 화염·냉기·대지·성광 날개 12칸(3단계×4속성)을 다시 그린다. 화염은 불꽃 혀가 겹친 날개, 냉기는 각진 얼음 결정 조각, 대지는 잎·덩굴·작은 꽃, 성광은 긴 백금 깃털+뒤쪽 금 후광 호와 별빛. 흑백으로 봐도 구분되는 실루엣. 고급은 날개 뿌리에 은 띠, 전설은 금 띠+속성 보석. 크기·자리는 무속성 날개와 같게, 6개 아틀라스 모두.
+
+**6. 기본·고급 무속성/대지 왕관: 어두운 머리 위에서 흙덩이처럼 보임** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/10_장비/날개_왕관_아틀라스/(6개 모두) kain.png 외 5장 — 무속성·대지 왕관 칸(줄 1·3, 칸 1과 4)`
+- 문제: 기본 무속성 왕관은 어두운 회색이라 카인·녹스의 검은 머리와 붙어 안 보이고, 대지 왕관(기본·고급)은 탁한 올리브 덩어리라 잎 관이 아니라 흙덩이로 읽힌다.
+- 크기 기본 약 22x12, 고급 약 27x15, 배치 한 장 672x576 / 7칸x6줄, 칸 96x96. 줄 0·2·4 = 기본·고급·전설 날개, 줄 1·3·5 = 같은 단계 왕관. 칸 순서 무속성·화염·냉기·대지·성광·어둠, 7번째 칸(줄 0) = 몸. 고칠 칸: 줄 1과 줄 3의 1번째 칸(무속성)·4번째 칸(대지) 4칸, 기준점 왕관 아랫변 칸 y39, 가로 가운데 x46(지금 자리)
+- 맞출 파일: `art_catalog/10_장비/날개_왕관_아틀라스/kain.png (같은 줄 냉기·화염 왕관 크기)`, `art_catalog/10_장비/날개_왕관_아틀라스/kain.png (줄 5 전설 대지 왕관의 초록 보석)`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw four crown cells in a hero gear atlas 672x576 of 96x96 cells, 7 columns x 6 rows (rows 1/3/5 = crowns for tiers basic/advanced/legendary; column 0 = neutral at x=0..95, column 3 = earth at x=288..383). Cells to redraw: row 1 and row 3 of column 0 and column 3. Each crown is front-facing, worn on a chibi hero's head, bottom edge on cell y=39, centred on x=46; basic ~22x12 px, advanced ~27x15 px, same footprint as the ice and fire crowns in the same row. Neutral basic: a plain steel circlet with three short points, mid-to-light grey (#9a9aa8 band, #d8d8e0 top highlight) so it separates from black hair; neutral advanced: polished silver crown with five points and one small clear crystal. Earth basic: a ring of 5-6 bright leaf-green leaves (#3f8a3a, #7cc95a highlight) on a thin brown twig band with one tiny pink or white flower; earth advanced: taller laurel of pointed leaves on a silver band with a small emerald in the centre. Leaves must be individually readable at 1x, no muddy olive mass. Light from the upper left. Files to replace: these four cells in kain.png, sera.png, nox.png, roan.png, erin.png, chloe.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 무속성·대지 왕관의 기본·고급 4칸을 다시 그린다. 무속성 기본은 밝은 회색 강철 서클릿(검은 머리와 분리), 고급은 은빛 다섯 뾰족+작은 수정. 대지 기본은 밝은 초록 잎 5~6장+가는 갈색 띠+작은 꽃, 고급은 은 띠 월계관+에메랄드. 잎이 한 장씩 보이게, 탁한 올리브 덩어리 금지. 크기·자리는 같은 줄 왕관과 같게.
+
+**7. 기본↔고급 날개 차이가 작아 300G 강화가 눈에 안 띔** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/10_장비/날개_왕관_아틀라스/(6개 모두) kain.png 외 5장 — 고급 날개 줄(줄 2)`
+- 문제: 고급 날개는 기본보다 몇 px 크고 약간 밝을 뿐 모양이 같아 전투 크기에서 거의 구분되지 않는다. 전설(금 테두리)은 확실히 다르지만, 고급 단계의 보상감이 약하다.
+- 크기 고급 날개 약 70x25 (기본 64x23, 전설 84x30 사이), 배치 한 장 672x576 / 7칸x6줄, 칸 96x96. 줄 0·2·4 = 기본·고급·전설 날개, 줄 1·3·5 = 같은 단계 왕관. 칸 순서 무속성·화염·냉기·대지·성광·어둠, 7번째 칸(줄 0) = 몸. 고칠 칸: 줄 2의 6칸(무속성~어둠), 기준점 등 가운데(칸 x46, y약 52), 지금 자리
+- 맞출 파일: `art_catalog/10_장비/날개_왕관_아틀라스/kain.png (줄 0 기본 날개, 줄 4 전설 날개)`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw row 2 (advanced-tier back wings, y=192..287) of a hero gear atlas 672x576 made of 96x96 cells, 7 columns x 6 rows; six cells, columns = neutral, fire, ice, earth, holy, dark. Keep each element's colours and the base wing shape of the basic row 0 in the same column, but make the advanced tier clearly richer at 1x: span about 74x27 px (between basic ~64x23 and legendary ~84x30), one extra outer row of longer feathers or spikes, a 2px polished silver trim band along the wing root and leading edge, and one small white sparkle pixel cluster on each wing. It must sit visibly between basic (plain) and legendary (gold trim, gems) in a three-step upgrade. Wings are front-facing and symmetric about the spine at cell x=46, y~52, behind a chibi hero. Light from the upper left. Files to replace: row 2 in kain.png, sera.png, nox.png, roan.png, erin.png, chloe.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 고급 날개 줄 6칸을 다시 그린다. 속성 색과 기본 모양은 유지하되 약 74x27로 키우고, 바깥 깃(가시) 한 줄 추가, 날개 뿌리·앞변에 2px 은 테두리, 날개마다 흰 반짝임 점. 기본(맨) → 고급(은) → 전설(금·보석)이 1배 크기에서 한눈에 구분되게.
+
 ### 11_스킬_전투이펙트 — 7.2점
 그림 품질 7.6 · 통일감 7.3 · 가독성·개성 6.8
 - 그림 품질: 42개 모두 1px #080911 외곽선과 딱딱한 픽셀이 지켜지고 시트 칸 폭도 코드(fxSprites.ts)와 정확히 맞아 기술적 완성도는 높다. 다만 eclipse_greatsword의 무지개 띠 그라데이션, great_wave의 평평한 큰 면, ward_dome의 체크 디더, ward/ice 오버레이의 반투명 알파, 몇몇 칸 가장자리 잘림(roan_banner·puff·shadow_bolt)이 완성도를 깎는다.
@@ -2173,97 +2291,6 @@ Redraw the large earth-root eruption: five or six thick twisted roots bursting u
 A hero knockout burst on the ground, front view, sprite sheet of 6 frames in one row, each frame 64x64 px, total 384x64. Frame 1: a bright white-gold flash star (about 24 px) at the bottom centre. Frame 2: a tall white-gold light flare (up to 50 px high) with a ring of candle-flame sparks. Frame 3: the flare breaks into a crown of warm candle embers (#ffd562, #ff9a3d, #6d1b14) and a few white soul motes flying up and out. Frame 4: embers fall and fade, a thin smoke ring (#8a849c, #3c374c) spreads on the ground. Frame 5: scattered embers and smoke wisps. Frame 6: three or four last tiny embers. Keep it clearly different from grey dust: warm light and embers dominate, very little grey. Top-left light source. Anchor: bottom centre of each frame. Replace file hero_ko_burst.png; match the frame timing of mine_burst.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 64x64 6칸 한 줄(384x64), 발밑 가운데. 흰·금 섬광 → 촛불 불티 왕관과 흰 혼 입자 → 떨어지는 불티와 얇은 연기 고리 → 소멸. 회색 먼지와 확실히 다르게 따뜻한 빛 위주.
-
-### 10_장비 — 6.6점
-그림 품질 6.3 · 통일감 7.3 · 가독성·개성 6.3
-- 그림 품질: 기본은 탄탄하다. 외곽선은 모두 1px #080911이고, 반투명·안티에일리어싱 픽셀은 0개이며, 96x96 칸(7칸x6줄)과 바닥 80x28 칸(6칸x3줄)도 어긋남 없이 정렬돼 있다. 문제는 날개와 왕관 안쪽이다. 안쪽 픽셀의 56~66%가 상하좌우 이웃과 색이 다른 '외톨이 점'이고, 한 칸에 37~53색을 쓴다. 손으로 찍은 덩어리가 아니라 축소한 그림처럼 자글자글하고, 기본 단계 왕관(특히 대지·어둠)과 어둠 날개는 형태가 뭉개진다. 반면 바닥 소환진은 외톨이 점이 4%뿐인 깔끔한 평면 도트라 밀도 차가 크고, 전설 단계 금테는 2단계 띠 같은 명암에 테두리 밖으로 튄 점까지 있다. 덧붙여 폴더 맨 위의 gear_spritesheet_576x576.png와 wings_spritesheet_576x288.png는 README에도 없고 코드 어디서도 쓰이지 않는 옛 미리보기 시트로 보인다.
-- 통일감: 날개와 왕관은 6속성 × 3단계 모두 같은 손맛(1px #080911 외곽선, 비슷한 디테일 밀도, 같은 크기 규칙)으로 맞춰져 있고, 6명 아틀라스는 같은 그림을 머리 위치에 맞춰 옮긴 것이라 영웅 사이 통일감도 좋다. 어긋나는 것은 바닥 소환진이다. 넓고 평평한 면에 색 단계가 적고, 1·2단계 테두리가 밝은 은백색이라 어두운 판타지 색감에서 혼자 튀고, 캐릭터보다 먼저 눈에 들어온다. 또 1단계 왕관끼리 단계 표현이 맞지 않는다(성광만 금색에 후광이 있어 전설처럼 보이고, 어둠·대지는 거의 검정·흙색이라 묻힌다). 참고로 gear_spritesheet_576x576.png·wings_spritesheet_576x288.png는 README에도 런타임에도 없는 미리보기용 시트라 평가에서 뺐다. 몸체 외곽선(#16101E)이 장비 외곽선(#080911)보다 조금 밝은 차이도 있지만 이건 01_주인공 쪽 문제다.
-- 가독성·개성: 왕관은 속성마다 실루엣(불꽃·얼음 가시·후광·뿔)이 달라 전투 크기에서도 잘 읽히고, 전설 단계 금 장식은 확실히 눈에 띈다. 그러나 날개는 6속성이 같은 깃털 모양을 색만 바꾼 것이라 개성이 약하고, 어둠 날개·왕관은 검은 판과 녹스 위에서 거의 사라지며, 바닥 소환진은 속성 색이 1px 선뿐이라 실제 화면에서 회색(전설은 금색) 원판으로만 보인다. 폴더 안 gear_spritesheet_576x576.png·wings_spritesheet_576x288.png는 README와 코드 어디에도 쓰이지 않는 미리보기 시트다.
-
-**1. 기본 단계 왕관 6종(2번째 줄): 너무 작고 뭉개져 형태가 안 읽힘** (급함, 지적: 그림 품질, 통일감)
-- 파일: `art_catalog/10_장비/날개_왕관_아틀라스/kain.png`
-- 문제: 2번째 줄(기본 왕관)은 약 24x13px 안에 잡음 같은 점이 가득해서, 대지(갈색·초록 덩어리)와 어둠(검보라 덩어리)은 왕관으로 보이지 않는다. 성광 왕관은 고리가 막대 위에 떠 있어 '램프'처럼 보인다. 나머지 5개 아틀라스(chloe·erin·nox·roan·sera)의 같은 줄도 똑같다.
-- 함께 본 지적 — 그림 품질: 어둠 날개(1·3·5번째 줄의 6번째 칸)는 안쪽 색이 외곽선 #080911과 거의 같은 검남색이라 깃털 형태가 사라지고 자글거리는 점만 남는다. 어두운 전투 배경 위에서는 실루엣까지 묻힌다. 6개 아틀라스가 모두 같다.
-- 함께 본 지적 — 그림 품질: 전설 날개는 한 칸에 53색을 쓰고, 안쪽 픽셀의 64%가 외톨이 점이다. 깃털 결 대신 잡음처럼 보이고, 어깨 쪽 금장식은 형태 없는 갈색 얼룩이 된다. 좌우 폭이 84px까지 커서 칸 가장자리와의 여백도 4px뿐이다.
-- 함께 본 지적 — 그림 품질: 기본 날개는 안쪽 픽셀의 66%가 외톨이 점이고 칸마다 37~45색을 쓴다. 대지 날개는 초록과 갈색 점이 섞여 이끼처럼 보이고, 무속성 날개는 회색 모래처럼 보인다. 바닥 소환진의 깔끔한 덩어리 도트와 나란히 놓으면 밀도 차가 바로 드러난다.
-- 함께 본 지적 — 그림 품질: 고급과 전설 왕관도 안쪽의 약 60%가 외톨이 점이라 금속 면이 모래처럼 보인다. 전설 단계의 무속성과 대지 왕관은 둘 다 흐린 금갈색 덩어리라 서로 구분이 안 되고, 대지 왕관은 고급 단계에서도 초록 점이 흩어져 곰팡이처럼 보인다.
-- 함께 본 지적 — 통일감: 2번째 줄(기본 왕관) 가운데 성광 왕관만 밝은 금색에 후광까지 달려 있어 3단계 전설 왕관과 겹쳐 보인다. 반대로 어둠 왕관은 거의 검정, 대지 왕관은 탁한 흙색이라 머리카락에 묻힌다. 같은 단계 안에서 밝기·크기·장식 수준이 들쭉날쭉해 단계 규칙이 무너진다. 6명 아틀라스 모두 같은 그림을 위치만 옮겨 넣었으므로 6개 파일을 함께 고쳐야 한다.
-- 함께 본 지적 — 통일감: 줄 0(기본)과 줄 2(고급) 날개는 크기가 몇 px 다를 뿐 깃 개수·모양이 거의 같아서, 단계가 올라도 보상감이 약하다. 3단계 전설은 금장식과 폭이 확실히 달라서 1→2단계만 단계 규칙이 약하다.
-- 크기 672x576 (칸 96x96, 왕관 그림 약 26x16), 배치 7칸x6줄, 칸 96x96. 고칠 곳: 2번째 줄(y 96~191)의 1~6칸, 순서 무속성·화염·냉기·대지·성광·어둠, 기준점 칸 기준 가로 가운데(x 47), 왕관 밑변 y 39. 7번째 칸 몸 그림의 머리 위에 얹히는 자리
-- 맞출 파일: `art_catalog/10_장비/날개_왕관_아틀라스/kain.png (3번째 줄 고급 왕관 / 6번째 줄 전설 왕관)`, `art_catalog/10_장비/날개_왕관_아틀라스/chloe.png`, `art_catalog/10_장비/날개_왕관_아틀라스/erin.png`, `art_catalog/10_장비/날개_왕관_아틀라스/nox.png`, `art_catalog/10_장비/날개_왕관_아틀라스/roan.png`, `art_catalog/10_장비/날개_왕관_아틀라스/sera.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw the six basic-tier crowns (simple circlets, front view, slightly seen from above) in row 2 (y 96-191) of a 672x576 hero gear atlas made of 96x96 cells (7 columns x 6 rows). Order, columns 1-6: neutral grey iron circlet with three blunt points; fire circlet of dark bronze with three small orange flame tips; ice circlet of pale blue crystal spikes; earth circlet of brown wood twigs with two green leaf buds; light circlet of pale gold with a small round halo resting directly on the centre point (no stem); dark circlet of black iron with three curved horn spikes and a tiny violet gem. Each crown about 26x16 px, centred at x 47 of its cell, bottom edge on y 39, lit from the upper left. Draw the band and points as clear 2-3 px clusters with one highlight row and one shadow row, no single-pixel speckle, max 5 colours plus outline per crown. Keep every other cell untouched. Match the higher-tier crowns in rows 4 and 6 of kain.png so the three tiers read as a clear upgrade. Fix file: kain.png, then repeat the same crowns at each atlas's existing crown position in chloe.png, erin.png, nox.png, roan.png and sera.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
-```
-- 같은 내용 (한국어): 96x96 칸 아틀라스의 2번째 줄 기본 왕관 6개(무속성·화염·냉기·대지·성광·어둠)를 약 26x16px로 다시 그린다. 칸 가로 가운데, 밑변 y 39, 왼쪽 위 빛. 2~3px 덩어리로 찍고 왕관당 5색 이하, 외톨이 점은 쓰지 않는다. 성광 왕관 고리는 막대 없이 가운데 뾰족한 곳에 바로 얹는다. kain을 고친 뒤 나머지 5개 아틀라스에도 같은 자리로 넣는다.
-
-**2. 바닥 소환진: 평평하고 밝은 은백색 테두리가 날개·왕관·몸체 그림체와 어긋남** (급함, 지적: 그림 품질, 통일감, 가독성·개성)
-- 파일: `art_catalog/10_장비/바닥_소환진/floor.png`
-- 문제: 칸이 80x28인데 넓은 단색 면이 많고 색 단계가 적어서, 디테일이 촘촘한 날개·왕관·몸체 옆에 두면 혼자 단순한 벡터 그림처럼 보인다. 1단계 회청색·2단계 거의 흰색 테두리는 장면에서 가장 밝은 부분이 되어 '흑요석 룬 바닥'이라는 설정과도, 다크 판타지 색감과도 맞지 않고 캐릭터보다 먼저 눈에 띈다.
-- 함께 본 지적 — 가독성·개성: 속성은 가운데 검은 판 위 1px 룬 선으로만 나타나서, 실제 전투 크기에선 모두 회색(전설은 모두 금색) 타원으로 보인다. 무속성(흰 선)과 성광(연노랑 선), 고급 단계의 무속성·냉기(둘 다 흰빛)가 특히 구분되지 않는다.
-- 함께 본 지적 — 그림 품질: 세 단계 모두 테두리가 밝은 윗면과 어두운 아랫면, 이렇게 2개의 넓은 단색 띠로 반씩 나뉘어 있어 플라스틱처럼 납작하다(전설 금테는 #fff0a4 한 색이 넓게 깔림). 전설 단계는 외곽선 밖에 반짝이 한 점짜리가 떠 있어 찌꺼기 픽셀로 보인다. 날개·왕관(외톨이 점 60%대)과 렌더 방식이 정반대라 같은 캐릭터 밑에 놓이면 이질적이다.
-- 크기 480x84, 배치 6칸x3줄, 칸 80x28 (가로: 무속성·화염·냉기·대지·성광·어둠, 세로: 기본·고급·전설), 기준점 칸 가운데, 발 기준선은 칸 위에서 18px (게임에서 x-40, feet-18에 그림)
-- 맞출 파일: `art_catalog/10_장비/날개_왕관_아틀라스/kain.png`, `art_catalog/10_장비/날개_왕관_아틀라스/sera.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw floor.png: a summoning-circle floor emblem seen from a low three-quarter top view, a flat ellipse lying on the ground under a chibi hero. Sheet 480x84, 6 columns x 3 rows, each cell 80x28, ellipse centred in its cell, the hero's feet line is 18 px from the top of the cell. Columns left to right are elements neutral, fire, ice, earth, holy, dark; rows top to bottom are tiers basic, advanced, legendary. The base is dark obsidian stone (near-black blue-violet, 4-5 tone steps, top-left light: a thin cool rim highlight on the upper-left edge and a darker shade on the lower-right), never pale silver or white. Element colour lives only in the inner rune ring and glyph lines: neutral grey-white, fire orange-red, ice cyan-blue, earth green, holy warm gold, dark violet. Tier shown by the rim trim: basic = plain dark stone with a dim element-coloured rune ring; advanced = a thin cold-iron trim and brighter rune ring with small glyph marks; legendary = a narrow dull antique-gold trim (not a wide bright yellow band) plus a few tiny glowing rune sparks. Keep the brightest pixels inside the rune ring so the emblem never outshines the hero standing on it. Match the detail density, chipped stone texture and outline of the wings and crowns in kain.png and sera.png. Replaces art_catalog/10_장비/바닥_소환진/floor.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
-```
-- 같은 내용 (한국어): 480x84, 80x28 칸 6x3(속성 × 단계). 받침은 어두운 흑요석 돌(4~5단계, 왼쪽 위 빛)로, 은백색은 쓰지 않는다. 속성 색은 안쪽 룬 고리에만 넣는다. 단계는 테두리로 구분한다(기본: 맨돌, 고급: 얇은 무쇠, 전설: 좁고 탁한 고금색). 가장 밝은 픽셀은 룬 고리 안에만 두어 캐릭터보다 튀지 않게 하고, 날개·왕관과 같은 디테일 밀도로 그린다.
-
-**3. 어둠 날개·왕관: 검은 판과 어두운 주인공 위에서 사라짐** (급함, 지적: 가독성·개성)
-- 파일: `art_catalog/10_장비/날개_왕관_아틀라스/(6개 모두) kain.png 외 5장 — 어둠 칸(6번째 칸, x 480~575)`
-- 문제: 어둠 날개와 왕관이 거의 검은 남색 한 덩어리라 실제 전투 칸(어두운 돌판·용암 판)에서 윤곽이 안 보이고, 녹스(어두운 로브)에 끼우면 날개와 왕관이 아예 묻힌다. 기본 단계 어둠 왕관은 얼룩 몇 점으로만 보여 왕관인지 알 수 없다.
-- 크기 칸 96x96, 날개는 기본 약 64x23 / 고급 약 66x25 / 전설 약 84x30, 왕관은 기본 약 22x12 / 고급 27x15 / 전설 29x17, 배치 한 장 672x576 / 7칸x6줄, 칸 96x96. 줄 0·2·4 = 기본·고급·전설 날개, 줄 1·3·5 = 같은 단계 왕관. 칸 순서 무속성·화염·냉기·대지·성광·어둠, 7번째 칸(줄 0) = 몸. 고칠 칸: 6번째 칸(어둠)의 줄 0~5 여섯 칸, 기준점 몸 기준점 = 칸 안 x46, 발밑 y86. 날개 붙는 자리 = 등(칸 x46, y약 52), 왕관 아랫변 = y39에 맞춤(지금 자리 그대로)
-- 맞출 파일: `art_catalog/10_장비/날개_왕관_아틀라스/kain.png (같은 줄의 화염·냉기 칸 크기와 자리)`, `art_catalog/10_장비/날개_왕관_아틀라스/nox.png`, `art_catalog/10_장비/바닥_소환진/floor.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw the DARK element column (6th column, cells x=480..575) of a hero gear atlas 672x576 made of 96x96 cells, 7 columns x 6 rows; rows 0/2/4 are back wings for tiers basic/advanced/legendary, rows 1/3/5 are crowns for the same tiers; keep every other cell untouched. Wings: a pair of spread demonic wings seen from the front, symmetric left and right of the spine at cell x=46, y~52, sizes basic ~64x23, advanced ~66x25, legendary ~84x30 px, same footprint as the fire and ice wings in the same rows. Give them a clearly different silhouette from feathered wings: bat-like membrane wings with 3-4 bony finger spars and ragged, torn trailing edges. Colour: deep violet-black body (#1a1030 to #3a2160) but with a bright violet rim light along the top edge and spars (#8a5cff, #c9a6ff highlight, light from the upper left) so the shape stays readable on a near-black stone floor; advanced tier adds a thin silver bone trim and 2-3 glowing violet runes on the membrane; legendary adds gold-trimmed spars, a glowing amethyst at each wing root and wisps of purple smoke at the tips. Crowns (sit on the head, bottom edge on cell y=39, centred on x=46): basic ~22x12 a jagged black iron circlet with three thorn spikes and ONE bright violet gem in the centre plus a 1px lilac highlight along the band; advanced ~27x15 five curved horn spikes with silver rim and violet gem; legendary ~29x17 tall horned crown, gold edging, large glowing amethyst and two smaller gems. Every dark piece must keep a lit edge of #8a5cff or lighter on at least its top outline. Files to replace: the dark column in kain.png, sera.png, nox.png, roan.png, erin.png, chloe.png (same pieces, same cell positions). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
-```
-- 같은 내용 (한국어): 어둠 칸 6개(날개 3단계·왕관 3단계)를 다시 그린다. 날개는 깃털 대신 박쥐형 막날개(뼈대 3~4개, 찢긴 끝)로 실루엣부터 다르게, 몸통은 검보라지만 윗변·뼈대에 밝은 보라 테두리 빛(#8a5cff~#c9a6ff)을 넣어 검은 판 위에서도 보이게. 고급은 은 뼈대·보라 룬, 전설은 금 뼈대·자수정·보라 연기. 왕관은 기본도 가운데 밝은 보라 보석 1개와 연보라 띠 하이라이트를 넣어 얼룩이 아니라 왕관으로 읽히게. 크기·자리는 지금과 같게, 6개 아틀라스 모두 적용.
-
-**4. 어둠 1·2단계 날개: 거의 검정이라 다른 속성 날개와 명도 규칙이 다름** (보통, 지적: 통일감)
-- 파일: `art_catalog/10_장비/날개_왕관_아틀라스/nox.png`
-- 문제: 1단계 어둠 날개(줄 0 칸 5)는 남색에 가까운 검정 덩어리라서 다른 5속성 기본 날개처럼 중간 톤과 하이라이트가 없다. 녹스의 어두운 로브·후드와 겹치면 실루엣이 사라지고, 같은 줄의 다른 날개보다 한 단계 덜 그린 것처럼 보인다. 2단계(줄 2 칸 5)도 어둡고, 3단계에서 갑자기 선명한 보라로 바뀐다.
-- 크기 672x576 중 줄 0·2의 칸 5 (각 96x96, 날개 폭 약 64~70px), 배치 7칸x6줄, 칸 96x96. 고칠 곳은 줄 0 칸 5(기본 어둠 날개), 줄 2 칸 5(고급 어둠 날개), 기준점 발밑 가운데(x46, y86) 기준 칸. 날개 위치·폭은 같은 줄 다른 속성 날개와 똑같이
-- 맞출 파일: `art_catalog/10_장비/날개_왕관_아틀라스/nox.png`, `art_catalog/10_장비/날개_왕관_아틀라스/kain.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw the dark-element back wings for the basic tier (row 0, column 5) and the advanced tier (row 2, column 5) of the hero gear atlas, a 672x576 sheet of 96x96 cells, 7 columns x 6 rows, hero feet at x46, y86. A pair of small feathered wings seen from behind the hero, spreading left and right at shoulder height, exactly the same position, span and silhouette as the other elements' wings in the same row (basic about 64 px span, advanced about 70 px). Colour: a deep violet ramp, not near-black: darkest violet-black, dark violet, mid violet, muted lilac highlight on the upper-left feather edges (top-left light), so the value range matches the fire, ice and earth wings in the same row. Advanced tier adds a few slightly brighter violet feather tips and one small amethyst glint at the wing joint, still clearly simpler than the legendary dark wings in row 4. The wings must stay readable against a dark hooded robe. Fix the same cells in all six hero atlases (nox.png, kain.png, sera.png, roan.png, erin.png, chloe.png) at each one's existing offset. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
-```
-- 같은 내용 (한국어): 어둠 날개 기본(줄0 칸5)·고급(줄2 칸5)을 검정 덩어리에서 보라 4~5단계(검보라→보라→중간 보라→라일락 하이라이트, 왼쪽 위 빛)로 바꾼다. 다른 속성 날개와 명도 폭을 맞추고, 위치·폭·실루엣은 같은 줄과 똑같이 둔다. 고급에는 깃 끝과 자수정 반짝임을 조금 더한다. 6명 아틀라스 모두 고친다.
-
-**5. 날개: 6속성이 같은 깃털 모양을 색만 바꾼 것이라 개성이 약함** (보통, 지적: 가독성·개성)
-- 파일: `art_catalog/10_장비/날개_왕관_아틀라스/(6개 모두) kain.png 외 5장 — 화염·냉기·대지·성광 날개 칸(줄 0·2·4, 칸 2~5)`
-- 문제: 날개는 단계마다 실루엣이 완전히 같고 색만 다르다. 화염 날개에 불꽃이, 냉기 날개에 얼음 결정이, 대지 날개에 잎이 없어 색을 못 가리는 순간(작은 화면, 비슷한 색 배경) 속성이 안 읽히고, 꾸미기 상품으로서 갖고 싶은 개성이 부족하다(왕관은 속성마다 모양이 달라 잘 읽힘).
-- 크기 칸 96x96, 날개 기본 약 64x23 / 고급 약 70x25 / 전설 약 84x30, 배치 한 장 672x576 / 7칸x6줄, 칸 96x96. 줄 0·2·4 = 기본·고급·전설 날개, 줄 1·3·5 = 같은 단계 왕관. 칸 순서 무속성·화염·냉기·대지·성광·어둠, 7번째 칸(줄 0) = 몸. 고칠 칸: 줄 0·2·4의 2~5번째 칸(화염·냉기·대지·성광) 12칸, 기준점 등 가운데(칸 x46, y약 52) 좌우 대칭, 발밑 y86 기준은 그대로
-- 맞출 파일: `art_catalog/10_장비/날개_왕관_아틀라스/kain.png (같은 줄 무속성 날개 크기와 자리)`, `art_catalog/10_장비/날개_왕관_아틀라스/kain.png (왕관 줄의 속성별 모양: 불꽃·얼음 가시·후광)`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw the back-wing cells for four elements in a hero gear atlas 672x576 of 96x96 cells, 7 columns x 6 rows: rows 0/2/4 = wings for tiers basic/advanced/legendary; columns 1..4 (x=96..479) = fire, ice, earth, holy. Leave the neutral column (feathered grey wings), the dark column, all crown rows and the body cell unchanged. Each wing pair is front-facing, symmetric about the spine at cell x=46, y~52, behind a chibi hero, with the same footprint as the neutral wings in the same row (basic ~64x23, advanced ~70x25, legendary ~84x30 px). Give each element its own silhouette so it reads even in greyscale: fire = wings made of layered flame tongues, tips flicking upward, red-orange-yellow with a bright yellow core near the root; ice = angular faceted crystal shards fanning out, pale cyan to white with hard blue facet shadows, no soft feathers; earth = overlapping broad leaves and vines with a few small flowers, leaf green with moss-brown stems; holy = long smooth swan feathers in warm white and gold with a thin gold halo arc behind them and 2-3 star sparkles. Light from the upper left. Advanced tier keeps the same shape with a silver trim band at the wing root; legendary adds a gold trim band, a gem of the element colour at each root and a larger, more elaborate outline. Files to replace: these 12 cells in kain.png, sera.png, nox.png, roan.png, erin.png, chloe.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
-```
-- 같은 내용 (한국어): 화염·냉기·대지·성광 날개 12칸(3단계×4속성)을 다시 그린다. 화염은 불꽃 혀가 겹친 날개, 냉기는 각진 얼음 결정 조각, 대지는 잎·덩굴·작은 꽃, 성광은 긴 백금 깃털+뒤쪽 금 후광 호와 별빛. 흑백으로 봐도 구분되는 실루엣. 고급은 날개 뿌리에 은 띠, 전설은 금 띠+속성 보석. 크기·자리는 무속성 날개와 같게, 6개 아틀라스 모두.
-
-**6. 기본·고급 무속성/대지 왕관: 어두운 머리 위에서 흙덩이처럼 보임** (보통, 지적: 가독성·개성)
-- 파일: `art_catalog/10_장비/날개_왕관_아틀라스/(6개 모두) kain.png 외 5장 — 무속성·대지 왕관 칸(줄 1·3, 칸 1과 4)`
-- 문제: 기본 무속성 왕관은 어두운 회색이라 카인·녹스의 검은 머리와 붙어 안 보이고, 대지 왕관(기본·고급)은 탁한 올리브 덩어리라 잎 관이 아니라 흙덩이로 읽힌다.
-- 크기 기본 약 22x12, 고급 약 27x15, 배치 한 장 672x576 / 7칸x6줄, 칸 96x96. 줄 0·2·4 = 기본·고급·전설 날개, 줄 1·3·5 = 같은 단계 왕관. 칸 순서 무속성·화염·냉기·대지·성광·어둠, 7번째 칸(줄 0) = 몸. 고칠 칸: 줄 1과 줄 3의 1번째 칸(무속성)·4번째 칸(대지) 4칸, 기준점 왕관 아랫변 칸 y39, 가로 가운데 x46(지금 자리)
-- 맞출 파일: `art_catalog/10_장비/날개_왕관_아틀라스/kain.png (같은 줄 냉기·화염 왕관 크기)`, `art_catalog/10_장비/날개_왕관_아틀라스/kain.png (줄 5 전설 대지 왕관의 초록 보석)`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw four crown cells in a hero gear atlas 672x576 of 96x96 cells, 7 columns x 6 rows (rows 1/3/5 = crowns for tiers basic/advanced/legendary; column 0 = neutral at x=0..95, column 3 = earth at x=288..383). Cells to redraw: row 1 and row 3 of column 0 and column 3. Each crown is front-facing, worn on a chibi hero's head, bottom edge on cell y=39, centred on x=46; basic ~22x12 px, advanced ~27x15 px, same footprint as the ice and fire crowns in the same row. Neutral basic: a plain steel circlet with three short points, mid-to-light grey (#9a9aa8 band, #d8d8e0 top highlight) so it separates from black hair; neutral advanced: polished silver crown with five points and one small clear crystal. Earth basic: a ring of 5-6 bright leaf-green leaves (#3f8a3a, #7cc95a highlight) on a thin brown twig band with one tiny pink or white flower; earth advanced: taller laurel of pointed leaves on a silver band with a small emerald in the centre. Leaves must be individually readable at 1x, no muddy olive mass. Light from the upper left. Files to replace: these four cells in kain.png, sera.png, nox.png, roan.png, erin.png, chloe.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
-```
-- 같은 내용 (한국어): 무속성·대지 왕관의 기본·고급 4칸을 다시 그린다. 무속성 기본은 밝은 회색 강철 서클릿(검은 머리와 분리), 고급은 은빛 다섯 뾰족+작은 수정. 대지 기본은 밝은 초록 잎 5~6장+가는 갈색 띠+작은 꽃, 고급은 은 띠 월계관+에메랄드. 잎이 한 장씩 보이게, 탁한 올리브 덩어리 금지. 크기·자리는 같은 줄 왕관과 같게.
-
-**7. 기본↔고급 날개 차이가 작아 300G 강화가 눈에 안 띔** (여유, 지적: 가독성·개성)
-- 파일: `art_catalog/10_장비/날개_왕관_아틀라스/(6개 모두) kain.png 외 5장 — 고급 날개 줄(줄 2)`
-- 문제: 고급 날개는 기본보다 몇 px 크고 약간 밝을 뿐 모양이 같아 전투 크기에서 거의 구분되지 않는다. 전설(금 테두리)은 확실히 다르지만, 고급 단계의 보상감이 약하다.
-- 크기 고급 날개 약 70x25 (기본 64x23, 전설 84x30 사이), 배치 한 장 672x576 / 7칸x6줄, 칸 96x96. 줄 0·2·4 = 기본·고급·전설 날개, 줄 1·3·5 = 같은 단계 왕관. 칸 순서 무속성·화염·냉기·대지·성광·어둠, 7번째 칸(줄 0) = 몸. 고칠 칸: 줄 2의 6칸(무속성~어둠), 기준점 등 가운데(칸 x46, y약 52), 지금 자리
-- 맞출 파일: `art_catalog/10_장비/날개_왕관_아틀라스/kain.png (줄 0 기본 날개, 줄 4 전설 날개)`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw row 2 (advanced-tier back wings, y=192..287) of a hero gear atlas 672x576 made of 96x96 cells, 7 columns x 6 rows; six cells, columns = neutral, fire, ice, earth, holy, dark. Keep each element's colours and the base wing shape of the basic row 0 in the same column, but make the advanced tier clearly richer at 1x: span about 74x27 px (between basic ~64x23 and legendary ~84x30), one extra outer row of longer feathers or spikes, a 2px polished silver trim band along the wing root and leading edge, and one small white sparkle pixel cluster on each wing. It must sit visibly between basic (plain) and legendary (gold trim, gems) in a three-step upgrade. Wings are front-facing and symmetric about the spine at cell x=46, y~52, behind a chibi hero. Light from the upper left. Files to replace: row 2 in kain.png, sera.png, nox.png, roan.png, erin.png, chloe.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
-```
-- 같은 내용 (한국어): 고급 날개 줄 6칸을 다시 그린다. 속성 색과 기본 모양은 유지하되 약 74x27로 키우고, 바깥 깃(가시) 한 줄 추가, 날개 뿌리·앞변에 2px 은 테두리, 날개마다 흰 반짝임 점. 기본(맨) → 고급(은) → 전설(금·보석)이 1배 크기에서 한눈에 구분되게.
 
 ### 12_아이콘 — 7.1점
 그림 품질 6.6 · 통일감 7.3 · 가독성·개성 7.4
@@ -2482,6 +2509,173 @@ Redraw a 28x28 menu icon of a crowned dragon head in side profile facing right: 
 Redraw the 'upgrade' UI icon as a 16x16 single image, centered. Show a gold ring seen at a slight top-down angle (clear oval band with a transparent hole in the middle) with a single bright cyan gem on top, and a bold upward-pointing green-cyan chevron arrow overlapping the lower right of the ring to signal 'level up'. The hole of the ring must be fully transparent so it reads as a ring and not an eye. Gold palette and outline weight like reward_medal.png, cyan accent like plus_rune.png. Replace upgrade_ring.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 16x16, 살짝 위에서 본 금반지(가운데 구멍은 투명)+위쪽 하늘색 보석+오른쪽 아래에 겹친 위쪽 화살표(강화 표시). 눈알로 안 보이게 구멍을 비울 것. upgrade_ring.png 교체.
+
+### 13_지도 — 7.0점
+그림 품질 7.0 · 통일감 6.6 · 가독성·개성 7.3
+- 그림 품질: 18개 모두 1배 원본 픽셀이고 반투명·안티에일리어싱 픽셀은 0개라 기본기는 깨끗하다. 세계지도·섬·깃발·탑·봉인석 대부분은 외곽선 #080911과 4~5단계 음영을 잘 지킨다. 다만 지역 배경(240x424) 여러 장에 그라데이션을 색 수만 줄여 찍은 띠·덩어리 자국(화염 중앙 얼룩, 어둠 V자 띠, 숲 계단 빛줄기, 냉기 사선 띠)이 남아 있고, 숲·냉기 봉인석은 잡티 같은 픽셀과 흐린 문양 때문에 다른 비석보다 확실히 거칠다.
+- 통일감: 봉인석·깃발·탑은 1px #080911 외곽선의 아이콘풍으로 서로 잘 맞고, 지역 배경 6장도 위에서 본 길 구도로 대체로 묶이지만 star.png는 혼자 정면 시점·평면 채색이고, 세계지도 위의 isle.png는 world.png와 밀도가 크게 달라 한 화면에서 그림체가 갈린다. 빛 방향(forest는 오른쪽 위, light는 위 가운데)과 성광 지역 색(light.png 이끼 폐허 vs 세계지도·전장의 흰 대성당)이 어긋나고, stone_forest만 돌이 아닌 흙 원통이다. 참고: 지역 배경(240x424)은 화면에서 약 1.6~2배로 늘어나 1배로 그려지는 봉인석·깃발보다 픽셀이 굵게 보여 도트 크기가 섞인다(해상도 규격이 고정이라 그림 교체가 아니라 표시 방식에서 정할 문제).
+- 가독성·개성: 실제 지도·지역 길 화면(390x844)에서 봉인석 7종은 윗면 무늬(벽돌·보라 고리·용암 균열·잔디·금빛 원·별자리·얼음)로 속성이 잘 갈리고, 지역 바닥 그림도 색만으로 어느 지역인지 바로 알 수 있다. 하지만 화염 바닥 가운데의 지워진 듯한 납작한 얼룩, 성좌 바닥에 박힌 갈색 원(눌러야 할 표식처럼 보임), 같은 계열 색 바닥 위에서 묻히는 성광·냉기·화염 봉인석, 세계지도에서 만년설 요새와 백은 대성당이 둘 다 흰 회색이라 헷갈리는 점이 눈에 띈다. 시련의 탑 아이콘은 32px 칩에서 보이긴 하지만 '성좌의 탑'다운 개성이 없다.
+
+**1. 화염 지역 배경: 중앙 바닥에 네모난 얼룩 덩어리** (급함, 지적: 그림 품질, 가독성·개성)
+- 파일: `art_catalog/13_지도/세계지도_지역/fire.png`
+- 문제: 길 중앙(대략 x40~200, y80~200)에 그라데이션을 색 수만 줄여 찍은 듯한 각진 어두운 얼룩판이 여러 겹 겹쳐 있어, 갈라진 바닥 무늬가 끊기고 압축 잡음처럼 보인다. 지역 화면 전체에 깔려서 바로 눈에 띈다.
+- 함께 본 지적 — 가독성·개성: 길 가운데(대략 x60~160, y80~170)에 갈라진 땅 무늬가 지워진 듯한 납작한 검붉은 덩어리와 세로 직사각형 띠가 있어, 지역 길 화면 7~9관문 사이에서 깨진 그림처럼 보인다. 바닥도 전체가 어두운 갈색이라 어두운 화염 봉인석이 묻힌다.
+- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`, `art_catalog/13_지도/세계지도_지역/star.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw fire.png, a 240x424 portrait full-frame region background for a dark fantasy volcanic area, seen from a high top-down angle looking along a path that runs from the bottom to the top of the frame. Centre: a wide cracked basalt floor of dark grey-brown polygonal plates with crisp 1px dark crack lines, evenly detailed from top to bottom, with no blotchy shadow patches; any shading on the floor uses clean hand-placed tone shapes (3-4 tones) or ordered dithering, never posterized blobs. Both side edges: glowing lava rivers (4 tones from deep red to pale yellow) hugging jagged rock spires, a few thin smoke plumes drawn as stepped pixel shapes, tiny ember specks. Light from the top left. Keep the composition, palette and level of detail of the existing fire.png sides, and match the clean floor rendering of light.png and star.png. Output file name: fire.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 240x424 세로 화염 지역 배경 다시 그리기. 중앙 현무암 바닥은 균일한 갈라짐 무늬와 손으로 찍은 3~4단 음영만, 얼룩 덩어리 금지. 양옆 용암 강(4단)과 바위 첨탑·연기는 유지. 왼쪽 위 빛, light/star 배경 수준의 깔끔한 바닥.
+
+**2. 숲 봉인석: 잡티 이끼와 튀는 연두색** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/13_지도/지역_봉인석/stone_forest.png`
+- 문제: 윗면 이끼가 무작위 점을 흩뿌린 잡음 픽셀이고, 연두색이 형광에 가까워 다른 6개 비석의 어두운 톤에서 혼자 튄다. 나이테 고리도 모서리가 뭉개져 문양이 읽히지 않는다.
+- 함께 본 지적 — 통일감: 다른 6개 봉인석은 모두 벽돌·돌 옆면의 원형 단 위에 속성 문양을 새긴 같은 형태인데, stone_forest만 잔디 윗면+흙 옆면이라 '봉인 비석' 세트에서 혼자 다른 물건처럼 보인다. 색 수도 15색으로 가장 많다.
+- 크기 88x64, 배치 한 장 (내용은 x3~85, y18~64), 기준점 아래 가운데
+- 맞출 파일: `art_catalog/13_지도/지역_봉인석/stone_fire.png`, `art_catalog/13_지도/지역_봉인석/stone_star.png`, `art_catalog/13_지도/지역_봉인석/stone_dark.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw stone_forest.png: a round seal pedestal for the forest region, seen from the same 3/4 top-down angle as the other region seal stones, 88x64 canvas with the pedestal occupying x3-85 and y18-64 exactly like stone_fire.png, anchored at bottom centre, transparent above. Shape: a thick tree-stump disc; top face shows clean concentric growth rings in 3 warm brown tones forming a readable glowing rune ring in muted moss green, with a few small moss clumps drawn as solid clustered shapes (not scattered single pixels); side wall is dark bark with vertical grooves and a short mossy overhang along the rim. Use a muted, deep forest-green palette (4 tones) that sits with the dark tones of stone_fire.png, stone_dark.png and stone_star.png; no neon lime. Light from the top left: left side lit, right side in shadow. Output file name: stone_forest.png, 88x64. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 88x64 숲 봉인석 다시 그리기(내용 위치 x3~85·y18~64, 아래 가운데 기준). 나무 그루터기 원판, 윗면 나이테 3단 + 차분한 이끼색 룬 고리, 이끼는 덩어리로만. 형광 연두 대신 깊은 숲색 4단, 왼쪽 위 빛.
+
+**3. 영혼의 성좌 지역 배경: 혼자 정면 시점·평평한 채색** (급함, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/13_지도/세계지도_지역/star.png`
+- 문제: 다른 6개 지역 배경은 모두 위에서 내려다본 길(양옆 지형, 가운데 길) 구도에 거친 질감 채색인데, star.png만 정면 시점(지평선·산·하늘)에 단색 면 위주의 단순한 채색이라 지역을 넘길 때 다른 게임 그림처럼 튄다. 바닥의 원형 궤도선도 장식 없이 밋밋해 같은 폴더 밀도(44색)가 가장 낮다.
+- 함께 본 지적 — 가독성·개성: 아래쪽에 단색 갈색 이중 원(점 4개)이 그려져 있어 바로 옆에 놓인 성좌 봉인석(금빛 원)과 겹쳐 보이고, 누를 수 있는 표식이나 덜 그린 자리처럼 읽힌다. 바닥색도 보라라서 망자의 계곡(dark.png)과 색이 비슷하다.
+- 크기 240x424, 배치 한 장, 기준점 전체 화면(가운데 기준, 세로형 cover로 늘려 씀)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/dark.png`, `art_catalog/13_지도/세계지도_지역/light.png`, `art_catalog/13_지도/세계지도_지역/border.png`, `art_catalog/13_지도/세계지도_지역/world.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Full-frame vertical region backdrop for the 'Constellation Sanctum' region, 240x424 px, seen from the same high top-down three-quarter camera as the other region backdrops: a stone path runs from the bottom edge up to the top edge through the middle third of the frame, framed on both sides by terrain. Terrain: dark violet-blue rock ledges with broken star-marked stone pillars and small floating rock shards on the left and right edges; the path is worn indigo flagstones with faint inlaid gold star-chart lines and a few glowing pale-cyan star points; at the top of the frame the path reaches a low stair toward a distant shrine (only its first steps visible, no sky, no horizon). Keep the central path area calm and mid-dark so pads and character sprites read on top of it. Light from the upper left; shadows fall to the lower right. Palette: deep indigo #1a1932, violet #3b3566, slate blue, muted gold accents, pale cyan stars; detail density and texture roughness matching dark.png and border.png (about 50 colours total). Replace art_catalog/13_지도/세계지도_지역/star.png, same size. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 영혼의 성좌 배경을 다른 지역처럼 위에서 본 세로 길 구도로 다시 그림. 양옆은 별 문양 바위·부서진 기둥, 가운데는 금빛 별자리 선이 박힌 남보라 돌길, 위쪽은 신전 계단 시작만. 하늘·지평선 없음, 빛은 왼쪽 위, dark/border와 같은 밀도. 240x424.
+
+**4. 성좌의 섬: 세계지도 위에서 혼자 단순한 아이콘풍** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/13_지도/세계지도_지역/isle.png`
+- 문제: 세계지도(world.png)는 128색의 촘촘한 질감·잔디·절벽 묘사인데, 그 바로 위에 뜨는 isle.png는 18색 평면 채색의 아이콘 그림이라 한 화면 안에서 그림체가 둘로 갈린다. 섬 바닥 절벽도 world.png의 갈색 층진 절벽과 전혀 다른 매끈한 회보라색이다.
+- 함께 본 지적 — 그림 품질: 세계지도(world.png) 위에 겹쳐 쓰이는데, world는 잔 디테일이 많은 고밀도 묘사인 반면 isle은 큰 면 위주 3~4색 단순 음영이라 같은 화면에서 픽셀 밀도가 달라 보인다. 바위 아랫면도 큰 사각 면 반복이라 성의 없어 보인다.
+- 크기 90x123, 배치 한 장, 기준점 섬 바닥 뾰족 끝 기준 가운데(현재 bbox 4,3–85,119 유지)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/world.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Floating sky island for the world map, 90x123 px, same high top-down three-quarter view and the same rendering density as world.png (textured grass tufts, layered rock strata, small highlight pixels, around 50-60 colours). Top: a small round plateau with a white-marble domed shrine of six columns in the centre, a ring of short broken pillars around the rim, a faint gold star-circle inlaid in the floor, and a hovering pale-gold diamond crystal above the dome. Underside: an inverted rocky cone with layered strata in the same brown-grey and slate tones as the cliffs of world.png, cut by a thin glowing cyan vein spiralling down, with a few small rock shards floating beside it. Light from the upper left, shadow side on the lower right. Keep the overall silhouette and footprint of the current file so it sits in the same spot above the world map. Replace art_catalog/13_지도/세계지도_지역/isle.png, same size. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 세계지도 위 성좌의 섬을 world.png와 같은 밀도(질감 잔디·층진 절벽, 50~60색)로 다시 그림. 위는 흰 대리석 원형 신전과 금빛 별 원, 아래는 world.png 절벽색의 바위 원뿔에 청록 빛줄기. 실루엣·크기 90x123 유지.
+
+**5. 어둠 지역 배경: 길 위 V자 색 띠** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/13_지도/세계지도_지역/dark.png`
+- 문제: 길 한가운데 보랏빛 바닥에 그라데이션을 몇 단계로 끊은 넓은 V자·세로 띠가 선명하게 남아 있어, 안개 표현이 아니라 색 단계 깨짐으로 보인다.
+- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/star.png`, `art_catalog/13_지도/세계지도_지역/border.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw dark.png, a 240x424 portrait full-frame region background for a haunted graveyard area, seen from a high top-down angle along a path running from bottom to top. Centre: a dusty violet dirt path with scattered pebbles, dead leaves and thin dark root cracks; the mist over the path is drawn as a few soft-edged but hard-pixel cloud shapes or ordered dithering, never as wide straight or V-shaped colour bands. Both sides: twisted leafless trees, leaning tombstones, broken iron fence, small pale cyan wisp lights with tiny pixel halos. Palette: 4-5 tones of violet and blue-grey plus a pale cyan accent. Light from the top left. Keep the existing layout and props of dark.png. Output file name: dark.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 240x424 어둠(묘지) 지역 배경 다시 그리기. 길 위 안개는 구름 모양 덩어리나 규칙 디더로만, V자·세로 색 띠 금지. 양옆 마른 나무·비석·철책·청록 도깨비불은 유지, 보라 4~5단, 왼쪽 위 빛.
+
+**6. 숲 지역 배경: 계단 모양 빛줄기와 텅 빈 길** (보통, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/13_지도/세계지도_지역/forest.png`
+- 문제: 길 위 햇빛 줄기가 각진 계단형 다각형으로 끊겨 있고, 길 자체는 거의 한 색 덩어리라 양옆의 촘촘한 풀·뿌리 묘사와 밀도 차이가 크다.
+- 함께 본 지적 — 통일감: 게임 규칙은 왼쪽 위 빛인데 forest.png의 큰 빛줄기 두 개는 오른쪽 위에서 왼쪽 아래로 비스듬히 떨어진다. 같은 폴더 water.png는 왼쪽 위에서 들어와 두 지역의 빛 방향이 서로 반대다.
+- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw forest.png, a 240x424 portrait full-frame region background for an ancient deep forest, seen from a high top-down angle along a mossy dirt path running from bottom to top. Centre path: packed earth with small stones, fallen leaves, moss patches and faint footprints so it carries the same detail density as the sides. Light shafts: 2-3 diagonal sunbeams from the top left drawn with straight clean edges and one lighter tone step (or a sparse ordered dither), not jagged stair-stepped polygons. Both sides: huge gnarled roots, ferns, mushrooms with pale caps, firefly specks. Palette: 4-5 deep greens, 3 earth browns. Keep the existing layout of forest.png. Output file name: forest.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 240x424 숲 지역 배경 다시 그리기. 가운데 흙길에 돌·잎·이끼를 채워 양옆과 밀도 맞춤. 빛줄기는 왼쪽 위에서 오는 곧은 2~3줄, 한 단계 밝은 색만(계단형 금지). 뿌리·고사리·버섯·반딧불 유지.
+
+**7. 냉기 지역 배경: 바닥 전체의 사선 줄무늬 띠** (보통, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/13_지도/세계지도_지역/water.png`
+- 문제: 얼음 바닥 전체에 넓은 사선 띠가 일정 간격으로 반복돼 빛 표현이 아니라 색 단계 띠처럼 보이고, 얼음 결·균열 묘사를 덮어 버린다.
+- 함께 본 지적 — 통일감: 다른 지역 배경은 외곽선 없이 질감으로 형태를 잡는데 water.png만 바위·얼음에 굵은 남색 선을 두르고 바닥 전체에 같은 간격의 빛 줄무늬를 깔아 만화 컷처럼 보인다. 지역을 넘길 때 그림체 차이가 느껴진다.
+- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`, `art_catalog/13_지도/세계지도_지역/star.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw water.png, a 240x424 portrait full-frame region background for a frozen canyon, seen from a high top-down angle along an icy floor running from bottom to top between cracked blue stone cliffs with hanging icicles. Floor: frosted pale-blue ice with clear crack lines, a few frozen puddles showing deeper blue, scattered snow pebbles and small ice crystal clusters; brightness falls off from the top left using hand-placed tone shapes, with at most one or two broad light beams, never repeating evenly spaced diagonal stripes. Palette: 5 blues from near-navy to near-white. Keep the existing cliffs and crystal props of water.png. Output file name: water.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 240x424 냉기(얼음 협곡) 배경 다시 그리기. 얼음 바닥은 균열·얼어붙은 웅덩이·결정으로 채우고, 빛은 왼쪽 위에서 손으로 찍은 명암, 빛줄기는 많아야 1~2줄. 반복 사선 띠 금지. 파랑 5단.
+
+**8. 냉기 봉인석: 윗면이 얼룩지고 문양이 안 읽힘** (보통, 지적: 그림 품질, 가독성·개성)
+- 파일: `art_catalog/13_지도/지역_봉인석/stone_water.png`
+- 문제: 윗면이 크고 작은 파랑 얼룩 덩어리로만 채워져 가운데 룬 고리가 거의 보이지 않고, 흰 테두리와 밝은 하늘색이 붙어 형태가 흐릿하다. 다른 비석처럼 고리 문양이 또렷해야 한다.
+- 함께 본 지적 — 가독성·개성: 몸통 전체가 연하늘·흰색이라 만년설 요새 바닥(water.png)의 연한 얼음색과 겹쳐 외곽선 말고는 구분이 약하다.
+- 크기 88x64, 배치 한 장 (내용은 x3~85, y18~64), 기준점 아래 가운데
+- 맞출 파일: `art_catalog/13_지도/지역_봉인석/stone_star.png`, `art_catalog/13_지도/지역_봉인석/stone_dark.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw stone_water.png: a round seal pedestal for the frost region, same 3/4 top-down angle, same silhouette and placement as stone_star.png (88x64 canvas, pedestal at x3-85 and y18-64, anchored at bottom centre, transparent above). Top face: smooth frozen ice in 3 blues with a clearly readable double rune ring in near-white with a few small rune ticks, framed by a darker blue rim so the ring stands out; one or two crisp crack lines. Side wall: blue stone blocks with short icicles hanging from the rim, left side lit and right side in shadow (light from the top left). Keep strong value contrast between rim, top face and ring. Output file name: stone_water.png, 88x64. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 88x64 냉기 봉인석 다시 그리기(stone_star와 같은 형태·위치). 윗면은 3단 파랑 얼음에 흰색 이중 룬 고리를 또렷하게, 진한 파랑 테두리로 대비. 옆면 푸른 돌+고드름, 왼쪽 위 빛.
+
+**9. 백은 대성당 배경: 흐린 이끼 폐허라 세계지도·전장과 색이 다름** (보통, 지적: 통일감)
+- 파일: `art_catalog/13_지도/세계지도_지역/light.png`
+- 문제: 세계지도의 성광 지역은 흰·연보라 설산과 하얀 대성당, 전장 배경 light_tall.png는 흰 대리석+금 무늬인데, light.png는 누런 이끼가 덮인 어두운 회갈색 폐허라 같은 지역으로 안 읽힌다. 빛도 화면 위 가운데에서 둥글게 번져 왼쪽 위 규칙과 어긋난다.
+- 크기 240x424, 배치 한 장, 기준점 전체 화면
+- 맞출 파일: `art_catalog/15_etc/전장_및_로비시설_배경/light_tall.png`, `art_catalog/13_지도/세계지도_지역/world.png`, `art_catalog/13_지도/세계지도_지역/border.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Full-frame vertical region backdrop for the 'White Silver Cathedral' holy-light region, 240x424 px, high top-down three-quarter view like the other region backdrops: a wide processional path of pale cream-white marble flagstones runs from the bottom edge to the top edge through the middle, with thin inlaid gold lines and a small gold sun emblem every so often; on both sides, white marble colonnades, kneeling angel statues and low balustrades, with patches of light snow at the edges; at the top of the frame the first steps of a cathedral stair. Light from the upper left as one or two flat stepped bands of warm pale light (hard edges, no radial glow), shadows in cool lavender-grey on the lower right. Palette: white #e8e4dc, cream, lavender-grey shadows, muted gold #c8a24a accents, no mossy yellow-brown. Keep the central path calm so pads and sprites read on top. Detail density like border.png. Replace art_catalog/13_지도/세계지도_지역/light.png, same size. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 백은 대성당 배경을 흰 대리석+금 무늬 행렬길로 다시 그림. 양옆 흰 기둥·천사상·눈, 위쪽 대성당 계단. 빛은 왼쪽 위 단단한 띠, 그림자는 연보라 회색. 누런 이끼·둥근 빛 번짐 없앰. light_tall·세계지도 색과 맞춤.
+
+**10. 성광 봉인석: 밝은 돌바닥 위에서 묻힘** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/13_지도/지역_봉인석/stone_light.png`
+- 문제: 크림색 몸통이 백은 대성당 바닥(light.png)의 밝은 돌길과 거의 같은 밝기라, 길 화면에서 관문 자리가 잘 안 보인다.
+- 크기 88x64, 배치 한 장, 기준점 아래 가운데(받침 바닥)
+- 맞출 파일: `art_catalog/13_지도/지역_봉인석/stone_border.png`, `art_catalog/13_지도/지역_봉인석/stone_star.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the holy light region stage platform: a short round stone pedestal seen from a three-quarter top view, 88x64 px, single image, anchored at the bottom centre, same shape, ellipse proportions and thickness as stone_border.png and stone_star.png. Top face: polished ivory marble with a bright gold ring and a small glowing golden sun disc in the centre, as now. Side wall: change it to a much darker warm bronze-brown band (dark value) with small gold rivet dots, and add a 1-2 px dark shadow line under the top rim, so the platform separates clearly from a pale cream cobblestone ground. Light from the upper left. Replace file stone_light.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): stone_light.png(88x64, 아래 가운데 기준). 윗면 상아 대리석+금빛 고리+해 무늬는 유지, 옆면을 짙은 청동 갈색 띠로 바꾸고 윗테 아래 그림자 줄을 넣어 밝은 돌바닥 위에서 떠 보이게.
+
+**11. 화염 봉인석: 어두운 용암 바닥에 묻힘** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/13_지도/지역_봉인석/stone_fire.png`
+- 문제: 검은 현무암 몸통이 용암 화구의 어두운 갈색 바닥과 밝기가 같아, 용암 균열 몇 줄만 보이고 관문 자리 모양이 잘 안 잡힌다.
+- 크기 88x64, 배치 한 장, 기준점 아래 가운데(받침 바닥)
+- 맞출 파일: `art_catalog/13_지도/지역_봉인석/stone_dark.png`, `art_catalog/13_지도/지역_봉인석/stone_border.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the fire region stage platform: a short round pedestal seen from a three-quarter top view, 88x64 px, single image, anchored at the bottom centre, same shape, ellipse proportions and thickness as stone_border.png and stone_dark.png. Top face: dark basalt with branching glowing lava cracks, as now, but add a continuous 1-2 px bright orange-to-yellow glowing rim along the whole top edge of the ellipse and a lighter grey-brown highlight on the upper-left part of the top face, so the platform silhouette stands out on a dark brown volcanic ground. Side wall: dark basalt with a few short vertical lava seams. Light from the upper left. Replace file stone_fire.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): stone_fire.png(88x64, 아래 가운데 기준). 현무암+용암 균열은 유지하되 윗면 둘레 전체에 밝은 주황·노랑 테를 두르고 윗면 왼쪽 위에 밝은 하이라이트를 넣어 어두운 용암 바닥에서 모양이 보이게.
+
+**12. 세계지도: 만년설 요새와 백은 대성당이 둘 다 흰 회색** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/13_지도/세계지도_지역/world.png`
+- 문제: 위쪽 왼편(냉기)과 오른편(성광) 구역이 둘 다 흰 눈산+회색 건물이라 이름표를 가리면 어느 쪽이 성광인지 구분이 안 된다. 다른 구역(초록 숲·붉은 화산·보라 계곡)처럼 색만으로 속성이 보여야 한다.
+- 크기 384x367, 배치 한 장, 기준점 아래 가운데(섬 밑동), 지역 위치는 코드의 퍼센트 좌표에 맞춰 그대로
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`, `art_catalog/13_지도/세계지도_지역/water.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Revise the world map island, 384x367 px, single image, round floating island seen from a three-quarter top view, transparent outside the island. Keep every region in exactly the same place and size as in the current world.png: frost fortress on snowy mountains at upper left, holy cathedral town at upper right, ancient forest at left, volcano at right, haunted purple valley at bottom, the small border village with farm fields in the centre, and the dirt roads joining them. Change only the upper-right holy region: recolour its mountains and ground to warm ivory and pale gold, give the cathedral white walls with gold roofs and a soft golden halo of light rays above it, and add small golden banners, so it reads warm gold. Push the upper-left frost region to cooler icy blue and cyan with blue-shadowed snow, so the two top regions are clearly different by colour alone. Light from the upper left. Replace file world.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): world.png(384x367) 구역 배치는 그대로 두고, 오른쪽 위 성광 구역을 따뜻한 상아·금색(금빛 지붕, 빛줄기, 금 깃발)으로, 왼쪽 위 냉기 구역은 더 차가운 얼음 파랑으로 옮겨 색만으로 두 구역을 구분.
+
+**13. 변경 마을 배경: 등불 빛무리가 격자 점 모양** (여유, 지적: 그림 품질)
+- 파일: `art_catalog/13_지도/세계지도_지역/border.png`
+- 문제: 등불 주변 노란 빛무리가 둥근 그라데이션을 색 수만 줄인 결과라 격자형 점무늬로 깨져 있고, 길 바닥에도 흐릿한 점 노이즈가 넓게 깔려 있다.
+- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw border.png, a 240x424 portrait full-frame region background for a frontier village at dusk, seen from a high top-down angle along a wide dirt road running from bottom to top. Keep the existing layout: wooden houses with slate roofs at the corners, low dry-stone walls along both road edges, broken wooden fences, a cart, iron street lamps. Lamp glow: each pool of light is 2-3 concentric hard-edged tone rings of warm amber (or a clean ordered dither), never a grid of scattered dots. Road: packed brown earth with wheel ruts, small stones and dry grass tufts drawn deliberately, no blurry dot noise. Palette: 4-5 warm browns, 3 slate greys, 3 amber tones. Light from the top left plus local lamp light. Output file name: border.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
+```
+- 같은 내용 (한국어): 240x424 변경 마을 배경 다시 그리기(배치 유지). 등불 빛무리는 2~3겹 딱 떨어지는 호박색 고리나 규칙 디더로, 격자 점 금지. 흙길은 바퀴자국·돌·마른 풀을 의도적으로 찍고 흐린 점 잡음 제거.
+
+**14. 시련의 탑: 흔한 성탑이라 '성좌의 탑' 느낌이 없음** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/13_지도/시련의탑/tower.png`
+- 문제: 홈 화면 칩(높이 32px, 작은 화면 26px)에서 회색 돌탑+빨간 깃발로만 보여, 일반 성 아이콘과 다를 바 없고 지역 클리어 깃발(flag.png)의 빨강과도 겹친다.
+- 크기 40x56, 배치 한 장, 기준점 아래 가운데(탑 밑동)
+- 맞출 파일: `art_catalog/13_지도/세계지도_지역/isle.png`, `art_catalog/13_지도/세계지도_지역/flag.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the trial tower icon: a tall, narrow, slightly tapering stone spire seen from the front, 40x56 px, single image, anchored at the bottom centre. Dark slate-blue stone with clearly stacked tiers separated by thin gold bands (suggesting many floors), two or three glowing pale-gold windows, and at the very top a floating four-point gold star crystal instead of a flag, with 2-3 tiny silver sparkle pixels around it, echoing the gold crystal above isle.png. No red anywhere, so it never looks like the red clear flag flag.png. The silhouette must stay readable when shown at 32 px high: keep the outline bold and the tier bands simple. Light from the upper left. Replace file tower.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): tower.png(40x56, 아래 가운데 기준). 짙은 청회색 층층 탑, 층마다 금띠, 금빛 창, 꼭대기는 빨간 깃발 대신 떠 있는 금빛 별 결정(isle.png와 맞춤). 빨강은 빼서 클리어 깃발과 안 겹치게, 32px에서도 실루엣이 읽히게.
 
 ### 14_카드_카드일러스트 — 6.5점
 그림 품질 5.8 · 통일감 7.0 · 가독성·개성 6.6
@@ -2879,170 +3073,3 @@ Redraw the neutral (no element) battle arena background neutral_tall.png (240x43
 Redraw the shop product icon shop_noads.png (128x128 px, centred, anchor at centre) for the 'remove ads' purchase. Keep the ornate gold medallion frame language of shop_speed2x.png (gold filigree ring, small wings or crown accent, deep navy inner disc) so the two premium products look like a pair. Inside the disc draw a small pixel video-screen shape with a bold play triangle in the middle, clearly recognisable as a video ad, covered by a thick diagonal crimson prohibition slash with a round crimson ring, the slash 6-8 px wide so it reads at 48 px display size. High contrast between screen (light grey-white) and navy disc. Light from the upper left. Match shop_speed2x.png in size, outline weight and gold palette; replace shop_noads.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 2배속 아이콘과 짝이 되는 금 메달 테두리+남색 원판 안에, 재생 삼각형이 있는 영상 화면을 그리고 굵은 진홍 금지 원+빗금(6~8px)을 덮음. 48px로 줄여도 '광고 없음'으로 읽히게.
-
-### 13_지도 — 7.0점
-그림 품질 7.0 · 통일감 6.6 · 가독성·개성 7.3
-- 그림 품질: 18개 모두 1배 원본 픽셀이고 반투명·안티에일리어싱 픽셀은 0개라 기본기는 깨끗하다. 세계지도·섬·깃발·탑·봉인석 대부분은 외곽선 #080911과 4~5단계 음영을 잘 지킨다. 다만 지역 배경(240x424) 여러 장에 그라데이션을 색 수만 줄여 찍은 띠·덩어리 자국(화염 중앙 얼룩, 어둠 V자 띠, 숲 계단 빛줄기, 냉기 사선 띠)이 남아 있고, 숲·냉기 봉인석은 잡티 같은 픽셀과 흐린 문양 때문에 다른 비석보다 확실히 거칠다.
-- 통일감: 봉인석·깃발·탑은 1px #080911 외곽선의 아이콘풍으로 서로 잘 맞고, 지역 배경 6장도 위에서 본 길 구도로 대체로 묶이지만 star.png는 혼자 정면 시점·평면 채색이고, 세계지도 위의 isle.png는 world.png와 밀도가 크게 달라 한 화면에서 그림체가 갈린다. 빛 방향(forest는 오른쪽 위, light는 위 가운데)과 성광 지역 색(light.png 이끼 폐허 vs 세계지도·전장의 흰 대성당)이 어긋나고, stone_forest만 돌이 아닌 흙 원통이다. 참고: 지역 배경(240x424)은 화면에서 약 1.6~2배로 늘어나 1배로 그려지는 봉인석·깃발보다 픽셀이 굵게 보여 도트 크기가 섞인다(해상도 규격이 고정이라 그림 교체가 아니라 표시 방식에서 정할 문제).
-- 가독성·개성: 실제 지도·지역 길 화면(390x844)에서 봉인석 7종은 윗면 무늬(벽돌·보라 고리·용암 균열·잔디·금빛 원·별자리·얼음)로 속성이 잘 갈리고, 지역 바닥 그림도 색만으로 어느 지역인지 바로 알 수 있다. 하지만 화염 바닥 가운데의 지워진 듯한 납작한 얼룩, 성좌 바닥에 박힌 갈색 원(눌러야 할 표식처럼 보임), 같은 계열 색 바닥 위에서 묻히는 성광·냉기·화염 봉인석, 세계지도에서 만년설 요새와 백은 대성당이 둘 다 흰 회색이라 헷갈리는 점이 눈에 띈다. 시련의 탑 아이콘은 32px 칩에서 보이긴 하지만 '성좌의 탑'다운 개성이 없다.
-
-**1. 화염 지역 배경: 중앙 바닥에 네모난 얼룩 덩어리** (급함, 지적: 그림 품질, 가독성·개성)
-- 파일: `art_catalog/13_지도/세계지도_지역/fire.png`
-- 문제: 길 중앙(대략 x40~200, y80~200)에 그라데이션을 색 수만 줄여 찍은 듯한 각진 어두운 얼룩판이 여러 겹 겹쳐 있어, 갈라진 바닥 무늬가 끊기고 압축 잡음처럼 보인다. 지역 화면 전체에 깔려서 바로 눈에 띈다.
-- 함께 본 지적 — 가독성·개성: 길 가운데(대략 x60~160, y80~170)에 갈라진 땅 무늬가 지워진 듯한 납작한 검붉은 덩어리와 세로 직사각형 띠가 있어, 지역 길 화면 7~9관문 사이에서 깨진 그림처럼 보인다. 바닥도 전체가 어두운 갈색이라 어두운 화염 봉인석이 묻힌다.
-- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
-- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`, `art_catalog/13_지도/세계지도_지역/star.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw fire.png, a 240x424 portrait full-frame region background for a dark fantasy volcanic area, seen from a high top-down angle looking along a path that runs from the bottom to the top of the frame. Centre: a wide cracked basalt floor of dark grey-brown polygonal plates with crisp 1px dark crack lines, evenly detailed from top to bottom, with no blotchy shadow patches; any shading on the floor uses clean hand-placed tone shapes (3-4 tones) or ordered dithering, never posterized blobs. Both side edges: glowing lava rivers (4 tones from deep red to pale yellow) hugging jagged rock spires, a few thin smoke plumes drawn as stepped pixel shapes, tiny ember specks. Light from the top left. Keep the composition, palette and level of detail of the existing fire.png sides, and match the clean floor rendering of light.png and star.png. Output file name: fire.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
-```
-- 같은 내용 (한국어): 240x424 세로 화염 지역 배경 다시 그리기. 중앙 현무암 바닥은 균일한 갈라짐 무늬와 손으로 찍은 3~4단 음영만, 얼룩 덩어리 금지. 양옆 용암 강(4단)과 바위 첨탑·연기는 유지. 왼쪽 위 빛, light/star 배경 수준의 깔끔한 바닥.
-
-**2. 숲 봉인석: 잡티 이끼와 튀는 연두색** (급함, 지적: 그림 품질, 통일감)
-- 파일: `art_catalog/13_지도/지역_봉인석/stone_forest.png`
-- 문제: 윗면 이끼가 무작위 점을 흩뿌린 잡음 픽셀이고, 연두색이 형광에 가까워 다른 6개 비석의 어두운 톤에서 혼자 튄다. 나이테 고리도 모서리가 뭉개져 문양이 읽히지 않는다.
-- 함께 본 지적 — 통일감: 다른 6개 봉인석은 모두 벽돌·돌 옆면의 원형 단 위에 속성 문양을 새긴 같은 형태인데, stone_forest만 잔디 윗면+흙 옆면이라 '봉인 비석' 세트에서 혼자 다른 물건처럼 보인다. 색 수도 15색으로 가장 많다.
-- 크기 88x64, 배치 한 장 (내용은 x3~85, y18~64), 기준점 아래 가운데
-- 맞출 파일: `art_catalog/13_지도/지역_봉인석/stone_fire.png`, `art_catalog/13_지도/지역_봉인석/stone_star.png`, `art_catalog/13_지도/지역_봉인석/stone_dark.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw stone_forest.png: a round seal pedestal for the forest region, seen from the same 3/4 top-down angle as the other region seal stones, 88x64 canvas with the pedestal occupying x3-85 and y18-64 exactly like stone_fire.png, anchored at bottom centre, transparent above. Shape: a thick tree-stump disc; top face shows clean concentric growth rings in 3 warm brown tones forming a readable glowing rune ring in muted moss green, with a few small moss clumps drawn as solid clustered shapes (not scattered single pixels); side wall is dark bark with vertical grooves and a short mossy overhang along the rim. Use a muted, deep forest-green palette (4 tones) that sits with the dark tones of stone_fire.png, stone_dark.png and stone_star.png; no neon lime. Light from the top left: left side lit, right side in shadow. Output file name: stone_forest.png, 88x64. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
-```
-- 같은 내용 (한국어): 88x64 숲 봉인석 다시 그리기(내용 위치 x3~85·y18~64, 아래 가운데 기준). 나무 그루터기 원판, 윗면 나이테 3단 + 차분한 이끼색 룬 고리, 이끼는 덩어리로만. 형광 연두 대신 깊은 숲색 4단, 왼쪽 위 빛.
-
-**3. 영혼의 성좌 지역 배경: 혼자 정면 시점·평평한 채색** (급함, 지적: 통일감, 가독성·개성)
-- 파일: `art_catalog/13_지도/세계지도_지역/star.png`
-- 문제: 다른 6개 지역 배경은 모두 위에서 내려다본 길(양옆 지형, 가운데 길) 구도에 거친 질감 채색인데, star.png만 정면 시점(지평선·산·하늘)에 단색 면 위주의 단순한 채색이라 지역을 넘길 때 다른 게임 그림처럼 튄다. 바닥의 원형 궤도선도 장식 없이 밋밋해 같은 폴더 밀도(44색)가 가장 낮다.
-- 함께 본 지적 — 가독성·개성: 아래쪽에 단색 갈색 이중 원(점 4개)이 그려져 있어 바로 옆에 놓인 성좌 봉인석(금빛 원)과 겹쳐 보이고, 누를 수 있는 표식이나 덜 그린 자리처럼 읽힌다. 바닥색도 보라라서 망자의 계곡(dark.png)과 색이 비슷하다.
-- 크기 240x424, 배치 한 장, 기준점 전체 화면(가운데 기준, 세로형 cover로 늘려 씀)
-- 맞출 파일: `art_catalog/13_지도/세계지도_지역/dark.png`, `art_catalog/13_지도/세계지도_지역/light.png`, `art_catalog/13_지도/세계지도_지역/border.png`, `art_catalog/13_지도/세계지도_지역/world.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Full-frame vertical region backdrop for the 'Constellation Sanctum' region, 240x424 px, seen from the same high top-down three-quarter camera as the other region backdrops: a stone path runs from the bottom edge up to the top edge through the middle third of the frame, framed on both sides by terrain. Terrain: dark violet-blue rock ledges with broken star-marked stone pillars and small floating rock shards on the left and right edges; the path is worn indigo flagstones with faint inlaid gold star-chart lines and a few glowing pale-cyan star points; at the top of the frame the path reaches a low stair toward a distant shrine (only its first steps visible, no sky, no horizon). Keep the central path area calm and mid-dark so pads and character sprites read on top of it. Light from the upper left; shadows fall to the lower right. Palette: deep indigo #1a1932, violet #3b3566, slate blue, muted gold accents, pale cyan stars; detail density and texture roughness matching dark.png and border.png (about 50 colours total). Replace art_catalog/13_지도/세계지도_지역/star.png, same size. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
-```
-- 같은 내용 (한국어): 영혼의 성좌 배경을 다른 지역처럼 위에서 본 세로 길 구도로 다시 그림. 양옆은 별 문양 바위·부서진 기둥, 가운데는 금빛 별자리 선이 박힌 남보라 돌길, 위쪽은 신전 계단 시작만. 하늘·지평선 없음, 빛은 왼쪽 위, dark/border와 같은 밀도. 240x424.
-
-**4. 성좌의 섬: 세계지도 위에서 혼자 단순한 아이콘풍** (급함, 지적: 그림 품질, 통일감)
-- 파일: `art_catalog/13_지도/세계지도_지역/isle.png`
-- 문제: 세계지도(world.png)는 128색의 촘촘한 질감·잔디·절벽 묘사인데, 그 바로 위에 뜨는 isle.png는 18색 평면 채색의 아이콘 그림이라 한 화면 안에서 그림체가 둘로 갈린다. 섬 바닥 절벽도 world.png의 갈색 층진 절벽과 전혀 다른 매끈한 회보라색이다.
-- 함께 본 지적 — 그림 품질: 세계지도(world.png) 위에 겹쳐 쓰이는데, world는 잔 디테일이 많은 고밀도 묘사인 반면 isle은 큰 면 위주 3~4색 단순 음영이라 같은 화면에서 픽셀 밀도가 달라 보인다. 바위 아랫면도 큰 사각 면 반복이라 성의 없어 보인다.
-- 크기 90x123, 배치 한 장, 기준점 섬 바닥 뾰족 끝 기준 가운데(현재 bbox 4,3–85,119 유지)
-- 맞출 파일: `art_catalog/13_지도/세계지도_지역/world.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Floating sky island for the world map, 90x123 px, same high top-down three-quarter view and the same rendering density as world.png (textured grass tufts, layered rock strata, small highlight pixels, around 50-60 colours). Top: a small round plateau with a white-marble domed shrine of six columns in the centre, a ring of short broken pillars around the rim, a faint gold star-circle inlaid in the floor, and a hovering pale-gold diamond crystal above the dome. Underside: an inverted rocky cone with layered strata in the same brown-grey and slate tones as the cliffs of world.png, cut by a thin glowing cyan vein spiralling down, with a few small rock shards floating beside it. Light from the upper left, shadow side on the lower right. Keep the overall silhouette and footprint of the current file so it sits in the same spot above the world map. Replace art_catalog/13_지도/세계지도_지역/isle.png, same size. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
-```
-- 같은 내용 (한국어): 세계지도 위 성좌의 섬을 world.png와 같은 밀도(질감 잔디·층진 절벽, 50~60색)로 다시 그림. 위는 흰 대리석 원형 신전과 금빛 별 원, 아래는 world.png 절벽색의 바위 원뿔에 청록 빛줄기. 실루엣·크기 90x123 유지.
-
-**5. 어둠 지역 배경: 길 위 V자 색 띠** (보통, 지적: 그림 품질)
-- 파일: `art_catalog/13_지도/세계지도_지역/dark.png`
-- 문제: 길 한가운데 보랏빛 바닥에 그라데이션을 몇 단계로 끊은 넓은 V자·세로 띠가 선명하게 남아 있어, 안개 표현이 아니라 색 단계 깨짐으로 보인다.
-- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
-- 맞출 파일: `art_catalog/13_지도/세계지도_지역/star.png`, `art_catalog/13_지도/세계지도_지역/border.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw dark.png, a 240x424 portrait full-frame region background for a haunted graveyard area, seen from a high top-down angle along a path running from bottom to top. Centre: a dusty violet dirt path with scattered pebbles, dead leaves and thin dark root cracks; the mist over the path is drawn as a few soft-edged but hard-pixel cloud shapes or ordered dithering, never as wide straight or V-shaped colour bands. Both sides: twisted leafless trees, leaning tombstones, broken iron fence, small pale cyan wisp lights with tiny pixel halos. Palette: 4-5 tones of violet and blue-grey plus a pale cyan accent. Light from the top left. Keep the existing layout and props of dark.png. Output file name: dark.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
-```
-- 같은 내용 (한국어): 240x424 어둠(묘지) 지역 배경 다시 그리기. 길 위 안개는 구름 모양 덩어리나 규칙 디더로만, V자·세로 색 띠 금지. 양옆 마른 나무·비석·철책·청록 도깨비불은 유지, 보라 4~5단, 왼쪽 위 빛.
-
-**6. 숲 지역 배경: 계단 모양 빛줄기와 텅 빈 길** (보통, 지적: 그림 품질, 통일감)
-- 파일: `art_catalog/13_지도/세계지도_지역/forest.png`
-- 문제: 길 위 햇빛 줄기가 각진 계단형 다각형으로 끊겨 있고, 길 자체는 거의 한 색 덩어리라 양옆의 촘촘한 풀·뿌리 묘사와 밀도 차이가 크다.
-- 함께 본 지적 — 통일감: 게임 규칙은 왼쪽 위 빛인데 forest.png의 큰 빛줄기 두 개는 오른쪽 위에서 왼쪽 아래로 비스듬히 떨어진다. 같은 폴더 water.png는 왼쪽 위에서 들어와 두 지역의 빛 방향이 서로 반대다.
-- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
-- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw forest.png, a 240x424 portrait full-frame region background for an ancient deep forest, seen from a high top-down angle along a mossy dirt path running from bottom to top. Centre path: packed earth with small stones, fallen leaves, moss patches and faint footprints so it carries the same detail density as the sides. Light shafts: 2-3 diagonal sunbeams from the top left drawn with straight clean edges and one lighter tone step (or a sparse ordered dither), not jagged stair-stepped polygons. Both sides: huge gnarled roots, ferns, mushrooms with pale caps, firefly specks. Palette: 4-5 deep greens, 3 earth browns. Keep the existing layout of forest.png. Output file name: forest.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
-```
-- 같은 내용 (한국어): 240x424 숲 지역 배경 다시 그리기. 가운데 흙길에 돌·잎·이끼를 채워 양옆과 밀도 맞춤. 빛줄기는 왼쪽 위에서 오는 곧은 2~3줄, 한 단계 밝은 색만(계단형 금지). 뿌리·고사리·버섯·반딧불 유지.
-
-**7. 냉기 지역 배경: 바닥 전체의 사선 줄무늬 띠** (보통, 지적: 그림 품질, 통일감)
-- 파일: `art_catalog/13_지도/세계지도_지역/water.png`
-- 문제: 얼음 바닥 전체에 넓은 사선 띠가 일정 간격으로 반복돼 빛 표현이 아니라 색 단계 띠처럼 보이고, 얼음 결·균열 묘사를 덮어 버린다.
-- 함께 본 지적 — 통일감: 다른 지역 배경은 외곽선 없이 질감으로 형태를 잡는데 water.png만 바위·얼음에 굵은 남색 선을 두르고 바닥 전체에 같은 간격의 빛 줄무늬를 깔아 만화 컷처럼 보인다. 지역을 넘길 때 그림체 차이가 느껴진다.
-- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
-- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`, `art_catalog/13_지도/세계지도_지역/star.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw water.png, a 240x424 portrait full-frame region background for a frozen canyon, seen from a high top-down angle along an icy floor running from bottom to top between cracked blue stone cliffs with hanging icicles. Floor: frosted pale-blue ice with clear crack lines, a few frozen puddles showing deeper blue, scattered snow pebbles and small ice crystal clusters; brightness falls off from the top left using hand-placed tone shapes, with at most one or two broad light beams, never repeating evenly spaced diagonal stripes. Palette: 5 blues from near-navy to near-white. Keep the existing cliffs and crystal props of water.png. Output file name: water.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
-```
-- 같은 내용 (한국어): 240x424 냉기(얼음 협곡) 배경 다시 그리기. 얼음 바닥은 균열·얼어붙은 웅덩이·결정으로 채우고, 빛은 왼쪽 위에서 손으로 찍은 명암, 빛줄기는 많아야 1~2줄. 반복 사선 띠 금지. 파랑 5단.
-
-**8. 냉기 봉인석: 윗면이 얼룩지고 문양이 안 읽힘** (보통, 지적: 그림 품질, 가독성·개성)
-- 파일: `art_catalog/13_지도/지역_봉인석/stone_water.png`
-- 문제: 윗면이 크고 작은 파랑 얼룩 덩어리로만 채워져 가운데 룬 고리가 거의 보이지 않고, 흰 테두리와 밝은 하늘색이 붙어 형태가 흐릿하다. 다른 비석처럼 고리 문양이 또렷해야 한다.
-- 함께 본 지적 — 가독성·개성: 몸통 전체가 연하늘·흰색이라 만년설 요새 바닥(water.png)의 연한 얼음색과 겹쳐 외곽선 말고는 구분이 약하다.
-- 크기 88x64, 배치 한 장 (내용은 x3~85, y18~64), 기준점 아래 가운데
-- 맞출 파일: `art_catalog/13_지도/지역_봉인석/stone_star.png`, `art_catalog/13_지도/지역_봉인석/stone_dark.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw stone_water.png: a round seal pedestal for the frost region, same 3/4 top-down angle, same silhouette and placement as stone_star.png (88x64 canvas, pedestal at x3-85 and y18-64, anchored at bottom centre, transparent above). Top face: smooth frozen ice in 3 blues with a clearly readable double rune ring in near-white with a few small rune ticks, framed by a darker blue rim so the ring stands out; one or two crisp crack lines. Side wall: blue stone blocks with short icicles hanging from the rim, left side lit and right side in shadow (light from the top left). Keep strong value contrast between rim, top face and ring. Output file name: stone_water.png, 88x64. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
-```
-- 같은 내용 (한국어): 88x64 냉기 봉인석 다시 그리기(stone_star와 같은 형태·위치). 윗면은 3단 파랑 얼음에 흰색 이중 룬 고리를 또렷하게, 진한 파랑 테두리로 대비. 옆면 푸른 돌+고드름, 왼쪽 위 빛.
-
-**9. 백은 대성당 배경: 흐린 이끼 폐허라 세계지도·전장과 색이 다름** (보통, 지적: 통일감)
-- 파일: `art_catalog/13_지도/세계지도_지역/light.png`
-- 문제: 세계지도의 성광 지역은 흰·연보라 설산과 하얀 대성당, 전장 배경 light_tall.png는 흰 대리석+금 무늬인데, light.png는 누런 이끼가 덮인 어두운 회갈색 폐허라 같은 지역으로 안 읽힌다. 빛도 화면 위 가운데에서 둥글게 번져 왼쪽 위 규칙과 어긋난다.
-- 크기 240x424, 배치 한 장, 기준점 전체 화면
-- 맞출 파일: `art_catalog/15_etc/전장_및_로비시설_배경/light_tall.png`, `art_catalog/13_지도/세계지도_지역/world.png`, `art_catalog/13_지도/세계지도_지역/border.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Full-frame vertical region backdrop for the 'White Silver Cathedral' holy-light region, 240x424 px, high top-down three-quarter view like the other region backdrops: a wide processional path of pale cream-white marble flagstones runs from the bottom edge to the top edge through the middle, with thin inlaid gold lines and a small gold sun emblem every so often; on both sides, white marble colonnades, kneeling angel statues and low balustrades, with patches of light snow at the edges; at the top of the frame the first steps of a cathedral stair. Light from the upper left as one or two flat stepped bands of warm pale light (hard edges, no radial glow), shadows in cool lavender-grey on the lower right. Palette: white #e8e4dc, cream, lavender-grey shadows, muted gold #c8a24a accents, no mossy yellow-brown. Keep the central path calm so pads and sprites read on top. Detail density like border.png. Replace art_catalog/13_지도/세계지도_지역/light.png, same size. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
-```
-- 같은 내용 (한국어): 백은 대성당 배경을 흰 대리석+금 무늬 행렬길로 다시 그림. 양옆 흰 기둥·천사상·눈, 위쪽 대성당 계단. 빛은 왼쪽 위 단단한 띠, 그림자는 연보라 회색. 누런 이끼·둥근 빛 번짐 없앰. light_tall·세계지도 색과 맞춤.
-
-**10. 성광 봉인석: 밝은 돌바닥 위에서 묻힘** (보통, 지적: 가독성·개성)
-- 파일: `art_catalog/13_지도/지역_봉인석/stone_light.png`
-- 문제: 크림색 몸통이 백은 대성당 바닥(light.png)의 밝은 돌길과 거의 같은 밝기라, 길 화면에서 관문 자리가 잘 안 보인다.
-- 크기 88x64, 배치 한 장, 기준점 아래 가운데(받침 바닥)
-- 맞출 파일: `art_catalog/13_지도/지역_봉인석/stone_border.png`, `art_catalog/13_지도/지역_봉인석/stone_star.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw the holy light region stage platform: a short round stone pedestal seen from a three-quarter top view, 88x64 px, single image, anchored at the bottom centre, same shape, ellipse proportions and thickness as stone_border.png and stone_star.png. Top face: polished ivory marble with a bright gold ring and a small glowing golden sun disc in the centre, as now. Side wall: change it to a much darker warm bronze-brown band (dark value) with small gold rivet dots, and add a 1-2 px dark shadow line under the top rim, so the platform separates clearly from a pale cream cobblestone ground. Light from the upper left. Replace file stone_light.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
-```
-- 같은 내용 (한국어): stone_light.png(88x64, 아래 가운데 기준). 윗면 상아 대리석+금빛 고리+해 무늬는 유지, 옆면을 짙은 청동 갈색 띠로 바꾸고 윗테 아래 그림자 줄을 넣어 밝은 돌바닥 위에서 떠 보이게.
-
-**11. 화염 봉인석: 어두운 용암 바닥에 묻힘** (보통, 지적: 가독성·개성)
-- 파일: `art_catalog/13_지도/지역_봉인석/stone_fire.png`
-- 문제: 검은 현무암 몸통이 용암 화구의 어두운 갈색 바닥과 밝기가 같아, 용암 균열 몇 줄만 보이고 관문 자리 모양이 잘 안 잡힌다.
-- 크기 88x64, 배치 한 장, 기준점 아래 가운데(받침 바닥)
-- 맞출 파일: `art_catalog/13_지도/지역_봉인석/stone_dark.png`, `art_catalog/13_지도/지역_봉인석/stone_border.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw the fire region stage platform: a short round pedestal seen from a three-quarter top view, 88x64 px, single image, anchored at the bottom centre, same shape, ellipse proportions and thickness as stone_border.png and stone_dark.png. Top face: dark basalt with branching glowing lava cracks, as now, but add a continuous 1-2 px bright orange-to-yellow glowing rim along the whole top edge of the ellipse and a lighter grey-brown highlight on the upper-left part of the top face, so the platform silhouette stands out on a dark brown volcanic ground. Side wall: dark basalt with a few short vertical lava seams. Light from the upper left. Replace file stone_fire.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
-```
-- 같은 내용 (한국어): stone_fire.png(88x64, 아래 가운데 기준). 현무암+용암 균열은 유지하되 윗면 둘레 전체에 밝은 주황·노랑 테를 두르고 윗면 왼쪽 위에 밝은 하이라이트를 넣어 어두운 용암 바닥에서 모양이 보이게.
-
-**12. 세계지도: 만년설 요새와 백은 대성당이 둘 다 흰 회색** (보통, 지적: 가독성·개성)
-- 파일: `art_catalog/13_지도/세계지도_지역/world.png`
-- 문제: 위쪽 왼편(냉기)과 오른편(성광) 구역이 둘 다 흰 눈산+회색 건물이라 이름표를 가리면 어느 쪽이 성광인지 구분이 안 된다. 다른 구역(초록 숲·붉은 화산·보라 계곡)처럼 색만으로 속성이 보여야 한다.
-- 크기 384x367, 배치 한 장, 기준점 아래 가운데(섬 밑동), 지역 위치는 코드의 퍼센트 좌표에 맞춰 그대로
-- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`, `art_catalog/13_지도/세계지도_지역/water.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Revise the world map island, 384x367 px, single image, round floating island seen from a three-quarter top view, transparent outside the island. Keep every region in exactly the same place and size as in the current world.png: frost fortress on snowy mountains at upper left, holy cathedral town at upper right, ancient forest at left, volcano at right, haunted purple valley at bottom, the small border village with farm fields in the centre, and the dirt roads joining them. Change only the upper-right holy region: recolour its mountains and ground to warm ivory and pale gold, give the cathedral white walls with gold roofs and a soft golden halo of light rays above it, and add small golden banners, so it reads warm gold. Push the upper-left frost region to cooler icy blue and cyan with blue-shadowed snow, so the two top regions are clearly different by colour alone. Light from the upper left. Replace file world.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
-```
-- 같은 내용 (한국어): world.png(384x367) 구역 배치는 그대로 두고, 오른쪽 위 성광 구역을 따뜻한 상아·금색(금빛 지붕, 빛줄기, 금 깃발)으로, 왼쪽 위 냉기 구역은 더 차가운 얼음 파랑으로 옮겨 색만으로 두 구역을 구분.
-
-**13. 변경 마을 배경: 등불 빛무리가 격자 점 모양** (여유, 지적: 그림 품질)
-- 파일: `art_catalog/13_지도/세계지도_지역/border.png`
-- 문제: 등불 주변 노란 빛무리가 둥근 그라데이션을 색 수만 줄인 결과라 격자형 점무늬로 깨져 있고, 길 바닥에도 흐릿한 점 노이즈가 넓게 깔려 있다.
-- 크기 240x424, 배치 한 장, 기준점 화면 전체(왼쪽 위 0,0)
-- 맞출 파일: `art_catalog/13_지도/세계지도_지역/light.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw border.png, a 240x424 portrait full-frame region background for a frontier village at dusk, seen from a high top-down angle along a wide dirt road running from bottom to top. Keep the existing layout: wooden houses with slate roofs at the corners, low dry-stone walls along both road edges, broken wooden fences, a cart, iron street lamps. Lamp glow: each pool of light is 2-3 concentric hard-edged tone rings of warm amber (or a clean ordered dither), never a grid of scattered dots. Road: packed brown earth with wheel ruts, small stones and dry grass tufts drawn deliberately, no blurry dot noise. Palette: 4-5 warm browns, 3 slate greys, 3 amber tones. Light from the top left plus local lamp light. Output file name: border.png, 240x424. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text. Exception: this is a full-frame illustration, so the background is opaque and fills the whole canvas.
-```
-- 같은 내용 (한국어): 240x424 변경 마을 배경 다시 그리기(배치 유지). 등불 빛무리는 2~3겹 딱 떨어지는 호박색 고리나 규칙 디더로, 격자 점 금지. 흙길은 바퀴자국·돌·마른 풀을 의도적으로 찍고 흐린 점 잡음 제거.
-
-**14. 시련의 탑: 흔한 성탑이라 '성좌의 탑' 느낌이 없음** (여유, 지적: 가독성·개성)
-- 파일: `art_catalog/13_지도/시련의탑/tower.png`
-- 문제: 홈 화면 칩(높이 32px, 작은 화면 26px)에서 회색 돌탑+빨간 깃발로만 보여, 일반 성 아이콘과 다를 바 없고 지역 클리어 깃발(flag.png)의 빨강과도 겹친다.
-- 크기 40x56, 배치 한 장, 기준점 아래 가운데(탑 밑동)
-- 맞출 파일: `art_catalog/13_지도/세계지도_지역/isle.png`, `art_catalog/13_지도/세계지도_지역/flag.png`
-- 그림 프롬프트 (영어, 그대로 붙여 넣기):
-```text
-Redraw the trial tower icon: a tall, narrow, slightly tapering stone spire seen from the front, 40x56 px, single image, anchored at the bottom centre. Dark slate-blue stone with clearly stacked tiers separated by thin gold bands (suggesting many floors), two or three glowing pale-gold windows, and at the very top a floating four-point gold star crystal instead of a flag, with 2-3 tiny silver sparkle pixels around it, echoing the gold crystal above isle.png. No red anywhere, so it never looks like the red clear flag flag.png. The silhouette must stay readable when shown at 32 px high: keep the outline bold and the tier bands simple. Light from the upper left. Replace file tower.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
-```
-- 같은 내용 (한국어): tower.png(40x56, 아래 가운데 기준). 짙은 청회색 층층 탑, 층마다 금띠, 금빛 창, 꼭대기는 빨간 깃발 대신 떠 있는 금빛 별 결정(isle.png와 맞춤). 빨강은 빼서 클리어 깃발과 안 겹치게, 32px에서도 실루엣이 읽히게.
