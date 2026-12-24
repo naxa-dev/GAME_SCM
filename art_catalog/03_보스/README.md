@@ -1,6 +1,6 @@
 # 03_보스 — 10대 거대 보스 (칠흑성좌의 신왕 1·2페이즈 일식신황 및 보스 전용 전장 포함)
 
-총 **72개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
+총 **75개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
 
 | 카탈로그 내 경로 | 설명 (카드/캐릭터명) | 실제 런타임 경로 (`public/assets/`) |
 | :--- | :--- | :--- |
@@ -11,6 +11,7 @@
 | `거대일러_팝아웃/seraph.png` | 대천사 미카엘 (성광 거대 보스 · UR) | `public/assets/boss/seraph.png` |
 | `거대일러_팝아웃/skadi.png` | 빙해의 여제 스카디 (냉기 거대 보스 · UR) | `public/assets/boss/skadi.png` |
 | `거대일러_팝아웃/sol.png` | 태양성검 대단장 솔 (성광 거대 보스 · UR) | `public/assets/boss/sol.png` |
+| `거대일러_팝아웃/stag_true.png` | 칠흑성좌의 일식신황 (검은 촛불 최종 보스 각성 등장 일러스트 · 어둠 UR) | `public/assets/boss/stag_true.png` |
 | `거대일러_팝아웃/stag.png` | 칠흑성좌의 신왕 (최종 보스 1·2페이즈 일식신황 · 어둠 UR) | `public/assets/boss/stag.png` |
 | `거대일러_팝아웃/surt.png` | 잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) | `public/assets/boss/surt.png` |
 | `거대일러_팝아웃/treant.png` | 고대 세계수 (대지 거대 보스 · UR) | `public/assets/boss/treant.png` |
@@ -43,6 +44,7 @@
 | `전투모션/dragon_2.png` | 염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/dragon_2.png` |
 | `전투모션/dragon_3_moves.png` | 염제 바하무트 (화염 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/dragon_3_moves.png` |
 | `전투모션/dragon_3.png` | 염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/dragon_3.png` |
+| `전투모션/dragon_atk_down.png` | 염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/dragon_atk_down.png` |
 | `전투모션/dragon_moves.png` | 염제 바하무트 (화염 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/dragon_moves.png` |
 | `전투모션/dragon.png` | 염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/dragon.png` |
 | `전투모션/fenrir_moves.png` | 태고의 포식수 펜리르 (대지 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/fenrir_moves.png` |
@@ -59,6 +61,7 @@
 | `전투모션/stag.png` | 칠흑성좌의 신왕 (최종 보스 1·2페이즈 일식신황 · 어둠 UR) (전투 페이즈 시트) | `public/assets/units/stag.png` |
 | `전투모션/surt_moves.png` | 잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/surt_moves.png` |
 | `전투모션/surt.png` | 잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/surt.png` |
+| `전투모션/treant_1_moves.png` | 고대 세계수 (대지 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/treant_1_moves.png` |
 | `전투모션/treant_1.png` | 고대 세계수 (대지 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/treant_1.png` |
 | `전투모션/treant_3_moves.png` | 고대 세계수 (대지 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/treant_3_moves.png` |
 | `전투모션/treant_3.png` | 고대 세계수 (대지 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/treant_3.png` |

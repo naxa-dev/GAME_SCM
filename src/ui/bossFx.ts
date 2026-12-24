@@ -497,25 +497,30 @@ export function playFinalBossSkillVfx(
   const canvasPts = pts.map(p => vfx.toCanvas(p.x, p.y));
 
   if (move === 'eclipseCleave') {
-    // Sweeping horizontal Black-Sun Eclipse Greatsword Wave across the entire row!
-    const first = pts[0];
-    const last = pts[pts.length - 1];
-    playFx(host, 'eclipse_slash', {
-      from: first, to: last, centred: true, dur: 520 * speed, steps: 9,
+    // Sweeping horizontal Black-Sun Eclipse Crescent Wave left-to-right across the entire row!
+    const ordered = [...pts].sort((a, b) => a.x - b.x);
+    const first = ordered[0];
+    const last = ordered[ordered.length - 1];
+    playFx(host, 'eclipse_sweep', {
+      from: first,
+      to: last,
+      centred: true,
+      anchorLeft: true,
+      dur: 520 * speed,
+      steps: 6,
       keys: [
-        { go: -0.15, y: -18, sx: 1.25, sy: 1.15, alpha: 0.9 },
-        { go: 0.5,   y: -18, sx: 1.75, sy: 1.35, at: 0.48 },
-        { go: 1.15,  y: -18, sx: 1.45, sy: 1.15, alpha: 0 },
+        { go: -0.22, x: -24, y: -16, sx: 1.35, sy: 1.3, alpha: 0.95 },
+        { go: 0.45,  x: -10, y: -16, sx: 1.95, sy: 1.45, alpha: 1, at: 0.46 },
+        { go: 1.05,  x: 6,   y: -16, sx: 1.65, sy: 1.25, alpha: 0 },
       ],
     });
-    pts.forEach((pt, i) => {
-      playFx(host, 'star_pillar', {
-        from: pt, dur: 560 * speed, delay: i * 85 * speed,
+    ordered.forEach((pt, i) => {
+      playFx(host, 'soul_blast', {
+        from: pt, dur: 460 * speed, delay: (90 + i * 85) * speed,
         keys: [
-          { y: 8, up: 0, sx: 0.9, sy: 0.5 },
-          { y: 8, up: 1, sx: 1.15, sy: 1.2, at: 0.28 },
-          { y: 8, up: 1, sx: 1.0, sy: 1.0, at: 0.72 },
-          { y: 8, up: 1, sx: 0.6, sy: 0.6, alpha: 0 },
+          { y: 6, sx: 0.9, sy: 0.35 },
+          { y: 6, sx: 1.15, sy: 0.95, at: 0.3 },
+          { y: 6, sx: 0.7, sy: 0.55, alpha: 0 },
         ],
       });
     });
@@ -547,6 +552,29 @@ export function playFinalBossSkillVfx(
   if (move === 'astralSeal') {
     // Black-Sun Eclipse Halo & 4 Astral Candle Seal Chains descending to lock down target creatures!
     pts.forEach((pt, i) => {
+      (
+        [
+          [-14, -15, false],
+          [-5, -5, true],
+          [5, 5, false],
+          [14, 15, true],
+        ] as const
+      ).forEach(([ox, deg, flip], k) => {
+        playFx(host, 'astral_chain', {
+          from: pt,
+          flip,
+          turn: deg,
+          dur: 620 * speed,
+          delay: (i * 90 + k * 38) * speed,
+          steps: 6,
+          keys: [
+            { x: ox, y: 6, sx: 0.96, sy: 0.92, alpha: 0.95 },
+            { x: ox * 0.65, y: 6, sx: 1.05, sy: 1.04, alpha: 1, at: 0.36 },
+            { x: ox * 0.55, y: 6, sx: 1, sy: 1, alpha: 1, at: 0.8 },
+            { x: ox * 0.55, y: 6, sx: 0.92, sy: 0.96, alpha: 0 },
+          ],
+        });
+      });
       playFx(host, 'eclipse_seal', {
         from: pt, centred: true, dur: 680 * speed, delay: i * 90 * speed, steps: 8,
         keys: [
@@ -580,6 +608,22 @@ export function playFinalBossSkillVfx(
 
   if (move === 'eclipseApocalypse') {
     // Cataclysmic Black-Sun Total Eclipse Descend + Towering Constellation Pillars + Life-Drain Soul Comets back to God-King!
+    const sunAnchor = {
+      x: pts.reduce((acc, p) => acc + p.x, 0) / pts.length,
+      y: Math.max(18, Math.min(...pts.map(p => p.y)) - 18),
+    };
+    playFx(host, 'eclipse_sun', {
+      from: sunAnchor,
+      centred: true,
+      dur: 820 * speed,
+      steps: 6,
+      keys: [
+        { sx: 0.85, sy: 0.85, alpha: 0.92 },
+        { sx: 1.55, sy: 1.55, alpha: 1, at: 0.42 },
+        { sx: 1.45, sy: 1.45, alpha: 1, at: 0.72 },
+        { sx: 0.9, sy: 0.9, alpha: 0 },
+      ],
+    });
     pts.forEach((pt, i) => {
       playFx(host, 'star_pillar', {
         from: pt, dur: 740 * speed, delay: (180 + i * 90) * speed,

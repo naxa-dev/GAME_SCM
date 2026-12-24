@@ -37,7 +37,7 @@ const MOVING_BOSSES: Record<string, string[]> = {
   leviathan: [''], skadi: [''],
   seraph: [''], sol: [''],
   demon: [''],
-  treant: ['', '_3'], fenrir: [''],
+  treant: ['', '_1', '_3'], fenrir: [''],
   stag: [''],
 };
 
@@ -95,6 +95,7 @@ export function hasFall(motif: ArtMotif): boolean {
 export function preloadBossMoves() {
   for (const [name, looks] of Object.entries(MOVING_BOSSES))
     for (const look of looks) new Image().src = `./assets/units/${name}${look}_moves.png`;
+  new Image().src = './assets/units/dragon_atk_down.png';
 }
 
 export function bossScene(motif: ArtMotif): string | null {
@@ -139,6 +140,8 @@ export function renderFieldUnitHtml(motif: ArtMotif, facingLeft: boolean, opts?:
   const own = moving ?? (opts?.ownHero && isHero(file) ? heroSheet(file) : null);
   if (own)
     return `<div class="${cls}${moving ? ` moves${wideHero ? ' moves-160' : ''}` : ''}" data-pose="idle" style="background-image:url('${own.url}')"></div><div class="unit-hit"></div>`;
+  if (opts?.rivalColors && isHero(baseKey))
+    return `<div class="${cls} moves moves-160" data-pose="idle" style="background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
   if (!opts?.rivalColors && MOVING_UNITS_160.has(baseKey))
     return `<div class="${cls} moves moves-160" data-pose="idle" style="background-image:url('./assets/units/${file}_moves.png')"></div><div class="unit-hit"></div>`;
   return `<div class="${cls}" data-pose="idle" style="background-image:url('./assets/units/${file}.png')"></div><div class="unit-hit"></div>`;
