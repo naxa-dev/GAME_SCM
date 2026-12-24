@@ -586,20 +586,21 @@ export class PixelVfxLayer {
     const { x, y } = this.toVirtual(pctX, pctY - 8);
     const pal = EL_COLORS[el];
     const d = dir >= 0 ? 1 : -1;
-    const mx = x + d * 9;
-    const my = y - 2;
-    // Pointed at the target in eighths (at most one eighth up or down), so a shot up the board does not burst sideways
+    // Pointed at the target in eighths (straight up or down allowed), so a shot up the board bursts from the barrel tip,
+    // not over the figure standing beside the gun
     let turn = 0;
     if (target) {
       const r = this.host.getBoundingClientRect();
       const dx = ((target.x - pctX) / 100) * r.width;
       const dy = ((target.y - pctY) / 100) * r.height;
       const ang = (Math.atan2(dy, Math.abs(dx) || 1) * 180) / Math.PI;
-      turn = Math.max(-45, Math.min(45, Math.round(ang / 45) * 45)) * d;
+      turn = Math.max(-90, Math.min(90, Math.round(ang / 45) * 45)) * d;
     }
     const rad = (turn * Math.PI) / 180;
     const ux = Math.cos(rad) * d;
     const uy = Math.sin(rad) * d;
+    const mx = x + Math.round(ux * 9);
+    const my = y - 2 + Math.round(uy * 9);
     // Whole-number size only: the flash fades instead of swelling, so the drawn pixels stay crisp
     playFx(this.host, 'muzzle_blast', {
       from: { x: pctX, y: pctY },
@@ -610,14 +611,14 @@ export class PixelVfxLayer {
       dur: 280,
       steps: 4,
       keys: [
-        { x: Math.round(ux * 10), y: Math.round(-12 + uy * 10), sx: 1, sy: 1, alpha: 1 },
-        { x: Math.round(ux * 11), y: Math.round(-12 + uy * 11), sx: 1, sy: 1, alpha: 1, at: 0.5 },
-        { x: Math.round(ux * 13), y: Math.round(-12 + uy * 13), sx: 1, sy: 1, alpha: 0 },
+        { x: Math.round(ux * 14), y: Math.round(-18 + uy * 14), sx: 1, sy: 1, alpha: 1 },
+        { x: Math.round(ux * 15), y: Math.round(-18 + uy * 15), sx: 1, sy: 1, alpha: 1, at: 0.5 },
+        { x: Math.round(ux * 17), y: Math.round(-18 + uy * 17), sx: 1, sy: 1, alpha: 0 },
       ],
     });
     this.rings.push({ x: mx, y: my, t: 0, dur: 0.24, maxR: 15, color: pal.hi });
     for (let i = 0; i < 11; i++) {
-      const ang = (d > 0 ? -0.35 : Math.PI + 0.35) + (Math.random() - 0.5) * 0.85;
+      const ang = Math.atan2(uy, ux) - 0.35 * d + (Math.random() - 0.5) * 0.85;
       const spd = 46 + Math.random() * 58;
       this.particles.push({
         x: mx,
@@ -657,7 +658,9 @@ export class PixelVfxLayer {
     style: ProjectileStyle,
     el: ElementType,
     fast = false,
-    extraTargets?: { x: number; y: number }[]
+    extraTargets?: { x: number; y: number }[],
+    /** A shot that breaks in the air (a countered spell): it flies, but nothing bursts where it stops */
+    noImpact = false
   ): Promise<void> {
     const pal = EL_COLORS[el];
     const durScale = fast ? 0.55 : NORMAL_PACE;
@@ -772,7 +775,7 @@ export class PixelVfxLayer {
       [1.3, 0.9, 0.75, 0.6, 0.45].forEach((k, i) =>
         playFx(this.host, 'puff', { from, to, centred: true, turn, dur: fly, delay: i * 38 * durScale, steps: 6, keys: [{ go: 0, sx: k * 0.6, sy: k * 0.6 }, { go: 1, sx: k, sy: k }] })
       );
-      playFx(this.host, 'blast', { from: to, dur: 460 * durScale, delay: fly, keys: [{ y: 8, sx: 0.9, sy: 0.3 }, { y: 8, sx: 0.9, sy: 1.05, at: 0.3 }, { y: 8, sx: 0.6, sy: 0.6, alpha: 0 }] });
+      if (!noImpact) playFx(this.host, 'blast', { from: to, dur: 460 * durScale, delay: fly, keys: [{ y: 8, sx: 0.9, sy: 0.3 }, { y: 8, sx: 0.9, sy: 1.05, at: 0.3 }, { y: 8, sx: 0.6, sy: 0.6, alpha: 0 }] });
       return new Promise(res => setTimeout(res, fly));
     }
 
@@ -819,6 +822,10 @@ export class PixelVfxLayer {
         dark: pal.dark,
         arcHeight,
         onArrive: () => {
+          if (noImpact) {
+            resolve();
+            return;
+          }
           if (style === 'artilleryShell') {
             this.rings.push({ x: p2.x, y: p2.y + 4, t: 0, dur: 0.38, maxR: 34, color: pal.hi });
             this.rings.push({ x: p2.x, y: p2.y + 4, t: 0.05, dur: 0.38, maxR: 22, color: pal.main });
@@ -1011,6 +1018,8 @@ export class PixelVfxLayer {
   /** A wave that rolls out over a whole side: wide rings and sparks, for spells with no element */
   public spawnShockwave(pctX: number, pctY: number, el: ElementType) {
     if (el === 'neutral') {
+      // On a narrow phone screen the ring stops at 2x, so it is never cut by the screen side
+      const top = this.host.clientHeight > this.host.clientWidth ? 2 : 3;
       playFx(this.host, 'nova_ring', {
         from: { x: pctX, y: pctY },
         centred: true,
@@ -1020,9 +1029,9 @@ export class PixelVfxLayer {
         keys: [
           { sx: 1, sy: 1, alpha: 0.95 },
           { sx: 2, sy: 2, alpha: 1, at: 0.3 },
-          { sx: 3, sy: 3, alpha: 1, at: 0.62 },
-          { sx: 3, sy: 3, alpha: 0.5, at: 0.84 },
-          { sx: 3, sy: 3, alpha: 0 },
+          { sx: top, sy: top, alpha: 1, at: 0.62 },
+          { sx: top, sy: top, alpha: 0.5, at: 0.84 },
+          { sx: top, sy: top, alpha: 0 },
         ],
       });
     }

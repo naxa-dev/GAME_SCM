@@ -181,7 +181,8 @@ export class StagGuardian {
     if (this.trueSince >= 0) {
       // The giant goes down in his own body; the candles go out as he falls
       this.trueFallAt = performance.now();
-      return (5 / T_FALL_FPS) * 1000 + 500;
+      // Only a short hold after the fifth frame: the dust and the shake take over as he lands, not a still second
+      return (5 / T_FALL_FPS) * 1000 + 250;
     }
     this.trueSince = -1;
     this.el.classList.remove('is-true');

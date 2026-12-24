@@ -1576,7 +1576,8 @@ export class BattleController {
       sfx.play('thump');
     }
     if (side === 0 && slot === this.state.p[0].masterSlot) {
-      this.overlay('bt-ouch', 420).style.setProperty('--a', String(Math.min(0.6, 0.3 + amount * 0.05)));
+      // An answer blow (drawn smaller) only tints the edge faintly
+      this.overlay('bt-ouch', 420).style.setProperty('--a', String(this.floatScale < 1 ? 0.18 : Math.min(0.6, 0.3 + amount * 0.05)));
     }
   }
 
@@ -1614,10 +1615,11 @@ export class BattleController {
     this.heartTimer = window.setInterval(() => !document.hidden && sfx.play('heart'), 1050);
   }
 
-  private showTurnBanner(isPlayer: boolean) {
+  private showTurnBanner(isPlayer: boolean, quick = false) {
     this.chain = 0;
     sfx.play(isPlayer ? 'turnMe' : 'turnFoe');
-    const ms = this.pace(420, 640);
+    // Before a boss move the band is short, so the move is not kept waiting behind it
+    const ms = quick ? this.pace(300, 420) : this.pace(420, 640);
     this.queueBanner(ms, () => {
       const el = document.createElement('div');
       el.className = `turn-banner ${isPlayer ? 'me' : 'opp'}`;
@@ -1639,14 +1641,16 @@ export class BattleController {
     pop.textContent = text;
     // Long words near an edge are pulled in, so they are never cut by the screen side
     const edge = text.length > 6 ? 24 : 10;
-    // Clear of the struck figure's head; a second number on the same tile steps aside instead of climbing onto the next row
-    const sideStep = stack === 0 ? 0 : stack % 2 ? 30 : -30;
-    pop.style.left = `calc(${Math.max(edge, Math.min(100 - edge, at.x))}% + ${sideStep} * var(--u))`;
+    // A second number on the same tile sits a little higher and comes a beat later, so "-4" and "-2!" never read as "-4-2!"
+    pop.style.left = `${Math.max(edge, Math.min(100 - edge, at.x))}%`;
     // Never higher than just under the top lines (the hint and its warnings), so a number is never laid over them
     // Over a creature the number sits just above its head (higher read as a hit on the row behind); over a hero, higher
     const isHero = slot === this.state.p[side].masterSlot;
-    const lift = isHero ? 62 : 44;
-    pop.style.top = `max(${this.layoutMode === 'portrait' ? 22 : 16}%, calc(${at.y}% - ${lift + Math.floor(stack / 2) * 16} * var(--u)))`;
+    // A rival front-row figure with the rival hero right behind it (above it on a phone) keeps its number low, so the
+    // number is never read off the hero's name plate
+    const heroBehind = this.layoutMode === 'portrait' && side === 1 && slot < 3 && this.state.p[1].masterSlot === slot + 3;
+    const lift = isHero ? 62 : heroBehind ? 30 : 44;
+    pop.style.top = `max(${this.layoutMode === 'portrait' ? 22 : 16}%, calc(${at.y}% - ${lift + Math.min(stack, 3) * 22} * var(--u)))`;
     // Damage I take grows slowly and stops at 48px, so it never outshouts the damage I deal
     if (amount) {
       // The weakness bonus only grows big blows, so a small "-2!" never outshouts the "-7" before it
@@ -1656,20 +1660,23 @@ export class BattleController {
     // Numbers leave sooner at double speed, so they never hang over an empty tile
     const life = this.pace(680, 1050);
     if (this.fastMode) pop.style.animationDuration = `${life}ms`;
-    this.floatLayer.appendChild(pop);
+    const lag = stack === 0 ? 0 : this.pace(60, 96);
+    if (lag) window.setTimeout(() => !this.destroyed && this.floatLayer.appendChild(pop), lag);
+    else this.floatLayer.appendChild(pop);
     setTimeout(() => {
       pop.remove();
       this.recentFloats.set(key, Math.max(0, (this.recentFloats.get(key) ?? 1) - 1));
-    }, life);
+    }, life + lag);
     return pop;
   }
 
   private spawnImpactFlash(side: 0 | 1, slot: number, heavy = false) {
     const at = this.isoPos(side, slot);
     const ring = document.createElement('div');
-    ring.className = `impact-flash-burst ${heavy ? 'heavy' : ''}`;
+    const myHero = side === 0 && slot === this.state.p[0].masterSlot;
+    ring.className = `impact-flash-burst ${heavy ? 'heavy' : ''}${myHero ? ' on-hero' : ''}`;
     ring.style.left = `${at.x}%`;
-    ring.style.top = `calc(${at.y}% - 14 * var(--u))`;
+    ring.style.top = `calc(${at.y}% - ${myHero ? 24 : 14} * var(--u))`;
     this.floatLayer.appendChild(ring);
     setTimeout(() => ring.remove(), 340);
   }
@@ -1792,7 +1799,7 @@ export class BattleController {
           this.shatteredSlots.add(key);
           this.vfx.spawnIceShatter(pos.x, pos.y, true);
         }
-        this.triggerShake(heavy ? 'heavy' : ev.amount >= 3 ? 'md' : 'sm');
+        this.triggerShake(this.floatScale < 1 ? 'sm' : heavy ? 'heavy' : ev.amount >= 3 ? 'md' : 'sm');
         this.strikeFeel(side, ev.slot, ev.amount, this.blowWeight ?? (heavy || ev.amount >= 4));
       }
       // Trigger on-contact freeze / root snare VFX immediately at the moment of impact
@@ -2208,6 +2215,14 @@ export class BattleController {
         // points away from the target (the dragon's side-on strike frame on a phone) is not shown: the wind-up pose stays
         if (!dragonDown && !phoneDragon) this.setPose(side, action.from, 'strike');
         this.triggerShake('md');
+        if (phoneDragon) {
+          // The breath pushes the body back a whole 2px for a moment (it has no strike frame to show the effort)
+          const recoil = toPos.x >= fromPos.x ? -2 : 2;
+          this.getCellEl(side, action.from)?.querySelector<HTMLElement>('.sd-body')?.animate?.(
+            [{ transform: `translate(${recoil}px, 1px)` }, { transform: 'translate(0, 0)' }],
+            { duration: this.pace(70, 120), easing: 'steps(2)' }
+          );
+        }
         await playBossAttack(this.vfx, atkMotif as BossKind, fromPos, toPos, this.fastMode);
         if (!(await this.playMirrorReflectIfTriggered(events, side, action.from, opp, action.to, fromPos, toPos))) {
           this.playBodyAnim(opp, action.to, 'anim-hit');
@@ -2256,7 +2271,10 @@ export class BattleController {
           playFactionHit(this.vfx, faction, toPos, true, dir, this.fastMode);
           sfx.play(hitSoundFor(atkEl));
           this.playBodyAnim(opp, action.to, 'anim-hit');
+          const shell = events.filter(e => e.kind === 'dmg' && e.side === opp && e.slot === action.to).reduce((m, e) => m + (e as { amount: number }).amount, 0);
+          this.blowWeight = (attacker?.tier ?? 1) >= 3 ? true : shell >= 4;
           this.landHits(events, opp, action.to);
+          this.blowWeight = null;
         }
         this.triggerShake('md');
         await this.hitStop(66);
@@ -2283,7 +2301,7 @@ export class BattleController {
           atkBody.style.transform = `translate(${((-rDir * 3) / rScale).toFixed(1)}px, ${(1 / rScale).toFixed(1)}px) scale(1.04, 0.95)`;
         }
         sfx.play('spell');
-        await this.delay(140 + this.windTime(side, action.from));
+        await this.delay(90 + this.windTime(side, action.from));
         this.setPose(side, action.from, 'strike');
         if (atkBody) {
           atkBody.style.transition = `transform ${this.pace(45, 85)}ms cubic-bezier(0.16, 1, 0.3, 1)`;
@@ -2312,7 +2330,11 @@ export class BattleController {
           playFactionHit(this.vfx, faction, toPos, false, rDir, this.fastMode);
           sfx.play(hitSoundFor(atkEl));
           this.playBodyAnim(opp, action.to, 'anim-hit');
+          // Shots follow the melee rule: Lv.3 heavy, otherwise speed lines only from 4 damage (a small "-2!" stays small)
+          const shot = events.filter(e => e.kind === 'dmg' && e.side === opp && e.slot === action.to).reduce((m, e) => m + (e as { amount: number }).amount, 0);
+          this.blowWeight = (attacker?.tier ?? 1) >= 3 ? true : shot >= 4;
           this.landHits(events, opp, action.to);
+          this.blowWeight = null;
         }
         await this.hitStop(55);
         if (atkBody) {
@@ -2379,6 +2401,13 @@ export class BattleController {
         }
         if (!blocked) this.vfx.spawnWeaponSwing(toPos.x, toPos.y, weaponStyleForMotif(atkMotif), atkEl, heavy, dx < 0 ? -1 : 1);
         if (!mirrored) {
+          // A blocked or light blow picks its softer recoil before the recoil starts, so its first frame is never a white silhouette
+          const struckBody = this.getCellEl(opp, action.to)?.querySelector('.sd-body');
+          const preCls = blocked ? 'blocked-hit' : dealt > 0 && dealt < 3 ? 'soft-hit' : '';
+          if (struckBody && preCls) {
+            struckBody.classList.add(preCls);
+            window.setTimeout(() => struckBody.classList.remove(preCls), 420);
+          }
           this.playBodyAnim(opp, action.to, 'anim-hit');
           // Lv.3 lands heavy blows (speed lines) whatever the damage; Lv.2 only from 4 damage, so the common blow is not
           // dressed like the great ones; Lv.1 stays light; a hero by its damage
@@ -2389,8 +2418,11 @@ export class BattleController {
           // on top of the number it just dealt
           window.setTimeout(() => {
             if (this.destroyed) return;
+            // The answer blow always lands light (no speed lines, small shake), so it never outshouts the blow itself
             this.floatScale = 0.75;
+            this.blowWeight = false;
             this.landHits(events, side, action.from);
+            this.blowWeight = null;
             this.floatScale = 1;
           }, this.pace(90, 180));
         }
@@ -2445,8 +2477,17 @@ export class BattleController {
         await this.revealTrapFirst(events, opp);
         const aim = action.target ? this.isoPos(action.target.side, action.target.slot) : this.isoPos(opp, OP.masterSlot);
         // It breaks over the open floor before the caster's own front row, never over a rival figure
-        const mid = { x: fromPos.x + (aim.x - fromPos.x) * 0.62, y: fromPos.y + (aim.y - fromPos.y) * 0.62 };
-        await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, mid.x, mid.y, projectileStyleForSpell(id, def.el), def.el, this.fastMode);
+        // The gap between the two front rows is found from the board itself (a fixed share of the way sat over a figure
+        // on a phone): the shot stops where its path crosses that gap
+        const [myFront, foeFront] = [this.isoPos(0, 1), this.isoPos(1, 1)];
+        const alongY = Math.abs(aim.y - fromPos.y) >= Math.abs(aim.x - fromPos.x);
+        const gap = alongY ? (myFront.y + foeFront.y) / 2 : (myFront.x + foeFront.x) / 2;
+        const start = alongY ? fromPos.y : fromPos.x;
+        const span = (alongY ? aim.y : aim.x) - start;
+        const f = Math.abs(span) > 1 ? Math.max(0.3, Math.min(0.85, (gap - start) / span)) : 0.62;
+        const mid = { x: fromPos.x + (aim.x - fromPos.x) * f, y: fromPos.y + (aim.y - fromPos.y) * f };
+        // Nothing bursts where it stops (no fire pillar on the figure behind): only the shield breaks
+        await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, mid.x, mid.y, projectileStyleForSpell(id, def.el), def.el, this.fastMode, undefined, true);
         this.vfx.spawnShieldShatter(mid.x, mid.y);
         sfx.play('trap');
         this.triggerShake('sm');
@@ -3201,7 +3242,7 @@ export class BattleController {
       if (this.destroyed) return;
       switch (ev.kind) {
         case 'turnStart':
-          if (ev.turnNo > 1) this.showTurnBanner(ev.side === 0);
+          if (ev.turnNo > 1) this.showTurnBanner(ev.side === 0, events.some(e => e.kind === 'bossStrike'));
           turnStarted = true;
           break;
 
@@ -3672,7 +3713,9 @@ export class BattleController {
           // The move is named as the boss winds up, not after the blow. Low on a phone: the boss above and the struck tiles stay in view
           // Starts after a "상대 차례" band still on screen, so the two never overlap
           // Waits for a "상대 차례" band still on screen (up to 0.4 s), so the move never goes off under it without a long blank
-          for (let w = 0; w < 4 && this.battleShell?.querySelector('.turn-banner'); w++) await this.delay(100);
+          for (let w = 0; w < 2 && this.battleShell?.querySelector('.turn-banner:not(.end-word)'); w++) await this.delay(100);
+          // A band still up is taken off, so it and the move's name are never on screen together
+          this.battleShell?.querySelectorAll('.turn-banner:not(.end-word)').forEach(el => el.remove());
           this.bannerFree = 0;
           this.showCutin(ev.text, 'trap', 950, 'low');
           const bossSlot = this.state.p[1].masterSlot;
@@ -3680,7 +3723,8 @@ export class BattleController {
           if (this.guardian) {
             // The full swing plays before the blow lands
             const releaseMs = this.guardian.attack(460);
-            await this.beat(this.fastMode ? releaseMs * 0.45 : releaseMs / NORMAL_PACE);
+            // The effect starts as the swing comes down, not after it has fully settled
+            await this.beat(this.fastMode ? releaseMs * 0.45 : (releaseMs * 0.75) / NORMAL_PACE);
           } else if (landBossMoves) {
             // A land guardian winds up with its drawn frames, so the move comes from its body, not from nowhere.
             // A dragon on a phone keeps the wind-up: its drawn breath points sideways there
@@ -3739,6 +3783,11 @@ export class BattleController {
             if (line) line.textContent = this.message;
             if (ev.winner === 0) this.setPose(0, this.state.p[0].masterSlot, 'win');
             const down = ev.winner === 0 ? 1 : 0;
+            // The rival who beat me answers with a small 2u bob (giants and the stag king keep their own stance)
+            if (down === 0) {
+              const rival = this.getCellEl(1, this.state.p[1].masterSlot)?.querySelector('.sd-unit');
+              if (rival && !rival.classList.contains('is-boss')) rival.classList.add('is-winning');
+            }
             // The fight is over: the warned tiles of a boss move that will never come stop blinking
             this.state.bossIntent = null;
             this.heldIntent = null;
@@ -3755,6 +3804,7 @@ export class BattleController {
               this.vfx.spawnDeathDissolve(kingAt.x, kingAt.y - 6, 'dark', true);
               playFactionHit(this.vfx, 'undead', kingAt, true, 1, this.fastMode);
               this.triggerShake('heavy');
+              void this.hitStop(90);
               await this.beat(450);
             }
             else if (this.windTime(down, this.state.p[down].masterSlot)) {
@@ -3766,7 +3816,8 @@ export class BattleController {
               // Every beaten hero sinks away in a burst of dust after the fall, instead of lying still before the result
               // My own beaten hero lies still for a moment after the whole fall before fading to grey
               await this.beat(giant ? 380 : down === 0 ? 720 : 340);
-              this.getCellEl(down, this.state.p[down].masterSlot)?.querySelector('.sd-unit')?.classList.add('is-ko', ...(down === 0 ? ['ko-lose'] : []));
+              // A giant sinks into its dust without the bright start of a hero's fade (that lit the red dragon up pink)
+              this.getCellEl(down, this.state.p[down].masterSlot)?.querySelector('.sd-unit')?.classList.add('is-ko', ...(down === 0 ? ['ko-lose'] : giant ? ['ko-soft'] : []));
               if (giant) this.spawnGiantDust(downAt);
               this.vfx.spawnDeathDissolve(downAt.x, downAt.y, this.state.p[down].el, true);
               await this.beat(giant ? 520 : 300);
@@ -4655,7 +4706,8 @@ export class BattleController {
     const ghost = (html: string, cls: string) => (veiled ? `<div class="sd-body ghost ${cls}">${html}</div>` : '');
 
     // Spread idle starts over the whole cycle, so the two sides never breathe as mirror images
-    const rawIdle = -(((side * 7 + slot) * 0.37) % 1.68);
+    // (offset by 0.19s, so no tile starts exactly at zero together with the page)
+    const rawIdle = -(((side * 7 + slot) * 0.37 + 0.19) % 1.68);
     const idleDelay = (rawIdle === 0 ? 0 : rawIdle).toFixed(2);
     let charHtml = '';
     if (isMaster) {
@@ -4672,7 +4724,7 @@ export class BattleController {
       });
       const tall = SPRITE_HEIGHT[(side === 1 && this.cfg.enemySprite) || P.masterId] ?? 50;
       charHtml = `
-        <div class="sd-unit is-master ${side === 1 ? 'is-rival is-foe-hero' : ''} el-${m.el} ${P.masterRooted ? 'is-rooted' : ''} ${king ? 'is-boss is-stag' : giantBossSprite ? 'is-boss' : ''}" style="--h:${tall};--idle-delay:${idleDelay}s;">
+        <div class="sd-unit is-master ${side === 1 ? 'is-rival is-foe-hero' : ''} el-${m.el} ${P.masterRooted ? 'is-rooted' : ''} ${king ? 'is-boss is-stag' : giantBossSprite ? 'is-boss' : ''}" data-hero="${(side === 1 && this.cfg.enemySprite) || P.masterId}" style="--h:${tall};--idle-delay:${idleDelay}s;">
           <div class="sd-shadow"></div>
           ${side === 1 && !king ? `<div class="foe-sigil el-${m.el}" aria-hidden="true"></div>` : ''}
           <div class="sd-body idle-ground">
