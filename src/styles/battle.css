@@ -1753,6 +1753,8 @@
 .field-unit.moves[data-pose='strike'] { background-position: 0 66.667%; animation: moveStrike .2s step-end both; }
 .field-unit.moves[data-pose='back'] { background-position: 0 0; animation: moveBack .24s step-end, moveIdle 1.68s .24s step-end infinite; }
 .field-unit.moves[data-pose='fall'] { animation: moveFall .62s step-end both; }
+.field-unit.boss:not(.boss-stag).moves[data-pose='fall'] { animation: moveFall8 .68s step-end both; }
+.field-unit.moves[data-pose='win'] { background-size: 400% 100%; background-position: 0 0; animation: moveWinRaise .34s step-end forwards, moveWinLoop .56s .34s step-end infinite; }
 .field-unit.moves:is([data-pose='atk-down'], [data-pose='atk-down-s']) { background-size: 800% 100%; background-position: 0 0; animation: moveAtkDown .52s step-end both; }
 .field-unit.moves[data-pose='call'] { background-size: 600% 100%; background-position: 0 0; animation: moveCall .5s step-end both; }
 /* Boss cells are 240x155: 28 wider on each side and 5 taller than the still picture, so spread wings fit */
@@ -1802,6 +1804,9 @@
 @keyframes moveStrike { 0% { background-position: 0.0% 66.667%; } 16% { background-position: 14.286% 66.667%; } 34% { background-position: 28.571% 66.667%; } 60% { background-position: 42.857% 66.667%; } 100% { background-position: 42.857% 66.667%; } }
 @keyframes moveHurt { 0% { background-position: 57.143% 66.667%; } 12% { background-position: 71.429% 66.667%; } 28% { background-position: 85.714% 66.667%; } 55% { background-position: 100.0% 66.667%; } 74% { background-position: 71.429% 66.667%; } 88% { background-position: 57.143% 66.667%; } 100% { background-position: 57.143% 66.667%; } }
 @keyframes moveFall { 0% { background-position: 0.0% 100.0%; } 18% { background-position: 14.286% 100.0%; } 36% { background-position: 28.571% 100.0%; } 54% { background-position: 42.857% 100.0%; } 74% { background-position: 57.143% 100.0%; } 100% { background-position: 57.143% 100.0%; } }
+@keyframes moveFall8 { 0% { background-position: 0.0% 100.0%; } 12.5% { background-position: 14.286% 100.0%; } 25% { background-position: 28.571% 100.0%; } 37.5% { background-position: 42.857% 100.0%; } 50% { background-position: 57.143% 100.0%; } 62.5% { background-position: 71.429% 100.0%; } 75% { background-position: 85.714% 100.0%; } 87.5%, 100% { background-position: 100.0% 100.0%; } }
+@keyframes moveWinRaise { 0% { background-position: 0.0% 0%; } 50%, 100% { background-position: 33.333% 0%; } }
+@keyframes moveWinLoop { 0% { background-position: 66.667% 0%; } 50%, 100% { background-position: 100.0% 0%; } }
 @keyframes moveAtkDown { 0% { background-position: 0.0% 0%; } 12.5% { background-position: 14.286% 0%; } 25% { background-position: 28.571% 0%; } 37.5% { background-position: 42.857% 0%; } 50% { background-position: 57.143% 0%; } 62.5% { background-position: 71.429% 0%; } 75% { background-position: 85.714% 0%; } 87.5%, 100% { background-position: 100.0% 0%; } }
 @keyframes moveCall { 0% { background-position: 0.0% 0%; } 16.67% { background-position: 20.0% 0%; } 33.33% { background-position: 40.0% 0%; } 50.0% { background-position: 60.0% 0%; } 66.67% { background-position: 80.0% 0%; } 83.33%, 100% { background-position: 100.0% 0%; } }
 @media (prefers-reduced-motion: reduce) { .field-unit.moves[data-pose='idle'] { animation: none; } }

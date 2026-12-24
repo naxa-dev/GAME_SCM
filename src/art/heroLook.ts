@@ -30,7 +30,7 @@ const BELOW = 10;
 const COLS: ElementType[] = ['neutral', 'fire', 'water', 'forest', 'light', 'dark'];
 const HEROES: HeroId[] = ['kain', 'sera', 'nox', 'roan', 'erin', 'chloe'];
 
-const atlas = new Map<HeroId | 'floor' | `${HeroId}_moves`, HTMLImageElement>();
+const atlas = new Map<HeroId | 'floor' | `${HeroId}_moves` | `${HeroId}_win`, HTMLImageElement>();
 const cache = new Map<string, HeroPicture>();
 const looks = new Map<HeroId, HeroLook>();
 
@@ -51,7 +51,8 @@ export function isHero(id: string): id is HeroId {
  */
 export async function loadHeroAtlases(): Promise<void> {
   const moving = (Object.keys(HERO_MOVES) as HeroId[]).map(id => `${id}_moves` as const);
-  const all = [...HEROES, 'floor' as const, ...moving].map(
+  const wins = HEROES.map(id => `${id}_win` as const);
+  const all = [...HEROES, 'floor' as const, ...moving, ...wins].map(
     id =>
       new Promise<void>(done => {
         const img = new Image();
@@ -394,6 +395,67 @@ export function heroMoveSheet(id: HeroId, look = looks.get(id)): HeroPicture | n
         );
         out.drawImage(hatLayer, left + dx + head[0], top + dy + head[1]);
       }
+      out.restore();
+    });
+    return { url: out.canvas.toDataURL(), height: ch, below: 0 };
+  });
+}
+
+const WIN_HEADS: Record<HeroId, [number, number][]> = {
+  kain:  [[0, 0], [-1, -1], [-1, -1], [-1, -1]],
+  sera:  [[0, -1], [0, -1], [0, -1], [0, -1]],
+  nox:   [[-1, -1], [-2, -1], [-2, -1], [-2, -1]],
+  roan:  [[0, -1], [-1, -2], [-1, -2], [-1, -2]],
+  erin:  [[0, -1], [0, -1], [0, -1], [0, -1]],
+  chloe: [[0, -1], [0, -3], [0, -3], [0, -3]],
+};
+
+/** 4-frame hero victory pose sheet (640x96 = 4 x 160x96), dressed with equipped wings, crown, and floor rune. */
+export function heroWinSheet(id: HeroId, look = looks.get(id)): HeroPicture | null {
+  const sheet = atlas.get(`${id}_win`);
+  if (!look || !ready(id) || !sheet) return null;
+  const cw = 160, ch = 96, dx = 31, dy = 2, floorFeet = 86;
+  return cached(`win:${id}:${lookKey(look)}`, () => {
+    const out = newCanvas(4 * cw, ch);
+    const wingSrc = newCanvas(C, C);
+    if (look.armor) cell(wingSrc, id, col(look.armor), gearRow(id, look.armorTier, 0));
+    const wingData = wingSrc.getImageData(0, 0, C, C).data;
+
+    const hatSrc = newCanvas(C, C);
+    if (look.head) cell(hatSrc, id, col(look.head), gearRow(id, look.headTier, 1));
+    const hatData = hatSrc.getImageData(0, 0, C, C).data;
+
+    const xformCtx = newCanvas(C, C);
+    const piv = HERO_PIVOTS[id];
+    const wingPoses: PartPose[] = [
+      { spanX: 1.00, scaleY: 1.00, tipLift: -0.8, angle: 0,     ox: 0, oy: 0 },
+      { spanX: 1.08, scaleY: 1.02, tipLift: -2.0, angle: 0.02,  ox: 0, oy: -1 },
+      { spanX: 1.11, scaleY: 1.02, tipLift: -2.5, angle: -0.03, ox: -1, oy: -1 },
+      { spanX: 1.05, scaleY: 1.00, tipLift: -1.4, angle: 0.03,  ox: 0, oy: -1 },
+    ];
+
+    WIN_HEADS[id].forEach((head, f) => {
+      const left = f * cw;
+      out.save();
+      out.beginPath();
+      out.rect(left, 0, cw, ch);
+      out.clip();
+
+      drawFloor(out, look, left + dx + BODY_X, floorFeet);
+
+      const wingLayer = transformPixelPart(wingData, piv.wx, piv.wy, wingPoses[f], xformCtx);
+      out.drawImage(wingLayer, left + dx + Math.round(head[0] * 0.82), dy + Math.round(head[1] * 0.88));
+
+      out.drawImage(sheet, left, 0, cw, ch, left, 0, cw, ch);
+
+      const hatLayer = transformPixelPart(
+        hatData,
+        piv.hx,
+        piv.hy,
+        { spanX: 1, scaleY: 1, tipLift: 0, angle: f === 0 ? 0 : -0.03, ox: 0, oy: 0 },
+        xformCtx
+      );
+      out.drawImage(hatLayer, left + dx + head[0], dy + head[1]);
       out.restore();
     });
     return { url: out.canvas.toDataURL(), height: ch, below: 0 };

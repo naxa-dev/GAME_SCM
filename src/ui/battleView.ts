@@ -3,6 +3,7 @@ import { ASSET } from './assetUrl';
 import { pxElementIcon, pxIcon, pxSkillIcon } from '../art/pixelIcons';
 import { factionOf, type Faction } from '../art/factions';
 import { bossLook, bossScene, hasFall, preloadBossMoves, renderCharacterSpriteHtml, renderFaceHtml, renderFieldUnitHtml } from '../art/svgArt';
+import { heroWinSheet } from '../art/heroLook';
 import { SPRITE_HEIGHT } from '../art/spriteSizes';
 import { bgm } from '../audio/bgm';
 import { hitSoundFor, sfx } from '../audio/sfx';
@@ -177,7 +178,7 @@ export function getEffectiveBodyScale(el: HTMLElement | null): number {
 }
 
 /** The three drawn frames of every figure. */
-type UnitPose = 'idle' | 'wind' | 'strike' | 'atk-down' | 'atk-down-s' | 'call' | 'back' | 'fall';
+type UnitPose = 'idle' | 'wind' | 'strike' | 'atk-down' | 'atk-down-s' | 'call' | 'win' | 'back' | 'fall';
 
 /** Half width / half height of a board tile and board metrics, in art pixels. */
 const BOARD_GAP = 0.6;
@@ -1986,6 +1987,15 @@ export class BattleController {
       fu.dataset.pose = 'wind';
       return;
     }
+    if (pose === 'win') {
+      const heroId = this.state.p[side].masterId;
+      const winPic = side === 0 ? heroWinSheet(heroId) : null;
+      if (!fu.dataset.baseBg) fu.dataset.baseBg = fu.style.backgroundImage;
+      fu.style.backgroundImage = `url('${winPic?.url ?? `./assets/gear/${heroId}_win.png`}')`;
+      fu.classList.add('moves', 'moves-160');
+      fu.dataset.pose = 'win';
+      return;
+    }
     if (fu.dataset.baseBg) {
       fu.style.backgroundImage = fu.dataset.baseBg;
       delete fu.dataset.baseBg;
@@ -3649,6 +3659,7 @@ export class BattleController {
           if (ev.winner !== -1) {
             const line = this.domLayer.querySelector('.scm-yellow-msg');
             if (line) line.textContent = this.message;
+            if (ev.winner === 0) this.setPose(0, this.state.p[0].masterSlot, 'win');
             const down = ev.winner === 0 ? 1 : 0;
             // The fight is over: the warned tiles of a boss move that will never come stop blinking
             this.state.bossIntent = null;

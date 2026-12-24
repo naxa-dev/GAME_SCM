@@ -212,7 +212,7 @@ function classifyAsset(relPath, meta) {
     };
   }
 
-  // 3) gear/* -> 주인공 모션(_moves)은 01_주인공, 날개·왕관·바닥 소환진은 10_장비
+  // 3) gear/* -> 주인공 모션(_moves, _win)은 01_주인공, 날개·왕관·바닥 소환진은 10_장비
   if (folder === 'gear') {
     if (stem.endsWith('_moves')) {
       const heroId = stem.replace(/_moves$/, '');
@@ -220,6 +220,14 @@ function classifyAsset(relPath, meta) {
         category: '01_주인공',
         subPath: `전투모션_기본몸체/${fileName}`,
         desc: `${HERO_LABELS[heroId] ?? heroId} — 32프레임 주인공 기본 몸체 모션 시트`,
+      };
+    }
+    if (stem.endsWith('_win')) {
+      const heroId = stem.replace(/_win$/, '');
+      return {
+        category: '01_주인공',
+        subPath: `전투모션_승리포즈/${fileName}`,
+        desc: `${HERO_LABELS[heroId] ?? heroId} — 4프레임 주인공 승리 자세 시트 (640×96)`,
       };
     }
     if (stem === 'floor') {
