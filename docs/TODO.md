@@ -1662,3 +1662,203 @@ Card illustration for the dark-element spell 'Requiem of the Dead', 144x180 px p
 Redraw the 'abyssal soul collector' creature with a stronger dark silhouette, facing right (3/4 view), chibi, same height as vampire.png. A pale-skinned vampire tax collector in a tall high-collared black-violet coat with gold trim, a tall stiff collar framing the face, glowing violet eyes, and a large golden balance scale held out whose pans hold small glowing violet soul flames; three small violet soul wisps orbit him; a long ledger chain hangs from his belt. Pale grey skin (not warm), dark violet hair slicked back with small horns. The scale and soul wisps must be the brightest accents. Standing sprite 53x55 px, anchor bottom centre between feet. Also redraw battle base sheet 360x92 (3 frames of 120x92) and motion sheet 1280x384 (8 columns x 4 rows, 160x96 cells), same frame order and anchor as art_catalog/07_어둠/생물_전투모션/vampire_usurer_moves.png. Replace: art_catalog/07_어둠/생물_스탠딩/vampire_usurer.png, 생물_전투모션/vampire_usurer.png, 생물_전투모션/vampire_usurer_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 창백한 피부·작은 뿔·보라 눈의 흡혈귀 징수관. 높은 깃의 흑보라 코트, 영혼불이 담긴 큰 황금 저울, 주위를 도는 보라 영혼 셋, 허리의 장부 사슬. 스탠딩 53x55, 전투 시트 두 장.
+
+### 08_대지 — 7.0점
+그림 품질 7.0 · 통일감 7.0 · 가독성·개성 6.9
+- 그림 품질: 생물 스탠딩 12종은 1px #080911 외곽선, 공용 26색 팔레트, 반투명 0으로 기술적으로 깔끔하고 전투 시트도 칸(160x96, 120x92)·발밑 기준선(y=87~88)·빈 칸 배치가 다른 속성 폴더와 정확히 같다. 약점은 카드 그림 9장의 도트 밀도가 둘로 갈린 것(덩어리 5장: bloom·land·quake·trap_bark·trap_thorn / 세밀 4장)과, 공격 이펙트(청록 갈래선·외곽선 없는 X)가 몸체보다 확연히 조잡한 점이다. 일부 스탠딩(vine_beast·beast·paladin_forest)은 잔점이 많아 작게 보면 형태가 흐리다.
+- 통일감: 생물 스탠딩은 외곽선·크기(약 45~64px)·오른쪽 바라보기·왼쪽 위 빛이 다른 속성 폴더와 잘 맞고, 시트 규격(기본 360x92, 모션 160x96 8x4)도 일치한다. 다만 독안개 흑표범(남색·청록)과 독포자 버섯(보라 갓·밝은 크림 몸)이 대지 팔레트에서 이탈하고, 바위비늘 드레이크·가시수풀 늑대·바위 수호자는 회갈색이 강해 다른 속성처럼 뚜렷한 색 정체성은 약하다. 카드 그림은 2px 격자 5장과 1px 격자 4장이 섞여 있고, g_land(남색 하늘 단독 나무)와 g_trap_thorn(검남색+형광 격자)은 구성·배경색이 혼자 다르다.
+- 가독성·개성: 엘프 사수·야수 군주·사마귀·린드부름·새싹 정령·파수기사는 실루엣과 역할이 또렷하고 녹색·나무 색으로 대지 속성이 잘 보인다. 반면 흑표범(어둠처럼 보임)·버섯(보라 갓)은 속성 색이 어긋나고, 늑대·드레이크·골렘·덩굴수는 회갈색 진흙 톤이라 실제 전투 돌바닥 위에서 묻히고 서로 비슷하게 뭉친다. 카드 그림은 대체로 좋지만 가시포자 파종은 주황 빛 때문에 화염 카드로 보이고, 포자림·포자 폭풍은 픽셀이 너무 잘아 손패 크기에서 뭉개진다.
+
+**1. 대지 균열 카드: 도트가 2~4px 덩어리로 뭉개짐** (급함, 지적: 그림 품질)
+- 파일: `art_catalog/08_대지/마법_함정_지형/g_quake.png`
+- 문제: 같은 폴더의 g_briar_seed·g_land_mire보다 픽셀 덩어리가 2배 이상 크고(평균 색 변화 간격 3.9px vs 1.6~1.9px) 바위 조각 모양이 블록 노이즈처럼 보인다. 균열에서 솟는 초록 빛줄기도 계단 모양으로 끊겨 중심이 흐릿하다.
+- 크기 144x180, 배치 한 장, 기준점 해당 없음(카드 전면 그림)
+- 맞출 파일: `art_catalog/08_대지/마법_함정_지형/g_briar_seed.png`, `art_catalog/08_대지/마법_함정_지형/g_land_mire.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for an earth spell 'ground fissure': a cracked stone forest floor splitting open in the centre, jagged rock slabs tilting outward in a radial burst, bright green earth energy and amber light rising from the crack in a few clean vertical rays, small rock chips flying upward, dark mossy cave-forest background. Front view, slight high angle, crack and light source in the lower-middle third, light from upper left on the rock faces. Size 144x180 px, single image. Use true 1px pixel detail at the same density as g_briar_seed.png and g_land_mire.png (no 2x2 or 3x3 blocks), dark outlines on the main rock slabs, 4-5 tone steps per rock and per glow colour, no dithering noise. Replace g_quake.png. Full-bleed card illustration, so the background is painted edge to edge instead of transparent; keep that one exception. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 갈라지는 숲 바닥, 바위판이 방사형으로 들림, 균열에서 초록·호박색 빛줄기. 144x180 한 장, g_briar_seed와 같은 1px 밀도로, 덩어리 픽셀 금지. g_quake.png 교체.
+
+**2. 가시 덩굴 덫 카드: 바닥이 초록 노이즈 덩어리, 가시가 점으로만 보임** (급함, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/08_대지/마법_함정_지형/g_trap_thorn.png`
+- 문제: 아래 절반이 형태 없는 초록 노이즈(마법진인지 풀인지 알 수 없음)이고, 덩굴은 1~2단계 색의 굵은 곡선에 가시가 분홍 점으로 흩뿌려져 있어 '덫'으로 읽히지 않는다. 다른 카드보다 픽셀 덩어리도 크다(간격 3.5px).
+- 함께 본 지적 — 통일감: 검남색 빈 배경에 형광 초록 격자 바닥과 분홍 가시점이라, 숲 장면으로 그린 다른 대지 카드와 그림체·배경색이 다르다. 형광 격자는 다른 속성 카드에도 없는 표현이다.
+- 크기 144x180, 배치 한 장, 기준점 해당 없음(카드 전면 그림)
+- 맞출 파일: `art_catalog/08_대지/마법_함정_지형/g_briar_seed.png`, `art_catalog/08_대지/마법_함정_지형/g_trap_spore.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for an earth trap 'thorn vine snare': three thick dark-green briar vines erupting from a faintly glowing green rune circle on a dark forest floor, coiling upward into hooked loops ready to snap shut, each vine with clearly drawn sharp curved thorns (bone-white tips, dark red base) along its length, a few torn leaves and dust in the air. Front view, vines centred, rune circle in perspective on the lower third, light from upper left. Size 144x180 px, single image. True 1px pixel detail at the density of g_briar_seed.png, vines with 4-5 green tone steps and dark outlines, rune circle as thin clean lines not noise. Replace g_trap_thorn.png. Full-bleed card illustration, so the background is painted edge to edge instead of transparent; keep that one exception. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 어두운 숲 바닥의 옅은 초록 룬진에서 굵은 가시덩굴 세 줄기가 솟아 갈고리처럼 감김, 가시는 흰 끝·검붉은 뿌리로 또렷하게. 144x180, g_briar_seed 밀도. g_trap_thorn.png 교체.
+
+**3. 수호의 껍질 카드: 방패 두 개가 겹쳐 형태가 깨지고 문양이 글자처럼 보임** (급함, 지적: 그림 품질)
+- 파일: `art_catalog/08_대지/마법_함정_지형/g_trap_bark.png`
+- 문제: 은테 방패와 나무 방패가 어긋나게 겹쳐 외곽이 이중으로 보이고, 나무판의 빛나는 문양이 알파벳(K·P 등)처럼 읽힌다. 픽셀 덩어리도 커서(간격 3.3px) 세밀한 카드들과 섞이면 저해상도로 보인다.
+- 크기 144x180, 배치 한 장, 기준점 해당 없음(카드 전면 그림)
+- 맞출 파일: `art_catalog/08_대지/마법_함정_지형/g_briar_seed.png`, `art_catalog/08_대지/마법_함정_지형/g_land_mire.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for an earth trap 'guardian bark': one single heater-shaped shield made of living tree bark with a thin weathered stone rim, thick roots and vines wrapping around it and anchoring it into the forest floor, soft green light glowing from cracks in the bark (abstract leaf-vein patterns only, no letters or rune glyphs that look like writing), a few fireflies, dark forest background. Front view, shield centred and filling about 70% of the height, light from upper left. Size 144x180 px, single image. True 1px pixel detail at the density of g_briar_seed.png, bark with 4-5 brown tone steps, clear dark outline around the shield silhouette. Replace g_trap_bark.png. Full-bleed card illustration, so the background is painted edge to edge instead of transparent; keep that one exception. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 나무껍질로 된 방패 하나(이중 겹침 금지), 뿌리·덩굴이 감아 땅에 고정, 갈라진 틈에서 잎맥 모양 초록빛(글자처럼 보이는 문양 금지). 144x180, g_briar_seed 밀도. g_trap_bark.png 교체.
+
+**4. 독안개 흑표범: 남색·청록이라 대지가 아니라 어둠/냉기처럼 보임** (급함, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/08_대지/생물_스탠딩/panther_forest.png`
+- 문제: 몸이 남색-검정, 반점이 청록색이라 대지 폴더의 이끼초록·나무갈색 팔레트에서 혼자 튄다. 전투 칸에서 냉기·어둠 유닛과 헷갈린다.
+- 함께 본 지적 — 가독성·개성: 남색·검정 몸에 청록 무늬라 어둠 속성 짐승으로 읽히고, 실제 전투 화면(어두운 돌바닥)에서 몸 윤곽이 거의 사라진다. 대지(독·숲) 속성 표시가 색에서 전혀 안 보인다.
+- 크기 57x43, 배치 스탠딩 한 장 + 전투 기본 시트 360x92(3칸 120x92) + 모션 시트 1280x384(8칸x4줄, 칸 160x96) 같이 고침, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/08_대지/생물_스탠딩/wolf_forest.png`, `art_catalog/08_대지/생물_스탠딩/mantis_forest.png`, `art_catalog/08_대지/생물_스탠딩/vine_beast.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Poison-mist black panther creature of the earth/forest element, crouched prowling pose facing right, 57x43 px, anchor at bottom centre between the paws. Recolour away from navy/blue: body is a green-black (very dark olive) fur with 4-5 tone steps, moss-green and sickly lime-green rosette spots and a thin wisp of lime poison mist trailing from the mouth, small moss tufts on shoulders like wolf_forest.png, glowing lime eyes. Light from the upper left. Keep the same silhouette and size so it still fits the existing sheets; also redo the battle base sheet panther_forest.png in 생물_전투모션 (360x92, 3 frames of 120x92) and the motion sheet panther_forest_moves.png (1280x384, 8 columns x 4 rows, 160x96 cells, same frame order and feet line at y=376) with the new colours. Match wolf_forest.png and vine_beast.png. Replace 생물_스탠딩/panther_forest.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 흑표범을 남색 대신 짙은 올리브-검정 털 + 이끼/라임 독반점 + 라임 독안개로 다시 칠한다. 실루엣·크기 유지, 스탠딩·기본 시트·모션 시트 모두 같이.
+
+**5. 독포자 버섯: 보라·남색 갓과 밝은 크림 몸이 폴더 색감에서 이탈** (급함, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/08_대지/생물_스탠딩/mushroom.png`
+- 문제: 갓이 보라빛 남색, 몸이 밝은 크림색이라 평균 밝기가 폴더에서 가장 높고 대지 색이 거의 없다. 어둠 속성 유닛처럼 읽히고 다른 대지 생물들과 한 세트로 안 보인다.
+- 함께 본 지적 — 가독성·개성: 갓이 보라·남색에 청록 점이라 대지 생물 사이에서 혼자 어둠·냉기 색으로 보인다. 독 버섯이라는 역할은 보이지만 속성 색이 어긋난다.
+- 크기 51x48, 배치 스탠딩 한 장 + 전투 기본 시트 360x92(3칸 120x92) + 모션 시트 1280x384(8칸x4줄, 칸 160x96) 같이 고침, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/08_대지/생물_스탠딩/sprout.png`, `art_catalog/08_대지/마법_함정_지형/g_land_mire.png`, `art_catalog/08_대지/생물_스탠딩/vine_beast.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Poison-spore mushroom creature of the earth/forest element, standing, facing right, puffing a small cloud of spores to the right, 51x48 px, anchor at bottom centre of the feet. Recolour: cap in earthy ochre/rust-brown to olive with pale lime-green glowing spots (like the glowing mushrooms in g_land_mire.png), stalk body in muted beige-tan (darker and less saturated than now, close to sprout.png body), small moss patches at the base, spore cloud in sickly lime-green instead of teal. No purple, no navy. Light from the upper left. Keep the same silhouette and size; also redo the battle base sheet mushroom.png in 생물_전투모션 (360x92, 3 frames of 120x92) and mushroom_moves.png (1280x384, 8 columns x 4 rows, 160x96 cells, same frame order and feet line). Replace 생물_스탠딩/mushroom.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 버섯 갓을 보라·남색에서 황토·녹갈색 + 라임 발광 점으로, 몸은 톤 다운한 베이지로, 포자는 라임색으로. 크기·실루엣 유지, 시트 셋 다 같이.
+
+**6. 고대의 세계수림: 남색 밤하늘 단색 배경 + 2px 격자, 혼자 다른 구성** (급함, 지적: 통일감)
+- 파일: `art_catalog/08_대지/마법_함정_지형/g_land.png`
+- 문제: 남색 단색 배경 위에 나무 한 그루만 덩그러니 있는 구성이라 다른 대지 카드(꽉 찬 숲 장면, 초록-갈색 배경)와 다르고, 남색이 냉기 지형 카드 w_land와 비슷해 보인다.
+- 크기 144x180, 배치 한 장 (카드 일러스트, 72x90 도트를 2배 확대한 2px 격자), 기준점 그림 전체(카드 창 가득)
+- 맞출 파일: `art_catalog/08_대지/마법_함정_지형/g_bloom.png`, `art_catalog/08_대지/마법_함정_지형/g_land_mire.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for an earth/nature element card, file g_land.png, final size 144x180 px, drawn as 72x90 logical pixels and upscaled exactly 2x with nearest-neighbour so every pixel is a clean 2x2 block (same pixel density as g_bloom.png, g_quake.png, g_trap_bark.png). Subject: the Ancient World-Tree Grove terrain card - a colossal ancient tree with a wide mossy canopy and huge roots spreading across the ground, seen from the front, filling the frame, surrounded by smaller trees, hanging moss and drifting lime-green firefly motes; ground of roots, moss and cracked earth in the lower third. Dark-fantasy forest mood: deep moss-green and bark-brown background tones (no navy or blue-black sky), lime-green glow as the single magic accent, light coming from the upper left, full-bleed scene filling the whole frame with a soft dark vignette at the edges like g_bloom.png. Replace g_land.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 세계수 지형 카드를 남색 하늘 대신 짙은 이끼초록·갈색 숲 배경으로 꽉 채워 다시 그린다. 2px 격자(72x90 확대), 왼쪽 위 빛, 라임 반딧불 강조.
+
+**7. 가시수풀 늑대: 회색 진흙색이라 개성·속성이 안 보임** (급함, 지적: 가독성·개성)
+- 파일: `art_catalog/08_대지/생물_스탠딩/wolf_forest.png`
+- 문제: 회갈색 몸에 어두운 이끼 갈기뿐이라 화염 늑대(불꽃 갈기)나 어둠 늑대에 비해 속성 표시가 약하고, 전투 바닥색과 거의 같아 작게 보면 덩어리로 뭉친다. 이름의 '가시수풀'이 안 보인다.
+- 크기 54x45, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/08_대지/생물_스탠딩/panther_forest.png`, `art_catalog/04_화염/생물_스탠딩/wolf.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redesign the standing sprite of a bramble-thicket wolf, snarling, mid-stride, facing right, 54x45 px single image, anchored at bottom centre of the feet. Bark-brown coat with a warm tan underside, and a big mane of thorny bramble vines with bright fresh-green leaves and pale thorn tips running from the head down the spine to the tail, so the earth element reads instantly at small size. Amber-green glowing eyes, light from the upper left with a clear light rim on the mane. Keep the overall silhouette size of the current file; make the bramble mane the strongest shape, the way the fire wolf uses its flame mane. Match the style of the existing fire wolf wolf.png and the earth creatures. Replace wolf_forest.png (then redraw units/wolf_forest.png and wolf_forest_moves.png). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 늑대 등줄기에 밝은 연두 잎과 흰 가시 끝이 달린 가시덩굴 갈기를 크게, 몸은 나무껍질 갈색+황갈 배. 화염 늑대의 불꽃 갈기처럼 한눈에 대지 속성. 54x45, 발밑 기준.
+
+**8. 가시덩굴수 공격 이펙트: 청록 번개 같은 납작한 선** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/08_대지/생물_전투모션/vine_beast_moves.png`
+- 문제: 공격 프레임(3줄 1~4칸)의 덩굴 채찍이 1~2단계 청록색 가는 갈래선이라 몸체 도트보다 품질이 확연히 낮고 냉기·번개 효과처럼 보인다. 같은 이펙트가 lindwurm_moves·sprout_moves 공격 칸과 각 기본 시트 3번째 칸에도 그대로 쓰였다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96 (3줄째 1~4칸이 공격, 4줄째 6~8칸 비움 유지), 기준점 발밑 가운데(바닥 y=87~88 유지)
+- 맞출 파일: `art_catalog/08_대지/생물_전투모션/beast_moves.png`, `art_catalog/08_대지/생물_전투모션/golem_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw only the attack effect in vine_beast_moves.png (sheet 1280x384, 8 columns x 4 rows, 160x96 cells; attack frames are row 3, columns 1-4) and the third 120x92 frame of vine_beast.png. Keep the creature body pixels and its foot position (bottom centre, ground at y=87-88) unchanged. Replace the thin teal branching lines with a thick thorned vine whip lashing forward to the right from the creature's chest: frame 1 vine coils back, frame 2 whips out about 40 px, frame 3 full extension with a small green leaf-and-splinter burst at the tip, frame 4 vine retracts. Vine in earthy greens and brown (4-5 tones), bone-white thorn tips, dark outline, no cyan or teal. Facing right. Apply the same new vine-whip effect to the matching attack frames of lindwurm_moves.png, lindwurm.png, sprout_moves.png and sprout.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 몸은 그대로 두고 공격 칸(3줄 1~4칸, 기본 시트 3번째 칸)의 청록 갈래선을 가시 박힌 굵은 덩굴 채찍(녹갈색 4~5단계, 흰 가시끝, 검정 외곽선)으로 교체. lindwurm·sprout 공격 칸도 같은 이펙트로.
+
+**9. 비취낫 사마귀 공격 이펙트: 외곽선 없는 가는 X자** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/08_대지/생물_전투모션/mantis_forest_moves.png`
+- 문제: 공격 칸의 베기 이펙트가 외곽선 없는 1px 청록 직선 X자라 몸체(외곽선·4단계 음영)와 밀도가 맞지 않고, 작게 보면 거의 사라진다.
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96 (3줄째 1~4칸이 공격), 기준점 발밑 가운데(바닥 y=87~88 유지)
+- 맞출 파일: `art_catalog/08_대지/생물_전투모션/beast_moves.png`, `art_catalog/08_대지/생물_전투모션/paladin_forest_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw only the attack slash effect in mantis_forest_moves.png (sheet 1280x384, 8 columns x 4 rows, 160x96 cells; attack frames are row 3, columns 1-4) and the third 120x92 frame of mantis_forest.png. Keep the mantis body pixels and its foot position (bottom centre, ground at y=87-88) unchanged. Replace the thin 1px teal X with two crossing crescent scythe slashes in jade green, each crescent 3-5 px thick at the middle tapering to points, 4 tone steps from pale jade core to dark green edge, dark outline, matching the weight of the crescent slash in beast_moves.png: frame 1 first crescent appears, frame 2 second crescent crosses it, frame 3 both fade into a few leaf fragments, frame 4 clear. Facing right. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 사마귀 몸은 그대로, 공격 칸의 1px 청록 X자를 두께 3~5px 비취색 초승달 베기 두 줄(4단계, 외곽선)로 교체. beast_moves의 초승달 베기 굵기에 맞춤.
+
+**10. 만개하는 포자 폭풍 카드: 회화를 줄인 듯한 노이즈, 중심 실루엣 약함** (보통, 지적: 그림 품질, 통일감)
+- 파일: `art_catalog/08_대지/마법_함정_지형/g_nature_wrath.png`
+- 문제: 1px 점이 고르게 흩어진 회화풍 축소 이미지라 화면 전체가 같은 밝기의 잡음으로 보이고, 주제인 회오리가 배경 나무와 분리되지 않는다. 같은 폴더의 덩어리 큰 카드들과도 밀도 차이가 크다.
+- 함께 본 지적 — 통일감: 이 폴더 카드 9장 중 5장(g_bloom·g_land·g_quake·g_trap_bark·g_trap_thorn)은 2x2 도트 격자인데 이 그림은 1px 격자라 나란히 놓으면 도트 크기가 절반으로 보인다. 손패에서 카드끼리 그림체가 갈린다.
+- 크기 144x180, 배치 한 장, 기준점 해당 없음(카드 전면 그림)
+- 맞출 파일: `art_catalog/08_대지/마법_함정_지형/g_briar_seed.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for an earth spell 'blooming spore storm': a tall spiralling vortex of glowing yellow-green spores and torn leaves twisting up from the right-centre of a dark forest clearing, thorned vines bending toward it, dark tree silhouettes in the background kept simple and low-contrast so the vortex stands out. Front view, vortex occupying the middle 60% of the height, light from upper left plus the vortex's own glow. Size 144x180 px, single image. Clean 1px pixel clusters at the density of g_briar_seed.png, deliberate shapes instead of scattered single-pixel noise, 4-5 tone steps per colour, vortex bands with dark outlines on their shadow side. Replace g_nature_wrath.png. Full-bleed card illustration, so the background is painted edge to edge instead of transparent; keep that one exception. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 어두운 숲 공터에서 빛나는 황록 포자·잎 회오리가 솟음, 배경 나무는 단순·저대비로 눌러 회오리를 분리. 흩뿌린 1px 잡음 대신 정리된 덩어리. 144x180, g_briar_seed 밀도. g_nature_wrath.png 교체.
+
+**11. 약육강식의 포자림: 1px 고밀도라 2px 격자 카드들과 도트 크기가 다름** (보통, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/08_대지/마법_함정_지형/g_land_mire.png`
+- 문제: 이 폴더 카드 9장 중 5장(g_bloom·g_land·g_quake·g_trap_bark·g_trap_thorn)은 2x2 도트 격자인데 이 그림은 1px 격자라 나란히 놓으면 도트 크기가 절반으로 보인다. 손패에서 카드끼리 그림체가 갈린다.
+- 함께 본 지적 — 가독성·개성: 다른 카드(g_land, g_bloom)보다 훨씬 잔 픽셀로 그려져 72x90 크기에서는 갈색·녹색 숲 잡음이 되고 중심 대상이 없다. g_nature_wrath도 같은 문제(덜 심함).
+- 크기 144x180, 배치 한 장 (카드 일러스트, 72x90 도트를 2배 확대한 2px 격자), 기준점 그림 전체(카드 창 가득)
+- 맞출 파일: `art_catalog/08_대지/마법_함정_지형/g_bloom.png`, `art_catalog/08_대지/마법_함정_지형/g_quake.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for an earth/nature element card, file g_land_mire.png, final size 144x180 px, drawn as 72x90 logical pixels and upscaled exactly 2x with nearest-neighbour so every pixel is a clean 2x2 block (same pixel density as g_bloom.png, g_quake.png, g_trap_bark.png). Subject: Spore Grove of the Strong terrain card - a murky swamp forest with giant glowing pale-orange mushrooms, twisted mangrove roots and still dark water, small carnivorous plants at the edges; keep the current composition of g_land_mire.png, only rebuild it at the coarser 2x2 pixel grid. Dark-fantasy forest mood: deep moss-green and bark-brown background tones (no navy or blue-black sky), lime-green glow as the single magic accent, light coming from the upper left, full-bleed scene filling the whole frame with a soft dark vignette at the edges like g_bloom.png. Replace g_land_mire.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 포자림 지형 카드를 지금 구성 그대로 72x90 도트 → 2배(2px 격자)로 다시 찍어 다른 대지 카드와 도트 크기를 맞춘다.
+
+**12. 가시포자 파종: 1px 고밀도라 2px 격자 카드들과 도트 크기가 다름** (보통, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/08_대지/마법_함정_지형/g_briar_seed.png`
+- 문제: 이 폴더 카드 9장 중 5장(g_bloom·g_land·g_quake·g_trap_bark·g_trap_thorn)은 2x2 도트 격자인데 이 그림은 1px 격자라 나란히 놓으면 도트 크기가 절반으로 보인다. 손패에서 카드끼리 그림체가 갈린다.
+- 함께 본 지적 — 가독성·개성: 꽃봉오리 속이 주황·노랑으로 타오르고 위로 연기가 올라 손패 크기에서는 불꽃 카드로 읽힌다. 화염 카드와 나란히 있으면 헷갈린다.
+- 크기 144x180, 배치 한 장 (카드 일러스트, 72x90 도트를 2배 확대한 2px 격자), 기준점 그림 전체(카드 창 가득)
+- 맞출 파일: `art_catalog/08_대지/마법_함정_지형/g_bloom.png`, `art_catalog/08_대지/마법_함정_지형/g_quake.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for an earth/nature element card, file g_briar_seed.png, final size 144x180 px, drawn as 72x90 logical pixels and upscaled exactly 2x with nearest-neighbour so every pixel is a clean 2x2 block (same pixel density as g_bloom.png, g_quake.png, g_trap_bark.png). Subject: Briar-Spore Sowing spell card - a large thorny seed pod bursting open on cracked earth with glowing golden-green seeds inside, smaller pods behind, green spore smoke rising; keep the current composition of g_briar_seed.png, only rebuild it at the coarser 2x2 pixel grid. Dark-fantasy forest mood: deep moss-green and bark-brown background tones (no navy or blue-black sky), lime-green glow as the single magic accent, light coming from the upper left, full-bleed scene filling the whole frame with a soft dark vignette at the edges like g_bloom.png. Replace g_briar_seed.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 가시포자 파종 카드를 지금 구성 그대로 2px 격자로 다시 찍는다.
+
+**13. 바위비늘 드레이크: 회갈색 한 덩어리라 바닥에 묻히고 늑대·골렘과 비슷** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/08_대지/생물_스탠딩/drake_forest.png`
+- 문제: 몸 전체가 어두운 회갈색 한 톤이라 전투 돌바닥 위에서 윤곽이 흐려지고, 늑대·골렘과 같은 칙칙한 색 덩어리로 섞인다. 드래곤다운 형태(뿔·등판)가 작게 보면 안 읽힌다.
+- 크기 64x54, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/08_대지/생물_스탠딩/lindwurm.png`, `art_catalog/08_대지/생물_스탠딩/golem.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redesign the standing sprite of a rock-scaled ground drake, a heavy wingless four-legged dragon in a low ready stance facing right, 64x54 px single image, anchored at bottom centre of the feet. Warm sandstone-ochre and slate scales with clearly lighter plates on top, a row of large moss-covered back spikes in bright green, a pale ochre belly, two big curved horns, glowing green eye. Strong value contrast: lightest tones on the back and head from the upper left, darkest under the belly, so it stands out from a dark grey stone floor and reads differently from the grey golem and the brown wolf. Match the style of lindwurm.png. Replace drake_forest.png (then redraw units/drake_forest.png and drake_forest_moves.png). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 드레이크를 따뜻한 사암 황토+청회 비늘, 밝은 이끼 녹색 등가시 줄, 연황토 배, 큰 뿔로. 위는 밝고 배는 어둡게 명암 차를 키워 바닥·골렘·늑대와 구분. 64x54, 발밑 기준.
+
+**14. 가시덩굴수: 갈색 실타래 같은 실루엣, 무엇인지 안 읽힘** (보통, 지적: 그림 품질, 가독성·개성)
+- 파일: `art_catalog/08_대지/생물_스탠딩/vine_beast.png`
+- 문제: 가는 갈색 덩굴이 엉킨 모양이라 실루엣이 들쭉날쭉하고 머리·다리 구분이 안 된다. 전투 바닥 위에서는 갈색 잡음처럼 보여 토큰 생물인 줄 알아보기 어렵다.
+- 함께 본 지적 — 그림 품질: 고립 픽셀 비율이 47.6%로 폴더에서 가장 높아(평균 약 38%) 나무껍질·이끼 무늬가 잡음처럼 보이고 머리와 앞다리 경계가 묻힌다. 전투 시트(vine_beast.png, vine_beast_moves.png)도 같은 몸을 쓰므로 함께 정리해야 한다.
+- 크기 44x45, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/08_대지/생물_스탠딩/wolf_forest.png`, `art_catalog/08_대지/생물_스탠딩/sprout.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redesign the standing sprite of a small thorn-vine beast token, a compact four-legged creature woven from thick vines, facing right, 44x45 px single image, anchored at bottom centre of the feet. Give it a clear simple silhouette: a rounded head with a jaw of thorns, a solid barrel body, four sturdy vine legs, a short curling tail. Use thick braided vines (2-3 px wide) in bark brown, with bright green leaves at the shoulders and head and a glowing yellow-green core visible between the vines on the chest. Light from the upper left. Avoid thin one-pixel tendrils sticking out. Match the style of sprout.png and the earth creatures. Replace vine_beast.png (then redraw units/vine_beast.png and vine_beast_moves.png). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 덩굴 짐승을 굵게 땋은 덩굴로 된 단순한 네발 짐승 실루엣(둥근 머리·가시 턱·통통한 몸·짧은 꼬리)으로, 어깨·머리 연두 잎, 가슴에 연두 빛 핵. 1px 잔덩굴은 빼기. 44x45, 발밑 기준.
+
+**15. 대지의 축복 카드: 덩어리 픽셀로 성배가 뭉개짐** (여유, 지적: 그림 품질)
+- 파일: `art_catalog/08_대지/마법_함정_지형/g_bloom.png`
+- 문제: 픽셀 간격 3.4px로 큰 블록이 섞여 성배 받침과 배경 벽의 경계가 흐릿하고, 빛 입자가 네모 덩어리로 보인다. 세밀한 카드(g_land_mire 등)와 나란히 놓이면 해상도가 낮아 보인다.
+- 크기 144x180, 배치 한 장, 기준점 해당 없음(카드 전면 그림)
+- 맞출 파일: `art_catalog/08_대지/마법_함정_지형/g_briar_seed.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for an earth blessing spell: an ancient carved stone chalice on a mossy stone floor inside a dark forest grotto, overflowing with bright green life energy, small leaves and glowing seed motes spiralling up from it, soft green rim light on surrounding roots. Front view, chalice centred in the lower half, light from the chalice and from upper left. Size 144x180 px, single image. True 1px pixel detail at the density of g_briar_seed.png (no 2x2 or larger blocks), clear dark outline on the chalice, 4-5 grey tone steps on the stone and 4-5 green steps on the glow. Replace g_bloom.png. Full-bleed card illustration, so the background is painted edge to edge instead of transparent; keep that one exception. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 숲 동굴 속 이끼 낀 돌 성배에서 초록 생명력이 넘쳐 잎·씨앗 빛이 소용돌이침. 144x180, g_briar_seed와 같은 1px 밀도, 성배 외곽선 또렷. g_bloom.png 교체.
+
+**16. 기생 포자 만개: 1px 고밀도라 2px 격자 카드들과 도트 크기가 다름** (여유, 지적: 통일감)
+- 파일: `art_catalog/08_대지/마법_함정_지형/g_trap_spore.png`
+- 문제: 이 폴더 카드 9장 중 5장(g_bloom·g_land·g_quake·g_trap_bark·g_trap_thorn)은 2x2 도트 격자인데 이 그림은 1px 격자라 나란히 놓으면 도트 크기가 절반으로 보인다. 손패에서 카드끼리 그림체가 갈린다.
+- 크기 144x180, 배치 한 장 (카드 일러스트, 72x90 도트를 2배 확대한 2px 격자), 기준점 그림 전체(카드 창 가득)
+- 맞출 파일: `art_catalog/08_대지/마법_함정_지형/g_bloom.png`, `art_catalog/08_대지/마법_함정_지형/g_quake.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for an earth/nature element card, file g_trap_spore.png, final size 144x180 px, drawn as 72x90 logical pixels and upscaled exactly 2x with nearest-neighbour so every pixel is a clean 2x2 block (same pixel density as g_bloom.png, g_quake.png, g_trap_bark.png). Subject: Parasitic Spore Bloom trap card - a fallen horned knight's armour overgrown by glowing lime-green mushrooms and vines in a dark forest; keep the current composition of g_trap_spore.png, only rebuild it at the coarser 2x2 pixel grid. Dark-fantasy forest mood: deep moss-green and bark-brown background tones (no navy or blue-black sky), lime-green glow as the single magic accent, light coming from the upper left, full-bleed scene filling the whole frame with a soft dark vignette at the edges like g_bloom.png. Replace g_trap_spore.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 기생 포자 카드를 지금 구성 그대로 2px 격자로 다시 찍는다.
+
+**17. 바위 수호자: 회색이 바닥과 같고 가슴 룬이 작게 보면 사라짐** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/08_대지/생물_스탠딩/golem.png`
+- 문제: 회색 바위 몸이 전투 돌바닥과 같은 색이라 윤곽이 약하고, 정체성인 가슴 녹색 룬이 전투 크기에서 거의 안 보인다. 그래도 실루엣은 뚜렷해 급하지는 않다.
+- 크기 64x58, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/08_대지/생물_스탠딩/drake_forest.png`, `art_catalog/08_대지/생물_스탠딩/paladin_forest.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Refine the standing sprite of a stone guardian golem, broad shoulders, huge fists, standing guard facing right, 64x58 px single image, anchored at bottom centre of the feet. Shift the stone from cool grey to warm sandstone and mossy brown-grey, enlarge the moss patches on shoulders and head in bright green, and make the glowing chest rune larger (about 8x8 px) and brighter yellow-green with a small light spill on nearby stones. Stronger highlight on the upper-left planes of each rock. Keep the current silhouette. Match the style of paladin_forest.png and drake_forest.png. Replace golem.png (then update units/golem.png and golem_moves.png). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 골렘 돌을 찬 회색→따뜻한 사암·이끼 회갈색, 어깨·머리 이끼를 밝은 녹색으로 크게, 가슴 룬을 약 8x8로 키우고 더 밝게. 실루엣 유지. 64x58, 발밑 기준.
