@@ -43,7 +43,7 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
     playFx(host, 'eclipse_slash', {
       from, to, centred: true, flip, turn, dur: 430 * speed, steps: 8,
       keys: [
-        { go: 0.06, x: dir * 24, y: -24, sx: 0.65, sy: 0.65, alpha: 0.9 },
+        { go: 0.06, x: dir * 24, y: -24, sx: 0.9, sy: 0.9, alpha: 1 },
         { go: 0.55, y: -20, sx: 1.15, sy: 1.15, at: 0.48 },
         { go: 1.0, y: -16, sx: 1.35, sy: 1.25, alpha: 0.95, at: 0.86 },
         { go: 1.05, y: -16, sx: 1.5, sy: 1.4, alpha: 0 },
@@ -160,7 +160,7 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
     for (let i = 0; i < 6; i++) {
       const go = 0.16 + i * 0.13;
       playFx(host, 'root', {
-        from, to, flip: i % 2 === 0, dur: 620 * speed, delay: i * 62 * speed,
+        from, to, flip: i % 2 === 0, dur: 620 * speed, delay: i * 45 * speed,
         keys: [{ go, y: 8, up: 0, x: (rnd(i) - 0.5) * 12 }, { go, y: 8, up: 1, at: 0.2, x: (rnd(i) - 0.5) * 12 }, { go, y: 8, up: 1, at: 0.75, x: (rnd(i) - 0.5) * 12 }, { go, y: 8, up: 0, x: (rnd(i) - 0.5) * 12 }],
       });
     }
@@ -168,7 +168,7 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
       from: to, dur: 760 * speed, delay: 400 * speed,
       keys: [{ y: 12, up: 0, sx: 1.1, sy: 1.2 }, { y: 12, up: 1, sx: 1.1, sy: 1.25, at: 0.12 }, { y: 12, up: 1, sx: 1.1, sy: 1.1, at: 0.78 }, { y: 12, up: 0, sx: 1.1, sy: 1.1 }],
     });
-    return wait(400);
+    return wait(300);
   }
 
   if (kind === 'seraph') {
@@ -445,7 +445,8 @@ export function playFactionHit(vfx: PixelVfxLayer, faction: Faction, at: Pt, hea
     }
     return;
   }
-  void vfx.addEffect((heavy ? 620 : 480) * (fast ? 0.6 : 1), 0, (ctx, t) => {
+  // The fallen (dark) slash fades out much sooner, so its violet bars never linger over the number
+  void vfx.addEffect((faction === 'fallen' ? (heavy ? 320 : 260) : heavy ? 620 : 480) * (fast ? 0.6 : 1), 0, (ctx, t) => {
     const fade = Math.max(0, 1 - t);
     const px = (col: string, x: number, y: number, w: number, h = w) => {
       ctx.fillStyle = col;
@@ -465,9 +466,9 @@ export function playFactionHit(vfx: PixelVfxLayer, faction: Faction, at: Pt, hea
     } else if (faction === 'fallen') {
       for (let j = 0; j < 3; j++) {
         const reach = Math.min(1, Math.max(0, t * 5 - j * 0.6));
-        for (let q = 0; q < 30 * reach; q++) {
-          const u = q / 30;
-          const w = Math.sin(u * Math.PI) * 8 * s * Math.min(1, fade * 1.8);
+        for (let q = 0; q < 12 * reach; q++) {
+          const u = q / 12;
+          const w = Math.sin(u * Math.PI) * 6 * s * fade * fade;
           const x = c.x + dir * (u - 0.5) * 62 * s + (q % 6 < 3 ? 3 : -3);
           const y = y0 + (u - 0.5) * 50 * s + (j - 1) * 15 * s;
           px(ABYSS[2], x - 2, y - w / 2 - 1, 4, w + 2);
@@ -511,7 +512,7 @@ export function playFinalBossSkillVfx(
       keys: [
         { go: -0.22, x: -24, y: -16, sx: 1.35, sy: 1.3, alpha: 0.95 },
         { go: 0.45,  x: -10, y: -16, sx: 1.95, sy: 1.45, alpha: 1, at: 0.46 },
-        { go: 1.05,  x: 6,   y: -16, sx: 1.65, sy: 1.25, alpha: 0 },
+        { go: 0.98,  x: 6,   y: -16, sx: 1.65, sy: 1.25, alpha: 0 },
       ],
     });
     ordered.forEach((pt, i) => {
