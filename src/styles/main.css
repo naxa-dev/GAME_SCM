@@ -7606,10 +7606,13 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 /* ===== Home & deck focus round 1 ===== */
 /* Save warning floats over the top of the screen instead of pushing one row of it down (it used to shove the home
    top bar onto the reward line and the daily chips onto the bottom menu); one row of text and buttons, closable */
-.save-warn-bar { position: fixed !important; left: 8px; right: 8px; top: max(8px, env(safe-area-inset-top)) !important; width: auto; flex-wrap: nowrap; padding: 6px 8px 6px 12px !important; border: 1.5px solid rgba(255, 198, 132, .72); border-radius: 12px; }
-.save-warn-bar span { flex: 1 1 auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; }
-.save-warn-actions button { min-height: 44px; padding: 0 10px; }
-@media (min-width: 900px) { .save-warn-bar { left: 50%; right: auto; translate: -50% 0; width: min(560px, calc(100% - 16px)); } }
+/* Save warning: one short row at the top of the page that the screen under it makes room for (the app is a flex column,
+   so the screen shrinks by the bar's height and nothing is covered or pushed onto something else) */
+.save-warn-bar { position: relative !important; top: auto !important; flex: none; flex-wrap: nowrap; min-height: 52px; padding: max(4px, env(safe-area-inset-top)) 8px 4px 12px !important; }
+.save-warn-bar span { flex: 1 1 auto; min-width: 0; font-size: 12.5px; line-height: 1.3; }
+.save-warn-bar span b { color: #ffd9a8; }
+.save-warn-actions button { min-height: 44px; padding: 0 10px; white-space: nowrap; }
+#app:has(.save-warn-bar) > .screen { padding-top: 8px; }
 /* Home: when the next gate to open names itself under a locked door, it is read, not squinted at */
 .home-screen .hm-nav em small.hm-gate { font-size: 12px !important; }
 /* Deck: the first-visit hint sits in the flow above search and filter, never over them */
@@ -7617,11 +7620,9 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 @media (orientation: landscape) and (max-height: 500px) { .dkb .dk-firsthint { display: none !important; } }
 /* Deck tabs: with many decks the row scrolls, and "+ 새 덱" stays pinned at its visible end instead of sliding under the hero chip */
 .dkb .dk-decks { -webkit-mask: none !important; mask: none !important; }
-.dkb .dk-decks .dk-add-slot { position: sticky; right: 0; z-index: 1; flex: none; background: #12131f; box-shadow: -10px 0 12px #0b0c15; }
 /* Deck: the status line already says how to put cards in; the first-visit hint would say it twice */
 .dkb .dk-firsthint { display: none !important; }
 /* "+ 새 덱" pinned at the end of the tab row hides the tab text sliding under it */
-.dkb .dk-decks .dk-add-slot { background: #12131f !important; opacity: 1 !important; }
 /* A deck that cannot deploy says why, also while the empty-deck message shows */
 .dkb .dk-mine:has(.dk-empty) .dk-status.is-bad.is-warn { visibility: visible !important; }
 /* A card whose copies are all in the deck says so, not "가득" (read as "the deck is full") */
@@ -7644,3 +7645,27 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .dk-fpicked b { color: #ffd98a; }
 .dk-fpicked .hp-link { flex: none; min-height: 40px; }
 .screen.dkb .dk-fbar .dk-freset { display: none !important; }
+/* Deck list on tall phones: two rows that scroll sideways together, so twice as many deck cards show at once */
+@media (orientation: portrait) and (min-height: 800px) and (max-width: 599px) {
+  .screen.dkb:not(.is-view) .dk-tray.is-dense { display: grid !important; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-auto-columns: 70px; gap: 8px; align-content: start; height: auto !important; max-height: none !important; }
+}
+
+/* With two or more decks the "+" sits first in the tab row, so it never covers a deck tab */
+.dkb .dk-decks .dk-add-slot.is-lead { flex: none; min-width: 44px; padding-inline: 0; font-size: 18px; }
+/* "모두 넣음" stays one short line on the card corner */
+.dkb .in-deck.is-full .tcg-box::after { white-space: nowrap; font-size: 11px !important; padding: 1px 5px !important; }
+/* Deck name: one line with an ellipsis at every width (it ran off the edge at 390) */
+.screen.dkb .dk-title h2 .dk-name { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.screen.dkb .dk-title h2 { min-width: 0; display: flex; align-items: center; gap: 8px; }
+.screen.dkb .dk-title h2 .dk-name { flex: 0 1 auto; min-width: 0; }
+.screen.dkb .dk-title h2 .dk-rename { flex: none; }
+/* Filter sheet: solid, so the cards under it never read through */
+.dkb .dk-more.is-deck { background: #10111c !important; }
+.dkb .dk-more.is-deck button { min-height: 44px; }
+/* Short landscape: the hero panel uses the left column alone; the status line steps aside while it is open */
+@media (orientation: landscape) and (max-height: 500px) { .screen.dkb:has(.dk-info) .dk-mine > .dk-status { display: none; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Short landscape with the save warning: the reward and place lines fold away for its height, the rest keeps its room */
+  .save-warn-bar { min-height: 44px; padding-top: max(2px, env(safe-area-inset-top)) !important; padding-bottom: 2px !important; }
+  #app:has(.save-warn-bar) .home-screen .hm-waiting, #app:has(.save-warn-bar) .home-screen .hm-where { display: none; }
+}

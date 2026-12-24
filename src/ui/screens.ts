@@ -1862,8 +1862,11 @@ export class AppShell {
     // The mission dot also covers the attendance gift, which is the tab the line opens first: name it so
     // Every red dot on the doors is in this line too (the store's free gifts last), so the count always matches the dots
     const waiting = [hasMissionDot && '출석·미션', chestRegion && '별 상자', canSummon && '무료 소환', hasMilestoneDot && this.save.clearedStages.length > 0 && '도감 보상', storeDot && '무료 선물'].filter(Boolean) as string[];
-    // Each door keeps its own red dot, so the "받을 보상" line and the doors always agree
-    const dot = (on: unknown) => Boolean(on);
+    // DECIDED (2026-12-24, after evaluators flip-flopped twice): the "받을 보상" line holds every waiting thing, so while it
+    // shows it is the one call to act and the doors keep no dots. Do not bring the door dots back next to the line;
+    // judge instead whether the line alone tells what can be taken.
+    const bundled = waiting.length >= 1 && this.save.clearedStages.length > 0;
+    const dot = (on: unknown) => Boolean(on) && !bundled;
 
     // Next recommended World Region / Stage summary for primary hero banner
     const activeRegion = this.roadRegion();
@@ -1936,7 +1939,7 @@ export class AppShell {
           <span class="hp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
           <div class="hm-side">
             <button data-act="openMissionModal" aria-label="미션${missionsLeft ? `, 오늘 ${missionsLeft}개 남음` : ''}${hasMissionDot ? ', 받을 보상 있음' : ''}">
-              <span>${homeIcon('mission')}${dot(hasMissionDot) ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}</span>미션
+              <span>${homeIcon('mission')}${dot(hasMissionDot) ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}</span>미션${missionsLeft ? `<small aria-hidden="true">오늘 ${missionsLeft}개</small>` : ''}
             </button>
             <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal"${equipUnlocked ? '' : ` aria-disabled="true" aria-label="장비, ${gateOf('equip')} 열림"`}>
               <span>${homeIcon('dress')}${lock(equipUnlocked)}</span>장비
@@ -1953,7 +1956,7 @@ export class AppShell {
 
         <section class="hm-play" aria-label="전투 시작">
           ${this.toastMsg ? `<p class="hm-toast" role="status">${this.toastMsg.replace(/[🔒⚡]\s*/gu, '')}</p>` : ''}
-          ${waiting.length >= 1 && this.save.clearedStages.length ? `<button class="hm-waiting" data-act="openFirstReward" aria-label="받을 보상 ${waiting.length}개: ${waiting.join(', ')}. ${waiting[0]}부터 열기"><img class="px-ui-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /><span>받을 보상 <b>${waiting.length}</b>개</span><small>${waiting.join(' · ')}</small><b aria-hidden="true">›</b></button>` : ''}
+          ${waiting.length >= 1 && this.save.clearedStages.length ? `<button class="hm-waiting" data-act="openFirstReward" aria-label="받을 보상 ${waiting.length}개: ${waiting.join(', ')}. ${waiting[0]}부터 열기"><img class="px-ui-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /><span>받을 보상 <b>${waiting.length}</b>개</span><small>${waiting.length > 1 ? `${waiting[0]}부터` : waiting[0]}</small><b aria-hidden="true">›</b></button>` : ''}
           <p class="hm-where">${
             isOnboardingFullyUnlocked(this.save)
               ? `<button class="hm-at hm-map" data-nav="stages" aria-label="지도 열기, ${hard ? '검은 촛불, ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}">${hard ? '검은 촛불 · ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}<b aria-hidden="true">지도 ›</b></button>`
@@ -1989,7 +1992,7 @@ export class AppShell {
               ['deck', '덱', deckUnlocked, false],
               ['craft', '조합', craftUnlocked, false],
               ['shop', '소환', shopUnlocked, dot(canSummon)],
-              ['store', '상점', shopUnlocked, storeDot],
+              ['store', '상점', shopUnlocked, dot(storeDot)],
               // Before the first gate the codex reward would pull a new player away from the story start
               ['collection', '도감', true, dot(hasMilestoneDot && this.save.clearedStages.length > 0)],
             ] as const
@@ -2763,6 +2766,7 @@ export class AppShell {
           <div class="dk-title">
             <button class="dk-chip" data-act="toggleDeckInfo" aria-expanded="${this.deckInfoOpen}" aria-label="${activeMaster.name}, 주인공 바꾸기">${renderFaceHtml(activeMaster.motif, activeMaster.el)}<span><b>${activeMaster.name.split(' ').pop()}<i class="dk-caret" aria-hidden="true">${this.deckInfoOpen ? '▴' : '▾'}</i></b><em>Lv.${masterLv}</em>${isCatchUpHero(this.save, deck.masterId) ? '<em class="hp-catchup">2.5배</em>' : ''}</span></button>
             <div class="dk-decks" role="group" aria-label="덱 고르기 (${this.save.decks.length}/${MAX_DECK_SLOTS})">
+              ${this.save.decks.length > 1 && this.save.decks.length < MAX_DECK_SLOTS ? `<button class="dk-add-slot is-lead ${this.deckNewAsk ? 'on' : ''}" data-act="addNewDeck" aria-expanded="${this.deckNewAsk}" aria-label="새 덱 만들기 (현재 ${this.save.decks.length}/${MAX_DECK_SLOTS})">+</button>` : ''}
               ${this.save.decks
                 .map((d, i) => {
                   const on = i === this.save.activeDeckIdx;
@@ -2770,9 +2774,11 @@ export class AppShell {
                 })
                 .join('')}
               ${
-                this.save.decks.length < MAX_DECK_SLOTS
+                this.save.decks.length === 1
                   ? `<button class="dk-add-slot ${this.deckNewAsk ? 'on' : ''}" data-act="addNewDeck" aria-expanded="${this.deckNewAsk}" aria-label="새 덱 만들기 (현재 ${this.save.decks.length}/${MAX_DECK_SLOTS})">+ 새 덱</button>`
-                  : `<button class="dk-add-slot is-max" disabled aria-label="덱은 ${MAX_DECK_SLOTS}개까지 만들 수 있어요">${MAX_DECK_SLOTS}/${MAX_DECK_SLOTS}</button>`
+                  : this.save.decks.length >= MAX_DECK_SLOTS
+                    ? `<button class="dk-add-slot is-max" disabled aria-label="덱은 ${MAX_DECK_SLOTS}개까지 만들 수 있어요">${MAX_DECK_SLOTS}/${MAX_DECK_SLOTS}</button>`
+                    : ''
               }
             </div>
             <h2><button class="dk-name" data-act="toggleRenameDeck" aria-label="${escapeAttr(deck.name)}, 덱 이름 바꾸기${this.save.decks.length > 1 ? '·삭제' : ''}">${escapeAttr(deck.name)}</button> <button class="hp-link dk-rename" data-act="toggleRenameDeck" tabindex="-1" aria-hidden="true"><img class="px-ui-ic" src="./assets/ui/icons/pencil.png" width="14" height="14" alt="" draggable="false" />${this.save.decks.length > 1 ? ' 이름 · 삭제' : ' 이름 변경'}</button></h2>
@@ -2872,8 +2878,8 @@ export class AppShell {
         <div class="dk-foot hm-go">
           ${
             this.deckPicking
-              ? `<button class="hm-duel dk-pick-done" data-act="toggleDeckPick" aria-label="덱 크게 보기, 덱 카드 ${deck.cards.length}장 전체">덱 크게 보기</button>`
-              : `<button class="hm-duel dk-pick-open" data-act="toggleDeckPick" aria-label="가진 카드 보기, 카드 넣기">+ 카드 넣기</button>`
+              ? `<button class="hm-duel dk-pick-done" data-act="toggleDeckPick" aria-label="덱만 보기, 덱 카드 ${deck.cards.length}장 전체">덱만 보기</button>`
+              : `<button class="hm-duel dk-pick-open" data-act="toggleDeckPick" aria-label="가진 카드 보기, 카드 넣기">카드 넣기</button>`
           }
           ${
             check.ok
@@ -4996,10 +5002,10 @@ export class AppShell {
     if (!saveErrorState.failed) this.saveWarnDismissed = false;
     if (!saveErrorState.failed || this.saveWarnDismissed) return '';
     return `
-      <div class="save-warn-bar" role="alert">
-        <span>${saveErrorState.message}</span>
+      <div class="save-warn-bar" role="alert" aria-label="${saveErrorState.message}">
+        <span aria-hidden="true"><b>자동 저장 실패</b> · 옮기기 코드를 만들어 두세요</span>
         <div class="save-warn-actions">
-          <button data-act="openBackupFromWarn">옮기기 코드 만들기</button>
+          <button data-act="openBackupFromWarn">코드 만들기</button>
           <button class="is-ghost" data-act="dismissSaveWarn">닫기</button>
         </div>
       </div>`;
@@ -7173,8 +7179,13 @@ export class AppShell {
             this.toastMsg = '';
             this.render();
           } else if (chest) {
-            this.chestRegion = chest.id;
-            this.navigate('stages');
+            // Same as the star-chest door: every ready chest at once
+            const door = this.root.querySelector<HTMLElement>('[data-act="openChest"]');
+            if (door) door.click();
+            else {
+              this.chestRegion = chest.id;
+              this.navigate('stages');
+            }
           } else if (getFeatureUnlockStatus(this.save, 'shop').unlocked && this.save.freeTenPullAvailable) {
             this.navigate('shop');
           } else if (hasClaimableMilestone(this.save)) {
@@ -7202,9 +7213,37 @@ export class AppShell {
           this.toastMsg = '';
           this.render();
         } else if (act === 'openChest') {
-          sfx.play('click');
-          this.chestRegion = btn.dataset.region ?? null;
-          this.navigate('stages');
+          // Home's star-chest door opens every chest that is ready, in every land, with one result sheet
+          // (it used to open one land's road, where each chest took its own tap and confirm: 22 taps for 4 lands)
+          const hard = this.isHardWorld();
+          const got: { reg: (typeof WORLD_REGIONS)[number]; chest: (typeof WORLD_REGIONS)[number]['starChests'][number] }[] = [];
+          for (const reg of WORLD_REGIONS) {
+            for (const chest of reg.starChests) {
+              const stars = getRegionEarnedStars(this.save, reg.id, hard).earned;
+              if (claimRegionStarChest(this.save, chest, stars, hard).ok) got.push({ reg, chest });
+            }
+          }
+          if (!got.length) {
+            sfx.play('click');
+            this.chestRegion = btn.dataset.region ?? null;
+            this.navigate('stages');
+            return;
+          }
+          sfx.play('victory');
+          const cards = got.map(g => chestRewardCard(g.chest, hard));
+          const gems = got.reduce((n, g) => n + g.chest.rewardGems, 0);
+          const gold = got.reduce((n, g) => n + g.chest.rewardGold, 0);
+          const titles = got.map(g => g.chest.titleBadge).filter(Boolean);
+          const lands = [...new Set(got.map(g => g.reg.name))];
+          this.craftReveal = {
+            kicker: `${hard ? '검은 촛불 · ' : ''}${lands.join(' · ')}`,
+            title: got.length > 1 ? `별 상자 ${got.length}개를 열었어요` : titles.length ? `칭호 '${titles[0]}'` : '별 상자를 열었어요',
+            subtitle: `보석 ${gems}개, ${gold.toLocaleString()}골드${got.length > 1 ? `, 카드 ${cards.length}장` : `, ${getCard(cards[0]).name} (${GRADE_NAMES[gradeOf(cards[0])]})`}`,
+            cardId: cards[0],
+            extra: got.length > 1 ? cards : undefined,
+            summary: got.length > 1 && titles.length ? `칭호 ${titles.map(t => `'${t}'`).join(', ')}도 받았어요` : undefined,
+          };
+          this.render();
         } else if (act === 'goStore') {
           const gate = getFeatureUnlockStatus(this.save, 'shop');
           sfx.play('click');
@@ -7370,7 +7409,7 @@ export class AppShell {
           const gate = getFeatureUnlockStatus(this.save, 'equip');
           if (!gate.unlocked) {
             sfx.play('click');
-            this.toastMsg = `${gate.reqText}`;
+            this.toastMsg = `장비는 ${gate.reqText ?? '아직 잠겨 있어요'}`;
             this.render();
             return;
           }

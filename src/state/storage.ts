@@ -549,7 +549,8 @@ export function addDeckSlot(
   const cleanedName = opts?.name ? opts.name.replace(/[<>&"'`]/g, '').trim().slice(0, 18) : '';
   // The first free number: deleting deck 2 of 3 and adding one gives 덱 2, not a second 덱 3
   let n = save.decks.length + 1;
-  for (let k = 1; k <= MAX_DECK_SLOTS + 1; k++) {
+  // Counting starts at 2: a new deck is never the player's first, so it never reads 덱 1 beside their starter deck
+  for (let k = 2; k <= MAX_DECK_SLOTS + 1; k++) {
     if (!save.decks.some(d => d.name === `덱 ${k}`)) {
       n = k;
       break;
