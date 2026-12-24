@@ -5198,13 +5198,27 @@ export class BattleController {
     const img = modal?.querySelector<HTMLElement>('.hp-figure .px-sprite');
     if (!modal || !img) return;
     modal.style.removeProperty('--n');
+    modal.classList.remove('is-tight', 'no-figure');
     const n = parseFloat(getComputedStyle(modal).getPropertyValue('--n')) || 4;
-    const box = img.getBoundingClientRect();
-    const top = Math.max(0, modal.getBoundingClientRect().top) + 4;
-    if (box.height <= 0 || box.top >= top) return;
-    const perStep = box.height / n;
-    const fit = Math.max(1, Math.floor((box.bottom - top) / perStep));
-    if (fit < n) modal.style.setProperty('--n', String(fit), 'important');
+    const fig = img.closest<HTMLElement>('.hp-figure');
+    // The figure box clips its drawing, so the head must stay under the box's own top edge (and inside the screen)
+    const room = () => {
+      const box = img.getBoundingClientRect();
+      const top = Math.max(0, modal.getBoundingClientRect().top, fig?.getBoundingClientRect().top ?? 0) + 2;
+      return { box, top, steps: Math.floor((box.bottom - top) / (box.height / n)) };
+    };
+    let r = room();
+    if (r.box.height <= 0 || r.box.top >= r.top) return;
+    // Not even one whole pixel size fits: the small star captions step aside first, then the figure is left out rather than cut
+    if (r.steps < 1) {
+      modal.classList.add('is-tight');
+      r = room();
+    }
+    if (r.steps < 1) {
+      modal.classList.add('no-figure');
+      return;
+    }
+    if (r.steps < n) modal.style.setProperty('--n', String(r.steps), 'important');
   }
 
   private renderResultModal(): string {
@@ -5241,10 +5255,14 @@ export class BattleController {
       rs && rs.rewardGold > 0 ? `${pxIcon('gold', 15)} <b>${rs.rewardGold}</b>골드` : '',
       won && rs?.bossBonusGems ? `${pxIcon('gem', 15)} <b>${rs.bossBonusGems}</b>개` : '',
     ].filter(Boolean);
+    // When the unlock line already says who joins (the ending), the join is not said twice: the gear goes on that line
+    const joinName = won && rs?.bossJoinCardId ? getCard(rs.bossJoinCardId).name : '';
+    const joinSaid = Boolean(joinName && rs?.unlocked?.includes(joinName));
     const join =
-      won && rs?.bossJoinCardId
-        ? `<p class="sm-sure">${josa(getCard(rs.bossJoinCardId).name, '이', '가')} 함께해요${rs.unlockedEquipName ? `. 장비 '${rs.unlockedEquipName}'도 얻었어요` : ''}</p>`
+      joinName && !joinSaid
+        ? `<p class="sm-sure">${josa(joinName, '이', '가')} 함께해요${rs?.unlockedEquipName ? `. 장비 '${rs.unlockedEquipName}'도 얻었어요` : ''}</p>`
         : '';
+    const unlockLine = rs?.unlocked ? `${rs.unlocked}${joinSaid && rs.unlockedEquipName ? ` 장비 '${rs.unlockedEquipName}'도 얻었어요` : ''}` : '';
     const picked = this.pickedRewardCardId;
     const loot =
       won && rs?.rewardChoices && rs.rewardChoices.length > 0
@@ -5299,7 +5317,7 @@ export class BattleController {
           ${stars}
           ${gains.length ? `<p class="bt-gain">${gains.map(g => `<span>${g}</span>`).join('')}</p>` : ''}
           ${join}
-          ${rs?.unlocked && (won || rs.lossNote) ? `<p class="bt-unlock">${rs.unlocked}</p>` : ''}
+          ${unlockLine && (won || rs?.lossNote) ? `<p class="bt-unlock">${unlockLine}</p>` : ''}
         </div>
         <div class="hp-dock">
           ${loot}

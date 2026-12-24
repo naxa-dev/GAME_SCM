@@ -2426,4 +2426,9 @@
    instead of sitting on his face, and on a short phone his drawing stands a little lower, out from under the turn chip */
 .scm-battle.mode-portrait:has(.stag-king) .bt-mid > :is(.scm-yellow-msg, .bt-state) { display: block; width: fit-content; max-width: 42%; margin-left: 8px; margin-right: auto; text-align: left; }
 .scm-battle.mode-portrait:has(.stag-king) .bt-mid > .bt-state { justify-content: flex-start; flex-wrap: wrap; }
-@media (orientation: portrait) and (max-height: 720px) { .mode-portrait .stag-king { translate: 0 30px; } }
+@media (orientation: portrait) and (max-height: 720px) { .mode-portrait .stag-king { translate: 0 30px; } .mode-portrait .stag-king.is-true { translate: 0 96px; } }
+
+/* [12/24] A result screen too full for its figure: star captions step aside, and if one whole pixel size still does not fit, the figure is left out instead of cut */
+.bt-result.is-tight .bt-stars small { display: none; }
+.bt-result.is-tight .bt-stars { margin: 2px 0 0; }
+.bt-result.no-figure .hp-figure > :not(.hp-light) { visibility: hidden; }
