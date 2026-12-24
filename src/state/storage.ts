@@ -6,7 +6,7 @@ import {
   DEFAULT_MASTER_EQUIP,
   EQUIP_ITEMS,
   sanitizeWornGear,
-  STARTER_UNLOCKED_EQUIP,
+  ownedGearKinds,
 } from '../data/equipment';
 import { baseId, Grade, gradeOf, GRADES, PACK_ODDS, rollGrade, withGrade } from '../data/grades';
 import {
@@ -97,7 +97,7 @@ export function createDefaultSave(): SaveData {
       erin: { ...DEFAULT_MASTER_EQUIP.erin },
       chloe: { ...DEFAULT_MASTER_EQUIP.chloe },
     },
-    unlockedEquip: [...STARTER_UNLOCKED_EQUIP],
+    heroEquip: {},
     missions: {
       stats: { battles: 0, wins: 0, summons: 0, crafts: 0, candles: 0 },
       claimed: [],
@@ -252,9 +252,17 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
 
   const activeDeckIdx = Math.min(count(parsed.activeDeckIdx, 0), sanitizedDecks.length - 1);
   // Owned pieces: the free starters plus bought ones that still exist
-  const unlockedEquip = Array.from(
-    new Set([...STARTER_UNLOCKED_EQUIP, ...(Array.isArray(parsed.unlockedEquip) ? parsed.unlockedEquip : [])])
-  ).filter(id => EQUIP_ITEMS.some(it => it.id === id));
+  // Gear belongs to one hero. Records from when it was shared keep everything: each hero gets what was owned, tiers included
+  const oldGear = parsed as { unlockedEquip?: unknown; equipTiers?: Record<string, unknown> };
+  const bought = (raw: unknown) =>
+    [...new Set(Array.isArray(raw) ? raw : [])].filter((id): id is string => EQUIP_ITEMS.some(it => it.id === id && it.unlockGold > 0));
+  const tiersOf = (raw: unknown) =>
+    Object.fromEntries(Object.entries(raw && typeof raw === 'object' ? raw : {}).filter(([id, t]) => EQUIP_ITEMS.some(it => it.id === id) && (t === 2 || t === 3))) as Record<string, 2 | 3>;
+  const HEROES = Object.keys(DEFAULT_MASTER_EQUIP) as MasterDef['id'][];
+  const heroEquip = Object.fromEntries(HEROES.map(h => [h, bought(parsed.heroEquip ? parsed.heroEquip[h] : oldGear.unlockedEquip)])) as SaveData['heroEquip'];
+  const heroEquipTiers = Object.fromEntries(HEROES.map(h => [h, tiersOf(parsed.heroEquip ? parsed.heroEquipTiers?.[h] : oldGear.equipTiers)])) as SaveData['heroEquipTiers'];
+  delete oldGear.unlockedEquip;
+  delete oldGear.equipTiers;
 
   const cleanPackPity: Record<string, number> = {};
   if (parsed.packPitySr && typeof parsed.packPitySr === 'object') {
@@ -333,12 +341,10 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
     claimedMilestones: [...new Set(texts(parsed.claimedMilestones))],
     // Every worn piece must exist, fit its slot and be owned; anything else becomes an empty slot
     masterEquip: Object.fromEntries(
-      (Object.keys(DEFAULT_MASTER_EQUIP) as MasterDef['id'][]).map(h => [h, sanitizeWornGear(parsed.masterEquip?.[h] ?? DEFAULT_MASTER_EQUIP[h], { unlockedEquip })])
+      HEROES.map(h => [h, sanitizeWornGear(parsed.masterEquip?.[h] ?? DEFAULT_MASTER_EQUIP[h], { heroEquip }, h)])
     ) as SaveData['masterEquip'],
-    unlockedEquip,
-    equipTiers: parsed.equipTiers
-      ? Object.fromEntries(Object.entries(parsed.equipTiers).filter(([id, t]) => EQUIP_ITEMS.some(it => it.id === id) && (t === 2 || t === 3)))
-      : undefined,
+    heroEquip,
+    heroEquipTiers,
     missions,
     attendance: parsed.attendance
       ? { daysClaimed: count(parsed.attendance.daysClaimed, 0), lastClaimDate: nearDate(String(parsed.attendance.lastClaimDate ?? '')) }
@@ -1597,7 +1603,7 @@ export const MISSION_DEFS: MissionDef[] = [
     desc: '보스를 처음 이기거나 골드로 사서 장비 세 개 더 얻기',
     target: 3,
     rewardGems: 150,
-    progressOf: s => Math.max(0, (s.unlockedEquip?.length ?? 3) - 3),
+    progressOf: ownedGearKinds,
   },
   {
     id: 'm_ach_mythic1',

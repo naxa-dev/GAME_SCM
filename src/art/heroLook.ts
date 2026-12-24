@@ -86,7 +86,7 @@ export function setHeroLooks(save: SaveData): void {
   leading = save.decks?.[save.activeDeckIdx ?? 0]?.masterId ?? 'roan';
   for (const id of HEROES) {
     const eq = getMasterEquippedIds(save, id);
-    looks.set(id, { ...eq, ...equipLookTiers(save, eq) });
+    looks.set(id, { ...eq, ...equipLookTiers(save, id, eq) });
   }
 }
 

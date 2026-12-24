@@ -95,10 +95,10 @@ export const EQUIP_SET_RESONANCES: Record<ElementType | 'rainbow', EquipSetReson
  * 18 Horizontal Tactical Gear Pieces:
  * Base stats differ by piece since balance stage 4: a piece with a strong effect gives less health (the back pieces
  * of fire, light, frost and forest and the light hat), so each set fits the equipment cap (docs/BALANCE.md stage 4).
- * keeping full 2/3-Set Elemental & Rainbow Resonances. Each piece is bought at 기본 for 150G, then raised to 고급 (300G) and 전설 (600G): the tier only changes how it looks.
+ * keeping full 2/3-Set Elemental & Rainbow Resonances. Each hero buys a piece on their own at 기본, then tries for 고급 and 전설 at the shown odds (EQUIP_TIER_PRICE, EQUIP_UP_PCT): the tier only changes how it looks.
  */
 export const EQUIP_ITEMS: EquipItemDef[] = [
-  // ===================== HEAD (모자 6종 · 속성마다 다른 기본 능력 · 해금 150G) =====================
+  // ===================== HEAD (모자 6종 · 속성마다 다른 기본 능력 · 해금 1000G) =====================
   {
     id: 'eq_head_iron',
     slot: 'head',
@@ -117,7 +117,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '적염 용각 투구',
     el: 'fire',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '주인공 기술에 맞은 생물에게 화상 1을 줘요',
     auraColor: '#ff7042',
     skillHitBurn: 1,
@@ -128,7 +128,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '빙결 성좌의 티아라',
     el: 'water',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '체력 +2 · 전투 시작 시 결계 +1을 얻어요',
     auraColor: '#58c4ff',
     bonusHp: 2,
@@ -140,7 +140,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '세계수의 가시 화관',
     el: 'forest',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '체력 +2 · 처음 부르는 내 야수·정령의 체력이 2 올라요',
     auraColor: '#76db58',
     bonusHp: 2,
@@ -152,7 +152,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '백은 성광의 후광관',
     el: 'light',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '체력 +1 · 처음 보호막을 받는 내 생물의 체력이 1 올라요',
     auraColor: '#ffe074',
     bonusHp: 1,
@@ -164,14 +164,14 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '심연 사령의 해골관',
     el: 'dark',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '체력 +3 · 내 생물이 처음 쓰러지거나 제물이 될 때 소울 +1을 얻어요',
     auraColor: '#c474ff',
     bonusHp: 3,
     firstDeathGainMana: true,
   },
 
-  // ===================== ARMOR (등 장식 6종 · 속성마다 다른 기본 능력 · 해금 150G) =====================
+  // ===================== ARMOR (등 장식 6종 · 속성마다 다른 기본 능력 · 해금 1000G) =====================
   {
     id: 'eq_armor_leather',
     slot: 'armor',
@@ -190,7 +190,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '홍련의 용 날개',
     el: 'fire',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '체력 +1 · 주인공을 근접 공격한 적에게 화염 1 피해를 되돌려줘요',
     auraColor: '#ff6638',
     bonusHp: 1,
@@ -202,7 +202,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '만년설 얼음 날개',
     el: 'water',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '매 차례 주인공이 처음 받는 피해가 1 줄어요 (마법 포함, 1 피해는 그대로)',
     auraColor: '#4eb8ff',
     armorDamageReduct: 1,
@@ -214,7 +214,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '고대수 잎사귀 날개',
     el: 'forest',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '체력 +3 · 체력이 깎인 내 차례 시작 시 체력 1을 회복해요 (네 번까지)',
     auraColor: '#6ad452',
     bonusHp: 3,
@@ -226,7 +226,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '천상의 빛 날개',
     el: 'light',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '처음 부르는 내 생물이 보호막을 받아요',
     auraColor: '#ffd968',
     firstSummonShield: true,
@@ -237,7 +237,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '칠흑 군주의 박쥐 날개',
     el: 'dark',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '체력 +3 · 결계 +3을 얻고, 첫 혈계약 체력 지불이 2 줄어요',
     auraColor: '#b366ff',
     bonusHp: 3,
@@ -245,7 +245,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     firstPactMitigate: 2,
   },
 
-  // ===================== WEAPON (발밑 소환진 6종 · 전부 공격력 +1 · 해금 150G) =====================
+  // ===================== WEAPON (발밑 소환진 6종 · 전부 공격력 +1 · 해금 1000G) =====================
   {
     id: 'eq_weapon_steel',
     slot: 'weapon',
@@ -264,7 +264,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '홍련의 불꽃 문양',
     el: 'fire',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '공격력 +1 · 주인공이 때리거나 기술을 쓰면 화상 1을 더 줘요',
     auraColor: '#ff6433',
     bonusAtk: 1,
@@ -276,7 +276,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '해일의 서리 문양',
     el: 'water',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '공격력 +1 · 앞줄 주인공이 공격한 적 생물을 얼려요 (2차례마다 한 번)',
     auraColor: '#54c8ff',
     bonusAtk: 1,
@@ -288,7 +288,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '세계수의 독초 문양',
     el: 'forest',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '공격력 +1 · 주인공이 때린 적 생물을 중독시켜요 (3차례 동안 차례마다 피해 1)',
     auraColor: '#72e056',
     bonusAtk: 1,
@@ -300,7 +300,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '성광의 별 문양',
     el: 'light',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '공격력 +1 · 주인공이 공격하면 인접한 내 생물 하나의 체력을 1 회복해요',
     auraColor: '#ffe27a',
     bonusAtk: 1,
@@ -312,7 +312,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     name: '영혼 수확의 문양',
     el: 'dark',
     rarity: 'SR',
-    unlockGold: 150,
+    unlockGold: 1000,
     desc: '공격력 +1 · 주인공이 공격하면 내 체력을 1 흡혈 회복해요',
     auraColor: '#ca78ff',
     bonusAtk: 1,
@@ -334,22 +334,34 @@ export function findEquipDef(id: string | undefined): EquipItemDef | undefined {
 /** An empty slot: nothing worn there */
 export const NO_GEAR = '';
 
-/** Owned: a free starter piece, or one bought (shared by every hero) */
-export function isEquipOwned(save: Pick<SaveData, 'unlockedEquip'>, id: string): boolean {
+/** Owned by this hero: a free starter piece, or one this hero bought or won (gear is not shared between heroes) */
+export function isEquipOwned(save: Pick<SaveData, 'heroEquip'>, hero: MasterDef['id'], id: string): boolean {
   const def = findEquipDef(id);
-  return Boolean(def && (def.unlockGold === 0 || save.unlockedEquip?.includes(id)));
+  return Boolean(def && (def.unlockGold === 0 || save.heroEquip?.[hero]?.includes(id)));
+}
+
+/** Gives a piece to one hero */
+export function grantEquip(save: SaveData, hero: MasterDef['id'], id: string): void {
+  if (!findEquipDef(id) || isEquipOwned(save, hero, id)) return;
+  save.heroEquip = { ...save.heroEquip, [hero]: [...(save.heroEquip?.[hero] ?? []), id] };
+}
+
+/** Different pieces won or bought so far, whoever owns them (the free starters do not count) */
+export function ownedGearKinds(save: Pick<SaveData, 'heroEquip'>): number {
+  return new Set(Object.values(save.heroEquip ?? {}).flat()).size;
 }
 
 /** A worn set with every slot either empty or a piece that exists, fits that slot and is owned */
 export function sanitizeWornGear(
   raw: unknown,
-  save: Pick<SaveData, 'unlockedEquip'>
+  save: Pick<SaveData, 'heroEquip'>,
+  hero: MasterDef['id']
 ): { head: string; armor: string; weapon: string } {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const pick = (slot: EquipSlot) => {
     const id = typeof r[slot] === 'string' ? (r[slot] as string) : NO_GEAR;
     const def = findEquipDef(id);
-    return def && def.slot === slot && isEquipOwned(save, id) ? id : NO_GEAR;
+    return def && def.slot === slot && isEquipOwned(save, hero, id) ? id : NO_GEAR;
   };
   return { head: pick('head'), armor: pick('armor'), weapon: pick('weapon') };
 }
@@ -382,18 +394,31 @@ export function getMasterEquippedIds(
 /** Look tiers of a cosmetic piece: 기본 / 고급 / 전설 (iron, silver, gold trim). Pure looks, no stats. */
 export type EquipTier = 1 | 2 | 3;
 export const EQUIP_TIER_NAMES: Record<EquipTier, string> = { 1: '기본', 2: '고급', 3: '전설' };
-/** Gold to buy a piece at 기본, then to raise it to 고급 and to 전설. Free starter pieces skip the first step. */
-export const EQUIP_TIER_PRICE: Record<EquipTier, number> = { 1: 150, 2: 300, 3: 600 };
+/** Gold to buy a piece at 기본, then for each try at 고급 and at 전설. Free starter pieces skip the first step. */
+export const EQUIP_TIER_PRICE: Record<EquipTier, number> = { 1: 1000, 2: 1500, 3: 3000 };
+/** Chance (%) that a try reaches 고급 / 전설. A failed try uses the gold; the piece keeps its tier. Shown on the button. */
+export const EQUIP_UP_PCT: Record<2 | 3, number> = { 2: 50, 3: 25 };
 
-export function equipTierOf(save: SaveData, itemId: string): EquipTier {
-  const t = save.equipTiers?.[itemId];
+export function equipTierOf(save: Pick<SaveData, 'heroEquipTiers'>, hero: MasterDef['id'], itemId: string): EquipTier {
+  const t = save.heroEquipTiers?.[hero]?.[itemId];
   return t === 2 || t === 3 ? t : 1;
 }
 
-/** Gold for the next tier of a piece the player owns, or null at 전설. */
-export function nextEquipTierPrice(save: SaveData, itemId: string): number | null {
-  const t = equipTierOf(save, itemId);
+/** Gold for one try at the next tier of a piece the hero owns, or null at 전설. */
+export function nextEquipTierPrice(save: SaveData, hero: MasterDef['id'], itemId: string): number | null {
+  const t = equipTierOf(save, hero, itemId);
   return t >= 3 ? null : EQUIP_TIER_PRICE[(t + 1) as EquipTier];
+}
+
+/** One try at the next tier: pays, then rolls. Null when it cannot be tried (not owned, already 전설, too little gold). */
+export function tryUpgradeEquip(save: SaveData, hero: MasterDef['id'], itemId: string, rng: () => number = Math.random): { up: boolean; tier: EquipTier } | null {
+  const cost = nextEquipTierPrice(save, hero, itemId);
+  if (cost === null || save.gold < cost || !isEquipOwned(save, hero, itemId)) return null;
+  const next = (equipTierOf(save, hero, itemId) + 1) as 2 | 3;
+  save.gold -= cost;
+  if (rng() * 100 >= EQUIP_UP_PCT[next]) return { up: false, tier: (next - 1) as EquipTier };
+  save.heroEquipTiers = { ...save.heroEquipTiers, [hero]: { ...save.heroEquipTiers?.[hero], [itemId]: next } };
+  return { up: true, tier: next };
 }
 
 export interface EquipLookTiers {
@@ -402,8 +427,8 @@ export interface EquipLookTiers {
   weaponTier: EquipTier;
 }
 
-export function equipLookTiers(save: SaveData, eq: { head: string; armor: string; weapon: string }): EquipLookTiers {
-  return { headTier: equipTierOf(save, eq.head), armorTier: equipTierOf(save, eq.armor), weaponTier: equipTierOf(save, eq.weapon) };
+export function equipLookTiers(save: SaveData, hero: MasterDef['id'], eq: { head: string; armor: string; weapon: string }): EquipLookTiers {
+  return { headTier: equipTierOf(save, hero, eq.head), armorTier: equipTierOf(save, hero, eq.armor), weaponTier: equipTierOf(save, hero, eq.weapon) };
 }
 
 export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id']): MasterEquipBonus {

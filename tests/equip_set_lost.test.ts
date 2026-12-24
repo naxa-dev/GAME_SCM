@@ -6,7 +6,7 @@ import { createDefaultSave } from '../src/state/storage';
 describe('set change: lost lines', () => {
   const wear = (head: string, armor: string, weapon: string) => {
     const save = createDefaultSave();
-    save.unlockedEquip = ['eq_head_iron', 'eq_armor_leather', 'eq_weapon_steel', 'eq_weapon_fire', 'eq_head_fire', 'eq_armor_fire'];
+    save.heroEquip = { roan: ['eq_weapon_fire', 'eq_head_fire', 'eq_armor_fire'] };
     save.masterEquip = { ...save.masterEquip!, roan: { head, armor, weapon } };
     return resolveMasterEquipBonus(save, 'roan');
   };

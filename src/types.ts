@@ -634,9 +634,10 @@ export interface SaveData {
   clearedStages: string[];
   claimedMilestones?: string[];
   masterEquip?: Partial<Record<MasterDef['id'], { head: string; armor: string; weapon: string }>>;
-  unlockedEquip?: string[];
-  /** Look tier bought per cosmetic piece (고급 2, 전설 3); missing means 기본. */
-  equipTiers?: Record<string, 2 | 3>;
+  /** Pieces each hero bought or won; the free starters are not listed */
+  heroEquip?: Partial<Record<MasterDef['id'], string[]>>;
+  /** Look tier per hero and piece (고급 2, 전설 3); missing means 기본. */
+  heroEquipTiers?: Partial<Record<MasterDef['id'], Record<string, 2 | 3>>>;
   /** Legacy fields preserved silently on old saves */
   equipRunes?: Record<string, EquipCustomRuneId>;
   missions?: { stats: Record<string, number>; claimed: string[] };

@@ -277,7 +277,7 @@ describe('v7.0 Release 10-Item Overhaul Verification', () => {
     expect(faceSr).not.toContain('정예');
   });
 
-  it('6, 8 & 9. Economy (300 gems, 18 species 0 UR, 230 F2P daily gems, 5 weekly, 10G~ sell, 150/300/600G gear), exact 15/day ads & Crashlytics/app-ads.txt', async () => {
+  it('6, 8 & 9. Economy (300 gems, 18 species 0 UR, 230 F2P daily gems, 5 weekly, 10G~ sell, 1000/1500/3000G gear), exact 15/day ads & Crashlytics/app-ads.txt', async () => {
     const save = createDefaultSave();
     expect(save.gems).toBe(300);
     expect(save.freeTenPullAvailable).toBe(true);
@@ -293,9 +293,9 @@ describe('v7.0 Release 10-Item Overhaul Verification', () => {
       expect(getCardSellPrice(c.id)).toBeGreaterThanOrEqual(10);
     }
 
-    // Dress-up tiers: buy at 기본 150G, raise to 고급 300G and 전설 600G (neutral starters 0G)
+    // Gear: each hero buys at 기본 1000G, tries 고급 at 1500G and 전설 at 3000G (user decision 12/24; neutral starters 0G)
     for (const it of EQUIP_ITEMS) {
-      expect(it.unlockGold).toBe(it.el === 'neutral' ? 0 : 150);
+      expect(it.unlockGold).toBe(it.el === 'neutral' ? 0 : 1000);
     }
 
     // Daily F2P gems (3 daily missions + Today's Candle base gems) lands inside 220~240 (exact 230) + 5 Weekly Missions

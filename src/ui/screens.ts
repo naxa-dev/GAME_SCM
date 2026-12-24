@@ -101,6 +101,9 @@ import {
   getEquipDef,
   getMasterEquippedIds,
   nextEquipTierPrice,
+  tryUpgradeEquip,
+  grantEquip,
+  EQUIP_UP_PCT,
   resolveMasterEquipBonus,
 } from '../data/equipment';
 import type { MasterEquipBonus } from '../types';
@@ -1756,18 +1759,18 @@ export class AppShell {
               }
               if (ws.bossRewardEquipId) {
                 const eqDef = findEquipDef(ws.bossRewardEquipId);
-                if (eqDef && isEquipOwned(this.save, eqDef.id)) {
+                // The hero who fought gets it; gear is not shared
+                const fighter = getActiveDeck(this.save).masterId;
+                if (eqDef && isEquipOwned(this.save, fighter, eqDef.id)) {
                   // Already bought with gold: the normal clear pays that gold back instead of the piece vanishing (검은 촛불 gave it already)
                   if (!battleHard) {
                     this.save.gold += eqDef.unlockGold;
                     rewardGold += eqDef.unlockGold;
                     equipRefundGold = eqDef.unlockGold;
-                    equipRefundLine = `이미 가진 장비 '${eqDef.name}' 대신 ${eqDef.unlockGold}골드를 받았어요`;
+                    equipRefundLine = `이미 가진 장비 '${eqDef.name}' 대신 ${eqDef.unlockGold.toLocaleString()}골드를 받았어요`;
                   }
                 } else if (eqDef) {
-                  const eqSet = new Set(this.save.unlockedEquip ?? []);
-                  eqSet.add(eqDef.id);
-                  this.save.unlockedEquip = Array.from(eqSet);
+                  grantEquip(this.save, fighter, eqDef.id);
                   unlockedEquipName = eqDef.name;
                 }
               }
@@ -2352,7 +2355,7 @@ export class AppShell {
     const stagCardReward = st.id === 'star_5' ? (hard ? withGrade('d_stag', 5) : 'd_stag') : bossRewardCard(st, hard);
     const gift =
       !done && stagCardReward
-        ? `<p><b>처음 이기면</b> ${getCard(stagCardReward).name} (${GRADE_NAMES[gradeOf(stagCardReward)]})${st.bossRewardEquipId && !(this.save.unlockedEquip ?? []).includes(st.bossRewardEquipId) ? `, ${getEquipDef(st.bossRewardEquipId).name}` : ''}${st.bossRewardGems ? `, 보석 ${st.bossRewardGems}개` : ''}</p>`
+        ? `<p><b>처음 이기면</b> ${getCard(stagCardReward).name} (${GRADE_NAMES[gradeOf(stagCardReward)]})${st.bossRewardEquipId && !isEquipOwned(this.save, getActiveDeck(this.save).masterId, st.bossRewardEquipId) ? `, ${getEquipDef(st.bossRewardEquipId).name}` : ''}${st.bossRewardGems ? `, 보석 ${st.bossRewardGems}개` : ''}</p>`
         : '';
 
     return `
@@ -4747,7 +4750,7 @@ export class AppShell {
     // '' is an empty slot
     const shownId = this.equipTry ?? worn[slot];
     const def = findEquipDef(shownId);
-    const owned = (id: string) => isEquipOwned(this.save, id);
+    const owned = (id: string) => isEquipOwned(this.save, mid, id);
     const tierKey = `${slot}Tier` as 'headTier' | 'armorTier' | 'weaponTier';
 
     // Numbers & set effect now vs with the piece being looked at
@@ -4760,11 +4763,11 @@ export class AppShell {
     const stat = (label: string, base: number, a: number, b: number) =>
       `<div><dt>${label}</dt><dd>${base + b}${b === a ? '' : `<em class="${b > a ? 'up' : 'down'}">${b > a ? '+' : ''}${b - a}</em>`}</dd></div>`;
 
-    const shownTier = def ? equipTierOf(this.save, shownId) : 1;
-    const upPrice = def && owned(shownId) ? nextEquipTierPrice(this.save, shownId) : null;
-    // While 겉모습 올리기 waits for its second tap, the hero already wears the next look
+    const shownTier = def ? equipTierOf(this.save, mid, shownId) : 1;
+    const upPrice = def && owned(shownId) ? nextEquipTierPrice(this.save, mid, shownId) : null;
+    // While 강화 waits for its second tap, the hero already wears the next look
     const asking = Boolean(def) && this.equipUpAsk === shownId && upPrice !== null;
-    const look = { ...trying, ...equipLookTiers(this.save, trying) };
+    const look = { ...trying, ...equipLookTiers(this.save, mid, trying) };
     if (asking) look[tierKey] = (shownTier + 1) as EquipTier;
     const pic = heroPicture(mid, look);
     const figure = pic
@@ -4781,7 +4784,7 @@ export class AppShell {
 
     const isWorn = Boolean(def) && worn[slot] === shownId;
     const gold = this.save.gold;
-    const price = (n: number) => `${pxIcon('gold', 15)} ${n}`;
+    const price = (n: number) => `${pxIcon('gold', 15)} ${n.toLocaleString()}`;
     const main = !def
       ? ''
       : !owned(shownId)
@@ -4793,9 +4796,9 @@ export class AppShell {
     const upgrade =
       upPrice === null
         ? ''
-        : `<button class="hm-duel gr-up ${asking ? 'is-ask' : ''} ${gold < upPrice ? 'is-short' : ''}" data-upgrade-equip="${shownId}">${asking ? '한 번 더 눌러 바꾸기' : `겉모습 ${josaRo(nextTierName)}`}<small>${price(upPrice)} · 능력은 그대로</small></button>`;
+        : `<button class="hm-duel gr-up ${asking ? 'is-ask' : ''} ${gold < upPrice ? 'is-short' : ''}" data-upgrade-equip="${shownId}">${asking ? '한 번 더 눌러 강화' : `${josaRo(nextTierName)} 강화`}<small>${price(upPrice)} · 성공 ${EQUIP_UP_PCT[(shownTier + 1) as 2 | 3]}%</small></button>`;
     const bossFor = def && !owned(shownId) ? ALL_WORLD_STAGES.find((st: { bossRewardEquipId?: string; id: string; name: string }) => st.bossRewardEquipId === shownId && !(this.save.clearedStages ?? []).includes(st.id)) : undefined;
-    const note = def && !owned(shownId) ? `<p class="gr-note">${bossFor ? `${bossFor.name} 보스를 처음 이기면 무료로 받아요 · ` : ''}한 번 사면 모든 주인공이 입을 수 있어요</p>` : '';
+    const note = def && !owned(shownId) ? `<p class="gr-note">${bossFor ? `${bossFor.name} 보스를 처음 이긴 주인공이 무료로 받아요 · ` : ''}산 장비는 ${heroName}만 입어요</p>` : upPrice !== null ? '<p class="gr-note">강화는 겉모습만 바꿔요 · 실패하면 골드만 써요</p>' : '';
 
     // The set effect: what is on now, and what it becomes with this piece
     const setName = (b: MasterEquipBonus) => b.setBonusTitle ?? '세트 효과 없음';
@@ -4844,12 +4847,12 @@ export class AppShell {
       ${EQUIP_ITEMS.filter(it => it.slot === slot)
         .map(it => {
           const have = owned(it.id);
-          const tier = equipTierOf(this.save, it.id);
+          const tier = equipTierOf(this.save, mid, it.id);
           const art = gearPicture(mid, it.id, slot, tier);
           const on = worn[slot] === it.id;
           const boss = have ? undefined : ALL_WORLD_STAGES.find((st: { bossRewardEquipId?: string; id: string; name: string }) => st.bossRewardEquipId === it.id && !(this.save.clearedStages ?? []).includes(st.id));
           // The look tier is not a grade: say 겉모습 so it does not read as more power (balance stage 4)
-          const state = on ? '사용 중' : have ? (tier > 1 ? `겉모습 ${EQUIP_TIER_NAMES[tier]}` : '보유') : boss ? '보스 보상' : `${pxIcon('gold', 11)}${it.unlockGold}`;
+          const state = on ? '사용 중' : have ? (tier > 1 ? `겉모습 ${EQUIP_TIER_NAMES[tier]}` : '보유') : boss ? '보스 보상' : `${pxIcon('gold', 11)}${it.unlockGold.toLocaleString()}`;
           return `<button class="el-${it.el} ${it.id === shownId ? 'on' : ''} ${on ? 'is-worn' : ''} ${have ? '' : 'is-unowned'}" data-try-gear="${it.id}" aria-label="${it.name}, ${ELEMENTS[it.el].name}, ${on ? '사용 중' : have ? `겉모습 ${EQUIP_TIER_NAMES[tier]}, 누르면 입기` : boss ? `${boss.name} 보스를 처음 이기면 받아요, ${it.unlockGold}골드로도 살 수 있음, 누르면 미리 보기` : `${it.unlockGold}골드, 누르면 미리 보기`}" aria-pressed="${it.id === shownId}">
             <i class="gr-el" aria-hidden="true">${pxElementIcon(it.el, 12)}</i>
             <span>${art ? `<img src="${art.url}" alt="" draggable="false" />` : pxElementIcon(it.el, 20)}</span>
@@ -4878,7 +4881,7 @@ export class AppShell {
       ${(['head', 'armor', 'weapon'] as const)
         .map(sl => {
           const d = findEquipDef(worn[sl]);
-          const art = d ? gearPicture(mid, d.id, sl, equipTierOf(this.save, d.id)) : null;
+          const art = d ? gearPicture(mid, d.id, sl, equipTierOf(this.save, mid, d.id)) : null;
           const on = !styleTab && sl === slot;
           return `<button class="gr-slot ${d ? `el-${d.el}` : 'is-empty'} ${on ? 'on' : ''}" data-eq-slot="${sl}" aria-pressed="${on}" aria-label="${EQUIP_SLOT_LABELS[sl].name}, ${d ? d.name : '비어 있음'}">
             <span class="gr-slot-art">${art ? `<img src="${art.url}" alt="" draggable="false" />` : '<i aria-hidden="true">+</i>'}</span>
@@ -6677,7 +6680,7 @@ export class AppShell {
         const mid = this.equipMasterId ?? getActiveDeck(this.save).masterId;
         this.equipUpAsk = null;
         this.equipUseAsk = false;
-        if (isEquipOwned(this.save, id)) {
+        if (isEquipOwned(this.save, mid, id)) {
           this.equipTry = null;
           const before = getMasterEquippedIds(this.save, mid);
           if (before[def.slot] !== id) {
@@ -6724,23 +6727,23 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-unlock-equip]').forEach(btn => {
       btn.onclick = () => {
         const def = findEquipDef(btn.dataset.unlockEquip);
-        if (!def || isEquipOwned(this.save, def.id)) return;
+        if (!def || isEquipOwned(this.save, gearMid(), def.id)) return;
         if (this.save.gold < def.unlockGold) {
           sfx.play('click');
           this.toastMsg = goldShort(def.unlockGold);
           this.render();
           return;
         }
-        // Gold spent in this room asks twice, like 겉모습 올리기
+        // Gold spent in this room asks twice, like 강화
         if (this.equipUpAsk !== `buy:${def.id}`) {
           sfx.play('click');
           this.equipUpAsk = `buy:${def.id}`;
-          this.toastMsg = `${def.unlockGold}골드로 살까요? 한 번 더 누르면 사서 입어요`;
+          this.toastMsg = `${def.unlockGold.toLocaleString()}골드로 살까요? 한 번 더 누르면 사서 입어요`;
           this.render();
           return;
         }
         this.save.gold -= def.unlockGold;
-        this.save.unlockedEquip = Array.from(new Set([...(this.save.unlockedEquip ?? []), def.id]));
+        grantEquip(this.save, gearMid(), def.id);
         this.equipTry = null;
         this.equipUpAsk = null;
         const setBefore = resolveMasterEquipBonus(this.save, gearMid());
@@ -6751,14 +6754,15 @@ export class AppShell {
       };
     });
 
-    // 겉모습 올리기: the first tap shows the next look on the hero and asks, the second pays
+    // 강화: the first tap shows the next look on the hero and asks, the second pays and rolls the shown odds
     this.root.querySelectorAll<HTMLElement>('[data-upgrade-equip]').forEach(btn => {
       btn.onclick = () => {
         const def = findEquipDef(btn.dataset.upgradeEquip);
-        if (!def || !isEquipOwned(this.save, def.id)) return;
-        const cost = nextEquipTierPrice(this.save, def.id);
+        const mid = gearMid();
+        if (!def || !isEquipOwned(this.save, mid, def.id)) return;
+        const cost = nextEquipTierPrice(this.save, mid, def.id);
         if (cost === null) return;
-        const tier = (equipTierOf(this.save, def.id) + 1) as 2 | 3;
+        const tier = (equipTierOf(this.save, mid, def.id) + 1) as 2 | 3;
         if (this.save.gold < cost) {
           sfx.play('click');
           this.equipUpAsk = null;
@@ -6769,16 +6773,18 @@ export class AppShell {
         if (this.equipUpAsk !== def.id) {
           sfx.play('click');
           this.equipUpAsk = def.id;
-          this.toastMsg = `겉모습 ${EQUIP_TIER_NAMES[tier]} · ${cost}골드 · 능력은 그대로`;
+          this.toastMsg = `겉모습만 바뀌고 능력은 그대로예요 · 실패하면 ${cost.toLocaleString()}골드만 써요`;
           this.render();
           return;
         }
-        this.save.gold -= cost;
-        this.save.equipTiers = { ...(this.save.equipTiers ?? {}), [def.id]: tier };
+        const res = tryUpgradeEquip(this.save, mid, def.id);
+        if (!res) return;
         this.equipUpAsk = null;
         setHeroLooks(this.save);
-        this.toastMsg = `${josa(def.name, '을', '를')} 겉모습 ${josaRo(EQUIP_TIER_NAMES[tier])} 바꿨어요`;
-        sfx.play('move');
+        this.toastMsg = res.up
+          ? `✦ 강화 성공! ${def.name} 겉모습이 ${josa(EQUIP_TIER_NAMES[tier], '이', '가')} 됐어요`
+          : `강화 실패 · 장비는 그대로고 ${cost.toLocaleString()}골드를 썼어요`;
+        sfx.play(res.up ? 'summonRare' : 'thump');
         persistSave(this.save);
         this.render();
       };
@@ -8288,13 +8294,13 @@ export class AppShell {
           // The element that makes the biggest set: what is worn plus what is owned for the empty slots
           const empties = (['head', 'armor', 'weapon'] as const).filter(sl => !worn[sl]);
           const elScore = (el: string) =>
-            (['head', 'armor', 'weapon'] as const).filter(sl => (worn[sl] ? findEquipDef(worn[sl])?.el === el : EQUIP_ITEMS.some(it => it.slot === sl && it.el === el && isEquipOwned(this.save, it.id)))).length;
-          const bestEl = [...new Set(EQUIP_ITEMS.filter(it => empties.includes(it.slot as 'head') && isEquipOwned(this.save, it.id)).map(it => it.el))].sort(
+            (['head', 'armor', 'weapon'] as const).filter(sl => (worn[sl] ? findEquipDef(worn[sl])?.el === el : EQUIP_ITEMS.some(it => it.slot === sl && it.el === el && isEquipOwned(this.save, mid, it.id)))).length;
+          const bestEl = [...new Set(EQUIP_ITEMS.filter(it => empties.includes(it.slot as 'head') && isEquipOwned(this.save, mid, it.id)).map(it => it.el))].sort(
             (a, b) => elScore(b) - elScore(a) || (a === 'neutral' ? 1 : 0) - (b === 'neutral' ? 1 : 0)
           )[0];
           for (const sl of ['head', 'armor', 'weapon'] as const) {
             if (worn[sl]) continue;
-            const mine = EQUIP_ITEMS.filter(it => it.slot === sl && isEquipOwned(this.save, it.id));
+            const mine = EQUIP_ITEMS.filter(it => it.slot === sl && isEquipOwned(this.save, mid, it.id));
             const pick = mine.find(it => it.el === bestEl) ?? mine[0];
             if (!pick) continue;
             worn[sl] = pick.id;

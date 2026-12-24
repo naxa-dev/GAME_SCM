@@ -254,7 +254,7 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
     // 1. Starter equip has no free UR/SR and caps firstTurnMana <= 2
     expect(STARTER_UNLOCKED_EQUIP.length).toBe(3);
     const defSave = createDefaultSave();
-    defSave.unlockedEquip = ['eq_head_fire', 'eq_weapon_water', 'eq_armor_leather'];
+    defSave.heroEquip = { kain: ['eq_head_fire', 'eq_weapon_water'] };
     defSave.masterEquip = {
       kain: { head: 'eq_head_fire', armor: 'eq_armor_leather', weapon: 'eq_weapon_water' },
       sera: { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' },
