@@ -53,7 +53,7 @@ import type {
 } from '../types';
 import { playBossAttack, playFactionHit, playFinalBossSkillVfx, type BossKind } from './bossFx';
 import { cardTypeLabel, gradeClass, renderCardDetailModalHtml, renderCardFace } from './cardHtml';
-import { josa, josaRo } from './josa';
+import { josa } from './josa';
 import { NORMAL_PACE, playFx, preloadFx } from './fxSprites';
 import { StagGuardian } from './stagGuardian';
 import { applyTwist, changeOpeningHand } from '../engine/setup';
@@ -5171,7 +5171,7 @@ export class BattleController {
     if (left <= 6) tips.push(`상대 체력이 ${left} 남았어요. 다시 싸우면 이길 수 있어요`);
     if (this.cfg.isBossStage) tips.push('빨간 칸은 다음 차례에 공격이 떨어지는 곳이에요. 주인공과 생물을 미리 옮겨 보세요');
     if (!this.playerHighTierSummoned) tips.push('바칠 생물이 없으면 소울을 더 내고 큰 생물을 빈 칸에 부를 수 있어요');
-    if (!this.state.p[0].ultUsed) tips.push(`이름 아래 주황 막대가 차면 결전 기술 ${josaRo(`'${m.ultName}'`)} 뒤집을 수 있어요`);
+    if (!this.state.p[0].ultUsed) tips.push(`이름 아래 주황 막대가 차면 오른쪽 아래 별 버튼 '${m.ultName}'${josa(m.ultName, '을', '를').slice(m.ultName.length)} 눌러 결전 기술을 쓸 수 있어요`);
     const activeSkillName = this.state.p[0].masterStyle === 'B' ? m.styleBName : m.skillName;
     if (!this.playerMasterSkillUsed) tips.push(`소울이 남으면 주인공 기술 '${activeSkillName}'도 써 보세요`);
     if (this.playerAllyDeaths >= 5) tips.push('내 생물이 많이 쓰러졌어요. 튼튼한 생물을 앞줄에 세워 보세요');
@@ -5369,7 +5369,7 @@ export class BattleController {
                 : !done.move && !P0.moveUsed && hasBoardUnit && this.cfg.tutorialGuideStage === 2
                   ? '내 생물이 선 칸을 누르면 앞줄과 뒷줄을 옮길 수 있어요'
                   : !done.ult && canUltNow
-                    ? '주황 막대가 찼어요. 결전 기술을 뒤집어 보세요'
+                    ? `주황 막대가 찼어요. 오른쪽 아래 별 버튼 '${m0.ultName}'${josa(m0.ultName, '을', '를').slice(m0.ultName.length)} 눌러 결전 기술을 써요`
                     : !done.skill && canSkill && this.cfg.tutorialGuideStage === 2
                       ? '소울이 남았어요. 주인공 기술을 써 보세요'
                       : !done.end && spentNow

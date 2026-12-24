@@ -1582,6 +1582,16 @@
   .bt-vs p { right: auto; left: 6%; bottom: auto; top: 11.5%; width: 86%; max-width: calc(100% - 36px); padding-right: max(12px, env(safe-area-inset-right)); text-align: left; }
 }
 @media (orientation: landscape) and (max-height: 599px) { .bt-vs p { font-size: 13.5px; } .bt-vs h2 { bottom: 17%; } }
+/* [12/24] The rival's line never touches its figure: on a phone held upright the rival stands lower, and on a short phone both
+   figures drop to a whole 3x so the line, the figure and the VS band all fit */
+@media (orientation: portrait) {
+  .bt-vs section:nth-child(2) .px-sprite { top: 35%; }
+}
+@media (orientation: portrait) and (max-height: 720px) {
+  .bt-vs { --v: 3; }
+  .bt-vs p { font-size: 15px; }
+}
+
 @media (prefers-reduced-motion: reduce) { .bt-lines, .bt-flash, .bt-ouch { display: none; } }
 
 /* Aiming */
