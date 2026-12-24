@@ -1862,3 +1862,127 @@ Card illustration for an earth/nature element card, file g_trap_spore.png, final
 Refine the standing sprite of a stone guardian golem, broad shoulders, huge fists, standing guard facing right, 64x58 px single image, anchored at bottom centre of the feet. Shift the stone from cool grey to warm sandstone and mossy brown-grey, enlarge the moss patches on shoulders and head in bright green, and make the glowing chest rune larger (about 8x8 px) and brighter yellow-green with a small light spill on nearby stones. Stronger highlight on the upper-left planes of each rock. Keep the current silhouette. Match the style of paladin_forest.png and drake_forest.png. Replace golem.png (then update units/golem.png and golem_moves.png). Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
 ```
 - 같은 내용 (한국어): 골렘 돌을 찬 회색→따뜻한 사암·이끼 회갈색, 어깨·머리 이끼를 밝은 녹색으로 크게, 가슴 룬을 약 8x8로 키우고 더 밝게. 실루엣 유지. 64x58, 발밑 기준.
+
+### 09_무속성 — 6.8점
+그림 품질 6.9 · 통일감 6.8 · 가독성·개성 6.6
+- 그림 품질: 유닛 6종은 1px #080911 외곽선, 반투명 픽셀 0, 시트 칸 정렬(160x96 8x4, 120x92 3칸, 발밑 y=87 고정)까지 기술적으로 깔끔하다. 다만 내부가 단색 단계 없이 얼룩 같은 낱픽셀 잡음으로 채워져 형태와 빛 방향이 잘 안 읽히고(특히 가고일룡·흑랑기병), 사망 줄 5칸은 원본을 눌러 늘린 리샘플이라 속이 뭉개진다. 마법 카드는 3장이 2x 픽셀(실제 72x90)인데 n_trap_ambush만 1x 픽셀에 회색 잡음이라 밀도가 어긋난다.
+- 통일감: 유닛 6종은 팔레트 26~33색, 1px 검정 외곽선, 2등신 비율이 다른 속성 폴더와 같아 기본 틀은 맞고, 회색·갈색 톤도 무속성답게 정리돼 있다. 하지만 흑랑 유격기병은 거의 단색 검회색(채도 7)이라 다른 유닛 옆에서 혼자 뭉개지고, 공성포병은 화염 포병을 색만 바꾼 듯 같은 자세에 크기도 가장 작다. 카드는 강철 마름쇠 진이 다른 함정 카드(주인공 사물 하나를 굵은 덩어리로)와 달리 잔잔한 풍경 묘사라 결이 다르고, 종말의 파동은 보라+금빛이라 어둠·성광 카드처럼 읽힌다.
+- 가독성·개성: 사냥매·대장·카드의 두루마리·영약은 실제 크기에서도 무엇인지 잘 읽힌다. 하지만 무속성 유닛 대부분이 회색·검정 계열이라 전투 화면의 어두운 돌바닥에 묻히고(특히 흑랑 유격기병·성벽 가고일룡), 흑랑 기병은 어둠 속성, 가고일룡은 대지 드레이크, 용병은 주인공 카인과 헷갈린다. 종말의 파동은 금빛+보라라 성광/어둠 카드처럼 보이고, 마름쇠 진은 카드 크기에서 내용이 안 보인다.
+
+**1. 강철 마름쇠 진: 픽셀 밀도 불일치 + 회색 잡음** (급함, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/09_무속성/마법_함정/n_trap_ambush.png`
+- 문제: 같은 폴더 n_elixir·n_nova·n_scroll은 2x2 픽셀 블록(실해상도 72x90)인데 이 카드만 1x 픽셀이라 혼자 너무 잘고, 화면 전체가 비슷한 회색 낱픽셀로 덮여 마름쇠 실루엣과 바닥이 구분되지 않는다.
+- 함께 본 지적 — 통일감: 다른 함정 카드(f_trap_caltrop, d_trap_grave)는 주인공 사물 하나를 굵은 픽셀 덩어리로 크게 보여 주는데, 이 카드는 먼 철책·안개·자잘한 마름쇠가 화면 전체에 흩어진 넓은 풍경이라 점이 잘고 지저분해 보이며 채도 13으로 회색에 묻힌다. 카드 크기에서는 무엇인지 안 읽힌다.
+- 함께 본 지적 — 가독성·개성: 넓은 전장 풍경에 작은 마름쇠가 흩어져 있어 손패 카드 크기(약 58x72)에서는 회색 진흙 덩어리로만 보인다. 같은 개념의 화염 함정 f_trap_caltrop보다 주제가 약하다.
+- 크기 144x180 (2x2 픽셀 블록으로 그린 72x90), 배치 한 장, 기준점 가운데 (카드 일러스트 전체 채움)
+- 맞출 파일: `art_catalog/09_무속성/마법_함정/n_scroll.png`, `art_catalog/09_무속성/마법_함정/n_elixir.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Card illustration for a trap card: a field of large four-pointed steel caltrops scattered on cracked dark stone ground in a ruined arena, three or four big caltrops in the foreground clearly separated from the ground, faint amber glints on their points, broken iron fence silhouettes in the background, three-quarter top-down view. Paint at 72x90 px and upscale 2x nearest-neighbour to 144x180 px (every art pixel is a 2x2 block), full-bleed opaque dark background, single image. Keep large flat shapes with clear value separation: steel in cool grey 4-5 steps lit from top-left, ground in dark brown-grey 3-4 steps, no speckle noise. Match the pixel scale and lighting of n_scroll.png and n_elixir.png. Replace file n_trap_ambush.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 72x90으로 그려 2배 확대(144x180). 큼직한 강철 마름쇠 3~4개를 금 간 돌바닥 위에 또렷이, 왼쪽 위 빛, 잡음 없이 넓은 면. n_scroll·n_elixir와 같은 픽셀 크기. 카드라 배경은 꽉 채움.
+
+**2. 흑랑 유격기병 스탠딩: 단색 검회색이라 기수와 늑대가 한 덩어리** (급함, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/09_무속성/생물_토큰_스탠딩/lancer_neutral.png`
+- 문제: 평균 밝기 64, 채도 7로 폴더에서 혼자 거의 무채색 암흑이라 갑옷·늑대·망토가 구분되지 않고, 같은 폴더 대장·용병의 갈색/적갈색 포인트나 다른 폴더 창기병(lancer_fire, lancer)의 또렷한 명암 대비와 어긋난다. 왼쪽 위 빛도 거의 안 보인다.
+- 함께 본 지적 — 가독성·개성: 검은 갑옷 기수+검은 늑대라 전투 칸 실제 크기에서 어두운 돌바닥과 구분이 거의 안 되고, 노란 눈빛 투구 때문에 07_어둠의 백골 처형기사(d_bone_knight)와 같은 진영으로 읽힌다. 공격 프레임의 창 궤적도 옅은 하늘색이라 냉기처럼 보인다.
+- 함께 본 지적 — 그림 품질: 기수 갑옷·망토·늑대 털이 모두 비슷한 어두운 회색 낱픽셀로 채워져 명암 단계가 없고, 기수와 늑대 경계와 창이 거의 안 읽힌다. 전투 시트(lancer_neutral.png, lancer_neutral_moves.png)에 그대로 퍼진다.
+- 크기 64x58, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/09_무속성/생물_토큰_스탠딩/captain.png`, `art_catalog/09_무속성/생물_토큰_스탠딩/sellsword.png`, `art_catalog/04_화염/생물_스탠딩/lancer_fire.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw lancer_neutral.png: a neutral light-cavalry raider in a dark steel helmet with a spear, riding a black wolf, facing right, 64x58 px single image, anchor at bottom-center between the wolf's paws. Keep the chibi proportions and silhouette size of captain.png and sellsword.png. Separate rider and wolf by value: rider armour mid steel grey with a clear top-left highlight, a worn rust-brown or dark red cloth sash and scarf as an accent colour, wolf charcoal fur one step darker with a lighter muzzle and belly rim lit from the top-left, amber eyes on the wolf only, bright steel spear tip. Leave a 1px gap of contrast between the rider's legs and the wolf's back so the two read as two shapes. Overwrite lancer_neutral.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 늑대 탄 창기병, 오른쪽, 64x58, 발밑 가운데. 기수는 중간 회색 강철+녹슨 적갈색 천 포인트, 늑대는 한 단계 더 어둡게, 왼쪽 위 빛 하이라이트로 둘을 분리. 대장·용병 비율에 맞춤.
+
+**3. 흑랑 유격기병 전투 시트: 스탠딩과 같은 단색 뭉개짐** (급함, 지적: 통일감)
+- 파일: `art_catalog/09_무속성/생물_토큰_전투모션/lancer_neutral_moves.png`
+- 문제: 전투 기본 시트와 32프레임 모션 모두 채도 8의 검회색이라 전투 칸 어두운 배경에서 윤곽이 사라지고, 같은 줄의 다른 무속성 유닛보다 한눈에 어둡다. 스탠딩을 고치면 같이 맞춰야 한다.
+- 크기 1280x384 (기본 시트 lancer_neutral.png 360x92도 함께), 배치 모션: 8칸x4줄, 칸 160x96 / 기본: 3칸x1줄, 칸 120x92, 기준점 각 칸 발밑 가운데(기존 시트 위치 유지)
+- 맞출 파일: `art_catalog/09_무속성/생물_토큰_전투모션/captain_moves.png`, `art_catalog/09_무속성/생물_토큰_스탠딩/lancer_neutral.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Recolour and redraw the battle sheets for the neutral wolf-riding raider so they match the fixed lancer_neutral.png standing sprite: rider in mid steel grey armour with a rust-brown or dark red sash accent, wolf one value step darker charcoal with a top-left rim light, amber wolf eyes, bright steel spear tip, facing right. lancer_neutral_moves.png: 1280x384, 8 columns x 4 rows, cells 160x96, 29 frames used in the same order and poses as the current file (idle, hop, spear thrust with a short pale steel streak, recoil, low lunge), last 3 cells empty. lancer_neutral.png: 360x92, 3 cells of 120x92 (idle, idle alt, attack). Anchor every frame at the bottom-center of the cell at the same baseline as captain_moves.png. Overwrite both files. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 고친 스탠딩 색(강철 회색 기수+적갈색 포인트, 더 어두운 늑대)으로 모션 1280x384(8x4, 칸 160x96)와 기본 360x92(3칸 120x92)를 다시 그림. 프레임 순서·발밑 기준선은 기존 그대로.
+
+**4. 성벽 가고일룡: 바닥과 같은 회갈색, 대지 드레이크와 실루엣이 겹침** (급함, 지적: 그림 품질, 가독성·개성)
+- 파일: `art_catalog/09_무속성/생물_토큰_스탠딩/golem_neutral.png`
+- 문제: 회갈색 몸이 전투 바닥 돌 색과 거의 같아 윤곽이 녹고, 날개 편 네발 용 자세가 08_대지의 바위비늘 드레이크(drake_forest)와 같은 칸에 서면 같은 계열로 보인다. '성벽' 가고일이라는 개성(석상, 성벽 돌)이 드러나지 않는다.
+- 함께 본 지적 — 그림 품질: 몸 전체가 밝고 어두운 회색 낱픽셀이 뒤섞인 얼룩이라 머리·날개·다리 덩어리의 명암 단계와 왼쪽 위 빛이 안 보인다. 실제 전투 칸 크기에서는 회색 덩어리로 보인다.
+- 크기 61x57 (스탠딩), 시트 360x92 / 1280x384, 배치 스탠딩 한 장 + 전투 기본 3칸x1줄(칸 120x92) + 모션 8칸x4줄(칸 160x96), 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/09_무속성/생물_토큰_스탠딩/griffin_neutral.png`, `art_catalog/08_대지/생물_스탠딩/drake_forest.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw 'golem_neutral.png': a small gargoyle-dragon made of castle wall stone, crouched upright on its haunches like a rooftop statue (not walking on four legs), facing right, 61x57 px. Body in light warm sandstone/limestone tones (clearly lighter than a dark grey dungeon floor) with visible square masonry block seams and mortar lines across chest and shoulders, a crenellated battlement ridge running down its back, short bat wings folded up high behind it like stone fins, blunt curled horns, and chipped edges. Eyes as small dull amber dots, no glow. Keep moss and green completely off it so it does not read as an earth unit; one or two iron rivets or a broken iron chain on the wrist as the only accent. Its attack effect should be falling stone chips in pale grey, not gold. Match the outline and size feel of 'griffin_neutral.png'. Also redraw the matching battle sheets with the same design: base sheet 360x92 (3 frames of 120x92 in one row: idle, idle-breath, attack with effect) and motion sheet 1280x384 (8 columns x 4 rows, cells 160x96, same frame order and timing as the current file), character anchored bottom-centre of each cell, feet on the same baseline in every frame. Replace art_catalog/09_무속성/생물_토큰_스탠딩/golem_neutral.png, 생물_토큰_전투모션/golem_neutral.png and 생물_토큰_전투모션/golem_neutral_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 성벽 돌로 된 가고일 용, 지붕 석상처럼 앉은 자세(오른쪽 향함, 61x57). 밝은 사암색에 벽돌 이음선, 등에 성가퀴 모양 능선, 위로 접은 돌 날개, 뭉툭한 뿔. 이끼·초록 금지, 쇠 리벳·끊긴 사슬만 포인트. 공격은 회색 돌조각(금색 금지). 전투 시트 2장도 같은 디자인.
+
+**5. 사망 줄(4번째 줄 5칸): 눌러 늘린 리샘플로 속이 뭉개짐** (보통, 지적: 그림 품질)
+- 파일: `art_catalog/09_무속성/생물_토큰_전투모션/captain_moves.png`
+- 문제: 사망 프레임이 새로 그린 쓰러짐 포즈가 아니라 서 있는 그림을 기울이고 세로로 눌러 리샘플한 것이라 픽셀이 30%쯤 사라지고 얼굴·갑옷이 얼룩이 된다. archer_neutral·golem_neutral·griffin_neutral·lancer_neutral·sellsword의 _moves.png 사망 줄도 똑같다(다른 속성 폴더도 같은 방식).
+- 크기 1280x384, 배치 8칸x4줄, 칸 160x96 (4번째 줄 1~5칸 사망, 6~8칸 비움), 기준점 발밑 가운데, 바닥선 y=87 (칸 기준)
+- 맞출 파일: `art_catalog/09_무속성/생물_토큰_전투모션/captain_moves.png (1~3번째 줄)`, `art_catalog/09_무속성/생물_토큰_스탠딩/captain.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw only the death row (row 4, frames 1-5) of a battle sheet for a veteran horned-helmet captain with round wooden shield and double-bladed axe, facing right, chibi proportions identical to the existing idle frames. Five hand-drawn frames: 1) recoil stagger backwards, 2) knees buckle, 3) falling sideways, 4) lying on the ground on his back with axe dropped beside him, 5) same lying pose (hold frame). Redraw each pose at full pixel resolution, do not squash, rotate or rescale the standing sprite; keep the same pixel count of detail as the idle frames. Sheet 1280x384, 8 columns x 4 rows, cells 160x96; frames 6-8 of row 4 stay empty; rows 1-3 unchanged. Anchor: feet / body contact bottom-centre on baseline y=87 inside each cell, body centre around x=60-70. Match captain_moves.png rows 1-3 and captain.png palette. Fix file captain_moves.png, then apply the same method to archer_neutral_moves.png, golem_neutral_moves.png, griffin_neutral_moves.png, lancer_neutral_moves.png, sellsword_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 대장 사망 줄 5칸(비틀→무릎→옆으로 쓰러짐→누움→누움 유지)을 확대/회전 없이 새로 그린다. 칸 160x96, 바닥선 y=87. 나머지 다섯 유닛 사망 줄도 같은 방식으로.
+
+**6. 마공학 공성포병 스탠딩: 화염 포병 색만 바꾼 복제 + 가장 작음** (보통, 지적: 통일감, 가독성·개성)
+- 파일: `art_catalog/09_무속성/생물_토큰_스탠딩/archer_neutral.png`
+- 문제: 고글 투구·대포 든 자세가 archer_fire.png와 거의 같아 팔레트만 바꾼 것처럼 보이고, 44x55(불투명 1419px)로 폴더 유닛 중 가장 작아 대장·용병 옆에 서면 한 단계 작아 보인다.
+- 함께 본 지적 — 가독성·개성: 고글 투구+어깨에 멘 대포 자세가 archer_fire, archer_light와 거의 같아 색만 다른 복제로 보이고, 무속성 유닛으로서 개성이 약하다. 작은 크기(44x55)라 다른 유닛보다 존재감도 적다.
+- 크기 44x55, 배치 한 장, 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/09_무속성/생물_토큰_스탠딩/captain.png`, `art_catalog/09_무속성/생물_토큰_스탠딩/sellsword.png`, `art_catalog/04_화염/생물_스탠딩/archer_fire.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw archer_neutral.png: a neutral magitech siege gunner, chibi proportions, facing right, about 52x56 px single image (match the body height of captain.png and sellsword.png), anchor at bottom-center between the feet. Make it clearly different from archer_fire.png: brass-and-iron shoulder-mounted long cannon resting on the shoulder instead of held at the hip, a leather cap with a single monocle lens instead of goggles, grey-white hair, worn brown leather coat with brass buckles, a small ammo pouch on the belt. Neutral palette of brass, dull iron grey and brown leather, top-left light. Overwrite archer_neutral.png and keep the same canvas size used by the battle sheets. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 공성포병, 오른쪽, 약 52x56, 발밑 가운데. 대포를 어깨에 메고 외눈 렌즈 가죽모자로 바꿔 화염 포병과 구분, 키는 대장·용병에 맞춤. 놋쇠·쇠 회색·갈색 가죽.
+
+**7. 종말의 파동 카드: 보라+금빛이라 어둠·성광 카드처럼 보임** (보통, 지적: 그림 품질, 통일감, 가독성·개성)
+- 파일: `art_catalog/09_무속성/마법_함정/n_nova.png`
+- 문제: 검보라 구체와 금빛 번개는 어둠(보라)·성광(금빛) 카드의 대표 색이라 무속성 카드로 읽히지 않고, 빛살이 여러 단계로 부드럽게 퍼져 다른 카드보다 흐릿한 글로우 느낌이다.
+- 함께 본 지적 — 가독성·개성: 금빛 번개와 보라 구체 조합이 06_성광의 심판(l_judgement)과 07_어둠 카드 색을 그대로 섞어, 무속성 카드인데 속성 카드처럼 보인다.
+- 함께 본 지적 — 그림 품질: 가운데 구체 주변 빛이 2x 픽셀 위에 여러 밝기로 촘촘히 번져 흐림·그라데이션 느낌이 나고, 번개 가지 끝도 낱픽셀이 흩어져 있다. 다른 2장(n_elixir, n_scroll)보다 도트 느낌이 약하다.
+- 크기 144x180, 배치 한 장, 기준점 화면 가운데
+- 맞출 파일: `art_catalog/09_무속성/마법_함정/n_scroll.png`, `art_catalog/06_성광/마법_함정_지형/l_ray.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw the spell card art n_nova.png (Doom Wave), 144x180 px single image, full-bleed card illustration. A colourless shockwave: a pale white-grey core sphere in the centre with three hard-edged concentric shock rings expanding outward, cracked stone debris flying out, dust streaks radiating to the edges. Neutral palette only: white, pale silver, cool grey and charcoal background, with a tiny touch of warm parchment yellow in the debris to tie it to n_scroll.png. No purple, no gold lightning. Rings and rays must be drawn with stepped hard-edged bands (3-4 flat tones), not soft glow. Overwrite n_nova.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 144x180 카드. 가운데 흰회색 구체+딱딱한 동심 충격파 고리 3개, 돌 파편과 먼지 줄기. 흰·은·회색만, 보라·금빛 금지, 글로우 대신 계단식 단색 띠.
+
+**8. 떠돌이 용병: 주인공 카인과 헷갈림** (보통, 지적: 가독성·개성)
+- 파일: `art_catalog/09_무속성/생물_토큰_스탠딩/sellsword.png`
+- 문제: 검은 머리·어두운 코트·붉은 목도리·한손검 조합이 주인공 카인과 같아, 카인 바로 옆 칸에 서면 어느 쪽이 영웅인지 한눈에 갈리지 않는다. 몸도 어두워 바닥에 묻힌다.
+- 크기 60x55 (스탠딩), 시트 360x92 / 1280x384, 배치 스탠딩 한 장 + 전투 기본 3칸x1줄(칸 120x92) + 모션 8칸x4줄(칸 160x96), 기준점 발밑 가운데
+- 맞출 파일: `art_catalog/09_무속성/생물_토큰_스탠딩/captain.png`, `art_catalog/01_주인공`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Redraw 'sellsword.png': a wandering mercenary swordsman, chibi proportions like the other unit sprites, facing right, 60x55 px. Make him clearly different from the dark-haired red-scarfed main hero: sandy-brown messy hair tied with an olive bandana, a stubble jaw, a patched olive-green travelling cloak over a tan gambeson and brown leather bracers, a coin pouch and a rolled bedroll on the hip, holding a notched broad sword with a plain cross guard resting on the shoulder. No red scarf, no black coat. Mid-value colours so the figure stands out on a dark grey stone floor. Sword slash effect in white-silver. Match 'captain.png' for head size, outline and shading. Also redraw the matching battle sheets with the same design: base sheet 360x92 (3 frames of 120x92 in one row: idle, idle-breath, attack with effect) and motion sheet 1280x384 (8 columns x 4 rows, cells 160x96, same frame order and timing as the current file), character anchored bottom-centre of each cell, feet on the same baseline in every frame. Replace art_catalog/09_무속성/생물_토큰_스탠딩/sellsword.png, 생물_토큰_전투모션/sellsword.png and 생물_토큰_전투모션/sellsword_moves.png. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 떠돌이 용병 검사(오른쪽 향함, 60x55). 주인공과 구분되게 모래빛 갈색 머리+올리브 두건, 수염 자국, 기운 올리브 망토, 황갈색 누비옷, 돈주머니·침낭, 이 빠진 넓은 검을 어깨에. 붉은 목도리·검은 코트 금지. 전투 시트 2장도 같은 디자인.
+
+**9. 잿빛 사냥매 공격 칸: 파란 줄기가 냉기 속성처럼 보임** (여유, 지적: 통일감)
+- 파일: `art_catalog/09_무속성/생물_토큰_전투모션/griffin_neutral.png`
+- 문제: 공격 프레임의 할퀴기 효과가 하늘색 줄이라 냉기 유닛으로 오해되고, 같은 폴더 다른 유닛의 효과(금빛·흰색 초승달)와도 색이 다르다. 몸도 밝기 102로 폴더에서 가장 밝고 깃털 점이 잘아 다른 유닛보다 흐릿하다.
+- 크기 360x92 (모션 griffin_neutral_moves.png 1280x384도 같은 효과 색), 배치 기본: 3칸x1줄, 칸 120x92 / 모션: 8칸x4줄, 칸 160x96, 기준점 각 칸 발밑(발톱) 가운데, 기존 위치 유지
+- 맞출 파일: `art_catalog/09_무속성/생물_토큰_전투모션/sellsword.png`, `art_catalog/09_무속성/생물_토큰_전투모션/captain.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Fix the attack frames of the neutral ash hawk battle sheets griffin_neutral.png (360x92, 3 cells of 120x92: idle, idle alt, attack) and griffin_neutral_moves.png (1280x384, 8 columns x 4 rows, cells 160x96, same frame order as now). Hawk faces right. Replace the pale blue claw streaks with three short hard-edged white-to-silver talon slash arcs, the same colour family as the crescent slash in sellsword.png. Also slightly deepen the body: ash grey feathers with 4 clear tone steps, darker wingtip bars, cream belly, top-left highlight, fewer single-pixel speckles so the wing shapes read as clean clusters. Keep each frame at its current position, anchored at the talons, bottom-center of the cell. Overwrite both files. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 사냥매 기본(3칸 120x92)·모션(8x4, 칸 160x96)의 공격 효과를 하늘색→흰·은색 발톱 베기로 바꿈(용병 효과와 같은 색). 깃털 잔점 줄이고 4단계 회색으로 정리, 위치 유지.
+
+**10. 잿빛 사냥매: 공격 궤적이 하늘색이라 냉기처럼 보임** (여유, 지적: 가독성·개성)
+- 파일: `art_catalog/09_무속성/생물_토큰_전투모션/griffin_neutral_moves.png`
+- 문제: 매 디자인 자체는 성광 그리핀과 색이 갈려 잘 읽히지만, 공격 프레임의 할퀴기 궤적이 옅은 하늘색이라 냉기 공격처럼 보인다.
+- 크기 1280x384 (+ 기본 시트 360x92), 배치 모션 8칸x4줄(칸 160x96) + 전투 기본 3칸x1줄(칸 120x92), 기준점 발밑 가운데(발톱 아래 기준)
+- 맞출 파일: `art_catalog/09_무속성/생물_토큰_스탠딩/griffin_neutral.png`, `art_catalog/09_무속성/생물_토큰_전투모션/captain_moves.png`
+- 그림 프롬프트 (영어, 그대로 붙여 넣기):
+```text
+Edit only the attack effect frames of the grey hunting hawk 'griffin_neutral_moves.png' (1280x384, 8 columns x 4 rows, cells 160x96) and the third frame of 'griffin_neutral.png' (360x92, 3 cells of 120x92): keep the hawk body, pose, position and frame order exactly as they are, and recolour the three claw-slash streaks from light blue to plain white with silver-grey edges and a single ash-grey trailing pixel row, so the attack reads as colourless rather than ice. Hawk faces right, anchored bottom-centre of each cell. Pixel art matching the existing game sprites: 1px pure outline in #080911, 4-5 tone steps per colour, hard pixels only, no blur, no anti-aliasing, no gradients, transparent background, no text.
+```
+- 같은 내용 (한국어): 잿빛 사냥매 모션 시트(8x4, 칸 160x96)와 기본 시트 셋째 칸에서 매는 그대로 두고, 할퀴기 궤적 색만 하늘색에서 흰색+은회색 가장자리로 바꿈.
