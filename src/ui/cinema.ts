@@ -171,6 +171,8 @@ function loop(layer: SparkLayer, fn: (ms: number) => boolean) {
 }
 
 const loaded = new Map<string, HTMLVideoElement>();
+/** Films hold here, a frame before their closing white burst (measured: summon and legend brighten from 2.62 s) */
+const FILM_WHITE_AT_S = 2.55;
 /** Films are fetched when a screen that uses them opens, so the first play does not stall. */
 export function loadFilms(...names: string[]) {
   if (calm()) return;
@@ -227,6 +229,18 @@ export function playFilm(kind: 'summon' | 'craft' | 'craft5', tier: ShowTier, do
     v.playbackRate = rate;
     box.insertBefore(v, box.firstChild);
     v.play().catch(() => v.remove());
+    // Every film ends in a full-screen white burst (measured from 2.62 s in summon and legend): hold the last frame before it
+    const hold = () => {
+      if (over || !v.isConnected) return;
+      if (v.currentTime >= FILM_WHITE_AT_S) {
+        v.pause();
+        return;
+      }
+      const rvfc = (v as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number }).requestVideoFrameCallback;
+      if (rvfc) rvfc.call(v, hold);
+      else requestAnimationFrame(hold);
+    };
+    hold();
   };
   const flash = (soft = false) => {
     const f = box.querySelector<HTMLElement>('.cine-flash')!;

@@ -7648,11 +7648,9 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .cf-gift-card .hm-go { display: grid; grid-template-columns: minmax(0, 1fr) 96px; gap: 8px; }
 .cf-gift-card .hm-go > button { min-height: 48px; }
 /* The craft show: no film, no white; the screen dims a little and the five cards meet at the result slot */
-.cine.cf-show { background: rgba(4, 5, 10, .62); box-shadow: none; animation: cineIn .15s ease-out; }
+.cine.cf-show { background: #05060c; animation: cineIn .15s ease-out; }
 .cine.cf-show::after { display: none; }
-.cf-show .cf-fly { position: fixed; z-index: 2; pointer-events: none; will-change: transform; }
-.cf-show .cf-fly .tcg { width: 100%; height: 100%; }
-.cf-show .cf-core, .cf-show .cf-ring { position: fixed; z-index: 1; width: 150px; height: 150px; border-radius: 50%; pointer-events: none; opacity: 0; transform: translate(-50%, -50%); }
+.cf-show .cf-core, .cf-show .cf-ring { position: fixed; z-index: 2; width: 150px; height: 150px; border-radius: 50%; pointer-events: none; opacity: 0; transform: translate(-50%, -50%); }
 .cf-show .cf-core { background: radial-gradient(circle, color-mix(in srgb, var(--cf-glow) 85%, transparent) 0%, color-mix(in srgb, var(--cf-glow) 30%, transparent) 45%, transparent 70%); }
 .cf-show .cf-ring { box-shadow: 0 0 0 4px var(--cf-glow), 0 0 24px var(--cf-glow), inset 0 0 18px var(--cf-glow); }
 .cf-show.is-up2 .cf-core { width: 190px; height: 190px; }

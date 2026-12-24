@@ -254,7 +254,7 @@ import {
 import { AD_REWARD_GEMS, dailyAdsClockBack, DAILY_AD_LIMITS, speedBoostLeftMs, todayDateKey } from '../state/platformServices';
 import { adOutcomeNote, adPrivacyOptionsNeeded, playRewardedAd, playRewardedAdFor, showAdPrivacyOptions } from '../state/ads';
 import { burstAt, loadFilms, playFilm, type ShowTier, TURN_DELAY } from './cinema';
-import { type CraftShowKind, playCraftShow } from './craftShow';
+import { type CraftShowKind, playCraftShow, preloadCraftFilm } from './craftShow';
 import { VnPlayer } from './vnPlayer';
 
 /** Representative monster & backdrop card shown on the front of each sealed foil booster pack. */
@@ -1089,6 +1089,8 @@ export class AppShell {
     if (next === 'shop' || next === 'store') loadFilms('summon', 'legend');
     if (next === 'craft') {
       this.craftNew.clear();
+      // The craft film is fetched ahead, so the first craft starts at once
+      preloadCraftFilm();
       // First visit to crafting: five 떠돌이 용병 once per record, for a sure first craft (user decision 16)
       if (grantFirstCraftGift(this.save)) {
         this.craftGiftNote = true;
@@ -5596,18 +5598,14 @@ export class AppShell {
     );
   }
 
-  /** The five cards on the altar fly together in a short show drawn in code, then the result is shown. */
+  /** The craft film plays (the same for every outcome), stops on its light orb, the orb tells the outcome, then the result. */
   private playCraft(cardId: string, reveal: NonNullable<AppShell['craftReveal']>, kind: CraftShowKind) {
-    // No second craft while the cards are still flying together
+    // No second craft while the film plays
     this.root.querySelector('.cf-screen')?.setAttribute('inert', '');
-    const from = [...this.root.querySelectorAll<HTMLElement>('.cf-altar [data-rc-unslot]')];
-    const faces = from.length ? [] : Array.from({ length: CRAFT_SIZE }, () => renderCardFace(getCard(cardId)));
-    playCraftShow({ from, faces, to: this.root.querySelector<HTMLElement>('.cf-altar .cf-result'), kind, grade: gradeOf(cardId) }, () => {
+    playCraftShow({ kind, grade: gradeOf(cardId) }, () => {
       this.craftReveal = reveal;
       this.render();
     });
-    // The altar's own cards step aside while their copies fly
-    from.forEach(el => (el.style.visibility = 'hidden'));
   }
 
   /** Scrolls the region road to the next gate, or to the guardian once every gate is cleared. */
