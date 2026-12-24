@@ -7919,3 +7919,14 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .duel-room .du-foes .du-lockface > .lock-x { position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; max-width: none; transform: translate(-50%, -50%); image-rendering: pixelated; pointer-events: none; }
 .duel-room .du-foes .hp-face.is-locked { display: grid; justify-items: center; align-content: start; gap: 2px; }
 .duel-room .du-foes .hp-face.is-locked > .du-lockel { display: block; color: #cfd4e6; font: 700 11px/1.15 var(--font-ui); white-space: nowrap; }
+/* Deck strip cards: the whole name, up to two lines (the bottom band is pinned to the card's foot, so a second line
+   grows up over the picture; card height and the row stay put) */
+.screen.dkb .dk-tray .dk-face .tcg .tcg-name.tcg-name { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; white-space: normal !important; word-break: keep-all; overflow-wrap: anywhere; text-overflow: clip; font-size: 10.5px !important; line-height: 1.15 !important; max-height: none; padding-bottom: 0 !important; }
+/* Deck filter button: the same room left and right of its label on narrow phones */
+@media (max-width: 380px) {
+  .dkb .dk-fbar [data-act="toggleDeckFilter"] { padding-inline: 10px !important; gap: 4px; }
+}
+@media (max-width: 380px) {
+  .dkb .dk-fbar [data-act="toggleDeckFilter"] { flex: none !important; width: auto !important; min-width: max-content !important; }
+  .dkb .dk-fbar .dk-find { min-width: 0; flex: 1 1 auto; }
+}
