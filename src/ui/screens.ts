@@ -1540,6 +1540,12 @@ export class AppShell {
           return res.ok ? true : (res.reason ?? '오늘은 부활 횟수를 모두 썼어요');
         },
       },
+      // The first tap on a reward card marks it: if the app closes before the second tap, that card is the one kept
+      onLeanRewardCard: cardId => {
+        if (!this.save.pendingLoot?.length) return;
+        this.save.pendingLoot = [cardId];
+        persistSave(this.save);
+      },
       onPickRewardCard: cardId => {
         delete this.save.pendingLoot;
         // grantCardsToSave writes the save, so the card picked is the card kept even if the app is closed now
