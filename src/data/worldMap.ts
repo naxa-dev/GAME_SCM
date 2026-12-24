@@ -353,6 +353,13 @@ function landStages(cfg: Parameters<typeof build15StagesForElementRegion>[0]): {
 // 7 WORLD REGIONS (85 COMPLETE PLAYABLE STAGES!)
 // =========================================================================
 
+/** The border is the tutorial: gate 1's gentle deck, with a few cards that show what each later gate is about. */
+const BORDER_DECK = BASE_ELEMENT_DECKS.neutral.map(id => (id === 'n_captain' ? 'n_merc' : id));
+function borderDeck(swaps: Record<number, string>): string[] {
+  return BORDER_DECK.map((id, i) => swaps[i] ?? id);
+}
+
+/** `fullDeck` is what the black candle raises, so that stays as strong as before. */
 const BORDER_STAGES: WorldStageDef[] = [
   {
     id: 'border_1',
@@ -373,7 +380,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     archetype: '기초 전열 호위 · Lv.1 전개',
     rewardGold: 80,
     firstClearGold: 120,
-    deck: BASE_ELEMENT_DECKS.neutral.map(id => (id === 'n_captain' ? 'n_merc' : id)),
+    deck: BORDER_DECK,
     star3Rule: { kind: 'maxRounds', turns: 10, label: '10턴 안에 이기기' },
     preVnId: 'border_1_pre',
   },
@@ -389,14 +396,15 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 제2관문',
     masterId: 'sera',
     el: 'forest',
-    hp: 22,
+    hp: 18,
     difficulty: 'easy',
     manaBonus: 0,
     quote: '활은 앞줄을 넘어와요. 차례마다 한 번, 자리를 공짜로 옮겨 보세요!',
     archetype: '원거리 견제 · 위치 기동',
     rewardGold: 90,
     firstClearGold: 140,
-    deck: BASE_ELEMENT_DECKS.forest.map(id => (id === 'g_treant' ? 'g_archer' : id)),
+    deck: borderDeck({ 1: 'g_archer', 2: 'g_archer', 5: 'g_shroom', 7: 'g_shroom', 14: 'g_warden', 17: 'g_bloom', 18: 'g_trap_thorn', 23: 'g_land' }),
+    fullDeck: BASE_ELEMENT_DECKS.forest.map(id => (id === 'g_treant' ? 'g_archer' : id)),
     star3Rule: { kind: 'maxAllyDeaths', count: 2, label: '내 생물을 2마리까지만 잃기' },
   },
   {
@@ -411,14 +419,15 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 제3관문',
     masterId: 'sera',
     el: 'light',
-    hp: 28,
+    hp: 20,
     difficulty: 'easy',
     manaBonus: 0,
     quote: '주인공 기술과 마법을 써 보세요!',
     archetype: '성광 치유 · 보호막 기초',
     rewardGold: 100,
     firstClearGold: 160,
-    deck: BASE_ELEMENT_DECKS.light.map(id => (id === 'l_seraph' ? 'l_paladin' : id)),
+    deck: borderDeck({ 1: 'l_cleric', 2: 'l_cleric', 5: 'l_wisp', 9: 'l_guard', 14: 'l_paladin', 16: 'l_pegasus', 17: 'l_ray', 19: 'l_trap_sanctuary', 23: 'l_land' }),
+    fullDeck: BASE_ELEMENT_DECKS.light.map(id => (id === 'l_seraph' ? 'l_paladin' : id)),
     star3Rule: { kind: 'useMasterSkill', label: '주인공 기술 쓰고 이기기' },
   },
   {
@@ -433,14 +442,15 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 제4관문',
     masterId: 'kain',
     el: 'fire',
-    hp: 30,
+    hp: 24,
     difficulty: 'easy',
     manaBonus: 0,
     quote: '약한 생물을 바치고 Lv.2 기사를 불러 보세요!',
     archetype: '제물 강림 · 기사단 시너지',
     rewardGold: 130,
     firstClearGold: 190,
-    deck: BASE_ELEMENT_DECKS.fire.map(id => (id === 'f_dragon' ? 'f_knight' : id)),
+    deck: borderDeck({ 1: 'f_wolf', 2: 'f_whelp', 7: 'f_imp', 9: 'f_vanguard', 15: 'f_knight', 16: 'f_knight', 18: 'f_charge_cmd', 19: 'f_trap_mine' }),
+    fullDeck: BASE_ELEMENT_DECKS.fire.map(id => (id === 'f_dragon' ? 'f_knight' : id)),
     star3Rule: { kind: 'summonHighTier', label: '제물 소환하고 이기기' },
   },
   {
@@ -455,8 +465,8 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 최종 시험',
     masterId: 'kain',
     el: 'neutral',
-    hp: 20,
-    difficulty: 'normal',
+    hp: 18,
+    difficulty: 'easy',
     manaBonus: 0,
     quote: '성좌신왕의 촛불 안개를 헤치고 나아갈 자격이 있는지, 내 검으로 시험하겠다!',
     archetype: '중립 지휘관 · 전열 진형 돌파',
@@ -610,7 +620,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       { id: 'rc_border_10', reqStars: 10, rewardGems: 160, rewardGold: 200, rewardCardId: 'n_captain' },
       { id: 'rc_border_15', reqStars: 15, rewardGems: 260, rewardGold: 320, rewardCardId: 'n_nova~2', titleBadge: '국경의 개척자' },
     ],
-    stages: BORDER_STAGES.map(s => ({ ...s, fullDeck: s.deck, deck: capStars(s.deck, borderStarCap(s.stageNo)) })),
+    stages: BORDER_STAGES.map(s => ({ ...s, fullDeck: s.fullDeck ?? s.deck, deck: capStars(s.deck, borderStarCap(s.stageNo)) })),
   },
   {
     id: 'reg_forest',
@@ -967,7 +977,7 @@ function upgradeHardModeDeck(deck: string[], base: WorldStageDef): string[] {
 }
 
 /** Black-candle health by gate, on top of the usual raise (2026-12-24 balance pass, docs/BALANCE.md). */
-const HARD_HP_ADJ: Record<string, number> = { border_2: 1.5, border_4: 1.4, border_5: 1.3, star_1: 0.95, star_2: 0.64, star_3: 0.8, star_4: 0.68, star_5: 0.7 };
+const HARD_HP_ADJ: Record<string, number> = { border_2: 1.82, border_3: 1.37, border_4: 1.74, border_5: 1.42, star_1: 0.95, star_2: 0.64, star_3: 0.8, star_4: 0.68, star_5: 0.7 };
 /** Gates whose usual grade raise made a wall for some heroes (forest_15: 클로에 10 %) */
 const HARD_GRADE_UP: Record<string, number> = { border_2: 0, border_4: 1, forest_15: 0, star_1: 1 };
 
