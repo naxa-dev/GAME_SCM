@@ -1993,7 +1993,19 @@ export class AppShell {
             isOnboardingFullyUnlocked(this.save)
               ? `<button class="hm-at hm-map" data-nav="stages" aria-label="지도 열기, ${hard ? '검은 촛불, ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}">${hard ? '검은 촛불 · ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}<b aria-hidden="true">지도 ›</b></button>`
               : `<span class="hm-at">${hard ? '검은 촛불 · ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}</span>`
-          }${regStars.earned ? `<span class="hm-stars" role="img" aria-label="이 지역에서 모은 별 ${regMax}개 중 ${regStars.earned}개"><small>이 지역 별</small>${pxIcon('star', 12)} ${regStars.earned} / ${regMax}</span>` : ''}</p>
+          }${
+            // Every land passed: the line names no land, so the stars are the whole world's (this mode), not one land's
+            allWorldCleared
+              ? (() => {
+                  const all = getCombinedWorldStars(this.save);
+                  const got = hard ? all.hard : all.normal;
+                  const max = hard ? all.maxHard : all.maxNormal;
+                  return `<span class="hm-stars" role="img" aria-label="${hard ? '검은 촛불' : '보통'} 전체 별 ${max}개 중 ${got}개"><small>${hard ? '검은 촛불 별' : '전체 별'}</small>${pxIcon('star', 12)} ${got} / ${max}</span>`;
+                })()
+              : regStars.earned
+                ? `<span class="hm-stars" role="img" aria-label="이 지역에서 모은 별 ${regMax}개 중 ${regStars.earned}개"><small>이 지역 별</small>${pxIcon('star', 12)} ${regStars.earned} / ${regMax}</span>`
+                : ''
+          }</p>
           ${
             allWorldCleared
               ? `<h2 class="hm-next">${hardNext ? '검은 촛불이 기다려요' : '다시 걷는 카드 로드'}</h2>`
@@ -2079,7 +2091,9 @@ export class AppShell {
     // The star isle floats apart from the continent; the first visit after it opens plays its awakening once
     const isleOpen = !this.regionLock('reg_constellation', hard);
     let wakes = false;
-    if (isleOpen && !hard) {
+    // Once the star isle itself is cleared there is nothing to wake: no "길이 열렸어요" line
+    const isleDone = WORLD_REGIONS.find(r => r.id === 'reg_constellation')?.stages.every(st => clearedNow.includes(st.id)) ?? false;
+    if (isleOpen && !hard && !isleDone) {
       try {
         wakes = !localStorage.getItem(ISLE_SEEN_KEY);
         localStorage.setItem(ISLE_SEEN_KEY, '1');
@@ -3973,7 +3987,7 @@ export class AppShell {
       (n === CRAFT_SIZE && !pv.canExecute
         ? (pv.reason ?? '')
         : n === CRAFT_SIZE && pv.giftSure
-          ? `<b class="cf-bonus">첫 조합은 꼭 성공해요 (100%)</b>선물받은 ${getCard(CRAFT_GIFT_CARD).name} ${CRAFT_SIZE}장으로, 골드 없이 등급이 한 단계 올라요`
+          ? `선물받은 ${getCard(CRAFT_GIFT_CARD).name} ${CRAFT_SIZE}장으로, 골드 없이 등급이 한 단계 올라요`
         : n === CRAFT_SIZE
           ? `${pv.bonuses.length ? `<b class="cf-bonus">${pv.bonuses.join(' · ')}</b>` : ''}실패하면 재료 ${CRAFT_SIZE}장 중 ${CRAFT_FAIL_RETURN}장이 돌아오고 골드는 써요`
           : n === 0

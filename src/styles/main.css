@@ -7797,3 +7797,24 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .gear-room .hp-copy:has(> .gr-toast) > :is(.gr-desc, .gr-resonance) { display: none !important; }
   .gear-room .hp-copy > p.gr-toast { position: static !important; top: auto !important; margin-top: 4px !important; min-height: 0 !important; }
 }
+
+/* ==========================================================================
+   SKIRMISH, 12/24
+   ========================================================================== */
+/* The rival stands inside its own area: never up under the purse, never cut at the top */
+.duel-room .hp-figure { container-type: size; min-height: 0; }
+.duel-room .hp-figure .px-sprite { max-height: calc(100cqh - 6px) !important; width: auto !important; object-fit: contain; }
+/* Locked rivals: the lock in the corner, the element name readable under it */
+.duel-room .du-foes .du-lockface { position: relative; display: grid; place-items: center; align-content: end; padding-bottom: 4px; }
+.duel-room .du-foes .du-lockface .px-icon { position: absolute; top: 3px; right: 3px; width: 13px !important; height: 13px !important; opacity: .85; }
+.duel-room .du-foes .du-lockface small { position: static !important; translate: none !important; font-size: 11px; line-height: 1.1; color: #dfe3f0; }
+/* 싸우기: both lines centred in the button */
+.duel-room .hm-go .hp-go { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; line-height: 1.15; }
+.duel-room .hm-go .hp-go .du-win { margin: 0 !important; line-height: 1.2; }
+/* Short phones: rivals in one scrolling row (fade at the edge), so the rival above gets the height */
+@media (orientation: portrait) and (max-height: 700px) {
+  .duel-room .du-foes { display: flex !important; flex-wrap: nowrap !important; gap: 6px !important; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; padding-right: 20px; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 24px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 24px), transparent); }
+  .duel-room .du-foes > .hp-face { flex: none; }
+  .duel-room .hp-copy .cr-desc { font-size: 13px; line-height: 1.35; }
+  .duel-room .hp-figure .gr-stats { font-size: 12px; }
+}
