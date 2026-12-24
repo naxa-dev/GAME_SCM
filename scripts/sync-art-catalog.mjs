@@ -90,6 +90,7 @@ const BOSS_LABELS = {
   sol: '태양성검 대단장 솔 (성광 거대 보스 · UR)',
   demon: '마왕 루시퍼 (어둠 거대 보스 · UR)',
   stag: '칠흑성좌의 신왕 (최종 보스 1·2페이즈 일식신황 · 어둠 UR)',
+  stag_true: '칠흑성좌의 일식신황 (검은 촛불 최종 보스 각성 등장 일러스트 · 어둠 UR)',
 };
 
 function sha256File(filePath) {
@@ -168,7 +169,8 @@ function stripUnitVariant(stem) {
   if (s.endsWith('_moves')) s = s.slice(0, -'_moves'.length);
   if (s.endsWith('_alt')) s = s.slice(0, -'_alt'.length);
   if (/^(dragon|treant)_[123]$/.test(s)) s = s.replace(/_[123]$/, '');
-  if (s === 'stag_face') s = 'stag';
+  if (s === 'dragon_atk_down') s = 'dragon';
+  if (s === 'stag_face' || s === 'stag_true') s = 'stag';
   return s;
 }
 
@@ -235,6 +237,16 @@ function classifyAsset(relPath, meta) {
 
   // 4) sprites/* & units/*
   if (folder === 'sprites' || folder === 'units') {
+    if (folder === 'sprites' && stem.startsWith('ult_')) {
+      const heroId = stem.slice('ult_'.length);
+      if (heroId in HERO_LABELS) {
+        return {
+          category: '01_주인공',
+          subPath: `결전기술_컷인/${fileName}`,
+          desc: `${HERO_LABELS[heroId]} — 결전 기술 발동 상반신 컷인 (320×200)`,
+        };
+      }
+    }
     if (stem === 'merchant' || stem === 'merchant_bust') {
       return {
         category: '15_etc',
@@ -249,7 +261,7 @@ function classifyAsset(relPath, meta) {
       return {
         category: '01_주인공',
         subPath: `${subDir}/${fileName}`,
-        desc: `${HERO_LABELS[baseKey]} (${folder === 'sprites' ? '스탠딩' : stem.endsWith('_alt') ? '미러전 상대 색상' : stem.endsWith('_moves') ? '32프레임 모션' : '전투 기본 시트'})`,
+        desc: `${HERO_LABELS[baseKey]} (${folder === 'sprites' ? '스탠딩' : stem.endsWith('_alt_moves') ? '미러전 32프레임 모션' : stem.endsWith('_alt') ? '미러전 상대 색상' : stem.endsWith('_moves') ? '32프레임 모션' : '전투 기본 시트'})`,
       };
     }
 

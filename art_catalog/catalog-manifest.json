@@ -1,7 +1,49 @@
 {
-  "generatedAt": "2026-12-23T09:18:00.197Z",
-  "totalFiles": 665,
+  "generatedAt": "2026-12-24T00:01:55.849Z",
+  "totalFiles": 690,
   "entries": [
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/결전기술_컷인/ult_chloe.png",
+      "assetPath": "sprites/ult_chloe.png",
+      "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) — 결전 기술 발동 상반신 컷인 (320×200)",
+      "sha256": "41b660edffe9c882d328513ef7b5135c7ce1334090a6de22fe69449cadae8718"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/결전기술_컷인/ult_erin.png",
+      "assetPath": "sprites/ult_erin.png",
+      "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) — 결전 기술 발동 상반신 컷인 (320×200)",
+      "sha256": "59e92cfc877b083fff3be2b0c011d9f4ade17b2e9528389677c32f006f0db4d8"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/결전기술_컷인/ult_kain.png",
+      "assetPath": "sprites/ult_kain.png",
+      "desc": "적염의 검사 카인 (화염 주인공) — 결전 기술 발동 상반신 컷인 (320×200)",
+      "sha256": "2e34a480f0bd761f1a1aed0e3a7e41e468b3707287e8f48a843a3c6353180caa"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/결전기술_컷인/ult_nox.png",
+      "assetPath": "sprites/ult_nox.png",
+      "desc": "심연의 소환사 녹스 (어둠 주인공) — 결전 기술 발동 상반신 컷인 (320×200)",
+      "sha256": "1227b864603f6147c76facfe9b96ee4d7992d943192380a26356ca0298e4408b"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/결전기술_컷인/ult_roan.png",
+      "assetPath": "sprites/ult_roan.png",
+      "desc": "잿빛 전술가 로안 (무속성 주인공) — 결전 기술 발동 상반신 컷인 (320×200)",
+      "sha256": "632c2967cfecf11b231d149cbaaca772e7d7f842268d560dfb916410e7d06a18"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/결전기술_컷인/ult_sera.png",
+      "assetPath": "sprites/ult_sera.png",
+      "desc": "성광의 사제 세라 (성광 주인공) — 결전 기술 발동 상반신 컷인 (320×200)",
+      "sha256": "6575b5a72b383302033b8e04a63454dd96e64666f8b6ddb7bb4e371e66018aec"
+    },
     {
       "category": "01_주인공",
       "catalogPath": "01_주인공/스탠딩/chloe.png",
@@ -88,6 +130,13 @@
     },
     {
       "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/chloe_alt_moves.png",
+      "assetPath": "units/chloe_alt_moves.png",
+      "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) (미러전 32프레임 모션)",
+      "sha256": "32ac35f202db43178c342a4853ce13c10d5d0e76d17c82a3462aac95a422cc4a"
+    },
+    {
+      "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/chloe_alt.png",
       "assetPath": "units/chloe_alt.png",
       "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) (미러전 상대 색상)",
@@ -106,6 +155,13 @@
       "assetPath": "units/chloe.png",
       "desc": "만년설의 마도사 클로에 (냉기 주인공 · 제3관문 라이벌 겸임) (전투 기본 시트)",
       "sha256": "8e5c40e2ff3d054e529b9b1f9b238dde934d58c6c97c9af2e4bfa5a3140f3d8b"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/erin_alt_moves.png",
+      "assetPath": "units/erin_alt_moves.png",
+      "desc": "고대숲의 조련사 에린 (대지 주인공 · 제2관문 라이벌 겸임) (미러전 32프레임 모션)",
+      "sha256": "fac28b3bd8ee8e9bd09ebab8afe78fe343212f3f2e252795740f884248ed5f1a"
     },
     {
       "category": "01_주인공",
@@ -130,6 +186,13 @@
     },
     {
       "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/kain_alt_moves.png",
+      "assetPath": "units/kain_alt_moves.png",
+      "desc": "적염의 검사 카인 (화염 주인공) (미러전 32프레임 모션)",
+      "sha256": "08b3d04fa1e522f020826fcf53dba77e2c3e58a82ddbabc8396e0970891bdd3c"
+    },
+    {
+      "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/kain_alt.png",
       "assetPath": "units/kain_alt.png",
       "desc": "적염의 검사 카인 (화염 주인공) (미러전 상대 색상)",
@@ -144,6 +207,13 @@
     },
     {
       "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/nox_alt_moves.png",
+      "assetPath": "units/nox_alt_moves.png",
+      "desc": "심연의 소환사 녹스 (어둠 주인공) (미러전 32프레임 모션)",
+      "sha256": "5cc0093acb010191e45da4506fe8f146411a1b779cb3bce89efe40b1d6422ff8"
+    },
+    {
+      "category": "01_주인공",
       "catalogPath": "01_주인공/전투유닛_및_미러전/nox_alt.png",
       "assetPath": "units/nox_alt.png",
       "desc": "심연의 소환사 녹스 (어둠 주인공) (미러전 상대 색상)",
@@ -155,6 +225,13 @@
       "assetPath": "units/nox.png",
       "desc": "심연의 소환사 녹스 (어둠 주인공) (전투 기본 시트)",
       "sha256": "e5c99c3e10f041a6443635c1dc8f405cbfc83463524ff60d27d28e64257118eb"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/roan_alt_moves.png",
+      "assetPath": "units/roan_alt_moves.png",
+      "desc": "잿빛 전술가 로안 (무속성 주인공) (미러전 32프레임 모션)",
+      "sha256": "0f73fc37b707cacf5af9f758849b3c3c5ada3a92e729c971d9276c7e23804e74"
     },
     {
       "category": "01_주인공",
@@ -176,6 +253,13 @@
       "assetPath": "units/roan.png",
       "desc": "잿빛 전술가 로안 (무속성 주인공) (전투 기본 시트)",
       "sha256": "9c2d73118440aa62a04341c1d5a1685f0d372277dcb00f7e33fdc8b845fb1282"
+    },
+    {
+      "category": "01_주인공",
+      "catalogPath": "01_주인공/전투유닛_및_미러전/sera_alt_moves.png",
+      "assetPath": "units/sera_alt_moves.png",
+      "desc": "성광의 사제 세라 (성광 주인공) (미러전 32프레임 모션)",
+      "sha256": "c5e115f5eb8290796428ff1de2d7ad2610ff8f31ab6d6453c05b32baaf2b4c17"
     },
     {
       "category": "01_주인공",
@@ -368,6 +452,13 @@
     },
     {
       "category": "03_보스",
+      "catalogPath": "03_보스/거대일러_팝아웃/stag_true.png",
+      "assetPath": "boss/stag_true.png",
+      "desc": "칠흑성좌의 일식신황 (검은 촛불 최종 보스 각성 등장 일러스트 · 어둠 UR)",
+      "sha256": "9c1f943142df24837fa56501720fb21e08bf6193687c2c477fe29c505a18140b"
+    },
+    {
+      "category": "03_보스",
       "catalogPath": "03_보스/거대일러_팝아웃/stag.png",
       "assetPath": "boss/stag.png",
       "desc": "칠흑성좌의 신왕 (최종 보스 1·2페이즈 일식신황 · 어둠 UR)",
@@ -553,7 +644,7 @@
       "catalogPath": "03_보스/전투모션/demon_moves.png",
       "assetPath": "units/demon_moves.png",
       "desc": "마왕 루시퍼 (어둠 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "b1798cc953ff26764a470f2ce49d17eaadf2a2ce637c0aaa94c0608fd8f2919e"
+      "sha256": "698356caf2eb8d523c31185ff8063a132f55e037187e8382cf6c684555bed9b1"
     },
     {
       "category": "03_보스",
@@ -592,6 +683,13 @@
     },
     {
       "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/dragon_atk_down.png",
+      "assetPath": "units/dragon_atk_down.png",
+      "desc": "염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "3a2ce9374364ad9152eb448c7e646e481d4e23299e335b073be1f3648c1b9dbd"
+    },
+    {
+      "category": "03_보스",
       "catalogPath": "03_보스/전투모션/dragon_moves.png",
       "assetPath": "units/dragon_moves.png",
       "desc": "염제 바하무트 (화염 거대 보스 · UR) (32프레임 거대 모션)",
@@ -609,7 +707,7 @@
       "catalogPath": "03_보스/전투모션/fenrir_moves.png",
       "assetPath": "units/fenrir_moves.png",
       "desc": "태고의 포식수 펜리르 (대지 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "15f8d37812bc8656ee47ba624cb946ab72367c71f20d206fe1f81cae46078549"
+      "sha256": "22c9ce1ed3a6aa1f64f4683502116269b71763a3fe56773ee8e271c97d956938"
     },
     {
       "category": "03_보스",
@@ -623,7 +721,7 @@
       "catalogPath": "03_보스/전투모션/leviathan_moves.png",
       "assetPath": "units/leviathan_moves.png",
       "desc": "심연룡 레비아탄 (냉기 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "670766253b155d1c4f8fd4caf355ff8784bfdf47d626756d128469a8149c339f"
+      "sha256": "0e762bde496dc203706a5ecd31e6b33bb4ded244d2e40e202311cf2751eb7452"
     },
     {
       "category": "03_보스",
@@ -637,7 +735,7 @@
       "catalogPath": "03_보스/전투모션/seraph_moves.png",
       "assetPath": "units/seraph_moves.png",
       "desc": "대천사 미카엘 (성광 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "f676abc0cb816e3f2e1146652d0c1828fddc30216f86e7459d1350874c206f89"
+      "sha256": "66a3950a716a2c0cc66b8fe6bc360096e0d49e510dca19b2471394eaa5c464b3"
     },
     {
       "category": "03_보스",
@@ -651,7 +749,7 @@
       "catalogPath": "03_보스/전투모션/skadi_moves.png",
       "assetPath": "units/skadi_moves.png",
       "desc": "빙해의 여제 스카디 (냉기 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "fc0774d365e8879ebb753c179990b377d886a12d36d3520d040237edea0fec8a"
+      "sha256": "98cfa94b152f98064020c009b43671d93c3edba06f5ddaa2e2f47562b29c9df5"
     },
     {
       "category": "03_보스",
@@ -665,7 +763,7 @@
       "catalogPath": "03_보스/전투모션/sol_moves.png",
       "assetPath": "units/sol_moves.png",
       "desc": "태양성검 대단장 솔 (성광 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "67ae1518d6495407f1b254d22392071f6d109a1e044263b971fba2664b943421"
+      "sha256": "0c4133f13a964d3c4fb25712f4f5f5eb853164782e9ef21c0a580cb7d3ec8416"
     },
     {
       "category": "03_보스",
@@ -693,7 +791,7 @@
       "catalogPath": "03_보스/전투모션/surt_moves.png",
       "assetPath": "units/surt_moves.png",
       "desc": "잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "1c1194427c3157a1241f05ea65c55e74d0fcabd038d09da356e0a26348a0babd"
+      "sha256": "944085aacc6aeb3d2f9c090e8f318152121ce3541f455dfc8a4b8186ba858fb8"
     },
     {
       "category": "03_보스",
@@ -701,6 +799,13 @@
       "assetPath": "units/surt.png",
       "desc": "잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) (전투 페이즈 시트)",
       "sha256": "445ec3dbbae88ab0d23b256ae9a1177d8a61158312b012ad882fcdeae577e3e4"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/treant_1_moves.png",
+      "assetPath": "units/treant_1_moves.png",
+      "desc": "고대 세계수 (대지 거대 보스 · UR) (32프레임 거대 모션)",
+      "sha256": "6540b56694159cbc662829e1429ffc03ced4121b9fea40e75eb360b64c0226de"
     },
     {
       "category": "03_보스",
@@ -714,7 +819,7 @@
       "catalogPath": "03_보스/전투모션/treant_3_moves.png",
       "assetPath": "units/treant_3_moves.png",
       "desc": "고대 세계수 (대지 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "23e77d36d920c44d93814ed8eab4e719618d3a165842339deeb25c428e5ab32d"
+      "sha256": "0edb25919152aee3958da992baca00ab455d7fdd13ed181d903f971d517d22c4"
     },
     {
       "category": "03_보스",
@@ -728,7 +833,7 @@
       "catalogPath": "03_보스/전투모션/treant_moves.png",
       "assetPath": "units/treant_moves.png",
       "desc": "고대 세계수 (대지 거대 보스 · UR) (32프레임 거대 모션)",
-      "sha256": "f32f254e0f02af6002233f873d9314471b276adef1789d6eb2739e440761c102"
+      "sha256": "d766a1f979e8f643ea6a45b98b3a13e9f379b0b248d39a966d603ddcad7d9bbd"
     },
     {
       "category": "03_보스",
@@ -2587,6 +2692,13 @@
     },
     {
       "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/astral_chain.png",
+      "assetPath": "fx/astral_chain.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (astral_chain)",
+      "sha256": "1b667a770d39847aa89c30d04af95735da43ea031fc002d5967fb138a1add798"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
       "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/blast.png",
       "assetPath": "fx/blast.png",
       "desc": "전투 스킬/상태이상 이펙트 시트 (blast)",
@@ -2622,10 +2734,59 @@
     },
     {
       "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/eclipse_sun.png",
+      "assetPath": "fx/eclipse_sun.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (eclipse_sun)",
+      "sha256": "a3250b85480d67d59887a070c9088e16a97ee6eb3573d6c42b2d3828a421a4d7"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/eclipse_sweep.png",
+      "assetPath": "fx/eclipse_sweep.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (eclipse_sweep)",
+      "sha256": "5418077d14f7aab25a90d75eeea8ea7c49a16d8a757d4e854ce8732fb76592b9"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/flame_slash.png",
+      "assetPath": "fx/flame_slash.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (flame_slash)",
+      "sha256": "9c56346aac3216c5eda856eeb616304840aaa58f73646d2fd944d22991dd1d22"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
       "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/ice_crystal_burst.png",
       "assetPath": "fx/ice_crystal_burst.png",
       "desc": "전투 스킬/상태이상 이펙트 시트 (ice_crystal_burst)",
       "sha256": "7332c41be7c6668e87fc450bbc89f7094b4db1b75bfb785a5351d669754ca72d"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/ice_meteor.png",
+      "assetPath": "fx/ice_meteor.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (ice_meteor)",
+      "sha256": "52dcfbea97568ca9f97338e72d9cc72dc8b02f0b18d6a9c88bca50cb84c093e0"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/mirror_plate.png",
+      "assetPath": "fx/mirror_plate.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (mirror_plate)",
+      "sha256": "071f09ac6690874170349c646d9dc1540c6d996edb9ed368e53fc3c9e281d319"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/nova_ring.png",
+      "assetPath": "fx/nova_ring.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (nova_ring)",
+      "sha256": "7b89aa05f827abea474520299c0c7d156072e053e77e9c940e88d632f019870a"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/poison_bubble.png",
+      "assetPath": "fx/poison_bubble.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (poison_bubble)",
+      "sha256": "ad08d87e7406f2dd3b366bea8d159ed822a2f8e0e224e31633cdbf34a20eea76"
     },
     {
       "category": "11_스킬_전투이펙트",
@@ -2671,6 +2832,13 @@
     },
     {
       "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/shell.png",
+      "assetPath": "fx/shell.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (shell)",
+      "sha256": "bf55ac67c7b9c03fdd650aec8203a4dc85de538d9af71164da2df05a967b4e14"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
       "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/soul_blast.png",
       "assetPath": "fx/soul_blast.png",
       "desc": "전투 스킬/상태이상 이펙트 시트 (soul_blast)",
@@ -2696,6 +2864,13 @@
       "assetPath": "fx/star_pillar.png",
       "desc": "전투 스킬/상태이상 이펙트 시트 (star_pillar)",
       "sha256": "733ca4636dc84ca291734139ddfb594fae1b701e946df61f46b6993bcaea8327"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/ward_dome.png",
+      "assetPath": "fx/ward_dome.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (ward_dome)",
+      "sha256": "191b18a6f3d12d952e67aa7cd621ff4c52b6b2373ca500fdfd62e43809e5786a"
     },
     {
       "category": "11_스킬_전투이펙트",
@@ -4270,14 +4445,14 @@
       "catalogPath": "15_etc/배경음악_BGM/battle.mp3",
       "assetPath": "bgm/battle.mp3",
       "desc": "배경음악 트랙 (battle)",
-      "sha256": "8c3917b0fd5fd66b56db41ef63965cccb7d0dca80347bbdb6846623d729e6700"
+      "sha256": "ff9f11350fb2221885951ea71c7e6bac13bb081ce4dc763e6d75e5603c353ca4"
     },
     {
       "category": "15_etc",
       "catalogPath": "15_etc/배경음악_BGM/boss.mp3",
       "assetPath": "bgm/boss.mp3",
       "desc": "배경음악 트랙 (boss)",
-      "sha256": "d191fe758208b7d4dc7531d55ec796c22f5d6f8b9a84ad4b6b604cc2bf281ee8"
+      "sha256": "49e7a150340874d27c554991f20968bce6ea580ea39f14d02f72ad2f991bf7e4"
     },
     {
       "category": "15_etc",

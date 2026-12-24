@@ -1752,6 +1752,7 @@
 .field-unit.moves[data-pose='strike'] { background-position: 0 66.667%; animation: moveStrike .2s step-end both; }
 .field-unit.moves[data-pose='back'] { background-position: 0 0; animation: moveBack .24s step-end, moveIdle 1.68s .24s step-end infinite; }
 .field-unit.moves[data-pose='fall'] { animation: moveFall .62s step-end both; }
+.field-unit.moves[data-pose='atk-down'] { background-size: 800% 100%; background-position: 0 0; animation: moveAtkDown .52s step-end both; }
 /* Boss cells are 240x155: 28 wider on each side and 5 taller than the still picture, so spread wings fit */
 .field-unit.boss.moves { left: calc(-28 * var(--u)); right: calc(-28 * var(--u)); top: calc(-5 * var(--u)); }
 /* Stag King moves sheet (276x192 cells, feet at 138,188) */
@@ -1799,6 +1800,7 @@
 @keyframes moveStrike { 0% { background-position: 0.0% 66.667%; } 16% { background-position: 14.286% 66.667%; } 34% { background-position: 28.571% 66.667%; } 60% { background-position: 42.857% 66.667%; } 100% { background-position: 42.857% 66.667%; } }
 @keyframes moveHurt { 0% { background-position: 57.143% 66.667%; } 12% { background-position: 71.429% 66.667%; } 28% { background-position: 85.714% 66.667%; } 55% { background-position: 100.0% 66.667%; } 74% { background-position: 71.429% 66.667%; } 88% { background-position: 57.143% 66.667%; } 100% { background-position: 57.143% 66.667%; } }
 @keyframes moveFall { 0% { background-position: 0.0% 100.0%; } 18% { background-position: 14.286% 100.0%; } 36% { background-position: 28.571% 100.0%; } 54% { background-position: 42.857% 100.0%; } 74% { background-position: 57.143% 100.0%; } 100% { background-position: 57.143% 100.0%; } }
+@keyframes moveAtkDown { 0% { background-position: 0.0% 0%; } 12.5% { background-position: 14.286% 0%; } 25% { background-position: 28.571% 0%; } 37.5% { background-position: 42.857% 0%; } 50% { background-position: 57.143% 0%; } 62.5% { background-position: 71.429% 0%; } 75% { background-position: 85.714% 0%; } 87.5%, 100% { background-position: 100.0% 0%; } }
 @media (prefers-reduced-motion: reduce) { .field-unit.moves[data-pose='idle'] { animation: none; } }
 
 /* Wide screens: the rival boss stands on the far row, so his head would sit under the top bar.
@@ -2237,9 +2239,9 @@
 .scm-battle.ult-dim .battle-scene { filter: brightness(.45) saturate(.6); transition: filter .18s; }
 .bt-ult-call { position: absolute; left: 0; right: 0; top: 16%; z-index: 83; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 12px 12px; text-align: center; background: linear-gradient(90deg, transparent, rgba(40, 18, 4, .9) 18%, rgba(40, 18, 4, .9) 82%, transparent); border-block: 2px solid #ffcf6a; animation: ultCall var(--ms, 1.25s) cubic-bezier(.2, 1, .3, 1) forwards; }
 .bt-ult-call.is-foe { background: linear-gradient(90deg, transparent, rgba(34, 8, 44, .9) 18%, rgba(34, 8, 44, .9) 82%, transparent); border-color: #d9a2ff; }
-.bt-ult-call small { font-family: var(--font-ui); font-weight: 800; font-size: 15px; color: #ffe2a0; letter-spacing: .04em; }
+.bt-ult-call small { position: relative; z-index: 1; font-family: var(--font-ui); font-weight: 800; font-size: 15px; color: #ffe2a0; letter-spacing: .04em; }
 .bt-ult-call.is-foe small { color: #ecd0ff; }
-.bt-ult-call b { font-family: var(--font-ui); font-weight: 900; font-size: clamp(30px, 9vmin, 60px); line-height: 1.1; color: #fff; text-shadow: 0 0 16px rgba(255, 200, 90, .85), 0 4px 0 #2a1402; word-break: keep-all; }
+.bt-ult-call b { position: relative; z-index: 1; font-family: var(--font-ui); font-weight: 900; font-size: clamp(30px, 9vmin, 60px); line-height: 1.1; color: #fff; text-shadow: 0 0 16px rgba(255, 200, 90, .85), 0 4px 0 #2a1402; word-break: keep-all; }
 .bt-ult-call.is-foe b { text-shadow: 0 0 16px rgba(200, 120, 255, .85), 0 4px 0 #1d0626; }
 @keyframes ultCall { 0% { opacity: 0; transform: scaleY(.2); } 14% { opacity: 1; transform: scaleY(1); } 82% { opacity: 1; } 100% { opacity: 0; transform: translateY(-10px); } }
 
@@ -2256,9 +2258,9 @@
 /* A giant's 격파! is bigger */
 .tactical-callout.is-big { font-size: 20px; padding: 5px 16px; }
 
-/* 결전 기술 call: the hero slides in beside the name, the band in the hero's colour */
-.bt-ult-call .ulc-art { position: absolute; left: 6%; bottom: 2px; height: 128%; image-rendering: pixelated; filter: drop-shadow(0 0 8px rgba(255, 255, 255, .55)); animation: ulcArt .4s cubic-bezier(.2, 1, .3, 1) both; }
-.bt-ult-call.is-foe .ulc-art { left: auto; right: 6%; transform: scaleX(-1); }
+/* 결전 기술 call: the hero bust (320x200, bottom-flush) slides in beside the name, the band in the hero's colour */
+.bt-ult-call .ulc-art { position: absolute; left: 3%; bottom: 0; height: 156%; width: auto; max-width: 46%; object-fit: contain; object-position: center bottom; image-rendering: pixelated; filter: drop-shadow(0 0 10px rgba(255, 240, 200, .48)); animation: ulcArt .4s cubic-bezier(.2, 1, .3, 1) both; }
+.bt-ult-call.is-foe .ulc-art { left: auto; right: 3%; transform: scaleX(-1); }
 @keyframes ulcArt { from { opacity: 0; translate: -40px 0; } to { opacity: 1; translate: 0 0; } }
 .bt-ult-call.hero-kain { border-color: #ff7a4a; }
 .bt-ult-call.hero-sera { border-color: #ffe08a; }

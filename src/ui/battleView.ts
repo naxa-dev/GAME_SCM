@@ -172,7 +172,7 @@ export function getEffectiveBodyScale(el: HTMLElement | null): number {
 }
 
 /** The three drawn frames of every figure. */
-type UnitPose = 'idle' | 'wind' | 'strike' | 'back' | 'fall';
+type UnitPose = 'idle' | 'wind' | 'strike' | 'atk-down' | 'back' | 'fall';
 
 /** Half width / half height of a board tile and board metrics, in art pixels. */
 const BOARD_GAP = 0.6;
@@ -419,7 +419,8 @@ export class BattleController {
     this.render();
 
     if (this.guardian) {
-      void this.showBossArrival('b_stag', 'stag', cfg.enemyName, cfg.stage?.quote ?? '칠흑성좌의 왕좌가 깨어난다', 'el-dark opening', 2100);
+      const arrivalFile = this.state.bossPhase2Triggered || cfg.enemyName.includes('일식신황') ? 'stag_true' : 'stag';
+      void this.showBossArrival('b_stag', arrivalFile, cfg.enemyName, cfg.stage?.quote ?? '칠흑성좌의 왕좌가 깨어난다', 'el-dark opening', 2100);
     } else {
       this.showVersus();
     }
@@ -1580,6 +1581,21 @@ export class BattleController {
     return Math.max(0, hp) + (this.pending.get(`${side}:${slot}`) ?? 0);
   }
 
+  /** Hero equipment ward hemisphere flash & fracture (`fx/ward_dome.png`, 4 frames of 48x48). */
+  private spawnHeroWardDome(pos: { x: number; y: number }) {
+    if (!this.battleShell) return;
+    playFx(this.battleShell, 'ward_dome', {
+      from: pos,
+      dur: this.fastMode ? 280 : 480,
+      steps: 4,
+      keys: [
+        { y: 6, sx: 1.18, sy: 1.18, alpha: 1 },
+        { y: 6, sx: 1.24, sy: 1.24, alpha: 1, at: 0.72 },
+        { y: 6, sx: 1.32, sy: 1.3, alpha: 0 },
+      ],
+    });
+  }
+
   /** The number, the recoil and the lost health appear together, on contact. */
   private landHits(events: GameEvent[], side: 0 | 1, slot?: number) {
     for (const ev of events) {
@@ -1590,6 +1606,7 @@ export class BattleController {
       const key = `${side}:${ev.slot}`;
       if (ev.kind === 'shieldBlock') {
         sfx.play('shield');
+        if (ev.slot === this.state.p[side].masterSlot) this.spawnHeroWardDome(pos);
         this.getCellEl(side, ev.slot)?.querySelector('.shield-dome')?.classList.add('shatter');
         this.vfx.spawnShieldShatter(pos.x, pos.y);
         this.showFloat(side, ev.slot, '방어!', 'info block');
@@ -1605,6 +1622,7 @@ export class BattleController {
           const soaked = (before.p[side].equipWardLeft ?? 0) - (this.state.p[side].equipWardLeft ?? 0);
           if (soaked > 0) {
             this.wardShownFor.add(before);
+            this.spawnHeroWardDome(pos);
             this.vfx.spawnShieldShatter(pos.x, pos.y);
             this.showTacticalCallout(side, ev.slot, `결계 -${soaked}`, 'water');
           }
@@ -1802,8 +1820,19 @@ export class BattleController {
 
   private setPose(side: 0 | 1, slot: number, pose: UnitPose) {
     const fu = this.getCellEl(side, slot)?.querySelector<HTMLElement>('.field-unit');
+    if (!fu) return;
+    if (pose === 'atk-down') {
+      if (!fu.dataset.baseBg) fu.dataset.baseBg = fu.style.backgroundImage;
+      fu.style.backgroundImage = "url('./assets/units/dragon_atk_down.png')";
+      fu.dataset.pose = 'atk-down';
+      return;
+    }
+    if (fu.dataset.baseBg) {
+      fu.style.backgroundImage = fu.dataset.baseBg;
+      delete fu.dataset.baseBg;
+    }
     // Figures with a motion sheet step back into their stance instead of snapping to it
-    if (fu) fu.dataset.pose = pose === 'idle' && fu.classList.contains('moves') ? 'back' : pose;
+    fu.dataset.pose = pose === 'idle' && fu.classList.contains('moves') ? 'back' : pose;
   }
 
   /** Extra time for a raised weapon to be seen, when there are drawn frames for it */
@@ -1853,6 +1882,57 @@ export class BattleController {
   private pushLog(line: string) {
     this.battleLog.unshift(`[${getRoundNo(this.state.turnNo)}턴] ${line}`);
     if (this.battleLog.length > 16) this.battleLog.pop();
+  }
+
+  /** Rising purple poison bubbles (poison_bubble.png, 3 frames) when poison lands or triggers. */
+  private spawnPoisonBubbles(pos: { x: number; y: number }) {
+    if (!this.battleShell) return;
+    for (let k = 0; k < 2; k++) {
+      const ox = k === 0 ? -7 : 8;
+      playFx(this.battleShell, 'poison_bubble', {
+        from: pos,
+        dur: this.fastMode ? 320 : 560,
+        delay: k * (this.fastMode ? 55 : 95),
+        steps: 3,
+        keys: [
+          { x: ox, y: 2, sx: 1.15, sy: 1.15, alpha: 0.95 },
+          { x: ox + (k === 0 ? -2 : 2), y: -16, sx: 1.3, sy: 1.3, alpha: 1, at: 0.65 },
+          { x: ox, y: -25, sx: 1.35, sy: 1.35, alpha: 0 },
+        ],
+      });
+    }
+  }
+
+  /** 성광의 거울 (l_trap_mirror): mirror shield flashes & cracks before reflecting a holyBeam back at the attacker. */
+  private async playMirrorReflectIfTriggered(
+    events: GameEvent[],
+    atkSide: 0 | 1,
+    atkSlot: number,
+    defSide: 0 | 1,
+    defSlot: number,
+    fromPos: { x: number; y: number },
+    toPos: { x: number; y: number }
+  ): Promise<boolean> {
+    const mirrored = events.some(e => e.kind === 'triggerTrap' && e.side === defSide && baseId(e.cardId) === 'l_trap_mirror');
+    if (!mirrored) return false;
+    if (this.battleShell) {
+      playFx(this.battleShell, 'mirror_plate', {
+        from: toPos,
+        dur: this.fastMode ? 320 : 540,
+        steps: 5,
+        keys: [
+          { y: 6, sx: 1.15, sy: 1.15, alpha: 1 },
+          { y: 6, sx: 1.25, sy: 1.25, alpha: 1, at: 0.45 },
+          { y: 6, sx: 1.32, sy: 1.32, alpha: 0 },
+        ],
+      });
+    }
+    sfx.play('shield');
+    this.showFloat(defSide, defSlot, '성광 반사!', 'info block');
+    await this.vfx.spawnDetailedProjectile(toPos.x, toPos.y, fromPos.x, fromPos.y, 'holyBeam', 'light', this.fastMode);
+    this.playBodyAnim(atkSide, atkSlot, 'anim-hit');
+    this.landHits(events, atkSide, atkSlot);
+    return true;
   }
 
   private async playPreActionChoreography(action: Action, before: GameState, events: GameEvent[]) {
@@ -1918,15 +1998,17 @@ export class BattleController {
       }
 
       if (bossScene(atkMotif)) {
-        this.setPose(side, action.from, 'wind');
+        const dragonDown = atkMotif === 'dragon' && side === 1 && toPos.y - fromPos.y > 8;
+        this.setPose(side, action.from, dragonDown ? 'atk-down' : 'wind');
         sfx.play('spell');
         await this.delay(120);
-        // On a phone the drawn breath of the dragon's strike frame points sideways, off its target: it keeps its wind-up pose
-        if (!(this.layoutMode === 'portrait' && atkMotif === 'dragon')) this.setPose(side, action.from, 'strike');
+        if (!dragonDown) this.setPose(side, action.from, 'strike');
         this.triggerShake('md');
         await playBossAttack(this.vfx, atkMotif as BossKind, fromPos, toPos, this.fastMode);
-        this.playBodyAnim(opp, action.to, 'anim-hit');
-        this.landHits(events, opp, action.to);
+        if (!(await this.playMirrorReflectIfTriggered(events, side, action.from, opp, action.to, fromPos, toPos))) {
+          this.playBodyAnim(opp, action.to, 'anim-hit');
+          this.landHits(events, opp, action.to);
+        }
         sfx.play('superHit');
         this.triggerShake('heavy');
         await this.hitStop(80);
@@ -1966,10 +2048,12 @@ export class BattleController {
         this.triggerShake('sm');
         await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, 'artilleryShell', atkEl, this.fastMode);
 
-        playFactionHit(this.vfx, faction, toPos, true, dir, this.fastMode);
-        sfx.play(hitSoundFor(atkEl));
-        this.playBodyAnim(opp, action.to, 'anim-hit');
-        this.landHits(events, opp, action.to);
+        if (!(await this.playMirrorReflectIfTriggered(events, side, action.from, opp, action.to, fromPos, toPos))) {
+          playFactionHit(this.vfx, faction, toPos, true, dir, this.fastMode);
+          sfx.play(hitSoundFor(atkEl));
+          this.playBodyAnim(opp, action.to, 'anim-hit');
+          this.landHits(events, opp, action.to);
+        }
         this.triggerShake('md');
         await this.hitStop(66);
         if (bodyEl) {
@@ -2015,10 +2099,13 @@ export class BattleController {
                        ? 'iceSpear'
                        : 'magicOrb';
         await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, projStyle, atkEl, this.fastMode);
-        playFactionHit(this.vfx, faction, toPos, false, rDir, this.fastMode);
-        sfx.play(hitSoundFor(atkEl));
-        this.playBodyAnim(opp, action.to, 'anim-hit');
-        this.landHits(events, opp, action.to);
+        if (!(await this.playMirrorReflectIfTriggered(events, side, action.from, opp, action.to, fromPos, toPos))) {
+          if (projStyle === 'poisonSpore') this.spawnPoisonBubbles(toPos);
+          playFactionHit(this.vfx, faction, toPos, false, rDir, this.fastMode);
+          sfx.play(hitSoundFor(atkEl));
+          this.playBodyAnim(opp, action.to, 'anim-hit');
+          this.landHits(events, opp, action.to);
+        }
         await this.hitStop(55);
         if (atkBody) {
           atkBody.style.transition = `transform ${this.fastMode ? 55 : 110}ms ease-out`;
@@ -2073,13 +2160,16 @@ export class BattleController {
         const blocked =
           events.some(e => e.kind === 'shieldBlock' && e.side === opp && e.slot === action.to) ||
           (events.some(e => e.kind === 'triggerTrap' && e.side === opp) && !events.some(e => e.kind === 'dmg' && e.side === opp && e.slot === action.to));
-        if (blocked && !events.some(e => e.kind === 'shieldBlock' && e.side === opp && e.slot === action.to)) {
+        const mirrored = await this.playMirrorReflectIfTriggered(events, side, action.from, opp, action.to, fromPos, toPos);
+        if (!mirrored && blocked && !events.some(e => e.kind === 'shieldBlock' && e.side === opp && e.slot === action.to)) {
           this.vfx.spawnShieldShatter(toPos.x, toPos.y);
           this.showFloat(opp, action.to, '막힘!', 'info block');
         }
         if (!blocked) this.vfx.spawnWeaponSwing(toPos.x, toPos.y, weaponStyleForMotif(atkMotif), atkEl, heavy, dx < 0 ? -1 : 1);
-        this.playBodyAnim(opp, action.to, 'anim-hit');
-        this.landHits(events, opp, action.to);
+        if (!mirrored) {
+          this.playBodyAnim(opp, action.to, 'anim-hit');
+          this.landHits(events, opp, action.to);
+        }
         if (!blocked) playFactionHit(this.vfx, faction, toPos, heavy, dx < 0 ? -1 : 1, this.fastMode);
         sfx.play(hitSoundFor(atkEl));
         if (faction === 'fallen') void this.vfx.spawnDetailedProjectile(toPos.x, toPos.y, fromPos.x, fromPos.y, 'drainOrb', 'dark', this.fastMode);
@@ -2223,8 +2313,28 @@ export class BattleController {
       if (action.target) {
         const toPos = this.isoPos(action.target.side, action.target.slot);
         if (P.masterId === 'kain') {
-          await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, 'fireball', 'fire', this.fastMode);
-          playFactionHit(this.vfx, 'inferno', toPos, style === 'B', toPos.x >= fromPos.x ? 1 : -1, this.fastMode);
+          const flipSlash = toPos.x < fromPos.x;
+          if (style !== 'B') {
+            sfx.play('hitFire');
+            playFx(this.battleShell, 'flame_slash', {
+              from: fromPos,
+              to: toPos,
+              centred: true,
+              flip: flipSlash,
+              dur: this.fastMode ? 240 : 420,
+              steps: 6,
+              keys: [
+                { go: 0.32, y: -16, sx: 0.85, sy: 0.85, alpha: 0.95 },
+                { go: 0.92, y: -18, sx: 1.25, sy: 1.25, alpha: 1, at: 0.45 },
+                { go: 1.04, y: -18, sx: 1.38, sy: 1.38, alpha: 1, at: 0.78 },
+                { go: 1.08, y: -20, sx: 1.46, sy: 1.46, alpha: 0 },
+              ],
+            });
+            await this.delay(190);
+          } else {
+            await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, 'fireball', 'fire', this.fastMode);
+          }
+          playFactionHit(this.vfx, 'inferno', toPos, style === 'B', flipSlash ? -1 : 1, this.fastMode);
           this.playBodyAnim(action.target.side, action.target.slot, 'anim-hit');
           this.landHits(events, action.target.side, action.target.slot);
         } else if (P.masterId === 'sera') {
@@ -2312,7 +2422,7 @@ export class BattleController {
       this.sayNow(`${m.ultName}!`);
       if (this.battleShell) {
         const call = this.overlay(`bt-ult-call hero-${P.masterId} ${side === 1 ? 'is-foe' : ''}`, this.fastMode ? 760 : 1250);
-        call.innerHTML = `<img class="ulc-art" src="./assets/sprites/${P.masterId}.png" alt="" draggable="false" /><small>${P.name} · 결전 기술</small><b>${m.ultName}</b>`;
+        call.innerHTML = `<img class="ulc-art" src="./assets/sprites/ult_${P.masterId}.png" alt="" draggable="false" /><small>${P.name} · 결전 기술</small><b>${m.ultName}</b>`;
         this.battleShell.classList.add('ult-dim');
         this.triggerShake('md');
         await this.beat(this.fastMode ? 260 : 480);
@@ -2390,6 +2500,7 @@ export class BattleController {
           for (const s of foeSlots) {
             const fp = this.isoPos(opp, s);
             this.vfx.spawnRootSnare(fp.x, fp.y);
+            this.spawnPoisonBubbles(fp);
           }
         }
         await this.delay(120);
@@ -2966,6 +3077,7 @@ export class BattleController {
         case 'shieldBlock': {
           if (this.landed.has(ev)) break;
           const pos = this.isoPos(ev.side, ev.slot);
+          if (ev.slot === this.state.p[ev.side].masterSlot) this.spawnHeroWardDome(pos);
           this.vfx.spawnWardCrest(pos.x, pos.y, 'light');
           sfx.play('shield');
           this.showFloat(ev.side, ev.slot, '방어!', 'info');
@@ -3015,6 +3127,7 @@ export class BattleController {
           } else if (txt === '맹독') {
             sfx.play('trap');
             this.vfx.spawnCastCircle(pos.x, pos.y, 'dark');
+            this.spawnPoisonBubbles(pos);
             this.showTacticalCallout(ev.side, ev.slot, '맹독!', 'undead');
           } else if (txt.startsWith('화상') || txt === '염폭!') {
             sfx.play('hit');

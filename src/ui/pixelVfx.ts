@@ -164,6 +164,7 @@ export class PixelVfxLayer {
   private effects: { draw: (ctx: CanvasRenderingContext2D, t: number, w: number, h: number) => void; start: number; dur: number }[] = [];
   /** Effect-canvas pixels per art pixel, so boss effects match sprite size. */
   public artScale = 1;
+  private shellImg: HTMLImageElement | null = null;
 
   private vw = 240;
   private vh = 320;
@@ -175,6 +176,11 @@ export class PixelVfxLayer {
     const ctx = this.canvas.getContext('2d');
     if (!ctx) throw new Error('2D canvas unavailable');
     this.ctx = ctx;
+    if (typeof Image !== 'undefined') {
+      const img = new Image();
+      img.src = './assets/fx/shell.png';
+      this.shellImg = img;
+    }
     this.syncSize(host);
     this.lastTs = performance.now();
     this.loop(this.lastTs);
@@ -667,8 +673,35 @@ export class PixelVfxLayer {
         });
         return new Promise(res => setTimeout(res, Math.round((targets.length - 1) * 70 * durScale) + fly));
       }
-      // Other elements fall as their own shaped bolt (ice spear, spore, holy spear, shadow bolt)
-      const fallStyle: ProjectileStyle = el === 'water' ? 'iceSpear' : el === 'forest' ? 'poisonSpore' : el === 'light' ? 'holySpear' : el === 'dark' ? 'shadowBolt' : 'magicOrb';
+      if (el === 'water') {
+        const fly = Math.round(340 * durScale);
+        targets.forEach((tg, idx) => {
+          // Plunges from upper-right to lower-left (↙), matching ice_meteor.png's drawn comet angle
+          const from = { x: Math.min(94, tg.x + 14), y: Math.max(16, tg.y - 42) };
+          const to = { x: tg.x, y: tg.y - 2 };
+          const lag = Math.round(idx * 70 * durScale);
+          playFx(this.host, 'ice_meteor', {
+            from,
+            to,
+            centred: true,
+            dur: fly,
+            delay: lag,
+            steps: 6,
+            keys: [
+              { go: 0, sx: 0.85, sy: 0.85, alpha: 0.92 },
+              { go: 1, sx: 1.25, sy: 1.25, alpha: 1 },
+            ],
+          });
+          setTimeout(() => {
+            const dst = this.toVirtual(tg.x, tg.y);
+            this.rings.push({ x: dst.x, y: dst.y + 4, t: 0, dur: 0.36, maxR: 26, color: pal.hi });
+            this.spawnIceShatter(tg.x, tg.y, false);
+          }, lag + fly);
+        });
+        return new Promise(res => setTimeout(res, Math.round((targets.length - 1) * 70 * durScale) + fly));
+      }
+      // Other elements fall as their own shaped bolt (spore, holy spear, shadow bolt)
+      const fallStyle: ProjectileStyle = el === 'forest' ? 'poisonSpore' : el === 'light' ? 'holySpear' : el === 'dark' ? 'shadowBolt' : 'magicOrb';
       return new Promise(resolve => {
         let done = 0;
         targets.forEach((tg, idx) => {
@@ -955,6 +988,19 @@ export class PixelVfxLayer {
 
   /** A wave that rolls out over a whole side: wide rings and sparks, for spells with no element */
   public spawnShockwave(pctX: number, pctY: number, el: ElementType) {
+    if (el === 'neutral') {
+      playFx(this.host, 'nova_ring', {
+        from: { x: pctX, y: pctY },
+        centred: true,
+        dur: 520,
+        steps: 4,
+        keys: [
+          { sx: 0.75, sy: 0.75, alpha: 0.95 },
+          { sx: 1.85, sy: 1.75, alpha: 1, at: 0.55 },
+          { sx: 2.35, sy: 2.15, alpha: 0 },
+        ],
+      });
+    }
     const { x, y } = this.toVirtual(pctX, pctY);
     const pal = EL_COLORS[el];
     this.rings.push({ x, y, t: 0, dur: 0.55, maxR: 120, color: '#fff3c4' });
@@ -1046,33 +1092,36 @@ export class PixelVfxLayer {
     };
 
     if (pr.style === 'artilleryShell') {
-      // Heavy parabolic mortar cannonball colored by element, with obsidian rim & smoke/ember wake!
-      // Drawn at twice its pixel size: a 9px ball was lost on a phone screen
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(2, 2);
-      ctx.translate(-cx, -cy);
+      // Heavy parabolic mortar cannonball using 4-frame rolling shell.png sprite + elemental wake
       const el = pr.el ?? 'neutral';
       const shellDark = el === 'fire' ? '#5c140c' : el === 'water' ? '#102848' : el === 'light' ? '#5e4010' : '#2b2630';
       const shellMid = el === 'fire' ? '#e8561e' : el === 'water' ? '#3694d6' : el === 'light' ? '#e8be58' : '#7a7068';
       const shellHi = el === 'fire' ? '#ffe078' : el === 'water' ? '#c8f4ff' : el === 'light' ? '#fff6c8' : '#ffd27d';
-      // 1px #080911 obsidian rounded 9x9 silhouette
-      ctx.fillStyle = '#080911';
-      ctx.fillRect(cx - 3, cy - 4, 7, 9);
-      ctx.fillRect(cx - 4, cy - 3, 9, 7);
-      // Shaded sphere body
-      ctx.fillStyle = shellDark;
-      ctx.fillRect(cx - 3, cy - 3, 7, 7);
-      ctx.fillStyle = shellMid;
-      ctx.fillRect(cx - 3, cy - 3, 6, 6);
-      ctx.fillStyle = shellHi;
-      ctx.fillRect(cx - 2, cy - 2, 4, 4);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(cx - 2, cy - 2, 2, 2);
-      // Burning tail fuse / mortar wake
-      plotRot(-5, 0, shellHi, 3);
-      plotRot(-7, 0, shellMid, 2);
-      ctx.restore();
+      if (this.shellImg && this.shellImg.complete && this.shellImg.naturalWidth >= 64) {
+        plotRot(-9, 0, shellHi, 4);
+        plotRot(-13, 0, shellMid, 3);
+        const frame = Math.floor(Math.max(0, pr.t / Math.max(0.01, pr.dur)) * 8) % 4;
+        ctx.drawImage(this.shellImg, frame * 16, 0, 16, 16, Math.round(cx - 8), Math.round(cy - 8), 16, 16);
+      } else {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.scale(2, 2);
+        ctx.translate(-cx, -cy);
+        ctx.fillStyle = '#080911';
+        ctx.fillRect(cx - 3, cy - 4, 7, 9);
+        ctx.fillRect(cx - 4, cy - 3, 9, 7);
+        ctx.fillStyle = shellDark;
+        ctx.fillRect(cx - 3, cy - 3, 7, 7);
+        ctx.fillStyle = shellMid;
+        ctx.fillRect(cx - 3, cy - 3, 6, 6);
+        ctx.fillStyle = shellHi;
+        ctx.fillRect(cx - 2, cy - 2, 4, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cx - 2, cy - 2, 2, 2);
+        plotRot(-5, 0, shellHi, 3);
+        plotRot(-7, 0, shellMid, 2);
+        ctx.restore();
+      }
       const bx = Math.round(cx - ca * 14);
       const by = Math.round(cy - sa * 14);
       this.particles.push({
