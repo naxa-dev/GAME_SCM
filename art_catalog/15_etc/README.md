@@ -1,6 +1,6 @@
 # 15_etc — 기타 (속성 전장/로비 시설 배경 · 보드 타일 · UI 패널/버튼 · 상점 상품 · NPC · 시네마틱 · BGM)
 
-총 **60개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
+총 **62개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
 
 | 카탈로그 내 경로 | 설명 (카드/캐릭터명) | 실제 런타임 경로 (`public/assets/`) |
 | :--- | :--- | :--- |
@@ -57,6 +57,8 @@
 | `전장타일_UI패널_버튼/btn_dark.png` | 전장 쿼터뷰 타일 및 UI 프레임/버튼 (btn_dark) | `public/assets/ui/btn_dark.png` |
 | `전장타일_UI패널_버튼/btn_gold.png` | 전장 쿼터뷰 타일 및 UI 프레임/버튼 (btn_gold) | `public/assets/ui/btn_gold.png` |
 | `전장타일_UI패널_버튼/btn.png` | 전장 쿼터뷰 타일 및 UI 프레임/버튼 (btn) | `public/assets/ui/btn.png` |
+| `전장타일_UI패널_버튼/lock_x_card.png` | 전장 쿼터뷰 타일 및 UI 프레임/버튼 (lock_x_card) | `public/assets/ui/lock_x_card.png` |
+| `전장타일_UI패널_버튼/lock_x.png` | 전장 쿼터뷰 타일 및 UI 프레임/버튼 (lock_x) | `public/assets/ui/lock_x.png` |
 | `전장타일_UI패널_버튼/panel_boss.png` | 전장 쿼터뷰 타일 및 UI 프레임/버튼 (panel_boss) | `public/assets/ui/panel_boss.png` |
 | `전장타일_UI패널_버튼/panel_tex.png` | 전장 쿼터뷰 타일 및 UI 프레임/버튼 (panel_tex) | `public/assets/ui/panel_tex.png` |
 | `전장타일_UI패널_버튼/panel.png` | 전장 쿼터뷰 타일 및 UI 프레임/버튼 (panel) | `public/assets/ui/panel.png` |
