@@ -4895,7 +4895,7 @@ export class AppShell {
 
         <div class="hp-copy">
           ${useBtn}
-          ${this.toastMsg ? `<p class="gr-toast ${asking || this.equipUseAsk ? 'is-ask' : ''}" role="status">${this.toastMsg}${askCancel}</p>` : ''}
+          ${this.toastMsg ? `<p class="gr-toast ${asking || this.equipUseAsk || this.equipUpAsk?.startsWith('buy:') ? 'is-ask' : ''}" role="status">${this.toastMsg}${askCancel}</p>` : ''}
           ${
             styleTab
               ? `<h2 class="gr-name">${m.name}</h2>
@@ -5352,6 +5352,19 @@ export class AppShell {
     });
     this.bindEvents();
     this.turnCard();
+    // Gear room note: once it has faded it leaves the page (and the message is cleared), so the description and the
+    // set panel it covered come back; a timer does the same where animations are off (reduced motion)
+    const gearNote = this.root.querySelector<HTMLElement>('.gear-room .gr-toast:not(.is-ask)');
+    if (gearNote) {
+      const said = this.toastMsg;
+      const drop = () => {
+        if (!gearNote.isConnected) return;
+        gearNote.remove();
+        if (this.toastMsg === said) this.toastMsg = '';
+      };
+      gearNote.addEventListener('animationend', drop, { once: true });
+      window.setTimeout(drop, 4600);
+    }
     // Results grid taller than the screen: a line under it says there is more, until it is scrolled to the end
     const sumGrid = this.root.querySelector<HTMLElement>('.sum-room .sum-grid');
     if (sumGrid) {

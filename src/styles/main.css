@@ -6083,8 +6083,6 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .gear-room .gr-items .is-unowned img { opacity: .85; }
 .gear-room .gr-items .is-worn span { box-shadow: inset 0 0 0 2px #7fe3a0; }
 .gear-room .gr-items .is-worn small { color: #7fe3a0; }
-/* floor emblems are wide: a wide box so they read */
-.gear-room .gr-items[aria-label^="발밑"] span { aspect-ratio: auto; width: 100% !important; height: 34px !important; }
 
 /* toast and the "싸우기" button sit over the picture, so nothing below moves */
 .gear-room .hp-figure { position: relative; }
@@ -7862,3 +7860,32 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 }
 .sum-room .sum-more { display: none; }
 .sum-room.has-more .sum-more { display: block; position: relative; z-index: 3; margin: -4px auto 2px; padding: 3px 12px; width: max-content; border-radius: 999px; background: rgba(10, 11, 19, .8); box-shadow: inset 0 0 0 1px rgba(255, 216, 115, .45); color: #ffe08a; font: 700 12px/1.3 var(--font-ui); pointer-events: none; }
+
+/* ==========================================================================
+   GEAR ROOM, 12/24 (round 2)
+   ========================================================================== */
+/* While a purchase or change is asked (the button already says "한 번 더 눌러 사기 150"), the description and the set
+   comparison stay in view: the question shrinks to its 취소 chip at the top right of the text area */
+.gear-room .hp-copy > .gr-toast.is-ask { position: absolute !important; left: auto !important; right: 4px !important; top: -2px !important; bottom: auto !important; z-index: 6; width: auto; min-height: 0 !important; margin: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; font-size: 0 !important; color: transparent; display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; }
+.gear-room .hp-copy > .gr-toast.is-ask .gr-toast-x { font-size: 12.5px; min-height: 36px; color: #ffd98a; }
+.gear-room .hp-copy:has(> .gr-toast.is-ask) .gr-desc,
+.gear-room:has(.gr-toast.is-ask) .gr-resonance { visibility: visible !important; }
+@media (orientation: portrait) and (max-height: 700px) {
+  .gear-room .hp-copy:has(> .gr-toast.is-ask) > :is(.gr-desc, .gr-resonance) { display: block !important; }
+}
+/* The note box breathes: at least 6px above and below its text; the empty-slot line stands off the gold button */
+.gear-room .hp-copy > .gr-toast:not(.is-ask) { padding-top: 7px !important; padding-bottom: 7px !important; }
+.gear-room .gr-desc { margin-bottom: 8px; }
+/* 360×640 preview: the set comparison shows whole (new set effect and 잃는 효과); the piece list below gives up the room and scrolls */
+@media (orientation: portrait) and (max-height: 700px) {
+  .gear-room .gr-resonance:has(.gr-res-diff) .gr-res-body { display: block !important; }
+  .gear-room .gr-resonance .gr-res-lose { display: block !important; }
+  .gear-room .gr-resonance .gr-res-body p { margin: 1px 0 0; font-size: 11.5px; line-height: 1.3; }
+}
+/* The piece list scrolls inside its own row, so it never slides under the buy button */
+.gear-room .hp-dock .gr-items { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; -webkit-mask: linear-gradient(180deg, #000 calc(100% - 14px), transparent); mask: linear-gradient(180deg, #000 calc(100% - 14px), transparent); padding-bottom: 8px; }
+/* Floor circles: shown in the same square box as hats and wings, the flat oval drawn round (pixels kept sharp),
+   in the piece list and on the slot tab */
+.gear-room .gr-items[aria-label^="발밑"] span { aspect-ratio: 1; }
+.gear-room .gr-items[aria-label^="발밑"] img { object-fit: fill !important; }
+.gear-room .gr-slots [data-eq-slot="weapon"] img { aspect-ratio: 1; height: auto; object-fit: fill; }
