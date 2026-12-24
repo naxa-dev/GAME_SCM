@@ -1,6 +1,6 @@
 # 03_보스 — 10대 거대 보스 (칠흑성좌의 신왕 1·2페이즈 일식신황 및 보스 전용 전장 포함)
 
-총 **75개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
+총 **81개** 파일이 포함되어 있습니다. 이 폴더 안의 이미지를 동일 파일명·해상도 규격으로 덮어쓴 뒤 `npm run art:apply`를 실행하면 실제 게임(`public/assets/`)에 즉시 반영됩니다.
 
 | 카탈로그 내 경로 | 설명 (카드/캐릭터명) | 실제 런타임 경로 (`public/assets/`) |
 | :--- | :--- | :--- |
@@ -38,19 +38,24 @@
 | `스탠딩_초상화/stag.png` | 칠흑성좌의 신왕 (최종 보스 1·2페이즈 일식신황 · 어둠 UR) (스탠딩/초상화) | `public/assets/sprites/stag.png` |
 | `스탠딩_초상화/surt.png` | 잿빛 전쟁군주 수르트 (화염 거대 보스 · UR) (스탠딩/초상화) | `public/assets/sprites/surt.png` |
 | `스탠딩_초상화/treant.png` | 고대 세계수 (대지 거대 보스 · UR) (스탠딩/초상화) | `public/assets/sprites/treant.png` |
+| `전투모션/demon_call.png` | 마왕 루시퍼 (어둠 거대 보스 · UR) (전투 예고 포효 시트) | `public/assets/units/demon_call.png` |
 | `전투모션/demon_moves.png` | 마왕 루시퍼 (어둠 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/demon_moves.png` |
 | `전투모션/demon.png` | 마왕 루시퍼 (어둠 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/demon.png` |
 | `전투모션/dragon_2_moves.png` | 염제 바하무트 (화염 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/dragon_2_moves.png` |
 | `전투모션/dragon_2.png` | 염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/dragon_2.png` |
 | `전투모션/dragon_3_moves.png` | 염제 바하무트 (화염 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/dragon_3_moves.png` |
 | `전투모션/dragon_3.png` | 염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/dragon_3.png` |
+| `전투모션/dragon_atk_down_s.png` | 염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/dragon_atk_down_s.png` |
 | `전투모션/dragon_atk_down.png` | 염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/dragon_atk_down.png` |
+| `전투모션/dragon_call.png` | 염제 바하무트 (화염 거대 보스 · UR) (전투 예고 포효 시트) | `public/assets/units/dragon_call.png` |
 | `전투모션/dragon_moves.png` | 염제 바하무트 (화염 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/dragon_moves.png` |
 | `전투모션/dragon.png` | 염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/dragon.png` |
 | `전투모션/fenrir_moves.png` | 태고의 포식수 펜리르 (대지 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/fenrir_moves.png` |
 | `전투모션/fenrir.png` | 태고의 포식수 펜리르 (대지 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/fenrir.png` |
+| `전투모션/leviathan_call.png` | 심연룡 레비아탄 (냉기 거대 보스 · UR) (전투 예고 포효 시트) | `public/assets/units/leviathan_call.png` |
 | `전투모션/leviathan_moves.png` | 심연룡 레비아탄 (냉기 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/leviathan_moves.png` |
 | `전투모션/leviathan.png` | 심연룡 레비아탄 (냉기 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/leviathan.png` |
+| `전투모션/seraph_call.png` | 대천사 미카엘 (성광 거대 보스 · UR) (전투 예고 포효 시트) | `public/assets/units/seraph_call.png` |
 | `전투모션/seraph_moves.png` | 대천사 미카엘 (성광 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/seraph_moves.png` |
 | `전투모션/seraph.png` | 대천사 미카엘 (성광 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/seraph.png` |
 | `전투모션/skadi_moves.png` | 빙해의 여제 스카디 (냉기 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/skadi_moves.png` |
@@ -65,6 +70,7 @@
 | `전투모션/treant_1.png` | 고대 세계수 (대지 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/treant_1.png` |
 | `전투모션/treant_3_moves.png` | 고대 세계수 (대지 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/treant_3_moves.png` |
 | `전투모션/treant_3.png` | 고대 세계수 (대지 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/treant_3.png` |
+| `전투모션/treant_call.png` | 고대 세계수 (대지 거대 보스 · UR) (전투 예고 포효 시트) | `public/assets/units/treant_call.png` |
 | `전투모션/treant_moves.png` | 고대 세계수 (대지 거대 보스 · UR) (32프레임 거대 모션) | `public/assets/units/treant_moves.png` |
 | `전투모션/treant.png` | 고대 세계수 (대지 거대 보스 · UR) (전투 페이즈 시트) | `public/assets/units/treant.png` |
 | `촛불사슴왕_1페이즈_전투클립/stag_atk_lv.png` | 칠흑성좌의 신왕 1페이즈 전투 클립 (stag_atk_lv · 촛불 번호 레이어) | `public/assets/battle/stag_atk_lv.png` |

@@ -172,7 +172,7 @@ export function getEffectiveBodyScale(el: HTMLElement | null): number {
 }
 
 /** The three drawn frames of every figure. */
-type UnitPose = 'idle' | 'wind' | 'strike' | 'atk-down' | 'back' | 'fall';
+type UnitPose = 'idle' | 'wind' | 'strike' | 'atk-down' | 'atk-down-s' | 'call' | 'back' | 'fall';
 
 /** Half width / half height of a board tile and board metrics, in art pixels. */
 const BOARD_GAP = 0.6;
@@ -1821,10 +1821,23 @@ export class BattleController {
   private setPose(side: 0 | 1, slot: number, pose: UnitPose) {
     const fu = this.getCellEl(side, slot)?.querySelector<HTMLElement>('.field-unit');
     if (!fu) return;
-    if (pose === 'atk-down') {
+    if (pose === 'atk-down' || pose === 'atk-down-s') {
       if (!fu.dataset.baseBg) fu.dataset.baseBg = fu.style.backgroundImage;
-      fu.style.backgroundImage = "url('./assets/units/dragon_atk_down.png')";
-      fu.dataset.pose = 'atk-down';
+      fu.style.backgroundImage =
+        pose === 'atk-down-s' ? "url('./assets/units/dragon_atk_down_s.png')" : "url('./assets/units/dragon_atk_down.png')";
+      fu.dataset.pose = pose;
+      return;
+    }
+    if (pose === 'call') {
+      const base = fu.dataset.baseBg || fu.style.backgroundImage;
+      const m = base.match(/\/(dragon|leviathan|treant|seraph|demon)(?:_[123])?_moves\.png/);
+      if (m) {
+        if (!fu.dataset.baseBg) fu.dataset.baseBg = fu.style.backgroundImage;
+        fu.style.backgroundImage = `url('./assets/units/${m[1]}_call.png')`;
+        fu.dataset.pose = 'call';
+        return;
+      }
+      fu.dataset.pose = 'wind';
       return;
     }
     if (fu.dataset.baseBg) {
@@ -1998,8 +2011,16 @@ export class BattleController {
       }
 
       if (bossScene(atkMotif)) {
-        const dragonDown = atkMotif === 'dragon' && side === 1 && toPos.y - fromPos.y > 8;
-        this.setPose(side, action.from, dragonDown ? 'atk-down' : 'wind');
+        const isDragonDownRange = atkMotif === 'dragon' && side === 1 && toPos.y - fromPos.y > 8;
+        const dragonPose: UnitPose = isDragonDownRange
+          ? Math.abs(toPos.x - fromPos.x) <= 15
+            ? 'atk-down-s'
+            : toPos.x < fromPos.x - 15
+              ? 'atk-down'
+              : 'wind'
+          : 'wind';
+        const dragonDown = dragonPose === 'atk-down' || dragonPose === 'atk-down-s';
+        this.setPose(side, action.from, dragonPose);
         sfx.play('spell');
         await this.delay(120);
         if (!dragonDown) this.setPose(side, action.from, 'strike');
@@ -2085,9 +2106,11 @@ export class BattleController {
         }
         const cardBase = attacker ? baseId(attacker.cardId) : '';
         const projStyle: ProjectileStyle =
-          cardBase === 'g_archer' || cardBase === 'g_shroom' || (atkEl === 'forest' && attacker !== null && hasSkill(attacker, 'poison'))
-            ? 'poisonSpore'
-            : atkEl === 'light'
+          cardBase === 'g_archer'
+            ? 'poisonArrow'
+            : cardBase === 'g_shroom' || (atkEl === 'forest' && attacker !== null && hasSkill(attacker, 'poison'))
+              ? 'poisonSpore'
+              : atkEl === 'light'
                ? 'holySpear'
                : atkEl === 'dark'
                  ? 'shadowBolt'
@@ -2100,7 +2123,7 @@ export class BattleController {
                        : 'magicOrb';
         await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, toPos.x, toPos.y, projStyle, atkEl, this.fastMode);
         if (!(await this.playMirrorReflectIfTriggered(events, side, action.from, opp, action.to, fromPos, toPos))) {
-          if (projStyle === 'poisonSpore') this.spawnPoisonBubbles(toPos);
+          if (projStyle === 'poisonSpore' || projStyle === 'poisonArrow') this.spawnPoisonBubbles(toPos);
           playFactionHit(this.vfx, faction, toPos, false, rDir, this.fastMode);
           sfx.play(hitSoundFor(atkEl));
           this.playBodyAnim(opp, action.to, 'anim-hit');
@@ -2436,9 +2459,21 @@ export class BattleController {
         const col = (action.target?.slot ?? OP.masterSlot) % 3;
         const hitSlots = [col, col + 3].filter(s => isOccupied(OP, s));
         const colPositions = (hitSlots.length ? hitSlots : [col, col + 3]).map(s => this.isoPos(opp, s));
+        const colBottom = colPositions.reduce((a, b) => (a.y >= b.y ? a : b), colPositions[0]);
         if (!this.finalBlow) this.camera(1.2, colPositions[0], 140);
-        await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, colPositions[0].x, colPositions[0].y, 'fireball', 'fire', this.fastMode);
-        await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, colPositions[0].x, colPositions[0].y, 'meteorRain', 'fire', this.fastMode, colPositions);
+        if (this.battleShell) {
+          playFx(this.battleShell, 'kain_issen', {
+            from: colBottom,
+            dur: this.fastMode ? 280 : 460,
+            steps: 6,
+            keys: [
+              { y: 12, sx: 1.35, sy: 1.25, alpha: 1 },
+              { y: 12, sx: 1.5, sy: 1.3, alpha: 1, at: 0.55 },
+              { y: 12, sx: 1.35, sy: 1.25, alpha: 0 },
+            ],
+          });
+        }
+        await this.delay(this.fastMode ? 170 : 280);
         for (const s of hitSlots) {
           const hp = this.isoPos(opp, s);
           playFactionHit(this.vfx, 'inferno', hp, true, hp.x >= fromPos.x ? 1 : -1, this.fastMode);
@@ -2507,7 +2542,22 @@ export class BattleController {
       } else if (P.masterId === 'chloe') {
         const foeSlots = [0, 1, 2, 3, 4, 5].filter(s => OP.board[s] !== null);
         const rainTargets = (foeSlots.length ? foeSlots : [OP.masterSlot]).map(s => this.isoPos(opp, s));
+        const waveY = rainTargets.reduce((acc, p) => acc + p.y, 0) / rainTargets.length + 6;
         if (!this.finalBlow) this.camera(1.1, rainTargets[0], 140);
+        if (this.battleShell) {
+          playFx(this.battleShell, 'great_wave', {
+            from: { x: 24, y: waveY },
+            to: { x: 76, y: waveY },
+            dur: this.fastMode ? 360 : 600,
+            steps: 8,
+            keys: [
+              { go: 0, sx: 1.25, sy: 1.25, alpha: 0.95 },
+              { go: 0.72, sx: 1.45, sy: 1.4, alpha: 1, at: 0.68 },
+              { go: 1, sx: 1.45, sy: 1.4, alpha: 1, at: 0.88 },
+              { go: 1, sx: 1.45, sy: 1.38, alpha: 0 },
+            ],
+          });
+        }
         await this.vfx.spawnDetailedProjectile(fromPos.x, fromPos.y, rainTargets[0].x, rainTargets[0].y, 'meteorRain', 'water', this.fastMode, rainTargets);
         for (const s of foeSlots) {
           const fp = this.isoPos(opp, s);
@@ -3198,6 +3248,18 @@ export class BattleController {
             else this.setPose(ev.side, ev.slot, 'idle');
           }
           const giant = isBossUnit || (def.tier ?? 1) >= 3;
+          if (giant && this.battleShell) {
+            playFx(this.battleShell, 'giant_fall_dust', {
+              from: pos,
+              dur: this.fastMode ? 300 : 480,
+              steps: 4,
+              keys: [
+                { y: 6, sx: 1.25, sy: 1.25, alpha: 0.95 },
+                { y: 6, sx: 1.5, sy: 1.4, alpha: 1, at: 0.5 },
+                { y: 6, sx: 1.7, sy: 1.5, alpha: 0 },
+              ],
+            });
+          }
           this.vfx.spawnDeathDissolve(pos.x, pos.y, def.el, giant);
           sfx.play('kill');
           // Every rival figure I take down gets the callout; my own losses stay quieter
@@ -3262,7 +3324,9 @@ export class BattleController {
           this.message = '빨간 칸을 보세요. 다음 차례에 공격이 떨어져요';
           this.pushLog(`[예고] ${ev.name}: ${ev.text}`);
           this.render();
-          await this.delay(this.fastMode ? 260 : 480);
+          if (!this.guardian) this.setPose(1, this.state.p[1].masterSlot, 'call');
+          await this.delay(this.fastMode ? 280 : 520);
+          if (!this.guardian) this.setPose(1, this.state.p[1].masterSlot, 'idle');
           break;
         }
 

@@ -167,9 +167,10 @@ function parseGameMetadata() {
 function stripUnitVariant(stem) {
   let s = stem;
   if (s.endsWith('_moves')) s = s.slice(0, -'_moves'.length);
+  if (s.endsWith('_call')) s = s.slice(0, -'_call'.length);
   if (s.endsWith('_alt')) s = s.slice(0, -'_alt'.length);
   if (/^(dragon|treant)_[123]$/.test(s)) s = s.replace(/_[123]$/, '');
-  if (s === 'dragon_atk_down') s = 'dragon';
+  if (s === 'dragon_atk_down' || s === 'dragon_atk_down_s') s = 'dragon';
   if (s === 'stag_face' || s === 'stag_true') s = 'stag';
   return s;
 }
@@ -279,7 +280,7 @@ function classifyAsset(relPath, meta) {
       return {
         category: '03_보스',
         subPath: `${subDir}/${fileName}`,
-        desc: `${BOSS_LABELS[baseKey]} (${folder === 'sprites' ? '스탠딩/초상화' : stem.endsWith('_moves') ? '32프레임 거대 모션' : '전투 페이즈 시트'})`,
+        desc: `${BOSS_LABELS[baseKey]} (${folder === 'sprites' ? '스탠딩/초상화' : stem.endsWith('_call') ? '전투 예고 포효 시트' : stem.endsWith('_moves') ? '32프레임 거대 모션' : '전투 페이즈 시트'})`,
       };
     }
 

@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T00:01:55.849Z",
-  "totalFiles": 690,
+  "generatedAt": "2026-12-24T00:53:24.582Z",
+  "totalFiles": 701,
   "entries": [
     {
       "category": "01_주인공",
@@ -641,6 +641,13 @@
     },
     {
       "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/demon_call.png",
+      "assetPath": "units/demon_call.png",
+      "desc": "마왕 루시퍼 (어둠 거대 보스 · UR) (전투 예고 포효 시트)",
+      "sha256": "ecc46b28d6c8b59c440ed4f5f1c315be3c16ad33dd3b54e2ba78c1ad10ca06c8"
+    },
+    {
+      "category": "03_보스",
       "catalogPath": "03_보스/전투모션/demon_moves.png",
       "assetPath": "units/demon_moves.png",
       "desc": "마왕 루시퍼 (어둠 거대 보스 · UR) (32프레임 거대 모션)",
@@ -683,10 +690,24 @@
     },
     {
       "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/dragon_atk_down_s.png",
+      "assetPath": "units/dragon_atk_down_s.png",
+      "desc": "염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트)",
+      "sha256": "9a9fccad6b127ecd04ea20f5e0dd1442407199032c085b66f9ca0e8ac18ebff7"
+    },
+    {
+      "category": "03_보스",
       "catalogPath": "03_보스/전투모션/dragon_atk_down.png",
       "assetPath": "units/dragon_atk_down.png",
       "desc": "염제 바하무트 (화염 거대 보스 · UR) (전투 페이즈 시트)",
       "sha256": "3a2ce9374364ad9152eb448c7e646e481d4e23299e335b073be1f3648c1b9dbd"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/dragon_call.png",
+      "assetPath": "units/dragon_call.png",
+      "desc": "염제 바하무트 (화염 거대 보스 · UR) (전투 예고 포효 시트)",
+      "sha256": "85ea8cf5fe8f9dcc22e6d021e36cfce3ffc13953cb3ffccf2314ec0f2534e869"
     },
     {
       "category": "03_보스",
@@ -718,6 +739,13 @@
     },
     {
       "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/leviathan_call.png",
+      "assetPath": "units/leviathan_call.png",
+      "desc": "심연룡 레비아탄 (냉기 거대 보스 · UR) (전투 예고 포효 시트)",
+      "sha256": "7182a503703b3c8f6d30b25844a68692e0f92a814b5496571e47e2b40c74bf1b"
+    },
+    {
+      "category": "03_보스",
       "catalogPath": "03_보스/전투모션/leviathan_moves.png",
       "assetPath": "units/leviathan_moves.png",
       "desc": "심연룡 레비아탄 (냉기 거대 보스 · UR) (32프레임 거대 모션)",
@@ -729,6 +757,13 @@
       "assetPath": "units/leviathan.png",
       "desc": "심연룡 레비아탄 (냉기 거대 보스 · UR) (전투 페이즈 시트)",
       "sha256": "ecb9f7769386c6f7994492ec34963f3dcf1b06ee951967b2dcb68546aeab540e"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/seraph_call.png",
+      "assetPath": "units/seraph_call.png",
+      "desc": "대천사 미카엘 (성광 거대 보스 · UR) (전투 예고 포효 시트)",
+      "sha256": "f00e158063ca16e848fb160ec09f2377b9a44c142094273fbcdda44c59918829"
     },
     {
       "category": "03_보스",
@@ -827,6 +862,13 @@
       "assetPath": "units/treant_3.png",
       "desc": "고대 세계수 (대지 거대 보스 · UR) (전투 페이즈 시트)",
       "sha256": "d365190c0e7f25f5f759ed0d04d23d2c24bf33003aaac6a6c003a3e287ae4fe6"
+    },
+    {
+      "category": "03_보스",
+      "catalogPath": "03_보스/전투모션/treant_call.png",
+      "assetPath": "units/treant_call.png",
+      "desc": "고대 세계수 (대지 거대 보스 · UR) (전투 예고 포효 시트)",
+      "sha256": "d2b229fb10643574f0eaaff26899120dd59884a3ec5d4ea8794fa2ba4e7d4a27"
     },
     {
       "category": "03_보스",
@@ -2755,6 +2797,20 @@
     },
     {
       "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/giant_fall_dust.png",
+      "assetPath": "fx/giant_fall_dust.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (giant_fall_dust)",
+      "sha256": "d85a300afb3b9d3046adc053fef06791b25db53aea64456211197340346cea10"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/great_wave.png",
+      "assetPath": "fx/great_wave.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (great_wave)",
+      "sha256": "820b8b83cc8c17809c6bfc4023a709b7d20f58743ae2d6342ef9b82e21281420"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
       "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/ice_crystal_burst.png",
       "assetPath": "fx/ice_crystal_burst.png",
       "desc": "전투 스킬/상태이상 이펙트 시트 (ice_crystal_burst)",
@@ -2769,6 +2825,13 @@
     },
     {
       "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/kain_issen.png",
+      "assetPath": "fx/kain_issen.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (kain_issen)",
+      "sha256": "3e879602b878a3302a36e72a92c31a64c31c4047d8e0c028c24848b7f7a5d694"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
       "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/mirror_plate.png",
       "assetPath": "fx/mirror_plate.png",
       "desc": "전투 스킬/상태이상 이펙트 시트 (mirror_plate)",
@@ -2780,6 +2843,13 @@
       "assetPath": "fx/nova_ring.png",
       "desc": "전투 스킬/상태이상 이펙트 시트 (nova_ring)",
       "sha256": "7b89aa05f827abea474520299c0c7d156072e053e77e9c940e88d632f019870a"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/poison_arrow.png",
+      "assetPath": "fx/poison_arrow.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (poison_arrow)",
+      "sha256": "f4235aff5c1857f4ebf17a3c7339b7271b20d5c85357bfcbe80a37ad007b9a54"
     },
     {
       "category": "11_스킬_전투이펙트",
@@ -2829,6 +2899,13 @@
       "assetPath": "fx/roots.png",
       "desc": "전투 스킬/상태이상 이펙트 시트 (roots)",
       "sha256": "a61653c246d448217cbb7efde4a7536147f29915f40d7c7efe293a273b577ac5"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/seal_candle.png",
+      "assetPath": "fx/seal_candle.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (seal_candle)",
+      "sha256": "2deca45b926a088b8f5e2a8603e90f2199f5f4d3bbad237bb4f1f66c8efcb8fd"
     },
     {
       "category": "11_스킬_전투이펙트",

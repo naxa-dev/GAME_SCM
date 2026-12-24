@@ -7,6 +7,7 @@ export type ProjectileStyle =
   | 'fireball'
   | 'iceSpear'
   | 'arrow'
+  | 'poisonArrow'
   | 'holyBeam'
   | 'holySpear'
   | 'shadowBolt'
@@ -165,6 +166,7 @@ export class PixelVfxLayer {
   /** Effect-canvas pixels per art pixel, so boss effects match sprite size. */
   public artScale = 1;
   private shellImg: HTMLImageElement | null = null;
+  private poisonArrowImg: HTMLImageElement | null = null;
 
   private vw = 240;
   private vh = 320;
@@ -180,6 +182,9 @@ export class PixelVfxLayer {
       const img = new Image();
       img.src = './assets/fx/shell.png';
       this.shellImg = img;
+      const pa = new Image();
+      pa.src = './assets/fx/poison_arrow.png';
+      this.poisonArrowImg = pa;
     }
     this.syncSize(host);
     this.lastTs = performance.now();
@@ -1160,6 +1165,32 @@ export class PixelVfxLayer {
         life: 0,
         maxLife: 0.22,
       });
+    } else if (pr.style === 'poisonArrow') {
+      if (this.poisonArrowImg && this.poisonArrowImg.complete && this.poisonArrowImg.naturalWidth >= 48) {
+        const frame = Math.floor(Math.max(0, pr.t / Math.max(0.01, pr.dur)) * 6) % 3;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+        ctx.drawImage(this.poisonArrowImg, frame * 16, 0, 16, 6, -15, -3, 16, 6);
+        ctx.restore();
+      } else {
+        for (let d = -12; d <= 12; d++) plotRot(d, 0, '#080911', 3);
+        for (let d = -9; d <= 6; d++) plotRot(d, 0, '#a87c4c', 1);
+        for (const b of [-2, -1, 0, 1, 2]) plotRot(7, b, '#5cf04a', 2);
+        plotRot(11, 0, '#eeffaa', 2);
+      }
+      if (Math.random() < 0.75) {
+        this.particles.push({
+          x: cx - ca * 11 + nx * (Math.random() < 0.5 ? -2 : 2),
+          y: cy - sa * 11 + ny * (Math.random() < 0.5 ? -2 : 2),
+          vx: -ca * 14,
+          vy: -sa * 14,
+          size: 2,
+          color: Math.random() < 0.5 ? '#5cf04a' : '#eeffaa',
+          life: 0,
+          maxLife: 0.16,
+        });
+      }
     } else if (pr.style === 'arrow') {
       // Oriented pixel-art fletched arrow: obsidian outline, wooden/iron shaft, barbed steel head, split feather tail!
       for (let d = -12; d <= 12; d++) {

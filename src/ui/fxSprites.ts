@@ -15,6 +15,8 @@ const SIZE = {
   astral_chain: [16, 96], flame_slash: [64, 64], ward_dome: [48, 48],
   eclipse_sun: [64, 64], eclipse_sweep: [64, 32], poison_bubble: [16, 24],
   nova_ring: [96, 48], mirror_plate: [40, 48], ice_meteor: [32, 48], shell: [16, 16],
+  seal_candle: [32, 48], giant_fall_dust: [64, 32], kain_issen: [48, 160],
+  great_wave: [192, 96], poison_arrow: [16, 6],
 } as const;
 export type FxName = keyof typeof SIZE;
 
@@ -29,6 +31,11 @@ const SHEET_FRAMES: Partial<Record<FxName, number>> = {
   mirror_plate: 5,
   ice_meteor: 6,
   shell: 4,
+  seal_candle: 6,
+  giant_fall_dust: 4,
+  kain_issen: 6,
+  great_wave: 8,
+  poison_arrow: 3,
 };
 
 export interface FxKey {

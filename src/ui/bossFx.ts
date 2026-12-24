@@ -592,6 +592,18 @@ export function playFinalBossSkillVfx(
           { y: 6, sx: 0.75, sy: 0.8, alpha: 0 },
         ],
       });
+      playFx(host, 'seal_candle', {
+        from: pt,
+        dur: 560 * speed,
+        delay: (150 + i * 90) * speed,
+        steps: 6,
+        keys: [
+          { y: 6, sx: 1.1, sy: 1.1, alpha: 0.95 },
+          { y: 6, sx: 1.35, sy: 1.35, alpha: 1, at: 0.5 },
+          { y: 6, sx: 1.25, sy: 1.25, alpha: 0.95, at: 0.85 },
+          { y: 6, sx: 1.15, sy: 1.15, alpha: 0 },
+        ],
+      });
     });
     return vfx.addEffect(660 * speed, 0.36, (ctx, t) => {
       const fade = Math.max(0, 1 - t);
