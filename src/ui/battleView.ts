@@ -126,6 +126,11 @@ export interface BattleConfig {
   hasNextStage?: boolean;
   onFinish: (result: BattleResultPayload) => BattleResultSummary;
   onPickRewardCard?: (cardId: string) => void;
+  /**
+   * A reward card tapped once (shown as picked, not yet taken): the app can keep it as the card given if the game is
+   * closed before the second tap, so the card granted then is the one the player chose
+   */
+  onLeanRewardCard?: (cardId: string) => void;
   onNextStage?: () => void;
   /** Fight the same rival again, with whatever help losing has earned */
   onRematch?: () => void;
@@ -5224,6 +5229,7 @@ export class BattleController {
         if (this.lootAskIdx !== idx) {
           sfx.play('click');
           this.lootAskIdx = idx;
+          this.cfg.onLeanRewardCard?.(btn.dataset.pickLoot!);
           this.render();
           return;
         }
