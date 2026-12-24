@@ -229,6 +229,10 @@ export class BattleController {
   private state: GameState;
   private sel: UiSelection = { kind: 'none' };
   private busy = false;
+  /** Size of the numbers now being shown (answer blows read a little smaller than the blow that drew them) */
+  private floatScale = 1;
+  /** Momentary stand-in positions (a figure caught mid-dash), read by isoPos */
+  private posOverride = new Map<string, { x: number; y: number }>();
   /** Weight of the blow now landing, set by the attack that lands it (Lv.2+ and heroes strike heavy); null: judge by damage */
   private blowWeight: boolean | null = null;
   /** Staggers the numbers of an area hit */
@@ -557,6 +561,8 @@ export class BattleController {
 
   /** Centre of a tile in percent of the screen. Player lower-left, rival upper-right. */
   private isoPos(side: 0 | 1, slot: number): { x: number; y: number } {
+    const over = this.posOverride?.get(`${side}:${slot}`);
+    if (over) return over;
     const col = slot % 3;
     const isFront = slot < 3;
     if (this.layoutMode !== 'portrait') {
@@ -1579,13 +1585,18 @@ export class BattleController {
     // Long words near an edge are pulled in, so they are never cut by the screen side
     const edge = text.length > 6 ? 24 : 10;
     // Clear of the struck figure's head; a second number on the same tile steps aside instead of climbing onto the next row
-    const sideStep = stack === 0 ? 0 : stack % 2 ? 18 : -18;
+    const sideStep = stack === 0 ? 0 : stack % 2 ? 30 : -30;
     pop.style.left = `calc(${Math.max(edge, Math.min(100 - edge, at.x))}% + ${sideStep} * var(--u))`;
-    pop.style.top = `calc(${at.y}% - ${(side === 0 ? 64 : 62) + Math.floor(stack / 2) * 16} * var(--u))`;
+    // Never higher than just under the top lines (the hint and its warnings), so a number is never laid over them
+    // Over a creature the number sits just above its head (higher read as a hit on the row behind); over a hero, higher
+    const isHero = slot === this.state.p[side].masterSlot;
+    const lift = isHero ? 62 : 44;
+    pop.style.top = `max(${this.layoutMode === 'portrait' ? 22 : 16}%, calc(${at.y}% - ${lift + Math.floor(stack / 2) * 16} * var(--u)))`;
     // Damage I take grows slowly and stops at 48px, so it never outshouts the damage I deal
     if (amount) {
-      const base = side === 0 ? Math.min(26 + amount * 3, 40) : Math.min(40 + amount * (cls === 'super' ? 8 : 6), 72);
-      pop.style.fontSize = `${Math.round(base * scale * Math.max(0.9, Math.min(1.5, this.px / 2.1)))}px`;
+      // The weakness bonus only grows big blows, so a small "-2!" never outshouts the "-7" before it
+      const base = side === 0 ? Math.min(26 + amount * 3, 40) : Math.min(40 + amount * (cls === 'super' && amount >= 4 ? 8 : 6), 72);
+      pop.style.fontSize = `${Math.round(base * scale * this.floatScale * Math.max(0.9, Math.min(1.5, this.px / 2.1)))}px`;
     }
     // Numbers leave sooner at double speed, so they never hang over an empty tile
     const life = this.pace(680, 1050);
@@ -2045,8 +2056,9 @@ export class BattleController {
 
     // The Stag King fights for himself: slam, then soul fire on the target.
     if (this.guardian && side === 1 && (action.type === 'playSpell' || action.type === 'masterSkill' || (action.type === 'attack' && action.from === P.masterSlot))) {
-      const wait = this.guardian.attack();
-      await new Promise(resolve => setTimeout(resolve, this.fastMode ? wait * 0.5 : wait * NORMAL_PACE));
+      // A plain attack keeps only the end of his wind-up so the blow comes within a second; spells keep more of it
+      const wait = this.guardian.attack(action.type === 'attack' ? 760 : 460);
+      await new Promise(resolve => setTimeout(resolve, this.fastMode ? wait * 0.5 : wait));
       const target =
         action.type === 'attack'
           ? { side: opp, slot: action.to }
@@ -2084,7 +2096,7 @@ export class BattleController {
         this.kingTurn = before.turnNo;
         const king = this.isoPos(1, before.p[1].masterSlot);
         // A plain attack: a shorter wind-up than his big moves, which keep the full swing
-        const ready = this.guardian.attack() * 0.5;
+        const ready = this.guardian.attack(760);
         await this.delay(ready);
         sfx.play('spell');
         for (let i = 0; i < 4; i++) {
@@ -2286,8 +2298,13 @@ export class BattleController {
           // Lv.2+ and heroes land heavy blows (speed lines, big shake) whatever the damage; Lv.1 stays light
           this.blowWeight = big;
           this.landHits(events, opp, action.to);
-          // The answer blow lands while the two are still in contact, not after the attacker is home
+          // The answer blow lands while the two are still in contact, not after the attacker is home, and where the
+          // attacker stands now (in front of its target), not on the tile it left
+          this.posOverride.set(`${side}:${action.from}`, { x: fromPos.x + (toPos.x - fromPos.x) * reach, y: fromPos.y + (toPos.y - fromPos.y) * reach });
+          this.floatScale = 0.75;
           this.landHits(events, side, action.from);
+          this.floatScale = 1;
+          this.posOverride.clear();
           this.blowWeight = null;
         }
         if (!blocked) playFactionHit(this.vfx, faction, toPos, heavy, dx < 0 ? -1 : 1, this.fastMode);
@@ -2675,6 +2692,12 @@ export class BattleController {
         }
         this.triggerShake('heavy');
         await this.hitStop(75);
+      }
+      // A 결전 기술 that hits: everything struck freezes a moment longer and the screen shakes once more, so it lands
+      // heavier than any card
+      if (events.some(e => e.kind === 'dmg' && e.side === opp)) {
+        this.triggerShake('heavy');
+        await this.hitStop(120);
       }
       return;
     }
@@ -3129,7 +3152,8 @@ export class BattleController {
 
         case 'triggerTrap': {
           const trapPos = this.isoPos(ev.side, this.state.p[ev.side].masterSlot);
-          if (!this.vfxPlayed?.has(ev)) {
+          const trapShownEarly = Boolean(this.vfxPlayed?.has(ev));
+          if (!trapShownEarly) {
             sfx.play('trap');
             this.showTrapFlipReveal(ev.cardId, ev.side);
             this.vfx.spawnTrapBurst(trapPos.x, trapPos.y);
@@ -3140,7 +3164,8 @@ export class BattleController {
           this.pushLog(`함정: ${ev.text}`);
           // The flipped trap card already names it: one line at the top is enough, no second banner over the card
           this.render();
-          await this.delay(420);
+          // A trap already turned face up before the blow needs no second pause: its effect follows at once
+          if (!trapShownEarly) await this.delay(420);
           break;
         }
 
@@ -3358,8 +3383,8 @@ export class BattleController {
                   if (foeFalls.length < 3) this.showTacticalCallout(1, d.slot, '격파!', 'weak');
                 }
                 if (foeFalls.length >= 3 && this.battleShell) {
-                  const mid = this.isoPos(1, 1);
-                  const ko = this.overlay('bt-ko is-multi', this.pace(600, 1000), mid);
+                  const front = this.isoPos(1, 1);
+                  const ko = this.overlay('bt-ko is-multi', this.pace(600, 1000), { x: front.x, y: front.y + 14 });
                   ko.textContent = `${foeFalls.length}체 격파!`;
                   if (this.fastMode) ko.style.animationDuration = '600ms';
                 }
@@ -3385,16 +3410,28 @@ export class BattleController {
               // A giant hits the ground hard: a freeze and a big shake as it falls, then it sinks away in its dust cloud
               this.triggerShake('heavy');
               await this.hitStop(90);
-              await this.delay(300);
+              await this.delay(200);
               this.getCellEl(ev.side, ev.slot)?.querySelector('.sd-unit')?.classList.add('is-ko');
               this.spawnGiantDust(pos);
               this.vfx.spawnDeathDissolve(pos.x, pos.y, def.el, true);
               dustDone = true;
-              await this.delay(330);
-            } else await this.delay(320);
-            this.dying.delete(this.arrivalKey(ev.side, ev.slot));
-            if (!this.state.p[ev.side].board[ev.slot]) this.getCellEl(ev.side, ev.slot)?.querySelector('.sd-unit')?.remove();
-            else this.setPose(ev.side, ev.slot, 'idle');
+              await this.delay(220);
+              this.dying.delete(this.arrivalKey(ev.side, ev.slot));
+              if (!this.state.p[ev.side].board[ev.slot]) this.getCellEl(ev.side, ev.slot)?.querySelector('.sd-unit')?.remove();
+              else this.setPose(ev.side, ev.slot, 'idle');
+            } else {
+              // A small figure falls while the fight moves on: the move does not wait for the fall to finish
+              dustDone = true;
+              const side = ev.side;
+              const slot = ev.slot;
+              window.setTimeout(() => {
+                if (this.destroyed) return;
+                this.dying.delete(this.arrivalKey(side, slot));
+                if (!this.state.p[side].board[slot]) this.getCellEl(side, slot)?.querySelector('.sd-unit')?.remove();
+                else this.setPose(side, slot, 'idle');
+                this.vfx.spawnDeathDissolve(pos.x, pos.y, def.el, false);
+              }, this.pace(110, 320));
+            }
           }
           const giant = isBossUnit || (def.tier ?? 1) >= 3;
           if (!dustDone) {
@@ -3480,7 +3517,7 @@ export class BattleController {
           this.showCutin(ev.text, 'trap', 950, 'low');
           if (this.guardian) {
             // The full swing plays before the blow lands
-            const releaseMs = this.guardian.attack();
+            const releaseMs = this.guardian.attack(460);
             await this.beat(this.fastMode ? releaseMs * 0.45 : releaseMs / NORMAL_PACE);
           }
           sfx.play('superHit');
@@ -3502,6 +3539,18 @@ export class BattleController {
           this.triggerShake('heavy');
           // The change of shape comes first, then the band, so eyes are on the boss when it transforms
           const growMs = this.guardian?.rage() ?? 0;
+          if (!this.guardian) {
+            // A land guardian's rage shows on its body: it swells, then settles a little smaller, with two red pulses
+            const bossPos = this.isoPos(1, this.state.p[1].masterSlot);
+            const body = this.getCellEl(1, this.state.p[1].masterSlot)?.querySelector<HTMLElement>('.sd-body');
+            body?.animate?.(
+              [{ transform: 'scale(1)' }, { transform: 'scale(1.12)', offset: 0.35 }, { transform: 'scale(1.04)', offset: 0.7 }, { transform: 'scale(1)' }],
+              { duration: this.pace(300, 520), easing: 'cubic-bezier(.2, 1.4, .4, 1)' }
+            );
+            this.vfx.spawnCastCircle(bossPos.x, bossPos.y, 'fire');
+            window.setTimeout(() => !this.destroyed && this.vfx.spawnCastCircle(bossPos.x, bossPos.y, 'fire'), this.pace(200, 380));
+            await this.beat(this.fastMode ? 260 : 420);
+          }
           // Let the change of shape finish before the band comes up
           if (this.guardian) await this.beat(this.fastMode ? growMs * 0.6 : growMs / NORMAL_PACE + 150);
           this.showBossPhase2Cutin(ev.bossName, ev.text);
@@ -3530,11 +3579,13 @@ export class BattleController {
               this.setPose(down, this.state.p[down].masterSlot, 'fall');
               // A giant rival hero (a land guardian) also sinks and fades, so it never stays standing over its defeat
               const giant = down === 1 && Boolean(this.cfg.enemySprite && (SPRITE_HEIGHT[this.cfg.enemySprite] ?? 50) > 70);
-              if (giant) {
-                await this.beat(380);
-                this.getCellEl(down, this.state.p[down].masterSlot)?.querySelector('.sd-unit')?.classList.add('is-ko');
-                await this.beat(620);
-              } else await this.beat(900);
+              // Every beaten hero sinks away in a burst of dust after the fall, instead of lying still before the result
+              await this.beat(giant ? 380 : 340);
+              const downAt = this.isoPos(down, this.state.p[down].masterSlot);
+              this.getCellEl(down, this.state.p[down].masterSlot)?.querySelector('.sd-unit')?.classList.add('is-ko');
+              this.spawnGiantDust(downAt);
+              this.vfx.spawnDeathDissolve(downAt.x, downAt.y, this.state.p[down].el, true);
+              await this.beat(giant ? 520 : 300);
             } else {
               // Heroes without a fall motion sink and fade, so a beaten hero never stays standing
               this.getCellEl(down, this.state.p[down].masterSlot)?.querySelector('.sd-unit')?.classList.add('is-ko');

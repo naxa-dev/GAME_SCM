@@ -2258,7 +2258,8 @@
   100% { transform: none; filter: none; }
 }
 /* Damage I take reads duller as well as smaller */
-.float-pop.dmg.on-me, .float-pop.super.on-me { color: #c98a84; -webkit-text-stroke-color: #3a1512; opacity: .92; }
+/* Damage I take: smaller than damage I deal, but a clear red with a dark rim so it reads on any floor */
+.float-pop.dmg.on-me, .float-pop.super.on-me { color: #ff7a6a; -webkit-text-stroke: 1.5px #2a0806; opacity: 1; }
 /* A giant's 격파! is bigger */
 .tactical-callout.is-big { font-size: 20px; padding: 5px 16px; }
 
@@ -2299,9 +2300,9 @@
 /* The rage band sits low on a phone, clear of the boss that has just changed shape */
 .boss-phase2-cutin.is-low { top: 66%; }
 /* Wide and short screens: the 결전 기술 call is a thin band at the very top, so the board below stays in view */
-.scm-battle:not(.mode-portrait) .bt-ult-call { top: 3%; padding: 4px 12px 6px; }
-.scm-battle:not(.mode-portrait) .bt-ult-call b { font-size: clamp(22px, 6vmin, 40px); }
-.scm-battle:not(.mode-portrait) .bt-ult-call .ulc-art { height: 100%; }
+.scm-battle:not(.mode-portrait) .bt-ult-call { top: 3%; padding: 6px 12px 8px; }
+.scm-battle:not(.mode-portrait) .bt-ult-call b { font-size: clamp(28px, 8vmin, 52px); }
+.scm-battle:not(.mode-portrait) .bt-ult-call .ulc-art { height: 140%; }
 
 /* Start-of-turn ticks: burn in orange, poison in green, so the cause reads at a glance */
 .float-pop.tick-burn { color: #ff9a3c !important; }

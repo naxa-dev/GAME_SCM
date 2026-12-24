@@ -137,11 +137,16 @@ export class StagGuardian {
     this.lit = hp <= 0 ? 0 : Math.max(1, Math.ceil((hp / maxHp) * CANDLES));
   }
 
-  /** Plays the antler slam and returns how long (ms) until the fire is released. */
-  public attack(): number {
-    this.attackStart = performance.now();
+  /**
+   * Plays the strike and returns how long (ms) until the blow is released. `leadMs` skips that much of the slow
+   * wind-up (a plain attack starts nearly at the swing; a big move keeps more of the gathering).
+   */
+  public attack(leadMs = 0): number {
+    const release = (RELEASE_FRAME / ATTACK_FPS) * 1000;
+    const lead = Math.max(0, Math.min(release - 120, leadMs));
+    this.attackStart = performance.now() - lead;
     this.clipEnd = this.attackClip.frames;
-    return (RELEASE_FRAME / ATTACK_FPS) * 1000;
+    return release - lead;
   }
 
   /** Rears up without striking: used when he begins his turn. */

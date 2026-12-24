@@ -114,10 +114,14 @@ export function playBossAttack(vfx: PixelVfxLayer, kind: BossKind, from: Pt, to:
     const my = down ? -24 : -60;
     // The drawn fireball flies down-left; turn it towards the target in eighths
     const turn = Math.round(((Math.atan2(b.y - 14 * s - (a.y + my * 2.2 * s), b.x - (a.x + mx * 2.2 * s)) * 180) / Math.PI - 135) / 45) * 45;
-    for (let i = 0; i < 11; i++) {
-      const size = 0.75 + rnd(i) * 0.5;
+    // On a phone the dragon keeps its wind-up pose (its drawn breath points sideways), so the coded breath is the whole
+    // show: a longer, thicker stream of fire from the mouth to the target
+    const tall = host.clientHeight > host.clientWidth;
+    const puffs = tall ? 16 : 11;
+    for (let i = 0; i < puffs; i++) {
+      const size = (0.75 + rnd(i) * 0.5) * (tall ? 1.35 : 1);
       playFx(host, 'puff', {
-        from, to, centred: true, turn, dur: 400 * speed, delay: i * 42 * speed, steps: 6,
+        from, to, centred: true, turn, dur: 400 * speed, delay: i * (tall ? 28 : 42) * speed, steps: 6,
         keys: [
           { go: 0, x: mx, y: my, sx: 0.4, sy: 0.4 },
           { go: 0.5, x: mx / 2 + (rnd(i + 3) - 0.5) * 14, y: (my - 16) / 2 + (rnd(i + 5) - 0.5) * 14, sx: size, sy: size, at: 0.5 },
