@@ -48,7 +48,22 @@
 - 남은 지적: 조합 결과가 '같은 속성' 약속을 어김(crafting.ts 종족 풀 분기), 전투 손패 카드 효과 글자 7.9px·설명 패널이 떠오른 카드에 가려짐, 도감에서 찾았지만 지금 0장인 카드가 '못 찾음'처럼 회색, 회차 전환 전체 화면 타이틀 카드와 진 엔딩 결산 화면 없음, 지역 길 4관문 라벨이 버튼 패널에 가려짐, 1턴 소울 표시 분모가 바뀜, 전투 메뉴·나가기 확인 창 장식 없음. (덱 트레이 크기 지적은 덱 화면 개편으로 끝났어요.)
 
 ## 그림과 움직임
-- **주인공 시작 모자:** 여섯 주인공의 무료 시작 모자가 모두 같은 철제 서클릿이라, 스토리 장면에서 동료끼리 구분이 흐려져요(전체 평가 지적). 주인공마다 다른 기본 머리 장비 그림이 필요해요.
+
+### [12/24] 코드로 임시로 그려 넣은 그림 (이상하면 원래 그리던 곳에서 다시 그리기)
+지금 게임에 들어가 있어요. 같은 이름·같은 크기로 `public/assets/ui/`에 덮어쓰면 바로 바뀌어요. 공통 말: `pixel art, no anti-aliasing, dark brown outline, light from the upper left, navy and gold palette matching the game's UI icons, transparent background`
+
+| 파일 | 크기 | 쓰는 곳 | 한국어 요약 | 영어 프롬프트 |
+|---|---|---|---|---|
+| [12/24] `medal_road1~3.png` | 32×32 | 업적 "모험" | 산과 깃발 메달, 빨간 리본 (1 동, 2 은, 3 금) | `round medal, mountain peak with a small red flag on a navy field, red ribbon tails, bronze / silver / gold rim` |
+| [12/24] `medal_card1~3.png` | 32×32 | 업적 "카드" | 별이 그려진 카드 메달, 파란 리본 | `round medal, single upright playing card with a shining star on a navy field, blue ribbon tails, bronze / silver / gold rim` |
+| [12/24] `medal_gear1~3.png` | 32×32 | 업적 "장비와 주인공" | 왕관 메달, 보라 리본 | `round medal, small crown with a cyan gem on a navy field, purple ribbon tails, bronze / silver / gold rim` |
+| [12/24] `medal_trial1~3.png` | 32×32 | 업적 "도전" | 촛불 메달, 청록 리본 | `round medal, lit candle on a holder on a navy field, teal ribbon tails, bronze / silver / gold rim` |
+| [12/24] `quilt.png` | 32×32 (2배로 이어 붙임) | 확률표·한 번에 조합 바탕 | 누빈 남색 천, 아주 옅은 별 | `seamless tile, dark navy quilted cloth with stitched diamonds and very faint small stars, low contrast so white text stays readable` |
+| [12/24] `corner.png` | 40×40 (왼쪽 위, 오른쪽은 뒤집어 씀) | 같은 창의 모서리 | 가는 금 모서리 장식 | `top-left corner ornament, thin double gold line with a small diamond stud, fades out along both edges` |
+
+- [12/24] 장비 능력은 그림 없이 초록 글자로 적었어요. 원하면 능력 그림 18개(16×16)를 따로 그려 글자 앞에 붙일 수 있어요.
+
+- **주인공 시작 모자:** 가장 싼 기본 모자(500골드)가 여섯 주인공 모두 같은 철제 서클릿이라, 스토리 장면에서 동료끼리 구분이 흐려져요(전체 평가 지적). 주인공마다 다른 기본 머리 장비 그림이 필요해요.
 - **일반 생물 그림 밀도:** 지금은 약 48px이라, 크게 보면 주인공보다 거칠어요. 같은 밀도로 다시 그리기.
 - **설정 화면 그림:** 지금은 상점 주인 그림을 다시 쓰고 있어요. 설정 화면만의 캐릭터를 하나 넣기.
 - **도감 색감:** 도감의 밝은 양피지가 다른 화면의 어두운 톤과 달라요.

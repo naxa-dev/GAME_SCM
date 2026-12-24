@@ -356,6 +356,8 @@ export interface MasterEquipBonus {
   turnRegen: number;
   firstAllyDeathHeal: number;
   firstSummonShield: boolean;
+  firstSummonAtk?: number;
+  fifthTurnMana?: number;
   onMasterHitBurn: number;
   onMasterHitFreeze: boolean;
   onMasterHitPoison: number;
@@ -453,6 +455,7 @@ export interface PlayerState {
   equipRegenTicks?: number;
   equipDeathHealUsed?: boolean;
   equipFirstSummonShieldUsed?: boolean;
+  equipFirstSummonAtkUsed?: boolean;
   equipFirstHitReductUsedThisTurn?: boolean;
   equipFreezeCooldown?: number;
   equipIgniteBonusUsed?: boolean;
@@ -634,7 +637,7 @@ export interface SaveData {
   clearedStages: string[];
   claimedMilestones?: string[];
   masterEquip?: Partial<Record<MasterDef['id'], { head: string; armor: string; weapon: string }>>;
-  /** Pieces each hero bought or won; the free starters are not listed */
+  /** Pieces each hero bought or won */
   heroEquip?: Partial<Record<MasterDef['id'], string[]>>;
   /** Look tier per hero and piece (고급 2, 전설 3); missing means 기본. */
   heroEquipTiers?: Partial<Record<MasterDef['id'], Record<string, 2 | 3>>>;

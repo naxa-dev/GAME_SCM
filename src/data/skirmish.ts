@@ -131,7 +131,7 @@ export const SKIRMISH_RIVALS: StageDef[] = (() => {
     title: '자유 대전 · 국경 마을',
     masterId: b.masterId,
     el: 'neutral',
-    hp: b.hp,
+    hp: 18, // its own number: the border gate was lowered for players without gear (12/24)
     difficulty: 'normal',
     manaBonus: 0,
     quote: b.quote,

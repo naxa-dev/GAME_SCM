@@ -18,8 +18,15 @@ type Gear = { head: string; armor: string; weapon: string };
 const EL_OF: Record<HeroId, string> = { kain: 'fire', erin: 'forest', chloe: 'water', sera: 'light', nox: 'dark', roan: '' };
 const NEUTRAL: Gear = { head: 'eq_head_iron', armor: 'eq_armor_leather', weapon: 'eq_weapon_steel' };
 
-/** Start gear until guardian 1; own-element 2 pieces from guardian 2; full own set from guardian 4. Roan keeps neutral. */
+const NONE: Gear = { head: '', armor: '', weapon: '' };
+
+/**
+ * Gear is bought since 12/24: nothing on in the border (guardians -1), two plain pieces in the first land, the plain set after
+ * guardian 1; own-element 2 pieces from guardian 2; full own set from guardian 4. Roan keeps neutral.
+ */
 export function baseGear(hero: HeroId, guardians: number): Gear {
+  if (guardians < 0) return NONE;
+  if (guardians === 0) return { ...NEUTRAL, head: '' };
   const el = EL_OF[hero];
   if (!el || guardians < 2) return NEUTRAL;
   if (guardians < 4) return { head: `eq_head_${el}`, armor: `eq_armor_${el}`, weapon: NEUTRAL.weapon };
@@ -42,7 +49,7 @@ export function progressFor(b: Battle): Progress {
     const lvl = (i: number) => (b.hard ? 10 : BASE_LEVEL[i]);
     if (pre === 'border') {
       const t = (no - 1) / 5;
-      return { grade: lerp(b.hard ? 2.9 : 1.0, curve[0], t), level: b.hard ? 10 : Math.round(lerp(1, 3, t)), guardians: b.hard ? 5 : 0 };
+      return { grade: lerp(b.hard ? 2.9 : 1.0, curve[0], t), level: b.hard ? 10 : Math.round(lerp(1, 3, t)), guardians: b.hard ? 5 : -1 };
     }
     if (pre === 'star') {
       const t = (no - 1) / 5;

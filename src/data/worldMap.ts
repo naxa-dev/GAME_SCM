@@ -373,7 +373,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 제1관문',
     masterId: 'kain',
     el: 'neutral',
-    hp: 20,
+    hp: 17,
     difficulty: 'easy',
     manaBonus: 0,
     quote: '앞줄에 생물을 세워 주인공을 지켜 보세요!',
@@ -396,7 +396,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 제2관문',
     masterId: 'sera',
     el: 'forest',
-    hp: 18,
+    hp: 15,
     difficulty: 'easy',
     manaBonus: 0,
     quote: '활은 앞줄을 넘어와요. 차례마다 한 번, 자리를 공짜로 옮겨 보세요!',
@@ -419,7 +419,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 제3관문',
     masterId: 'sera',
     el: 'light',
-    hp: 20,
+    hp: 17,
     difficulty: 'easy',
     manaBonus: 0,
     quote: '주인공 기술과 마법을 써 보세요!',
@@ -442,7 +442,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 제4관문',
     masterId: 'kain',
     el: 'fire',
-    hp: 24,
+    hp: 19,
     difficulty: 'easy',
     manaBonus: 0,
     quote: '약한 생물을 바치고 Lv.2 기사를 불러 보세요!',
@@ -465,7 +465,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     title: '국경 마을 · 최종 시험',
     masterId: 'kain',
     el: 'neutral',
-    hp: 18,
+    hp: 15,
     difficulty: 'easy',
     manaBonus: 0,
     quote: '성좌신왕의 촛불 안개를 헤치고 나아갈 자격이 있는지, 내 검으로 시험하겠다!',
@@ -976,8 +976,16 @@ function upgradeHardModeDeck(deck: string[], base: WorldStageDef): string[] {
   });
 }
 
+/**
+ * Extra player health in the normal border from the first try: it is the tutorial, and since 12/24 nobody starts with gear.
+ * With it the clumsiest player (all easy AI) still wins 74 to 91 % of first tries (docs/BALANCE.md).
+ */
+export function tutorialHealth(stageId: string, hard: boolean): number {
+  return !hard && stageId.startsWith('border_') ? 8 : 0;
+}
+
 /** Black-candle health by gate, on top of the usual raise (2026-12-24 balance pass, docs/BALANCE.md). */
-const HARD_HP_ADJ: Record<string, number> = { border_2: 1.82, border_3: 1.37, border_4: 1.74, border_5: 1.42, star_1: 0.95, star_2: 0.64, star_3: 0.8, star_4: 0.68, star_5: 0.7 };
+const HARD_HP_ADJ: Record<string, number> = { border_1: 1.17, border_2: 2.14, border_3: 1.57, border_4: 2.15, border_5: 1.64, star_1: 0.95, star_2: 0.64, star_3: 0.8, star_4: 0.68, star_5: 0.7 };
 /** Gates whose usual grade raise made a wall for some heroes (forest_15: 클로에 10 %) */
 const HARD_GRADE_UP: Record<string, number> = { border_2: 0, border_4: 1, forest_15: 0, star_1: 1 };
 

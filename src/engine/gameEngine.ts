@@ -1887,6 +1887,10 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
   if (P.turns === 1 && (P.equip?.firstTurnMana ?? 0) > 0) {
     P.mana = Math.min(RULES.maxMana, P.mana + P.equip!.firstTurnMana);
   }
+  if (P.turns === 5 && (P.equip?.fifthTurnMana ?? 0) > 0) {
+    P.mana = Math.min(RULES.maxMana, P.mana + P.equip!.fifthTurnMana!);
+    pushEv(ev, { kind: 'buff', side, slot: P.masterSlot, text: `장비: 소울 +${P.equip!.fifthTurnMana}` });
+  }
   if (st.terrain === 'border' && P.turns === 1) {
     P.mana = Math.min(RULES.maxMana, P.mana + 1);
     pushEv(ev, { kind: 'terrainFx', terrain: 'border', text: '첫 차례 소울 +1' });
@@ -2275,11 +2279,19 @@ function doPlayCreature(
     cr.maxHp += 1;
   }
 
-  // Forest Head Equipment: first Beast/Spirit gains +1 HP
+  // Floor mark of fire: the first summoned creature gains attack
+  if ((P.equip?.firstSummonAtk ?? 0) > 0 && !P.equipFirstSummonAtkUsed) {
+    P.equipFirstSummonAtkUsed = true;
+    cr.atk += P.equip!.firstSummonAtk!;
+    pushEv(ev, { kind: 'buff', side, slot: landingSlot, text: `장비: 공격력 +${P.equip!.firstSummonAtk}` });
+  }
+
+  // Forest Head Equipment: first Beast/Spirit gains HP
   if ((cr.tribe === 'beast' || cr.tribe === 'spirit') && (P.equip?.firstBeastSpiritHp ?? 0) > 0 && !P.equipBeastSpiritUsed) {
     P.equipBeastSpiritUsed = true;
     cr.hp += P.equip!.firstBeastSpiritHp!;
     cr.maxHp += P.equip!.firstBeastSpiritHp!;
+    pushEv(ev, { kind: 'buff', side, slot: landingSlot, text: `장비: 체력 +${P.equip!.firstBeastSpiritHp}` });
   }
 
   // Bone Executioner Knight (`d_bone_knight`): front vs back sacrifice stance

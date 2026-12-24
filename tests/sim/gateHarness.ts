@@ -22,7 +22,7 @@ import { HERO_LEVEL_XP } from '../../src/data/heroLevel';
 import { skirmishDeck, SKIRMISH_LEVELS, type SkirmishLevel } from '../../src/data/skirmish';
 import { STAGES } from '../../src/data/stages';
 import { towerFloor } from '../../src/data/tower';
-import { ALL_WORLD_STAGES, ELEMENTAL_BOSS_STAGE_IDS, getStageFor } from '../../src/data/worldMap';
+import { ALL_WORLD_STAGES, ELEMENTAL_BOSS_STAGE_IDS, getStageFor, tutorialHealth } from '../../src/data/worldMap';
 import type { GameState, MasterDef, MasterEquipBonus, MasterStyle, SaveData, StageDef, TerrainId } from '../../src/types';
 import { mulberry } from './simCore';
 
@@ -172,7 +172,7 @@ function startOpts(b: Battle): StartOpts {
       twist: st.twist, terrain: st.terrain,
       // screens.ts:1427 ws?.nodeKind === 'boss' || guardian || tower guardian
       isBossStage: st.nodeKind === 'boss' || Boolean(st.guardian),
-      courage: b.courage ?? 0, stageId: st.id,
+      courage: (b.courage ?? 0) + tutorialHealth(st.id, b.hard), stageId: st.id,
     };
   }
   if (b.kind === 'tower') {

@@ -293,9 +293,9 @@ describe('v7.0 Release 10-Item Overhaul Verification', () => {
       expect(getCardSellPrice(c.id)).toBeGreaterThanOrEqual(10);
     }
 
-    // Gear: each hero buys at 기본 1000G, tries 고급 at 1500G and 전설 at 3000G (user decision 12/24; neutral starters 0G)
+    // Gear: each hero buys at 기본 1000G, tries 고급 at 1500G and 전설 at 3000G (user decision 12/24; the plain set 500G)
     for (const it of EQUIP_ITEMS) {
-      expect(it.unlockGold).toBe(it.el === 'neutral' ? 0 : 1000);
+      expect(it.unlockGold).toBe(it.el === 'neutral' ? 500 : 1000);
     }
 
     // Daily F2P gems (3 daily missions + Today's Candle base gems) lands inside 220~240 (exact 230) + 5 Weekly Missions

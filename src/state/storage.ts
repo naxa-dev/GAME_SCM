@@ -5,9 +5,12 @@ import { canRelightDailyCandle, relightDailyCandle } from '../data/daily';
 import {
   DEFAULT_MASTER_EQUIP,
   EQUIP_ITEMS,
+  PLAIN_EQUIP,
+  resolveMasterEquipBonus,
   sanitizeWornGear,
   ownedGearKinds,
 } from '../data/equipment';
+import { maxHeroLevel } from '../data/heroLevel';
 import { baseId, Grade, gradeOf, GRADES, PACK_ODDS, rollGrade, withGrade } from '../data/grades';
 import {
   DECK_SIZE,
@@ -251,7 +254,6 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
       : def.decks;
 
   const activeDeckIdx = Math.min(count(parsed.activeDeckIdx, 0), sanitizedDecks.length - 1);
-  // Owned pieces: the free starters plus bought ones that still exist
   // Gear belongs to one hero. Records from when it was shared keep everything: each hero gets what was owned, tiers included
   const oldGear = parsed as { unlockedEquip?: unknown; equipTiers?: Record<string, unknown> };
   const bought = (raw: unknown) =>
@@ -261,6 +263,12 @@ export function normalizeLoadedSave(parsed: Partial<SaveData>): SaveData {
   const HEROES = Object.keys(DEFAULT_MASTER_EQUIP) as MasterDef['id'][];
   const heroEquip = Object.fromEntries(HEROES.map(h => [h, bought(parsed.heroEquip ? parsed.heroEquip[h] : oldGear.unlockedEquip)])) as SaveData['heroEquip'];
   const heroEquipTiers = Object.fromEntries(HEROES.map(h => [h, tiersOf(parsed.heroEquip ? parsed.heroEquipTiers?.[h] : oldGear.equipTiers)])) as SaveData['heroEquipTiers'];
+  // The plain set was free until 12/24 and every old list named it: only a hero who wears a piece, or raised it, keeps it
+  for (const h of HEROES) {
+    if (!parsed.heroEquip) heroEquip![h] = heroEquip![h]!.filter(id => !PLAIN_EQUIP.includes(id));
+    const kept = PLAIN_EQUIP.filter(id => Object.values(parsed.masterEquip?.[h] ?? {}).includes(id) || heroEquipTiers![h]?.[id]);
+    heroEquip![h] = [...new Set([...heroEquip![h]!, ...kept])];
+  }
   delete oldGear.unlockedEquip;
   delete oldGear.equipTiers;
 
@@ -1381,8 +1389,15 @@ export interface MissionDef {
   target: number;
   rewardGems: number;
   rewardGold?: number;
+  /** Achievements only: which shelf it sits on */
+  group?: AchGroup;
   progressOf: (save: SaveData) => number;
 }
+
+export type AchGroup = 'road' | 'card' | 'gear' | 'trial';
+export const ACH_GROUPS: [AchGroup, string][] = [['road', '모험'], ['card', '카드'], ['gear', '장비와 주인공'], ['trial', '도전']];
+/** Medal metal by how much the achievement asks: 1 bronze, 2 silver, 3 gold */
+export const achMetal = (m: { rewardGems: number }): 1 | 2 | 3 => (m.rewardGems >= 400 ? 3 : m.rewardGems >= 150 ? 2 : 1);
 
 const guardians = (s: SaveData) => s.clearedStages.filter(id => /^(forest|fire|water|light|dark)_15$/.test(id)).length;
 
@@ -1590,6 +1605,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_disc40',
     category: 'achievement',
+    group: 'card',
     title: '카드 40종 모으기',
     desc: '도감에 카드 40종 채우기',
     target: 40,
@@ -1599,8 +1615,9 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_equip',
     category: 'achievement',
-    title: '새 장비 세 개 얻기',
-    desc: '보스를 처음 이기거나 골드로 사서 장비 세 개 더 얻기',
+    group: 'gear',
+    title: '장비 세 개 갖추기',
+    desc: '보스를 처음 이기거나 골드로 사서 서로 다른 장비 세 개 갖추기',
     target: 3,
     rewardGems: 150,
     progressOf: ownedGearKinds,
@@ -1608,6 +1625,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_mythic1',
     category: 'achievement',
+    group: 'card',
     title: '첫 전설 카드',
     desc: '전설 등급 카드 한 장 얻기',
     target: 1,
@@ -1617,6 +1635,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_win10',
     category: 'achievement',
+    group: 'trial',
     title: '열 번 이기기',
     desc: '모두 열 번 이기기',
     target: 10,
@@ -1626,6 +1645,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_win50',
     category: 'achievement',
+    group: 'trial',
     title: '쉰 번 이기기',
     desc: '모두 쉰 번 이기기',
     target: 50,
@@ -1635,6 +1655,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_win200',
     category: 'achievement',
+    group: 'trial',
     title: '이백 번 이기기',
     desc: '모두 이백 번 이기기',
     target: 200,
@@ -1644,6 +1665,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_star30',
     category: 'achievement',
+    group: 'road',
     title: '별 30개',
     desc: '스토리에서 별 30개 모으기',
     target: 30,
@@ -1653,6 +1675,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_star120',
     category: 'achievement',
+    group: 'road',
     title: '별 120개',
     desc: '스토리에서 별 120개 모으기',
     target: 120,
@@ -1662,6 +1685,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_star255',
     category: 'achievement',
+    group: 'road',
     title: '보통의 별 255개',
     desc: '보통 모드의 별 255개를 모두 모으기',
     target: 255,
@@ -1671,6 +1695,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_boss1',
     category: 'achievement',
+    group: 'road',
     title: '첫 수호자',
     desc: '다섯 지역 가운데 한 곳의 보스 이기기',
     target: 1,
@@ -1680,6 +1705,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_boss5',
     category: 'achievement',
+    group: 'road',
     title: '다섯 수호자',
     desc: '다섯 지역의 보스 모두 이기기',
     target: 5,
@@ -1689,6 +1715,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_king',
     category: 'achievement',
+    group: 'road',
     title: '촛불이 꺼진 날',
     desc: '보통 모드에서 칠흑성좌의 신왕 이기기',
     target: 1,
@@ -1698,6 +1725,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_hard_king',
     category: 'achievement',
+    group: 'road',
     title: '검은 촛불 재봉인',
     desc: '검은 촛불(어려움) 모드에서 칠흑성좌의 일식신황 이기기',
     target: 1,
@@ -1707,6 +1735,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_star510',
     category: 'achievement',
+    group: 'road',
     title: '모든 별 510개',
     desc: '보통과 어려움의 별 510개를 모두 모으기',
     target: 510,
@@ -1716,6 +1745,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_craft30',
     category: 'achievement',
+    group: 'card',
     title: '솜씨 좋은 손',
     desc: '카드 조합 서른 번 하기',
     target: 30,
@@ -1725,6 +1755,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_all60',
     category: 'achievement',
+    group: 'card',
     title: '숙련 수집가 (60종)',
     desc: '도감에 카드 60종 모으기',
     target: 60,
@@ -1734,12 +1765,28 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_ach_all120',
     category: 'achievement',
+    group: 'card',
     title: '대도감 완성 (120종)',
     desc: '카드 120종 모두 모으기',
     target: 120,
     rewardGems: 1000,
     progressOf: s => new Set((s.discoveredCards ?? []).map(baseId)).size,
   },
+  // 12/24: gear, heroes and daily trials (2,290 gems in all, about ten days of daily missions)
+  { id: 'm_ach_mythic10', category: 'achievement', group: 'card', title: '전설 카드 열 장', desc: '전설 등급 카드 열 장 갖기', target: 10, rewardGems: 200, progressOf: s => Object.entries(s.collection).reduce((n, [id, cnt]) => n + (gradeOf(id) === 5 ? cnt : 0), 0) },
+  { id: 'm_ach_gear1', category: 'achievement', group: 'gear', title: '첫 장비', desc: '장비 하나 갖추기', target: 1, rewardGems: 30, progressOf: ownedGearKinds },
+  { id: 'm_ach_gear9', category: 'achievement', group: 'gear', title: '장비 수집가', desc: '서로 다른 장비 아홉 개 갖추기', target: 9, rewardGems: 100, progressOf: ownedGearKinds },
+  { id: 'm_ach_gear18', category: 'achievement', group: 'gear', title: '장비 창고의 주인', desc: '서로 다른 장비 열여덟 개 모두 갖추기', target: 18, rewardGems: 300, progressOf: ownedGearKinds },
+  { id: 'm_ach_set3', category: 'achievement', group: 'gear', title: '한 벌 갖춰 입기', desc: '한 주인공이 세 부위를 모두 입어 세트 효과 받기', target: 1, rewardGems: 80, progressOf: s => Number(ALL_HEROES.some(h => (resolveMasterEquipBonus(s, h).setCount ?? 0) >= 3)) },
+  { id: 'm_ach_gear_legend', category: 'achievement', group: 'gear', title: '전설의 장인', desc: '장비 하나를 전설까지 강화하기', target: 1, rewardGems: 150, progressOf: s => Object.values(s.heroEquipTiers ?? {}).reduce((n, t) => n + Object.values(t ?? {}).filter(x => x === 3).length, 0) },
+  { id: 'm_ach_hero5', category: 'achievement', group: 'gear', title: '믿음직한 동료', desc: '주인공 한 명을 레벨 5로 키우기', target: 5, rewardGems: 50, progressOf: s => maxHeroLevel(s) },
+  { id: 'm_ach_hero10', category: 'achievement', group: 'gear', title: '각성한 결투가', desc: '주인공 한 명을 레벨 10으로 키우기', target: 10, rewardGems: 150, progressOf: s => maxHeroLevel(s) },
+  { id: 'm_ach_tower10', category: 'achievement', group: 'trial', title: '탑 10층', desc: '시련의 탑 10층 오르기', target: 10, rewardGems: 80, progressOf: s => s.tower?.best ?? 0 },
+  { id: 'm_ach_tower25', category: 'achievement', group: 'trial', title: '탑 25층', desc: '시련의 탑 25층 오르기', target: 25, rewardGems: 150, progressOf: s => s.tower?.best ?? 0 },
+  { id: 'm_ach_tower50', category: 'achievement', group: 'trial', title: '탑 50층', desc: '시련의 탑 50층 오르기', target: 50, rewardGems: 400, progressOf: s => s.tower?.best ?? 0 },
+  { id: 'm_ach_candle7', category: 'achievement', group: 'trial', title: '꺼지지 않는 이레', desc: '오늘의 촛불을 7일 이어서 켜기', target: 7, rewardGems: 100, progressOf: s => s.dailyCandle?.best ?? 0 },
+  { id: 'm_ach_candle30', category: 'achievement', group: 'trial', title: '서른 개의 촛불', desc: '오늘의 촛불을 모두 서른 번 켜기', target: 30, rewardGems: 200, progressOf: s => rawTotalCandles(s) },
+  { id: 'm_ach_hard5', category: 'achievement', group: 'road', title: '검은 다섯 봉인', desc: '검은 촛불에서 다섯 지역의 보스 모두 이기기', target: 5, rewardGems: 300, progressOf: s => (s.hardClearedStages ?? []).filter(id => /^(forest|fire|water|light|dark)_15$/.test(id)).length },
 ];
 
 export function syncMissionPeriods(save: SaveData, now: Date = new Date()): boolean {
@@ -1915,7 +1962,8 @@ export function claimMissionReward(save: SaveData, missionId: string): { ok: boo
   return { ok: true, rewardGems: def.rewardGems };
 }
 
-export function claimAllReadyMissions(save: SaveData, now: Date = new Date()): {
+/** `only` limits it to one tab: the achievements, or the daily and weekly missions */
+export function claimAllReadyMissions(save: SaveData, now: Date = new Date(), only?: 'achievements' | 'missions'): {
   count: number;
   totalGems: number;
   totalGold: number;
@@ -1925,6 +1973,7 @@ export function claimAllReadyMissions(save: SaveData, now: Date = new Date()): {
   let totalGems = 0;
   let totalGold = 0;
   for (const def of activeMissionDefs(now, save)) {
+    if (only && (def.category === 'achievement') !== (only === 'achievements')) continue;
     if (missionLockedReason(save, def.id)) continue;
     if (save.missions!.claimed.includes(def.id)) continue;
     if (def.progressOf(save) < def.target) continue;

@@ -135,8 +135,8 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
     };
 
     const bonus = resolveMasterEquipBonus(save, 'kain');
-    // Balance stage 4: the fire set trades health for its effects (hat 0, back +1 with reflect 1, sigil +1 attack)
-    expect(bonus.bonusHp).toBe(1);
+    // The fire set trades health for its effects (12/24: hat +1, back +1 with reflect 1, sigil -2 with +1 attack)
+    expect(bonus.bonusHp).toBe(0);
     expect(bonus.bonusAtk).toBe(1);
     expect(bonus.firstTurnMana).toBe(0);
     expect(bonus.thornsReflect).toBe(1);
@@ -155,7 +155,7 @@ describe('v3.0 Phase 1 — Variable Deck, Deck-Out & Turn 35 Judgment, Master 3-
       first: 0,
     });
 
-    expect(state.p[0].maxHp).toBe(31);
+    expect(state.p[0].maxHp).toBe(30);
     expect(state.p[0].masterAtk).toBe(3);
     expect(state.p[0].mana).toBe(1);
     expect(getEffectiveMasterSkillCost(state.p[0])).toBe(2);

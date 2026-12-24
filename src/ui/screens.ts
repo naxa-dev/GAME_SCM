@@ -154,6 +154,7 @@ import {
   ALL_WORLD_STAGES,
   type WorldRegionDef,
   type WorldStageDef,
+  tutorialHealth,
 } from '../data/worldMap';
 import {
   exportVerifiedBackupCode,
@@ -172,6 +173,8 @@ import {
   MIN_LV1_CREATURES,
   canReplaceDeckCardWith,
   canClaimAttendanceToday,
+  ACH_GROUPS,
+  achMetal,
   claimAllReadyMissions,
   claimAttendanceToday,
   claimMissionReward,
@@ -724,7 +727,15 @@ export class AppShell {
 
   // Missions & 7-Day Attendance Modal
   private missionModalOpen = false;
-  private missionSubTab: 'attendance' | 'missions' = 'attendance';
+  private missionSubTab: 'attendance' | 'missions' | 'achievements' = 'attendance';
+
+  /** The board opens on what can be collected: attendance, then missions, then achievements */
+  private missionTabToOpen(): 'attendance' | 'missions' | 'achievements' {
+    if (canClaimAttendanceToday(this.save)) return 'attendance';
+    const claimed = this.save.missions?.claimed ?? [];
+    const ready = activeMissionDefs(new Date(), this.save).filter(m => !claimed.includes(m.id) && !missionLockedReason(this.save, m.id) && m.progressOf(this.save) >= m.target);
+    return ready.length && ready.every(m => m.category === 'achievement') ? 'achievements' : 'missions';
+  }
   /** The boss picked for the 7th attendance day, kept on the device so a pick made early stays */
   private day7BossChoice = (() => {
     try {
@@ -1491,7 +1502,7 @@ export class AppShell {
       ? getMasterStyle(this.save, hero, hero === deck.masterId ? this.save.activeDeckIdx : undefined)
       : 'A';
     const playerEquip = resolveMasterEquipBonus(this.save, hero);
-    if (ws) playerEquip.bonusHp += this.courage(ws.id);
+    if (ws) playerEquip.bonusHp += this.courage(ws.id) + tutorialHealth(ws.id, this.isHardWorld());
     const ensurePendingLootGranted = () => this.grantPendingLoot();
 
     this.screen = 'battle';
@@ -2381,6 +2392,7 @@ export class AppShell {
           <h2 class="cr-name">${st.name}</h2>
           <p class="cr-desc">${st.quote}</p>
           <div class="cr-notes">
+            ${tutorialHealth(st.id, this.isHardWorld()) ? `<p class="br-twist">국경 마을의 응원으로 체력 +${tutorialHealth(st.id, this.isHardWorld())}</p>` : ''}
             ${this.courage(st.id) ? `<p class="br-twist">다시 도전하는 용기로 체력 +${this.courage(st.id)}</p>` : ''}
             ${st.twist ? `<p class="br-twist">${st.twist.text}</p>` : ''}
             <ul class="br-goals">${goals.map((text, i) => `<li class="${got[i] ? 'on' : ''}">${pxIcon('star', 13)} ${text}${got[i] ? '<span class="sr-only"> (받음)</span>' : ''}</li>`).join('')}</ul>
@@ -4144,7 +4156,7 @@ export class AppShell {
           <span class="cf-bulk-name"><span class="nm">${c.name}</span><i class="g${gr}">${GRADE_NAMES[gr]}</i><b class="g${up}">→ ${GRADE_NAMES[up]}</b></span>
           <span class="cf-bulk-n">×${g.times}</span>
           <em class="${g.gift ? 'is-sure' : g.failPct >= 15 ? 'is-risky' : ''}">${g.gift ? (g.times > 1 ? `첫 번 100%<small>뒤 실패 ${g.failPct}%</small>` : '꼭 성공') : `실패 ${g.failPct}%`}</em>
-          <small>${pxIcon('gold', 11)}${g.gold}</small>
+          <small>${pxIcon('gold', 11)}${g.gold.toLocaleString()}</small>
         </button></li>`;
       })
       .join('');
@@ -4160,13 +4172,13 @@ export class AppShell {
               ? `<button class="cf-bulk-wide ${this.bulkCraftWide ? 'on' : ''}" data-act="toggleBulkWide" aria-pressed="${this.bulkCraftWide}">희귀·영웅 등급과 ★★★ 이상 묶음 ${heldBack}개도 넣기<small>실패율이 9% 이상이거나 귀한 카드예요</small></button>`
               : ''
           }
-          ${short ? `<p class="od-lead is-warn">골드가 ${short} 모자라요. 골드가 떨어지면 위에서부터 거기까지만 조합해요</p>` : ''}
+          ${short ? `<p class="od-lead is-warn">골드가 ${short.toLocaleString()} 모자라요. 골드가 떨어지면 위에서부터 거기까지만 조합해요</p>` : ''}
         </div>
         <div class="hp-dock"><div class="hm-go">
           ${
             plan.total && this.save.gold < firstNeed
               ? `<button class="hp-go is-short" data-act="goSellCards">골드 ${firstNeed - this.save.gold} 부족 ›<small>카드 팔기</small></button>`
-              : `<button class="hp-go" data-act="bulkCraftGo" ${plan.total ? '' : 'disabled'}>${plan.total}번 조합 <span>${pxIcon('gold', 15)} ${plan.gold}</span></button>`
+              : `<button class="hp-go" data-act="bulkCraftGo" ${plan.total ? '' : 'disabled'}>${plan.total}번 조합 <span>${pxIcon('gold', 15)} ${plan.gold.toLocaleString()}</span></button>`
           }
           <button class="hm-duel" data-act="cancelBulkCraft">취소</button>
         </div></div>
@@ -4177,7 +4189,7 @@ export class AppShell {
   private renderCraftOddsSheet(): string {
     const cell = (xs: { grade: Grade; pct: number }[]) => (xs.length ? xs.map(o => `<span class="g${o.grade}">${GRADE_NAMES[o.grade]} ${o.pct}%</span>`).join(' ') : '<span>—</span>');
     const rows = craftOddsTable()
-      .map(r => `<tr><th class="g${r.minGrade}">${GRADE_NAMES[r.minGrade]}</th><td>${cell(r.same)}</td><td>${cell(r.oneGrade)}</td><td>${cell(r.mixed)}</td><td>${r.fail}%</td><td>${r.gold}~</td></tr>`)
+      .map(r => `<tr><th class="g${r.minGrade}">${GRADE_NAMES[r.minGrade]}</th><td>${cell(r.same)}</td><td>${cell(r.oneGrade)}</td><td>${cell(r.mixed)}</td><td>${r.fail}%</td><td>${r.gold.toLocaleString()}~</td></tr>`)
       .join('');
     const w = CRAFT_STAR_WEIGHTS;
     // What the weights add up to over the whole box, as real shares
@@ -4857,19 +4869,7 @@ export class AppShell {
             <i class="gr-el" aria-hidden="true">${pxElementIcon(it.el, 12)}</i>
             <span>${art ? `<img src="${art.url}" alt="" draggable="false" />` : pxElementIcon(it.el, 20)}</span>
             <em>${it.name.split(' ').slice(-2).join(' ')}</em>
-            ${(() => {
-              // Pieces with no number on health or attack still get one short line for what they do
-              const line = it.bonusHp || it.bonusAtk
-                ? [it.bonusHp ? `체력 +${it.bonusHp}` : '', it.bonusAtk ? `공격 +${it.bonusAtk}` : ''].filter(Boolean).join(' · ')
-                : it.skillHitBurn
-                  ? `기술에 화상 ${it.skillHitBurn}`
-                  : it.armorDamageReduct
-                    ? `첫 피해 -${it.armorDamageReduct}`
-                    : it.firstSummonShield
-                      ? '첫 소환 보호막'
-                      : '';
-              return line ? `<b class="gr-stat" aria-hidden="true">${line}</b>` : '';
-            })()}
+            <b class="gr-stat" aria-hidden="true">${it.trait}</b>
             <small>${state}</small>
           </button>`;
         })
@@ -4956,7 +4956,7 @@ export class AppShell {
 
           ${resonancePanel}`
                 : `<h2 class="gr-name is-empty">${allEmpty ? '장비를 입어 보세요' : `${josa(EQUIP_SLOT_LABELS[slot].name, '을', '를')} 골라 입어 보세요`}</h2>
-          <p class="gr-desc is-empty">아래 장비를 누르면 바로 입고, 장비마다 작은 능력이 붙어요${allEmpty ? ' · 시작 장비 3개는 무료' : ''}</p>
+          <p class="gr-desc is-empty">아래 장비를 누르면 바로 입고, 장비마다 능력이 달라요${allEmpty ? ' · 세 부위를 섞거나 한 벌로 맞춰 보세요' : ''}</p>
           ${fillable ? `<button class="hp-go gr-fill" data-act="wearAllOwned">가진 장비로 빈 부위 모두 입기</button>` : ''}
           ${resonancePanel}`
           }
@@ -4989,7 +4989,9 @@ export class AppShell {
     const locked = (m: (typeof MISSION_DEFS)[number]) => missionLockedReason(this.save, m.id);
     const isReady = (m: (typeof MISSION_DEFS)[number]) => !claimed.has(m.id) && !locked(m) && m.progressOf(this.save) >= m.target;
     const shown = activeMissionDefs(new Date(), this.save);
-    const ready = shown.filter(isReady);
+    const achTab = this.missionSubTab === 'achievements';
+    // What the open tab can hand out: 모두 받기 takes only these
+    const ready = shown.filter(m => isReady(m) && (m.category === 'achievement') === achTab);
 
     let altar = '';
     let status = '';
@@ -5024,8 +5026,39 @@ export class AppShell {
           `<button class="dk-cell ${i < got ? 'is-out' : ''} is-have ${i === at ? 'is-picked' : ''}" data-day-pick="${i}" aria-pressed="${i === at}" aria-label="${x.day}일째, ${text(x)}${i < got ? ', 받음' : ''}">${art(x)}<small>${i < got ? '받음' : i === got && canAtt ? '<b class="wr-free">오늘</b>' : `${x.day}일째`}<span class="ms-qty">${x.day === 7 ? '보스 골라 받기' : x.bonusCardId ? `${GRADE_NAMES[gradeOf(x.bonusCardId)]} 카드` : x.gems ? `보석 ${x.gems}` : x.gold ? `${x.gold}골드` : ''}</span></small>${i === got && canAtt ? '<i class="hm-dot"></i>' : ''}</button>`
       ).join('')}</div>`;
       foot = `<button class="hp-go" data-act="claimAttendance" ${canAtt ? '' : 'disabled'}>${canAtt ? `${got + 1}일째 선물 받기` : full ? '내일부터 새 7일 출석이 시작돼요' : '내일 또 만나요'}</button>`;
+    } else if (achTab) {
+      const all = shown.filter(m => m.category === 'achievement');
+      const met = (m: (typeof MISSION_DEFS)[number]) => claimed.has(m.id) || m.progressOf(this.save) >= m.target;
+      const medal = (m: (typeof MISSION_DEFS)[number]) => `<img class="ac-medal ${met(m) ? '' : 'is-off'}" src="${ASSET}ui/medal_${m.group}${achMetal(m)}.png" alt="" draggable="false" />`;
+      const nMet = all.filter(met).length;
+      altar = `<dl class="rg-stats ms-stats ac-stats"><div class="is-star"><dt>이룬 업적</dt><dd><b>${nMet}</b> / ${all.length}</dd><i style="--v:${(nMet / all.length) * 100}%"></i></div>${([1, 2, 3] as const)
+        .map(k => {
+          const of = all.filter(m => achMetal(m) === k);
+          return `<div class="ac-metal"><img class="ac-medal" src="${ASSET}ui/medal_road${k}.png" alt="${['동', '은', '금'][k - 1]}메달" draggable="false" /><dd><b>${of.filter(met).length}</b> / ${of.length}</dd></div>`;
+        })
+        .join('')}</dl>`;
+      status = note || (ready.length ? `받을 보상 ${ready.length}개가 있어요` : '한 번 이루면 계속 남아요');
+      box = `<div class="ms-list ac-list">${ACH_GROUPS.map(([g, name]) => {
+        const mine = all.filter(m => m.group === g);
+        return `<h3>${name} <small>${mine.filter(met).length} / ${mine.length}</small></h3><ul>${mine
+          // Ready first, then the nearest to done, collected at the bottom
+          .sort((a, b) => Number(isReady(b)) - Number(isReady(a)) || Number(claimed.has(a.id)) - Number(claimed.has(b.id)) || b.progressOf(this.save) / b.target - a.progressOf(this.save) / a.target)
+          .map(m => {
+            const cur = Math.min(m.progressOf(this.save), m.target);
+            const got = claimed.has(m.id);
+            return `<li class="${isReady(m) ? 'is-ready' : got ? 'is-done' : ''}">${medal(m)}
+              <div><b>${m.title}</b><small>${m.desc}</small><i style="--v:${got ? 100 : (cur / m.target) * 100}%"></i></div>
+              ${
+                isReady(m)
+                  ? `<button data-claim-mission="${m.id}" aria-label="${m.title}, 보석 ${m.rewardGems}개 받기">${pxIcon('gem', 15)} ${m.rewardGems.toLocaleString()} 받기</button>`
+                  : `<span>${got ? '받음' : `<i class="ms-rw"><b>${pxIcon('gem', 14)} ${m.rewardGems.toLocaleString()}</b><em>${cur} / ${m.target}</em></i>`}</span>`
+              }</li>`;
+          })
+          .join('')}</ul>`;
+      }).join('')}</div>`;
+      foot = `<button class="hp-go" data-act="claimAllMissions" ${ready.length ? '' : 'disabled'}>${ready.length ? `모두 받기 <span>${pxIcon('gem', 15)} ${ready.reduce((n, m) => n + m.rewardGems, 0).toLocaleString()}</span>` : '아직 받을 게 없어요'}</button>`;
     } else {
-      // Today and this week, the lists that reset; the one-time list has its own heading below
+      // Today and this week, the lists that reset; one-time goals sit on the 업적 tab
       const dailies = shown.filter(m => m.category === 'daily');
       const weeklies = shown.filter(m => m.category === 'weekly' && !locked(m));
       // Done means done, claimed or still waiting to be claimed, so the bar never reads 0 with rewards ready
@@ -5061,11 +5094,12 @@ export class AppShell {
           })
           .join('')
         }</ul>`;
-      box = `<div class="ms-list">${group('daily', '매일')}${group('weekly', '매주')}${group('achievement', '한 번만')}</div>`;
-      foot = `<button class="hp-go" data-act="claimAllMissions" ${ready.length ? '' : 'disabled'}>${ready.length ? `모두 받기 <span>${pxIcon('gem', 15)} ${ready.reduce((n, m) => n + m.rewardGems, 0)}</span>` : '아직 받을 게 없어요'}</button>`;
+      box = `<div class="ms-list">${group('daily', '매일')}${group('weekly', '매주')}</div>`;
+      foot = `<button class="hp-go" data-act="claimAllMissions" ${ready.length ? '' : 'disabled'}>${ready.length ? `모두 받기 <span>${pxIcon('gem', 15)} ${ready.reduce((n, m) => n + m.rewardGems, 0).toLocaleString()}</span>` : '아직 받을 게 없어요'}</button>`;
     }
 
-    const tab = (id: 'attendance' | 'missions', label: string, dot: boolean) =>
+    const readyIn = (ach: boolean) => shown.some(m => isReady(m) && (m.category === 'achievement') === ach);
+    const tab = (id: 'attendance' | 'missions' | 'achievements', label: string, dot: boolean) =>
       `<button role="tab" aria-selected="${this.missionSubTab === id}" class="${this.missionSubTab === id ? 'on' : ''}" data-mission-tab="${id}">${label}${dot ? '<i class="hm-dot"></i>' : ''}</button>`;
     return `
       <div class="screen deck-screen cf-screen ms-screen is-${this.missionSubTab} el-neutral">
@@ -5075,11 +5109,11 @@ export class AppShell {
             <button class="hp-link" data-close-mission="1">홈</button>
             <span class="sm-purse"><span class="gr-gold">${pxIcon('gem', 15)} ${(this.save.gems ?? 0).toLocaleString()}</span><span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span></span>
           </div>
-          <div class="dk-decks" role="tablist" aria-label="할 일">${tab('attendance', '출석 선물', canAtt)}${tab('missions', '미션', ready.length > 0)}</div>
+          <div class="dk-decks" role="tablist" aria-label="할 일">${tab('attendance', '출석 선물', canAtt)}${tab('missions', '미션', readyIn(false))}${tab('achievements', '업적', readyIn(true))}</div>
           <div class="cf-altar is-sell">${altar}</div>
           <p class="dk-status" role="status">${status}</p>
         </section>
-        <section class="dk-box" aria-label="${this.missionSubTab === 'attendance' ? '이레 동안의 선물' : '미션 목록'}">${box}</section>
+        <section class="dk-box" aria-label="${this.missionSubTab === 'attendance' ? '이레 동안의 선물' : achTab ? '업적 목록' : '미션 목록'}">${box}</section>
         <div class="dk-foot hm-go">${foot}</div>
       </div>
     `;
@@ -6797,7 +6831,7 @@ export class AppShell {
         const id = btn.dataset.day7Boss!;
         // A face first opens that boss's card to look at; the choice is made from there
         if (!btn.closest('.card-room') && id !== this.day7BossChoice) {
-          this.modalCardId = withGrade(id, 3);
+          this.modalCardId = withGrade(id, gradeOf(ATTENDANCE_DAYS[ATTENDANCE_DAYS.length - 1].bonusCardId!));
           this.render();
           return;
         }
@@ -6816,7 +6850,7 @@ export class AppShell {
     this.root.querySelectorAll<HTMLElement>('[data-mission-tab]').forEach(btn => {
       btn.onclick = () => {
         sfx.play('click');
-        this.missionSubTab = btn.dataset.missionTab as 'attendance' | 'missions';
+        this.missionSubTab = btn.dataset.missionTab as 'attendance' | 'missions' | 'achievements';
         this.toastMsg = '';
         this.render();
       };
@@ -7366,7 +7400,7 @@ export class AppShell {
           const hard = this.isHardWorld();
           const chest = WORLD_REGIONS.find(r => hasClaimableRegionStarChest(this.save, r.id, hard));
           if (hasClaimableMissionOrAttendance(this.save)) {
-            this.missionSubTab = canClaimAttendanceToday(this.save) ? 'attendance' : 'missions';
+            this.missionSubTab = this.missionTabToOpen();
             this.missionModalOpen = true;
             this.dayPick = null;
             this.toastMsg = '';
@@ -7685,7 +7719,7 @@ export class AppShell {
           });
         } else if (act === 'openMissionModal') {
           sfx.play('click');
-          this.missionSubTab = canClaimAttendanceToday(this.save) ? 'attendance' : 'missions';
+          this.missionSubTab = this.missionTabToOpen();
           this.missionModalOpen = true;
           this.dayPick = null;
           this.toastMsg = '';
@@ -7700,8 +7734,9 @@ export class AppShell {
           {
             const claimedNow = new Set(this.save.missions?.claimed ?? []);
             if (activeMissionDefs(new Date(), this.save).some(m => !claimedNow.has(m.id) && !missionLockedReason(this.save, m.id) && m.progressOf(this.save) >= m.target)) {
-              this.missionSubTab = 'missions';
-              this.toastMsg = this.toastMsg ? `${this.toastMsg} · 미션 보상도 받을 수 있어요` : '미션 보상도 받을 수 있어요';
+              this.missionSubTab = this.missionTabToOpen();
+              const more = `${this.missionSubTab === 'achievements' ? '업적' : '미션'} 보상도 받을 수 있어요`;
+              this.toastMsg = this.toastMsg ? `${this.toastMsg} · ${more}` : more;
             }
           }
           if (res.reward.bonusCardId) {
@@ -8053,7 +8088,7 @@ export class AppShell {
           this.bulkAsk = false;
           this.render();
         } else if (act === 'claimAllMissions') {
-          const res = claimAllReadyMissions(this.save);
+          const res = claimAllReadyMissions(this.save, new Date(), this.missionSubTab === 'achievements' ? 'achievements' : 'missions');
           if (res.count <= 0) {
             sfx.play('click');
             this.toastMsg = '받을 보상이 없어요 · 새 날이 되어 미션이 바뀌었을 수 있어요';

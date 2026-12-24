@@ -4729,7 +4729,8 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 /* Odds: the list ends clear of the button, under a soft fade */
 .od-body { padding-bottom: 32px; }
 .od-foot { position: relative; }
-.od-foot::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 28px; background: linear-gradient(transparent, #07080f); pointer-events: none; }
+.od-foot::before { content: none; }
+.odds-room .od-body { -webkit-mask: linear-gradient(#000 calc(100% - 24px), transparent); mask: linear-gradient(#000 calc(100% - 24px), transparent); }
 .od-body h4 + table:not(:has(th:nth-child(4))) :is(th, td):nth-child(2) { width: auto; } .od-body th { white-space: nowrap; }
 /* DECK, release pass 10: every tile shows cost (badge), attack and health (or the card kind) like the full card */
 /* deck-list rows on phones: name, then attack/health, then copies */
@@ -8027,3 +8028,46 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .vn-overlay .vn-stage > .hp-top .hp-link { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 999px; background: rgba(10, 11, 19, .58); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2); text-shadow: none; }
 .vn-overlay .vn-stage > .hp-top .hp-link[aria-pressed="true"] { background: rgba(243, 205, 120, .22); box-shadow: inset 0 0 0 1.5px #f3cd78; color: #ffe08a; }
 .vn-overlay .vn-stage > .hp-top { gap: 6px; }
+
+/* 업적 (12/24): a medal in front of each line, dark until it is earned */
+.ac-medal { flex: none; width: 48px; height: 48px; image-rendering: pixelated; }
+.ac-medal.is-off { filter: grayscale(1) brightness(.5); }
+.ms-screen .ac-list li { gap: 10px; }
+.ms-screen .ac-list .is-done { opacity: .75; }
+.ms-screen .ac-stats { display: flex; align-items: center; gap: 12px; }
+.ms-screen .ac-stats > .is-star { flex: 1; min-width: 0; }
+.ms-screen .ac-stats > .ac-metal { display: grid; justify-items: center; gap: 4px; min-width: 0; font-variant-numeric: tabular-nums; }
+.ms-screen .ac-stats > .ac-metal dd { margin: 0; font-size: 13px; }
+.ms-screen .ac-stats > .ac-metal b { font-size: 16px; }
+@media (max-height: 500px) { .ac-medal { width: 32px; height: 32px; } }
+
+/* Sheets that had a bare colour behind them: the quilted cloth with a gold corner on each side (12/24) */
+.modal-backdrop.odds-room { background: linear-gradient(rgba(10, 11, 22, .35), rgba(10, 11, 22, .6)), url('/assets/ui/quilt.png') 0 0 / 64px 64px, #12152b; image-rendering: pixelated; }
+.modal-backdrop.odds-room::before { content: ''; position: absolute; inset: 6px; z-index: 0; pointer-events: none; opacity: .8; background: url('/assets/ui/corner.png') 0 0 / 40px 40px no-repeat; }
+.modal-backdrop.odds-room::after { content: ''; position: absolute; top: 6px; right: 6px; width: 40px; height: 40px; z-index: 0; pointer-events: none; opacity: .8; transform: scaleX(-1); background: url('/assets/ui/corner.png') 0 0 / 40px 40px no-repeat; }
+
+.odds-room .od-body table:last-of-type thead th { background: #12142a; }
+
+/* Small screen fixes (12/24) */
+@media (orientation: portrait) and (max-width: 480px) {
+  /* Deck filter: every row fits one line, so the ★ row is in view when the panel opens */
+  /* The tab under it already says 덱, so the bar keeps only what can be pressed */
+  .screen.dkb .app-bar .ab-title { font-size: 0; }
+  .screen.dkb .dk-more.is-deck > div:has(> em) { gap: 0 1px; }
+  .screen.dkb .dk-more.is-deck > div:has(> em) > button { min-width: 30px; padding: 0 5px; font-size: 13px; letter-spacing: -.03em; }
+}
+@media (orientation: portrait) and (max-width: 375px) { .screen.dkb .dk-more.is-deck > div:has(> em) > button { padding: 0 3.5px; } }
+@media (orientation: portrait) and (max-height: 700px) {
+  /* The three goals share a line or two, so the reward odds below them are in view */
+  .brief-room:not(.duel-room):not(.tower-room) .br-goals { display: flex; flex-wrap: wrap; gap: 2px 10px; }
+  .brief-room:not(.duel-room):not(.tower-room) .br-goals li { font-size: 12.5px; }
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  /* Gear list sideways: the ability takes the name's place (the name shows once it is picked) and may use two lines */
+  .gear-room .gr-items em { display: none; }
+  .gear-room .gr-items .gr-stat { min-height: 24px; white-space: normal; word-break: keep-all; font-size: 11px; line-height: 1.1; }
+  .gear-room .hp-dock:has(> .gr-fill-chip) { position: relative; }
+  .gear-room .hp-dock > .gr-fill-chip ~ .gr-note { position: absolute; left: 4px; bottom: 14px; }
+  .gear-room .hp-dock > .gr-fill-chip { margin: 0 0 0 auto; }
+  .duel-room .du-odds summary { justify-content: flex-start; }
+}

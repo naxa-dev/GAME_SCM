@@ -9,7 +9,7 @@ import {
   previewRandomCraft3,
   sellSingleCardCopy,
 } from '../src/data/crafting';
-import { resolveMasterEquipBonus, STARTER_UNLOCKED_EQUIP } from '../src/data/equipment';
+import { resolveMasterEquipBonus, PLAIN_EQUIP } from '../src/data/equipment';
 import { GATE_CURVE } from '../src/data/gates';
 import { gradeOf } from '../src/data/grades';
 import { SHOP_PACKS, STARTER_DECK } from '../src/data/stages';
@@ -252,7 +252,7 @@ describe('v3.0 Live-Ops Integrity, Economy Anti-Arbitrage, Exact Legal Odds & Co
 
   it('verifies combat engine live-ops fixes: Dragon breath lethal, Land owner isolation, Curse freeze, predictAttack parity & ephemeral tag', () => {
     // 1. Starter equip has no free UR/SR and caps firstTurnMana <= 2
-    expect(STARTER_UNLOCKED_EQUIP.length).toBe(3);
+    expect(PLAIN_EQUIP.length).toBe(3);
     const defSave = createDefaultSave();
     defSave.heroEquip = { kain: ['eq_head_fire', 'eq_weapon_water'] };
     defSave.masterEquip = {

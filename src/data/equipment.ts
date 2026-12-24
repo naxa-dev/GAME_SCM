@@ -9,6 +9,8 @@ export interface EquipItemDef {
   rarity: Rarity;
   unlockGold: number;
   desc: string;
+  /** What sets this piece apart, in a few words, for the list */
+  trait: string;
   auraColor: string;
   // Base stats per piece (balance stage 4: strong effects come with less health; was a flat +2 / +3 / +1 for every piece)
   bonusHp?: number;
@@ -18,6 +20,9 @@ export interface EquipItemDef {
   armorDamageReduct?: number;
   thornsReflect?: number;
   turnRegen?: number;
+  fifthTurnMana?: number;
+  firstAllyDeathHeal?: number;
+  firstSummonAtk?: number;
   firstSummonShield?: boolean;
   onMasterHitPoison?: number;
   onMasterHitLifesteal?: number;
@@ -57,8 +62,8 @@ export const EQUIP_SET_RESONANCES: Record<ElementType | 'rainbow', EquipSetReson
   fire: {
     el: 'fire',
     name: '염라 업화 공명',
-    twoSetDesc: '전투 첫 염폭 폭발 피해가 1 늘어나요',
-    threeSetDesc: '첫 염폭이 터지면 주인공 기술을 무료로 재충전해요 (판당 1회)',
+    twoSetDesc: '주인공이 때린 적 생물에게 화상 1을 줘요',
+    threeSetDesc: '첫 염폭 피해가 1 늘고, 그때 주인공 기술을 무료로 재충전해요 (판당 1회)',
   },
   water: {
     el: 'water',
@@ -92,23 +97,24 @@ export const EQUIP_SET_RESONANCES: Record<ElementType | 'rainbow', EquipSetReson
 };
 
 /**
- * 18 Horizontal Tactical Gear Pieces:
- * Base stats differ by piece since balance stage 4: a piece with a strong effect gives less health (the back pieces
- * of fire, light, frost and forest and the light hat), so each set fits the equipment cap (docs/BALANCE.md stage 4).
- * keeping full 2/3-Set Elemental & Rainbow Resonances. Each hero buys a piece on their own at 기본, then tries for 고급 and 전설 at the shown odds (EQUIP_TIER_PRICE, EQUIP_UP_PCT): the tier only changes how it looks.
+ * 18 pieces, each with one ability of its own (12/24; before that every floor mark was "+1 attack" and most hats were health).
+ * Hats work on the first turns, cards and the skill; back pieces keep the hero alive; floor marks change how the hero and
+ * the first creatures fight. Pieces are measured one by one with tests/sim/gear.sim.ts (docs/BALANCE.md). Each hero buys
+ * their own at 기본, then tries for 고급 and 전설 at the shown odds (EQUIP_TIER_PRICE, EQUIP_UP_PCT): the tier only changes the look.
  */
 export const EQUIP_ITEMS: EquipItemDef[] = [
-  // ===================== HEAD (모자 6종 · 속성마다 다른 기본 능력 · 해금 1000G) =====================
+  // ===================== HEAD (모자 6종 · 첫 차례, 카드, 기술) =====================
   {
     id: 'eq_head_iron',
     slot: 'head',
     name: '수련생의 철제 서클릿',
     el: 'neutral',
     rarity: 'N',
-    unlockGold: 0,
-    desc: '체력 +3 · 첫 차례에 카드를 한 번 더 바꿀 수 있어요',
+    unlockGold: 500,
+    desc: '체력 +4 · 첫 차례에 카드를 한 번 더 바꿀 수 있어요',
+    trait: '첫 차례 카드 바꾸기 +1',
     auraColor: '#c2bcd6',
-    bonusHp: 3,
+    bonusHp: 4,
     rainbowExtraRedraw: true,
   },
   {
@@ -118,9 +124,11 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'fire',
     rarity: 'SR',
     unlockGold: 1000,
-    desc: '주인공 기술에 맞은 생물에게 화상 1을 줘요',
+    desc: '체력 +1 · 주인공 기술에 맞은 생물에게 화상 2를 줘요',
+    trait: '기술에 화상 2',
     auraColor: '#ff7042',
-    skillHitBurn: 1,
+    bonusHp: 1,
+    skillHitBurn: 2,
   },
   {
     id: 'eq_head_water',
@@ -129,10 +137,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'water',
     rarity: 'SR',
     unlockGold: 1000,
-    desc: '체력 +2 · 전투 시작 시 결계 +1을 얻어요',
+    desc: '내 다섯 번째 차례에 소울 +1을 얻어요',
+    trait: '다섯 번째 차례 소울 +1',
     auraColor: '#58c4ff',
-    bonusHp: 2,
-    masterWard: 1,
+    fifthTurnMana: 1,
   },
   {
     id: 'eq_head_forest',
@@ -141,10 +149,11 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'forest',
     rarity: 'SR',
     unlockGold: 1000,
-    desc: '체력 +2 · 처음 부르는 내 야수·정령의 체력이 2 올라요',
+    desc: '체력 +2 · 처음 부르는 내 야수·정령의 체력이 1 올라요',
+    trait: '첫 야수·정령 체력 +1',
     auraColor: '#76db58',
     bonusHp: 2,
-    firstBeastSpiritHp: 2,
+    firstBeastSpiritHp: 1,
   },
   {
     id: 'eq_head_light',
@@ -153,10 +162,11 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'light',
     rarity: 'SR',
     unlockGold: 1000,
-    desc: '체력 +1 · 처음 보호막을 받는 내 생물의 체력이 1 올라요',
+    desc: '체력 +1 · 처음 보호막을 받는 내 생물의 체력이 2 올라요',
+    trait: '첫 보호막 체력 +2',
     auraColor: '#ffe074',
     bonusHp: 1,
-    firstShieldBonusHp: 1,
+    firstShieldBonusHp: 2,
   },
   {
     id: 'eq_head_dark',
@@ -166,23 +176,24 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     rarity: 'SR',
     unlockGold: 1000,
     desc: '체력 +3 · 내 생물이 처음 쓰러지거나 제물이 될 때 소울 +1을 얻어요',
+    trait: '첫 희생에 소울 +1',
     auraColor: '#c474ff',
     bonusHp: 3,
     firstDeathGainMana: true,
   },
 
-  // ===================== ARMOR (등 장식 6종 · 속성마다 다른 기본 능력 · 해금 1000G) =====================
+  // ===================== ARMOR (등 장식 6종 · 버티기) =====================
   {
     id: 'eq_armor_leather',
     slot: 'armor',
     name: '여행자의 낡은 망토',
     el: 'neutral',
     rarity: 'N',
-    unlockGold: 0,
-    desc: '체력 +4 · 전투 시작 시 결계 +1을 얻어요',
+    unlockGold: 500,
+    desc: '체력 +6 · 다른 능력 없이 가장 튼튼해요',
+    trait: '체력 +6',
     auraColor: '#b5ad9e',
-    bonusHp: 4,
-    masterWard: 1,
+    bonusHp: 6,
   },
   {
     id: 'eq_armor_fire',
@@ -192,6 +203,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     rarity: 'SR',
     unlockGold: 1000,
     desc: '체력 +1 · 주인공을 근접 공격한 적에게 화염 1 피해를 되돌려줘요',
+    trait: '근접 공격 되갚기 1',
     auraColor: '#ff6638',
     bonusHp: 1,
     thornsReflect: 1,
@@ -204,6 +216,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     rarity: 'SR',
     unlockGold: 1000,
     desc: '매 차례 주인공이 처음 받는 피해가 1 줄어요 (마법 포함, 1 피해는 그대로)',
+    trait: '매 차례 첫 피해 -1',
     auraColor: '#4eb8ff',
     armorDamageReduct: 1,
     allFirstHitReduct: true,
@@ -216,6 +229,7 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     rarity: 'SR',
     unlockGold: 1000,
     desc: '체력 +3 · 체력이 깎인 내 차례 시작 시 체력 1을 회복해요 (네 번까지)',
+    trait: '차례마다 회복 1',
     auraColor: '#6ad452',
     bonusHp: 3,
     turnRegen: 1,
@@ -227,8 +241,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'light',
     rarity: 'SR',
     unlockGold: 1000,
-    desc: '처음 부르는 내 생물이 보호막을 받아요',
+    desc: '체력 -3 · 처음 부르는 내 생물이 보호막을 받아요',
+    trait: '첫 생물에 보호막',
     auraColor: '#ffd968',
+    bonusHp: -3,
     firstSummonShield: true,
   },
   {
@@ -239,22 +255,25 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     rarity: 'SR',
     unlockGold: 1000,
     desc: '체력 +3 · 결계 +3을 얻고, 첫 혈계약 체력 지불이 2 줄어요',
+    trait: '결계 +3 · 혈계약 할인',
     auraColor: '#b366ff',
     bonusHp: 3,
     masterWard: 3,
     firstPactMitigate: 2,
   },
 
-  // ===================== WEAPON (발밑 소환진 6종 · 전부 공격력 +1 · 해금 1000G) =====================
+  // ===================== WEAPON (발밑 문양 6종 · 싸우는 방식) =====================
   {
     id: 'eq_weapon_steel',
     slot: 'weapon',
     name: '수련생의 소환진',
     el: 'neutral',
     rarity: 'N',
-    unlockGold: 0,
-    desc: '공격력 +1 · 주인공이 자리를 옮긴 차례에 공격력이 1 올라요',
+    unlockGold: 500,
+    desc: '체력 +1 · 공격력 +1 · 주인공이 자리를 옮긴 차례에 공격력이 1 더 올라요',
+    trait: '옮긴 차례 공격 +1',
     auraColor: '#d4dce8',
+    bonusHp: 1,
     bonusAtk: 1,
     moveMasterAtkBonus: 1,
   },
@@ -265,10 +284,12 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'fire',
     rarity: 'SR',
     unlockGold: 1000,
-    desc: '공격력 +1 · 주인공이 때리거나 기술을 쓰면 화상 1을 더 줘요',
+    desc: '체력 -2 · 공격력 +1 · 처음 부르는 내 생물의 공격력도 1 올라요',
+    trait: '첫 생물 공격력 +1',
     auraColor: '#ff6433',
+    bonusHp: -2,
     bonusAtk: 1,
-    skillHitBurn: 1,
+    firstSummonAtk: 1,
   },
   {
     id: 'eq_weapon_water',
@@ -277,10 +298,13 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'water',
     rarity: 'SR',
     unlockGold: 1000,
-    desc: '공격력 +1 · 앞줄 주인공이 공격한 적 생물을 얼려요 (2차례마다 한 번)',
+    desc: '체력 +2 · 공격력 +1 · 앞줄 주인공이 공격한 적 생물을 얼려요 (2차례마다 한 번) · 전투 중 자리 이동 한 번 더',
+    trait: '빙결 · 자리 이동 +1',
     auraColor: '#54c8ff',
+    bonusHp: 2,
     bonusAtk: 1,
     meleeFreezeEvery2Turns: true,
+    rainbowExtraMove: true,
   },
   {
     id: 'eq_weapon_forest',
@@ -289,8 +313,10 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'forest',
     rarity: 'SR',
     unlockGold: 1000,
-    desc: '공격력 +1 · 주인공이 때린 적 생물을 중독시켜요 (3차례 동안 차례마다 피해 1)',
+    desc: '체력 +2 · 공격력 +1 · 주인공이 때린 적 생물을 중독시켜요 (3차례 동안 차례마다 피해 1)',
+    trait: '때리면 중독 3',
     auraColor: '#72e056',
+    bonusHp: 2,
     bonusAtk: 1,
     onMasterHitPoison: 3,
   },
@@ -301,9 +327,11 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'light',
     rarity: 'SR',
     unlockGold: 1000,
-    desc: '공격력 +1 · 주인공이 공격하면 인접한 내 생물 하나의 체력을 1 회복해요',
+    desc: '체력 +4 · 내 생물이 처음 쓰러질 때 주인공 체력을 4 회복하고, 주인공이 공격하면 인접한 내 생물 하나도 1 회복해요',
+    trait: '첫 쓰러짐에 회복 4',
     auraColor: '#ffe27a',
-    bonusAtk: 1,
+    bonusHp: 4,
+    firstAllyDeathHeal: 4,
     masterAttackHealNeighbor: 1,
   },
   {
@@ -313,10 +341,11 @@ export const EQUIP_ITEMS: EquipItemDef[] = [
     el: 'dark',
     rarity: 'SR',
     unlockGold: 1000,
-    desc: '공격력 +1 · 주인공이 공격하면 내 체력을 1 흡혈 회복해요',
+    desc: '공격력 +1 · 주인공이 공격하면 내 체력을 2 흡혈 회복해요',
+    trait: '때리면 흡혈 2',
     auraColor: '#ca78ff',
     bonusAtk: 1,
-    onMasterHitLifesteal: 1,
+    onMasterHitLifesteal: 2,
   },
 ];
 
@@ -334,10 +363,9 @@ export function findEquipDef(id: string | undefined): EquipItemDef | undefined {
 /** An empty slot: nothing worn there */
 export const NO_GEAR = '';
 
-/** Owned by this hero: a free starter piece, or one this hero bought or won (gear is not shared between heroes) */
+/** Owned by this hero: bought or won by this hero (gear is not shared between heroes, and nothing is free) */
 export function isEquipOwned(save: Pick<SaveData, 'heroEquip'>, hero: MasterDef['id'], id: string): boolean {
-  const def = findEquipDef(id);
-  return Boolean(def && (def.unlockGold === 0 || save.heroEquip?.[hero]?.includes(id)));
+  return Boolean(findEquipDef(id) && save.heroEquip?.[hero]?.includes(id));
 }
 
 /** Gives a piece to one hero */
@@ -346,7 +374,7 @@ export function grantEquip(save: SaveData, hero: MasterDef['id'], id: string): v
   save.heroEquip = { ...save.heroEquip, [hero]: [...(save.heroEquip?.[hero] ?? []), id] };
 }
 
-/** Different pieces won or bought so far, whoever owns them (the free starters do not count) */
+/** Different pieces won or bought so far, whoever owns them */
 export function ownedGearKinds(save: Pick<SaveData, 'heroEquip'>): number {
   return new Set(Object.values(save.heroEquip ?? {}).flat()).size;
 }
@@ -366,13 +394,14 @@ export function sanitizeWornGear(
   return { head: pick('head'), armor: pick('armor'), weapon: pick('weapon') };
 }
 
-export const STARTER_UNLOCKED_EQUIP: string[] = [
+/** The plain set: free until 12/24, now bought like the rest at half price (old records that wear it keep it, storage.ts) */
+export const PLAIN_EQUIP: string[] = [
   'eq_head_iron',
   'eq_armor_leather',
   'eq_weapon_steel',
 ];
 
-/** Every hero starts with nothing on: the three free starter pieces are owned but not worn */
+/** Every hero starts with nothing on and nothing owned */
 const EMPTY_GEAR = { head: NO_GEAR, armor: NO_GEAR, weapon: NO_GEAR };
 export const DEFAULT_MASTER_EQUIP: Record<MasterDef['id'], { head: string; armor: string; weapon: string }> = {
   kain: { ...EMPTY_GEAR },
@@ -394,7 +423,7 @@ export function getMasterEquippedIds(
 /** Look tiers of a cosmetic piece: 기본 / 고급 / 전설 (iron, silver, gold trim). Pure looks, no stats. */
 export type EquipTier = 1 | 2 | 3;
 export const EQUIP_TIER_NAMES: Record<EquipTier, string> = { 1: '기본', 2: '고급', 3: '전설' };
-/** Gold to buy a piece at 기본, then for each try at 고급 and at 전설. Free starter pieces skip the first step. */
+/** Gold to buy a piece at 기본, then for each try at 고급 and at 전설. The plain set costs 500 to buy (unlockGold). */
 export const EQUIP_TIER_PRICE: Record<EquipTier, number> = { 1: 1000, 2: 1500, 3: 3000 };
 /** Chance (%) that a try reaches 고급 / 전설. A failed try uses the gold; the piece keeps its tier. Shown on the button. */
 export const EQUIP_UP_PCT: Record<2 | 3, number> = { 2: 50, 3: 25 };
@@ -469,11 +498,13 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
     out.thornsReflect += it.thornsReflect ?? 0;
     out.turnRegen += it.turnRegen ?? 0;
     if (it.firstSummonShield) out.firstSummonShield = true;
+    if (it.fifthTurnMana) out.fifthTurnMana = (out.fifthTurnMana ?? 0) + it.fifthTurnMana;
+    out.firstAllyDeathHeal += it.firstAllyDeathHeal ?? 0;
+    if (it.firstSummonAtk) out.firstSummonAtk = (out.firstSummonAtk ?? 0) + it.firstSummonAtk;
     out.onMasterHitPoison = Math.max(out.onMasterHitPoison, it.onMasterHitPoison ?? 0);
     out.onMasterHitLifesteal += it.onMasterHitLifesteal ?? 0;
     if (it.skillHitBurn) {
       out.skillHitBurn = (out.skillHitBurn ?? 0) + it.skillHitBurn;
-      if (it.slot === 'weapon') out.onMasterHitBurn = Math.max(out.onMasterHitBurn, it.skillHitBurn);
     }
     if (it.moveMasterAtkBonus) out.moveMasterAtkBonus = (out.moveMasterAtkBonus ?? 0) + it.moveMasterAtkBonus;
     if (it.allFirstHitReduct) out.allFirstHitReduct = true;
@@ -513,8 +544,11 @@ export function resolveMasterEquipBonus(save: SaveData, masterId: MasterDef['id'
         out.rainbowExtraMove = true;
       }
     } else if (matchedEl === 'fire') {
-      out.firstIgniteBonusDmg = 1;
-      if (matchedCount >= 3) out.firstIgniteRefreshSkill = true;
+      out.onMasterHitBurn = 1;
+      if (matchedCount >= 3) {
+        out.firstIgniteBonusDmg = 1;
+        out.firstIgniteRefreshSkill = true;
+      }
     } else if (matchedEl === 'water') {
       out.firstDisplaceBonusDmg = 1;
       if (matchedCount >= 3) out.firstShatterAdjFreeze = true;

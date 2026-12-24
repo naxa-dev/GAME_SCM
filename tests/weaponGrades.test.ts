@@ -5,20 +5,21 @@ import { createDefaultSave, normalizeLoadedSave } from '../src/state/storage';
 
 describe('horizontal tactical equipment & set resonance (replacing legacy weapon grade bloat)', () => {
   // Balance stage 4: base stats differ by piece (a strong effect comes with less health), so the check is that every
-  // piece says what it gives: "체력 +N" in its text exactly when it adds N health, and sigils keep their +1 attack
+  // piece says what it gives: "체력 +N" (or -N, 12/24) opens its text exactly when it changes health by N, and sigils
+  // keep their +1 attack. The caps are the plain pieces': hat 4, back 6 since 12/24, when each piece got one clear strength
   it('keeps every piece honest about its base stats, within the slot budgets', () => {
     expect(EQUIP_ITEMS.length).toBe(18);
     for (const it of EQUIP_ITEMS) {
-      const said = it.desc.match(/체력 \+(\d+)/);
+      const said = it.desc.match(/^체력 ([+-]\d+)/);
       expect(said ? Number(said[1]) : 0, it.id).toBe(it.bonusHp ?? 0);
-      if (it.slot === 'head') expect(it.bonusHp ?? 0).toBeLessThanOrEqual(3);
-      if (it.slot === 'armor') expect(it.bonusHp ?? 0).toBeLessThanOrEqual(4);
-      if (it.slot === 'weapon') expect(it.bonusAtk).toBe(1);
+      if (it.slot === 'head') expect(it.bonusHp ?? 0).toBeLessThanOrEqual(4);
+      if (it.slot === 'armor') expect(it.bonusHp ?? 0).toBeLessThanOrEqual(6);
+      expect(/공격력 \+1 ·/.test(it.desc), it.id).toBe(it.bonusAtk === 1);
       if (it.el !== 'neutral') {
         expect(it.rarity).toBe('SR');
         expect(it.unlockGold).toBe(EQUIP_TIER_PRICE[1]);
       } else {
-        expect(it.unlockGold).toBe(0);
+        expect(it.unlockGold).toBe(500);
       }
     }
   });
@@ -29,7 +30,7 @@ describe('horizontal tactical equipment & set resonance (replacing legacy weapon
     // 1. 2-Set Water + 1 Fire -> Water 2-Set Resonance
     save.masterEquip!.kain = { head: 'eq_head_water', armor: 'eq_armor_water', weapon: 'eq_weapon_fire' };
     const twoSet = resolveMasterEquipBonus(save, 'kain');
-    expect(twoSet.bonusHp).toBe(2); // water hat +2, water back 0, fire sigil 0 (balance stage 4)
+    expect(twoSet.bonusHp).toBe(-2); // water hat 0, water back 0, fire sigil -2 (12/24)
     expect(twoSet.bonusAtk).toBe(1);
     expect(twoSet.setElement).toBe('water');
     expect(twoSet.setCount).toBe(2);
