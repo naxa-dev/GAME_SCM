@@ -2,7 +2,7 @@ import { COLLECTIBLE_CARDS, getCard } from './cards';
 import { raiseDeck } from './gates';
 import { gradeOf, withGrade, type Grade } from './grades';
 import { STAGES } from './stages';
-import { getWorldStage } from './worldMap';
+import { getWorldStage, WORLD_REGIONS } from './worldMap';
 import type { ElementType, SaveData, StageDef } from '../types';
 
 /**
@@ -135,3 +135,16 @@ export const SKIRMISH_RIVALS: StageDef[] = (() => {
   };
   return [border, ...STAGES];
 })();
+
+/**
+ * The gate whose reward table a free-duel win's daily card uses: the rival's land (a neutral rival: 국경 마을), at
+ * its 1st / middle / later gate by level (gates 1, 6, 11 of a fifteen-gate land; 1, 3, 5 of the five-gate border).
+ * The payout and the odds line both read this, so the odds shown are the odds rolled.
+ */
+export function duelCardGate(el: ElementType, level: keyof typeof SKIRMISH_LEVELS) {
+  const land = el === 'neutral' ? WORLD_REGIONS.find(x => x.id === 'reg_border') : WORLD_REGIONS.find(x => x.el === el && x.stages.length > 5);
+  if (!land || !land.stages.length) return undefined;
+  const last = land.stages.length - 1;
+  const at = level === 'hard' ? Math.min(10, last) : level === 'normal' ? Math.min(5, Math.floor(last / 2)) : 0;
+  return land.stages[at];
+}

@@ -3,6 +3,7 @@ import { ASSET } from './assetUrl';
 import {
   buildRandomDuelDeck,
   countSkirmishReward,
+  duelCardGate,
   randomDuelPool,
   SKIRMISH_DAILY_REWARDS,
   SKIRMISH_LEVELS,
@@ -1802,10 +1803,10 @@ export class AppShell {
             rewardGold = paid ? SKIRMISH_LEVELS[opts.difficulty].gold : 0;
             if (paid) countSkirmishReward(this.save, todayDateKey());
             this.save.gold += rewardGold;
-            const land = WORLD_REGIONS.find(x => x.el === opts.look?.el && x.stages.length > 5);
-            if (land && this.duelCardReady()) {
-              // The harder the rival, the better the odds: the same as gates 1, 6 and 11 of that land
-              const like = land.stages[opts.difficulty === 'hard' ? 10 : opts.difficulty === 'normal' ? 5 : 0];
+            // The harder the rival, the better the odds: that land's gate table (a neutral rival: 국경 마을), one lookup
+            // shared with the odds line
+            const like = opts.look?.el ? duelCardGate(opts.look.el, opts.difficulty) : undefined;
+            if (like && this.duelCardReady()) {
               const loot = rollStageRewardChoices(this.save, like, false);
               this.save.duelCardDay = todayDateKey();
               this.save.pendingLoot = loot.choices;
@@ -3119,9 +3120,8 @@ export class AppShell {
 
   /** The free duel's card odds, the same table the roll uses (gates 1, 6 or 11 of the rival's land by difficulty) */
   private duelCardOdds(el: ElementType): string {
-    const land = WORLD_REGIONS.find(x => x.el === el && x.stages.length > 5);
-    if (!land) return '';
-    const like = land.stages[this.skirmishDiff === 'hard' ? 10 : this.skirmishDiff === 'normal' ? 5 : 0];
+    const like = duelCardGate(el, this.skirmishDiff);
+    if (!like) return '';
     const odds = getStageBandOdds(like, false, getGateTier(this.save, like.id, false))
       .map((p, i) => (p > 0 ? `${GRADE_NAMES[GRADES[i]]} ${p}%` : ''))
       .filter(Boolean)
