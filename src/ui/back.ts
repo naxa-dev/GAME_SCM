@@ -14,6 +14,8 @@ const STEPS = [
   // The last card of a pull: back goes on to the results page, never out of the summon
   '.turn-room .hm-go [data-act="nextSpotCard"]',
   '[data-act="speedNo"]',
+  // The save warning floating on top closes first
+  '[data-act="dismissSaveWarn"]',
   '[data-act="stay"]',
   '[data-act="closeBattleMenu"]',
   '.bt-log',

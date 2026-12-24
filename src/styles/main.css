@@ -7602,3 +7602,45 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 @media (orientation: portrait) { .turn-room:has(.cr-strip) .hp-figure { display: none; } }
 .turn-room .cr-strip { max-height: 38vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 @media (orientation: landscape) and (max-height: 500px) { .turn-room .cr-strip { max-height: 46vh; } .turn-room:has(.cr-strip) .hp-figure { max-height: 60vh; } }
+
+/* ===== Home & deck focus round 1 ===== */
+/* Save warning floats over the top of the screen instead of pushing one row of it down (it used to shove the home
+   top bar onto the reward line and the daily chips onto the bottom menu); one row of text and buttons, closable */
+.save-warn-bar { position: fixed !important; left: 8px; right: 8px; top: max(8px, env(safe-area-inset-top)) !important; width: auto; flex-wrap: nowrap; padding: 6px 8px 6px 12px !important; border: 1.5px solid rgba(255, 198, 132, .72); border-radius: 12px; }
+.save-warn-bar span { flex: 1 1 auto; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; }
+.save-warn-actions button { min-height: 44px; padding: 0 10px; }
+@media (min-width: 900px) { .save-warn-bar { left: 50%; right: auto; translate: -50% 0; width: min(560px, calc(100% - 16px)); } }
+/* Home: when the next gate to open names itself under a locked door, it is read, not squinted at */
+.home-screen .hm-nav em small.hm-gate { font-size: 12px !important; }
+/* Deck: the first-visit hint sits in the flow above search and filter, never over them */
+.dkb .dk-firsthint { position: static !important; display: flex; margin: 0 0 6px !important; animation: none !important; min-height: 0 !important; }
+@media (orientation: landscape) and (max-height: 500px) { .dkb .dk-firsthint { display: none !important; } }
+/* Deck tabs: with many decks the row scrolls, and "+ 새 덱" stays pinned at its visible end instead of sliding under the hero chip */
+.dkb .dk-decks { -webkit-mask: none !important; mask: none !important; }
+.dkb .dk-decks .dk-add-slot { position: sticky; right: 0; z-index: 1; flex: none; background: #12131f; box-shadow: -10px 0 12px #0b0c15; }
+/* Deck: the status line already says how to put cards in; the first-visit hint would say it twice */
+.dkb .dk-firsthint { display: none !important; }
+/* "+ 새 덱" pinned at the end of the tab row hides the tab text sliding under it */
+.dkb .dk-decks .dk-add-slot { background: #12131f !important; opacity: 1 !important; }
+/* A deck that cannot deploy says why, also while the empty-deck message shows */
+.dkb .dk-mine:has(.dk-empty) .dk-status.is-bad.is-warn { visibility: visible !important; }
+/* A card whose copies are all in the deck says so, not "가득" (read as "the deck is full") */
+.dkb .in-deck.is-full .tcg-box::after { content: '모두 넣음' !important; }
+/* Big deck view: the cost chart takes its own row instead of being squeezed off the right edge */
+.screen.dkb.is-view .dk-stat { flex-wrap: wrap; row-gap: 6px; }
+.screen.dkb.is-view .dk-stat .dk-mini-curve { flex: 1 0 100%; min-width: 0; max-width: 100%; }
+/* Narrow phones: the filter button's label fits inside it */
+@media (max-width: 380px) { .dkb .dk-fbar [data-act="toggleDeckFilter"] { padding-inline: 8px; font-size: 13px; white-space: nowrap; } }
+/* App bar purse: six-figure numbers shorten on narrow phones (12.8만) so the gold pill never runs off the edge */
+.ab-coin .ab-n-short { display: none; }
+@media (max-width: 380px) { .ab-coin .ab-n-full.is-long { display: none; } .ab-coin .ab-n-full.is-long + .ab-n-short { display: inline; } }
+/* Home: the hero's title shows whole, on two lines if it must, also on 360px phones */
+.home-screen .hm-me small { white-space: normal !important; overflow: visible !important; display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.2; }
+/* Narrow phones: the reward line keeps the count and drops the list it could not show whole */
+@media (max-width: 380px) { .hm-waiting small { display: none; } }
+/* Filters in force are named under the search row with one way to clear them, on every screen size */
+.dk-fpicked { display: flex; align-items: center; gap: 8px; margin: 6px 0 2px; color: #c3c8d9; font: 600 12.5px/1.3 var(--font-ui); }
+.dk-fpicked span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.dk-fpicked b { color: #ffd98a; }
+.dk-fpicked .hp-link { flex: none; min-height: 40px; }
+.screen.dkb .dk-fbar .dk-freset { display: none !important; }

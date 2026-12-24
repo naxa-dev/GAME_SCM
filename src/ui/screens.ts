@@ -1009,7 +1009,9 @@ export class AppShell {
     if (next === 'deck' || next === 'craft' || next === 'shop' || next === 'store' || next === 'skirmish') {
       const gate = getFeatureUnlockStatus(this.save, next === 'store' ? 'shop' : next);
       if (!gate.unlocked) {
-        this.toastMsg = `${gate.reqText}`;
+        // Say what opens, not only when: "소환은 국경 마을 3관문을 깨면 열려요"
+        const what = ({ deck: '덱', craft: '조합', shop: '소환', store: '상점', skirmish: '자유 대전' } as const)[next];
+        this.toastMsg = `${josa(what, '은', '는')} ${gate.reqText ?? '아직 잠겨 있어요'}`;
         this.render();
         return;
       }
@@ -1858,7 +1860,8 @@ export class AppShell {
       shopUnlocked && this.save.storeSeenDay !== todayDateKey() && getRemainingDailyAdCount(this.save, 'gems') + getRemainingDailyAdCount(this.save, 'freePull') > 0;
     // Everything waiting, in the order the "받을 보상" chip opens them
     // The mission dot also covers the attendance gift, which is the tab the line opens first: name it so
-    const waiting = [hasMissionDot && '출석·미션', chestRegion && '별 상자', canSummon && '무료 소환', hasMilestoneDot && '도감 보상'].filter(Boolean) as string[];
+    // Every red dot on the doors is in this line too (the store's free gifts last), so the count always matches the dots
+    const waiting = [hasMissionDot && '출석·미션', chestRegion && '별 상자', canSummon && '무료 소환', hasMilestoneDot && this.save.clearedStages.length > 0 && '도감 보상', storeDot && '무료 선물'].filter(Boolean) as string[];
     // Each door keeps its own red dot, so the "받을 보상" line and the doors always agree
     const dot = (on: unknown) => Boolean(on);
 
@@ -1950,7 +1953,7 @@ export class AppShell {
 
         <section class="hm-play" aria-label="전투 시작">
           ${this.toastMsg ? `<p class="hm-toast" role="status">${this.toastMsg.replace(/[🔒⚡]\s*/gu, '')}</p>` : ''}
-          ${waiting.length >= 2 && this.save.clearedStages.length ? `<button class="hm-waiting" data-act="openFirstReward" aria-label="받을 보상 ${waiting.length}개: ${waiting.join(', ')}. ${waiting[0]}부터 열기"><img class="px-ui-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /><span>받을 보상 <b>${waiting.length}</b>개</span><small>${waiting.join(' · ')}</small><b aria-hidden="true">›</b></button>` : ''}
+          ${waiting.length >= 1 && this.save.clearedStages.length ? `<button class="hm-waiting" data-act="openFirstReward" aria-label="받을 보상 ${waiting.length}개: ${waiting.join(', ')}. ${waiting[0]}부터 열기"><img class="px-ui-ic" src="./assets/ui/chest_star.png" width="16" height="16" alt="" draggable="false" /><span>받을 보상 <b>${waiting.length}</b>개</span><small>${waiting.join(' · ')}</small><b aria-hidden="true">›</b></button>` : ''}
           <p class="hm-where">${
             isOnboardingFullyUnlocked(this.save)
               ? `<button class="hm-at hm-map" data-nav="stages" aria-label="지도 열기, ${hard ? '검은 촛불, ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}">${hard ? '검은 촛불 · ' : ''}${allWorldCleared ? '모든 지역을 지나왔어요' : `${activeRegion.name} ${nextWorldStage.stageNo}관문`}<b aria-hidden="true">지도 ›</b></button>`
@@ -1961,7 +1964,7 @@ export class AppShell {
               ? `<h2 class="hm-next">${hardNext ? '검은 촛불이 기다려요' : '다시 걷는 카드 로드'}</h2>`
               : `<div class="hm-foe">${nextWorldStage.sprite ? renderFaceHtml(m.motif, nextWorldStage.el, nextWorldStage.sprite) : ''}<div><p class="hm-kicker${nextWorldStage.nodeKind === 'boss' ? ' is-boss' : ''}">${nextWorldStage.nodeKind === 'boss' ? '지역 수호자' : nextWorldStage.nodeKind === 'elite' ? '강적' : '다음 상대'}</p><h2 class="hm-next${nextWorldStage.name.length > 8 ? ' is-long' : ''}">${nextWorldStage.name}</h2></div></div>`
           }
-          ${nextUnlock && !this.toastMsg ? `<p class="hm-hint">${nextUnlock}</p>` : nextUnlock ? '' : hardNext ? '<p class="hm-hint"><button data-nav="stages">보통 모드 월드맵 보기</button></p>' : ''}
+          ${nextUnlock ? `<p class="hm-hint" ${this.toastMsg ? 'style="visibility:hidden" aria-hidden="true"' : ''}>${nextUnlock}</p>` : hardNext ? '<p class="hm-hint"><button data-nav="stages">보통 모드 월드맵 보기</button></p>' : ''}
           <div class="hm-go ${skirmishUnlocked ? '' : 'is-solo'}">
             ${
               hardNext
@@ -1987,7 +1990,8 @@ export class AppShell {
               ['craft', '조합', craftUnlocked, false],
               ['shop', '소환', shopUnlocked, dot(canSummon)],
               ['store', '상점', shopUnlocked, storeDot],
-              ['collection', '도감', true, dot(hasMilestoneDot)],
+              // Before the first gate the codex reward would pull a new player away from the story start
+              ['collection', '도감', true, dot(hasMilestoneDot && this.save.clearedStages.length > 0)],
             ] as const
           )
             .map(
@@ -2509,7 +2513,7 @@ export class AppShell {
       const go = kind === 'gem' ? (inStore ? '무료 선물 보기' : '상점에서 무료 보석 받기') : inStore ? '카드 팔기 보기' : '카드 팔아 골드 받기';
       const tabTo = kind === 'gem' ? 'buy' : 'sell';
       const target = inStore ? `data-store-tab="${tabTo}"` : `data-nav="store" data-store-to="${tabTo}"`;
-      return `<button class="gr-gold ab-coin ${cls} ${up ? 'st-up' : ''}" ${target} aria-label="${name} ${n.toLocaleString()}, ${go}">${pxIcon(kind, 15)} ${n.toLocaleString()}${up ? `<i class="st-plus" aria-hidden="true">+${up.toLocaleString()}</i>` : ''}</button>`;
+      return `<button class="gr-gold ab-coin ${cls} ${up ? 'st-up' : ''}" ${target} aria-label="${name} ${n.toLocaleString()}, ${go}">${pxIcon(kind, 15)} <span class="ab-n-full ${n >= 100000 ? 'is-long' : ''}">${n.toLocaleString()}</span>${n >= 100000 ? `<span class="ab-n-short" aria-hidden="true">${n >= 1e8 ? `${Math.floor(n / 1e7) / 10}억` : `${Math.floor(n / 1000) / 10}만`}</span>` : ''}${up ? `<i class="st-plus" aria-hidden="true">+${up.toLocaleString()}</i>` : ''}</button>`;
     };
     return `<div class="hp-top app-bar">
             ${
@@ -2691,7 +2695,7 @@ export class AppShell {
       return `
         <button class="dk-cell ${used ? 'in-deck' : ''} ${room ? '' : 'is-full'} ${swapIn && ids.includes(swapIn) ? 'is-waiting' : ''}" data-deck-add="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} (${RARITY_STAR_COUNTS[c.rarity]}성, ${gradesOwned}), ${used ? `덱에 ${used}장, ` : ''}${room ? (full ? '덱이 가득 참, 누르면 바꿔 넣기' : `${room}장 더 넣을 수 있음`) : blockWhy(c.id).short}, 길게 누르면 자세히">
           ${renderCardMiniHtml(c.id)}
-          <small>${room && full ? `<span class="dk-swapnote">⇄ 바꿔 넣기</span>` : room || used ? `덱 <b>${used}</b>장${room ? ` · ${room}장 더` : ''}` : `<span class="dk-max">${blockWhy(c.id).short}</span>`}</small>
+          <small>${room && full ? (used ? `덱 <b>${used}</b>장 <span class="dk-swapnote" aria-hidden="true">⇄</span>` : `<span class="dk-swapnote">⇄ 바꿔 넣기</span>`) : room || used ? `덱 <b>${used}</b>장${room ? ` · ${room}장 더` : ''}` : `<span class="dk-max">${blockWhy(c.id).short}</span>`}</small>
         </button>`;
     };
 
@@ -4095,6 +4099,7 @@ export class AppShell {
             </button>
             ${picked.length ? '<button class="hp-link dk-freset" data-act="resetDeckFilters">모두 풀기</button>' : ''}
           </div>
+          ${picked.length && search ? `<p class="dk-fpicked"><span>걸린 조건: <b>${picked.join(' · ')}</b></span><button class="hp-link" data-act="resetDeckFilters">모두 풀기</button></p>` : ''}
           ${
             open
               ? `<div class="dk-more is-deck">
@@ -7172,8 +7177,12 @@ export class AppShell {
             this.navigate('stages');
           } else if (getFeatureUnlockStatus(this.save, 'shop').unlocked && this.save.freeTenPullAvailable) {
             this.navigate('shop');
-          } else {
+          } else if (hasClaimableMilestone(this.save)) {
             this.navigate('collection');
+          } else {
+            // The store's free gifts, last in the line as on the chip
+            this.storeTabNext = 'buy';
+            this.navigate('store');
           }
         } else if (act === 'startHardRoad') {
           // The plain road is walked: home's main button turns the world to the black candle and opens its map
@@ -8201,7 +8210,10 @@ export class AppShell {
                     ? ' · 출전할 수 있어요'
                     : ` · ${validateDeck(deck.cards, this.save.collection).reason ?? '아직 출전할 수 없어요'}`;
             if (added.length) {
-              this.toastMsg = `${removed.length ? `뺐어요: ${removed.join(', ')} · ` : ''}넣었어요: ${added.join(', ')}${tail}`;
+              // One short line: how many went in (and out); the cards themselves are lit in the deck list
+              const inN = deck.cards.length - before.length + removed.reduce((n, s) => n + Number(/×(\d+)/.exec(s)?.[1] ?? 1), 0);
+              const outN = removed.reduce((n, s) => n + Number(/×(\d+)/.exec(s)?.[1] ?? 1), 0);
+              this.toastMsg = `${outN ? `${outN}장 빼고 ` : ''}${inN}장 넣었어요${tail}`;
             } else {
               // Nothing owned fits: say where cards come from, and there is nothing to undo
               this.deckBefore = null;
