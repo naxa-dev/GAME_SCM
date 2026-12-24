@@ -834,6 +834,10 @@ export class AppShell {
     this.worldViewMode = isOnboardingFullyUnlocked(this.save) ? 'world' : 'region';
     this.render();
     this.playPendingVn();
+    // First launch: the prologue comes first, then Roan's introduction (the welcome), then the border village.
+    // The prologue is marked seen only when it ends or is skipped, so closing the app halfway plays it again
+    // and the introduction is never missed; 기록 불러오기 is one skip away.
+    if (!this.activeVn && this.shouldShowWelcomeOnboarding() && !hasSeenVn(this.save, 'prologue')) this.playVnScript('prologue', () => this.render());
     window.addEventListener('keydown', e => {
       // Codex detail: arrow keys step to the card before or after
       if (this.screen === 'collection' && this.modalCardId && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
@@ -1945,7 +1949,7 @@ export class AppShell {
         </header>
 
         <section class="hm-stage" aria-label="출전 중인 주인공">
-          <h1 class="hm-logo"><span class="hm-logo-en" lang="en">Card Road</span>카드 로드<small>촛불의 봉인</small></h1>
+          <h1 class="sr-only">카드 로드: 촛불의 봉인</h1>
           <i class="hp-light"></i>
           <button class="hm-hero" data-act="openEquipModal" aria-label="${m.name} 장비${equipUnlocked ? '' : `, ${gateOf('equip')} 열림`}"${equipUnlocked ? '' : ' aria-disabled="true"'}>
             ${renderCharacterSpriteHtml(m.motif)}
@@ -7192,15 +7196,9 @@ export class AppShell {
           this.screen = 'stages';
           this.worldViewMode = 'region';
           this.selectedRegionId = 'reg_border';
-          // The road starts at the first gate: its briefing opens once the prologue is over
-          const firstGate = () => {
-            if (this.screen === 'stages' && !this.save.clearedStages.length) this.briefingStageId = 'border_1';
-            this.render();
-          };
-          if (!hasSeenVn(this.save, 'prologue')) {
-            this.render();
-            this.playVnScript('prologue', firstGate);
-          } else firstGate();
+          // The prologue was before this introduction, so the road starts at once: the first gate's briefing opens
+          if (!this.save.clearedStages.length) this.briefingStageId = 'border_1';
+          this.render();
         } else if (act === 'skipOnboarding') {
           if (!this.skipAsk) {
             this.skipAsk = true;
