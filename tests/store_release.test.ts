@@ -105,6 +105,8 @@ describe('store: selling and the tab a visit opens on', () => {
     expect(ensureFreshDailyAds(save, now).date).toBe(todayDateKey(now));
     // Swinging the clock three days ahead and back again never opens today's gem gift twice
     const swing = createDefaultSave();
+    // A fresh save stamps the real date: pin it to the day before `now`, so the test does not depend on when it runs
+    swing.dailyAds!.date = todayDateKey(new Date(2026, 11, 22, 12));
     let got = 0;
     for (let i = 0; i < 10; i++) {
       for (const at of [now, new Date(2026, 11, 26 + 3 * i, 12)]) {

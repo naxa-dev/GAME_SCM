@@ -1,4 +1,5 @@
 import { pxElementIcon, pxIcon } from '../art/pixelIcons';
+import { ASSET } from './assetUrl';
 import {
   buildRandomDuelDeck,
   countSkirmishReward,
@@ -853,9 +854,17 @@ export class AppShell {
       // Deck swap mode is a pending choice too: Esc cancels it
       if (!cine && !dlg) {
         const swap = this.root.querySelector<HTMLElement>('[data-act="cancelQuickSwap"], [data-act="cancelCraftAsk"]');
-        if (swap) {
+        // Anything laid over a screen (a filter, the new-deck row, the rename bar, the mission board, the rules' contents)
+        // steps back the way the phone back button does. Only steps that would leave the screen itself are not Esc's to take,
+        // except on the rules page, which is read and closed like a sheet
+        const leave = '.rg-home, [data-act="backToWorldMap"], [data-act="deckDeployBack"], .cf-backlink, .app-bar .ab-back, button[data-nav="home"], .dk-pick-open, .dk-back[data-act="toggleDeckInfo"]';
+        const step = backTarget();
+        const layer =
+          swap ??
+          (step && step.isConnected && (!step.matches(leave) || (this.screen === 'guide' && !step.matches('.dk-pick-open, .dk-back'))) ? step : null);
+        if (layer) {
           e.preventDefault();
-          swap.click();
+          layer.click();
         } else if (this.screen === 'deck' && !this.deckPicking && this.root.querySelector('.dk-pick-open')?.checkVisibility()) {
           // The big deck view steps back to the deck with its box of cards
           e.preventDefault();
@@ -1838,6 +1847,9 @@ export class AppShell {
       shopUnlocked && this.save.storeSeenDay !== todayDateKey() && getRemainingDailyAdCount(this.save, 'gems') + getRemainingDailyAdCount(this.save, 'freePull') > 0;
     // Everything waiting, in the order the "받을 보상" chip opens them
     const waiting = [hasMissionDot && '미션', chestRegion && '별 상자', canSummon && '무료 소환', hasMilestoneDot && '도감 보상'].filter(Boolean) as string[];
+    // While the "받을 보상" line lists them, those doors drop their own red dots: one call to act, not five
+    const bundled = waiting.length >= 2 && this.save.clearedStages.length > 0;
+    const dot = (on: unknown) => Boolean(on) && !bundled;
 
     // Next recommended World Region / Stage summary for primary hero banner
     const activeRegion = this.roadRegion();
@@ -1887,7 +1899,7 @@ export class AppShell {
 
     return `
       <div class="screen home-screen el-${m.el}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${m.el}_tall.png');--wide:url('./assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/${m.el}_tall.png');--wide:url('${ASSET}scenes/${m.el}_wide.png')" aria-hidden="true"></div>
 
         <header class="hm-top">
           ${deckUnlocked ? `<button class="hm-me" data-nav="deck" aria-label="${heroName} Lv.${heroLv}, ${this.save.title ?? deck.name}, 주인공과 덱">` : '<div class="hm-me">'}
@@ -1910,7 +1922,7 @@ export class AppShell {
           <span class="hp-motes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
           <div class="hm-side">
             <button data-act="openMissionModal" aria-label="미션${missionsLeft ? `, 오늘 ${missionsLeft}개 남음` : ''}${hasMissionDot ? ', 받을 보상 있음' : ''}">
-              <span>${homeIcon('mission')}${hasMissionDot ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}</span>미션
+              <span>${homeIcon('mission')}${dot(hasMissionDot) ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}</span>미션
             </button>
             <button class="${equipUnlocked ? '' : 'is-locked'}" data-act="openEquipModal"${equipUnlocked ? '' : ` aria-disabled="true" aria-label="장비, ${gateOf('equip')} 열림"`}>
               <span>${homeIcon('dress')}${lock(equipUnlocked)}</span>장비
@@ -1918,7 +1930,7 @@ export class AppShell {
             ${
               chestRegion
                 ? `<button class="hm-chest" data-act="openChest" data-region="${chestRegion.id}" aria-label="별 상자 보러 가기, ${chestRegion.name}${chestRegions.length > 1 ? ` 외 ${chestRegions.length - 1}곳` : ''}">
-              <span>${homeIcon('chest')}<i class="hm-dot" aria-hidden="true"></i></span>별 상자<small>${chestRegions.length > 1 ? `${chestRegions.length}곳` : chestRegion.name}</small>
+              <span>${homeIcon('chest')}${dot(true) ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}</span>별 상자<small>${chestRegions.length > 1 ? `${chestRegions.length}곳` : chestRegion.name}</small>
             </button>`
                 : ''
             }
@@ -1962,9 +1974,9 @@ export class AppShell {
             [
               ['deck', '덱', deckUnlocked, false],
               ['craft', '조합', craftUnlocked, false],
-              ['shop', '소환', shopUnlocked, canSummon],
+              ['shop', '소환', shopUnlocked, dot(canSummon)],
               ['store', '상점', shopUnlocked, storeDot],
-              ['collection', '도감', true, hasMilestoneDot],
+              ['collection', '도감', true, dot(hasMilestoneDot)],
             ] as const
           )
             .map(
@@ -2078,7 +2090,7 @@ export class AppShell {
 
     return `
       <div class="screen wm-screen el-${sel.el} ${hard ? 'is-hard' : ''} ${this.resealFx ? 'is-resealing' : ''}">
-        <div class="hp-scene wm-scene" style="--tall:url('./assets/map/${landOf(sel)}.png');--wide:url('./assets/scenes/${sel.sceneKey}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene wm-scene" style="--tall:url('${ASSET}map/${landOf(sel)}.png');--wide:url('${ASSET}scenes/${sel.sceneKey}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-nav="home">홈</button>
           ${modeBar}
@@ -2204,7 +2216,7 @@ export class AppShell {
 
     return `
       <div class="screen deck-screen rg-screen el-${reg.el} ${hard ? 'is-hard' : ''}">
-        <div class="hp-scene" style="--tall:url('./assets/map/${landOf(reg)}.png');--wide:url('./assets/scenes/${reg.sceneKey}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}map/${landOf(reg)}.png');--wide:url('${ASSET}scenes/${reg.sceneKey}_wide.png')" aria-hidden="true"></div>
 
         <section class="dk-mine" aria-label="${reg.name}">
           <div class="hp-top">
@@ -2267,7 +2279,7 @@ export class AppShell {
 
     return `
       <div class="modal-backdrop hero-pick card-room brief-room el-${st.el} ${giant ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="${st.stageNo}관문 ${st.name}">
-        <div class="hp-scene" style="--tall:url('./assets/map/${landOf(reg)}.png');--wide:url('./assets/scenes/${reg.sceneKey}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}map/${landOf(reg)}.png');--wide:url('${ASSET}scenes/${reg.sceneKey}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-close-briefing="1">닫기</button>
           <span>
@@ -2357,7 +2369,7 @@ export class AppShell {
 
     return `
       <div class="modal-backdrop hero-pick welcome-room el-${m.el}" role="dialog" aria-modal="true" aria-label="첫 주인공 안내">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${m.el}_tall.png');--wide:url('./assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/${m.el}_tall.png');--wide:url('${ASSET}scenes/${m.el}_wide.png')" aria-hidden="true"></div>
 
         <div class="hp-top">
           <button class="hp-link" data-play-vn="prologue">서막 보기</button>
@@ -2428,7 +2440,7 @@ export class AppShell {
     const scene = foe.guardian ? 'b_stag' : foe.el;
     return `
       <div class="modal-backdrop hero-pick card-room brief-room duel-room el-${foe.el} ${giant ? 'is-giant' : ''}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/${scene}_tall.png');--wide:url('${ASSET}scenes/${scene}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-nav="home">홈</button>
           <span class="sm-purse"><span class="gr-gold">${pxIcon('gem', 15)} ${(this.save.gems ?? 0).toLocaleString()}</span><span class="gr-gold">${pxIcon('gold', 15)} ${this.save.gold.toLocaleString()}</span></span>
@@ -2454,7 +2466,7 @@ export class AppShell {
           <div class="du-mode" role="group" aria-label="덱 고르기"><button class="${randomMode ? '' : 'on'}" data-duel-mode="mine" aria-pressed="${!randomMode}">내 덱</button><button class="${randomMode ? 'on' : ''}" data-duel-mode="random" aria-pressed="${randomMode}">랜덤 덱</button></div>
           <div class="du-foes" role="group" aria-label="상대 고르기">${SKIRMISH_RIVALS.map((st, i) =>
             skirmishRivalLock(this.save, st)
-              ? `<button class="hp-face is-locked" data-pick-rival="locked" data-lock-why="${skirmishRivalLock(this.save, st)}" aria-disabled="true" aria-label="잠긴 상대, ${skirmishRivalLock(this.save, st)}">${pxIcon('lock', 16)}</button>`
+              ? `<button class="hp-face is-locked" data-pick-rival="locked" data-lock-why="${skirmishRivalLock(this.save, st)}" aria-disabled="true" aria-label="잠긴 상대, ${skirmishRivalLock(this.save, st)}"><span class="face du-lockface">${pxIcon('lock', 16)}</span></button>`
               : `<button class="hp-face el-${st.el} ${st === foe ? 'on' : ''}" data-pick-rival="${i}" aria-pressed="${st === foe}" aria-label="${st.name}, ${ELEMENTS[st.el].name} 속성">${renderFaceHtml(MASTERS[st.masterId].motif, st.el, st.guardian ?? st.sprite)}</button>`
           ).join('')}</div>
           <div class="du-levels" role="group" aria-label="난이도">${(Object.keys(levels) as (keyof typeof levels)[])
@@ -2462,7 +2474,7 @@ export class AppShell {
             .join('')}</div>
           <div class="hm-go">
             ${deckOk ? `<button class="hp-go" data-act="startSkirmish">싸우기 <span class="du-win">${paidLeft ? `이기면 ${pxIcon('gold', 15)} ${gold}` : '보상 없이 연습'}</span></button>` : `<button class="hp-go is-locked" data-nav="deck" aria-label="${why}, 덱 고치러 가기">덱 고치기 <span class="du-win">${why}</span></button>`}
-            ${randomMode ? `<button class="hm-duel" data-duel-mode="mine">랜덤 덱<small>두 사람 모두 같은 등급의 무작위 덱</small></button>` : `<button class="hm-duel ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? '' : 'is-locked'}" data-nav="deck">덱 바꾸기<small>${deck.name}</small></button>`}
+            ${randomMode ? `<button class="hm-duel" data-duel-mode="mine">내 덱으로<small>${deck.name}</small></button>` : `<button class="hm-duel ${getFeatureUnlockStatus(this.save, 'deck').unlocked ? '' : 'is-locked'}" data-nav="deck">덱 바꾸기<small>${deck.name}</small></button>`}
           </div>
         </div>
       </div>
@@ -2723,7 +2735,7 @@ export class AppShell {
 
     return `
       <div class="screen deck-screen dkb el-${activeMaster.el} ${swapIn ? 'is-swapping' : ''} ${this.deckInfoOpen ? 'is-info' : ''} ${canUpgrade ? 'can-up' : ''} ${this.deckPicking ? 'is-pick' : 'is-view'}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${activeMaster.el}_tall.png');--wide:url('./assets/scenes/${activeMaster.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/${activeMaster.el}_tall.png');--wide:url('${ASSET}scenes/${activeMaster.el}_wide.png')" aria-hidden="true"></div>
 
         <section class="dk-mine" aria-label="내 덱">
           ${this.appBar('덱', { extra: `<button class="hp-link ab-extra" data-act="upgradeDeckGrades" ${canUpgrade ? '' : 'disabled'} title="덱 카드를 가진 것 중 가장 좋은 등급으로 바꿔요" aria-label="${canUpgrade ? '덱 카드를 가진 좋은 등급으로 올리기' : '더 좋은 등급이 없어요'}">등급 올리기</button>` })}
@@ -3017,7 +3029,7 @@ export class AppShell {
 
     return `
       <div class="screen sm-screen el-${el} is-${tab}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/${scene}_tall.png');--wide:url('${ASSET}scenes/${scene}_wide.png')" aria-hidden="true"></div>
         ${this.appBar('소환')}
         ${body}
       </div>
@@ -3047,7 +3059,7 @@ export class AppShell {
       `<button class="${big ? 'hp-go is-tall' : 'hm-duel'}" data-act="goldSummon${n}" ${can(n) ? '' : 'disabled'}>${n}회 소환 <span>${pxIcon('gold', big ? 15 : 12)} ${(GOLD_SUMMON_PRICE * n).toLocaleString()}</span><small>${left < n ? (left ? `오늘 ${left}번 남음` : '오늘은 다 했어요 · 내일 다시') : gold < GOLD_SUMMON_PRICE * n ? `골드 ${GOLD_SUMMON_PRICE * n - gold} 부족` : `오늘 ${left} / ${GOLD_SUMMON_DAILY_MAX}번 남음`}</small></button>`;
     return `
       <div class="screen sm-screen el-neutral is-gold">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/summon_tall.png');--wide:url('./assets/scenes/summon_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/summon_tall.png');--wide:url('${ASSET}scenes/summon_wide.png')" aria-hidden="true"></div>
         ${this.appBar('소환')}
         <div class="hp-figure">
           <i class="hp-light"></i>
@@ -3214,7 +3226,7 @@ export class AppShell {
       cells = wares
         .map(
           w =>
-            `<div class="dk-cell is-have st-gift ${w.left > 0 ? '' : 'is-done'}" role="group" aria-label="${w.name}, ${w.left > 0 ? w.tag : clockBack ? '기기 날짜 확인 필요' : '오늘 받음'}">${art(w)}<small><b>${w.reward}</b><span>${w.left > 0 ? w.tag : clockBack ? '기기 날짜 확인 필요' : '오늘 받았어요'}</span>${w.ad === 'freePull' ? '<button class="hp-link st-odds" data-act="openOddsAd">확률 보기</button>' : ''}</small><button class="${w.left > 0 ? 'hp-go' : 'hm-duel'} st-claim" data-claim-ad="${w.ad}" ${w.left > 0 && !this.adBusy ? '' : 'disabled'} ${this.adBusy ? 'aria-busy="true"' : ''} aria-label="${w.left > 0 ? (this.adBusy ? '광고 불러오는 중' : w.go) : clockBack ? `${w.name}, 날짜를 맞추면 열려요` : `${w.name}, 자정에 다시 열려요`}">${w.left > 0 ? (this.adBusy ? '잠시만요' : '광고 보고 받기') : clockBack ? '날짜를 맞추면 열려요' : '자정에 다시'}</button></div>`
+            `<div class="dk-cell is-have st-gift ${w.left > 0 ? '' : 'is-done'}" role="group" aria-label="${w.name}, ${w.left > 0 ? w.tag : clockBack ? '기기 날짜 확인 필요' : '오늘 받음'}">${art(w)}<small><b>${w.reward}</b><span>${w.left > 0 ? w.tag : clockBack ? '기기 날짜 확인 필요' : '오늘 받았어요'}</span>${w.ad === 'freePull' ? '<button class="hp-link st-odds" data-act="openOddsAd">확률 보기</button>' : '<span class="hp-link st-odds" style="visibility:hidden" aria-hidden="true">확률 보기</span>'}</small><button class="${w.left > 0 ? 'hp-go' : 'hm-duel'} st-claim" data-claim-ad="${w.ad}" ${w.left > 0 && !this.adBusy ? '' : 'disabled'} ${this.adBusy ? 'aria-busy="true"' : ''} aria-label="${w.left > 0 ? (this.adBusy ? '광고 불러오는 중' : w.go) : clockBack ? `${w.name}, 날짜를 맞추면 열려요` : `${w.name}, 자정에 다시 열려요`}">${w.left > 0 ? (this.adBusy ? '잠시만요' : '광고 보고 받기') : clockBack ? '날짜를 맞추면 열려요' : '자정에 다시'}</button></div>`
         )
         .join('');
       // Nothing left today and cards to sell: point there
@@ -3304,7 +3316,7 @@ export class AppShell {
     const pill = clockBack ? '기기 날짜를 확인해 주세요' : storeResetLeft();
     return `
       <div class="screen deck-screen cf-screen st-screen is-${this.storeTab} el-neutral">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/store_tall.png');--wide:url('./assets/scenes/store_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/store_tall.png');--wide:url('${ASSET}scenes/store_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="상점">
           ${this.appBar('상점', { gemUp, goldUp })}
           <div class="dk-decks" role="tablist" aria-label="상점 메뉴">${tab('buy', '무료 선물', giftDot)}${tab('sell', '카드 팔기')}</div>
@@ -3353,7 +3365,7 @@ export class AppShell {
     const note = this.toastMsg.replace(/^[^\p{L}\p{N}[「]+/u, '');
     return `
       <div class="modal-backdrop hero-pick card-room daily-room el-${dc.stage.el} ${(SPRITE_HEIGHT[foeFile] ?? 54) > 70 ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="오늘의 촛불">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${dc.stage.el}_tall.png');--wide:url('./assets/scenes/${dc.stage.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/${dc.stage.el}_tall.png');--wide:url('${ASSET}scenes/${dc.stage.el}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top"><button class="hp-link" data-act="closeDaily">닫기</button><span class="dc-streak-n">연속 ${streak}일</span></div>
         <div class="hp-figure">
           <i class="hp-light"></i><i class="hp-shadow"></i>
@@ -3371,6 +3383,7 @@ export class AppShell {
           }</p>
           ${note ? `<p class="dc-toast" role="status">${note}</p>` : ''}
           <p class="dc-pips" role="img" aria-label="연속 ${streak}일, 3일째마다 고급 카드, 7일째 희귀 카드">${pips}</p>
+          <p class="dc-pips-key" aria-hidden="true">촛불 하나가 하루 · 테두리 촛불은 3일째 고급 카드, 7일째 희귀 카드</p>
           <p class="cr-desc dc-gift" ${clockBack ? 'hidden' : ''}>${
             won
               ? `내일도 이기면 연속 ${streak + 1}일 · 보석 ${dailyGems(streak + 1)}개${/일째에/.test(gift) ? '' : `와 ${gift}`}`
@@ -3442,7 +3455,7 @@ export class AppShell {
     ].filter(Boolean).join(' · ');
     return `
       <div class="modal-backdrop hero-pick card-room brief-room tower-room el-${tf.stage.el} ${(SPRITE_HEIGHT[tf.stage.sprite ?? ''] ?? 54) > 70 ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="시련의 탑">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${tf.stage.el}_tall.png');--wide:url('./assets/scenes/${tf.stage.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/${tf.stage.el}_tall.png');--wide:url('${ASSET}scenes/${tf.stage.el}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top"><button class="hp-link" data-act="closeTower">닫기</button><span class="dc-streak-n">${best ? `최고 ${best}층` : '첫 도전'}</span></div>
         <div class="hp-figure">
           <i class="hp-light"></i><i class="hp-shadow"></i>
@@ -3589,7 +3602,7 @@ export class AppShell {
     }
     return `
       <div class="modal-backdrop hero-pick card-room save-room el-light is-${page}" role="dialog" aria-modal="true" aria-label="${title}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/store_tall.png');--wide:url('./assets/scenes/store_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/store_tall.png');--wide:url('${ASSET}scenes/store_wide.png')" aria-hidden="true"></div>
         <div class="hp-top"><button class="hp-link" data-act="${page === 'main' ? 'closeSaveRoom' : 'settingsMain'}">${page === 'main' ? '닫기' : '뒤로'}</button></div>
         <div class="hp-copy"><h2 class="cr-name">${title}</h2>${note && page === 'main' ? `<p class="cr-desc" role="status">${note}</p>` : ''}${body}</div>
         <div class="hp-dock">${dock}</div>
@@ -3612,7 +3625,7 @@ export class AppShell {
     const best = Math.max(...pr.cards.map(gradeOf));
     const hasBoss = pr.cards.some(id => getCard(id).rarity === 'UR');
     const stage = (scene: string) =>
-      `<div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>`;
+      `<div class="hp-scene" style="--tall:url('${ASSET}scenes/${scene}_tall.png');--wide:url('${ASSET}scenes/${scene}_wide.png')" aria-hidden="true"></div>`;
 
     if (pr.stage === 'sealed') {
       const el = pr.packEl ?? (pickup ? cover.el : 'neutral');
@@ -3946,7 +3959,7 @@ export class AppShell {
 
     return `
       <div class="screen deck-screen cf-screen el-neutral ${this.craftCompact || this.deckFilterOpen ? 'is-compact' : ''} ${this.deckFilterOpen ? 'is-filtering' : ''}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/altar_tall.png');--wide:url('./assets/scenes/altar_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/altar_tall.png');--wide:url('${ASSET}scenes/altar_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="${title}">
           ${this.appBar('조합', { goldShort: Boolean(short || shortBase) })}
           <div class="cf-altar is-random is-five n${n}" role="group" aria-label="재료 ${n}/${CRAFT_SIZE}장">${altar}</div>
@@ -4246,7 +4259,7 @@ export class AppShell {
         const from = cardSourceShort(c);
         const regionCard = c.rarity !== 'UR' && baseId(c.id) !== 'd_stag';
         const fromOpen = regionCard && isRegionUnlocked(this.save, REGION_OF_EL[c.el], false).unlocked;
-        return `<button class="bk-slot is-empty" data-inspect-mystery="${c.id}" data-codex-no="${no}" aria-label="${tag}, 아직 못 찾은 ${rarityStarsLabel(c.rarity)} 카드, ${from}에서 나와요"><span>?</span><small><i class="bk-n">${tag}</i>${this.codexFilter === 'missing' ? `<b class="bk-from ${fromOpen ? 'is-open' : ''}">${from}</b>` : ''}</small></button>`;
+        return `<button class="bk-slot is-empty" data-inspect-mystery="${c.id}" data-codex-no="${no}" aria-label="${tag}, 아직 못 찾은 ${rarityStarsLabel(c.rarity)} 카드, ${from}에서 나와요"><span>?<em class="bk-stars" aria-hidden="true">${'★'.repeat(RARITY_STAR_COUNTS[c.rarity])}</em></span><small><i class="bk-n">${tag}</i>${this.codexFilter === 'missing' ? `<b class="bk-from ${fromOpen ? 'is-open' : ''}">${from}</b>` : ''}</small></button>`;
       }
       const total = GRADES.reduce((n, g) => n + (this.save.collection[withGrade(c.id, g)] ?? 0), 0);
       const locked = GRADES.some(g => isCardLocked(this.save, withGrade(c.id, g)));
@@ -4391,7 +4404,7 @@ export class AppShell {
 
     return `
       <div class="screen deck-screen codex-screen el-${sceneEl}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${sceneEl}_tall.png');--wide:url('./assets/scenes/${sceneEl}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/${sceneEl}_tall.png');--wide:url('${ASSET}scenes/${sceneEl}_wide.png')" aria-hidden="true"></div>
 
         <section class="dk-mine" aria-label="모은 정도">
           ${this.appBar('도감')}
@@ -4460,7 +4473,7 @@ export class AppShell {
     const pages = [
       {
         title: '상대 체력을 0으로',
-        text: `차례마다 소울이 늘어나요. 소울로 카드를 내고, 빛나는 캐릭터를 적에게 ${this.save.tapToPlace ? '끌어다 놓거나, 누른 뒤 적을 눌러' : '끌어다 놓아'} 공격하세요.`,
+        text: `차례마다 소울이 늘어나요. 소울로 카드를 내고, 빛나는 캐릭터를 적에게 끌어다 놓거나, 캐릭터가 선 바닥 칸을 눌러 고른 뒤 적을 눌러 공격하세요. 카드를 누르면 크게 보여요.`,
         art: `${stand(hero, 24, 72, `${pxIcon('heart', 20)} 40`)}${arrow(50, 54, -12)}${stand(renderCharacterSpriteHtml(MASTERS.nox.motif, true), 76, 60, `${pxIcon('heart', 20)} 0`, 'is-foe is-hit')}`,
       },
       {
@@ -4531,7 +4544,7 @@ export class AppShell {
 
     return `
       <div class="screen sm-screen ru-screen el-light">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/drill_tall.png');--wide:url('./assets/scenes/drill_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/drill_tall.png');--wide:url('${ASSET}scenes/drill_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           ${this.guideFromSettings ? '<button class="hp-link ab-back" data-act="guideBack" aria-label="설정으로 돌아가기">설정</button>' : '<button class="hp-link" data-nav="home">홈</button>'}
           <button class="hp-link ru-toc-btn" data-act="toggleRuleToc" aria-expanded="${this.ruleToc}">${this.ruleToc ? '닫기' : `목차 · ${at + 1} / ${pages.length}`}</button>
@@ -4627,7 +4640,7 @@ export class AppShell {
     const main = !def
       ? ''
       : !owned(shownId)
-        ? `<button class="hp-go ${gold < def.unlockGold ? 'is-short' : ''}" data-unlock-equip="${shownId}">사서 입기 <span>${price(def.unlockGold)}</span></button>`
+        ? `<button class="hp-go ${gold < def.unlockGold ? 'is-short' : ''} ${this.equipUpAsk === `buy:${shownId}` ? 'is-ask' : ''}" data-unlock-equip="${shownId}">${this.equipUpAsk === `buy:${shownId}` ? '한 번 더 눌러 사기' : '사서 입기'} <span>${price(def.unlockGold)}</span></button>`
         : isWorn
           ? `<button class="hp-link gr-unequip" data-unequip="${slot}">벗기</button>`
           : `<button class="hp-go" data-try-gear="${shownId}">입기</button>`;
@@ -4728,11 +4741,11 @@ export class AppShell {
       mid !== activeDeck.masterId
         ? `<button class="gr-use ${this.equipUseAsk ? 'is-ask' : ''}" data-act="useHero">${this.equipUseAsk ? '한 번 더 눌러 바꾸기' : ownDeck ? `${josaRo(heroName)} 싸우기` : `지금 덱을 ${josaRo(heroName)}`}</button>`
         : '';
-    const askCancel = asking || this.equipUseAsk ? '<button class="gr-toast-x" data-cancel-equip-ask="1">취소</button>' : '';
+    const askCancel = asking || this.equipUseAsk || this.equipUpAsk?.startsWith('buy:') ? '<button class="gr-toast-x" data-cancel-equip-ask="1">취소</button>' : '';
 
     return `
       <div class="modal-backdrop hero-pick gear-room el-${m.el} ${styleTab ? 'is-style' : ''}" role="dialog" aria-modal="true" aria-label="장비, ${heroName}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${m.el}_tall.png');--wide:url('./assets/scenes/${m.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/${m.el}_tall.png');--wide:url('${ASSET}scenes/${m.el}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           <button class="hp-link" data-close-equip="1">닫기</button>
           <span class="gr-hero-name">${heroName} <em class="hm-lv">Lv.${lv}</em></span>
@@ -4845,7 +4858,7 @@ export class AppShell {
           : '7일째에는 9종 ★★★★ 보스 중 원하는 카드를 골라 받아요 (칠흑성좌의 신왕은 엔딩 전용)');
       box = `<div class="dk-grid">${ATTENDANCE_DAYS.map(
         (x, i) =>
-          `<button class="dk-cell ${i < got ? 'is-out' : ''} is-have ${i === at ? 'is-picked' : ''}" data-day-pick="${i}" aria-pressed="${i === at}" aria-label="${x.day}일째, ${text(x)}${i < got ? ', 받음' : ''}">${art(x)}<small>${i < got ? '받음' : i === got && canAtt ? '<b class="wr-free">오늘</b>' : `${x.day}일째`}</small>${i === got && canAtt ? '<i class="hm-dot"></i>' : ''}</button>`
+          `<button class="dk-cell ${i < got ? 'is-out' : ''} is-have ${i === at ? 'is-picked' : ''}" data-day-pick="${i}" aria-pressed="${i === at}" aria-label="${x.day}일째, ${text(x)}${i < got ? ', 받음' : ''}">${art(x)}<small>${i < got ? '받음' : i === got && canAtt ? '<b class="wr-free">오늘</b>' : `${x.day}일째`}<span class="ms-qty">${x.day === 7 ? '보스 골라 받기' : x.bonusCardId ? '희귀 카드' : x.gems ? `보석 ${x.gems}` : x.gold ? `${x.gold}골드` : ''}</span></small>${i === got && canAtt ? '<i class="hm-dot"></i>' : ''}</button>`
       ).join('')}</div>`;
       foot = `<button class="hp-go" data-act="claimAttendance" ${canAtt ? '' : 'disabled'}>${canAtt ? `${got + 1}일째 선물 받기` : full ? '내일부터 새 7일 출석이 시작돼요' : '내일 또 만나요'}</button>`;
     } else {
@@ -4890,7 +4903,7 @@ export class AppShell {
       `<button role="tab" aria-selected="${this.missionSubTab === id}" class="${this.missionSubTab === id ? 'on' : ''}" data-mission-tab="${id}">${label}${dot ? '<i class="hm-dot"></i>' : ''}</button>`;
     return `
       <div class="screen deck-screen cf-screen ms-screen is-${this.missionSubTab} el-neutral">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/guild_tall.png');--wide:url('./assets/scenes/guild_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/guild_tall.png');--wide:url('${ASSET}scenes/guild_wide.png')" aria-hidden="true"></div>
         <section class="dk-mine" aria-label="미션">
           <div class="hp-top">
             <button class="hp-link" data-close-mission="1">홈</button>
@@ -5000,7 +5013,7 @@ export class AppShell {
     const gains = gradeGains(getCard(baseId(c.id)), c);
     return `
       <div class="modal-backdrop hero-pick card-room open-room turn-room el-${c.el} g${g} t${down ? 0 : showTier(c.id)} ${down ? 'is-down' : ''}" style="--d:${TURN_DELAY[down ? 0 : showTier(c.id)]}ms" role="dialog" aria-modal="true" aria-label="${title}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/${c.el}_tall.png');--wide:url('${ASSET}scenes/${c.el}_wide.png')" aria-hidden="true"></div>
         <i class="op-veil" aria-hidden="true"></i>
         <div class="hp-top">${!many && this.screen === 'craft' ? `<button class="hp-link cf-more" data-inspect-card="${c.id}">자세히</button>` : ''}</div>
         <div class="hp-figure">
@@ -5024,7 +5037,7 @@ export class AppShell {
                   .join('')}${(failedBack ?? [])
                   .map((id, k) => `<button class="is-fail" data-inspect-card="${id}" style="--i:${(extra?.length ?? 0) + k}" aria-label="실패, ${getCard(id).name} 1장 돌아옴">${renderDeckCardHtml(getCard(id), 1)}<em>실패</em><small>${getCard(id).name}<i>돌아옴</i></small></button>`)
                   .join('')}</div>${summary ? `<p class="cf-sum">${summary}</p>` : ''}${newlyDiscovered ? '<p class="cf-sum">도감에 새로 기록한 카드가 있어요</p>' : ''}`
-              : `<div class="cr-notes">${summary ? `<p class="cf-sum">${summary}</p>` : ''}${newlyDiscovered ? '<p>도감에 새로 기록했어요</p>' : ''}${gains.length && !down ? `<p>${GRADE_NAMES[g]} 등급: ${gains.join(', ')}</p>` : ''}</div>`
+              : `<div class="cr-notes">${summary ? `<p class="cf-sum">${summary}</p>` : ''}${newlyDiscovered ? '<p>도감에 새로 기록했어요</p>' : ''}${!down && g > 1 ? `<p class="cf-gain"><span>${GRADE_NAMES[(g - 1) as Grade]}</span> → <b>${GRADE_NAMES[g]}</b>${gains.length ? ` · ${gains.join(', ')}` : ''}</p>` : ''}</div>`
           }
         </div>
         <div class="hp-dock">
@@ -6502,6 +6515,14 @@ export class AppShell {
         if (this.save.gold < def.unlockGold) {
           sfx.play('click');
           this.toastMsg = goldShort(def.unlockGold);
+          this.render();
+          return;
+        }
+        // Gold spent in this room asks twice, like 겉모습 올리기
+        if (this.equipUpAsk !== `buy:${def.id}`) {
+          sfx.play('click');
+          this.equipUpAsk = `buy:${def.id}`;
+          this.toastMsg = `${def.unlockGold}골드로 살까요? 한 번 더 누르면 사서 입어요`;
           this.render();
           return;
         }

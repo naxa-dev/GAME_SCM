@@ -436,12 +436,12 @@ describe('Round 2 Motion, Hero Targeting, VFX & Responsive UI', () => {
 
     ctrl.applyFirstSacrificeDrop(0, 0);
     expect(ctrl.sel).toEqual({ kind: 'hand', handIdx: 0, sacPicked: [0] });
-    expect(ctrl.message).toBe('제물을 더 고르세요. Lv.1 둘이나 Lv.2 하나가 더 필요해요');
+    expect(ctrl.message).toBe('제물 1 / 3 · 내 생물 칸을 더 눌러요 (Lv.1 둘이나 Lv.2 하나)');
 
     expect(ctrl.resolveCreatureCardDropSlot(0, 1)).toEqual({ kind: 'sac1', slot: 1 });
     ctrl.applyFirstSacrificeDrop(0, 1);
     expect(ctrl.sel).toEqual({ kind: 'hand', handIdx: 0, sacPicked: [0, 1] });
-    expect(ctrl.message).toBe('제물 하나를 더 고르세요. 마지막 칸에 나타나요');
+    expect(ctrl.message).toBe('제물 2 / 3 · 내 Lv.1 생물 칸을 하나 더 눌러요. 마지막으로 고른 칸에 나타나요');
 
     const thirdDrop = ctrl.resolveCreatureCardDropSlot(0, 2);
     expect(thirdDrop).toEqual({

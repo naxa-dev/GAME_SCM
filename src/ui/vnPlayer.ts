@@ -1,4 +1,5 @@
 import { heroFace, isHero, leadingHero } from '../art/heroLook';
+import { ASSET } from './assetUrl';
 import { sfx } from '../audio/sfx';
 import { SPRITE_HEIGHT } from '../art/spriteSizes';
 import { getVnScript, type VnActor, type VnScript } from '../data/vnScripts';
@@ -293,7 +294,7 @@ export class VnPlayer {
     const total = this.script.lines.length;
     const narrator = line.speakerSlot === 'narrator';
     this.overlay.innerHTML = `
-      <div class="vn-stage ${line.fx ? `fx-${line.fx}` : ''} ${this.logOpen ? 'is-log' : ''}" style="--tall:url('./assets/scenes/${line.bg}_tall.png');--wide:url('./assets/scenes/${line.bg}_wide.png')">
+      <div class="vn-stage ${line.fx ? `fx-${line.fx}` : ''} ${this.logOpen ? 'is-log' : ''}" style="--tall:url('${ASSET}scenes/${line.bg}_tall.png');--wide:url('${ASSET}scenes/${line.bg}_wide.png')">
         <header class="hp-top">
           <span>
             <button class="hp-link" data-vn-act="openLog">지난 대사</button>

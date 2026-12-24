@@ -2273,3 +2273,13 @@
 /* A figure that just came out is only lightly dimmed, so a newly summoned giant never reads as a black shape */
 .iso-cell.spent:not(.sel) .sd-unit.is-sick .field-unit { filter: brightness(.9) saturate(.85); }
 .iso-cell.spent:not(.sel) .sd-unit.is-boss.is-sick .field-unit { filter: none; }
+
+/* ===== Screen review round 1 ===== */
+/* A chosen skill keeps its icon: gold rim and glow instead of a blank white tile */
+.bt-bar .bt-act.on { background: rgba(58, 44, 14, .95); color: #ffe7a3; border-color: #ffd873; box-shadow: 0 0 0 2px rgba(255, 216, 115, .45), 0 0 14px rgba(255, 200, 90, .55); }
+/* The small 취소 strip sits above the soul row instead of over it */
+.mode-portrait .bt-dock.is-mini { left: auto; right: 8px; bottom: calc(var(--strip) + 70px); width: auto; padding: 4px 6px; }
+.bt-dock.is-mini .bt-links button { min-height: 40px; min-width: 64px; }
+/* Speed and gear keep their look but take a full fingertip: the press area reaches 44px */
+.bt-speed::after, .bt-gear::after { content: ''; position: absolute; inset: -10px -6px; }
+.bt-speed { position: relative; }

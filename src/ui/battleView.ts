@@ -1,4 +1,5 @@
 import { chooseAiAction } from '../ai/aiPlayer';
+import { ASSET } from './assetUrl';
 import { pxElementIcon, pxIcon, pxSkillIcon } from '../art/pixelIcons';
 import { factionOf, type Faction } from '../art/factions';
 import { bossLook, bossScene, hasFall, preloadBossMoves, renderCharacterSpriteHtml, renderFaceHtml, renderFieldUnitHtml } from '../art/svgArt';
@@ -840,7 +841,7 @@ export class BattleController {
   private idleHint(): string {
     if (this.stuck()) return '손에 낼 수 있는 생물 카드가 없어요. 카드 바꾸기를 눌러 보세요';
     if (fightsSeen > 6) return '';
-    if ([0, 1, 2, 3, 4, 5].some(i => canSlotAttack(this.state, 0, i))) return '밝은 캐릭터를 적에게 끌어 공격해요';
+    if ([0, 1, 2, 3, 4, 5].some(i => canSlotAttack(this.state, 0, i))) return '밝은 캐릭터의 칸을 누르고 붉은 적을 눌러 공격해요';
     return this.state.p[0].hand.some((_, i) => this.isCardPlayableNow(i)) ? '카드를 끌어 전장에 내요' : '다 했으면 끝내기를 눌러요';
   }
 
@@ -955,7 +956,11 @@ export class BattleController {
 
   private sacMoreHint(picked: number[]): string {
     const left = LV3_SACRIFICE_WEIGHT - this.sacWeight(picked);
-    return left >= 2 ? '제물을 더 고르세요. Lv.1 둘이나 Lv.2 하나가 더 필요해요' : '제물 하나를 더 고르세요. 마지막 칸에 나타나요';
+    // The count says how far along the offering is, so a tap that changed nothing is never mistaken for progress
+    const got = `제물 ${LV3_SACRIFICE_WEIGHT - left} / ${LV3_SACRIFICE_WEIGHT}`;
+    return left >= 2
+      ? `${got} · 내 생물 칸을 더 눌러요 (Lv.1 둘이나 Lv.2 하나)`
+      : `${got} · 내 Lv.1 생물 칸을 하나 더 눌러요. 마지막으로 고른 칸에 나타나요`;
   }
   /** Centre of a figure in screen pixels of the battle */
   private spotPx(side: 0 | 1, slot: number): { x: number; y: number } {
@@ -4281,7 +4286,9 @@ export class BattleController {
     if (this.layoutMode === 'portrait' && n >= 7) hand.style.setProperty('--cw', `${Math.round(first.offsetWidth * 0.86)}px`);
     const room = Math.min(hand.clientWidth, this.battleShell.clientWidth) - 24;
     const cw = first.offsetWidth;
-    const step = n > 1 ? Math.min(-cw * 0.3, (room - n * cw) / (n - 1)) : 0;
+    // Upright phones keep the tucked fan; with room to spare (landscape, big screens) cards sit side by side so every name shows
+    const loosest = this.layoutMode === 'portrait' ? -cw * 0.3 : 6;
+    const step = n > 1 ? Math.min(loosest, (room - n * cw) / (n - 1)) : 0;
     hand.style.setProperty('--ov', `${Math.floor(step)}px`);
   }
 
@@ -4524,7 +4531,7 @@ export class BattleController {
 
     return `
       <div class="modal-backdrop hero-pick card-room bt-result ${won ? 'won' : draw ? 'draw' : 'lost'} ${loot ? 'has-loot' : ''} el-${m.el} ${!won && !draw && (SPRITE_HEIGHT[foeFile] ?? 54) > 70 ? 'is-giant' : ''}" role="dialog" aria-modal="true" aria-label="${title}">
-        <div class="hp-scene" style="--tall:url('./assets/scenes/${scene}_tall.png');--wide:url('./assets/scenes/${scene}_wide.png')" aria-hidden="true"></div>
+        <div class="hp-scene" style="--tall:url('${ASSET}scenes/${scene}_tall.png');--wide:url('${ASSET}scenes/${scene}_wide.png')" aria-hidden="true"></div>
         <div class="hp-top">
           ${fixDeck ? '<button class="hp-link" data-act="exit">나가기</button>' : '<span></span>'}
           ${this.cfg.onGoShop ? '<button class="hp-link" data-act="goShop">소환하러 가기</button>' : ''}

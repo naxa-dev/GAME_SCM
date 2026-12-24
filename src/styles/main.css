@@ -7476,3 +7476,53 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .cf-altar.is-random.is-five > button:not(.cf-result) .tcg,
   .cf-altar.is-random.is-five > .cf-hole { width: calc(var(--tw) * .62); }
 }
+
+/* ===== Screen review round 1 ===== */
+/* Deck box: the count line under each card sat on the card's gold frame (덱 2/2, ⇄ 바꿔 넣기 half hidden) */
+.dkb .dk-grid .dk-cell > small { margin-top: 7px !important; position: relative; z-index: 1; }
+/* Free duel: a locked rival is a face-sized tile like the rest, and the reward sits under 싸우기 so neither is cut */
+.du-foes .du-lockface { display: grid; place-items: center; border-radius: 16px; background: rgba(20, 22, 34, .7); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.duel-room .hp-face.is-locked { background: none; }
+.duel-room .hm-go .hp-go .du-win { display: block; margin: 2px 0 0; font-size: 12px; font-weight: 600; }
+.duel-room .hm-go .hp-go { flex-direction: column; line-height: 1.2; }
+.du-foes .du-lockface .px-icon { width: 20px !important; height: 20px !important; opacity: .75; }
+@media (orientation: landscape) and (max-height: 500px) {
+  /* Short landscape phones: the rival's line gives way so the name is never cut at the top */
+  .duel-room .hp-copy .cr-desc { display: none; }
+  .duel-room .hp-copy .sm-sure { margin-top: 2px; font-size: 12.5px; }
+  .du-foes .du-lockface { width: 38px; height: 38px; margin: auto; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .duel-room .du-foes { grid-template-columns: repeat(9, 1fr); }
+  .duel-room .hp-copy .hp-role { display: none; }
+  .du-foes .du-lockface { background: rgba(40, 44, 62, .85); }
+}
+/* Daily candle: what the row of candles means, in words */
+.daily-room .dc-pips-key { margin: -2px 0 6px; color: #b9bfd3; font: 600 12px/1.35 var(--font-ui); text-align: center; }
+@media (orientation: landscape) and (max-height: 500px) { .daily-room .dc-pips-key { display: none; } }
+/* Craft result: the grade step, then what it adds */
+.turn-room .cf-gain { color: #e6e9f4; font-weight: 700; }
+.turn-room .cf-gain span { color: #9aa1b8; }
+.turn-room .cf-gain b { color: var(--rar, #ffd873); }
+/* Codex: an empty slot still says how rare the missing card is */
+.bk-slot.is-empty span { grid-template-rows: 1fr auto; padding-bottom: 8%; }
+.bk-slot.is-empty span .bk-stars { align-self: end; color: rgba(255, 217, 138, .7); font: 700 12px/1 var(--font-ui); font-style: normal; letter-spacing: 1px; }
+/* Attendance: each day says what it gives, not only which day it is */
+.dk-cell small .ms-qty { display: block; margin-top: 1px; color: #ffd98a; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+/* Pull results: the 새 카드 stamp sits above the card, clear of its cost and stars */
+.sum-grid .new-stamp { top: -19px !important; padding: 2px 5px 3px; font-size: 11px; }
+/* Short landscape phones: the purse in the left column stays inside it, even with six-figure gold */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app-bar .ab-purse { min-width: 0; gap: 4px; }
+  .app-bar .ab-coin { padding-inline: 7px; font-size: 13px; }
+  .app-bar .ab-title { margin-inline: 4px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .app-bar .ab-coin { padding-inline: 6px !important; font-size: 13px !important; gap: 3px !important; }
+  .app-bar .ab-purse { gap: 4px !important; margin-right: 10px; }
+}
+/* Gear room: the set effect is read, not squinted at */
+@media (orientation: portrait) {
+  .gear-room .gr-res-body p { font-size: 13px !important; line-height: 1.35 !important; }
+  .gear-room .gr-res-body small { font-size: 12px !important; line-height: 1.32 !important; }
+}

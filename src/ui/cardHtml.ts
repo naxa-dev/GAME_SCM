@@ -1,4 +1,5 @@
 import { CRAFT_SIZE } from '../data/crafting';
+import { ASSET } from './assetUrl';
 import { pxElementIcon, pxIcon, pxSkillIcon } from '../art/pixelIcons';
 import { FACTIONS, factionOf } from '../art/factions';
 import { bossScene, cardImage, creaturePopoutImage, renderCharacterSpriteHtml } from '../art/svgArt';
@@ -459,7 +460,7 @@ export function renderMysteryCardModalHtml(c: CardDef, codexNo: number, regionOp
   const row = (label: string, text?: string) => (text ? `<p><b>${label}</b> ${text}</p>` : '');
   return `
     <div class="modal-backdrop hero-pick card-room el-${c.el}" role="dialog" aria-modal="true" aria-label="아직 못 찾은 카드 No.${String(codexNo).padStart(2, '0')}">
-      <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
+      <div class="hp-scene" style="--tall:url('${ASSET}scenes/${c.el}_tall.png');--wide:url('${ASSET}scenes/${c.el}_wide.png')" aria-hidden="true"></div>
       <div class="hp-top"><button class="hp-link" data-close-modal="1">닫기</button></div>
       <div class="hp-figure"><i class="hp-light"></i>${renderMysteryCardHtml(c, codexNo, { hidePlate: true })}</div>
       <div class="hp-copy">
@@ -541,7 +542,7 @@ export function renderCardDetailModalHtml(
 
   return `
     <div class="modal-backdrop hero-pick card-room el-${c.el} g${grade}" role="dialog" aria-modal="true" aria-label="${c.name}">
-      <div class="hp-scene" style="--tall:url('./assets/scenes/${c.el}_tall.png');--wide:url('./assets/scenes/${c.el}_wide.png')" aria-hidden="true"></div>
+      <div class="hp-scene" style="--tall:url('${ASSET}scenes/${c.el}_tall.png');--wide:url('${ASSET}scenes/${c.el}_wide.png')" aria-hidden="true"></div>
       <div class="hp-top">
         <button class="hp-link" data-close-modal="1">닫기</button>
         ${have > 0 ? `<button class="cdm-lock ${locked ? 'is-on' : ''}" data-toggle-lock="${cardId}" role="switch" aria-checked="${locked}" aria-label="판매 잠금, ${locked ? '켜짐' : '꺼짐'}. 잠그면 팔기와 조합 재료로 안 쓰여요" title="잠그면 팔기와 조합 재료로 안 쓰여요">${pxIcon('lock', 14)}<span><b>판매 잠금 ${locked ? '켜짐' : '꺼짐'}</b><small>잠그면 팔기·조합 재료로 안 쓰여요</small></span><i aria-hidden="true"></i></button>` : ''}
