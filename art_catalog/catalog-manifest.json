@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T06:43:52.526Z",
-  "totalFiles": 718,
+  "generatedAt": "2026-12-24T07:30:33.125Z",
+  "totalFiles": 720,
   "entries": [
     {
       "category": "01_주인공",
@@ -4978,6 +4978,20 @@
       "assetPath": "ui/btn.png",
       "desc": "전장 쿼터뷰 타일 및 UI 프레임/버튼 (btn)",
       "sha256": "acc38da76f17708cead984d15ade85b4d960ff7fc60ba12a693fad378c451819"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장타일_UI패널_버튼/lock_x_card.png",
+      "assetPath": "ui/lock_x_card.png",
+      "desc": "전장 쿼터뷰 타일 및 UI 프레임/버튼 (lock_x_card)",
+      "sha256": "d5d891a423508469d9ce7ffa67b0414ecac533003ee6279486ca167aa7a03a6c"
+    },
+    {
+      "category": "15_etc",
+      "catalogPath": "15_etc/전장타일_UI패널_버튼/lock_x.png",
+      "assetPath": "ui/lock_x.png",
+      "desc": "전장 쿼터뷰 타일 및 UI 프레임/버튼 (lock_x)",
+      "sha256": "76d308071cf885ae65250f5f6d61e12f0edc4b17143df7dcca39dc002c89f8bb"
     },
     {
       "category": "15_etc",
