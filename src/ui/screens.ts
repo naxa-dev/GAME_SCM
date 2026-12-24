@@ -554,6 +554,15 @@ export class AppShell {
   private deckDeleted: { deck: SaveData['decks'][number]; idx: number; msg: string } | null = null;
   /** The deck before auto-fill or bulk upgrade replaced it, for one-tap undo */
   private deckBefore: string[] | null = null;
+  /** Single removals and swaps in a row, newest last, so 되돌리기 can step back more than once (top === deckBefore) */
+  private deckUndoStack: string[][] = [];
+  private pushDeckUndo(before: string[]) {
+    // Another action replaced or cleared deckBefore since the last push: the old chain no longer leads anywhere
+    if (this.deckBefore !== this.deckUndoStack[this.deckUndoStack.length - 1]) this.deckUndoStack = [];
+    this.deckUndoStack.push(before);
+    if (this.deckUndoStack.length > 10) this.deckUndoStack.shift();
+    this.deckBefore = before;
+  }
   private deckInfoOpen = false;
   /** Phones held upright: the deck strip and the box of owned cards together (the default),
    *  or, after 덱 크게 보기, the whole deck as a wall of cards */
@@ -569,8 +578,6 @@ export class AppShell {
   private speakAgain = false;
   /** The words shown when the locked 출전 was tapped: they stay in warning colour */
   private deckWarn = '';
-  /** Bring the active deck tab into view once, on entering the screen */
-  private deckTabScroll = false;
   /** The card just added completed the deck: 출전 lights up once */
   private deckDone = false;
   /** Pinch zoom is off only while a battle is on screen */
@@ -1031,7 +1038,6 @@ export class AppShell {
             ? { screen: 'skirmish' }
             : this.deckReturnNext;
       this.deckReturnNext = null;
-      this.deckTabScroll = true;
     }
     if (next === 'store') {
       if (this.save.storeSeenDay !== todayDateKey()) {
@@ -2702,7 +2708,7 @@ export class AppShell {
       return `
         <button class="dk-cell ${used ? 'in-deck' : ''} ${room ? '' : 'is-full'} ${swapIn && ids.includes(swapIn) ? 'is-waiting' : ''}" data-deck-add="${c.id}" data-hold-card="${c.id}" aria-label="${c.name} (${RARITY_STAR_COUNTS[c.rarity]}성, ${gradesOwned}), ${used ? `덱에 ${used}장, ` : ''}${room ? (full ? '덱이 가득 참, 누르면 바꿔 넣기' : `${room}장 더 넣을 수 있음`) : blockWhy(c.id).short}, 길게 누르면 자세히">
           ${renderCardMiniHtml(c.id)}
-          <small>${room && full ? (used ? `<b>${used}</b>장 넣음` : `<span class="dk-swapnote">눌러서 바꿔 넣기</span>`) : room || used ? (used ? `<b>${used}</b>장 넣음${room ? ` · ${room}장 더` : ''}` : `${room}장까지 넣을 수 있음`) : `<span class="dk-max">${blockWhy(c.id).short}</span>`}</small>
+          <small>${room && full ? (used ? `<b>${used}</b>장 넣음` : '') : room || used ? (used ? `<b>${used}</b>장 넣음` : '넣을 수 있음') : `<span class="dk-max">${blockWhy(c.id).short}</span>`}</small>
         </button>`;
     };
 
@@ -2736,7 +2742,7 @@ export class AppShell {
       : this.toastMsg
         ? `<span class="dk-msg">${this.toastMsg.replace(/^[^\p{L}\p{N}[「]+/u, '')}</span>${undoHere ? '<button data-act="undoDeck">되돌리기</button>' : this.deckDeleted && this.toastMsg === this.deckDeleted.msg ? '<button data-act="undoDeleteDeck">되돌리기</button>' : autoAsking ? '<button data-act="cancelAutoDeck">취소</button>' : warnNow && short > 0 ? '<button data-act="showDeckAddable">넣을 카드 보기</button>' : warnNow && lv1Creatures < MIN_LV1_CREATURES ? '<button data-act="showLv1">Lv.1 생물 보기</button>' : short <= 0 && lv1Creatures < MIN_LV1_CREATURES ? '<button data-act="showLv1">Lv.1 생물 보기</button>' : ''}`
         : check.ok
-          ? `<span class="dk-msg">${this.deckPicking ? '카드를 누르면 넣고, 덱 카드를 누르면 빼요 · 길게 누르면 자세히' : '덱 카드를 누르면 빼요 · 길게 누르면 자세히'}</span>`
+          ? `<span class="dk-msg">${this.deckPicking ? (deck.cards.length >= MAX_DECK_SIZE ? '덱이 가득 찼어요 · 아래 카드를 누르면 덱 카드와 바꿔 넣어요' : '카드를 누르면 넣고, 덱 카드를 누르면 빼요 · 길게 누르면 자세히') : '덱 카드를 누르면 빼요 · 길게 누르면 자세히'}</span>`
           : short > 0
             ? `<span class="dk-msg">${short}장 더 넣어 주세요</span>`
             : lv1Creatures < MIN_LV1_CREATURES
@@ -5208,8 +5214,8 @@ export class AppShell {
       });
     }
     // After the strips get their place back: the chosen deck tab comes into view (entering, or picking another deck)
-    if (this.deckTabScroll && this.screen === 'deck') {
-      this.deckTabScroll = false;
+    // Every redraw rebuilds the tab row at scroll 0: keep the chosen deck's tab in view each time, not only on arrival
+    if (this.screen === 'deck') {
       const tab = this.root.querySelector<HTMLElement>('.dk-decks .on');
       const row = tab?.parentElement;
       if (tab && row) {
@@ -5609,7 +5615,7 @@ export class AppShell {
         baseId(outId) === baseId(inId)
           ? `${getCard(inId).name} 등급을 ${GRADE_NAMES[gradeOf(outId)]} → ${josaRo(GRADE_NAMES[gradeOf(inId)])} 바꿨어요`
           : `${josa(getCard(outId).name, '을', '를')} ${josaRo(getCard(inId).name)} 바꿨어요`;
-      this.deckBefore = before;
+      this.pushDeckUndo(before);
       this.deckUndoMsg = null;
       sfx.play('move');
       persistSave(this.save);
@@ -5623,7 +5629,7 @@ export class AppShell {
     this.markDeckHintSeen();
     this.toastMsg = `${josa(getCard(outId).name, '을', '를')} 뺐어요`;
     this.speakAgain = true;
-    this.deckBefore = before;
+    this.pushDeckUndo(before);
     this.deckUndoMsg = null;
     persistSave(this.save);
     this.render();
@@ -5862,7 +5868,6 @@ export class AppShell {
         this.deckLastAdded = null;
         this.pendingSwapCardId = null;
         this.toastMsg = '';
-        this.deckTabScroll = true;
         persistSave(this.save);
         this.render();
       };
@@ -8024,9 +8029,14 @@ export class AppShell {
         } else if (act === 'undoDeck') {
           sfx.play('click');
           if (this.deckBefore) getActiveDeck(this.save).cards = this.deckBefore;
-          this.deckBefore = null;
+          // One step back; if earlier single edits are remembered, the next 되돌리기 goes to the one before
+          const chained = this.deckBefore === this.deckUndoStack[this.deckUndoStack.length - 1];
+          if (chained) this.deckUndoStack.pop();
+          else this.deckUndoStack = [];
+          this.deckBefore = this.deckUndoStack.length ? this.deckUndoStack[this.deckUndoStack.length - 1] : null;
+          this.deckUndoMsg = null;
           this.deckFilled = [];
-          this.toastMsg = '방금 바꾼 것을 되돌렸어요';
+          this.toastMsg = this.deckBefore ? `되돌렸어요 · ${this.deckUndoStack.length}번 더 되돌릴 수 있어요` : '되돌렸어요';
           persistSave(this.save);
           this.render();
         } else if (act === 'resetDeckFilters') {

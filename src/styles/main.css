@@ -7062,7 +7062,7 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .dkb .dk-decks { -webkit-mask: none !important; mask: none !important; }
 .dkb .dk-firsthint { display: none; }
 .dkb .dk-mine:has(.dk-empty) .dk-status.is-bad.is-warn { visibility: visible; }
-.dkb .in-deck.is-full .tcg-box::after { content: '모두 넣음'; }
+.dkb .in-deck.is-full .tcg-box::after { content: '다 넣음'; }
 .screen.dkb.is-view .dk-stat { flex-wrap: wrap; row-gap: 6px; }
 .screen.dkb.is-view .dk-stat .dk-mini-curve { flex: 1 0 100%; min-width: 0; max-width: 100%; }
 .screen.dkb .dk-fbar .dk-freset { display: none; }
@@ -7268,7 +7268,7 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .screen.dkb.is-view .dk-tray .tcg .tcg-stats img.px-icon { display: none; }
   .screen.dkb.is-view .dk-tray .tcg .tcg-stats :is(.st-atk, .st-hp) { padding: 1px 3px; } }
 @media (orientation: portrait) and (min-height: 800px) and (max-width: 599px) {
-  .screen.dkb:not(.is-view) .dk-tray.is-dense { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-template-columns: none !important; grid-auto-columns: 70px; gap: 8px; align-content: start; height: auto !important; max-height: none !important; } }
+  .screen.dkb:not(.is-view):not(.is-info) .dk-tray.is-dense { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); grid-template-columns: none !important; grid-auto-columns: 70px; gap: 8px; align-content: start; height: auto !important; max-height: none !important; } }
 @media (max-width: 380px) {
   .dkb .dk-fbar [data-act="toggleDeckFilter"] { padding-inline: 8px; font-size: 13px; white-space: nowrap; } }
 @media (orientation: landscape) and (max-height: 500px) {
@@ -7485,3 +7485,7 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 /* Deck screen controls that were under 44px before the cleanup (home link, 등급 올리기, 덱 보기, hero chip,
    filter chips in landscape and large screens) take the full press size */
 .screen.dkb .app-bar > .hp-link, .screen.dkb .app-bar .ab-extra, .screen.dkb .dk-back, .screen.dkb .dk-chip, .screen.dkb .dk-more.is-deck button { min-height: var(--tap); }
+/* Upright phones: while the hero panel is open the card box steps aside, so the panel, the deck and 출전 all fit on screen */
+@media (orientation: portrait) { .screen.dkb.is-info .dk-box { display: none; } }
+/* Box card line under each card stays one line */
+.screen.dkb .dk-grid .dk-cell > small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
