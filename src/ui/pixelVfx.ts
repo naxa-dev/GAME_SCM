@@ -167,6 +167,8 @@ export class PixelVfxLayer {
   public artScale = 1;
   private shellImg: HTMLImageElement | null = null;
   private poisonArrowImg: HTMLImageElement | null = null;
+  private poisonSporeImg: HTMLImageElement | null = null;
+  private shadowBoltImg: HTMLImageElement | null = null;
 
   private vw = 240;
   private vh = 320;
@@ -185,6 +187,12 @@ export class PixelVfxLayer {
       const pa = new Image();
       pa.src = './assets/fx/poison_arrow.png';
       this.poisonArrowImg = pa;
+      const ps = new Image();
+      ps.src = './assets/fx/poison_spore.png';
+      this.poisonSporeImg = ps;
+      const sb = new Image();
+      sb.src = './assets/fx/shadow_bolt.png';
+      this.shadowBoltImg = sb;
     }
     this.syncSize(host);
     this.lastTs = performance.now();
@@ -1259,25 +1267,24 @@ export class PixelVfxLayer {
         maxLife: 0.18,
       });
     } else if (pr.style === 'poisonSpore') {
-      // Swirling emerald-violet toxic spore orb with orbiting venom droplets!
-      ctx.fillStyle = '#12081c';
-      ctx.fillRect(cx - 5, cy - 5, 11, 11);
-      ctx.fillStyle = '#5c2088';
-      ctx.fillRect(cx - 4, cy - 4, 9, 9);
-      ctx.fillStyle = '#3ec456';
-      ctx.fillRect(cx - 3, cy - 3, 7, 7);
-      ctx.fillStyle = '#b8ff84';
-      ctx.fillRect(cx - 2, cy - 2, 4, 4);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(cx - 2, cy - 2, 2, 2);
-      const orbA = pr.t * 24;
-      ctx.fillStyle = '#df7eff';
-      ctx.fillRect(Math.round(cx + Math.cos(orbA) * 6) - 1, Math.round(cy + Math.sin(orbA) * 6) - 1, 3, 3);
-      ctx.fillStyle = '#84ff72';
-      ctx.fillRect(Math.round(cx - Math.cos(orbA) * 6) - 1, Math.round(cy - Math.sin(orbA) * 6) - 1, 3, 3);
+      if (this.poisonSporeImg && this.poisonSporeImg.complete && this.poisonSporeImg.naturalWidth >= 64) {
+        const frame = Math.floor(Math.max(0, pr.t / Math.max(0.01, pr.dur)) * 8) % 4;
+        ctx.drawImage(this.poisonSporeImg, frame * 16, 0, 16, 16, Math.round(cx - 8), Math.round(cy - 8), 16, 16);
+      } else {
+        ctx.fillStyle = '#12081c';
+        ctx.fillRect(cx - 5, cy - 5, 11, 11);
+        ctx.fillStyle = '#5c2088';
+        ctx.fillRect(cx - 4, cy - 4, 9, 9);
+        ctx.fillStyle = '#3ec456';
+        ctx.fillRect(cx - 3, cy - 3, 7, 7);
+        ctx.fillStyle = '#b8ff84';
+        ctx.fillRect(cx - 2, cy - 2, 4, 4);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(cx - 2, cy - 2, 2, 2);
+      }
       this.particles.push({
-        x: cx - ca * 4 + (Math.random() - 0.5) * 5,
-        y: cy - sa * 4 + (Math.random() - 0.5) * 5,
+        x: cx - ca * 5 + (Math.random() - 0.5) * 5,
+        y: cy - sa * 5 + (Math.random() - 0.5) * 5,
         vx: (Math.random() - 0.5) * 14,
         vy: -4 + Math.random() * 12,
         size: 2,
@@ -1313,32 +1320,30 @@ export class PixelVfxLayer {
         maxLife: 0.18,
       });
     } else if (pr.style === 'shadowBolt') {
-      // Crisp pixel skull/crescent abyssal bolt + smooth dual-helix spiral trail!
-      ctx.fillStyle = '#080510';
-      ctx.fillRect(cx - 6, cy - 6, 13, 13);
-      ctx.fillStyle = '#2d114c';
-      ctx.fillRect(cx - 5, cy - 5, 11, 11);
-      ctx.fillStyle = pr.color;
-      ctx.fillRect(cx - 4, cy - 4, 9, 8);
-      // Crescent/skull brow & twin glowing eyes
-      ctx.fillStyle = pr.hi;
-      ctx.fillRect(cx - 3, cy - 3, 7, 3);
-      ctx.fillStyle = '#080510';
-      ctx.fillRect(cx - 3, cy, 2, 2);
-      ctx.fillRect(cx + 1, cy, 2, 2);
-      ctx.fillStyle = '#ff7be8';
-      ctx.fillRect(cx - 2, cy, 1, 1);
-      ctx.fillRect(cx + 2, cy, 1, 1);
       const orbitA = pr.t * 28;
       const ox = Math.cos(orbitA) * 6.5;
       const oy = Math.sin(orbitA) * 6.5;
-      ctx.fillStyle = '#ff7be8';
-      ctx.fillRect(Math.round(cx + ox) - 1, Math.round(cy + oy) - 1, 2, 2);
-      ctx.fillStyle = '#c88aff';
-      ctx.fillRect(Math.round(cx - ox) - 1, Math.round(cy - oy) - 1, 2, 2);
+      if (this.shadowBoltImg && this.shadowBoltImg.complete && this.shadowBoltImg.naturalWidth >= 96) {
+        const frame = Math.floor(Math.max(0, pr.t / Math.max(0.01, pr.dur)) * 8) % 4;
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+        if (ca < 0) ctx.scale(1, -1);
+        ctx.drawImage(this.shadowBoltImg, frame * 24, 0, 24, 16, -17, -8, 24, 16);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = '#080510';
+        ctx.fillRect(cx - 6, cy - 6, 13, 13);
+        ctx.fillStyle = '#2d114c';
+        ctx.fillRect(cx - 5, cy - 5, 11, 11);
+        ctx.fillStyle = pr.color;
+        ctx.fillRect(cx - 4, cy - 4, 9, 8);
+        ctx.fillStyle = pr.hi;
+        ctx.fillRect(cx - 3, cy - 3, 7, 3);
+      }
       this.particles.push({
-        x: cx - ca * 4 + ox * 0.45,
-        y: cy - sa * 4 + oy * 0.45,
+        x: cx - ca * 8 + ox * 0.35,
+        y: cy - sa * 8 + oy * 0.35,
         vx: -ca * 10 + (Math.random() - 0.5) * 8,
         vy: -sa * 10 + (Math.random() - 0.5) * 8,
         size: 2,

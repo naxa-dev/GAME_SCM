@@ -506,17 +506,17 @@ export function playFinalBossSkillVfx(
     const ordered = [...pts].sort((a, b) => a.x - b.x);
     const first = ordered[0];
     const last = ordered[ordered.length - 1];
-    playFx(host, 'eclipse_sweep', {
+    playFx(host, 'eclipse_greatsword', {
       from: first,
       to: last,
       centred: true,
       anchorLeft: true,
-      dur: 520 * speed,
+      dur: 540 * speed,
       steps: 6,
       keys: [
-        { go: -0.22, x: -24, y: -16, sx: 1.35, sy: 1.3, alpha: 0.95 },
-        { go: 0.45,  x: -10, y: -16, sx: 1.95, sy: 1.45, alpha: 1, at: 0.46 },
-        { go: 0.98,  x: 6,   y: -16, sx: 1.65, sy: 1.25, alpha: 0 },
+        { go: 0,    x: -28, y: -16, sx: 0.9,  sy: 0.95, alpha: 0.96 },
+        { go: 0.1,  x: -20, y: -16, sx: 1.06, sy: 1.06, alpha: 1, at: 0.46 },
+        { go: 0.22, x: -10, y: -16, sx: 1.1,  sy: 1.02, alpha: 0 },
       ],
     });
     ordered.forEach((pt, i) => {

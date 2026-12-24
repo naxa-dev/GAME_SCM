@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-24T00:53:24.582Z",
-  "totalFiles": 701,
+  "generatedAt": "2026-12-24T02:17:41.070Z",
+  "totalFiles": 707,
   "entries": [
     {
       "category": "01_주인공",
@@ -462,7 +462,7 @@
       "catalogPath": "03_보스/거대일러_팝아웃/stag.png",
       "assetPath": "boss/stag.png",
       "desc": "칠흑성좌의 신왕 (최종 보스 1·2페이즈 일식신황 · 어둠 UR)",
-      "sha256": "5bc68467d17772658e72cc564fa9f5a5c39e14a9844233816f5ff0c6a7a3410d"
+      "sha256": "dc8429cc49697d66ebf0af391c0ee2aee26052db0aa7155b08a669b52d09bb57"
     },
     {
       "category": "03_보스",
@@ -2762,6 +2762,13 @@
     },
     {
       "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/eclipse_greatsword.png",
+      "assetPath": "fx/eclipse_greatsword.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (eclipse_greatsword)",
+      "sha256": "2929b2510e316906d9dd6be7355a8526ea43ca0c1d2817bf89d96fbf96b35658"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
       "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/eclipse_seal.png",
       "assetPath": "fx/eclipse_seal.png",
       "desc": "전투 스킬/상태이상 이펙트 시트 (eclipse_seal)",
@@ -2811,6 +2818,13 @@
     },
     {
       "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/hero_ko_burst.png",
+      "assetPath": "fx/hero_ko_burst.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (hero_ko_burst)",
+      "sha256": "bcbbe2eac88b34d783d71cbb392ee66f80a1c606463e19e135c43c14846e61dc"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
       "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/ice_crystal_burst.png",
       "assetPath": "fx/ice_crystal_burst.png",
       "desc": "전투 스킬/상태이상 이펙트 시트 (ice_crystal_burst)",
@@ -2829,6 +2843,13 @@
       "assetPath": "fx/kain_issen.png",
       "desc": "전투 스킬/상태이상 이펙트 시트 (kain_issen)",
       "sha256": "3e879602b878a3302a36e72a92c31a64c31c4047d8e0c028c24848b7f7a5d694"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/mine_burst.png",
+      "assetPath": "fx/mine_burst.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (mine_burst)",
+      "sha256": "d30186aff41d1e79ff21e85ceef445e68f186751883b2b74e4d2dd5ca0965b36"
     },
     {
       "category": "11_스킬_전투이펙트",
@@ -2867,10 +2888,24 @@
     },
     {
       "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/poison_spore.png",
+      "assetPath": "fx/poison_spore.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (poison_spore)",
+      "sha256": "2278b72c9f0c4e3865ae9ee3af49675ad87c39c2e5e40b75c878f90cc1f38462"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
       "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/puff.png",
       "assetPath": "fx/puff.png",
       "desc": "전투 스킬/상태이상 이펙트 시트 (puff)",
       "sha256": "dda4199de26f8f1fa52203b86b52db77ad1aab6a381fb4d0cd4051f6023448cf"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/roan_banner.png",
+      "assetPath": "fx/roan_banner.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (roan_banner)",
+      "sha256": "e6d4c474ff923b544dcbc859c887327c0da897e923b3986949394383ffb6b322"
     },
     {
       "category": "11_스킬_전투이펙트",
@@ -2906,6 +2941,13 @@
       "assetPath": "fx/seal_candle.png",
       "desc": "전투 스킬/상태이상 이펙트 시트 (seal_candle)",
       "sha256": "2deca45b926a088b8f5e2a8603e90f2199f5f4d3bbad237bb4f1f66c8efcb8fd"
+    },
+    {
+      "category": "11_스킬_전투이펙트",
+      "catalogPath": "11_스킬_전투이펙트/전투이펙트_FX/shadow_bolt.png",
+      "assetPath": "fx/shadow_bolt.png",
+      "desc": "전투 스킬/상태이상 이펙트 시트 (shadow_bolt)",
+      "sha256": "48cfd77a26653dfd8e39e63f696fa3908800c4792cb94525b289eceaaa5b2f69"
     },
     {
       "category": "11_스킬_전투이펙트",
