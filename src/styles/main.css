@@ -7973,3 +7973,8 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
   .st-screen.is-buy .st-gift .st-claim { margin-top: 4px !important; }
   .st-screen.is-buy .st-gift .st-odds { min-height: 30px; }
 }
+/* Sell tab on tall phones: the merchant a step smaller and against the right edge, so the picked card's lines
+   ("팔 수 있는 12장 · 가진 12장") keep 8px+ clear of him */
+@media (orientation: portrait) and (min-height: 760px) and (max-width: 600px) {
+  .st-screen.is-sell .cf-altar .cf-seller { height: 108px !important; width: auto !important; margin-right: -14px !important; flex: none; }
+}
