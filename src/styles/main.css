@@ -7555,3 +7555,23 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 /* Codex reward line reads as one sentence at any width (flex split it into scattered words in a narrow column) */
 .cx-rsum { display: block; padding: 13px 12px; min-height: 0; }
 .cx-rsum b { white-space: nowrap; }
+.rating-card { position: relative; }
+.rating-card .rating-later { position: absolute; top: 6px; right: 8px; min-height: 44px; padding: 0 10px; }
+/* One gold call per screen: codex reward rows and the new-deck choices are gold-rimmed, the screen's main button stays the only filled gold */
+.bk-rewards li button[data-claim-ms], li.is-ready button[data-claim-ms] { background: rgba(58, 44, 14, .92) !important; color: #ffe7a3 !important; box-shadow: inset 0 0 0 1.5px #f2cf7c !important; }
+.dk-new-bar button[data-act="newDeck"] { background: rgba(58, 44, 14, .92) !important; color: #ffe7a3 !important; box-shadow: inset 0 0 0 1.5px #f2cf7c !important; }
+.dk-new-bar button[data-act="newDeck"][data-new-kind="auto"] { background: #f2cf7c !important; color: #1c1406 !important; }
+/* Summon: the ad-odds link reads as a link, not a heading */
+.sm-ad-odds { text-decoration: underline; text-underline-offset: 3px; font-size: 12.5px !important; opacity: .85; }
+/* Store gifts: the reward line stays on one line in landscape so both claim buttons line up */
+@media (orientation: landscape) and (max-height: 500px) { .st-screen.is-buy .st-gift small b { white-space: nowrap; font-size: 12.5px; } }
+/* Codex element tabs: the count fits inside its tab */
+.cx-tabs button small, .bk-tabs button small { font-size: 10.5px; white-space: nowrap; letter-spacing: -.02em; }
+/* Free duel: locked rivals are readable tiles, not dark holes */
+.du-foes .du-lockface { background: rgba(58, 62, 84, .92) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); }
+.du-foes .du-lockface small { color: #cfd4e6; }
+.du-foes .du-lockface .px-icon { opacity: .95; }
+.duel-room .du-foes .hp-face.is-locked { opacity: 1 !important; filter: none !important; }
+.bk-tabs [role="tab"] { min-width: 0; }
+.bk-tabs [role="tab"] small, .bk-tabs [role="tab"] em { font-size: 10px !important; letter-spacing: -.03em; white-space: nowrap; }
+.duel-room .du-foes .is-locked .face.du-lockface { opacity: .9 !important; filter: none !important; }

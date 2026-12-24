@@ -23,7 +23,8 @@ const STEPS = [
   '[data-act="openBattleMenu"]',
   '[data-act="cancelResetSave"]',
   '[data-act="cancelBulkSell"]',
-  '[data-act="dismissRating"]',
+  // The rating ask: back means 나중에, never 다시 묻지 않기
+  '[data-act="laterRating"]',
   '[data-act="closeDaily"]',
   '[data-act="closeTower"]',
   '[data-act="cancelImport"]',

@@ -130,6 +130,7 @@ import {
   getStageStarArray,
   getWorldRegion,
   getStageFor,
+  replayGold,
   hasClaimableRegionStarChest,
   isHardModeActive,
   isHardModeUnlocked,
@@ -712,6 +713,8 @@ export class AppShell {
   /** Set by the home star-chest button: the region road to open, where the chest waits */
   private chestRegion: string | null = null;
   private briefingStageId: string | null = null;
+  /** The store rating ask waits for a win in this session (set when a battle is won, cleared by 나중에) */
+  private ratingReady = false;
   private chestInfo: string | null = null;
   /** Region and next gate last scrolled to, so the road only jumps when that changes */
   private pathShown = '';
@@ -1378,7 +1381,8 @@ export class AppShell {
   /** Losing the same gate again and again makes the next try a little easier */
   private courage(stageId: string): number {
     const key = `${this.isHardWorld() ? 'hard:' : ''}${stageId}`;
-    return this.lossRun.id === key ? Math.min(3, this.lossRun.n) * 6 : 0;
+    // Up to five losses in a row count (+30): the third was a ceiling a stuck new player hit (screen review 2026-12-24)
+    return this.lossRun.id === key ? Math.min(5, this.lossRun.n) * 6 : 0;
   }
 
   /** Reward cards left unturned: chance picks one. Returns its name. */
@@ -1552,6 +1556,7 @@ export class AppShell {
         grantCardsToSave(this.save, [cardId]);
       },
       onFinish: fin => {
+        if (fin.won) this.ratingReady = true;
         // After an ad revive the battle reports again. The loss before it was settled already:
         // a second loss changes nothing, a win takes that loss back (its count and its 25 gold) and is counted once
         if (fin.revived) {
@@ -1642,8 +1647,8 @@ export class AppShell {
               : [];
             const lands = !battleHard && firstClear && ws.id === 'border_5' ? '다섯 지역이 열렸어요. 어디든 먼저 가도 돼요' : '';
             firstClearBonus = firstClear ? ws.firstClearGold : 0;
-            // Repeat clear farming dampener: 60% base gold on repeat clears
-            const baseGold = firstClear ? ws.rewardGold : Math.max(25, Math.round(ws.rewardGold * 0.6));
+            // Repeat clear farming dampener: replayGold (70%, at least 40)
+            const baseGold = firstClear ? ws.rewardGold : replayGold(ws);
             rewardGold = baseGold + firstClearBonus;
             this.save.gold += rewardGold;
 
@@ -2311,7 +2316,7 @@ export class AppShell {
             ${st.twist ? `<p class="br-twist">${st.twist.text}</p>` : ''}
             <ul class="br-goals">${goals.map((text, i) => `<li class="${got[i] ? 'on' : ''}">${pxIcon('star', 13)} ${text}${got[i] ? '<span class="sr-only"> (받음)</span>' : ''}</li>`).join('')}</ul>
             ${gift}
-            <p><b>보상</b> ${done ? Math.max(25, Math.round(st.rewardGold * 0.6)) : st.rewardGold + st.firstClearGold}골드, 카드 후보 3장 중 1장</p>
+            <p><b>보상</b> ${done ? replayGold(st) : st.rewardGold + st.firstClearGold}골드, 카드 후보 3장 중 1장</p>
             <p><b>상대 카드</b> ${foeCards}</p>
             <p><b>${ground.name}</b> ${ground.fullDesc}</p>
             <details class="br-more"><summary>보상 카드 등급 확률</summary><p>후보 3장마다 ${odds}${done || st.nodeKind === 'normal' ? '' : ', 처음 이기면 한 장은 한 등급 높게'}${done && st.nodeKind === 'boss' ? ' (다시 이기면 11~14관문과 같은 확률)' : ''}. ${stageRewardPity(hard).limit}번 안에 ${GRADE_NAMES[stageRewardPity(hard).grade]} 이상이 꼭 나와요 (지금 ${GRADE_NAMES[stageRewardPity(hard).grade]} 없이 ${(hard ? this.save.stageRewardPityHard : this.save.stageRewardPity) ?? 0}번)</p></details>
@@ -2770,7 +2775,7 @@ export class AppShell {
             <h2><button class="dk-name" data-act="toggleRenameDeck" aria-label="${escapeAttr(deck.name)}, 덱 이름 바꾸기${this.save.decks.length > 1 ? '·삭제' : ''}">${escapeAttr(deck.name)}</button> <button class="hp-link dk-rename" data-act="toggleRenameDeck" tabindex="-1" aria-hidden="true"><img class="px-ui-ic" src="./assets/ui/icons/pencil.png" width="14" height="14" alt="" draggable="false" />${this.save.decks.length > 1 ? ' 이름 · 삭제' : ' 이름 변경'}</button></h2>
             <div class="dk-stat">
               <p class="dk-count ${check.ok ? '' : 'is-bad'}"><b>${deck.cards.length}</b> / ${MAX_DECK_SIZE}장<small>${short > 0 ? `<em>${short}장 더 넣어 주세요</em>` : ''}</small></p>
-              <p class="dk-rule">같은 카드 ${MAX_COPIES}장까지 · Lv.1 생물 <b class="${lv1Creatures < MIN_LV1_CREATURES ? 'is-bad' : ''}">${lv1Creatures}</b>장 (${MIN_LV1_CREATURES}장 이상 필요)</p>
+              <p class="dk-rule">같은 카드 ${MAX_COPIES}장까지 · Lv.1 생물 ${MIN_LV1_CREATURES}장 이상 (지금 <b class="${lv1Creatures < MIN_LV1_CREATURES ? 'is-bad' : ''}">${lv1Creatures}</b>장)</p>
               ${miniCurve}
             </div>
           </div>
@@ -3020,7 +3025,7 @@ export class AppShell {
           ${gemDoor(GEM_COST_SINGLE, true)}`
               : `${
                   freeTen
-                    ? `<button class="hp-go is-tall is-free" data-act="gemSummon10">10회 소환 <span>무료</span><small>${tab === 'standard' ? '10번째 카드 ★★★ 이상 확정 · 없는 카드 먼저' : '10번째 카드 ★★★ 이상 · 상시에서 쓰면 여러 속성을 고루'}</small></button>`
+                    ? `<button class="hp-go is-tall is-free" data-act="gemSummon10">10회 소환 <span>무료</span><small>${tab === 'standard' ? '10번째 카드 ★★★ 이상 확정 · 없는 카드 먼저' : '10번째 카드 ★★★ 이상 확정'}</small></button>`
                     : gems >= GEM_COST_TEN
                       ? `<button class="hp-go is-tall" data-act="gemSummon10">10회 소환 <span>${pxIcon('gem', 15)} ${GEM_COST_TEN}</span><small>10번째 카드 ★★★ 이상 확정 · 소환 뒤 보석 ${(gems - GEM_COST_TEN).toLocaleString()}개</small></button>`
                       : gemDoor(GEM_COST_TEN, false)
@@ -4997,6 +5002,8 @@ export class AppShell {
 
   private renderRatingModal(): string {
     if (this.save.ratingPromptHandled) return '';
+    // Asked right after a win, back on the home or map screen, never the moment the app opens
+    if (!this.ratingReady) return '';
     if (this.screen !== 'home' && this.screen !== 'stages') return '';
     if (this.activeVn || this.save.pendingVn || this.briefingStageId || this.equipModalOpen || this.missionModalOpen || this.saveRoomOpen) return '';
     // Never on top of another window
@@ -5006,6 +5013,7 @@ export class AppShell {
     return `
       <div class="modal-backdrop rating-modal-backdrop" role="dialog" aria-modal="true" aria-label="평점 남기기">
         <div class="rating-card">
+          <button class="hp-link rating-later" data-act="laterRating">나중에</button>
           <div class="rating-art" aria-hidden="true"><i class="hp-light"></i>${renderCharacterSpriteHtml(MASTERS[getActiveDeck(this.save).masterId].motif)}</div>
           <h3>첫 지역 수호자를 물리쳤어요!</h3>
           <p>카드 로드: 촛불의 봉인이 즐거우셨다면 스토어에 짧은 응원과 별점을 남겨 주세요. 다음 업데이트에 큰 힘이 돼요!</p>
@@ -7333,6 +7341,11 @@ export class AppShell {
           this.save.ratingPromptHandled = true;
           persistSave(this.save);
           window.open?.(PLAY_STORE_WEB_URL, '_blank', 'noopener,noreferrer');
+          this.render();
+        } else if (act === 'laterRating') {
+          // Back (or 나중에) only puts the ask away for now; it comes again after a later win
+          sfx.play('click');
+          this.ratingReady = false;
           this.render();
         } else if (act === 'dismissRating') {
           sfx.play('click');
