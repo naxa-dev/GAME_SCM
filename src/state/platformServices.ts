@@ -68,7 +68,7 @@ export function importVerifiedBackupCode(code: string): { ok: boolean; data?: Pa
     const compact = code.trim().replace(/\s+/g, '');
     if (!compact) return { ok: false, reason: '옮기기 코드를 붙여 넣어 주세요' };
     if (compact.length > MAX_BACKUP_CODE_LENGTH) return { ok: false, reason: '이 게임의 옮기기 코드가 아니에요. 다시 복사해 주세요' };
-    if (!/^cr3_/i.test(compact)) return { ok: false, reason: '코드 앞부분(CR3_)이 빠졌어요. 처음부터 다시 복사해 주세요' };
+    if (!/^cr3_/i.test(compact)) return { ok: false, reason: '옮기기 코드가 아니에요. CR3_로 시작하는 코드를 처음부터 끝까지 복사해 주세요' };
     let payload = compact.slice(4);
     if (!payload || !/^[A-Za-z0-9+/_-]+={0,2}$/.test(payload)) {
       return { ok: false, reason: '코드에 다른 글자가 섞였어요. 다시 복사해 주세요' };

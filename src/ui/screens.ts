@@ -2090,10 +2090,10 @@ export class AppShell {
     const modeBar = `
       <div class="wm-modes" role="group" aria-label="월드맵 난이도 선택">
         <button class="wm-mode-btn ${!hard ? 'on' : ''}" data-world-mode="normal" aria-pressed="${!hard}" aria-label="보통, 별 ${comb.maxNormal}개 중 ${comb.normal}개${hasClaimableRegionStarChest(this.save, undefined, false) ? ', 받을 별 상자 있음' : ''}">
-          보통 ${comb.normal}/${comb.maxNormal}★${hasClaimableRegionStarChest(this.save, undefined, false) ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}
+          보통 ${comb.normal}/${comb.maxNormal}★${hard && hasClaimableRegionStarChest(this.save, undefined, false) ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}
         </button>
         <button class="wm-mode-btn is-hard ${hard ? 'on' : ''} ${hardUnlocked ? '' : 'is-locked'}" data-world-mode="hard" aria-pressed="${hard}" aria-disabled="${!hardUnlocked}" aria-label="${hardUnlocked ? `검은 촛불, 별 ${comb.maxHard}개 중 ${comb.hard}개${hasClaimableRegionStarChest(this.save, undefined, true) ? ', 받을 별 상자 있음' : ''}` : '검은 촛불 (어려움), 보통 모드 마지막 관문을 깨면 열려요'}">
-          <img class="px-ui-ic wm-hard-ic" src="./assets/ui/icon_hard_candle.png" width="18" height="18" alt="" draggable="false" /> ${hardUnlocked ? `검은 촛불 ${comb.hard}/${comb.maxHard}★` : `${pxIcon('lock', 12)} 검은 촛불`}${hardUnlocked && hasClaimableRegionStarChest(this.save, undefined, true) ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}
+          <img class="px-ui-ic wm-hard-ic" src="./assets/ui/icon_hard_candle.png" width="18" height="18" alt="" draggable="false" /> ${hardUnlocked ? `검은 촛불 ${comb.hard}/${comb.maxHard}★` : `${pxIcon('lock', 12)} 검은 촛불`}${hardUnlocked && !hard && hasClaimableRegionStarChest(this.save, undefined, true) ? '<i class="hm-dot" aria-hidden="true"></i>' : ''}
         </button>
         ${hardUnlocked ? `<span class="wm-total-stars">합계 <b>${comb.total}</b>/${comb.maxTotal}★</span>` : ''}
       </div>`;
@@ -3220,7 +3220,7 @@ export class AppShell {
     if (this.storeTab === 'buy') {
       const wares = [
         { id: 'gift', ad: 'gems', art: 'shop_gift', left: gemsLeft, reward: `보석 ${AD_REWARD_GEMS}개`, tag: `오늘 ${gemsLeft} / ${DAILY_AD_LIMITS.gems.maxPerDay}`, name: '오늘의 무료 보석', go: `광고 보고 받기, 보석 ${AD_REWARD_GEMS}개` },
-        { id: 'pull', ad: 'freePull', art: 'pack_star', left: pullLeft, reward: '무료 카드 1장 (상시 소환)', tag: `오늘 ${pullLeft} / ${DAILY_AD_LIMITS.freePull.maxPerDay}`, name: '오늘의 무료 카드', go: '광고 보고 받기, 무료 카드 1장' },
+        { id: 'pull', ad: 'freePull', art: 'pack_star', left: pullLeft, reward: '무료 카드 1장', tag: `오늘 ${pullLeft} / ${DAILY_AD_LIMITS.freePull.maxPerDay}`, name: '오늘의 무료 카드', go: '광고 보고 받기, 무료 카드 1장' },
       ];
       const art = (w: (typeof wares)[number]) =>
         `<span class="wr">${w.left > 0 ? '<i class="st-ad is-px" aria-hidden="true"><img src="./assets/ui/st_ad_badge.png" width="32" height="16" alt="" draggable="false" /></i>' : clockBack ? '<i class="st-done" aria-hidden="true">대기</i>' : `<i class="st-done" aria-hidden="true">받음</i>`}<img src="./assets/ui/${w.left > 0 ? w.art : `${w.art}_claimed`}.png" alt="" draggable="false" /></span>`;
@@ -3280,7 +3280,7 @@ export class AppShell {
         .map(c => {
           const locked = isCardLocked(this.save, c.id);
           const n = getSpareCount(this.save, c.id);
-          return `<button class="dk-cell is-have ${c.id === pick?.id ? 'is-picked' : ''} ${locked ? 'is-out is-locked' : ''}" data-sell-pick="${c.id}" data-hold-card="${c.id}" aria-pressed="${c.id === pick?.id}" aria-label="${c.name}${locked ? ', 잠금' : `, 팔 수 있는 카드 ${n}장, 한 장에 ${getCardSellPrice(c.id)}골드`}">${renderCardFace(c)}<small>${locked ? `${pxIcon('lock', 11)} 잠금` : `<span>${pxIcon('gold', 11)}${getCardSellPrice(c.id)}</span><span>${n}장</span>`}</small></button>`;
+          return `<button class="dk-cell is-have ${c.id === pick?.id ? 'is-picked' : ''} ${locked ? 'is-out is-locked' : ''}" data-sell-pick="${c.id}" data-hold-card="${c.id}" aria-pressed="${c.id === pick?.id}" aria-label="${c.name}${locked ? ', 잠금' : `, 팔 수 있는 카드 ${n}장, 한 장에 ${getCardSellPrice(c.id)}골드`}">${renderCardFace(c)}<small>${locked ? `${pxIcon('lock', 11)} 잠금` : `<span>${pxIcon('gold', 11)}${getCardSellPrice(c.id)}골드</span><span>${n}장</span>`}</small></button>`;
         })
         .join('');
       const filtered = this.elFilter !== 'all' || this.rarityFilter !== 'all' || this.typeFilter !== 'all' || this.tribeFilter !== 'all' || this.gradeFilter !== 'all' || Boolean(this.deckSearchQuery.trim());
@@ -4852,7 +4852,7 @@ export class AppShell {
       const bossId = withGrade(this.day7BossChoice, 3);
       const cardOf = (d: (typeof ATTENDANCE_DAYS)[number]) => (d.day === 7 ? bossId : d.bonusCardId);
       const text = (d: (typeof ATTENDANCE_DAYS)[number]) =>
-        [cardOf(d) ? `${d.day === 7 ? '고른 보스: ' : ''}${getCard(cardOf(d)!).name} (희귀 등급)` : '', d.gems ? `보석 ${d.gems}개` : '', d.gold ? `${d.gold}골드` : ''].filter(Boolean).join(', ');
+        [cardOf(d) ? `${d.day === 7 ? '고른 보스: ' : ''}${getCard(cardOf(d)!).name} (희귀 홀로)` : '', d.gems ? `보석 ${d.gems}개` : '', d.gold ? `${d.gold}골드` : ''].filter(Boolean).join(', ');
       const art = (d: (typeof ATTENDANCE_DAYS)[number]) =>
         cardOf(d)
           ? renderCardFace(getCard(cardOf(d)!))

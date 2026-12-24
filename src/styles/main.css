@@ -7598,3 +7598,7 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .gear-room:has(.gr-toast.is-ask, .hp-copy > .gr-toast) .gr-resonance { visibility: hidden; }
 /* Short landscape: the top links still take a full fingertip */
 @media (orientation: landscape) and (max-height: 500px) { .hp-top > .hp-link, .hp-top .rg-back .hp-link { min-height: 44px; } }
+/* Bulk craft result: many cards scroll inside their own strip and the big card shrinks, so 확인 is always on screen */
+@media (orientation: portrait) { .turn-room:has(.cr-strip) .hp-figure { display: none; } }
+.turn-room .cr-strip { max-height: 38vh; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+@media (orientation: landscape) and (max-height: 500px) { .turn-room .cr-strip { max-height: 46vh; } .turn-room:has(.cr-strip) .hp-figure { max-height: 60vh; } }
