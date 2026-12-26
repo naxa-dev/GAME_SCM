@@ -8506,3 +8506,7 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .wm-screen .wm-join > .wm-join-face { position: relative; flex: none; width: 34px; height: 34px; overflow: hidden; }
 .wm-screen .wm-join > .wm-join-face > * { position: absolute; inset: 0; width: 34px; height: 34px; margin: 0; }
 @media (orientation: landscape) and (max-height: 500px) { .wm-screen .wm-info > .wm-join.wm-join { margin: 0; } .wm-screen .wm-join > .wm-join-face, .wm-screen .wm-join > .wm-join-face > * { width: 24px; height: 24px; } }
+/* Michael's six wings are wider than any other giant: kept clear of the health at the side of the briefing */
+.brief-room .hp-figure .px-sprite[src*='/seraph.'] { max-width: min(76vw, 100%); object-fit: contain; object-position: bottom center; }
+/* The cloak is taller than any pair of wings: the whole of it fits its tile */
+.gear-room .gr-items:not([aria-label^="발밑"]) [aria-label^="여행자의 낡은 망토"] img { transform: scale(.92); }

@@ -63,7 +63,7 @@ const MOVING_UNITS_160 = new Set<string>([
   'vampire', 'vampire_usurer',
   'wisp', 'wisp_fire', 'wisp_water', 'wisp_cherub', 'wisp_undead',
   'wolf', 'wolf_forest', 'panther_forest', 'wolf_undead',
-  'captain', 'chloe', 'draco', 'erin', 'gawain', 'leon', 'morgan', 'roan', 'twins',
+  'captain', 'chloe', 'draco', 'erin', 'gawain', 'leon', 'morgan', 'roan', 'twins', 'warden',
 ]);
 
 /** Dedicated card art files in public/assets/cards/ (all 120 collectible cards + 3 tokens). */

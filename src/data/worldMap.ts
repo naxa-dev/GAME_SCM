@@ -443,7 +443,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     nodeKind: 'elite',
     terrain: 'border',
     name: '변경 수비 조장',
-    sprite: 'knight',
+    sprite: 'warden',
     title: '국경 마을 · 제4관문',
     masterId: 'kain',
     el: 'fire',

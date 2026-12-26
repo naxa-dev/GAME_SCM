@@ -475,6 +475,8 @@ export function gearPicture(id: HeroId, equipId: string, slot: EquipSlot, tier: 
   return cached(`gear:${id}:${equipId}:${tier}`, () => {
     const ctx = newCanvas(C, C);
     if (slot === 'weapon') ctx.drawImage(atlas.get('floor')!, col(equipId) * FW, floorRow(tier) * FH, FW, FH, 0, 0, FW, FH);
+    // The traveler's cloak is worn as a cape, but shown whole, hood and clasp, in the free cells under the body
+    else if (slot === 'armor' && col(equipId) === 0) cell(ctx, id, COLS.length, gearRow(id, tier, 1));
     else cell(ctx, id, col(equipId), gearRow(id, tier, slot === 'armor' ? 0 : 1));
     const b = bounds(ctx);
     return crop(ctx, b.x, b.y, b.w, b.h);

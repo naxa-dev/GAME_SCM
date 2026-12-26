@@ -1,7 +1,7 @@
 /** Height of each trimmed sprite in art pixels. Written by the art export. */
 export const SPRITE_HEIGHT: Record<string, number> = {
   archer: 53, archer_fire: 54, archer_light: 57, archer_neutral: 55, assassin: 52,
-  bat: 46, beast: 54, bone_soul: 46, captain: 58, cerberus: 57,
+  bat: 46, beast: 54, bone_soul: 46, captain: 58, warden: 58, cerberus: 57,
   chloe: 55, cleric: 54, crab: 46, demon: 121, draco: 58,
   dragon: 116, drake_forest: 54, erin: 55, fenrir: 114, gawain: 57,
   glacier: 59, glacier_cannon: 54, golem: 58, golem_neutral: 57, griffin: 56,
@@ -11,7 +11,7 @@ export const SPRITE_HEIGHT: Record<string, number> = {
   mage: 55, mage_frost: 55, mage_light: 56, mantis_forest: 54, mercenary: 55,
   merchant: 56, morgan: 56, mushroom: 48, nox: 54, paladin: 59,
   paladin_forest: 58, panther_forest: 43, pegasus_light: 60, phoenix: 56, reaper: 58,
-  roan: 55, sellsword: 55, sera: 56, seraph: 119, siren: 54,
+  roan: 55, sellsword: 55, sera: 56, seraph: 108, siren: 54,
   skadi: 120, skeleton: 53, skeleton_pawn: 50, slime: 42, sol: 119,
   sprout: 48, squire_light: 55, stag: 131, stag_face: 76, surt: 118,
   token: 44, treant: 124, twins: 56, valkyrie: 59, vampire: 56,

@@ -51,6 +51,8 @@ export function changeOpeningHand(st: GameState, side: 0 | 1, picks: number[]) {
  */
 export function withoutLookalikes(deck: string[], heroSprite: string | undefined): string[] {
   if (!heroSprite) return deck;
+  // The border sergeant got his own picture (12/26); his deck keeps the swap it was balanced with
+  if (heroSprite === 'warden') heroSprite = 'knight';
   return deck.map(id => {
     const def = getCard(id);
     if (def.type !== 'creature' || def.motif !== heroSprite) return id;

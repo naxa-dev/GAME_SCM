@@ -8,15 +8,9 @@
 - **배경음악 사용권:** 배경음악 8곡을 상업적으로 써도 되는지 확인하고, 필요하면 출처 표기를 정하기.
 - **유료 상품(결제):** 상점 '상품' 탭에 세 상품(전투 2배속, 광고 제거, 주인공 5명 열기)의 자리를 만들었어요(12/24). [12/26] 결제를 붙일 때까지 탭을 숨겼어요(사용자 결정). `src/data/products.ts`의 `BILLING_READY`를 `true`로 바꾸면 다시 나와요. 사업자 등록 뒤에 할 일: 가격 정하기, Play 결제와 구매 복원 붙이기, `src/data/products.ts`의 `BILLING_READY` 켜기. 광고 제거를 산 사람의 선물 버튼은 '바로 받기'로 바꿔요.
 
-## [12/26] 총평 9점까지 필요한 그림 (중요한 순서)
-코드로 고칠 수 있는 것은 먼저 고쳤어요. 아래는 새 그림이 있어야 점수가 더 오르는 것들이에요. 공통 말: `16-bit pixel art, crisp hard pixels, no anti-aliasing, dark brown outline, light from the upper left, dark fantasy, navy and gold palette, transparent background, no text`
-
-| 순서 | 파일 | 크기 | 쓰는 곳 | 한국어 요약 | 영어 프롬프트 (공통 말 뒤에 붙이기) |
-|---|---|---|---|---|---|
-| 1 | `public/assets/sprites/seraph.png` | 122x118 | 소환 첫 화면과 '대천사 미카엘' 카드·보스 | 타이틀에는 얼굴이 보이는데 카드에서는 검은 구멍에 눈만 있어요. 몸통도 갈색으로 뭉개져요 | `archangel Michael, calm noble face clearly visible under a white hood, short golden hair, clean bright gold plate armor with readable shapes, six white feathered wings spread wide, golden halo, large glowing greatsword held low, facing right, full body` |
-| 2 | `public/assets/sprites/warden.png` | 62x58 | 국경 4관문 '변경 수비 조장' | 지금은 내 카드 '홍련의 기사'와 같은 그림이에요 | `chibi border garrison sergeant, broad-shouldered veteran in dented steel armor and a red wool cloak, tower shield with a torch emblem, short spear, stern face, facing right, full body` |
-| 3 | 망토 그림 (`src/art/heroLook.ts`가 그리는 등 장식) | 64x64 | 장비 '여행자의 낡은 망토' | 이름은 망토인데 그림이 날개처럼 보여요 | `worn brown traveler's cloak seen from behind, frayed hem, simple bronze clasp, no wings` |
-| 4 | `public/assets/ui/day7_chest.png` | 64x64 | 출석 7일째 보상 | 마지막 날이 특별해 보이게 | `open royal treasure chest overflowing with blue gems and gold coins, warm candle glow, small crown on top` |
+## [12/26] 총평 9점까지 필요한 그림
+- [12/26] **끝남:** 부탁한 그림 4장을 모두 받아서 넣었어요. 대천사 미카엘(카드, 보스, 아이콘, 전투 동작), 변경 수비 조장(관문 그림, 전투 동작), 여행자의 낡은 망토(장비 목록과 주인공 6명이 입은 모습, 겉모습 3단계), 출석 7일째 상자.
+- 다음 그림을 부탁할 때 잘 통한 말: `chibi super-deformed, 2.5 heads tall, simple big shapes, low detail, large chunky pixels, limited color palette, crisp hard pixels, no anti-aliasing, dark brown outline, light from the upper left, transparent background, no text`
 
 
 ## 밸런스 메모 (남은 것)

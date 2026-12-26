@@ -43,9 +43,9 @@ export const STANDS_AT: Record<string, number> = {
   kraken: -16, lancer_aqua: -21, lancer_fire: -18, lancer_light: -20, lancer: -18, lancer_neutral: -22, leon: -22,
   leviathan: -8, lindwurm: -14, mage_frost: -14, mage_light: -18, mage: -15, mantis_forest: -18, mercenary: -22,
   morgan: -22, mushroom: -16, paladin_forest: -20, paladin: -18, panther_forest: -12, pegasus_light: -18, phoenix: -14,
-  reaper: -15, sellsword: -24, seraph: -10, siren: -13, skadi: -11, skeleton: -18, skeleton_pawn: -18,
+  reaper: -15, sellsword: -24, seraph: -6, siren: -13, skadi: -11, skeleton: -18, skeleton_pawn: -18,
   slime: -12, sol: -18, sprout: -14, squire_light: -14, surt: -13, token: -16, treant: -12,
   twins: -22, valkyrie: -17, vampire: -18, vampire_usurer: -18, vine_beast: -13, whelp_fire: -10, wisp_cherub: -14,
-  wisp_fire: -12, wisp: -14, wisp_undead: -19, wisp_water: -16, wolf_forest: -13, wolf: -10, wolf_undead: -14,
+  warden: -2, wisp_fire: -12, wisp: -14, wisp_undead: -19, wisp_water: -16, wolf_forest: -13, wolf: -10, wolf_undead: -14,
   wyrm_water: -18, wyvern_fire: -12,
 };

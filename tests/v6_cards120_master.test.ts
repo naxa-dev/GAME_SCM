@@ -98,7 +98,7 @@ describe('v6.0 — 120-Card Master Roster, 5 Spatial Chess/Janggi Keywords, 4 El
     expect(STARTER_DECK_UNDEAD.some(id => getCard(id).el === 'fire')).toBe(false);
     expect(getCard('tok_bone_soul').motif).toBe('bone_soul');
     expect(getCard('tok_vine_beast').motif).toBe('vine_beast');
-    expect(Object.keys(SPRITE_HEIGHT).length).toBe(88);
+    expect(Object.keys(SPRITE_HEIGHT).length).toBe(89); // 88 + the border sergeant (12/26)
     for (const key of Object.keys(SPRITE_HEIGHT)) {
       const spriteAbs = resolve(process.cwd(), `public/assets/sprites/${key}.png`);
       expect(existsSync(spriteAbs), `Missing sprite PNG: public/assets/sprites/${key}.png`).toBe(true);

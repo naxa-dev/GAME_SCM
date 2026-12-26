@@ -200,7 +200,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         bg: 'drill',
         actors: [
           { pos: 'left', sprite: 'roan', name: '로안', emotion: 'normal' },
-          { pos: 'right', sprite: 'knight', name: '변경 수비 조장', emotion: 'angry', flip: true },
+          { pos: 'right', sprite: 'warden', name: '변경 수비 조장', emotion: 'angry', flip: true },
         ],
         speakerSlot: 'right',
         speakerName: '변경 수비 조장',
@@ -211,7 +211,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         bg: 'drill',
         actors: [
           { pos: 'left', sprite: 'roan', name: '로안', emotion: 'angry' },
-          { pos: 'right', sprite: 'knight', name: '변경 수비 조장', emotion: 'normal', flip: true },
+          { pos: 'right', sprite: 'warden', name: '변경 수비 조장', emotion: 'normal', flip: true },
         ],
         speakerSlot: 'left',
         speakerName: '로안',
