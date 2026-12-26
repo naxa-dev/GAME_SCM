@@ -379,7 +379,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     difficulty: 'easy',
     manaBonus: 0,
     quote: '앞줄에 생물을 세워 주인공을 지켜 보세요!',
-    archetype: '기초 전열 호위 · Lv.1 전개',
+    archetype: '기초 앞줄 호위 · Lv.1 전개',
     rewardGold: 80,
     firstClearGold: 120,
     deck: BORDER_DECK,
@@ -394,7 +394,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     nodeKind: 'normal',
     terrain: 'border',
     name: '순찰 사수 린',
-    sprite: 'archer',
+    sprite: 'archer_neutral',
     title: '국경 마을 · 제2관문',
     masterId: 'kain',
     fullMasterId: 'sera',
@@ -402,7 +402,7 @@ const BORDER_STAGES: WorldStageDef[] = [
     hp: 15,
     difficulty: 'easy',
     manaBonus: 0,
-    quote: '활은 앞줄을 넘어와요. 차례마다 한 번, 자리를 공짜로 옮겨 보세요!',
+    quote: '제 포탄은 앞줄을 넘어와요. 차례마다 한 번, 자리를 공짜로 옮겨 보세요!',
     archetype: '원거리 견제 · 위치 기동',
     rewardGold: 90,
     firstClearGold: 140,
@@ -473,8 +473,8 @@ const BORDER_STAGES: WorldStageDef[] = [
     hp: 15,
     difficulty: 'easy',
     manaBonus: 0,
-    quote: '성좌신왕의 촛불 안개를 헤치고 나아갈 자격이 있는지, 내 검으로 시험하겠다!',
-    archetype: '중립 지휘관 · 전열 진형 돌파',
+    quote: '성좌신왕의 촛불 안개를 헤치고 나아갈 자격이 있는지, 내 도끼로 시험하겠다!',
+    archetype: '중립 지휘관 · 앞줄 진형 돌파',
     rewardGold: 180,
     firstClearGold: 300,
     deck: scaleEnemyDeck(BASE_ELEMENT_DECKS.neutral, 1),
@@ -781,7 +781,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
         name: '격류의 심연룡 레비아탄',
         sprite: 'leviathan',
         hp: 34,
-        archetype: '냉기 태고 수호자 · 전열 붕괴 & 빙결 보스',
+        archetype: '냉기 태고 수호자 · 앞줄 붕괴 & 빙결 보스',
         quote: '심해의 정적을 깨운 대가로, 만년설의 해일이 모든 진형을 뒤집으리라!',
         rewardCardId: 'w_leviathan',
         rewardEquipId: 'eq_head_water',
@@ -1008,6 +1008,15 @@ function hardGateHp(base: WorldStageDef): number {
   return Math.round((base.hp * (boss ? 1.15 : 1.28) + (boss ? 4 : 2)) * 1.25 * (HARD_HP_ADJ[base.id] ?? 1));
 }
 
+/** First win at gates 1-5 of the land a player begins with: the border pays 200-480, so the road does not drop to 95 (12/26, owner's decision) */
+export const FIRST_LAND_GOLD = 250;
+
+/** Whether this is the one land the player set out for first; the other lands keep their own pay */
+function beganFirst(save: SaveData, regionId: string): boolean {
+  const first = save.clearedStages.map(getWorldStage).find(x => x && LAND_TIERS.has(x.regionId));
+  return !first || first.regionId === regionId;
+}
+
 /** The gate as this player meets it (supports Normal Mode and Hard Mode '검은 촛불'). */
 export function getStageFor(
   save: SaveData,
@@ -1038,7 +1047,9 @@ export function getStageFor(
   if (!hardMode) {
     // The first land's opening gates are still played gently, like the border: the jump in the rival's play was
     // the cliff (12/24, docs/BALANCE.md). An easy rival fields 고급 cards at most, as everywhere (GRADE_BAND)
-    return tiers && base.stageNo <= 3 && getGateTier(save, stageId) === 0
+    if (tiers && base.stageNo <= 5 && beganFirst(save, base.regionId))
+      base = { ...base, firstClearGold: Math.max(base.firstClearGold, FIRST_LAND_GOLD - base.rewardGold) };
+    return tiers && base.stageNo <= 5 && getGateTier(save, stageId) === 0
       ? { ...base, difficulty: 'easy', deck: bandDeck(base.deck, 'easy', base.stageNo, false, cardCost) }
       : base;
   }

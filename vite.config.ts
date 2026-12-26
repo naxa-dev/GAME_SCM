@@ -30,8 +30,28 @@ function losslessWebp(): Plugin {
   };
 }
 
+/**
+ * Pixel corners: every plainly rounded box (5px and up, pills too) steps in like a drawn pixel frame, so buttons and
+ * panels match the pixel art. A browser without corner-shape keeps the round corner written in the CSS.
+ * Circles (50%) and mixed corners are left alone. To leave one rule round, write its radius as calc(12px).
+ */
+const pixelCorners = {
+  postcssPlugin: 'pixel-corners',
+  Declaration: {
+    'border-radius'(decl: { value: string; important: boolean; cloneAfter(o: object): void }) {
+      const px = /^(\d+)px$/.exec(decl.value);
+      if (px && +px[1] >= 5) {
+        const step = +px[1] >= 8 ? 'l' : 's';
+        decl.cloneAfter({ prop: 'corner-shape', value: 'var(--px-shape, round)' });
+        decl.value = `var(--px-${step}, ${decl.value})`;
+      } else if (/%|calc/.test(decl.value)) decl.cloneAfter({ prop: 'corner-shape', value: 'round' });
+    },
+  },
+};
+
 export default defineConfig({
   base: './',
+  css: { postcss: { plugins: [pixelCorners] } },
   plugins: [losslessWebp()],
   server: {
     port: 5173,

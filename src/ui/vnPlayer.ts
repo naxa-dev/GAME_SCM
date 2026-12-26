@@ -301,7 +301,7 @@ export class VnPlayer {
             <button class="hp-link ${this.autoMode ? 'on' : ''}" data-vn-act="toggleAuto" aria-pressed="${this.autoMode}">${this.autoMode ? '자동 켜짐' : '자동'}</button>
             <button class="hp-link" data-vn-act="cycleSpeed">속도: ${SPEED_LABELS[this.vnSpeed]}</button>
           </span>
-          <button class="hp-link ${this.skipArmed ? 'is-armed' : ''}" data-vn-act="skip">${this.skipArmed ? '한 번 더 누르면 건너뛰기' : '건너뛰기'}</button>
+          <button class="hp-link ${this.skipArmed ? 'is-armed' : ''}" data-vn-act="skip">${this.skipArmed ? '정말 건너뛰기' : '건너뛰기'}</button>
         </header>
 
         <div class="vn-actors" data-vn-tap="1">${present.map(renderActor).join('')}</div>

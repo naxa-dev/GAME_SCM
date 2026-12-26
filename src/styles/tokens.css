@@ -77,3 +77,5 @@
 .g3 { --rar: var(--grade-3); --rar-glow: rgba(85, 174, 248, 0.40); }
 .g4 { --rar: var(--grade-4); --rar-glow: rgba(198, 120, 255, 0.50); }
 .g5 { --rar: var(--grade-5); --rar-glow: rgba(243, 205, 99, 0.62); }
+/* [12/26] Pixel corners (see pixelCorners in vite.config.ts): how far a box's corner steps in */
+@supports (corner-shape: notch) { :root { --px-shape: notch; --px-l: 4px; --px-s: 3px; } }

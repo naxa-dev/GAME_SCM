@@ -119,7 +119,7 @@ export const STAGES: StageDef[] = [
     id: 'st1', chapter: 1, name: '견습 기사 레온', sprite: 'leon', title: '제1관문 · 왕국 훈련장',
     masterId: 'kain', el: 'fire', hp: 22, difficulty: 'easy', manaBonus: 0,
     quote: '앞줄부터 단단히 세워 봐! 내 돌격과 불길을 뚫을 수 있을까?',
-    archetype: '전열 돌격과 화상으로 몰아치는 화염 덱', rewardGold: 80, firstClearGold: 150,
+    archetype: '앞줄 돌격과 화상으로 몰아치는 화염 덱', rewardGold: 80, firstClearGold: 150,
     deck: [
       'f_imp','f_imp','f_wolf','f_wolf','f_vanguard','f_vanguard','f_cinder','f_mage',
       'n_merc','n_merc','f_knight','f_knight','f_wyvern','n_captain',
@@ -183,7 +183,7 @@ export const STAGES: StageDef[] = [
     id: 'st6', chapter: 6, name: '적염의 패왕 드라코', sprite: 'draco', title: '제6관문 · 용암 화구',
     masterId: 'kain', el: 'fire', hp: 32, difficulty: 'hard', manaBonus: 1,
     quote: '수르트의 진군과 바하무트의 염폭 앞에 방어선은 의미가 없다!',
-    archetype: '바하무트 염폭과 수르트 전열 돌파가 결합된 화염 덱', rewardGold: 230, firstClearGold: 360,
+    archetype: '바하무트 염폭과 수르트 앞줄 돌파가 결합된 화염 덱', rewardGold: 230, firstClearGold: 360,
     deck: [
       'f_imp','f_whelp','f_whelp','f_wolf','f_vanguard','f_cinder','f_cannoneer','f_mage',
       'f_knight','f_wyvern','f_phoenix','f_cerberus',

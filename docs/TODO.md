@@ -6,12 +6,22 @@
 코드로는 할 수 없고 직접 결정하거나 콘솔·웹에서 처리해야 하는 일이에요.
 - **Play Console 등록:** 순서와 답은 `docs/PLAY_CONSOLE.md`. 개인정보처리방침(https://naxa-dev.github.io/privacy.html)과 app-ads.txt는 올렸고, 앱의 `PRIVACY_URL`과 문의 메일(`sounghan94@gmail.com`)에 넣었어요. 남은 일: 계정 종류(개인/조직) 결정, 업로드 키 만들기, 출시 빌드 올리기.
 - **배경음악 사용권:** 배경음악 8곡을 상업적으로 써도 되는지 확인하고, 필요하면 출처 표기를 정하기.
-- **유료 상품(결제):** 상점 '상품' 탭에 세 상품(전투 2배속, 광고 제거, 주인공 5명 열기)의 자리를 만들었어요(12/24). 지금은 가격 없이 '준비 중'이에요. 사업자 등록 뒤에 할 일: 가격 정하기, Play 결제와 구매 복원 붙이기, `src/data/products.ts`의 `BILLING_READY` 켜기. 광고 제거를 산 사람의 선물 버튼은 '바로 받기'로 바꿔요.
+- **유료 상품(결제):** 상점 '상품' 탭에 세 상품(전투 2배속, 광고 제거, 주인공 5명 열기)의 자리를 만들었어요(12/24). [12/26] 결제를 붙일 때까지 탭을 숨겼어요(사용자 결정). `src/data/products.ts`의 `BILLING_READY`를 `true`로 바꾸면 다시 나와요. 사업자 등록 뒤에 할 일: 가격 정하기, Play 결제와 구매 복원 붙이기, `src/data/products.ts`의 `BILLING_READY` 켜기. 광고 제거를 산 사람의 선물 버튼은 '바로 받기'로 바꿔요.
+
+## [12/26] 총평 9점까지 필요한 그림 (중요한 순서)
+코드로 고칠 수 있는 것은 먼저 고쳤어요. 아래는 새 그림이 있어야 점수가 더 오르는 것들이에요. 공통 말: `16-bit pixel art, crisp hard pixels, no anti-aliasing, dark brown outline, light from the upper left, dark fantasy, navy and gold palette, transparent background, no text`
+
+| 순서 | 파일 | 크기 | 쓰는 곳 | 한국어 요약 | 영어 프롬프트 (공통 말 뒤에 붙이기) |
+|---|---|---|---|---|---|
+| 1 | `public/assets/sprites/seraph.png` | 122x118 | 소환 첫 화면과 '대천사 미카엘' 카드·보스 | 타이틀에는 얼굴이 보이는데 카드에서는 검은 구멍에 눈만 있어요. 몸통도 갈색으로 뭉개져요 | `archangel Michael, calm noble face clearly visible under a white hood, short golden hair, clean bright gold plate armor with readable shapes, six white feathered wings spread wide, golden halo, large glowing greatsword held low, facing right, full body` |
+| 2 | `public/assets/sprites/warden.png` | 62x58 | 국경 4관문 '변경 수비 조장' | 지금은 내 카드 '홍련의 기사'와 같은 그림이에요 | `chibi border garrison sergeant, broad-shouldered veteran in dented steel armor and a red wool cloak, tower shield with a torch emblem, short spear, stern face, facing right, full body` |
+| 3 | 망토 그림 (`src/art/heroLook.ts`가 그리는 등 장식) | 64x64 | 장비 '여행자의 낡은 망토' | 이름은 망토인데 그림이 날개처럼 보여요 | `worn brown traveler's cloak seen from behind, frayed hem, simple bronze clasp, no wings` |
+| 4 | `public/assets/ui/day7_chest.png` | 64x64 | 출석 7일째 보상 | 마지막 날이 특별해 보이게 | `open royal treasure chest overflowing with blue gems and gold coins, warm candle glow, small crown on top` |
+
 
 ## 밸런스 메모 (남은 것)
 4관문 벽, 재도전 체력, 다시 깬 관문 골드, 신왕과 검은 촛불의 주인공 차이는 고침(BALANCE.md의 [12/24] 조정).
 - [12/24] **판매가 차이:** ★ 카드 판매 10골드와 장비 판매 150골드의 차이가 커요. 이번에는 그대로 두었어요.
-- [12/24] **첫 지역 4관문:** 1~3관문을 쉽게 이은 뒤라 4관문에서 한 번 더 뛰어요(서툰 플레이어 66% → 20%). 테스터가 막히면 쉬운 구간을 5관문까지 늘려요.
 - [12/24] **접전 늘리기:** 아슬아슬하게 끝나는 판이 약 10%뿐이에요. 테스터 반응을 보고 정해요.
 - [12/24] **검은 촛불 보스:** 수호자를 세 명 이긴 뒤에는 평균 73%로 조금 쉽고, 클로에의 일식신황은 20%로 어려워요.
 

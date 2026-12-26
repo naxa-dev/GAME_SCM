@@ -748,7 +748,7 @@ export function validateDeck(cards: string[], collection: Record<string, number>
   return { ok: true };
 }
 
-export function buildAutoDeck(collection: Record<string, number>, preferEl?: ElementType, preferTribe?: Tribe): string[] {
+export function buildAutoDeck(collection: Record<string, number>, preferEl?: ElementType, preferTribe?: Tribe, counterEl?: ElementType | null): string[] {
   const pool: string[] = [];
   for (const c of COLLECTIBLE_CARDS) {
     let room = MAX_COPIES;
@@ -790,7 +790,9 @@ export function buildAutoDeck(collection: Record<string, number>, preferEl?: Ele
   // A land of another element does nothing for this hero: it goes in only when nothing else is left
   const fitsLand = (id: string) => getCard(id).type !== 'land' || !preferEl || getCard(id).el === preferEl || getCard(id).el === 'neutral';
   const deck: string[] = [];
-  pickBy(id => getCard(id).type === 'creature' && tierOf(id) === 1, 12, deck);
+  // Against a known rival: up to four creatures that hit its element for 1.5x go in first
+  if (counterEl && counterEl !== preferEl) pickBy(id => getCard(id).type === 'creature' && tierOf(id) === 1 && getCard(id).el === counterEl, 4, deck);
+  pickBy(id => getCard(id).type === 'creature' && tierOf(id) === 1, 12 - deck.length, deck);
   pickBy(id => getCard(id).type === 'creature' && tierOf(id) === 2, 5, deck);
   pickBy(id => getCard(id).type === 'creature' && tierOf(id) === 3, 1, deck);
   pickBy(id => getCard(id).type === 'trap', 2, deck);

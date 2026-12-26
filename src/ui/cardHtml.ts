@@ -21,7 +21,7 @@ const STAR_PILL_STYLE: Record<Rarity, string> = {
 
 function renderRarityStarsBadge(r: Rarity): string {
   const stars = rarityStarsLabel(r);
-  return `<span class="tcg-stars rar-${r}" title="태생 ${stars}" style="display:inline-flex;align-items:center;padding:1px 3.5px;border-radius:4px;background:rgba(10,12,24,0.88);border:1px solid;font-size:clamp(7px,calc(var(--tw,108px)*0.075),10px);font-weight:900;line-height:1.1;letter-spacing:-0.06em;box-shadow:0 2px 4px rgba(0,0,0,0.72);${STAR_PILL_STYLE[r]}">${stars}</span>`;
+  return `<span class="tcg-stars rar-${r}" title="태생 ${stars}" style="display:inline-flex;align-items:center;padding:1px 3.5px;border-radius:4px;background:rgba(10,12,24,0.88);border:1px solid;font-size:clamp(8.5px,calc(var(--tw,108px)*0.085),11px);font-weight:900;line-height:1.1;letter-spacing:-0.06em;box-shadow:0 2px 4px rgba(0,0,0,0.72);${STAR_PILL_STYLE[r]}">${stars.length >= 3 ? `<b class="sl">${stars}</b><b class="ss">${stars.length}★</b>` : stars}</span>`;
 }
 
 const FLOAT_MOTIFS = new Set<ArtMotif>([
@@ -121,15 +121,9 @@ export function renderCardFace(c: CardDef, opts?: CardFaceOpts): string {
     c.type === 'creature' && (c.tier ?? 1) >= 2
       ? `<span class="tcg-tier">Lv.${c.tier}</span>`
       : '';
-  const rightKindTag =
-    c.type !== 'creature'
-      ? `<span class="tcg-kind-pill">${cardShortKind(c)}</span>`
-      : '';
   const starsBadge = renderRarityStarsBadge(c.rarity);
   const facBadge = `<span class="tcg-fac" title="${FACTIONS[fac].name} 진영"><img src="./assets/ui/fac_${fac}.png" alt="" draggable="false" /></span>`;
-  const topRightHtml = rightKindTag
-    ? `<div class="tcg-top-right" style="flex-direction:column;align-items:flex-end;gap:2px;"><span style="display:inline-flex;align-items:center;gap:2.5px;">${starsBadge}${facBadge}</span>${rightKindTag}</div>`
-    : `<div class="tcg-top-right">${starsBadge}${facBadge}</div>`;
+  const topRightHtml = `<div class="tcg-top-right">${starsBadge}${facBadge}</div>`;
 
   const stats =
     c.type === 'creature'
@@ -514,7 +508,9 @@ export function renderCardDetailModalHtml(
   dock?: string,
   sellable?: (id: string) => number,
   /** Why summon or craft is still shut, shown on the default buttons */
-  locks: { shop?: string; craft?: string } = {}
+  locks: { shop?: string; craft?: string } = {},
+  /** Battle only: how this creature stands on the board now */
+  now = ''
 ): string {
   const c = getCard(cardId);
   const bId = baseId(cardId);
@@ -566,6 +562,7 @@ export function renderCardDetailModalHtml(
       <div class="hp-copy">
         <p class="hp-role">${role}</p>
         <h2 class="cr-name">${c.name}</h2>
+        ${now}
         <p class="cr-desc">${c.desc}</p>
         <div class="cr-notes">${notes}${source}</div>
       </div>

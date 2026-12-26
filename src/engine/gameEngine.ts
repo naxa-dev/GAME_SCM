@@ -609,7 +609,6 @@ export function predictAttack(
     }
     if (isMasterAtk && getEffectiveAtk(st, opp, OP.masterSlot) > 0) {
       counter += Math.max(0, getEffectiveAtk(st, opp, OP.masterSlot) - Math.max(0, (P.equipWardLeft ?? 0) - (OP.equip?.thornsReflect ?? 0)));
-      notes.push('주인공 반격');
     }
     return { dmg, counter, superEff: false, shield: absorbedAll, why: notes.join(', ') || undefined };
   }
@@ -1867,6 +1866,8 @@ function drawCards(st: GameState, side: 0 | 1, ev: GameEvent[] | null, exactCoun
     drawn++;
   }
   if (drawn > 0) pushEv(ev, { kind: 'draw', side, count: drawn });
+  // A full hand takes no card: said over the player's hero, so a promised draw never fails in silence
+  else if (side === 0 && exactCount && P.hand.length >= RULES.maxHand) pushEv(ev, { kind: 'buff', side, slot: P.masterSlot, text: '손패가 가득 차 못 뽑았어요' });
 }
 
 function startTurn(st: GameState, ev: GameEvent[] | null) {
@@ -2630,7 +2631,7 @@ function doPlayCreature(
           for (const fs of [0, 1, 2]) {
             if (fs !== currentSlot && P.board[fs]) {
               P.board[fs]!.tempAtk = (P.board[fs]!.tempAtk ?? 0) + fx.value;
-              pushEv(ev, { kind: 'buff', side, slot: fs, text: `전열 +${fx.value}` });
+              pushEv(ev, { kind: 'buff', side, slot: fs, text: `앞줄 +${fx.value}` });
             }
           }
         }
@@ -3980,7 +3981,7 @@ function doMove(st: GameState, side: 0 | 1, from: number, to: number, ev: GameEv
     if (bid === 'f_cerberus' && s < 3 && !c.tempDouble && !hasSkill(c, 'double')) {
       c.tempDouble = true;
       c.atkLeft += 1;
-      pushEv(ev, { kind: 'buff', side, slot: s, text: '전열 돌입: 연타!' });
+      pushEv(ev, { kind: 'buff', side, slot: s, text: '앞줄 돌입: 연타!' });
     }
 
     // Surt moving triggers column fire wave (1/turn)

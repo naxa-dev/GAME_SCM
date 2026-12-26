@@ -8123,3 +8123,386 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .cf-altar [data-rc-unslot] :is(.tcg-frame, .tcg-popout) { filter: brightness(1.3) saturate(1.1); }
 .cf-altar [data-rc-unslot] .tcg-popout { bottom: 6%; --max-pop-w: 1; --max-pop-h: .8; }
 .cf-altar [data-rc-unslot] .tcg { overflow: hidden; }
+
+/* --- Hero page: one hero at a time, large, on their own land --- */
+.hr-page { position: fixed; inset: 0; z-index: 60; display: grid; grid-template: auto minmax(150px, 34vh) minmax(0, 1fr) auto / minmax(0, 1fr); padding: max(10px, env(safe-area-inset-top)) 20px max(16px, env(safe-area-inset-bottom)); background: #07080f; isolation: isolate; overflow: hidden; word-break: keep-all; animation: hpScene .3s ease-out; }
+.hr-page.el-fire { --hr: #ff7a45; } .hr-page.el-forest { --hr: #7fd36b; } .hr-page.el-water { --hr: #6cc4ff; } .hr-page.el-light { --hr: #ffd873; } .hr-page.el-dark { --hr: #b58aff; } .hr-page.el-neutral { --hr: #d5d9e6; }
+.hr-page > header { display: flex; align-items: center; gap: 12px; }
+.hr-page > header h2 { margin: 0; color: #fff; font: 800 18px/1 var(--font-ui); }
+.hr-page > header .hp-link { min-height: 44px; }
+.hr-art { position: relative; display: flex; align-items: flex-end; justify-content: center; min-height: 0; margin-inline: -20px; overflow: hidden; }
+.hr-art::before { content: ''; position: absolute; inset: 10% 10% 0; background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--hr) 60%, transparent), transparent 68%); }
+.hr-art img { position: relative; height: 100%; width: 100%; object-fit: cover; object-position: 50% 0; image-rendering: pixelated; -webkit-mask: linear-gradient(180deg, #000 82%, transparent); mask: linear-gradient(180deg, #000 82%, transparent); animation: hrIn .32s ease-out; }
+@keyframes hrIn { from { opacity: 0; transform: translateX(24px); } }
+.hr-art.is-shut img { filter: saturate(.55) brightness(.72); }
+.hr-step { position: absolute; top: 50%; left: 8px; z-index: 2; width: 44px; height: 44px; margin-top: -22px; border: 0; border-radius: 50%; background: rgba(7, 8, 15, .6); color: #fff; font: 700 24px/1 var(--font-ui); }
+.hr-step.is-next { left: auto; right: 8px; }
+.hr-body { min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 4px 0 16px; -webkit-mask: linear-gradient(180deg, #000 calc(100% - 18px), transparent); mask: linear-gradient(180deg, #000 calc(100% - 18px), transparent); }
+.hr-body::-webkit-scrollbar { display: none; }
+.hr-body p { margin: 0; }
+.hr-role { display: flex; align-items: center; gap: 5px; color: var(--hr); font: 700 14px/1.3 var(--font-ui); }
+.hr-body h3 { margin: 0; color: #fff; font: 800 34px/1.15 var(--font-ui); letter-spacing: -.03em; }
+.hr-body h3 em { color: #ffd98a; font: 700 15px/1 var(--font-ui); letter-spacing: 0; }
+.hr-line { margin-top: 4px !important; color: #eef0f8; font: 600 15px/1.45 var(--font-ui); }
+.hr-said { margin-top: 6px !important; color: #ffd98a; font: 600 13.5px/1.4 var(--font-ui); }
+.hr-body dl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0; }
+.hr-body dl div { padding: 7px 12px; border-radius: 10px; background: rgba(255, 255, 255, .07); }
+.hr-body dt { color: #a4abc2; font: 600 12px/1.2 var(--font-ui); }
+.hr-body dd { margin: 2px 0 0; color: #fff; font: 800 18px/1.2 var(--font-ui); }
+.hr-schools { display: grid; gap: 8px; }
+.hr-school { display: grid; gap: 2px; width: 100%; padding: 10px 12px; border: 0; border-radius: 12px; background: rgba(12, 14, 26, .78); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); color: #d9deec; text-align: left; font: 500 13.5px/1.45 var(--font-ui); word-break: keep-all; }
+.hr-school small { color: #a4abc2; font: 600 12px/1.3 var(--font-ui); }
+.hr-school b { color: #fff; font: 800 16px/1.3 var(--font-ui); }
+.hr-school.on { box-shadow: inset 0 0 0 2px #f3cd78; background: rgba(58, 44, 14, .55); }
+.hr-school.on small { color: #ffd98a; }
+.hr-school.is-shut b { color: #b9bfd3; }
+.hr-more { margin-top: 10px !important; color: #c3c8d9; font: 500 13.5px/1.45 var(--font-ui); }
+.hr-more b { display: block; color: #ffe2a0; font-weight: 700; }
+.hr-cards { margin-top: 14px; }
+.hr-cards > b { color: #fff; font: 700 14px/1 var(--font-ui); }
+.hr-cards > div { display: flex; gap: 10px; margin-top: 8px; }
+.hr-cards button { padding: 0; border: 0; background: none; }
+.hr-cards .tcg { --tw: 92px; width: 92px; pointer-events: none; }
+.hr-foot { display: grid; gap: 10px; padding-top: 8px; }
+.hr-foot .hp-go { width: 100%; }
+.hr-faces { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+.hr-face { position: relative; display: grid; justify-items: center; gap: 4px; min-height: 60px; padding: 4px 0; border: 0; border-radius: 10px; background: none; color: #b9bfd3; font: 600 12px/1.1 var(--font-ui); }
+.hr-face .face { width: 42px; height: 42px; border-radius: 10px; }
+.hr-face.on { color: #fff; background: rgba(255, 255, 255, .1); }
+.hr-face.on .face { box-shadow: 0 0 0 2px #f3cd78; }
+.hr-face.is-shut .face { filter: brightness(.55); }
+.hr-face > i { position: absolute; top: 28px; right: 8px; }
+.hr-lock { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 58px; margin: 0; padding: 0 12px; border-radius: 16px; background: rgba(255, 255, 255, .09); color: #ffe2a0; font: 700 14px/1.35 var(--font-ui); text-align: center; }
+@media (max-height: 700px) and (orientation: portrait) { .hr-page { grid-template-rows: auto 168px minmax(0, 1fr) auto; } .hr-body h3 { font-size: 27px; } }
+@media (orientation: landscape) {
+  .hr-page { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 28px; }
+  .hr-page > header { grid-column: 1 / -1; }
+  .hr-art { grid-area: 2 / 1 / span 2; margin: 0; }
+  .hr-art img { object-fit: contain; object-position: 50% 100%; }
+  .hr-body { grid-area: 2 / 2; }
+  .hr-foot { grid-area: 3 / 2; }
+}
+@media (orientation: landscape) and (max-height: 500px) { .hr-foot { gap: 4px; padding-top: 4px; } .hr-face { min-height: 44px; } .hr-face .face { width: 28px; height: 28px; } .hr-face > i { display: none; } .hr-foot .hp-go, .hr-lock { min-height: 44px; } .hr-body h3 { font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { .hr-page, .hr-art img { animation: none; } }
+
+/* --- Deck, portrait: name, count and hero on one line, so the cards start high --- */
+.dk-now { display: none; }
+.dk-makeup .dk-pills { margin: 2px 0 4px; }
+.screen.dkb .dk-makeup .dk-pills > span { font-size: 12px; }
+@media (orientation: portrait) and (max-width: 599px) {
+  .screen.dkb .dk-title h2, .screen.dkb .dk-nth, .screen.dkb .dk-stat .dk-count { display: none !important; }
+  .screen.dkb .dk-title { display: block; min-height: 52px; padding: 0 !important; }
+  .screen.dkb .dk-title > .dk-decks { max-width: calc(100% - 104px) !important; margin: 0 !important; padding: 0 !important; -webkit-mask: none; mask: none; }
+  .screen.dkb .dk-title .dk-decks .dk-list-btn { display: flex; align-items: center; gap: 8px; width: 100%; height: auto; min-height: 48px; padding: 0 4px 0 0; border: 0; box-shadow: none; text-align: left; }
+  .screen.dkb .dk-list-btn::after { content: none; }
+  .dk-now { display: grid; gap: 1px; min-width: 0; }
+  .dk-now b { overflow: hidden; color: #fff; font: 800 19px/1.25 var(--font-ui); letter-spacing: -.02em; text-overflow: ellipsis; white-space: nowrap; }
+  .dk-now small { color: #b9bfd3; font: 600 13px/1.2 var(--font-ui); }
+  .dk-now small.is-bad { color: #ff9a8d; }
+  .screen.dkb.is-pick .dk-rule { display: none; }
+  .screen.dkb.is-pick .dk-mine .dk-status:not(.is-note):not(.is-bad) { display: none; }
+  .screen.dkb.is-pick .dk-mine .dk-tray.dk-tray { display: flex !important; height: 116px !important; max-height: 116px !important; }
+  .screen.dkb.is-pick .dk-tray > button { flex: none; }
+  .screen.dkb .dk-tray > .dk-all.dk-all { height: 98px; }
+}
+/* ×n always sits on the top edge of its own card, in the strip and in the full view alike */
+@media (orientation: portrait) and (max-width: 480px) {
+  .screen.dkb.is-view .dk-tray > button .dk-x.dk-x { top: -8px !important; bottom: auto !important; }
+  .screen.dkb.is-view .dk-mine .dk-tray.dk-tray { row-gap: 14px !important; padding-top: 10px !important; }
+}
+.wm-next .wm-chest-go { min-height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: rgba(255, 91, 77, .22); color: #ffdfa6; font: 700 13.5px/1 var(--font-ui); }
+/* The button that starts a fight looks the same everywhere */
+:is(.brief-room, .dkb, .wm-screen, .rg-screen) :is(.hp-go:not(:disabled):not(.is-locked)), .hr-foot .hp-go { background: linear-gradient(180deg, #ffe39a, #f2c45a 55%, #e0a93a); box-shadow: inset 0 -4px 0 rgba(120, 72, 10, .45), inset 0 1px 0 rgba(255, 255, 255, .6), 0 6px 18px rgba(0, 0, 0, .35); color: #241703; }
+.hr-page .hp-link.dk-back { display: inline-flex !important; align-items: center; margin: 0; padding: 0 12px 0 0; background: none; box-shadow: none; }
+@media (orientation: portrait) and (max-width: 599px) {
+  .screen.dkb.is-view .dk-title { height: auto !important; max-height: none !important; }
+  .screen.dkb.is-view .dk-mine .dk-status { position: static !important; }
+  .screen.dkb.is-view .dk-mine .dk-status:not(.is-note):not(.is-bad) { display: none !important; }
+}
+/* --- A reward received --- */
+.rw-pop { position: fixed; inset: 0; z-index: 900; pointer-events: none; }
+.rw-pop > .rw-card { position: absolute; left: 50%; top: 42%; display: grid; justify-items: center; gap: 4px; padding: 16px 28px; border-radius: 18px; background: radial-gradient(ellipse at center, rgba(10, 11, 22, .94) 40%, rgba(10, 11, 22, .72)); box-shadow: inset 0 0 0 1.5px rgba(243, 205, 120, .7), 0 0 60px rgba(243, 205, 120, .35); transform: translate(-50%, -50%); animation: rwCard 1.7s ease-out both; white-space: nowrap; }
+.rw-card small { color: #ffe2a0; font: 700 14px/1.3 var(--font-ui); }
+.rw-card b { display: flex; align-items: center; gap: 8px; color: #fff; font: 900 34px/1.2 var(--font-ui); font-variant-numeric: tabular-nums; }
+.rw-pop.is-big .rw-card b { font-size: 46px; color: #ffe39a; }
+.rw-pop > i { position: absolute; left: 50%; top: 42%; }
+@keyframes rwCard { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 14% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); } 24%, 78% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -62%) scale(.96); } }
+/* --- Trial tower: the floors ahead, bottom to top --- */
+.tw-floors { position: absolute; left: 0; top: 6px; z-index: 3; display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.tw-floors li { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; width: 74px; height: 28px; border-radius: 3px; background: linear-gradient(180deg, #3b3f55, #272a3b); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), inset 0 -5px 0 rgba(0, 0, 0, .28); color: #c3c8d9; font: 700 12.5px/1 var(--font-ui); }
+.tw-floors li.is-guard { background: linear-gradient(180deg, #6b3540, #43212b); color: #ffd0c4; }
+.tw-floors li.is-title { background: linear-gradient(180deg, #6d5726, #443514); color: #ffe39a; }
+.tw-floors li.on { width: 86px; background: linear-gradient(180deg, #ffe39a, #e0a93a); color: #241703; box-shadow: 0 0 18px rgba(243, 205, 120, .6); }
+.tw-floors li.is-past { opacity: .55; }
+/* --- Today's candle: seven real candles --- */
+.dc-week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin: 10px 0 2px; padding: 0; list-style: none; }
+.dc-week li { display: grid; justify-items: center; gap: 3px; color: #a4abc2; font: 600 12px/1.2 var(--font-ui); }
+.dc-week li img { width: 32px; height: 32px; image-rendering: pixelated; filter: grayscale(1) brightness(.5); }
+.dc-week li.on img { filter: drop-shadow(0 0 7px #ffb84d); }
+.dc-week li.is-next img { filter: grayscale(.5) brightness(.8); animation: dcNext 1.2s ease-in-out infinite alternate; }
+@keyframes dcNext { to { filter: grayscale(0) brightness(1.1) drop-shadow(0 0 6px #ffb84d); } }
+.dc-week li.on, .dc-week li.is-next { color: #fff; }
+.dc-week li em { color: #8fe3aa; font-style: normal; font-weight: 700; }
+.dc-week li em.is-rare { color: #8cc8ff; }
+/* --- Selling: the cards come first, the merchant is one line --- */
+@media (orientation: portrait) {
+  .st-screen.is-sell .cf-seller { display: none; }
+  .st-screen.is-sell .cf-altar.is-sell:has(.st-hint) { min-height: 0 !important; height: auto !important; padding: 6px 0 !important; }
+  .st-screen.is-sell .cf-altar .st-buyer { position: static !important; margin: 0 !important; transform: none !important; }
+  .st-screen.is-sell .cf-altar .st-hint, .st-screen.is-sell .st-status-row.is-idle { display: none !important; }
+}
+/* --- Gear: nothing below moves when the words above change --- */
+@media (orientation: portrait) and (min-height: 760px) { .gear-room .hp-copy { min-height: 172px; align-content: start; } }
+/* Craft: with the filter open only one 모두 빼기 */
+.cf-screen:has([data-act="toggleDeckFilter"][aria-expanded="true"]) .cf-clear.is-row { display: none !important; }
+/* A failed craft looks failed: grey, dimmed card */
+.turn-room.is-down .hp-figure .tcg { filter: grayscale(.9) brightness(.65); }
+.turn-room.is-down .cr-name { color: #c3c8d9 !important; }
+/* Forging: three hammer blows, then gold light, or a grey shudder */
+.gear-room.is-forged .hp-figure .px-sprite { animation: gfHit .12s linear 3, gfGold .9s .36s ease-out; }
+.gear-room.is-forged .hp-figure::after { content: ''; position: absolute; inset: -10%; pointer-events: none; background: radial-gradient(circle at 50% 55%, rgba(255, 233, 160, .95), rgba(243, 205, 120, .4) 30%, transparent 60%); animation: gfBurst .9s .36s ease-out both; }
+.gear-room.is-misforged .hp-figure .px-sprite { animation: gfHit .12s linear 3, gfGrey .7s .36s ease-out; }
+@keyframes gfHit { 50% { translate: 0 6px; filter: brightness(1.8); } }
+@keyframes gfGold { 0% { filter: brightness(3); scale: 1.12; } 100% { filter: none; scale: 1; } }
+@keyframes gfGrey { 0% { filter: grayscale(1) brightness(.45); translate: -7px 0; } 25% { translate: 7px 0; } 50% { translate: -4px 0; } 100% { filter: none; translate: 0 0; } }
+@keyframes gfBurst { 0% { opacity: 0; transform: scale(.3); } 20% { opacity: 1; } 100% { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .gear-room:is(.is-forged, .is-misforged) .hp-figure .px-sprite, .gear-room.is-forged .hp-figure::after { animation: none; } .gear-room.is-forged .hp-figure::after { content: none; } }
+/* Ten cards: the best one carries its name, the last stands in the middle */
+.sum-room .sum-grid.sum-grid.n10 > :first-child .tcg-name { visibility: visible !important; font-size: 15px !important; }
+@media (orientation: portrait) { .sum-room .sum-grid.sum-grid.n10 > :last-child { grid-column: 1 / -1; justify-self: center; } }
+/* Card names on small cards: the plain font, as large as the name's own length lets it be */
+:is(.screen.dkb .dk-grid, .st-screen .dk-grid, .cf-screen .dk-grid, .ms-screen .dk-grid, .sum-room .sum-grid.sum-grid.n10 > :not(:first-child)) .tcg .tcg-name { font-family: var(--font-ui) !important; }
+@media (orientation: portrait) {
+  .screen.dkb.is-view .dk-tray .dk-face .tcg .tcg-name.tcg-name { font-size: clamp(10px, calc(var(--tw, 72px) * .92 / var(--nl, 6)), 12px) !important; letter-spacing: -.04em; }
+  .sum-room .sum-grid.sum-grid.n10 > :not(:first-child) .tcg-name { font-size: clamp(9.5px, calc(var(--sw, 80px) * .9 / var(--nl, 6)), 12px) !important; letter-spacing: -.04em; }
+}
+.bk-tabs [role="tab"] small, .bk-tabs [role="tab"] em { font-size: 11px !important; letter-spacing: -.05em; }
+.screen.dkb.is-view .dk-mine .dk-status.is-first { display: none !important; }
+/* Briefing: the boss's rage first and boxed; my own answer to its weakness */
+.cr-notes .br-rage { padding: 8px 12px; border-radius: 10px; background: rgba(140, 32, 36, .5); box-shadow: inset 0 0 0 1px rgba(255, 140, 110, .6); color: #ffe3da; text-align: left; }
+.cr-notes .br-rage b { color: #ffb09a; }
+.br-mine { white-space: nowrap; color: #ffe39a; font-weight: 700; }
+.br-mine::before { content: '· '; }
+.brief-room .gr-stats { padding: 6px 10px; border-radius: 10px; background: rgba(8, 9, 16, .55); }
+.brief-room > .hp-top { z-index: 5; }
+/* World map: the block under the map keeps one height for every land, so the island never moves */
+@media (orientation: portrait) and (min-height: 701px) { .wm-screen .wm-info { min-height: 256px; } }
+@media (orientation: portrait) and (max-width: 599px) { .screen.dkb.is-view .dk-title, .screen.dkb.is-view .dk-makeup { flex: none !important; } }
+/* The black-candle world looks like another place: drained land, violet night, embers in the dark */
+.wm-screen.is-hard .wm-land { filter: grayscale(.55) brightness(.62) contrast(1.18) sepia(.35) hue-rotate(265deg) saturate(1.7) drop-shadow(0 0 26px rgba(170, 40, 110, .55)); }
+.wm-screen.is-hard::before, .rg-screen.is-hard::before { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .75; background: radial-gradient(circle at 18% 82%, #ff7a5a 0 1.5px, transparent 2.5px), radial-gradient(circle at 72% 64%, #d65bff 0 1.5px, transparent 2.5px), radial-gradient(circle at 44% 32%, #ff9a6b 0 1px, transparent 2px), radial-gradient(circle at 88% 22%, #d65bff 0 1px, transparent 2px); background-size: 150px 190px, 190px 230px, 130px 170px, 210px 260px; animation: hardEmber 9s linear infinite; }
+@keyframes hardEmber { to { background-position: 0 -190px, 0 -230px, 0 -170px, 0 -260px; } }
+.rg-screen.is-hard .rg-land { filter: grayscale(.5) brightness(.6) contrast(1.2) sepia(.35) hue-rotate(265deg) saturate(1.6); }
+.brief-room:has(.br-hard) > .hp-scene { filter: grayscale(.45) brightness(.72) sepia(.35) hue-rotate(265deg) saturate(1.5); }
+.brief-room:has(.br-hard) .hp-figure > .px-sprite { filter: drop-shadow(0 0 14px rgba(214, 66, 140, .85)); }
+@media (prefers-reduced-motion: reduce) { .wm-screen.is-hard::before, .rg-screen.is-hard::before { animation: none; } }
+.brief-room > .hp-top .hp-link { padding-inline: 10px; border-radius: 10px; background: rgba(8, 9, 16, .6); }
+.brief-room > .hp-top > span { display: flex; gap: 6px; }
+.cf-screen:has([data-act="toggleDeckFilter"][aria-expanded="true"]) .cf-odds-link { position: static !important; translate: none !important; margin: 0 !important; }
+.cf-screen:has([data-act="toggleDeckFilter"][aria-expanded="true"]) .cf-odds-link { transform: none !important; align-self: center; }
+/* Ten cards, upright: the big card already carries its name, stars and grade */
+@media (orientation: portrait) { .sum-room:has(.sum-grid.n10) .sum-best { display: none; } }
+/* Free duel on short phones: rivals in one sliding row, the next face peeking in */
+@media (orientation: portrait) and (max-height: 700px) {
+  .duel-room .du-foes { display: flex !important; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-mask: linear-gradient(90deg, #000 calc(100% - 34px), transparent); mask: linear-gradient(90deg, #000 calc(100% - 34px), transparent); padding-right: 34px; }
+  .duel-room .du-foes > * { flex: 0 0 58px; }
+}
+.cf-screen .cf-rodds .cf-odds-link { align-items: center; justify-content: center; }
+@media (max-width: 380px) { .wm-screen .wm-modes { flex-wrap: nowrap; } .wm-screen .wm-modes .wm-mode-btn { padding: 0 9px !important; font-size: 12px !important; white-space: nowrap; } }
+/* One gold button in the whole game: raised, the same light and edge on every screen */
+.hp-go:not(:disabled):not(.is-locked):not(.is-short):not(.is-ask) { background: linear-gradient(180deg, #ffe39a, #f2c45a 55%, #e0a93a); box-shadow: inset 0 -4px 0 rgba(120, 72, 10, .45), inset 0 1px 0 rgba(255, 255, 255, .6), 0 6px 18px rgba(0, 0, 0, .35); color: #241703; }
+.dk-cell { position: relative; }
+.dk-new { position: absolute; z-index: 5; top: -5px; left: 50%; translate: -50% 0; padding: 1px 7px; border-radius: 6px; background: #f3cf77; color: #1c1406; font: 800 11px/1.4 var(--font-ui); white-space: nowrap; }
+/* One place for the way back and the screen's name, on every screen of a phone held upright */
+.hp-top > .ab-title { margin: 0 auto 0 0; color: #fff; font: 800 19px/1.2 var(--font-ui); white-space: nowrap; }
+@media (orientation: portrait) {
+  .duel-room > .hp-top > .hp-link:first-child, .modal-backdrop.card-room:is(.daily-room, .save-room, .tower-room, .brief-room) > .hp-top > .hp-link:first-child { left: 6px; top: -2px; }
+  :is(.wm-screen > .hp-top, .rg-screen .dk-mine > .hp-top, .ms-screen .hp-top) > :is(.hp-link, .rg-back):first-child { left: 10px; }
+  .rg-screen .rg-back { position: relative; }
+  .gear-room > .hp-top > .hp-link:first-child { left: 14px; top: -2px; }
+  .deck-screen .hp-top.app-bar > .hp-link { align-self: center; }
+  :is(.wm-screen, .duel-room, .ms-screen) .hp-top { align-items: center; }
+  :is(.wm-screen, .duel-room, .ms-screen) .hp-top > .ab-title { margin-left: 16px; }
+}
+/* One mark for the chosen tab everywhere: a gold line */
+.dk-decks button.on, .cf-screen .dk-decks button.on, .duel-room [role="tab"][aria-selected="true"], .duel-room [aria-pressed="true"].on { box-shadow: inset 0 -3px 0 #f3cd78; }
+/* Small print stays readable on a phone */
+@media (orientation: portrait) {
+  .save-room small, .save-room .se-note { font-size: 12px; }
+  .gear-room .gr-stat { font-size: 11.5px; }
+  .gear-room .gr-list small, .gear-room [data-try-gear] small { font-size: 11.5px; white-space: nowrap; letter-spacing: -.02em; }
+}
+/* Small cards: three or four stars are written 4★, so the element badge stays inside the frame */
+.tcg-top { container-type: inline-size; }
+.tcg-stars b { font: inherit; }
+.tcg-stars .ss { display: none; }
+@container (max-width: 100px) {
+  .tcg-stars .sl { display: none; }
+  .tcg-stars .ss { display: inline; letter-spacing: 0; }
+  .tcg-top-right { gap: 2px; }
+  .tcg-stars { font-size: 10px !important; }
+}
+/* Map: normal and black candle are two equal halves of one row */
+@media (orientation: portrait) and (max-width: 599px) {
+  .wm-screen .hp-top:has(.wm-modes) { flex-wrap: nowrap; }
+  .wm-screen .wm-modes { flex: 1; display: grid; grid-template-columns: 1fr 1.35fr; gap: 6px; min-width: 0; }
+  .wm-screen .wm-modes .wm-mode-btn { width: 100%; min-width: 0; padding: 0 6px !important; justify-content: center; white-space: nowrap; }
+}
+/* Codex: the name plate is exactly as wide as its card */
+.bk-slot small { box-sizing: border-box; width: 100%; max-width: 100%; }
+.bk-slot small .bk-name { width: 100%; text-align: center; letter-spacing: -.03em; }
+.bk-slot small .bk-meta { justify-content: center; max-width: 100%; }
+.bk-tabs .is-complete small { white-space: nowrap; }
+/* The same short amount in every purse on a phone */
+@media (max-width: 400px) { .ab-coin .ab-n-full.is-long { display: none; } .ab-coin .ab-n-full.is-long + .ab-n-short { display: inline; } }
+/* Star chests: the best card keeps its head, and grades keep their own colours */
+.turn-room .cr-strip small i.g1 { color: #b9bfd3; }
+.turn-room .cr-strip small i.g2 { color: #7fe3a0; }
+.turn-room .cr-strip small i.g3 { color: #7cc0ff; }
+.turn-room .cr-strip small i.g4 { color: #d39bff; }
+.turn-room .cr-strip small i.g5 { color: #ffd873; }
+.turn-room.is-many .cr-strip { padding-bottom: 14px; -webkit-mask: linear-gradient(180deg, #000 calc(100% - 22px), transparent); mask: linear-gradient(180deg, #000 calc(100% - 22px), transparent); }
+@media (orientation: portrait) {
+  .turn-room.is-many .hp-figure { padding-top: 34px; box-sizing: border-box; }
+  .turn-room.is-many .hp-figure .op-flip { --mw: min(140px, calc(28dvh * .68)); }
+}
+/* Attendance: the seventh day is the big one */
+.ms-screen.is-attendance .dk-grid .dk-cell:nth-child(7) { grid-column: span 2; justify-self: center; }
+@media (orientation: portrait) {
+  .ms-screen.is-attendance .dk-grid .dk-cell:nth-child(7), .ms-screen.is-attendance .dk-grid .dk-cell:nth-child(7) .tcg { --tw: min(calc((100vw - 78px) / 4 * 1.3), 16vh) !important; }
+  .ms-screen.is-attendance .dk-grid .dk-cell:nth-child(7) { display: grid; justify-items: center; }
+  .ms-screen.is-attendance .dk-grid .dk-cell:nth-child(7) .ms-qty { color: #ffe08a; font-size: 13px; }
+}
+/* Gear: the piece itself fills its tile and glows in its element */
+.gear-room .gr-items span { background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--el, #aab) 46%, #151a2c), #12162600 78%), #141a2b; }
+.gear-room .gr-items:not([aria-label^="발밑"]) img { transform: scale(1.28); }
+.gear-room .gr-items .is-unowned img { opacity: 1; }
+@media (orientation: landscape) and (max-height: 500px) { .gear-room .gr-items small { flex-wrap: wrap; justify-content: center; white-space: normal !important; } }
+.pn-short { display: none; }
+@media (max-width: 400px) { .pn-full { display: none; } .pn-short { display: inline; } }
+/* Codex on a short phone: the plate may be a little wider than the small card, so names are whole */
+@media (orientation: portrait) and (max-height: 700px) { .bk-slot small { width: calc(100% + 22px); max-width: none; margin-inline: -11px; } }
+/* Filter panel: chips instead of a wall of words, elements by their picture */
+@media (orientation: portrait) and (max-width: 599px) {
+  :is(.cf-screen, .screen.dkb) .dk-more.is-deck.is-deck > div:not(.dk-more-foot) { gap: 5px; row-gap: 5px; padding: 3px 0; }
+  :is(.cf-screen, .screen.dkb) .dk-more.is-deck.is-deck > div:not(.dk-more-foot) > em { width: 34px; line-height: 1.15; }
+  :is(.cf-screen, .screen.dkb) .dk-more.is-deck.is-deck > div:not(.dk-more-foot) > button { min-height: 40px; min-width: 38px; padding: 0 9px; border-radius: 9px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .1); font-size: 13px; text-decoration: none !important; }
+  :is(.cf-screen, .screen.dkb) .dk-more.is-deck.is-deck > div:not(.dk-more-foot) > button.on { background: rgba(243, 205, 120, .2); box-shadow: inset 0 0 0 1.5px #f3cd78; color: #fff; }
+  :is(.cf-screen, .screen.dkb) .dk-more.is-deck.is-deck > div:not(.dk-more-foot) > button.is-el { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 42px; padding: 0 5px; font-size: 11px; line-height: 1; }
+}
+/* The room goes on to the foot of the screen: shop, missions and workshop no longer stand over a black hole */
+@media (orientation: portrait) {
+  :is(.st-screen, .ms-screen).cf-screen > .hp-scene { inset: 0; height: 100%; background-position: center 40%; }
+  :is(.st-screen, .ms-screen).cf-screen > .hp-scene::after { background: linear-gradient(180deg, rgba(7, 8, 15, .6) 0%, rgba(7, 8, 15, .2) 18%, rgba(7, 8, 15, .45) 42%, rgba(7, 8, 15, .66) 70%, rgba(7, 8, 15, .82) 100%); }
+}
+@media (orientation: portrait) {
+  .ms-screen.cf-screen:not(.is-attendance) > .hp-scene::after { background: linear-gradient(180deg, rgba(7, 8, 15, .6) 0%, rgba(7, 8, 15, .5) 20%, rgba(7, 8, 15, .74) 40%, rgba(7, 8, 15, .84) 100%); }
+}
+/* Deck badges: one line above the card, never behind its stars; the fold-out tile covers what slides under it */
+.screen.dkb .dk-grid .dk-cell > .dk-new { top: -11px; z-index: 30; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); }
+.screen.dkb .dk-grid .dk-cell:has(> .dk-new) { overflow: visible; }
+.screen.dkb .dk-tray > .dk-all.dk-all { z-index: 25; }
+/* Loaded altar: one 모두 빼기, one odds line, slots large enough to know the cards by */
+.cf-screen.is-compact .cf-mini { display: none; }
+@media (orientation: portrait) {
+  .cf-screen.is-compact .cf-altar.is-random.is-five { --tw: 56px; }
+  /* Summon: the tab row and buttons keep their place on every tab */
+  .sm-screen .hp-dock > .sm-tiles:has(+ .hm-go) { margin-bottom: 54px; }
+}
+@media (orientation: portrait) and (min-height: 800px) { .wm-screen .wm-info { min-height: 325px; } }
+.wm-screen .wm-info { display: flex; flex-direction: column; }
+.wm-screen .wm-info > .hm-go { margin-top: auto; }
+/* Free duel: every rival has a name; the picked one is ringed, not underlined */
+.duel-room .du-foes .hp-face { display: grid; justify-items: center; align-content: start; gap: 2px; }
+.duel-room .du-foes .hp-face::after { display: none !important; }
+.duel-room .du-foes .du-lockel.is-name { display: block; color: #dfe3f0; font: 700 11px/1.15 var(--font-ui); white-space: nowrap; }
+.duel-room .du-foes .on > .du-lockel.is-name { color: #ffd98a; }
+@media (orientation: portrait) and (max-height: 700px) { .duel-room .du-foes > .hp-face.hp-face { flex: 0 0 62px; } }
+/* Gear: only the piece itself is drawn large, never the coin of its price */
+.gear-room .gr-items :is(small, .gr-el) img { width: 14px !important; height: 14px !important; max-width: none; transform: none !important; }
+.gear-room .gr-items .gr-el img { width: 18px !important; height: 18px !important; }
+@media (orientation: landscape) and (max-height: 500px) { .gear-room .gr-items em { display: block !important; white-space: normal; line-height: 1.1; text-align: center; } .gear-room .gr-items .gr-stat { display: none; } }
+/* Swapping: what comes in, in numbers */
+.dk-swap-st { flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 4px 8px; border-radius: 8px; background: rgba(243, 205, 120, .14); color: #dfe3f0; font: 700 12px/1.2 var(--font-ui); white-space: nowrap; }
+.dk-swap-st b { color: #fff; font-size: 14px; }
+/* Gear, upright: the text block keeps one height, so trying a piece on never moves the list or shrinks the hero */
+@media (orientation: portrait) and (min-height: 701px) {
+  .gear-room:not(.is-style) .hp-copy { min-height: 152px; }
+  .gear-room:not(.is-style) .gr-resonance { margin-top: 6px; }
+}
+@media (orientation: portrait) and (max-height: 700px) { .gear-room:not(.is-style) .hp-copy { min-height: 70px; } .gear-room .gr-desc.is-empty { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } }
+.duel-room .du-foes .hp-face[aria-pressed="true"].on { box-shadow: none; }
+/* NEW rides above the card, so its stars and cost stay readable */
+.cf-screen .cf-new.cf-new { top: -13px; padding: 1px 7px; font-size: 10.5px; }
+@media (orientation: portrait) and (max-height: 700px) { .gear-room.gear-room:not(.is-style) .hp-copy { min-height: 70px !important; } }
+/* Briefing: the deck line can start a row of its own without a stray dot */
+.br-mine.br-mine::before { content: none; }
+.br-mine.br-mine { display: inline-block; margin-left: 4px; }
+@media (orientation: portrait) and (max-width: 599px) {
+  /* All six elements on one row */
+  :is(.cf-screen, .screen.dkb) .dk-more.is-deck.is-deck > div[aria-label="속성"]:not(.dk-more-foot) { flex-wrap: nowrap; gap: 3px; padding-right: 0; overflow: visible; -webkit-mask: none; mask: none; }
+  :is(.cf-screen, .screen.dkb) .dk-more.is-deck.is-deck > div[aria-label="속성"]:not(.dk-more-foot) > button.is-el, :is(.cf-screen, .screen.dkb) .dk-more.is-deck.is-deck > div[aria-label="속성"]:not(.dk-more-foot) > button { flex: 1 1 0; min-width: 0; padding: 0; font-size: 11px; white-space: nowrap; }
+  /* The deck grid shows the same sword and heart as every other small card */
+  .screen.dkb.is-view .dk-tray .tcg .tcg-stats.tcg-stats img.px-icon { display: inline-block; width: 11px !important; height: 11px !important; }
+}
+/* The filter's foot is solid to its right edge, so nothing scrolls through it */
+.screen.dkb .dk-more.is-deck.is-deck > .dk-more-foot { -webkit-mask: none; mask: none; }
+/* A phone's top bar has no room for the deck's name: better none than a cut one */
+@media (orientation: portrait) and (max-width: 430px) { .home-screen .hm-me span small { display: none; } }
+.duel-room .du-foes .hp-face > .du-lockel { margin-top: 4px; }
+@media (orientation: portrait) and (max-width: 375px) { .screen.dkb.is-view .dk-tray .dk-face .tcg .tcg-name.tcg-name { letter-spacing: -.08em; } }
+/* Briefing: the hero's effect on the rival's health stays in its own narrow column, off the rival */
+.brief-room .gr-hp-note { width: 92px; margin: 2px 0 0 auto; white-space: normal !important; word-break: keep-all; font: 600 11.5px/1.25 var(--font-ui) !important; }
+/* A giant's head stays inside a short phone's screen */
+@media (orientation: portrait) and (max-height: 700px) { .modal-backdrop.brief-room.brief-room.is-giant:not(.duel-room):not(.tower-room) { --n: 1.5; } }
+/* [12/26] The winner's crown and horns may rise into the empty top bar */
+.scm-battle .bt-result .hp-figure { overflow-clip-margin: 48px; }
+/* The deck page's gold button keeps air on both sides of its words */
+@media (max-width: 430px) and (orientation: portrait) { .dkb .hp-go { padding-inline: 8px; font-size: 14.5px; letter-spacing: -.04em; } .dkb .hp-go .px-icon { width: 15px; height: 15px; } }
+/* [12/26] Home: its one big button speaks loudest */
+@media (orientation: portrait) { .home-screen .hm-go .hp-go { font-size: 18px; } .home-screen .hm-go .hp-go .px-icon { width: 22px; height: 22px; } .home-screen .hm-duel { font-size: 15px; } }
+/* Missions: no line, no empty band */
+.ms-screen .dk-status:empty { display: none; }
+/* Swapping a card: the incoming card takes the place of the cost chart, big enough to know it */
+.dkb.is-swapping .dk-mini-curve { display: none; }
+.dkb .dk-status .dk-swap-art { width: 56px; height: 80px; }
+.dkb .dk-status .dk-swap-art > * { transform: scale(.56); }
+
+/* Map: a shut land shows only its lock until it is picked, so the map itself stays visible */
+.wm-pin.is-shut:not(.on) .wm-lock-badge { font-size: 0; gap: 0; }
+/* Phones: card names in the deck, craft and sell grids one step bigger, on two lines when long */
+@media (orientation: portrait) and (max-width: 430px) { :is(.screen.dkb, .st-screen, .cf-screen).screen .dk-grid .tcg .tcg-name.tcg-name { font-size: 11.5px !important; letter-spacing: -.06em; } }
+/* Short phones: the cards come sooner. The standing hint line and tall search box give way */
+@media (orientation: portrait) and (max-height: 720px) {
+  .screen.dkb.is-view .dk-status:not(.is-note, .is-bad, .is-swap, .is-warn) { display: none !important; }
+  .cf-screen:has(.cf-clear) .dk-status.is-hint { display: none !important; }
+}
+/* Tablet deck: as many cards as fit, side by side, instead of four lost in wide columns */
+@media (orientation: portrait) and (min-width: 700px) { .screen.dkb.dkb .dk-grid { grid-template-columns: repeat(auto-fill, 118px) !important; justify-content: space-between; } }
+/* The land that suits a first journey best */
+.wm-first { padding: 1px 6px; border-radius: 4px; background: #ffd873; color: #2a1a04; font: 800 11.5px/1.35 var(--font-ui); font-style: normal; white-space: nowrap; }
+.wm-info .wm-first { display: inline-block; margin-left: 8px; font-size: 13px; vertical-align: middle; text-shadow: none; }
+.br-mine.br-mine { margin-left: 0; }
+.wm-pin small.wm-first { color: #2a1a04; font-size: 12px; font-weight: 800; text-shadow: none; }
+/* [12/26] Round 5: the deck box tells which better grade is spare; the grade button looks like a button */
+.dk-better { margin-left: 2px; color: #8fd0ff; font-style: normal; font-weight: 800; white-space: nowrap; }
+.dk-better.g2 { color: #8fe3aa; } .dk-better.g4 { color: #ffd873; } .dk-better.g5 { color: #ff9d8a; }
+.screen.dkb .ab-extra:not(:disabled) { min-height: 32px; padding: 0 9px; border: 1px solid rgba(255, 216, 115, .55); border-radius: 8px; background: rgba(40, 32, 14, .7); color: #ffe2a0; }
+/* Text on one line with its neighbours; the tap area grows without pushing the lines apart */
+.se-text .se-link { display: inline; min-height: 0; padding: 14px 0; }
+.st-screen .hm-duel small { display: block; margin-top: 1px; }
+.cr-strip small, .cr-strip small i { font-size: 11.5px; }
+.home-screen .hm-side small { font-size: 11px; }
+.du-foes .du-lockface small, .duel-room .du-foes .hp-face.is-locked > .du-lockel { font-size: 11px; }
+/* Small card thumbnails step in at the corners like every other frame */
+@supports (corner-shape: notch) { .mc, .mc-art { border-radius: 3px; corner-shape: notch; } }
+@media (max-width: 380px) { .screen.dkb .ab-extra.ab-extra { padding: 0 5px; font-size: 11.5px; letter-spacing: -.04em; } .screen.dkb .ab-purse { gap: 3px; } }
+.screen.dkb .dk-list-btn > i { align-self: flex-start; margin: 4px 0 0 -2px; font-size: 14px; line-height: 1.2; }
+/* Who joins when this land's guardian falls */
+.wm-join { display: flex; align-items: center; gap: 8px; margin: 2px 0 4px; color: #eef0f8; font: 600 14px/1.3 var(--font-ui); text-shadow: 0 1px 5px #000; }
+.wm-join b { color: #ffd873; }
+.wm-join .face { flex: none; width: 34px; height: 34px; }
+.wm-screen .wm-info > .wm-join.wm-join { display: flex; flex-direction: row; min-height: 0; margin: 0 0 6px; }
+.wm-screen .wm-join > .wm-join-face { position: relative; flex: none; width: 34px; height: 34px; overflow: hidden; }
+.wm-screen .wm-join > .wm-join-face > * { position: absolute; inset: 0; width: 34px; height: 34px; margin: 0; }
+@media (orientation: landscape) and (max-height: 500px) { .wm-screen .wm-info > .wm-join.wm-join { margin: 0; } .wm-screen .wm-join > .wm-join-face, .wm-screen .wm-join > .wm-join-face > * { width: 24px; height: 24px; } }

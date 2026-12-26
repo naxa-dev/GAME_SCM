@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getCard } from '../src/data/cards';
-import { getStageFor, tutorialHealth } from '../src/data/worldMap';
+import { FIRST_LAND_GOLD, getStageFor, tutorialHealth } from '../src/data/worldMap';
 import type { SaveData } from '../src/types';
 
 const save = (clearedStages: string[]) => ({ clearedStages, hardClearedStages: clearedStages }) as unknown as SaveData;
@@ -32,10 +32,30 @@ describe('border and first land (12/24)', () => {
   it('the first land opens against a gentle rival, later lands and gates do not', () => {
     for (const l of lands) {
       const at = (n: number, done: string[]) => getStageFor(save(done), `${l}_${n}`, false)!.difficulty;
-      expect([1, 2, 3].map(n => at(n, ['border_5']))).toEqual(['easy', 'easy', 'easy']);
-      expect(at(4, ['border_5'])).not.toBe('easy');
+      expect([1, 2, 3, 4, 5].map(n => at(n, ['border_5']))).toEqual(['easy', 'easy', 'easy', 'easy', 'easy']);
+      expect(at(6, ['border_5'])).not.toBe('easy');
       const other = l === 'fire' ? 'water_15' : 'fire_15';
       expect(at(1, ['border_5', other])).not.toBe('easy');
+    }
+  });
+
+  it('only the land begun first pays 250 gold at gates 1-5, once', () => {
+    const pay = (id: string, done: string[], hard = false) => {
+      const st = getStageFor(save(done), id, hard)!;
+      return st.rewardGold + st.firstClearGold;
+    };
+    for (const l of lands) {
+      const other = l === 'fire' ? 'water' : 'fire';
+      const plain = pay(`${l}_1`, ['border_5', `${other}_1`]);
+      expect(plain).toBeLessThan(FIRST_LAND_GOLD);
+      for (const n of [1, 2, 3, 4, 5]) {
+        expect(pay(`${l}_${n}`, ['border_5'])).toBeGreaterThanOrEqual(FIRST_LAND_GOLD);
+        expect(pay(`${l}_${n}`, ['border_5', `${l}_1`])).toBeGreaterThanOrEqual(FIRST_LAND_GOLD);
+      }
+      expect(pay(`${l}_6`, ['border_5'])).toBe(pay(`${l}_6`, ['border_5', `${other}_1`]));
+      // Fighting a gate again pays what it always did
+      expect(getStageFor(save(['border_5']), `${l}_1`, false)!.rewardGold).toBe(getStageFor(save(['border_5', `${other}_1`]), `${l}_1`, false)!.rewardGold);
+      expect(pay(`${l}_1`, ['border_5'], true)).toBe(pay(`${l}_1`, ['border_5', `${other}_1`], true));
     }
   });
 });

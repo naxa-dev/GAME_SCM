@@ -2516,3 +2516,217 @@
 /* First hand: the words cover the lower half of these cards, so the creature stands above its name, whole (12/24) */
 .bt-open .tcg-popout { bottom: 48%; --max-pop-w: .92; --max-pop-h: .66; }
 .bt-open .tcg-pic { height: 60%; object-position: center 60%; }
+
+/* --- Upright fights: the rival hero stands clear, numbers belong to someone, a full hand still reads --- */
+/* Terrain is a small icon (its name opens on tap), so no words lie across the rival */
+.scm-battle.mode-portrait .bt-state button { font-size: 0 !important; gap: 0; min-width: 34px; min-height: 34px; justify-content: center; border-radius: 9px; background: rgba(8, 10, 20, .72); }
+.scm-battle.mode-portrait .bt-state { gap: 5px !important; }
+/* Stats sit on a dark plate edged in their owner's colour */
+.scm-battle .scm-overhead:not(.aimed) { padding: 1px 6px !important; border-radius: 7px; background: rgba(8, 10, 20, .78) !important; box-shadow: inset 0 -2px 0 #6fa8ff !important; }
+.scm-battle .opp-cell .scm-overhead:not(.aimed) { box-shadow: inset 0 -2px 0 #ff7a66 !important; }
+/* The trap on show has the stage: the danger line waits until it has gone */
+.scm-battle:has(.trap-flip-reveal) .bt-alert { visibility: hidden; }
+/* My turn: a short ribbon in the gap between the two sides */
+.scm-battle.mode-portrait .turn-banner:not(.end-word) { font-size: 26px; padding: 3px 0; }
+.scm-battle.mode-portrait .turn-banner:not(.end-word)::before { inset: 0 18%; }
+/* Six cards and more: each visible strip keeps cost, a name on up to three lines, attack and health */
+.scm-battle.mode-portrait .scm-hand:is([data-count='6'], [data-count='7'], [data-count='8']) .peek-card:not(:last-child):not(.selected) .tcg-name { visibility: visible !important; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; white-space: normal !important; word-break: keep-all; overflow-wrap: anywhere; font-size: 10.5px !important; line-height: 1.12 !important; letter-spacing: -.06em; padding: 1px 1px 1px 2px; }
+.scm-battle.mode-portrait .scm-hand:is([data-count='6'], [data-count='7'], [data-count='8']) .peek-card:not(:last-child):not(.selected) .tcg-stats :is(.st-atk, .st-hp) :is(img, svg, .px-icon) { display: none; }
+.scm-battle.mode-portrait .scm-hand:is([data-count='6'], [data-count='7'], [data-count='8']) .peek-card:not(:last-child):not(.selected) .tcg-stats :is(.st-atk, .st-hp) { min-width: 17px; justify-content: center; font-size: 13px; }
+.scm-battle .bt-mid > .scm-yellow-msg:empty { display: none !important; }
+/* Ice shows who is inside it */
+.st-ice { opacity: .62; }
+/* The final boss stands on his own tile, larger and brighter than any land boss */
+.mode-portrait .stag-king:not(.is-true) { translate: calc(47 * var(--u)) calc(7 * var(--u)) !important; scale: 1.24; transform-origin: 50% 92%; filter: brightness(1.22) contrast(1.05); }
+.mode-portrait .stag-king.is-true { translate: 0 0 !important; filter: brightness(1.12); }
+/* His own card on his field is a servant's size, never bigger than he is */
+.mode-portrait .iso-cell .sd-unit.is-boss.is-stag:not(.is-master) .sd-body { scale: .56; transform-origin: 50% 100%; }
+/* Shields and fire sit around a creature, not over it */
+.shield-dome { opacity: .4; }
+.sd-unit .st-burn { opacity: .6; }
+/* Boss warnings on a short phone: one band above the souls, as on taller ones */
+@media (orientation: portrait) and (max-height: 720px) { .scm-battle.mode-portrait .bt-mid > .bt-alert.is-warn { position: fixed; top: auto; bottom: 236px; left: 50%; right: auto; translate: -50% 0; width: max-content; max-width: 94vw; margin: 0; padding: 4px 10px; font-size: 12px; line-height: 1.3; text-align: center; } }
+/* A tip is two wide lines, not a five-line column */
+@media (orientation: portrait) { .scm-battle.mode-portrait .bt-mid > .scm-yellow-msg.is-guide { max-width: calc(100vw - 24px) !important; font-size: 13px; } .scm-battle.mode-portrait .bt-state > * { white-space: nowrap; } }
+/* Results read the same on a bright cathedral as in a dark cave */
+.bt-result .hp-scene { filter: brightness(.62) saturate(.9); }
+.bt-result .hp-name { text-shadow: 0 2px 0 #1a1206, 0 0 14px rgba(0,0,0,.9); }
+.bt-result .hp-copy :is(p, small, li) { text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.bt-result .bt-stars li:not(.on) { color: #d5daea; }
+.bt-result .bt-stars li:not(.on) img { opacity: .45; }
+.scm-battle.mode-portrait .bt-result:not(.is-tight) .bt-unlock { padding: 7px 12px; border: 1px solid #a98239; border-radius: 8px; background: rgba(26, 18, 8, .82); }
+/* A giant rival is hit anywhere on its body, not only on its tile */
+.iso-stage.targeting .opp-cell.tgt-hit .sd-unit.is-boss.is-master .unit-hit { pointer-events: auto; width: calc(84 * var(--u)); height: calc(84 * var(--u)); margin-left: calc(-42 * var(--u)); }
+.mode-portrait .stag-king.is-true { scale: .9; transform-origin: 50% 90%; }
+/* "위험" stands over the head, so the health under it stays readable */
+.iso-cell.occupied .iso-tag.warn-tag { translate: 0 calc(-60 * var(--u)); z-index: 60; }
+.mode-portrait .iso-cell.before-giant .sd-body { opacity: .92; }
+/* The versus screen stands on the ground they will fight on */
+.bt-vs .vs-scene { position: absolute; inset: 0; z-index: -1; background: var(--wide) center / cover; image-rendering: pixelated; filter: brightness(.72); }
+@media (orientation: portrait) { .bt-vs .vs-scene { background-image: var(--tall); } }
+.bt-vs section { background: linear-gradient(135deg, #07080fe6, color-mix(in srgb, var(--el) 46%, transparent)); }
+.bt-vs section:nth-child(2) { background: linear-gradient(-45deg, #07080fd9, color-mix(in srgb, var(--el) 46%, transparent)); }
+/* A new companion and a new piece of gear are shown, not only named: one tile on each side of the winner */
+.bt-result .hp-figure { position: relative; }
+.bt-prize { position: absolute; inset: 0; pointer-events: none; }
+.bt-prize span { position: absolute; bottom: 22px; display: grid; justify-items: center; gap: 2px; width: 72px; padding: 4px 0 3px; border: 2px solid #c79a4a; border-radius: 10px; background: #1a1624e6; box-shadow: 0 0 16px rgba(255, 208, 90, .4); animation: opStamp .5s 1s cubic-bezier(.2, 1.5, .4, 1) both; }
+.bt-prize .is-card { left: 6%; }
+.bt-prize .is-gear { right: 6%; animation-delay: 1.25s; }
+.bt-prize img { width: 58px; height: 52px; object-fit: contain; image-rendering: pixelated; }
+.bt-prize small { color: #ffe2a0; font: 700 11px/1.2 var(--font-ui); }
+@media (max-height: 760px) { .scm-battle.mode-portrait .bt-result.bt-result .bt-unlock { padding: 0; border: 0; background: none; } }
+@media (prefers-reduced-motion: reduce) { .bt-prize span { animation: none; } }
+@media (max-height: 680px) and (orientation: portrait) {
+  .scm-battle .modal-backdrop.card-room.bt-result.has-loot { --loot-w: 84px; }
+  .scm-battle .modal-backdrop.card-room.bt-result.has-loot .bt-loot { --loot-w: 84px; }
+  .scm-battle .bt-result.has-loot .hp-name { font-size: 28px; }
+  .scm-battle .bt-result.has-loot .bt-stars li img { width: 26px; height: 26px; }
+  .scm-battle .bt-result.has-loot :is(.hp-go, .hm-duel) { min-height: 42px; }
+}
+/* [12/26] The bar's empty middle lets taps through to the hero's tile behind it */
+.bt-bar { pointer-events: none; }
+.bt-bar > * { pointer-events: auto; }
+.bt-bar .bt-soul { pointer-events: none; }
+/* Boss warning: a short plate in the message column, never over the hero or the red tiles */
+.bt-alert.is-warn { pointer-events: auto; cursor: pointer; font-family: var(--font-ui); }
+.bt-alert.is-warn b, .bt-alert.is-warn span { display: block; }
+.bt-alert.is-warn b { color: #ffd2c9; font-size: 13.5px; }
+.bt-alert.is-warn span { font-size: 12.5px; font-weight: 700; word-break: keep-all; }
+@media (orientation: portrait) {
+  .scm-battle.mode-portrait .bt-mid > .bt-alert.is-warn { position: static; display: block; translate: none; width: fit-content; max-width: 42%; margin: 4px auto 4px 0; padding: 5px 10px; line-height: 1.3; text-align: left; background: rgba(110, 18, 14, .92); }
+  .scm-battle.mode-portrait:has(.bt-alert.is-warn) .bt-mid > .bt-state { display: flex; justify-content: flex-start; margin-right: auto; }
+  /* The streak counts in the empty strip under the turn, away from souls and health */
+  .mode-portrait .bt-chain, .mode-portrait .bt-chain.is-foe { top: 96px; bottom: auto; left: 42%; right: auto; transform: translateX(-50%) rotate(-3deg); font-size: 15px; gap: 4px; white-space: nowrap; }
+  .mode-portrait .bt-chain b { font-size: 32px; -webkit-text-stroke-width: 1.5px; }
+  /* A picked figure: name on its own line, skills in one row */
+  .mode-portrait .bt-dock.is-unit { grid-template-columns: minmax(0, 1fr) auto; right: 84px; }
+  .mode-portrait .is-unit .bt-say { grid-column: 1 / -1; grid-row: 1; }
+  .mode-portrait .is-unit .bt-say p { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; font-size: 12.5px; }
+  .mode-portrait .is-unit .bt-say p br { display: none; }
+  .mode-portrait .is-unit .bt-skill { margin-left: 0; }
+  .mode-portrait .is-unit .bt-links { grid-column: 1; grid-row: 2; flex-direction: row; justify-content: flex-start; margin-left: -6px; }
+  .mode-portrait .is-unit .bt-links button { min-height: 36px; }
+  .mode-portrait .bt-dock.is-unit > .bt-sub { grid-column: 2; grid-row: 2; min-height: 38px; }
+  /* Overlapped cards show plain numbers from three cards on, so no health is cut */
+  .scm-battle.mode-portrait .scm-hand[data-count] .peek-card:not(:last-child):not(.selected) .tcg-stats :is(.st-atk, .st-hp) :is(img, svg, .px-icon) { display: none; }
+  .scm-battle.mode-portrait .scm-hand[data-count] .peek-card:not(:last-child):not(.selected) .tcg-stats :is(.st-atk, .st-hp) { min-width: 17px; justify-content: center; font-size: 13px; }
+  .scm-battle.mode-portrait .scm-hand .peek-card .tcg-name { font-size: min(calc(var(--tw, 90px) * .92 / max(var(--nl, 5), 5)), 13px); }
+}
+/* The last blow darkens softly from the edges instead of cutting the board with black bars */
+.scm-battle.is-final::after, .scm-battle.is-final-out::after { background: radial-gradient(72% 58% at var(--cam-x) var(--cam-y), transparent 40%, rgba(0, 0, 0, .8)); }
+.is-final :is(.bt-me, .bt-foe) { opacity: 1; }
+/* "질 수 있어요" also keeps off a giant's face */
+@media (orientation: portrait) { .scm-battle.mode-portrait .bt-mid > .bt-alert:not(.is-warn) { display: block; width: fit-content; max-width: 42%; margin: 4px auto 4px 0; font-size: 13.5px; line-height: 1.3; text-align: left; word-break: keep-all; } }
+/* The danger word stands in front of the figure it warns */
+.iso-tag.warn-tag { z-index: 60; }
+/* A guardian's prize stands whole on both sides of the winner; on the shortest phones, of the title */
+@media (orientation: portrait) {
+  .scm-battle .modal-backdrop.bt-result.has-prize > .hp-top { visibility: hidden; height: 10px; min-height: 0; padding: 0; overflow: hidden; }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .scm-battle .modal-backdrop.modal-backdrop.card-room.bt-result.has-prize.has-prize > .hp-figure { display: block !important; position: absolute; inset: 8px 0 auto; visibility: visible !important; height: 110px; max-height: none !important; min-height: 0; margin: 0; background: none; z-index: 3; pointer-events: none; }
+  .scm-battle .bt-result.has-prize > .hp-figure > :not(.bt-prize) { display: none !important; }
+  .scm-battle .modal-backdrop.card-room.bt-result.has-prize .hp-name.hp-name { margin: 22px 0 20px; }
+  .scm-battle .bt-result.has-prize .bt-prize span { top: 0; bottom: auto; width: 68px; }
+}
+/* Reward cards carry their effect text, so the creature stands above it, as on the opening hand */
+.scm-battle .bt-loot .tcg .tcg-popout.tcg-popout { bottom: 47%; --max-pop-w: .92; --max-pop-h: .6; }
+/* [12/26] Upright fights: one notice at a time, in the empty top-left corner under my health, never on the rival */
+@media (orientation: portrait) {
+  .scm-battle.mode-portrait .bt-mid.bt-mid { left: 0; top: calc(max(12px, env(safe-area-inset-top)) + 90px); width: 100%; padding: 0 8px; transform: none; box-sizing: border-box; }
+  .scm-battle.mode-portrait .bt-mid > .bt-alert.bt-alert.bt-alert { position: static; translate: none; width: fit-content; max-width: 118px; margin: 0 auto 4px 0; padding: 5px 9px; font-size: 12.5px; line-height: 1.25; text-align: left; }
+  .scm-battle.mode-portrait .bt-mid > .bt-alert.bt-alert i { display: block; font-style: normal; white-space: nowrap; }
+  .scm-battle.mode-portrait .bt-mid:has(> .bt-alert) > .scm-yellow-msg.is-guide { display: none; }
+  .scm-battle.mode-portrait .bt-mid > .bt-state.bt-state { display: flex; flex-direction: column; flex-wrap: wrap; align-items: flex-start; justify-content: flex-start; width: fit-content; margin: 0 auto 0 0; }
+  /* A giant in the outer lane leans in, so it stands whole inside the screen */
+  .mode-portrait .opp-cell:is([data-slot='2'], [data-slot='5']) .is-boss .sd-body.sd-body { translate: calc(-16 * var(--u)) 0; }
+}
+/* [12/26] 결전 기술 upright: the hero fills the width, the move's name under the face (they no longer share one line) */
+.mode-portrait .bt-ult-call { top: 20%; height: min(62vw, 270px); justify-content: flex-end; padding: 0 12px 10px; background: linear-gradient(180deg, rgba(40, 18, 4, .35), rgba(40, 18, 4, .92)); overflow: hidden; }
+.mode-portrait .bt-ult-call.is-foe { background: linear-gradient(180deg, rgba(34, 8, 44, .35), rgba(34, 8, 44, .92)); }
+.mode-portrait .bt-ult-call::before { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 50% 45%, rgba(255, 226, 160, .2) 0 4deg, transparent 4deg 13deg); }
+.mode-portrait .bt-ult-call::after { content: ''; position: absolute; inset: auto 0 0; height: 58%; background: linear-gradient(180deg, transparent, rgba(12, 6, 4, .92) 72%); }
+.mode-portrait .bt-ult-call .ulc-art, .mode-portrait .bt-ult-call.is-foe .ulc-art { left: 0; right: 0; bottom: auto; top: 0; width: 100%; height: 100%; max-width: none; object-position: center top; }
+.mode-portrait .bt-ult-call.is-sprite .ulc-art { top: 6%; height: 78%; object-position: center; }
+.mode-portrait .bt-ult-call :is(small, b) { z-index: 2; text-shadow: 0 2px 0 #1a0d04, 0 0 14px rgba(0, 0, 0, .9); }
+.boss-arrival.opening { pointer-events: auto; cursor: pointer; }
+/* The call has the stage: no notice shows through it */
+.scm-battle.ult-dim .bt-mid { visibility: hidden; }
+/* A figure standing on a warned tile wears the warning on its own plate (the word used to land on its neighbour) */
+.iso-cell.occupied.is-warned > .iso-tag.warn-tag, .iso-cell.occupied.is-warned .iso-tag.warn-tag { display: none; }
+.scm-battle .iso-cell.occupied.is-warned .scm-overhead:not(.aimed) { background: #8e1a14 !important; box-shadow: 0 0 0 1.5px #ff8a78, 0 0 12px rgba(255, 60, 40, .7) !important; }
+.scm-battle .iso-cell.occupied.is-warned .scm-overhead:not(.aimed)::before { content: '!'; display: inline-grid; place-items: center; width: 15px; height: 15px; margin-right: 3px; border-radius: 50%; background: #ffd34d; color: #5a0f0a; font: 900 12px/1 var(--font-ui); }
+/* A six- or seven-card hand keeps a four-letter word whole ("가고일룡", "바하무트") */
+.scm-battle.mode-portrait .scm-hand:is([data-count='6'], [data-count='7'], [data-count='8']) .peek-card:not(:last-child):not(.selected) .tcg-name { font-size: 10.5px; letter-spacing: -.07em; }
+/* [12/26] Boss rage upright: the boss itself fills the screen for its moment, its words under it */
+.mode-portrait .boss-phase2-cutin.is-low:has(> .bp2-art) { top: 14%; height: min(100vw, 52vh); transform-origin: center; justify-content: flex-end; padding-bottom: 14px; overflow: hidden; background: radial-gradient(70% 60% at 50% 42%, rgba(255, 60, 40, .5), rgba(40, 4, 10, .94) 78%); }
+.boss-phase2-cutin > .bp2-art { display: none; }
+.mode-portrait .boss-phase2-cutin.is-low > .bp2-art { display: block; position: absolute; inset: 0 0 auto; width: 100%; height: 82%; object-fit: contain; object-position: center; image-rendering: pixelated; filter: drop-shadow(0 0 14px rgba(255, 70, 50, .85)) contrast(1.08); animation: bp2Art 1.2s cubic-bezier(.2, 1, .3, 1) both; }
+.mode-portrait .boss-phase2-cutin.is-low:has(> .bp2-art)::after { content: ''; position: absolute; inset: auto 0 0; height: 44%; background: linear-gradient(180deg, transparent, rgba(20, 2, 6, .95) 62%); }
+.mode-portrait .boss-phase2-cutin.is-low > :not(.bp2-art) { position: relative; z-index: 2; }
+@keyframes bp2Art { 0% { scale: 1.35; opacity: 0; } 18% { scale: 1; opacity: 1; } 100% { scale: 1.05; opacity: 1; } }
+/* Victory rays fade out before the edge of the winner's box, so no straight cut shows */
+.bt-result .hp-figure .op-rays { width: auto; height: 100%; aspect-ratio: 1; left: 50%; top: 0; margin: 0; translate: -50% 0; -webkit-mask: radial-gradient(closest-side, #000 30%, transparent 98%); mask: radial-gradient(closest-side, #000 30%, transparent 98%); }
+.scm-battle:has(.boss-phase2-cutin) .bt-mid { visibility: hidden; }
+/* [12/26] Landscape: a covered card shows its name too, in two short lines inside the part that stays visible */
+.scm-battle:not(.mode-portrait) .scm-hand:is([data-count='6'], [data-count='7'], [data-count='8']) .peek-card:not(:last-child):not(.selected) .tcg-name { visibility: visible; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; width: 66%; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; font-size: 11px; line-height: 1.12; letter-spacing: -.06em; padding: 1px 2px 1px 3px; }
+/* [12/26] The coming blow's damage on a warned figure's plate, and a red tile glowing out from under it */
+.scm-battle .iso-cell.occupied.is-warned .scm-overhead:not(.aimed)::before { content: attr(data-warn); width: auto; height: auto; padding: 1px 4px; border-radius: 3px; background: #ffd34d; color: #6a0a06; font: 900 12px/1.15 var(--font-ui); text-shadow: none; }
+.scm-battle .iso-cell.is-warned .sd-shadow { box-shadow: 0 0 0 calc(2.4 * var(--u)) #ff3b2e, 0 0 calc(9 * var(--u)) calc(5 * var(--u)) rgba(255, 40, 30, .6) !important; }
+.scm-battle .oh-pred small.is-fatal { display: inline-flex; align-items: center; gap: 2px; padding: 1px 4px; border-radius: 3px; background: #7d0f0c; color: #fff; }
+.bt-aim .is-hot { opacity: .85; }
+.iso-cell.thin-giant .sd-body { opacity: .8; }
+.scm-battle .oh-fx > b { font-size: 10px; }
+/* The turn word is short and slim, and sits in the gap between the two sides */
+.scm-battle.mode-portrait .turn-banner:not(.end-word) { font-size: 20px; padding: 1px 0; }
+.scm-battle.mode-portrait .turn-banner:not(.end-word)::before { inset: 0 30%; }
+/* The battle menu is a framed panel over the dimmed fight, not a black page */
+.scm-battle .modal-backdrop.bt-menu.bt-menu { background: rgba(5, 6, 14, .72); }
+.bt-menu > div { padding: 18px 16px 16px; border: 2px solid #d9a94e; border-radius: 12px; background: linear-gradient(180deg, #171a30, #0d0f1e); box-shadow: inset 0 0 0 3px #0a0b16, inset 0 0 0 4px rgba(217, 169, 78, .35), 0 18px 50px rgba(0, 0, 0, .6); }
+.bt-menu .bt-menu-list button { border: 1px solid rgba(217, 169, 78, .28); background: rgba(255, 255, 255, .05); }
+/* A full board: hit previews shrink so a neighbour never hides the counter-blow */
+.scm-battle .is-packed .scm-overhead.aimed { padding: 2px 6px; font-size: 15px; }
+.scm-battle .is-packed .oh-pred { gap: 3px; }
+.scm-battle .is-packed .oh-pred small { font-size: 11.5px; }
+/* Landscape: covered cards keep both numbers in the strip that shows, and the info panel sits in the free corner under the field */
+.scm-battle.mode-mobile-landscape .scm-hand:is([data-count='6'], [data-count='7'], [data-count='8']) .peek-card:not(:last-child):not(.selected) .tcg-stats { justify-content: flex-start; gap: 2px; }
+.scm-battle.mode-mobile-landscape .scm-hand:is([data-count='6'], [data-count='7'], [data-count='8']) .peek-card:not(:last-child):not(.selected) .tcg-stats :is(.st-atk, .st-hp) { min-width: 17px; padding: 1.5px 2px; justify-content: center; font-size: 12.5px; }
+.scm-battle.mode-mobile-landscape .scm-hand:is([data-count='6'], [data-count='7'], [data-count='8']) .peek-card:not(:last-child):not(.selected) .tcg-stats :is(.st-atk, .st-hp) :is(img, svg, .px-icon) { display: none; }
+@media (min-width: 800px) { .scm-battle.mode-mobile-landscape .bt-dock { left: 8px; top: auto; bottom: 8px; width: 190px; } }
+.mode-mobile-landscape .bt-dock .bt-why { display: block; }
+.bt-result .bt-exit-top.is-only { display: inline-flex; }
+/* Short phones: name and skills share one line, so the panel hides less of the back row */
+@media (max-height: 700px) and (orientation: portrait) {
+  .mode-portrait .bt-dock.is-unit .bt-say { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; }
+  .mode-portrait .bt-dock.is-unit .bt-say p { display: contents; }
+  .mode-portrait .bt-dock.is-unit .bt-say { font-size: 12.5px; }
+  .mode-portrait .bt-dock.is-unit { padding-block: 2px 4px; }
+}
+/* [12/26] Round 5: how a creature stands now; the card panel leaves the tiles free; landscape result links side by side */
+.bt-now { margin: 8px auto; padding: 8px 12px; border: 1px solid rgba(255, 216, 115, .45); border-radius: 8px; background: rgba(10, 11, 20, .72); color: #fff; text-align: left; }
+.bt-now p { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; font: 700 15px/1.4 var(--font-ui); }
+.bt-now p:empty { display: none; }
+.bt-now b { margin-right: 2px; color: #ffd873; }
+.bt-now small { color: #c3c8d9; font-size: 12.5px; font-weight: 600; }
+.bt-skill.is-bad { color: #ffb3a8; }
+.scm-battle .bt-more > span.is-few { color: #ff9d8a; font-weight: 800; }
+.bt-dock .bt-do { color: #ffe2a0; font-weight: 700; }
+.scm-battle:not(.mode-portrait) .bt-dock .bt-do { display: none; }
+.scm-battle.mode-portrait .bt-dock.is-top { top: calc(max(12px, env(safe-area-inset-top)) + 84px); bottom: auto; }
+.scm-battle.mode-portrait:has(.bt-dock.is-top) .bt-mid { visibility: hidden; }
+.scm-battle.mode-portrait .tiles-only .me-cell .master-oh:not([data-warn]) { visibility: hidden; }
+@media (min-width: 800px) { .scm-battle.mode-mobile-landscape .bt-dock:not(.is-unit) { width: 162px; } }
+.scm-battle.mode-mobile-landscape .turn-banner:not(.end-word) { font-size: 24px; padding: 2px 0; }
+.scm-battle.mode-mobile-landscape .turn-banner:not(.end-word)::before { inset: 0 34%; }
+.scm-battle.mode-mobile-landscape .bt-result > .hp-top { justify-content: flex-start; gap: 16px; }
+@media (max-height: 700px) and (orientation: portrait) {
+  .scm-battle.mode-portrait .bt-mid > .scm-yellow-msg.is-wide { max-width: 100%; }
+  .mode-portrait .bt-dock.is-top:not(.is-unit) .bt-say p { display: block; }
+}
+.scm-battle.mode-mobile-landscape:has(.bt-act-ult) .scm-hand { translate: -26px 0; }
+.scm-battle.mode-mobile-landscape .modal-backdrop.card-room.bt-result > .hp-top { align-items: center; }
+.scm-battle.mode-mobile-landscape .modal-backdrop.card-room.bt-result > .hp-top > .hp-link.hp-link { display: inline-flex; align-items: center; translate: 0 22px; min-height: 40px; margin: 0; }
+/* The turn's name goes in the strip under the health bars, off the figures and their numbers */
+.scm-battle.mode-portrait .turn-banner.turn-banner:not(.end-word) { top: calc(max(12px, env(safe-area-inset-top)) + 84px); }
+.scm-battle.mode-mobile-landscape .turn-banner.turn-banner:not(.end-word) { top: 60px; }
+.scm-battle:has(> .turn-banner) .bt-mid { opacity: 0; }

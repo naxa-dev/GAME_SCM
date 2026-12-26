@@ -79,7 +79,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         speakerSlot: 'left',
         speakerName: '로안',
         speakerTitle: '잿빛 전술가',
-        text: '밀랍은 수호자의 힘에만 들러붙어요. 어느 수호자에게도 빚지지 않은 제 무속성 카드는 굳지 않았어요. 진형과 기동만 살아 있다면 길은 열 수 있어요.',
+        text: '밀랍은 수호자의 힘에만 들러붙어요. 어느 수호자에게도 빚지지 않은 제 카드는 굳지 않았어요. 진형과 기동만 살아 있다면 길은 열 수 있어요.',
       },
       {
         bg: 'neutral',
@@ -135,25 +135,25 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   },
   border_2_pre: {
     id: 'border_2_pre',
-    title: '화살을 피하는 발걸음',
+    title: '포화를 피하는 발걸음',
     chapterLabel: '국경 마을 2관문',
     lines: [
       {
         bg: 'drill',
         actors: [
           { pos: 'left', sprite: 'roan', name: '로안', emotion: 'normal' },
-          { pos: 'right', sprite: 'archer', name: '린', emotion: 'smile', flip: true },
+          { pos: 'right', sprite: 'archer_neutral', name: '린', emotion: 'smile', flip: true },
         ],
         speakerSlot: 'right',
         speakerName: '순찰 사수 린',
         speakerTitle: '국경 순찰대',
-        text: '원거리 사수는 앞줄 너머 뒷줄까지 노릴 수 있어요! 제 화살망을 어떻게 뚫으실지 보여 주세요!',
+        text: '원거리 사수는 앞줄 너머 뒷줄까지 노릴 수 있어요! 제 포화를 어떻게 뚫으실지 보여 주세요!',
       },
       {
         bg: 'drill',
         actors: [
           { pos: 'left', sprite: 'roan', name: '로안', emotion: 'smile' },
-          { pos: 'right', sprite: 'archer', name: '린', emotion: 'normal', flip: true },
+          { pos: 'right', sprite: 'archer_neutral', name: '린', emotion: 'normal', flip: true },
         ],
         speakerSlot: 'left',
         speakerName: '로안',

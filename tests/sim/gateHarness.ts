@@ -15,6 +15,7 @@ import { chooseAiAction } from '../../src/ai/aiPlayer';
 import { applyAction, newGame, type PlayerInit } from '../../src/engine/gameEngine';
 import { applyTwist, withoutLookalikes } from '../../src/engine/setup';
 import { MASTERS } from '../../src/data/cards';
+import { heroGateHp } from '../../src/data/heroGate';
 import { dailyCandleFor } from '../../src/data/daily';
 import { resolveMasterEquipBonus } from '../../src/data/equipment';
 import type { GateTwist } from '../../src/data/gates';
@@ -219,7 +220,7 @@ export function setupBattle(b: Battle, player: Player): BattleSetup {
     label: battleLabel(b),
     players: [
       { name: MASTERS[hero].name.split(' ').pop() ?? '플레이어', masterId: hero, masterStyle: style, deck: player.deck, equip },
-      { name: o.enemyName, masterId: o.enemyMaster, deck: withoutLookalikes(b.kind === 'skirmish' ? skirmishDeck(o.enemyDeck, player.deck, b.level) : o.enemyDeck, lookalike), hp: o.enemyHp, manaBonus: o.enemyManaBonus ?? 0 },
+      { name: o.enemyName, masterId: o.enemyMaster, deck: withoutLookalikes(b.kind === 'skirmish' ? skirmishDeck(o.enemyDeck, player.deck, b.level) : o.enemyDeck, lookalike), hp: b.kind === 'skirmish' || o.enemyHp === undefined ? o.enemyHp : heroGateHp(o.enemyHp, hero, b.kind === 'world' ? b.stageId : undefined, b.kind !== 'world' || b.hard), manaBonus: o.enemyManaBonus ?? 0 },
     ],
     terrain: o.terrain,
     isBossStage: o.isBossStage,
@@ -251,13 +252,16 @@ export function runBattle(b: Battle | BattleSetup, player: Player, seed: number,
   const s = 'players' in b ? b : setupBattle(b, player);
   const first = opt.first ?? firstFor(seed);
   // battleView.ts:329-344 (secondWard left to newGame's default, as the game does)
-  const { state } = newGame({ players: s.players, seed, first, terrain: s.terrain, isBossStage: s.isBossStage });
+  // ENEMY_HP_MULT (sim experiments): scale the rival master's health
+  const hpMult = Number(process.env.ENEMY_HP_MULT ?? 1);
+  const players = hpMult === 1 ? s.players : s.players.map((pl, i) => (i === 1 ? { ...pl, hp: Math.round((pl.hp ?? 30) * hpMult) } : pl)) as typeof s.players;
+  const { state } = newGame({ players, seed, first, terrain: s.terrain, isBossStage: s.isBossStage });
   applyTwist(state, s.twist);
   const rng = mulberry(seed ^ 0x9e3779b9);
   let guard = 0;
   const limit = opt.guard ?? 600;
   while (state.winner === null && guard++ < limit) {
-    const a = chooseAiAction(state, state.cur === 0 ? 'normal' : s.difficulty, rng);
+    const a = chooseAiAction(state, state.cur === 0 ? 'normal' : ((process.env.ENEMY_AI as Difficulty) || s.difficulty), rng);
     applyAction(state, a, true);
   }
   const w = state.winner as 0 | 1 | null;
