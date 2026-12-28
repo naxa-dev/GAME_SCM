@@ -170,6 +170,7 @@ export function newGame(opts: {
   first?: 0 | 1;
   terrain?: TerrainId;
   isBossStage?: boolean;
+  warnMove?: BossMove;
   secondWard?: boolean;
 }): { state: GameState; events: GameEvent[] } {
   const first: 0 | 1 = opts.first ?? 0;
@@ -186,6 +187,7 @@ export function newGame(opts: {
     secondFirstMana: RULES.secondFirstMana,
     terrain: opts.terrain,
     isBossStage: Boolean(opts.isBossStage),
+    warnMove: opts.isBossStage ? undefined : opts.warnMove,
     bossPhase2Triggered: false,
     terrainWaterUsed: [false, false],
     terrainDarkTicks: 0,
@@ -699,6 +701,25 @@ export function predictAttack(
   }
 
   return { dmg, counter, superEff: res.superEff, shield: D.shield, why: why.filter(w => w !== '약점').join(', ') || undefined };
+}
+
+/**
+ * The blow a player is shown before striking, tried out on a copy, so every answer a card gives back (a broken shield, a land,
+ * a last word) is in the number. The rule alone missed about 1 in 50 of them. Face-down traps stay a surprise.
+ */
+export function previewAttack(st: GameState, side: 0 | 1, from: number, to: number): ReturnType<typeof predictAttack> {
+  const pred = predictAttack(st, side, from, to);
+  const foe: 0 | 1 = side === 0 ? 1 : 0;
+  const copy = structuredClone(st);
+  copy.p[foe].traps = [];
+  try {
+    const events = applyAction(copy, { type: 'attack', from, to });
+    const sum = (s: 0 | 1, slot: number) =>
+      events.reduce((n, e) => n + (e.kind === 'dmg' && e.side === s && e.slot === slot ? e.amount : 0), 0);
+    return { ...pred, counter: sum(side, from), dmg: pred.shield ? pred.dmg : Math.max(pred.dmg, sum(foe, to)) };
+  } catch {
+    return pred;
+  }
 }
 
 /**
@@ -2063,7 +2084,7 @@ function startTurn(st: GameState, ev: GameEvent[] | null) {
   if (st.winner !== null) return;
   if (P.turns > 1) drawCards(st, side, ev, RULES.drawPerTurn);
 
-  if (side === 1 && st.isBossStage) bossTurnStart(st, ev);
+  if (side === 1 && (st.isBossStage || st.warnMove)) bossTurnStart(st, ev);
 }
 
 function endTurn(st: GameState, ev: GameEvent[] | null) {
@@ -2141,7 +2162,7 @@ function endTurn(st: GameState, ev: GameEvent[] | null) {
     }
   }
 
-  if (side === 1 && st.isBossStage) bossTurnEnd(st, ev);
+  if (side === 1 && (st.isBossStage || st.warnMove)) bossTurnEnd(st, ev);
 
   if (st.turnNo >= RULES.maxTurns * 2) {
     const r0 = st.p[0].hp / Math.max(1, st.p[0].maxHp);
@@ -2870,7 +2891,8 @@ function doPlayCreature(
       case 'castleColShield': {
         const partner = currentSlot < 3 ? currentSlot + 3 : currentSlot - 3;
         // The paladin only ever steps forward: it never pushes the ally in front of it into the front row
-        const stepsForward = fx.kind !== 'paladinCastleShield' || currentSlot >= 3;
+        // and the gargoyle never sends its own hero there either
+        const stepsForward = fx.kind === 'paladinCastleShield' ? currentSlot >= 3 : !(currentSlot < 3 && partner === P.masterSlot);
         if (stepsForward && isOccupied(P, partner) && !isSlotRooted(P, partner)) {
           swapBoardPair(P, currentSlot, partner);
           pushEv(ev, { kind: 'move', side, from: currentSlot, to: partner });
@@ -4493,7 +4515,8 @@ const BOSS_MOVE_DMG: Record<BossMove, number> = {
   eclipseApocalypse: 3,
 };
 function bossBlow(st: GameState, kind: BossMove): number {
-  return BOSS_MOVE_DMG[kind] + (st.bossPhase2Triggered ? 1 : 0);
+  // An ordinary rival's warned blow is a lesson, never a guardian's full strength
+  return st.warnMove ? (kind === 'tide' ? 1 : Math.min(3, BOSS_MOVE_DMG[kind])) : BOSS_MOVE_DMG[kind] + (st.bossPhase2Triggered ? 1 : 0);
 }
 
 function slotWorth(P: PlayerState, s: number): number {
@@ -4607,7 +4630,7 @@ function bossTurnStart(st: GameState, ev: GameEvent[] | null) {
 
 function bossTurnEnd(st: GameState, ev: GameEvent[] | null) {
   if (st.winner !== null) return;
-  const moves = BOSS_MOVES[st.terrain ?? 'border'];
+  const moves = st.warnMove ? [st.warnMove] : BOSS_MOVES[st.terrain ?? 'border'];
   if (!moves) return;
   const turns = st.bossTurns ?? 0;
   if (!st.bossPhase2Triggered && turns % 2 === 1) return;

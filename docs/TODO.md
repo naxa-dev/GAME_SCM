@@ -8,6 +8,10 @@
 - **배경음악 사용권:** 배경음악 8곡을 상업적으로 써도 되는지 확인하고, 필요하면 출처 표기를 정하기.
 - **유료 상품(결제):** 상점 '상품' 탭에 세 상품(전투 2배속, 광고 제거, 주인공 5명 열기)의 자리를 만들었어요(12/24). [12/26] 결제를 붙일 때까지 탭을 숨겼어요(사용자 결정). `src/data/products.ts`의 `BILLING_READY`를 `true`로 바꾸면 다시 나와요. 사업자 등록 뒤에 할 일: 가격 정하기, Play 결제와 구매 복원 붙이기, `src/data/products.ts`의 `BILLING_READY` 켜기. 광고 제거를 산 사람의 선물 버튼은 '바로 받기'로 바꿔요.
 
+## [12/28] 사람 테스트: 손가락 안내 확인
+- 처음 하는 사람에게 설명 없이 맡기고 국경 1~2관문에서 어디서 멈추는지 보기 (이미 해 본 폰이면 먼저 설정에서 기록을 초기화)
+- 안내 코드는 `src/ui/coach.ts`. 카드 내기와 공격은 1관문에서 꼭 해야 넘어가고, 나머지는 처음 쓸 수 있을 때 한 번씩 나온다
+
 ## [12/26] 총평 9점까지 필요한 그림
 - [12/26] **끝남:** 부탁한 그림 4장을 모두 받아서 넣었어요. 대천사 미카엘(카드, 보스, 아이콘, 전투 동작), 변경 수비 조장(관문 그림, 전투 동작), 여행자의 낡은 망토(장비 목록과 주인공 6명이 입은 모습, 겉모습 3단계), 출석 7일째 상자.
 - 다음 그림을 부탁할 때 잘 통한 말: `chibi super-deformed, 2.5 heads tall, simple big shapes, low detail, large chunky pixels, limited color palette, crisp hard pixels, no anti-aliasing, dark brown outline, light from the upper left, transparent background, no text`
@@ -323,3 +327,12 @@
 - 지역 바닥(240px)과 전장 배경이 화면에서 1.6~2배로 정수가 아니게 늘어나 도트 크기가 고르지 않아요. 표시 배율을 정수로 맞추기.
 - 스킬 아이콘 20px을 10~15px로 줄여 그리는 곳이 있어요. 정수 배율로 맞추기.
 - 쓰이지 않는 파일: `01_주인공/전투유닛_및_미러전/heroes_360x552_normal_rival.png`, `10_장비/gear_spritesheet_576x576.png`, `10_장비/wings_spritesheet_576x288.png`(README·코드에 없음). 지워도 되는지 확인.
+
+## [12/26] 필요한 그림: 로안의 큰 그림
+주인공 화면의 큰 로안(은발·남색 제복)이 전투와 홈의 작은 로안(회갈색 머리·회색 코트)과 다른 사람처럼 보여요. 작은 로안에 맞춘 새 큰 그림이 필요해요.
+- **크기:** 가로세로 1024 이상, 투명 배경. 지금 작은 로안 그림을 참고 이미지로 같이 넣기.
+- **프롬프트:**
+
+```text
+Pixel art half-body portrait of the SAME character as the attached reference sprite: Roan, a calm young tactician in his early twenties. Short messy ash-brown grey hair, amber eyes, soft youthful face. Light grey long coat with gold trim and small gold buttons, blue lining visible inside the coat, dark trousers, brown gloves. A slim silver short sword in the hand on the left side of the picture, three small glowing golden tactic cards floating above the open hand on the right side. Same hair colour, same coat colour and same face as the reference, not older, no epaulettes, no navy uniform, no silver hair. Normal anime proportions, waist up, facing slightly right. Large clean pixels, limited color palette, crisp hard pixels, no anti-aliasing, dark outline, purple rim light, light from the upper left, transparent background, no text
+```

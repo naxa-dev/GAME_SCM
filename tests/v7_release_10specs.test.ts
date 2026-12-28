@@ -350,7 +350,8 @@ describe('v7.0 Release 10-Item Overhaul Verification', () => {
         }
       }
       // Card face renders shortDesc rather than verbose paragraph desc
-      const faceHtml = renderCardFace(base);
+      // The face adds invisible marks around the dot, so no line starts with it; the words are the same
+      const faceHtml = renderCardFace(base).replace(/[\u2060\u200b]/g, '');
       expect(faceHtml).toContain(base.shortDesc!);
     }
   });

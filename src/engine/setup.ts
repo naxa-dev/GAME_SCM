@@ -5,6 +5,13 @@ import { gradeOf, withGrade } from '../data/grades';
 import type { GateTwist } from '../data/gates';
 import type { GameState } from '../types';
 
+/** The rival's health once the gate's rule is applied: the briefing shows this number, the fight starts with it */
+export function twistHealth(hp: number, twist?: GateTwist): number {
+  if (twist?.kind === 'quick') return Math.round(hp * 0.62);
+  if (twist?.kind === 'giant') return Math.max(10, hp - 18);
+  return hp;
+}
+
 export function applyTwist(st: GameState, twist?: GateTwist) {
   if (!twist) return;
   if (twist.kind === 'trap') st.p[1].traps.push({ uid: st.uid++, cardId: twist.cardId });
@@ -14,7 +21,7 @@ export function applyTwist(st: GameState, twist?: GateTwist) {
     now.maxMana += 1;
     now.mana += 1;
   } else if (twist.kind === 'quick') {
-    for (const p of st.p) p.hp = p.maxHp = Math.round(p.maxHp * 0.62);
+    for (const p of st.p) p.hp = p.maxHp = twistHealth(p.maxHp, twist);
   } else if (twist.kind === 'hand') {
     for (const p of st.p) {
       p.handSize += 1;
@@ -29,7 +36,7 @@ export function applyTwist(st: GameState, twist?: GateTwist) {
       c.atkLeft = 1;
     }
     st.p[side].board[1] = c;
-    if (twist.kind === 'giant') st.p[1].hp = st.p[1].maxHp = Math.max(10, st.p[1].maxHp - 18);
+    if (twist.kind === 'giant') st.p[1].hp = st.p[1].maxHp = twistHealth(st.p[1].maxHp, twist);
   }
 }
 

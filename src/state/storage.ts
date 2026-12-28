@@ -1540,8 +1540,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_weekly_win5',
     category: 'weekly',
-    title: '이번 주 다섯 번 이기기',
-    desc: '이번 주에 모두 다섯 번 이기기',
+    title: '다섯 번 이기기',
+    desc: '어느 전투에서 이겨도 세어요',
     target: 5,
     rewardGems: 150,
     progressOf: s => {
@@ -1553,8 +1553,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_weekly_craft3',
     category: 'weekly',
-    title: '이번 주 세 번 조합하기',
-    desc: '이번 주에 5장 카드 조합 세 번 하기',
+    title: '세 번 조합하기',
+    desc: '카드 5장을 조합할 때마다 세어요',
     target: 3,
     rewardGems: 120,
     progressOf: s => {
@@ -1566,8 +1566,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_weekly_candle3',
     category: 'weekly',
-    title: '이번 주 오늘의 촛불 세 번 켜기',
-    desc: '이번 주에 오늘의 촛불 전투 세 번 이기기',
+    title: '오늘의 촛불 세 번 켜기',
+    desc: '하루에 한 번, 촛불 전투에서 이기면 켜져요',
     target: 3,
     rewardGems: 150,
     progressOf: s => {
@@ -1579,7 +1579,7 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_weekly_summon3',
     category: 'weekly',
-    title: '이번 주 소환 세 번 하기',
+    title: '소환 세 번 하기',
     desc: '1회든 10회든, 무료든 광고든 소환 한 번이 한 번이에요',
     target: 3,
     rewardGems: 120,
@@ -1592,8 +1592,8 @@ export const MISSION_DEFS: MissionDef[] = [
   {
     id: 'm_weekly_battle10',
     category: 'weekly',
-    title: '이번 주 열 판 싸우기',
-    desc: '이번 주에 어디서든 열 판 싸우기',
+    title: '열 판 싸우기',
+    desc: '어느 전투든 한 판씩 세어요',
     target: 10,
     rewardGems: 140,
     progressOf: s => {

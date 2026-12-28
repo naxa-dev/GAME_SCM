@@ -486,6 +486,8 @@ export interface GameState {
   terrain?: TerrainId;
   isBossStage?: boolean;
   bossPhase2Triggered?: boolean;
+  /** An ordinary rival that also warns of one blow, every other turn (the first land's gates 2-5) */
+  warnMove?: BossMove;
   bossIntent?: { kind: BossMove; slots: number[]; text: string; dmg?: number } | null;
   bossHealLeft?: number;
   bossTurns?: number;

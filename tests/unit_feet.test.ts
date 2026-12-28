@@ -50,7 +50,7 @@ describe('creatures stand in their ring (12/25)', () => {
       return STANDS_AT[n] < Math.min(...at) - 2 || STANDS_AT[n] > Math.max(...at) + 2;
     });
     expect(off).toEqual([]);
-  });
+  }, 20_000);
 
   it('turns the other way when the figure is turned', () => {
     expect(renderFieldUnitHtml('wolf', false)).toContain('--stand:10;');

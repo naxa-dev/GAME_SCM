@@ -43,3 +43,22 @@ export function showRewardPop(got: { gems?: number; gold?: number; label?: strin
     }
   });
 }
+
+/** A star chest shakes and bursts open, then the result shows. The gifts are already saved; a tap skips it. */
+export function showChestOpen(then: () => void): void {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return then();
+  const box = document.createElement('div');
+  box.className = 'rw-chest';
+  box.innerHTML = '<i></i><img src="./assets/ui/chest_star.png" alt="" draggable="false" />';
+  document.body.append(box);
+  let done = false;
+  const end = () => {
+    if (done) return;
+    done = true;
+    then();
+    box.classList.add('is-out');
+    window.setTimeout(() => box.remove(), 220);
+  };
+  box.addEventListener('pointerdown', end);
+  window.setTimeout(end, 900);
+}

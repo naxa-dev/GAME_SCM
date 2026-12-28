@@ -965,7 +965,7 @@ export const CARD_LIST: CardDef[] = [
     id: 'd_bat', name: '흡혈 박쥐', el: 'dark', type: 'creature', cost: 1, rarity: 'N', tier: 1, tribe: 'beast',
     atk: 2, hp: 2, skills: ['flying', 'lifesteal'], motif: 'bat',
     onSummon: { kind: 'batBloodSwift', value: 1, scales: false },
-    shortDesc: '출격: 체력 내고 이번 차례 공격력 +1·속공',
+    shortDesc: '출격: 이번 차례 체력을 냈으면 공격력 +1·속공',
     desc: '[출격] 이번 차례에 내 주인공 체력을 지불했다면 이번 차례 공격력 +1과 속공을 얻어요.',
     flavor: '어둠을 틈타 피 냄새가 진동하는 전장으로 날아든다.',
   },
@@ -1070,7 +1070,7 @@ export const CARD_LIST: CardDef[] = [
     atk: 3, hp: 4, skills: ['charge'], motif: 'golem_neutral',
     onSummon: { kind: 'castleColShield', value: 1, scales: false },
     shortDesc: '출격: 같은 열 아군 교대·보호막',
-    desc: '[출격] 같은 세로줄 반대 줄의 내 편과 자리를 바꾸고 보호막을 줘요(바꿀 아군이 없으면 자리 이동 재충전).',
+    desc: '[출격] 같은 세로줄 반대 줄의 내 편과 자리를 바꾸고 보호막을 줘요(주인공을 앞줄로 밀어내지는 않아요. 바꿀 아군이 없으면 자리 이동 재충전).',
     flavor: '주군과 전우의 등 뒤로 미끄러지듯 교대해 거대한 석룡 방패를 세운다.',
   },
   {

@@ -427,7 +427,7 @@ button:focus-visible { outline: 2px solid var(--gold-hi); outline-offset: 2px; }
 .dk-cell:not(.in-deck, .is-have):hover :is(.tcg-frame, .tcg-popout, .tcg-ornaments) { filter: brightness(.7) saturate(.85); }
 .in-deck small { color: #fff; }
 .in-deck small b { font-size: 17px; font-weight: 800; }
-.is-full:not(.in-deck) { opacity: .4; }
+.dk-cell.is-full:not(.in-deck) { opacity: .4; }
 .is-swapping .dk-cell:not(.is-waiting) { opacity: .35; }
 
 .deck-screen .dk-foot { margin-top: 6px; }
@@ -6678,7 +6678,7 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .bk-tabs [role="tab"] small, .bk-tabs [role="tab"] em { font-size: 10px !important; letter-spacing: -.03em; white-space: nowrap; }
 .duel-room .du-foes .is-locked .face.du-lockface { opacity: .9 !important; filter: none !important; }
 /* Fold-out lines say they open: a marker and the link color (briefing odds, free duel card odds) */
-.br-more summary { list-style: none; color: #ffd98a !important; text-decoration: underline; text-underline-offset: 3px; }
+.br-more summary { list-style: none; color: #ffd98a !important; text-decoration: none; }
 .br-more summary::-webkit-details-marker { display: none; }
 .br-more summary::before { content: '▸'; margin-right: 6px; text-decoration: none; display: inline-block; }
 .br-more[open] summary::before { content: '▾'; }
@@ -8047,8 +8047,6 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 /* Small screen fixes (12/24) */
 @media (orientation: portrait) and (max-width: 480px) {
   /* Deck filter: every row fits one line, so the ★ row is in view when the panel opens */
-  /* The tab under it already says 덱, so the bar keeps only what can be pressed */
-  .screen.dkb .app-bar .ab-title { font-size: 0; }
   .screen.dkb .dk-more.is-deck > div:has(> em) { gap: 0 1px; }
   .screen.dkb .dk-more.is-deck > div:has(> em) > button { min-width: 30px; padding: 0 5px; font-size: 13px; letter-spacing: -.03em; }
 }
@@ -8510,3 +8508,145 @@ button.is-nudge { animation: cfNudge .36s ease-in-out; }
 .brief-room .hp-figure .px-sprite[src*='/seraph.'] { max-width: min(76vw, 100%); object-fit: contain; object-position: bottom center; }
 /* The cloak is taller than any pair of wings: the whole of it fits its tile */
 .gear-room .gr-items:not([aria-label^="발밑"]) [aria-label^="여행자의 낡은 망토"] img { transform: scale(.92); }
+/* [12/26] Round 6 */
+/* A star chest shakes, swells and bursts into light before its cards show */
+.rw-chest { position: fixed; inset: 0; z-index: 9000; display: grid; place-items: center; background: rgba(5, 6, 14, .82); transition: opacity .2s; }
+.rw-chest.is-out { opacity: 0; pointer-events: none; }
+.rw-chest > * { grid-area: 1 / 1; }
+.rw-chest img { width: 192px; height: auto; image-rendering: pixelated; animation: rwChest .9s ease-in both; }
+.rw-chest i { width: 340px; height: 340px; border-radius: 50%; background: radial-gradient(circle, #fff6cf 0%, rgba(255, 208, 90, .75) 28%, rgba(255, 170, 60, 0) 68%); animation: rwGlow .9s ease-in both; }
+@keyframes rwChest { 0% { transform: translateY(-46px) scale(.8); opacity: 0; } 16% { transform: none; opacity: 1; } 24%, 40%, 56%, 70% { transform: rotate(-5deg); } 32%, 48%, 63% { transform: rotate(5deg); } 80% { transform: scale(.92, .84) translateY(8px); filter: none; } 100% { transform: scale(1.28); filter: brightness(2.6); } }
+@keyframes rwGlow { 0%, 30% { opacity: 0; transform: scale(.3); } 78% { opacity: .5; transform: scale(.7); } 100% { opacity: 1; transform: scale(1.6); } }
+/* Deck: one count per card, under it, in gold when no more copies fit */
+.dkb.dkb .in-deck.is-full .tcg-box::after { content: none; }
+.dkb .dk-grid .dk-cell.in-deck.is-full > small { color: #f3cd78; }
+/* Deck on a phone: three across, so names and signs read at arm's length */
+@media (orientation: portrait) and (max-width: 430px) {
+  .screen.dkb.dkb .dk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; justify-items: center; }
+  .screen.dkb.dkb .dk-grid .dk-cell, .screen.dkb.dkb .dk-grid .dk-cell .tcg { --tw: calc((100vw - 94px) / 3) !important; }
+  .screen.dkb.screen.dkb .dk-grid .tcg .tcg-name.tcg-name { font-size: 13.5px !important; letter-spacing: -.04em; }
+  .screen.dkb.dkb .dk-grid .tcg-stars.tcg-stars { font-size: 12px !important; }
+}
+/* Codex: the reward tab's medal stays whole beside its count, and the goal breaks between words */
+.bk-tabs .bk-badge { top: -7px; right: -3px; }
+.cx-goal { display: inline-block; word-break: keep-all; text-wrap: balance; }
+/* Gear: the block above the four slots keeps one height on every tab, so the slots never move; open heroes are plainly open */
+@media (orientation: portrait) and (min-height: 701px) { .gear-room.gear-room.is-style .hp-copy { min-height: 152px; } .gear-room.gear-room.is-style .hp-dock { min-height: 375px; align-content: start; justify-content: flex-start; } .gear-room.is-style .gr-style-btn { min-height: 68px; } }
+@media (orientation: portrait) and (max-height: 700px) { .gear-room.gear-room.is-style .hp-copy { min-height: 70px !important; } .gear-room.gear-room.is-style .hp-dock { min-height: 356px; align-content: start; justify-content: flex-start; } }
+.gear-room .gr-heroes .hp-face:not(.is-locked) .face { opacity: 1; filter: none; }
+/* Map: the land's rule never touches the button under it */
+.wm-screen .wm-text { margin-bottom: 8px; }
+/* Small phones: the sample tag stays on the card, and the summon buttons keep one line each */
+@media (max-height: 700px) and (orientation: portrait) {
+  .sm-fan .is-front .sm-sample { top: auto !important; bottom: -8px !important; }
+  .sm-screen .cr-name { margin-top: 14px; }
+}
+@media (max-width: 380px) { .sm-screen .hm-go > button { padding-inline: 4px; } .sm-screen .hm-go > button small { white-space: nowrap; font-size: 11px; letter-spacing: -.04em; } }
+/* [12/26] Round 7: a thumbnail's frame always tells the grade, 일반 included, never the element */
+.mc.g1 { --f: #98a0b9; }
+/* The land shows on the map: only the picked region carries its numbers, the others just their name */
+.wm-pin:not(.on):not(.is-shut) small:not(.wm-first), .wm-pin:not(.on) u { display: none; }
+.wm-pin:not(.on) { min-width: 0; padding: 4px 9px; background: rgba(8, 10, 20, .66); align-content: center; }
+.wm-pin.on.el-water .wm-hero { left: calc(100% + 26px); bottom: 0; }
+/* The rival's extra health for this hero, right above the buttons that can change it */
+.br-hpnote { margin: 0 0 8px; padding: 6px 10px; border-radius: 6px; background: rgba(90, 30, 34, .72); color: #ffd9cf; font: 700 13.5px/1.35 var(--font-ui); text-align: center; word-break: keep-all; }
+/* Long card names take a second line in the pull results and the whole-deck view instead of being cut */
+.sum-room .sum-grid.sum-grid.n10 > :not(:first-child) .tcg-name.tcg-name,
+.screen.dkb.is-view .dk-tray .dk-face .tcg .tcg-name.tcg-name { white-space: normal !important; word-break: keep-all; text-wrap: balance; text-overflow: clip; line-height: 1.1 !important; }
+/* The 새 카드 tag sits above the card, clear of its stars */
+.screen.dkb .dk-grid .dk-cell > .dk-new { top: -13px; }
+/* [12/26] Round 8: crafting and selling show three cards across on a phone, like the deck, so names and signs read */
+@media (orientation: portrait) and (max-width: 430px) {
+  .cf-screen.cf-screen.cf-screen:not(.st-screen):not(.ms-screen) .dk-grid, .st-screen.st-screen.st-screen:not(.is-buy):not(.ms-screen) .dk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; justify-items: center; }
+  :is(.cf-screen, .st-screen):not(.is-buy):not(.ms-screen).screen.screen .dk-grid :is(.dk-cell, .dk-cell .tcg) { --tw: calc((100vw - 78px) / 3) !important; }
+  :is(.cf-screen, .st-screen):not(.is-buy):not(.ms-screen).screen.screen.screen .dk-grid .tcg .tcg-name.tcg-name { font-size: 13.5px !important; letter-spacing: -.04em; }
+  :is(.cf-screen, .st-screen):not(.is-buy):not(.ms-screen).screen.screen .dk-grid .tcg-stars.tcg-stars { font-size: 12px !important; }
+  :is(.cf-screen, .st-screen):not(.is-buy):not(.ms-screen).screen.screen .dk-grid .dk-cell > small { font-size: 12.5px; }
+}
+/* Briefing: the odds open from the end of the reward line, so nothing hides under the button */
+.br-rew { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+.br-rew > p { margin: 0; }
+.br-rew .br-more { margin: 0 0 0 auto; }
+.br-rew .br-more[open] { flex: 1 0 100%; }
+.br-hpnote { background: rgba(8, 10, 20, .72); box-shadow: inset 0 0 0 1px rgba(255, 208, 120, .4); color: #ffe3b0; }
+.br-hpnote.is-less { box-shadow: inset 0 0 0 1px rgba(127, 227, 160, .45); color: #b8f2cb; }
+/* Small phones: the sample tag hangs under the card, off its attack and health */
+@media (max-height: 700px) and (orientation: portrait) {
+  .sm-screen .sm-fan .is-front .sm-sample { bottom: -24px !important; }
+  .sm-screen .cr-name { margin-top: 28px; }
+}
+/* Attendance: the hint reads on its own strip */
+.ms-screen.is-attendance .dk-status { width: fit-content; max-width: 100%; margin-inline: auto; padding: 6px 12px; border-radius: 6px; background: rgba(8, 10, 20, .72); color: #dfe3f0; }
+/* and the seventh day fills both of its columns, as tall as the days beside it */
+@media (orientation: portrait) {
+  .ms-screen.ms-screen.is-attendance .dk-grid .dk-cell:nth-child(7) { --tw: min(calc((100vw - 78px) / 4), 12.5vh) !important; }
+  .ms-screen .wr.is-day7 { width: calc(var(--tw) * 2 + 14px); aspect-ratio: auto; height: calc(var(--tw) * 148 / 108); }
+  .ms-screen .wr.is-day7 img { width: auto; height: 88%; }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .ms-screen.ms-screen.is-attendance .dk-grid { --tw: 8.3vh; row-gap: 10px; }
+  .ms-screen.ms-screen.is-attendance .dk-grid .dk-cell:nth-child(7) { --tw: 8.3vh !important; }
+  .ms-screen.is-attendance .dk-status { min-height: 0; }
+  .cf-screen .dk-foot .hp-go.is-ask { padding-inline: 4px; font-size: 15px; }
+}
+/* The 새 카드 ribbon in the codex lies across the lower part of the picture, clear of cost, stars and numbers */
+.bk-slot.is-new .new-stamp { top: 42%; z-index: 12; }
+
+/* [12/26] Round 9 */
+/* Codex names get the empty space beside their card, so they are read whole */
+@media (orientation: portrait) and (max-width: 480px) { .bk-slot small { width: calc(100% + 26px); max-width: none; margin-inline: -13px; } }
+/* The coin on the gold button keeps a dark edge */
+.hp-go .du-win .px-icon { filter: drop-shadow(0 0 1px #2b1a04) drop-shadow(0 0 1px #2b1a04); }
+/* A page title stands on the same line as its 홈 link, on every screen shape */
+.hp-top > .ab-title, .app-bar > .ab-title { align-self: center; }
+@media (orientation: portrait) and (max-height: 700px) and (max-width: 480px) { .bk-slot small { width: calc(100% + 34px); margin-inline: -17px; padding-inline: 1px; } }
+/* [12/26] Gear: a piece only tried on is marked in its slot, so it does not read as bought */
+.gear-room .gr-slot.is-try { box-shadow: inset 0 0 0 1.5px rgba(127, 227, 160, .75); }
+.gear-room .gr-slot.is-try.on { box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 4px rgba(127, 227, 160, .6); }
+.gear-room .gr-slot.is-try em { color: #7fe3a0; }
+/* Swapping: what the incoming card does, in words that can be read */
+.screen.dkb .dk-status.is-swap .dk-msg { display: block; overflow: visible; white-space: normal; line-height: 1.35; }
+.screen.dkb .dk-status.is-swap .dk-msg small { display: block; margin-top: 2px; color: #eef0f8; font-size: 13px; font-weight: 500; }
+.screen.dkb .dk-status.is-swap .dk-msg .dk-hold { color: #b9bfd3; font-size: 12px; }
+/* Text that a choice hangs on is never under 11.5px on a phone */
+.tcg-tier, .tcg-kind-pill { font-size: clamp(9.5px, calc(var(--tw, 108px) * 0.09), 11.5px); padding-inline: 3.5px; }
+.cx-tabs button small, .bk-tabs button small { font-size: 12px; }
+@media (orientation: portrait) {
+  .gear-room .gr-items em, .gear-room .gr-slot em { font-size: 12px; }
+  .gear-room .gr-items .gr-stat { font-size: 12px; letter-spacing: -.04em; }
+  .gear-room .gr-items small { font-size: 12.5px; }
+  .duel-room .du-foes .du-lockel { font-size: 12px; }
+}
+/* Tablet: the road's picture melts into the scene at both sides instead of ending in a straight edge */
+@media (orientation: portrait) and (min-width: 600px) {
+  .rg-screen .rg-land { -webkit-mask: linear-gradient(transparent, #000 34px, #000 calc(100% - 40px), transparent), linear-gradient(90deg, transparent, #000 70px, #000 calc(100% - 70px), transparent); -webkit-mask-composite: source-in; mask: linear-gradient(transparent, #000 34px, #000 calc(100% - 40px), transparent), linear-gradient(90deg, transparent, #000 70px, #000 calc(100% - 70px), transparent); mask-composite: intersect; }
+}
+/* Short phones: today's gift gives way, so the names of days 5 to 7 stand clear of the button */
+@media (orientation: portrait) and (max-height: 700px) {
+  .ms-screen.is-attendance .cf-altar { min-height: 0; height: 112px; }
+  .ms-screen.is-attendance .cf-altar > :not(.cf-note) { zoom: .76; }
+  .ms-screen.is-attendance .dk-status { padding-block: 3px; margin-top: 2px; }
+}
+@media (orientation: portrait) and (max-width: 375px) { .gear-room .gr-items small { font-size: 11.5px; letter-spacing: -.05em; } .gear-room .gr-items small img { flex: none; } }
+/* [12/27] Round 11 */
+/* Swapping a card in: one large order, then the card and what it does */
+.screen.dkb .dk-status.is-swap .dk-msg.is-swapdo { text-align: left; text-wrap: wrap; }
+.dk-msg.is-swapdo strong { display: block; color: #ffd98a; font: 800 18px/1.25 var(--font-ui); }
+.screen.dkb .dk-status.is-swap .dk-msg.is-swapdo small { margin-top: 4px; font-size: 13px; }
+.dkb .dk-status:has(.is-swapdo) { gap: 10px; justify-content: flex-start; }
+/* Two star-chest cards, equal */
+.turn-room.is-duo .hp-figure.hp-figure { display: flex; align-items: center; justify-content: center; gap: 16px; max-height: none; }
+@media (orientation: portrait) { .turn-room.is-duo .hp-figure.hp-figure { padding-top: 90px; box-sizing: border-box; } }
+.turn-room.is-duo .cr-second { flex: none; padding: 0; border: 0; background: none; width: min(150px, 40vw); animation: crSecond .5s .35s cubic-bezier(.2, 1.2, .4, 1) both; }
+.turn-room.is-duo .cr-second .tcg { --tw: min(150px, 40vw) !important; width: 100% !important; }
+.turn-room.is-duo .hp-figure .op-flip { --mw: min(150px, 40vw) !important; flex: none; margin: 0; }
+.turn-room.is-duo .cr-strip:empty { display: none; }
+@keyframes crSecond { from { opacity: 0; transform: translateY(18px) scale(.8); } to { opacity: 1; transform: none; } }
+.gr-items.gr-items small:has(.gr-free) { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; white-space: normal; overflow: visible; line-height: 1.2; }
+.gr-items small .gr-free.gr-free { display: block; flex: 0 0 100%; text-align: center;  white-space: nowrap; margin-top: 1px; color: #9be3b2; font: 600 11px/1.2 var(--font-ui); font-style: normal; }
+/* [12/28] Testers' coupon box in 설정 (test builds only) */
+.se-coupon { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 4px; border-bottom: 1px solid rgba(255, 255, 255, .13); }
+.se-coupon > b { grid-column: 1 / -1; color: #fff; font: 700 15.5px/1.2 var(--font-ui); text-align: left; }
+.se-coupon input { min-width: 0; height: 44px; padding: 0 12px; border: 0; background: rgba(0, 0, 0, .45); box-shadow: inset 0 0 0 1px rgba(243, 205, 120, .35); color: #fff; font: 600 16px/1 var(--font-ui); }
+.se-coupon button { height: 44px; padding: 0 18px; border: 0; background: #f2cf7c; color: #1c1406; font: 800 15px/1 var(--font-ui); cursor: pointer; }
+.se-coupon p { grid-column: 1 / -1; margin: 0; color: #ffe08a; font: 600 13px/1.4 var(--font-ui); text-align: left; }

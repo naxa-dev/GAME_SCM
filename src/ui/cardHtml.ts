@@ -21,7 +21,7 @@ const STAR_PILL_STYLE: Record<Rarity, string> = {
 
 function renderRarityStarsBadge(r: Rarity): string {
   const stars = rarityStarsLabel(r);
-  return `<span class="tcg-stars rar-${r}" title="태생 ${stars}" style="display:inline-flex;align-items:center;padding:1px 3.5px;border-radius:4px;background:rgba(10,12,24,0.88);border:1px solid;font-size:clamp(8.5px,calc(var(--tw,108px)*0.085),11px);font-weight:900;line-height:1.1;letter-spacing:-0.06em;box-shadow:0 2px 4px rgba(0,0,0,0.72);${STAR_PILL_STYLE[r]}">${stars.length >= 3 ? `<b class="sl">${stars}</b><b class="ss">${stars.length}★</b>` : stars}</span>`;
+  return `<span class="tcg-stars rar-${r}" title="태생 ${stars}" style="display:inline-flex;align-items:center;padding:1px 3.5px;border-radius:4px;background:rgba(10,12,24,0.88);border:1px solid;font-size:clamp(8.5px,calc(var(--tw,108px)*0.085),11px);font-weight:900;line-height:1.1;letter-spacing:-0.06em;box-shadow:0 2px 4px rgba(0,0,0,0.72);${STAR_PILL_STYLE[r]}"><b class="sl">${stars}</b><b class="ss">${stars.length}★</b></span>`;
 }
 
 const FLOAT_MOTIFS = new Set<ArtMotif>([
@@ -184,7 +184,8 @@ export function renderCardFace(c: CardDef, opts?: CardFaceOpts): string {
             ? `<div class="tcg-ornaments ord-g2" aria-hidden="true"><i></i><i></i><i></i><i></i></div>`
             : '';
 
-  const shortText = c.shortDesc ?? c.desc;
+  // A line never starts with the dot between two effects
+  const shortText = (c.shortDesc ?? c.desc).replace(/·/g, '\u2060·\u200b');
   // Name width in em (Hangul ~1, spaces ~0.35, Latin/digits ~0.6) so long names shrink instead of being cut
   const nameEm = [...c.name].reduce((w, ch) => w + (ch === ' ' ? 0.35 : /[\u3131-\ud7a3]/.test(ch) ? 1 : 0.6), 0);
 

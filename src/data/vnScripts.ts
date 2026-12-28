@@ -194,7 +194,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   border_4_pre: {
     id: 'border_4_pre',
     title: '상급 기사의 강림',
-    chapterLabel: '국경 마을 4관문, 정예',
+    chapterLabel: '국경 마을 4관문, 강적',
     lines: [
       {
         bg: 'drill',
@@ -354,7 +354,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   forest_5_pre: {
     id: 'forest_5_pre',
     title: '숲지기 에린의 경계',
-    chapterLabel: '고대 수림 5관문, 정예',
+    chapterLabel: '고대 수림 5관문, 강적',
     lines: [
       {
         bg: 'forest',
@@ -364,7 +364,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
         ],
         speakerSlot: 'right',
         speakerName: '숲지기 에린',
-        speakerTitle: '수림의 수호 사수',
+        speakerTitle: '수림의 수호자',
         text: '더는 한 발짝도 못 지나가! 은빛 로브를 입은 자들이 다녀간 뒤로 세계수님의 뿌리가 미쳐 날뛰고, 내 숲 카드들까지 반쯤 굳어 버렸단 말이야!',
       },
       {
@@ -395,7 +395,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   forest_10_pre: {
     id: 'forest_10_pre',
     title: '황혼의 추격자, 쌍둥이 등장',
-    chapterLabel: '고대 수림 10관문, 정예',
+    chapterLabel: '고대 수림 10관문, 강적',
     lines: [
       {
         bg: 'forest',
@@ -609,7 +609,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   fire_5_pre: {
     id: 'fire_5_pre',
     title: '화염 수련사 레온의 도전',
-    chapterLabel: '용암 화구 5관문, 정예',
+    chapterLabel: '용암 화구 5관문, 강적',
     lines: [
       {
         bg: 'fire',
@@ -639,7 +639,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   fire_10_pre: {
     id: 'fire_10_pre',
     title: '패왕 드라코의 야망',
-    chapterLabel: '용암 화구 10관문, 정예',
+    chapterLabel: '용암 화구 10관문, 강적',
     lines: [
       {
         bg: 'fire',
@@ -828,7 +828,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   water_5_pre: {
     id: 'water_5_pre',
     title: '빙결술사 클로에의 봉쇄선',
-    chapterLabel: '만년설 요새 5관문, 정예',
+    chapterLabel: '만년설 요새 5관문, 강적',
     lines: [
       {
         bg: 'water',
@@ -857,7 +857,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   water_10_pre: {
     id: 'water_10_pre',
     title: '흔들리는 쌍둥이의 신념',
-    chapterLabel: '만년설 요새 10관문, 정예',
+    chapterLabel: '만년설 요새 10관문, 강적',
     lines: [
       {
         bg: 'water',
@@ -1082,7 +1082,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   light_5_pre: {
     id: 'light_5_pre',
     title: '성기사 가웨인의 고뇌',
-    chapterLabel: '백은 대성당 5관문, 정예',
+    chapterLabel: '백은 대성당 5관문, 강적',
     lines: [
       {
         bg: 'light',
@@ -1112,7 +1112,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   light_10_pre: {
     id: 'light_10_pre',
     title: '폭로되는 백은 대성당의 진실',
-    chapterLabel: '백은 대성당 10관문, 정예',
+    chapterLabel: '백은 대성당 10관문, 강적',
     lines: [
       {
         bg: 'light',
@@ -1338,7 +1338,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   dark_5_pre: {
     id: 'dark_5_pre',
     title: '사령술사 모건의 절규',
-    chapterLabel: '망자의 계곡 5관문, 정예',
+    chapterLabel: '망자의 계곡 5관문, 강적',
     lines: [
       {
         bg: 'dark',
@@ -1368,7 +1368,7 @@ export const VN_SCRIPTS: Record<string, VnScript> = {
   dark_10_pre: {
     id: 'dark_10_pre',
     title: '루시퍼가 숨긴 천 년의 속죄',
-    chapterLabel: '망자의 계곡 10관문, 정예',
+    chapterLabel: '망자의 계곡 10관문, 강적',
     lines: [
       {
         bg: 'dark',

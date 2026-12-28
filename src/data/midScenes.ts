@@ -329,7 +329,7 @@ const TALK_DEFS: MidTalkDef[] = [
     id: 'twins_friend_pre',
     bg: 'neutral',
     title: '다시 만난 쌍둥이',
-    chapterLabel: '10관문, 정예',
+    chapterLabel: '10관문, 강적',
     preferredHero: 'kain',
     foe: S('twins', '쌍둥이', '길을 떠난 남매'),
     heroSays: [

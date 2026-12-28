@@ -7,6 +7,7 @@ import { Grade, gradeOf, GRADES, withGrade } from './grades';
 import { borderStarCap, capStars, landStarCap } from './starCurve';
 import type {
   BattleTelemetry,
+  BossMove,
   ElementType,
   MasterDef,
   SaveData,
@@ -868,7 +869,7 @@ export const WORLD_REGIONS: WorldRegionDef[] = [
       terrain: 'dark',
       masterId: 'nox',
       vanguardNames: [
-        { name: '그림자 암살단', sprite: 'assassin', kind: 'rush', quote: '루시퍼님의 침묵을 방해하는 자는 그림자 속에 묻힌다.' },
+        { name: '그림자 암살자', sprite: 'assassin', kind: 'rush', quote: '루시퍼님의 침묵을 방해하는 자는 그림자 속에 묻힌다.' },
         { name: '혈월의 귀족 뱀파이어', sprite: 'vampire', kind: 'wall', quote: '이 계곡의 어둠은 사악함이 아니라 슬픔으로 빚어졌지.' },
         { name: '안개 협곡 사신', sprite: 'reaper', kind: 'trick', quote: '죽음을 두려워한다면 발길을 돌려라.' },
       ],
@@ -1008,8 +1009,31 @@ function hardGateHp(base: WorldStageDef): number {
   return Math.round((base.hp * (boss ? 1.15 : 1.28) + (boss ? 4 : 2)) * 1.25 * (HARD_HP_ADJ[base.id] ?? 1));
 }
 
-/** First win at gates 1-5 of the land a player begins with: the border pays 200-480, so the road does not drop to 95 (12/26, owner's decision) */
+/** The least a first win pays at any gate of the land a player begins with: the border pays 200-480, so the road never drops (12/26 gates 1-5, 12/27 all gates, owner's decisions) */
 export const FIRST_LAND_GOLD = 250;
+
+/** ...and those gates' rivals stand on less health: at full health a fight took 10-12 turns after a border of 7-8 (12/26, docs/BALANCE.md) */
+export const FIRST_LAND_HP = 0.7;
+
+/**
+ * How gently a land's gate is played before any guardian has fallen: the rival's health, and how many creatures it keeps out.
+ * It rises in steps to the guardian; with help at gates 1-5 only, gate 6 fell from about 95 % to 5 % (12/26, docs/BALANCE.md).
+ */
+export function firstLandEase(stageNo: number): { hp: number; cap: number } | undefined {
+  if (stageNo <= 5) return { hp: FIRST_LAND_HP, cap: 2 };
+  if (stageNo <= 10) return { hp: 0.85, cap: 3 };
+  return stageNo <= 14 ? { hp: 1, cap: 4 } : undefined;
+}
+
+/**
+ * Gates 2-5 of the first land each warn of one blow every other turn, so a won fight still asks for a step aside (12/27, round 10):
+ * first the border guardian's 돌격, then the move this land's own guardian will use.
+ */
+export function firstLandWarn(el: ElementType, stageNo: number): BossMove | undefined {
+  if (stageNo < 2 || stageNo > 5) return undefined;
+  const own: Partial<Record<ElementType, BossMove>> = { forest: 'roots', fire: 'breath', water: 'tide', light: 'judgement', dark: 'harvest' };
+  return stageNo <= 3 ? 'charge' : own[el];
+}
 
 /** Whether this is the one land the player set out for first; the other lands keep their own pay */
 function beganFirst(save: SaveData, regionId: string): boolean {
@@ -1047,10 +1071,11 @@ export function getStageFor(
   if (!hardMode) {
     // The first land's opening gates are still played gently, like the border: the jump in the rival's play was
     // the cliff (12/24, docs/BALANCE.md). An easy rival fields 고급 cards at most, as everywhere (GRADE_BAND)
-    if (tiers && base.stageNo <= 5 && beganFirst(save, base.regionId))
+    if (tiers && beganFirst(save, base.regionId))
       base = { ...base, firstClearGold: Math.max(base.firstClearGold, FIRST_LAND_GOLD - base.rewardGold) };
-    return tiers && base.stageNo <= 5 && getGateTier(save, stageId) === 0
-      ? { ...base, difficulty: 'easy', deck: bandDeck(base.deck, 'easy', base.stageNo, false, cardCost) }
+    const ease = tiers && getGateTier(save, stageId) === 0 ? firstLandEase(base.stageNo) : undefined;
+    return ease
+      ? { ...base, hp: Math.round(base.hp * ease.hp), difficulty: 'easy', deck: bandDeck(base.deck, 'easy', base.stageNo, false, cardCost) }
       : base;
   }
 
