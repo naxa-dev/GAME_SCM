@@ -1157,15 +1157,17 @@ export const CARD_MAP: Record<string, CardDef> = Object.fromEntries(CARD_LIST.ma
 
 export const COLLECTIBLE_CARDS: CardDef[] = CARD_LIST.filter(c => !c.tokenOnly);
 
-const GRADED = new Map<string, CardDef>();
+/** Every id looked up so far, graded ones included */
+const FOUND = new Map<string, CardDef>();
 
 /** Looks up a card; "id~3" returns its grade 3 version. */
 export function getCard(id: string): CardDef {
+  const known = FOUND.get(id);
+  if (known) return known;
   const c = CARD_MAP[baseId(id)];
   const grade = gradeOf(id);
   if (!c || !GRADES.includes(grade)) throw new Error(`Unknown card id: ${id}`);
-  if (grade === 1) return c;
-  let graded = GRADED.get(id);
-  if (!graded) GRADED.set(id, (graded = gradeCard(c, grade)));
-  return graded;
+  const card = grade === 1 ? c : gradeCard(c, grade);
+  FOUND.set(id, card);
+  return card;
 }

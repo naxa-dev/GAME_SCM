@@ -160,6 +160,9 @@ export class PixelVfxLayer {
   private rafId = 0;
   private timerId = 0;
   private lastTs = 0;
+  private lastRun = 0;
+  /** Nothing is painted on the canvas, so there is nothing to clear */
+  private blank = true;
   private ambientTimer = 0;
   private destroyed = false;
   private effects: { draw: (ctx: CanvasRenderingContext2D, t: number, w: number, h: number) => void; start: number; dur: number }[] = [];
@@ -197,6 +200,10 @@ export class PixelVfxLayer {
     this.syncSize(host);
     this.lastTs = performance.now();
     this.loop(this.lastTs);
+    // A covered window gets no animation frames; this keeps awaited effects (and the turn) moving
+    this.timerId = window.setInterval(() => {
+      if (performance.now() - this.lastRun >= 150) this.loop(performance.now());
+    }, 150);
   }
 
   public syncSize(host: HTMLElement) {
@@ -219,7 +226,7 @@ export class PixelVfxLayer {
   public destroy() {
     this.destroyed = true;
     cancelAnimationFrame(this.rafId);
-    clearTimeout(this.timerId);
+    clearInterval(this.timerId);
     this.canvas.remove();
   }
 
@@ -1563,7 +1570,13 @@ export class PixelVfxLayer {
     }
 
     const ctx = this.ctx;
-    ctx.clearRect(0, 0, this.vw, this.vh);
+    const idle = !(this.effects.length || this.beams.length || this.spires.length || this.rings.length || this.projectiles.length || this.swings.length || this.particles.length);
+    if (!this.blank) ctx.clearRect(0, 0, this.vw, this.vh);
+    this.blank = idle;
+    if (idle) {
+      this.next();
+      return;
+    }
 
     // Boss signature attacks
     for (let i = this.effects.length - 1; i >= 0; i--) {
@@ -1733,11 +1746,9 @@ export class PixelVfxLayer {
     this.next();
   };
 
-  /** A covered window gets no animation frames; the timer keeps awaited effects (and the turn) moving. */
   private next() {
+    this.lastRun = performance.now();
     cancelAnimationFrame(this.rafId);
-    clearTimeout(this.timerId);
     this.rafId = requestAnimationFrame(this.loop);
-    this.timerId = window.setTimeout(() => this.loop(performance.now()), 150);
   }
 }

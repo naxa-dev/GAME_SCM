@@ -337,6 +337,20 @@ function transformPixelPart(
   return scratchCtx.canvas;
 }
 
+/** The motion sheet goes into the battle's HTML on every redraw: a short blob address instead of ~100 KB of base64 text. */
+const kept: HTMLImageElement[] = [];
+function sheetUrl(canvas: HTMLCanvasElement): string {
+  const data = canvas.toDataURL();
+  if (typeof URL.createObjectURL !== 'function') return data;
+  const bytes = Uint8Array.from(atob(data.slice(data.indexOf(',') + 1)), c => c.charCodeAt(0));
+  const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+  // Loaded now and held, so it is ready when the figure first stands
+  const img = new Image();
+  img.src = url;
+  kept.push(img);
+  return url;
+}
+
 /** The motion sheet, dressed: wings breathe, flare and fold naturally; hats track and tilt with the head; the floor emblem pulses. */
 export function heroMoveSheet(id: HeroId, look = looks.get(id)): HeroPicture | null {
   const sheet = atlas.get(`${id}_moves`);
@@ -404,7 +418,7 @@ export function heroMoveSheet(id: HeroId, look = looks.get(id)): HeroPicture | n
       }
       out.restore();
     });
-    return { url: out.canvas.toDataURL(), height: ch, below: 0 };
+    return { url: sheetUrl(out.canvas), height: ch, below: 0 };
   });
 }
 

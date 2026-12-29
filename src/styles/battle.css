@@ -2011,16 +2011,10 @@
    Battle HUD Soul-Gem Wave & Overhead Status Icon Micro-Motions (12_아이콘)
    — Pure Integer-Pixel Drift & Luminous Aura Breathing (Zero Sub-pixel Shimmer!)
    ========================================================================== */
-@keyframes soulGemBreathe {
-  0%, 100% {
-    transform: translate3d(0, 0, 0);
-    filter: brightness(1) drop-shadow(0 0 3px rgba(76, 212, 255, .42));
-  }
-  50% {
-    transform: translate3d(0, -1px, 0);
-    filter: brightness(1.12) drop-shadow(0 0 6px rgba(132, 238, 255, .88));
-  }
-}
+/* The glow is a brighter copy fading in and out over the gem: an animated filter was repainted every frame,
+   and one gem cost a third of an idle battle's work */
+@keyframes soulGemBreathe { 50% { transform: translate3d(0, -1px, 0); } }
+@keyframes soulGemGlow { from { opacity: 0; } 50% { opacity: 1; } to { opacity: 0; } }
 .bt-soul i {
   transition: transform .22s cubic-bezier(.22, 1.35, .36, 1), opacity .2s ease, filter .22s ease;
 }
@@ -2028,8 +2022,21 @@
   opacity: .8;
 }
 .bt-soul i.on {
+  position: relative;
   opacity: 1;
+  filter: drop-shadow(0 0 3px rgba(76, 212, 255, .42));
   animation: soulGemBreathe 2.6s ease-in-out infinite;
+}
+.bt-soul i.on::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  image-rendering: pixelated;
+  filter: brightness(1.12) drop-shadow(0 0 6px rgba(132, 238, 255, .88));
+  opacity: 0;
+  animation: soulGemGlow 2.6s ease-in-out infinite;
+  animation-delay: inherit;
 }
 .bt-soul i.on:nth-child(2)  { animation-delay: -0.18s; }
 .bt-soul i.on:nth-child(3)  { animation-delay: -0.36s; }
@@ -2085,6 +2092,7 @@
   .sd-body.idle-ground,
   .sd-body.idle-float,
   .bt-soul i.on,
+  .bt-soul i.on::after,
   .oh-fx .px-icon,
   .oh-ward .px-icon,
   .briar-mine-badge .px-icon {

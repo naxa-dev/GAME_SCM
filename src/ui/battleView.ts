@@ -399,6 +399,8 @@ export class BattleController {
   private prevHandSnapshot: string[] = [];
   private prevSelectedHandIdx = -1;
   private handRenderGen = 0;
+  /** Hand card width and overlap worked out so far, by layout and hand size; emptied when the window changes */
+  private handFits = new Map<string, { cw: string; ov: string }>();
   private handDealStates: ({ cardId: string; startAt: number; delayMs: number; durMs: number } | null)[] = [];
   private cardDraggingIdx = -1;
   private cardDropOrigin: { handIdx: number; x: number; y: number } | null = null;
@@ -494,6 +496,7 @@ export class BattleController {
       this.vfx.syncSize(this.battleShell);
       const modeChanged = nextMode !== this.layoutMode;
       this.layoutMode = nextMode;
+      this.handFits.clear();
       this.measureBoard();
       if (modeChanged) this.render();
       else {
@@ -2226,8 +2229,10 @@ export class BattleController {
   private triggerShake(level: 'sm' | 'md' | 'heavy' | boolean = 'sm') {
     const tier = typeof level === 'boolean' ? (level ? 'heavy' : 'sm') : level;
     const cls = tier === 'heavy' ? 'shake-heavy' : tier === 'md' ? 'shake-md' : 'shake-sm';
+    const shaking = ['shake', 'shake-sm', 'shake-md', 'shake-heavy'].some(c => this.battleShell.classList.contains(c));
     this.battleShell.classList.remove('shake', 'shake-sm', 'shake-md', 'shake-heavy');
-    void this.battleShell.offsetWidth;
+    // Laying the page out here is dear; only a shake already running needs it, to start over
+    if (shaking) void this.battleShell.offsetWidth;
     this.battleShell.classList.add(cls);
     if (this.shakeTimer !== null) window.clearTimeout(this.shakeTimer);
     this.shakeTimer = window.setTimeout(() => {
@@ -2241,8 +2246,10 @@ export class BattleController {
     const cell = this.getCellEl(side, slot);
     const fig = cell?.querySelector('.sd-body');
     if (!fig) return;
-    fig.classList.remove('anim-summon', 'anim-sac-summon', 'anim-lunge-tl', 'anim-lunge-br', 'anim-lunge-up', 'anim-lunge-down', 'anim-hit', 'anim-warp', 'anim-hop-land', 'anim-cast');
-    void (fig as HTMLElement).offsetWidth;
+    const moves = ['anim-summon', 'anim-sac-summon', 'anim-lunge-tl', 'anim-lunge-br', 'anim-lunge-up', 'anim-lunge-down', 'anim-hit', 'anim-warp', 'anim-hop-land', 'anim-cast'];
+    const moving = moves.some(c => fig.classList.contains(c));
+    fig.classList.remove(...moves);
+    if (moving) void (fig as HTMLElement).offsetWidth;
     fig.classList.add(cls);
     if (cls === 'anim-hit') {
       if (side === 1 && this.guardian && slot === this.state.p[1].masterSlot) this.guardian.hurt();
@@ -5551,6 +5558,16 @@ export class BattleController {
     const first = hand?.querySelector<HTMLElement>('.peek-card');
     if (!hand || !first) return;
     const n = hand.children.length;
+    const key = `${this.layoutMode}:${n}:${window.innerWidth}x${window.innerHeight}`;
+    const put = (name: '--cw' | '--ov', value: string) => {
+      if (hand.style.getPropertyValue(name) !== value) hand.style.setProperty(name, value);
+    };
+    const known = this.handFits.get(key);
+    if (known) {
+      put('--cw', known.cw);
+      put('--ov', known.ov);
+      return;
+    }
     // A full hand on an upright phone uses slightly smaller cards so each one still shows a usable strip
     hand.style.removeProperty('--cw');
     if (this.layoutMode === 'portrait' && n >= 7) hand.style.setProperty('--cw', `${Math.round(first.offsetWidth * 0.86)}px`);
@@ -5560,9 +5577,12 @@ export class BattleController {
     const loosest = this.layoutMode === 'portrait' ? -cw * 0.3 : 6;
     const step = n > 1 ? Math.min(loosest, (room - n * cw) / (n - 1)) : 0;
     hand.style.setProperty('--ov', `${Math.floor(step)}px`);
+    // Each reading lays the whole page out again, so it is done once per hand size (not while the page has no size yet)
+    if (cw > 0 && room > 0) this.handFits.set(key, { cw: hand.style.getPropertyValue('--cw'), ov: hand.style.getPropertyValue('--ov') });
   }
 
-  private renderPeekHandCard(cardId: string, idx: number, dealDelayMs: number | null = null): string {
+  /** `stateOnly`: the card on the page is kept, so its picture is left out and only its state is written */
+  private renderPeekHandCard(cardId: string, idx: number, dealDelayMs: number | null = null, stateOnly = false): string {
     const c = getCard(cardId);
     const P0 = this.state.p[0];
     const count = P0.hand.length;
@@ -5573,7 +5593,7 @@ export class BattleController {
 
     const effCost = getEffectiveCardCost(this.state, 0, cardId);
     const discounted = effCost < c.cost;
-    const faceHtml = discounted
+    const faceHtml = stateOnly ? '' : discounted
       ? renderCardFace(c).replace(
           /<div class="tcg-cost" title="소울 \d+">([\s\S]*?)<span>\d+<\/span><\/div>/,
           `<div class="tcg-cost is-discounted" title="할인 비용 ${effCost} (기본 ${c.cost})">$1<span>${effCost}</span></div>`
@@ -6069,7 +6089,8 @@ export class BattleController {
     for (let s = 0; s < 6; s++) cellsHtml.push(this.renderIsoCell(1, s));
     for (let s = 0; s < 6; s++) cellsHtml.push(this.renderIsoCell(0, s));
 
-    this.domLayer.innerHTML = `
+    const fresh = document.createElement('template');
+    fresh.innerHTML = `
       ${meCrisis || foeCrisis ? `<div class="crisis-vignette ${meCrisis ? 'me' : 'foe'}" aria-hidden="true"></div>` : ''}
       <div class="bt-foe ${isRivalMirror ? 'is-rival-mirror' : ''} ${foeCrisis ? 'is-low' : ''} ${p1Hp <= 0 ? 'is-down' : ''} ${foeUlt >= 1 ? 'is-ult-ready' : ''} ${view.chance ? 'is-prey' : ''}">
         ${renderFaceHtml(m1.motif, m1.el, foeSpriteKey)}
@@ -6134,7 +6155,7 @@ export class BattleController {
 
       <!-- BOTTOM PEEK HAND STRIP -->
       <div class="scm-hand" data-count="${P0.hand.length}">
-        ${P0.hand.map((id, idx) => this.renderPeekHandCard(id, idx, handDealDelays[idx])).join('')}
+        ${P0.hand.map((id, idx) => this.renderPeekHandCard(id, idx, handDealDelays[idx], canPatchLiveHand)).join('')}
       </div>
 
       ${this.renderOpening()}
@@ -6148,6 +6169,15 @@ export class BattleController {
       }
       ${this.renderSpeedAsk()}
     `;
+    // A hand whose cards did not change stays on the page (only its states are updated below); all else is replaced around it
+    const freshHand = canPatchLiveHand ? fresh.content.querySelector<HTMLElement>('.scm-hand') : null;
+    if (freshHand && prevHandEl?.parentNode === this.domLayer) {
+      const nodes = [...fresh.content.childNodes];
+      const at = nodes.indexOf(freshHand);
+      for (const old of [...this.domLayer.childNodes]) if (old !== prevHandEl) old.remove();
+      prevHandEl.before(...nodes.slice(0, at));
+      prevHandEl.after(...nodes.slice(at + 1));
+    } else this.domLayer.replaceChildren(fresh.content);
     // Figures already fallen (still shown while their dust plays) are redrawn lying down, never standing again
     for (const key of this.fallen ?? []) {
       const [fs, fl] = key.split(':').map(Number) as [0 | 1, number];
@@ -6158,8 +6188,7 @@ export class BattleController {
     // Say what changed: the guide line, then the turn's warning, once each
     const spoken = [this.domLayer.querySelector('.scm-yellow-msg')?.textContent, this.domLayer.querySelector('.bt-alert')?.textContent].filter(Boolean).join('. ');
     if (spoken && this.liveLine.textContent !== spoken) this.liveLine.textContent = spoken;
-    if (canPatchLiveHand && prevHandEl) {
-      const freshHand = this.domLayer.querySelector<HTMLElement>('.scm-hand');
+    if (prevHandEl) {
       if (freshHand) {
         const freshCards = Array.from(freshHand.querySelectorAll<HTMLElement>('.peek-card'));
         prevHandEl.dataset.count = String(P0.hand.length);
@@ -6180,7 +6209,6 @@ export class BattleController {
           liveCard.style.setProperty('--fan-y', nextCard.style.getPropertyValue('--fan-y'));
           liveCard.style.removeProperty('--deal-delay');
         });
-        freshHand.replaceWith(prevHandEl);
       }
     }
 

@@ -554,6 +554,12 @@ function cornerStatsHtml(c: CardDef): string {
     : '';
 }
 
+/**
+ * Cells a long card list starts with. A phone sees about a dozen at a time, and every tap redraws them all,
+ * so it starts with half; a wide screen needs them all to fill the box (an unfilled box could not be scrolled for more).
+ */
+const firstGridCap = () => (window.innerWidth <= 480 && window.innerHeight <= 960 ? 30 : 60);
+
 export class AppShell {
   private root: HTMLElement;
   private save: SaveData;
@@ -958,7 +964,7 @@ export class AppShell {
     }
   })();
   /** How many cells long card lists show; grows while scrolling */
-  private gridCap = 60;
+  private gridCap = firstGridCap();
   private toastMsg = '';
 
   constructor(root: HTMLElement) {
@@ -1269,7 +1275,7 @@ export class AppShell {
     this.skipAsk = false;
     this.tenAsk = '';
     this.sellAsk = '';
-    this.gridCap = 60;
+    this.gridCap = firstGridCap();
     this.packReveal = null;
     this.equipModalOpen = false;
     this.missionModalOpen = false;

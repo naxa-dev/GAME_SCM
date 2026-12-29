@@ -237,7 +237,41 @@ export function newGame(opts: {
 
 function cloneCreature(c: CreatureInstance | null): CreatureInstance | null {
   if (!c) return null;
-  return { ...c, skills: c.skills.slice() };
+  // Written out: the AI copies the board thousands of times a turn, and a spread is slower.
+  // Required<...> turns a field added to the type but forgotten here into a type error.
+  const copy: { [K in keyof Required<CreatureInstance>]: CreatureInstance[K] } = {
+    uid: c.uid,
+    cardId: c.cardId,
+    el: c.el,
+    tier: c.tier,
+    tribe: c.tribe,
+    atk: c.atk,
+    hp: c.hp,
+    maxHp: c.maxHp,
+    skills: c.skills.slice(),
+    shield: c.shield,
+    revivedUsed: c.revivedUsed,
+    poison: c.poison,
+    burn: c.burn,
+    growthStacks: c.growthStacks,
+    ephemeral: c.ephemeral,
+    frozen: c.frozen,
+    stunned: c.stunned,
+    rooted: c.rooted,
+    movedThisTurn: c.movedThisTurn,
+    summonedThisTurn: c.summonedThisTurn,
+    reattackUsed: c.reattackUsed,
+    tempAtk: c.tempAtk,
+    atkDownNext: c.atkDownNext,
+    tempPierce: c.tempPierce,
+    tempDouble: c.tempDouble,
+    killGrowthCount: c.killGrowthCount,
+    vengeanceStacks: c.vengeanceStacks,
+    sick: c.sick,
+    atkLeft: c.atkLeft,
+    crabProtectedThisTurn: c.crabProtectedThisTurn,
+  };
+  return copy;
 }
 
 function clonePlayer(P: PlayerState): PlayerState {
@@ -246,10 +280,10 @@ function clonePlayer(P: PlayerState): PlayerState {
     deck: P.deck.slice(),
     hand: P.hand.slice(),
     grave: P.grave.slice(),
-    board: P.board.map(cloneCreature),
+    board: [cloneCreature(P.board[0]), cloneCreature(P.board[1]), cloneCreature(P.board[2]), cloneCreature(P.board[3]), cloneCreature(P.board[4]), cloneCreature(P.board[5])],
     briarMines: P.briarMines ? P.briarMines.slice() : [0, 0, 0, 0, 0, 0],
     igniteProcsBySlot: P.igniteProcsBySlot ? P.igniteProcsBySlot.slice() : [0, 0, 0, 0, 0, 0],
-    traps: P.traps.map(t => ({ ...t })),
+    traps: P.traps.length ? P.traps.map(t => ({ uid: t.uid, cardId: t.cardId })) : [],
     equip: P.equip ? { ...P.equip } : undefined,
   };
 }
@@ -268,14 +302,10 @@ export function hasSkill(c: CreatureInstance, skill: SkillId): boolean {
   return c.skills.includes(skill);
 }
 
-export function neighbors(slot: number): number[] {
-  const row = slot >= 3 ? 1 : 0;
-  const col = slot % 3;
-  const out: number[] = [];
-  if (col > 0) out.push(slot - 1);
-  if (col < 2) out.push(slot + 1);
-  out.push(row === 0 ? slot + 3 : slot - 3);
-  return out;
+/** Left, right, then the other row, for slots 0..5 */
+const NEIGHBORS: readonly (readonly number[])[] = [[1, 3], [0, 2, 4], [1, 5], [4, 0], [3, 5, 1], [4, 2]];
+export function neighbors(slot: number): readonly number[] {
+  return NEIGHBORS[slot];
 }
 
 export function isOccupied(P: PlayerState, slot: number): boolean {
